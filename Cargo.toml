@@ -1,5 +1,6 @@
 [package]
 name = "bloop"
+edition = "2021"
 
 [dependencies]
 jack = "0.10"
