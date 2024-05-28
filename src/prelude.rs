@@ -9,8 +9,8 @@ pub use std::sync::{
 };
 pub use crossterm::{
     QueueableCommand, 
-    cursor,
-    terminal,
+    cursor::{self, MoveTo, Hide},
+    terminal::{self, Clear, ClearType},
     style::*,
 };
 pub use jack::{
