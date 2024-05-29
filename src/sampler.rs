@@ -6,7 +6,10 @@ pub use self::jack::*;
 pub use self::render::*;
 use crate::prelude::*;
 
-pub const ACTIONS: [(&'static str, &'static str);0] = [];
+pub const ACTIONS: [(&'static str, &'static str);2] = [
+    ("Enter",   "Play sample"),
+    ("Ins/Del", "Add/remove sample"),
+];
 
 pub struct Sampler {
     exited:          bool,

@@ -3,7 +3,7 @@ use super::Sampler;
 
 pub fn handle (
     state: &mut Sampler,
-    event: crossterm::event::Event
+    event: &Event
 ) -> Result<(), Box<dyn Error>> {
     use crossterm::event::{Event, KeyCode, KeyModifiers};
     if let Event::Key(event) = event {

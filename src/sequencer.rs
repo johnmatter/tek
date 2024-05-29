@@ -6,13 +6,18 @@ pub use self::jack::*;
 pub use self::render::*;
 use crate::prelude::*;
 
-pub const ACTIONS: [(&'static str, &'static str);0] = [];
+pub const ACTIONS: [(&'static str, &'static str);4] = [
+    ("+/-",      "Zoom"),
+    ("A/D",      "Add/delete note"),
+    ("]/[",      "Duration"),
+    ("CapsLock", "Auto advance"),
+];
 
 pub struct Sequencer {
     exited:   bool,
     jack:     Jack<Notifications>,
-    cursor:   (u16, u16),
-    duration: u16,
+    cursor:   (u16, u16, u16),
+    sequence: Vec<()>,
 }
 
 impl Sequencer {
@@ -30,10 +35,10 @@ impl Sequencer {
             )
         )?;
         Ok(Self {
-            exited:   false,
-            cursor:   (0, 0),
-            duration: 0,
+            exited: false,
+            cursor: (0, 0, 0),
             jack,
+            sequence: vec![],
         })
     }
 }
