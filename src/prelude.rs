@@ -9,7 +9,8 @@ pub use std::sync::{
 };
 pub use crossterm::{
     QueueableCommand, 
-    cursor::{self, MoveTo, Hide},
+    event::{Event, KeyCode, KeyModifiers},
+    cursor::{self, MoveTo, Show, Hide},
     terminal::{self, Clear, ClearType},
     style::*,
 };
@@ -32,3 +33,7 @@ pub type Jack<N> = AsyncClient<
     N,
     ClosureProcessHandler<Box<dyn FnMut(&Client, &ProcessScope)-> Control + Send>>
 >;
+pub trait Exitable {
+    fn exit (&mut self);
+    fn exited (&self) -> bool;
+}

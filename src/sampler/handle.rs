@@ -10,7 +10,7 @@ pub fn handle (
         match event.code {
             KeyCode::Char('c') => {
                 if event.modifiers == KeyModifiers::CONTROL {
-                    state.exit = true;
+                    state.exit();
                 }
             },
             KeyCode::Down => {

@@ -6,8 +6,6 @@ pub fn render (
     stdout: &mut Stdout,
     mut offset: (u16, u16)
 ) -> Result<(), Box<dyn Error>> {
-    let (w, h) = crate::render::render_toolbar_vertical(stdout, offset, &ACTIONS)?;
-    offset.0 = offset.0 + w + 2;
     render_table(state, stdout, offset)?;
     render_meters(state, stdout, offset)?;
     stdout.flush()?;
