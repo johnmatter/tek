@@ -81,7 +81,7 @@ fn run_all () -> Result<(), Box<dyn Error>> {
     main_loop(
         &mut App {
             exited:    false,
-            mode:      Mode::Transport,
+            mode:      Mode::Sequencer,
             transport: transport::Transport::new()?,
             mixer:     mixer::Mixer::new()?,
             looper:    looper::Looper::new()?,
@@ -100,27 +100,28 @@ fn run_all () -> Result<(), Box<dyn Error>> {
             }
 
             let (w, h) = render::render_toolbar_vertical(stdout, (offset.0, offset.1 + 1), &actions)?;
-            offset.0 = offset.0 + w + 1;
+            offset.0 = offset.0 + 20;
 
             transport::render(&mut state.transport, stdout, (offset.0 + 1, 1))?;
             render::render_box(stdout, Some("Transport"), offset.0, 0, 70, 4,
                 state.mode == Mode::Transport)?;
 
-            mixer::render(&mut state.mixer, stdout, (offset.0 + 1, 6))?;
-            render::render_box(stdout, Some("Mixer"), offset.0, 5, 70, 9,
-                state.mode == Mode::Mixer)?;
+            sequencer::render(&mut state.sequencer, stdout, (offset.0 + 1, 3))?;
+            render::render_box(stdout, Some("Sequencer"), offset.0, 5, 70, 6,
+                state.mode == Mode::Sequencer)?;
 
-            looper::render(&mut state.looper, stdout, (offset.0 + 1, 16))?;
-            render::render_box(stdout, Some("Looper"), offset.0, 15, 70, 6,
-                state.mode == Mode::Looper)?;
-
-            sampler::render(&mut state.sampler, stdout, (offset.0 + 1, 20))?;
-            render::render_box(stdout, Some("Sampler"), offset.0, 22, 70, 4,
+            sampler::render(&mut state.sampler, stdout, (offset.0 + 1, 10))?;
+            render::render_box(stdout, Some("Sampler"), offset.0, 12, 70, 4,
                 state.mode == Mode::Sampler)?;
 
-            sequencer::render(&mut state.sequencer, stdout, (offset.0 + 1, 25))?;
-            render::render_box(stdout, Some("Sequencer"), offset.0, 27, 70, 6,
-                state.mode == Mode::Sequencer)?;
+            mixer::render(&mut state.mixer, stdout, (offset.0 + 1, 18))?;
+            render::render_box(stdout, Some("Mixer"), offset.0, 17, 70, 9,
+                state.mode == Mode::Mixer)?;
+
+            looper::render(&mut state.looper, stdout, (offset.0 + 1, 28))?;
+            render::render_box(stdout, Some("Looper"), offset.0, 27, 70, 6,
+                state.mode == Mode::Looper)?;
+
             Ok(())
         },
         |state, event| {
@@ -131,20 +132,27 @@ fn run_all () -> Result<(), Box<dyn Error>> {
                             state.exit();
                         }
                     },
+                    KeyCode::Char(' ') => {
+                        if key.modifiers == KeyModifiers::SHIFT {
+                            state.transport.play_from_start_or_stop_and_rewind();
+                        } else {
+                            state.transport.play_or_pause();
+                        }
+                    },
                     KeyCode::Tab => match state.mode {
-                        Mode::Transport => state.mode = Mode::Mixer,
+                        Mode::Transport => state.mode = Mode::Sequencer,
+                        Mode::Sequencer => state.mode = Mode::Sampler,
+                        Mode::Sampler   => state.mode = Mode::Mixer,
                         Mode::Mixer     => state.mode = Mode::Looper,
-                        Mode::Looper    => state.mode = Mode::Sampler,
-                        Mode::Sampler   => state.mode = Mode::Sequencer,
-                        Mode::Sequencer => state.mode = Mode::Transport,
+                        Mode::Looper    => state.mode = Mode::Transport,
                         _ => {}
                     },
                     KeyCode::BackTab => match state.mode {
-                        Mode::Transport => state.mode = Mode::Sequencer,
-                        Mode::Sequencer => state.mode = Mode::Sampler,
-                        Mode::Sampler   => state.mode = Mode::Looper,
+                        Mode::Transport => state.mode = Mode::Looper,
+                        Mode::Sequencer => state.mode = Mode::Transport,
+                        Mode::Sampler   => state.mode = Mode::Sequencer,
+                        Mode::Mixer     => state.mode = Mode::Sampler,
                         Mode::Looper    => state.mode = Mode::Mixer,
-                        Mode::Mixer     => state.mode = Mode::Transport,
                         _ => {}
                     },
                     _ => match state.mode {
