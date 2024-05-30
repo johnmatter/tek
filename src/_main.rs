@@ -62,7 +62,7 @@ impl App {
             .add(13 * PPQ / 4, MIDIEvent::NoteOn(44, 100))
             .add(14 * PPQ / 4, MIDIEvent::NoteOn(44, 100))
             .add(15 * PPQ / 4, MIDIEvent::NoteOn(44, 100));
-        Ok(Self {
+        Ok(Self {std::thread::sleep(std::time::Duration::from_millis(10))
             jack: Jack::init_from_cli(&options)?,
             time: 0,
             root,

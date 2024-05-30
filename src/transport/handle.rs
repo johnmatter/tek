@@ -1,6 +1,6 @@
 use crate::prelude::*;
 use super::*;
 
-pub fn handle (state: &mut Transport, event: &Event) -> Result<(), Box<dyn Error>> {
+pub fn handle (state: &mut super::Transport, event: &Event) -> Result<(), Box<dyn Error>> {
     Ok(())
 }

@@ -37,7 +37,7 @@ pub fn render_box (
         let edge: String = std::iter::repeat("━").take(w.saturating_sub(2) as usize).collect();
         stdout.queue(MoveTo(x, y))?.queue(PrintStyledContent(format!("┏{edge}┓").bold().yellow()))?;
         if let Some(title) = title {
-            stdout.queue(MoveTo(x+1, y))?.queue(PrintStyledContent(format!(" {title} ").bold().yellow()))?;
+            stdout.queue(MoveTo(x+1, y))?.queue(PrintStyledContent(format!(" {title} ").yellow()))?;
         }
         for row in y+1..y+h {
             stdout.queue(MoveTo(x, row))?.queue(PrintStyledContent("┃".bold().yellow()))?;
