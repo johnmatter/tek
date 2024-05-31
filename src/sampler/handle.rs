@@ -5,8 +5,9 @@ pub fn handle (
     state: &mut Sampler,
     event: &Event
 ) -> Result<(), Box<dyn Error>> {
-    use crossterm::event::{Event, KeyCode, KeyModifiers};
-    if let Event::Key(event) = event {
+
+    if let Event::Input(crossterm::event::Event::Key(event)) = event {
+
         match event.code {
             KeyCode::Char('c') => {
                 if event.modifiers == KeyModifiers::CONTROL {
@@ -43,7 +44,9 @@ pub fn handle (
                 println!("{event:?}");
             }
         }
+
     }
+
     Ok(())
 }
 

@@ -3,7 +3,7 @@ use super::Sequencer;
 
 pub fn handle (state: &mut Sequencer, event: &Event) -> Result<(), Box<dyn Error>> {
 
-    if let Event::Key(event) = event {
+    if let Event::Input(crossterm::event::Event::Key(event)) = event {
 
         match event.code {
             KeyCode::Char('c') => {

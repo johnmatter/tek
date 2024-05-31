@@ -7,7 +7,6 @@ pub fn render (
     mut offset: (u16, u16)
 ) -> Result<(), Box<dyn Error>> {
     let move_to = |col, row| MoveTo(offset.0 + col, offset.1 + row);
-    let position = state.transport.query();
     stdout.queue(move_to( 1, 0))?.queue(
         Print("Project: ")
     )?.queue(move_to(10, 0))?.queue(
