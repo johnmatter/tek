@@ -41,7 +41,8 @@ fn render_grid (
         .queue(move_to(17, 3))?.queue(Print("1.2"))?
         .queue(move_to(33, 3))?.queue(Print("1.3"))?
         .queue(move_to(49, 3))?.queue(Print("1.4"))?;
-    for (index, row) in state.sequence.iter().enumerate() {
+    let sequence = state.sequence.lock().unwrap();
+    for (index, row) in sequence.iter().enumerate() {
         let y = index as u16 + 4;
         for x in 0u16..64 {
             let bg = if x as u32 == (beat - 1) * 16 + (beat_sub * 16.0) as u32 {
