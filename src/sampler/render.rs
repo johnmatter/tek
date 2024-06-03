@@ -20,13 +20,14 @@ fn render_table (
     stdout.queue(move_to(0, 3))?.queue(
         Print(" Name     Rate     Trigger      Route")
     )?;
-    for (i, sample) in state.samples.iter().enumerate() {
+    for (i, sample) in state.samples.lock().unwrap().iter().enumerate() {
         let row = 4 + i as u16;
         for (j, (column, field)) in [
             (0,  format!(" {:7} ",    sample.name)),
             (9,  format!(" {:.1}Hz ", sample.rate)),
-            (18, format!(" MIDI C10 36 ")),
+            (18, format!(" MIDI C{} {} ", sample.trigger.0, sample.trigger.1)),
             (33, format!(" {:.1}dB -> Output ", sample.gain)),
+            (50, format!(" {} ", sample.playing.unwrap_or(0))),
         ].into_iter().enumerate() {
             stdout.queue(move_to(column, row))?;
             if state.selected_sample == i && state.selected_column == j {
@@ -45,7 +46,7 @@ fn render_meters (
     offset: (u16, u16),
 ) -> Result<(), Box<dyn Error>> {
     let move_to = |col, row| crossterm::cursor::MoveTo(offset.0 + col, offset.1 + row);
-    for (i, sample) in state.samples.iter().enumerate() {
+    for (i, sample) in state.samples.lock().iter().enumerate() {
         let row = 4 + i as u16;
         stdout.queue(move_to(32, row))?.queue(
             PrintStyledContent("▁".green())

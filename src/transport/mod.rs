@@ -6,7 +6,8 @@ pub use self::jack::*;
 pub use self::render::*;
 use crate::prelude::*;
 
-pub const ACTIONS: [(&'static str, &'static str);3] = [
+pub const ACTIONS: [(&'static str, &'static str);4] = [
+    ("?",             "Toggle help"),
     ("(Shift-)Tab",   "Switch pane"),
     ("Arrows",        "Navigate"),
     ("(Shift-)Space", "⯈ Play/pause"),

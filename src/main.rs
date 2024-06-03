@@ -178,7 +178,7 @@ fn run_all () -> Result<(), Box<dyn Error>> {
                     if key.modifiers == KeyModifiers::SHIFT {
                         state.transport.play_from_start_or_stop_and_rewind();
                     } else {
-                        state.transport.play_or_pause();
+                        state.transport.play_or_pause().unwrap();
                     }
                 },
                 KeyCode::Tab => match state.mode {

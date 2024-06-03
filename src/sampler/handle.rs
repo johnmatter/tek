@@ -15,12 +15,12 @@ pub fn handle (
                 }
             },
             KeyCode::Down => {
-                state.selected_sample = (state.selected_sample + 1) % state.samples.len();
+                state.selected_sample = (state.selected_sample + 1) % state.samples.lock().unwrap().len();
                 println!("{}", state.selected_sample);
             },
             KeyCode::Up => {
                 if state.selected_sample == 0 {
-                    state.selected_sample = state.samples.len() - 1;
+                    state.selected_sample = state.samples.lock().unwrap().len() - 1;
                 } else {
                     state.selected_sample = state.selected_sample - 1;
                 }

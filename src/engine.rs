@@ -47,7 +47,7 @@ impl Engine {
                     if exited.fetch_and(true, Ordering::Relaxed) {
                         Control::Quit
                     } else {
-                        sender.send(Event::Update);
+                        sender.send(Event::Update).unwrap();
                         Control::Continue
                     }
                 }) as BoxedProcessHandler
