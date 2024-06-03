@@ -16,7 +16,9 @@ pub fn render (
     if let Ok(position) = state.transport.query() {
         let frame = position.pos.frame();
         let rate  = position.pos.frame_rate();
-        let bbt   = position.pos.bbt();
+        let bbt   = position.pos.bbt().map(|mut bbt|*bbt
+            .with_bpm(state.bpm)
+            .with_timesig(state.timesig.0, state.timesig.1));
         stdout
             .queue(move_to( 1, 1))?.queue(Print("Frame: "))?
             .queue(move_to( 1, 2))?.queue(

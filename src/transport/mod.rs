@@ -16,14 +16,19 @@ pub struct Transport {
     exited:    bool,
     title:     String,
     transport: ::jack::Transport,
+    bpm:       f64,
+    timesig:   (f32, f32),
 }
 
 impl Transport {
     pub fn new (client: &Client) -> Result<Self, Box<dyn Error>> {
+        let transport = client.transport();
         Ok(Self {
             exited:    false,
             title:     String::from("Untitled project"),
-            transport: client.transport(),
+            bpm:       93.0,
+            timesig:   (4.0, 4.0),
+            transport,
         })
     }
 

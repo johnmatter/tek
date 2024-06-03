@@ -8,7 +8,6 @@ pub fn render (
 ) -> Result<(), Box<dyn Error>> {
     render_table(state, stdout, offset)?;
     render_meters(state, stdout, offset)?;
-    stdout.flush()?;
     Ok(())
 }
 

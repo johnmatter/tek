@@ -101,7 +101,7 @@ impl Engine {
         stdout
             .queue(crossterm::terminal::EnterAlternateScreen)?
             .flush()?;
-        let sleep = std::time::Duration::from_millis(16);
+        let sleep = std::time::Duration::from_millis(20);
         loop {
             stdout
                 .queue(crossterm::terminal::BeginSynchronizedUpdate)?
@@ -122,7 +122,7 @@ impl Engine {
                 crossterm::terminal::disable_raw_mode()?;
                 break
             }
-            std::thread::sleep(sleep);
+            //std::thread::sleep(sleep);
         }
         Ok(())
     }

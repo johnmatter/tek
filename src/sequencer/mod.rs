@@ -14,10 +14,12 @@ pub const ACTIONS: [(&'static str, &'static str);4] = [
 ];
 
 pub struct Sequencer {
-    exited:   bool,
-    jack:     Jack<Notifications>,
-    cursor:   (u16, u16, u16),
-    sequence: Vec<Vec<Option<Event>>>,
+    exited:    bool,
+    cursor:    (u16, u16, u16),
+    sequence:  Vec<Vec<Option<Event>>>,
+    transport: ::jack::Transport,
+    bpm:       f64,
+    timesig:   (f32, f32),
 }
 
 #[derive(Clone)]
@@ -27,24 +29,15 @@ pub enum Event {
 }
 
 impl Sequencer {
-    pub fn new () -> Result<Self, Box<dyn Error>> {
-        let (client, status) = Client::new(
-            "bloop-sequencer",
-            ClientOptions::NO_START_SERVER
-        )?;
-        let jack = client.activate_async(
-            Notifications,
-            ClosureProcessHandler::new(Box::new(
-                move |_: &Client, _: &ProcessScope| -> Control {
-                    Control::Continue
-                }) as Box<dyn FnMut(&Client, &ProcessScope)->Control + Send>
-            )
-        )?;
+    pub fn new (client: &Client) -> Result<Self, Box<dyn Error>> {
+        let transport = client.transport();
         Ok(Self {
             exited: false,
             cursor: (0, 0, 0),
-            jack,
+            transport,
             sequence: vec![vec![None;64];4],
+            bpm: 120.0,
+            timesig: (4.0, 4.0)
         })
     }
 }
