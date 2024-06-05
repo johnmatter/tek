@@ -1,6 +1,11 @@
 use crate::prelude::*;
 use super::Sampler;
 
+impl WidgetRef for Sampler {
+    fn render_ref (&self, area: Rect, buf: &mut Buffer) {
+    }
+}
+
 pub fn render (
     state: &mut Sampler,
     stdout: &mut Stdout,

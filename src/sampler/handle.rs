@@ -1,6 +1,12 @@
 use crate::prelude::*;
 use super::Sampler;
 
+impl HandleInput for Sampler {
+    fn handle (&mut self, event: &Event) -> Result<(), Box<dyn Error>> {
+        handle(self, event)
+    }
+}
+
 pub fn handle (
     state: &mut Sampler,
     event: &Event

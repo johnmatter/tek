@@ -1,6 +1,11 @@
 use crate::prelude::*;
 use super::{Mixer, ACTIONS};
 
+impl WidgetRef for Mixer {
+    fn render_ref (&self, area: Rect, buf: &mut Buffer) {
+    }
+}
+
 pub fn render (
     state:  &mut Mixer,
     stdout: &mut Stdout,

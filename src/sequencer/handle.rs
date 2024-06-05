@@ -1,7 +1,13 @@
 use crate::prelude::*;
 use super::Sequencer;
 
-pub fn handle (state: &mut Sequencer, event: &Event) -> Result<(), Box<dyn Error>> {
+impl HandleInput for Sequencer {
+    fn handle (&mut self, event: &Event) -> Result<(), Box<dyn Error>> {
+        handle(self, event)
+    }
+}
+
+fn handle (state: &mut Sequencer, event: &Event) -> Result<(), Box<dyn Error>> {
 
     if let Event::Input(crossterm::event::Event::Key(event)) = event {
 
@@ -12,7 +18,7 @@ pub fn handle (state: &mut Sequencer, event: &Event) -> Result<(), Box<dyn Error
                 }
             },
             KeyCode::Down => {
-                state.cursor.0 = if state.cursor.0 >= 3 {
+                state.cursor.0 = if state.cursor.0 >= 23 {
                     0
                 } else {
                     state.cursor.0 + 1
@@ -20,7 +26,7 @@ pub fn handle (state: &mut Sequencer, event: &Event) -> Result<(), Box<dyn Error
             },
             KeyCode::Up => {
                 state.cursor.0 = if state.cursor.0 == 0 {
-                    3
+                    23
                 } else {
                     state.cursor.0 - 1
                 }

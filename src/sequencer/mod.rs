@@ -33,7 +33,8 @@ impl Sequencer {
 
     pub fn new () -> Result<Self, Box<dyn Error>> {
         let exited = Arc::new(AtomicBool::new(false));
-        let sequence: Arc<Mutex<Vec<Vec<Option<Event>>>>> = Arc::new(Mutex::new(vec![vec![None;64];4]));
+        let sequence: Arc<Mutex<Vec<Vec<Option<Event>>>>> = 
+            Arc::new(Mutex::new(vec![vec![None;64];128]));
         let (client, _status) = Client::new(
             "blinkenlive-sequencer",
             ClientOptions::NO_START_SERVER

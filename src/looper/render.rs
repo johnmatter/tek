@@ -1,6 +1,11 @@
 use crate::prelude::*;
 use super::{Looper, ACTIONS};
 
+impl WidgetRef for Looper {
+    fn render_ref (&self, area: Rect, buf: &mut Buffer) {
+    }
+}
+
 pub fn render (
     state:  &mut Looper,
     stdout: &mut std::io::Stdout,

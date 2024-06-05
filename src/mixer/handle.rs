@@ -1,6 +1,12 @@
 use crate::prelude::*;
 use super::Mixer;
 
+impl HandleInput for Mixer {
+    fn handle (&mut self, event: &Event) -> Result<(), Box<dyn Error>> {
+        handle(self, event)
+    }
+}
+
 pub fn handle (state: &mut Mixer, event: &Event) -> Result<(), Box<dyn Error>> {
 
     if let Event::Input(crossterm::event::Event::Key(event)) = event {
