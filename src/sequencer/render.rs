@@ -18,7 +18,7 @@ const KEYS: [&'static str; 6] = [
 impl WidgetRef for Sequencer {
     fn render_ref (&self, area: Rect, buf: &mut Buffer) {
         render_sequence_header(area, buf);
-        render_sequence_keys(area, buf, &self.sequence);
+        render_sequence_keys(area, buf, &self.transport.query().unwrap(), &self.sequence);
         render_sequence_cursor(area, buf, self.cursor);
         let cursor = self.cursor;
     }
@@ -34,9 +34,25 @@ fn render_sequence_header (
 }
 
 fn render_sequence_keys (
-    area: Rect, buf: &mut Buffer, sequence: &Arc<Mutex<Vec<Vec<Option<super::Event>>>>>
+    area: Rect,
+    buf: &mut Buffer,
+    transport: &::jack::TransportStatePosition,
+    sequence: &Arc<Mutex<Vec<Vec<Option<super::Event>>>>>
 ) {
+    //let transport = state.transport.query()?;
+    let frame  = transport.pos.frame();
+    let rate   = transport.pos.frame_rate().unwrap();
+    let second = (frame as f64) / (rate as f64);
+    let minute = second / 60f64;
+    let bpm    = 120f64;
+    let div    = 4;
+    let beats  = minute * bpm;
+    let bars   = beats as u32 / div as u32;
+    let beat   = beats as u32 % div as u32 + 1;
+    let beat_sub = beats % 1.0;
+
     let sequence = sequence.lock().unwrap();
+
     for key in 0..12 {
         buf.set_string(area.x - 3, area.y + 1 + key, KEYS[(key % 6) as usize],
             Style::default().dim());
@@ -53,6 +69,13 @@ fn render_sequence_keys (
         buf.set_string(area.x + 48, area.y + 1 + key, "┊",
             Style::default().black().dim());
         for step in 0..64 {
+
+            //let bg = if x as u32 == (beat - 1) * 16 + (beat_sub * 16.0) as u32 {
+                //crossterm::style::Color::Black
+            //} else {
+                //crossterm::style::Color::Reset
+            //};
+
             let top = sequence[(key * 2) as usize][step].is_some();
             let bottom = sequence[(key * 2 + 1) as usize][step].is_some();
             match (top, bottom) {
