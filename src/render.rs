@@ -58,6 +58,18 @@ pub fn draw_box (buffer: &mut Buffer, area: Rect) {
         format!("╭{}╮", "─".repeat((area.width - 2).into())),//.repeat(area.width.saturating_sub(2).into())),
         Style::default().black()
     );
+    for y in (area.y + 1)..(area.y + area.height - 1) {
+        buffer.set_string(
+            area.x, y,
+            format!("│"),
+            Style::default().black().dim()
+        );
+        buffer.set_string(
+            area.x + area.width - 1, y,
+            format!("│"),
+            Style::default().black().dim()
+        );
+    }
     buffer.set_string(
         area.x, area.y + area.height - 1,
         format!("╰{}╯", "─".repeat((area.width - 2).into())),//.repeat(area.width.saturating_sub(2).into())),

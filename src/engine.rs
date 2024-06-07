@@ -89,8 +89,17 @@ impl Engine {
                 if event::poll(poll).is_ok() {
                     let event = event::read().unwrap();
                     let mut state = state.lock().unwrap();
-                    if state.handle(&Event::Input(event)).is_err() {
-                        break
+                    match event {
+                        crossterm::event::Event::Key(crossterm::event::KeyEvent {
+                            code:      KeyCode::Char('c'),
+                            modifiers: KeyModifiers::CONTROL,
+                            ..
+                        }) => {
+                            state.exit()
+                        },
+                        _ => if state.handle(&crate::engine::Event::Input(event)).is_err() {
+                            break
+                        }
                     }
                 }
             })
