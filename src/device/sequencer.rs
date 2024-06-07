@@ -9,6 +9,7 @@ pub const ACTIONS: [(&'static str, &'static str);4] = [
 ];
 
 pub struct Sequencer {
+    name:      Arc<str>,
     exited:    Arc<AtomicBool>,
     sequence:  Arc<Mutex<Vec<Vec<Option<Event>>>>>,
     cursor:    (u16, u16, u16),
@@ -26,7 +27,8 @@ impl Sequencer {
 
     pub fn new (name: Option<&str>) -> Result<Self, Box<dyn Error>> {
         let exited = Arc::new(AtomicBool::new(false));
-        let (client, _status) = Client::new(name.unwrap_or("sequencer"), ClientOptions::NO_START_SERVER)?;
+        let name = name.unwrap_or("sequencer");
+        let (client, _status) = Client::new(name, ClientOptions::NO_START_SERVER)?;
         let mut port = client.register_port("sequence", ::jack::MidiOut::default())?;
         let sequence: Arc<Mutex<Vec<Vec<Option<Event>>>>> = Arc::new(Mutex::new(vec![vec![None;64];128]));
         let beats  = 4;
@@ -49,6 +51,7 @@ impl Sequencer {
             frame_steps[*frame] = Some(index);
         }
         Ok(Self {
+            name:     name.into(),
             exited:   exited.clone(),
             sequence: sequence.clone(),
             cursor:   (11, 0, 0),
@@ -184,20 +187,17 @@ const KEYS: [&'static str; 6] = [
 
 impl WidgetRef for Sequencer {
     fn render_ref (&self, area: Rect, buf: &mut Buffer) {
+        draw_leaf(buf, area, 1, 0, &format!("{}          ", &self.name));
+        draw_leaf(buf, area, 3, 0, "Channel:  01");
+        draw_leaf(buf, area, 5, 0, "Zoom:   1/64");
+        draw_leaf(buf, area, 7, 0, "Rate:    1/1");
+
+        draw_leaf(buf, area, 10, 0, "Inputs:     ");
+        draw_leaf(buf, area, 13, 0, "Outputs:    ");
         {
             let mut area = area.clone();
             area.height = 18;
             draw_box(buf, area);
-        }
-        draw_leaf(buf, area, 3, 0, "Channel:  01");
-        draw_leaf(buf, area, 5, 0, "Zoom:   1/64");
-        draw_leaf(buf, area, 7, 0, "Rate:    1/1");
-        {
-            let title = "(no inputs) -> Melody#000 -> (no outputs)";
-            let mut area = area.clone();
-            area.x = (area.width - title.len() as u16) / 2;
-            area.width = title.len() as u16;
-            draw_leaf(buf, area, 1, 0, title);
         }
         {
             let mut area = area.inner(&Margin { horizontal: 1, vertical: 3, });
@@ -212,10 +212,10 @@ impl WidgetRef for Sequencer {
 fn draw_sequence_header (
     area: Rect, buf: &mut Buffer
 ) {
-    buf.set_string(area.x + 3,      area.y, "|1.1.", Style::default().dim());
-    buf.set_string(area.x + 3 + 16, area.y, "|1.2.", Style::default().dim());
-    buf.set_string(area.x + 3 + 32, area.y, "|1.3.", Style::default().dim());
-    buf.set_string(area.x + 3 + 48, area.y, "|1.4.", Style::default().dim());
+    buf.set_string(area.x + 3,      area.y, "╭1.1.", Style::default().dim());
+    buf.set_string(area.x + 3 + 16, area.y, "╭1.2.", Style::default().dim());
+    buf.set_string(area.x + 3 + 32, area.y, "╭1.3.", Style::default().dim());
+    buf.set_string(area.x + 3 + 48, area.y, "╭1.4.", Style::default().dim());
 }
 
 fn draw_sequence_keys (
@@ -224,11 +224,10 @@ fn draw_sequence_keys (
     transport: &::jack::TransportStatePosition,
     sequence: &Arc<Mutex<Vec<Vec<Option<self::Event>>>>>
 ) {
-    buf.set_string(area.x + 2, area.y, "╭", Style::default().black());
-    buf.set_string(area.x + 2, area.y + 13, "╰", Style::default().black());
-    buf.set_string(area.x + 2 + 65, area.y, "╮", Style::default().black());
-    buf.set_string(area.x + 2 + 65, area.y + 13, "╯", Style::default().black());
-    //let transport = state.transport.query()?;
+    //buf.set_string(area.x + 2, area.y, "╭", Style::default().dim());
+    //buf.set_string(area.x + 2, area.y + 13, "╰", Style::default().dim());
+    buf.set_string(area.x + 2 + 65, area.y, "╮", Style::default().dim());
+    buf.set_string(area.x + 2 + 65, area.y + 13, "╯", Style::default().dim());
     let frame  = transport.pos.frame();
     let rate   = transport.pos.frame_rate().unwrap();
     let second = (frame as f64) / (rate as f64);
@@ -240,6 +239,9 @@ fn draw_sequence_keys (
     let beat   = beats as u32 % div as u32 + 1;
     let beat_sub = beats % 1.0;
     let sequence = sequence.lock().unwrap();
+    buf.set_string(
+        area.x + area.width - 25, area.y - 2, format!("{bars:04}:{beat:02}.{:02}", (beat_sub * 16.0) as u32), Style::default()
+    );
     for key in 0..12 {
         buf.set_string(area.x, area.y + 1 + key, KEYS[(key % 6) as usize],
             Style::default().black());
@@ -268,10 +270,10 @@ fn draw_sequence_keys (
                 },
                 (false, false) => if step % 16 == 0 {
                     buf.set_string(area.x + 3 + step as u16, area.y + 1 + key, "┊",
-                        Style::default().black().dim().bg(bg))
+                        Style::default().black().bg(bg))
                 } else {
                     buf.set_string(area.x + 3 + step as u16, area.y + 1 + key, "·",
-                        Style::default().black().dim().bg(bg))
+                        Style::default().black().bg(bg))
                 },
             }
         }

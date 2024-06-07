@@ -17,7 +17,7 @@ impl Sampler {
     pub fn new () -> Result<Self, Box<dyn Error>> {
         let exited = Arc::new(AtomicBool::new(false));
         let (client, status) = Client::new(
-            "blinkenlive-sampler",
+            "Sampler#000",
             ClientOptions::NO_START_SERVER
         )?;
         let samples = vec![
@@ -271,4 +271,3 @@ impl NotificationHandler for Notifications {
         Control::Continue
     }
 }
-
