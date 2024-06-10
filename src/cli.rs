@@ -11,12 +11,17 @@ pub struct Cli {
 pub enum Command {
     /// Launch or control a master transport
     Transport,
+    /// Launch or control a sequencer
+    Sequencer {
+        #[arg(long="input")]
+        inputs:  Vec<Option<String>>,
+        #[arg(long="output")]
+        outputs: Vec<Option<String>>,
+    },
+    /// Launch or control a sampler
+    Sampler,
     /// Launch or control a mixer
     Mixer,
     /// Launch or control a looper
     Looper,
-    /// Launch or control a sampler
-    Sampler,
-    /// Launch or control a sequencer
-    Sequencer,
 }

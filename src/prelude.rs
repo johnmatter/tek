@@ -62,4 +62,8 @@ pub use crate::engine::{
     HandleInput,
     Event
 };
-pub use crate::render::{draw_box, draw_leaf};
+pub use crate::render::{
+    draw_box,
+    draw_leaf,
+    draw_focus_corners
+};
