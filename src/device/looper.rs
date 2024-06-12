@@ -12,7 +12,9 @@ impl Looper {
     }
 }
 
-pub fn render (state: &Looper, buf: &mut Buffer, area: Rect) {
+pub fn render (state: &Looper, buf: &mut Buffer, area: Rect)
+    -> Usually<(u16, u16)>
+{
     //let move_to = |col, row| MoveTo(offset.0 + col, offset.1 + row);
     //stdout
         //.queue(move_to(0,  0))?.queue(Print(" Name       Input   Length     Route"))?
@@ -20,6 +22,7 @@ pub fn render (state: &Looper, buf: &mut Buffer, area: Rect) {
         //.queue(move_to(0,  2))?.queue(PrintStyledContent(" Loop 1     [ ]     ████       Track 1".bold()))?
         //.queue(move_to(0,  3))?.queue(PrintStyledContent(" Loop 2     [ ]     ████████   Track 2".bold()))?
         //.queue(move_to(0,  4))?.queue(PrintStyledContent(" Loop 3     [ ]     ████████   Track 3".bold()))?;
+    Ok((20, 10))
 }
 
 pub fn handle (state: &mut Looper, event: &EngineEvent) -> Result<(), Box<dyn Error>> {
