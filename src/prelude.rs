@@ -53,11 +53,7 @@ pub use jack::{
 };
 pub type BoxedProcessHandler = Box<dyn FnMut(&Client, &ProcessScope)-> Control + Send>;
 pub type Jack<N> = AsyncClient<N, ClosureProcessHandler<BoxedProcessHandler>>;
-pub use crate::render::{
-    draw_box,
-    draw_leaf,
-    draw_focus_corners
-};
+pub use crate::render::*;
 pub use crate::device::{
     Device,
     DynamicDevice,

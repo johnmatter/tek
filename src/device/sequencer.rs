@@ -206,52 +206,65 @@ const KEYS_VERTICAL: [&'static str; 6] = [
 ];
 
 fn render (sequencer: &Sequencer, buf: &mut Buffer, mut area: Rect)
-    -> Usually<(u16, u16)>
+    -> Usually<Rect>
 {
     let style = Style::default().gray();
-    area.height = 18;
+    let header = draw_sequencer_header(sequencer, buf, area)?;
+    let piano = draw_sequencer_vertical(sequencer, buf, Rect {
+        x: area.x,
+        y: area.y + header.height,
+        width: area.width,
+        height: area.height - header.height
+    })?;
+    let area = Rect {
+        x: area.x,
+        y: area.y,
+        width: header.width.max(piano.width),
+        height: header.height + piano.height
+    };
+    //draw_box_styled(buf, area, Some(Style::default().red()));
+    Ok(area)
+}
+
+fn draw_sequencer_header (sequencer: &Sequencer, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
     let Rect { x, y, width, height } = area;
+    let style = Style::default().gray();
     buf.set_string(x + 1, y + 1, &format!("            │ 00:00.00 / 00:00.00"), style);
     buf.set_string(x + 2, y + 1, &format!("{}", &sequencer.name), style.white().bold());
     buf.set_string(x + 1, y + 2, &format!(" ▶ PLAY     │ ⏹ STOP │ ⏺ REC │ ⏺ DUB "), style);
-    //buf.set_string(x + 1, y + 6, &format!("                  │ Outputs...        "), style.dim());
+    Ok(Rect { x, y, width, height: 4 })
+}
 
-    let mut h = 9;
-    let toggle = true;
-    if toggle {
-        for i in 0..16 {
-            buf.set_string(x + 2, y + 4 + i, &format!("                                    "), Style::default().on_black());
-            h = h + 1;
-        }
+fn draw_sequencer_vertical (sequencer: &Sequencer, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+    let Rect { x, y, .. } = area;
+    let white = Style::default().gray();
+    let black = Style::default().black();
+    for i in 0..area.width-4 {
+        let color = match i % 12 {
+            0 => white,
+            1 => black,
+            2 => white,
+            3 => black,
+            4 => white,
+            5 => white,
+            6 => black,
+            7 => white,
+            8 => black,
+            9 => white,
+            10 => black,
+            11 => white,
+            _ => unreachable!()
+        };
+        buf.set_string(x + 2 + i, y - 1, &format!("▄"), color);
+        buf.set_string(x + 2 + i, y,     &format!("▀"), color);
     }
-    for i in 0..3 {
-        buf.set_string(1 + i * 12 + x + 1, y + h - 5, &format!("▄"), Style::default().white());
-        buf.set_string(1 + i * 12 + x + 2, y + h - 5, &format!("▄"), Style::default().black());
-        buf.set_string(1 + i * 12 + x + 3, y + h - 5, &format!("▄"), Style::default().white());
-        buf.set_string(1 + i * 12 + x + 4, y + h - 5, &format!("▄"), Style::default().black());
-        buf.set_string(1 + i * 12 + x + 5, y + h - 5, &format!("▄"), Style::default().white());
-        buf.set_string(1 + i * 12 + x + 6, y + h - 5, &format!("▄"), Style::default().white());
-        buf.set_string(1 + i * 12 + x + 7, y + h - 5, &format!("▄"), Style::default().black());
-        buf.set_string(1 + i * 12 + x + 8, y + h - 5, &format!("▄"), Style::default().white());
-        buf.set_string(1 + i * 12 + x + 9, y + h - 5, &format!("▄"), Style::default().black());
-        buf.set_string(1 + i * 12 + x + 10, y + h - 5, &format!("▄"), Style::default().white());
-        buf.set_string(1 + i * 12 + x + 11, y + h - 5, &format!("▄"), Style::default().black());
-        buf.set_string(1 + i * 12 + x + 12, y + h - 5, &format!("▄"), Style::default().white());
-        buf.set_string(1 + i * 12 + x + 1, y + h - 4, &format!("▀"), Style::default().white());
-        buf.set_string(1 + i * 12 + x + 2, y + h -4, &format!("▀"), Style::default().black());
-        buf.set_string(1 + i * 12 + x + 3, y + h -4, &format!("▀"), Style::default().white());
-        buf.set_string(1 + i * 12 + x + 4, y + h -4, &format!("▀"), Style::default().black());
-        buf.set_string(1 + i * 12 + x + 5, y + h -4, &format!("▀"), Style::default().white());
-        buf.set_string(1 + i * 12 + x + 6, y + h -4, &format!("▀"), Style::default().white());
-        buf.set_string(1 + i * 12 + x + 7, y + h -4, &format!("▀"), Style::default().black());
-        buf.set_string(1 + i * 12 + x + 8, y + h -4, &format!("▀"), Style::default().white());
-        buf.set_string(1 + i * 12 + x + 9, y + h -4, &format!("▀"), Style::default().black());
-        buf.set_string(1 + i * 12 + x + 10, y + h -4, &format!("▀"), Style::default().white());
-        buf.set_string(1 + i * 12 + x + 11, y + h -4, &format!("▀"), Style::default().black());
-        buf.set_string(1 + i * 12 + x + 12, y + h -4, &format!("▀"), Style::default().white());
+    let bg = Style::default().on_black();
+    for i in 0..area.height - 8 {
+        buf.set_string(x + 2, y + 1 + i, &" ".repeat((area.width-4)as usize), bg);
     }
-    draw_box(buf, Rect { x, y, width: 40, height: h - 2 });
-    Ok((40,h-3))
+    Ok(Rect { x, y, width: area.width, height: area.height - 6 })
+}
+
     //{
         //let mut area = area.clone();
         //area.y = area.y + 3;
@@ -329,7 +342,6 @@ fn render (sequencer: &Sequencer, buf: &mut Buffer, mut area: Rect)
         //}
     //}
     //
-}
 
 fn draw_sequence_button (
     buf: &mut Buffer,

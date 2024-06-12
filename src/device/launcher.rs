@@ -12,7 +12,9 @@ impl Launcher {
     }
 }
 
-pub fn render (state: &Launcher, buf: &mut Buffer, area: Rect) {}
+pub fn render (state: &Launcher, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+    Ok(Rect::default())
+}
 
 pub fn handle (state: &mut Launcher, event: &Event) -> Result<(), Box<dyn Error>> {
     Ok(())
