@@ -1,45 +1,17 @@
 use crate::prelude::*;
 
-// TODO:
-// - Meters: propagate clipping:
-//   - If one stage clips, all stages after it are marked red
-//   - If one track clips, all tracks that feed from it are marked red?
-
-pub const ACTIONS: [(&'static str, &'static str);2] = [
-    ("+/-",     "Adjust"),
-    ("Ins/Del", "Add/remove track"),
-];
-
 pub struct Mixer {
-    exited:          bool,
+    name:            String,
     jack:            Jack<Notifications>,
     tracks:          Vec<Track>,
     selected_track:  usize,
     selected_column: usize,
 }
 
-pub struct Track {
-    name:              String,
-    channels:          u8,
-    input_ports:       Vec<Port<AudioIn>>,
-    pre_gain_meter:    f64,
-    gain:              f64,
-    insert_ports:      Vec<Port<AudioOut>>,
-    return_ports:      Vec<Port<AudioIn>>,
-    post_gain_meter:   f64,
-    post_insert_meter: f64,
-    level:             f64,
-    pan:               f64,
-    output_ports:      Vec<Port<AudioOut>>,
-    post_fader_meter:  f64,
-    route:             String,
-}
-
 impl Mixer {
-
-    pub fn new () -> Result<Self, Box<dyn Error>> {
+    pub fn new (name: &str) -> Result<DynamicDevice<Self>, Box<dyn Error>> {
         let (client, status) = Client::new(
-            "bloop-mixer",
+            name,
             ClientOptions::NO_START_SERVER
         )?;
         let jack = client.activate_async(
@@ -50,8 +22,8 @@ impl Mixer {
                 }) as Box<dyn FnMut(&Client, &ProcessScope)->Control + Send>
             )
         )?;
-        Ok(Self {
-            exited:          false,
+        Ok(DynamicDevice::new(render, handle, |_|{}, Self {
+            name: name.into(),
             selected_column: 0,
             selected_track:  1,
             tracks: vec![
@@ -65,129 +37,74 @@ impl Mixer {
                 Track::new(&jack.as_client(), 2, "Mix")?,
             ],
             jack,
-        })
-    }
-
-}
-
-impl Track {
-    pub fn new (jack: &Client, channels: u8, name: &str) -> Result<Self, Box<dyn Error>> {
-        let mut input_ports  = vec![];
-        let mut insert_ports = vec![];
-        let mut return_ports = vec![];
-        let mut output_ports = vec![];
-        for channel in 1..=channels {
-            input_ports.push(jack.register_port(&format!("{name} [input {channel}]"),   AudioIn::default())?);
-            output_ports.push(jack.register_port(&format!("{name} [out {channel}]"),    AudioOut::default())?);
-            let insert_port = jack.register_port(&format!("{name} [pre {channel}]"),    AudioOut::default())?;
-            let return_port = jack.register_port(&format!("{name} [insert {channel}]"), AudioIn::default())?;
-            jack.connect_ports(&insert_port, &return_port)?;
-            insert_ports.push(insert_port);
-            return_ports.push(return_port);
-        }
-        Ok(Self {
-            name:              name.into(),
-            channels,
-            input_ports,
-            pre_gain_meter:    0.0,
-            gain:              0.0,
-            post_gain_meter:   0.0,
-            insert_ports,
-            return_ports,
-            post_insert_meter: 0.0,
-            level:             0.0,
-            pan:               0.0,
-            post_fader_meter:  0.0,
-            route:             "---".into(),
-            output_ports,
-        })
+        }))
     }
 }
 
-impl Exitable for Mixer {
-    fn exit (&mut self) {
-        self.exited = true
-    }
-    fn exited (&self) -> bool {
-        self.exited
-    }
-}
-
-impl WidgetRef for Mixer {
-    fn render_ref (&self, area: Rect, buf: &mut Buffer) {
-        use ratatui::style::Stylize;
-        draw_box(buf, area);
-        let x = area.x + 1;
-        let y = area.y + 1;
-        let h = area.height - 2;
-        for (i, track) in self.tracks.iter().enumerate() {
-            //buf.set_string(
-                //x, y + index as u16,
-                //&track.name, Style::default().bold().not_dim()
-            //);
-            for (j, (column, field)) in [
-                (0,  format!(" {:7} ",    track.name)),
-                (12, format!(" {:.1}dB ", track.gain)),
-                (22, format!(" [ ] ")),
-                (30, format!("  C  ")),
-                (35, format!(" {:.1}dB ", track.level)),
-                (45, format!(" [ ] ")),
-                (51, format!(" {:7} ",    track.route)),
-            ].into_iter().enumerate() {
-                buf.set_string(
-                    x + column as u16,
-                    y + i as u16,
-                    field,
-                    if self.selected_track == i && self.selected_column == j {
-                        Style::default().white().bold().not_dim()
-                    } else {
-                        Style::default().not_dim()
-                    }
-                );
-                //stdout.queue(move_to(column, row))?;
-                //if state.selected_track == i && state.selected_column == j {
-                    //stdout.queue(PrintStyledContent(field.to_string().bold().reverse()))?;
-                //} else {
-                    //stdout.queue(PrintStyledContent(field.to_string().bold()))?;
+pub fn render (state: &Mixer, buf: &mut Buffer, area: Rect) {
+    draw_box(buf, area);
+    let x = area.x + 1;
+    let y = area.y + 1;
+    let h = area.height - 2;
+    for (i, track) in state.tracks.iter().enumerate() {
+        //buf.set_string(
+            //x, y + index as u16,
+            //&track.name, Style::default().bold().not_dim()
+        //);
+        for (j, (column, field)) in [
+            (0,  format!(" {:7} ",    track.name)),
+            (12, format!(" {:.1}dB ", track.gain)),
+            (22, format!(" [ ] ")),
+            (30, format!("  C  ")),
+            (35, format!(" {:.1}dB ", track.level)),
+            (45, format!(" [ ] ")),
+            (51, format!(" {:7} ",    track.route)),
+        ].into_iter().enumerate() {
+            buf.set_string(
+                x + column as u16,
+                y + i as u16,
+                field,
+                if state.selected_track == i && state.selected_column == j {
+                    Style::default().white().bold().not_dim()
+                } else {
+                    Style::default().not_dim()
+                }
+            );
+            //stdout.queue(move_to(column, row))?;
+            //if state.selected_track == i && state.selected_column == j {
+                //stdout.queue(PrintStyledContent(field.to_string().bold().reverse()))?;
+            //} else {
+                //stdout.queue(PrintStyledContent(field.to_string().bold()))?;
+            //}
+            //fn render_meters (
+                //state:  &mut Mixer,
+                //stdout: &mut Stdout,
+                //offset: (u16, u16)
+            //) -> Result<(), Box<dyn Error>> {
+                //let move_to = |col, row| crossterm::cursor::MoveTo(offset.0 + col, offset.1 + row);
+                //for (i, track) in state.tracks.iter().enumerate() {
+                    //let row = (i + 1) as u16;
+                    //stdout
+                        //.queue(move_to(10, row))?.queue(PrintStyledContent("▁".green()))?
+                        //.queue(move_to(20, row))?.queue(PrintStyledContent("▁".green()))?
+                        //.queue(move_to(28, row))?.queue(PrintStyledContent("▁".green()))?
+                        //.queue(move_to(43, row))?.queue(PrintStyledContent("▁".green()))?;
                 //}
-                //fn render_meters (
-                    //state:  &mut Mixer,
-                    //stdout: &mut Stdout,
-                    //offset: (u16, u16)
-                //) -> Result<(), Box<dyn Error>> {
-                    //let move_to = |col, row| crossterm::cursor::MoveTo(offset.0 + col, offset.1 + row);
-                    //for (i, track) in state.tracks.iter().enumerate() {
-                        //let row = (i + 1) as u16;
-                        //stdout
-                            //.queue(move_to(10, row))?.queue(PrintStyledContent("▁".green()))?
-                            //.queue(move_to(20, row))?.queue(PrintStyledContent("▁".green()))?
-                            //.queue(move_to(28, row))?.queue(PrintStyledContent("▁".green()))?
-                            //.queue(move_to(43, row))?.queue(PrintStyledContent("▁".green()))?;
-                    //}
-                    //Ok(())
-                //}
-            }
+                //Ok(())
+            //}
         }
     }
 }
 
-
-impl HandleInput for Mixer {
-    fn handle (&mut self, event: &Event) -> Result<(), Box<dyn Error>> {
-        handle(self, event)
-    }
-}
-
-pub fn handle (state: &mut Mixer, event: &Event) -> Result<(), Box<dyn Error>> {
-
-    if let Event::Input(crossterm::event::Event::Key(event)) = event {
+pub fn handle (state: &mut Mixer, event: &EngineEvent) -> Result<(), Box<dyn Error>> {
+    if let EngineEvent::Input(crossterm::event::Event::Key(event)) = event {
 
         match event.code {
-            KeyCode::Char('c') => {
-                if event.modifiers == KeyModifiers::CONTROL {
-                    state.exit();
-                }
-            },
+            //KeyCode::Char('c') => {
+                //if event.modifiers == KeyModifiers::CONTROL {
+                    //state.exit();
+                //}
+            //},
             KeyCode::Down => {
                 state.selected_track = (state.selected_track + 1) % state.tracks.len();
                 println!("{}", state.selected_track);
@@ -222,6 +139,67 @@ pub fn handle (state: &mut Mixer, event: &Event) -> Result<(), Box<dyn Error>> {
     }
 
     Ok(())
+}
+
+// TODO:
+// - Meters: propagate clipping:
+//   - If one stage clips, all stages after it are marked red
+//   - If one track clips, all tracks that feed from it are marked red?
+
+pub const ACTIONS: [(&'static str, &'static str);2] = [
+    ("+/-",     "Adjust"),
+    ("Ins/Del", "Add/remove track"),
+];
+
+pub struct Track {
+    name:              String,
+    channels:          u8,
+    input_ports:       Vec<Port<AudioIn>>,
+    pre_gain_meter:    f64,
+    gain:              f64,
+    insert_ports:      Vec<Port<AudioOut>>,
+    return_ports:      Vec<Port<AudioIn>>,
+    post_gain_meter:   f64,
+    post_insert_meter: f64,
+    level:             f64,
+    pan:               f64,
+    output_ports:      Vec<Port<AudioOut>>,
+    post_fader_meter:  f64,
+    route:             String,
+}
+
+impl Track {
+    pub fn new (jack: &Client, channels: u8, name: &str) -> Result<Self, Box<dyn Error>> {
+        let mut input_ports  = vec![];
+        let mut insert_ports = vec![];
+        let mut return_ports = vec![];
+        let mut output_ports = vec![];
+        for channel in 1..=channels {
+            input_ports.push(jack.register_port(&format!("{name} [input {channel}]"),   AudioIn::default())?);
+            output_ports.push(jack.register_port(&format!("{name} [out {channel}]"),    AudioOut::default())?);
+            let insert_port = jack.register_port(&format!("{name} [pre {channel}]"),    AudioOut::default())?;
+            let return_port = jack.register_port(&format!("{name} [insert {channel}]"), AudioIn::default())?;
+            jack.connect_ports(&insert_port, &return_port)?;
+            insert_ports.push(insert_port);
+            return_ports.push(return_port);
+        }
+        Ok(Self {
+            name:              name.into(),
+            channels,
+            input_ports,
+            pre_gain_meter:    0.0,
+            gain:              0.0,
+            post_gain_meter:   0.0,
+            insert_ports,
+            return_ports,
+            post_insert_meter: 0.0,
+            level:             0.0,
+            pan:               0.0,
+            post_fader_meter:  0.0,
+            route:             "---".into(),
+            output_ports,
+        })
+    }
 }
 
 pub struct Notifications;
