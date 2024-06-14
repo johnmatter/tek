@@ -18,6 +18,7 @@ impl Device for Rows {
             match event {
                 EngineEvent::Input(Event::Key(KeyEvent { code: KeyCode::Esc, .. })) => {
                     self.focused = true;
+                    self.items[self.focus].handle(&EngineEvent::Blur)?;
                     Ok(())
                 },
                 _ => self.items[self.focus].handle(event)
@@ -39,9 +40,11 @@ impl Device for Rows {
                     },
                     Event::Key(KeyEvent { code: KeyCode::Enter, .. }) => {
                         self.focused = false;
+                        self.items[self.focus].handle(&EngineEvent::Focus)?;
                     },
                     Event::Key(KeyEvent { code: KeyCode::Esc, .. }) => {
                         self.focused = true;
+                        self.items[self.focus].handle(&EngineEvent::Blur)?;
                     },
                     _ => {
                         println!("{event:?}");
@@ -63,7 +66,7 @@ impl Device for Rows {
                 height: area.height - h
             })?;
             if self.focused && i == self.focus {
-                draw_box_styled(buf, result, Some(Style::default().gray().bold().not_dim()))
+                draw_box_styled(buf, result, Some(Style::default().green().dim().bold()))
             }
             w = w.max(result.width);
             h = h + result.height;

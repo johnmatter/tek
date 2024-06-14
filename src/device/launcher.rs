@@ -12,6 +12,13 @@ impl Launcher {
     }
 }
 
+pub fn process (
+    client: &Client,
+    scope:  &ProcessScope
+) -> Control {
+    Control::Continue
+}
+
 pub fn render (state: &Launcher, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
     Ok(Rect::default())
 }

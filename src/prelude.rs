@@ -57,6 +57,6 @@ pub use crate::render::*;
 pub use crate::device::{
     Device,
     DynamicDevice,
-    EngineEvent
+    EngineEvent,
 };
 pub type Usually<T> = Result<T, Box<dyn Error>>;

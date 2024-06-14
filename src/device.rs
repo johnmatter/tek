@@ -165,6 +165,10 @@ pub enum EngineEvent {
     Update,
     /// Update the whole form.
     Redraw,
+    /// Device gains focus
+    Focus,
+    /// Device loses focus
+    Blur,
 }
 
 pub fn activate_jack_client <N: NotificationHandler + Sync + 'static> (
