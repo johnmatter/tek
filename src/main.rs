@@ -35,6 +35,6 @@ fn main () -> Result<(), Box<dyn Error>> {
         //Box::new(Mixer::new("Mixer#000")?),
         Box::new(Sequencer::new("Melody#000")?),
         Box::new(Transport::new("Transport")?),
-        Box::new(Sequencer::new("Rhythm#000")?),
+        //Box::new(Sequencer::new("Rhythm#000")?),
     ]))
 }
