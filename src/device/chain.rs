@@ -7,17 +7,14 @@ pub struct Chain {
 
 impl Chain {
     pub fn new (name: &str, devices: Vec<Box<dyn Device>>) -> Result<DynamicDevice<Self>, Box<dyn Error>> {
-        Ok(DynamicDevice::new(render, handle, |_|{}, Self {
+        Ok(DynamicDevice::new(render, handle, process, Self {
             name: name.into(),
             devices
         }))
     }
 }
 
-pub fn process (
-    client: &Client,
-    scope:  &ProcessScope
-) -> Control {
+pub fn process (state: &mut Chain, client: &Client, scope: &ProcessScope) -> Control {
     Control::Continue
 }
 
@@ -54,6 +51,6 @@ pub fn render (state: &Chain, buf: &mut Buffer, area: Rect)
     Ok(Rect { x: area.x, y: area.y, width: x, height: y })
 }
 
-pub fn handle (state: &mut Chain, event: &EngineEvent) -> Result<(), Box<dyn Error>> {
+pub fn handle (state: &mut Chain, event: &AppEvent) -> Result<(), Box<dyn Error>> {
     Ok(())
 }

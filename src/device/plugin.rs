@@ -6,10 +6,14 @@ pub struct Plugin {
 
 impl Plugin {
     pub fn new (name: &str) -> Result<DynamicDevice<Self>, Box<dyn Error>> {
-        Ok(DynamicDevice::new(render, handle, |_|{}, Self {
+        Ok(DynamicDevice::new(render, handle, process, Self {
             name: name.into()
         }))
     }
+}
+
+pub fn process (state: &mut Plugin, client: &Client, scope: &ProcessScope) -> Control {
+    Control::Continue
 }
 
 pub fn render (state: &Plugin, buf: &mut Buffer, Rect { x, y, width, height }: Rect)
@@ -27,6 +31,6 @@ pub fn render (state: &Plugin, buf: &mut Buffer, Rect { x, y, width, height }: R
     Ok(Rect { x, y, width: 40, height: 7 })
 }
 
-pub fn handle (state: &mut Plugin, event: &EngineEvent) -> Result<(), Box<dyn Error>> {
+pub fn handle (state: &mut Plugin, event: &AppEvent) -> Result<(), Box<dyn Error>> {
     Ok(())
 }

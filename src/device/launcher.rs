@@ -6,7 +6,7 @@ pub struct Launcher {
 
 impl Launcher {
     pub fn new (name: &str) -> Result<DynamicDevice<Self>, Box<dyn Error>> {
-        Ok(DynamicDevice::new(render, handle, |_|{}, Self {
+        Ok(DynamicDevice::new(render, handle, Self {
             name: name.into(),
         }))
     }
