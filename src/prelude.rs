@@ -74,10 +74,13 @@ pub use jack::{
     PortId,
     ProcessHandler,
     ProcessScope,
+    RawMidi,
     Transport,
     TransportState,
     TransportStatePosition
 };
+
+pub type BoxedNotificationHandler = Box<dyn Fn(AppEvent) + Send>;
 
 pub type BoxedProcessHandler = Box<dyn FnMut(&Client, &ProcessScope)-> Control + Send>;
 

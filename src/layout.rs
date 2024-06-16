@@ -66,7 +66,7 @@ impl Device for Rows {
                 height: area.height - h
             })?;
             if self.focused && i == self.focus {
-                draw_box_styled(buf, result, Some(Style::default().green().dim().bold()))
+                draw_box_styled(buf, result, Some(Style::default().green().dim().bold()));
             }
             w = w.max(result.width);
             h = h + result.height;
@@ -111,7 +111,7 @@ impl Device for Columns {
                 height: area.height
             })?;
             if self.focused && i == self.focus {
-                draw_box_styled(buf, result, Some(Style::default().yellow()))
+                draw_box_styled(buf, result, Some(Style::default().yellow()));
             }
             w = w + result.width;
             h = h.max(result.height);
