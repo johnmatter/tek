@@ -17,7 +17,7 @@ use crate::device::{Sequencer, Transport};
 use crate::layout::Rows;
 
 fn main () -> Result<(), Box<dyn Error>> {
-    let cli = cli::Cli::parse();
+    let _cli = cli::Cli::parse();
     let xdg = microxdg::XdgApp::new("dawdle")?;
     crate::config::create_dirs(&xdg)?;
     //crate::device::run(Sequencer::new("Rhythm#000")?)

@@ -1,5 +1,5 @@
 [package]
-name = "bloop"
+name = "tek"
 edition = "2021"
 
 [dependencies]
