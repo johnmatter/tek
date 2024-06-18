@@ -13,8 +13,8 @@ pub mod config;
 pub mod layout;
 pub mod time;
 
-use crate::device::{Sequencer, Transport};
-use crate::layout::Rows;
+use crate::device::*;
+use crate::layout::*;
 
 fn main () -> Result<(), Box<dyn Error>> {
     let _cli = cli::Cli::parse();
@@ -33,8 +33,12 @@ fn main () -> Result<(), Box<dyn Error>> {
             //])?),
         //])),
         //Box::new(Mixer::new("Mixer#000")?),
-        Box::new(Sequencer::new("Melody#000")?),
         Box::new(Transport::new("Transport")?),
+        Box::new(Columns::new(true, vec![
+            Box::new(Sequencer::new("Melody#000")?),
+            Box::new(Sequencer::new("Melody#001")?),
+            Box::new(Sequencer::new("Rhythm#000")?),
+        ])),
         //Box::new(Sequencer::new("Rhythm#000")?),
     ]))
 }

@@ -29,9 +29,9 @@ impl Mixer {
 }
 
 pub fn process (
-    mixer:  &mut Mixer,
-    client: &Client,
-    scope:  &ProcessScope
+    _: &mut Mixer,
+    _: &Client,
+    _: &ProcessScope
 ) -> Control {
     Control::Continue
 }

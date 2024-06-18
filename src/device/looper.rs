@@ -12,28 +12,15 @@ impl Looper {
     }
 }
 
-pub fn process (
-    state:  &mut Looper,
-    client: &Client,
-    scope:  &ProcessScope
-) -> Control {
+pub fn process (_: &mut Looper, _: &Client, _: &ProcessScope) -> Control {
     Control::Continue
 }
 
-pub fn render (state: &Looper, buf: &mut Buffer, area: Rect)
-    -> Usually<Rect>
-{
-    //let move_to = |col, row| MoveTo(offset.0 + col, offset.1 + row);
-    //stdout
-        //.queue(move_to(0,  0))?.queue(Print(" Name       Input   Length     Route"))?
-        //.queue(move_to(0,  1))?.queue(PrintStyledContent(" Metronome  [ ]     ████       Track 1".bold()))?
-        //.queue(move_to(0,  2))?.queue(PrintStyledContent(" Loop 1     [ ]     ████       Track 1".bold()))?
-        //.queue(move_to(0,  3))?.queue(PrintStyledContent(" Loop 2     [ ]     ████████   Track 2".bold()))?
-        //.queue(move_to(0,  4))?.queue(PrintStyledContent(" Loop 3     [ ]     ████████   Track 3".bold()))?;
+pub fn render (_: &Looper, _: &mut Buffer, _: Rect) -> Usually<Rect> {
     Ok(Rect::default())
 }
 
-pub fn handle (state: &mut Looper, event: &AppEvent) -> Result<(), Box<dyn Error>> {
+pub fn handle (_: &mut Looper, _: &AppEvent) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
