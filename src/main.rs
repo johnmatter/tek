@@ -26,7 +26,10 @@ fn main () -> Result<(), Box<dyn Error>> {
     crate::device::run(Rows::new(false, vec![
         Box::new(transport),
         Box::new(Columns::new(false, vec![
-            Box::new(Sequencer::new("Melody#000", &timebase)?),
+            Box::new(Chain::new("Chain#0000", vec![
+                Box::new(Sequencer::new("Melody#000", &timebase)?),
+                Box::new(Plugin::new("Plugin#000")?),
+            ])?),
             Box::new(Sequencer::new("Melody#001", &timebase)?),
             Box::new(Sequencer::new("Rhythm#000", &timebase)?),
         ])),

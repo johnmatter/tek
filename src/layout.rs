@@ -31,12 +31,12 @@ impl Device for Rows {
                     true
                 },
                 Event::Key(KeyEvent { code: KeyCode::Enter, .. }) => {
-                    self.focused = false;
+                    self.focused = true;
                     self.items[self.focus].handle(&AppEvent::Focus)?;
                     true
                 },
                 Event::Key(KeyEvent { code: KeyCode::Esc, .. }) => {
-                    self.focused = true;
+                    self.focused = false;
                     self.items[self.focus].handle(&AppEvent::Blur)?;
                     true
                 },

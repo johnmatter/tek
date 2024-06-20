@@ -12,3 +12,6 @@ microxdg = "0.1.2"
 toml = "0.8.12"
 better-panic = "0.3.0"
 midly = "0.5"
+
+vst = "0.4.0"
+#vst3 = "0.1.0"
