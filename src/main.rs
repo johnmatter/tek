@@ -23,7 +23,7 @@ fn main () -> Result<(), Box<dyn Error>> {
     //crate::device::run(Sequencer::new("Rhythm#000")?)
     let transport = Transport::new("Transport")?;
     let timebase  = transport.state.lock().unwrap().timebase();
-    crate::device::run(Rows::new(false, vec![
+    crate::device::run(Rows::new(true, vec![
         Box::new(transport),
         Box::new(Columns::new(false, vec![
             Box::new(Chain::new("Chain#0000", vec![

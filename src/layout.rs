@@ -18,11 +18,12 @@ fn handle_focus <T: Device + Focus> (
     event:  &AppEvent,
     keymap: &[KeyBinding<T>]
 ) -> Usually<bool> {
-    return Ok(if let Some(focused) = state.focused_mut() {
+    let handled = if let Some(focused) = state.focused_mut() {
         focused.handle(event)
     } else {
         Ok(false)
-    }? || handle_keymap(
+    };
+    return Ok(handled? || handle_keymap(
         state, event, keymap
     )?)
 }
@@ -154,18 +155,17 @@ impl Device for Rows {
                 width:  area.width,
                 height: area.height - h
             })?;
-            if !self.focused && i == self.focus {
-                draw_box_styled(buf, result, Some(Style::default().green().dim().bold()));
+            if i == self.focus {
+                draw_box_styled(buf, result, Some(if true || self.focused {
+                    Style::default().green()
+                } else {
+                    Style::default()
+                }));
             }
             w = w.max(result.width);
             h = h + result.height;
         }
-        Ok(Rect {
-            x: area.x,
-            y: area.y,
-            width:  w,
-            height: h
-        })
+        Ok(Rect { x: area.x, y: area.y, width: w, height: h })
     }
 }
 
@@ -193,17 +193,16 @@ impl Device for Columns {
                 width: area.width - w,
                 height: area.height
             })?;
-            if !self.focused && i == self.focus {
-                draw_box_styled(buf, result, Some(Style::default().green()));
+            if i == self.focus {
+                draw_box_styled(buf, result, Some(if true || self.focused {
+                    Style::default().green()
+                } else {
+                    Style::default()
+                }));
             }
             w = w + result.width;
             h = h.max(result.height);
         }
-        Ok(Rect {
-            x: area.x,
-            y: area.y,
-            width:  w,
-            height: h
-        })
+        Ok(Rect { x: area.x, y: area.y, width: w, height: h })
     }
 }
