@@ -21,7 +21,7 @@ use crossterm::event;
 pub fn run (device: impl Device + Send + Sync + 'static) -> Result<(), Box<dyn Error>> {
     let device = Arc::new(Mutex::new(device));
     let exited = Arc::new(AtomicBool::new(false));
-    let input_thread = {
+    let _input_thread = {
         let poll = std::time::Duration::from_millis(100);
         let exited = exited.clone();
         let device = device.clone();

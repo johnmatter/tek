@@ -16,7 +16,7 @@ pub fn process (_: &mut Plugin, _: &Client, _: &ProcessScope) -> Control {
     Control::Continue
 }
 
-pub fn render (state: &Plugin, buf: &mut Buffer, Rect { x, y, width, height }: Rect)
+pub fn render (state: &Plugin, buf: &mut Buffer, Rect { x, y, .. }: Rect)
     -> Usually<Rect>
 {
     let style = Style::default().gray();

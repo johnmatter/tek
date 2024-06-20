@@ -48,7 +48,7 @@ pub fn render (state: &Mixer, buf: &mut Buffer, mut area: Rect)
     draw_box(buf, area);
     let x = area.x + 1;
     let y = area.y + 1;
-    let h = area.height - 2;
+    let _h = area.height - 2;
     for (i, track) in state.tracks.iter().enumerate() {
         //buf.set_string(
             //x, y + index as u16,
