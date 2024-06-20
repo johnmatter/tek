@@ -12,7 +12,10 @@ pub use crate::time::*;
 
 pub use crate::layout::{
     Rows,
-    Columns
+    Columns,
+    Focus,
+    FocusEvent,
+    handle_focus
 };
 
 pub use std::error::Error;

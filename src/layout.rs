@@ -6,14 +6,14 @@ pub trait Focus {
     fn handle_focus (&mut self, event: &FocusEvent) -> Usually<bool>;
 }
 
-enum FocusEvent {
+pub enum FocusEvent {
     Forward,
     Backward,
     Inward,
     Outward,
 }
 
-fn handle_focus <T: Device + Focus> (
+pub fn handle_focus <T: Focus> (
     state:  &mut T,
     event:  &AppEvent,
     keymap: &[KeyBinding<T>]
@@ -156,12 +156,12 @@ impl Device for Rows {
                 height: area.height - h
             })?;
             if i == self.focus {
-                draw_box_styled(buf, result, Some(if true || self.focused {
-                    Style::default().green()
+                if self.focused {
+                    draw_box_styled(buf, result, Some(Style::default().green().not_dim()))
                 } else {
-                    Style::default()
-                }));
-            }
+                    draw_box_styled_dotted(buf, result, Some(Style::default().green().dim()))
+                };
+            };
             w = w.max(result.width);
             h = h + result.height;
         }
@@ -194,12 +194,12 @@ impl Device for Columns {
                 height: area.height
             })?;
             if i == self.focus {
-                draw_box_styled(buf, result, Some(if true || self.focused {
-                    Style::default().green()
+                if self.focused {
+                    draw_box_styled(buf, result, Some(Style::default().green().not_dim()))
                 } else {
-                    Style::default()
-                }));
-            }
+                    draw_box_styled_dotted(buf, result, Some(Style::default().green().dim()))
+                };
+            };
             w = w + result.width;
             h = h.max(result.height);
         }
