@@ -33,7 +33,11 @@ pub use std::time::Duration;
 pub use std::sync::{
     Arc,
     Mutex,
-    atomic::{AtomicBool, Ordering}, 
+    atomic::{
+        Ordering,
+        AtomicBool,
+        AtomicUsize
+    }, 
     mpsc::{self, channel, Sender, Receiver}
 };
 

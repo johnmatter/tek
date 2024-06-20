@@ -21,8 +21,8 @@ fn main () -> Result<(), Box<dyn Error>> {
     let xdg = microxdg::XdgApp::new("dawdle")?;
     crate::config::create_dirs(&xdg)?;
     //crate::device::run(Sequencer::new("Rhythm#000")?)
-    const transport = Transport::new("Transport")?;
-    const timebase  = transport.timebase.clone();
+    let transport = Transport::new("Transport")?;
+    let timebase  = transport.state.lock().unwrap().timebase();
     crate::device::run(Rows::new(true, vec![
         Box::new(transport),
         Box::new(Columns::new(true, vec![
