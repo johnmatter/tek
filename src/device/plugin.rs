@@ -31,6 +31,6 @@ pub fn render (state: &Plugin, buf: &mut Buffer, Rect { x, y, .. }: Rect)
     Ok(Rect { x, y, width: 40, height: 7 })
 }
 
-pub fn handle (_: &mut Plugin, _: &AppEvent) -> Result<(), Box<dyn Error>> {
-    Ok(())
+pub fn handle (_: &mut Plugin, _: &AppEvent) -> Usually<bool> {
+    Ok(false)
 }

@@ -237,8 +237,8 @@ pub fn render (state: &Transport, buf: &mut Buffer, mut area: Rect)
     //Ok(())
 //}
 
-pub fn handle (_: &mut Transport, _: &AppEvent) -> Result<(), Box<dyn Error>> {
-    Ok(())
+pub fn handle (_: &mut Transport, _: &AppEvent) -> Usually<bool> {
+    Ok(false)
 }
 
 pub const ACTIONS: [(&'static str, &'static str);4] = [

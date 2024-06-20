@@ -13,45 +13,39 @@ impl Rows {
 }
 
 impl Device for Rows {
-    fn handle (&mut self, event: &AppEvent) -> Usually<()> {
-        if !self.focused {
-            match event {
-                AppEvent::Input(Event::Key(KeyEvent { code: KeyCode::Esc, .. })) => {
+    fn handle (&mut self, event: &AppEvent) -> Usually<bool> {
+        Ok(self.items[self.focus].handle(event)? || match event {
+            AppEvent::Input(event) => match event {
+                Event::Key(KeyEvent { code: KeyCode::Up, .. }) => {
+                    if self.focus == 0 {
+                        self.focus = self.items.len();
+                    }
+                    self.focus = self.focus - 1;
+                    true
+                },
+                Event::Key(KeyEvent { code: KeyCode::Down, .. }) => {
+                    self.focus = self.focus + 1;
+                    if self.focus >= self.items.len() {
+                        self.focus = 0;
+                    }
+                    true
+                },
+                Event::Key(KeyEvent { code: KeyCode::Enter, .. }) => {
+                    self.focused = false;
+                    self.items[self.focus].handle(&AppEvent::Focus)?;
+                    true
+                },
+                Event::Key(KeyEvent { code: KeyCode::Esc, .. }) => {
                     self.focused = true;
                     self.items[self.focus].handle(&AppEvent::Blur)?;
-                    Ok(())
+                    true
                 },
-                _ => self.items[self.focus].handle(event)
-            }
-        } else {
-            match event {
-                AppEvent::Input(event) => match event {
-                    Event::Key(KeyEvent { code: KeyCode::Up, .. }) => {
-                        if self.focus == 0 {
-                            self.focus = self.items.len();
-                        }
-                        self.focus = self.focus - 1;
-                    },
-                    Event::Key(KeyEvent { code: KeyCode::Down, .. }) => {
-                        self.focus = self.focus + 1;
-                        if self.focus >= self.items.len() {
-                            self.focus = 0;
-                        }
-                    },
-                    Event::Key(KeyEvent { code: KeyCode::Enter, .. }) => {
-                        self.focused = false;
-                        self.items[self.focus].handle(&AppEvent::Focus)?;
-                    },
-                    Event::Key(KeyEvent { code: KeyCode::Esc, .. }) => {
-                        self.focused = true;
-                        self.items[self.focus].handle(&AppEvent::Blur)?;
-                    },
-                    _ => {}
-                },
-                _ => {}
-            }
-            Ok(())
-        }
+                _ => {
+                    false
+                }
+            },
+            _ => false
+        })
     }
     fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
         let mut w = 0u16;
@@ -91,45 +85,37 @@ impl Columns {
 }
 
 impl Device for Columns {
-    fn handle (&mut self, event: &AppEvent) -> Usually<()> {
-        if !self.focused {
-            match event {
-                AppEvent::Input(Event::Key(KeyEvent { code: KeyCode::Esc, .. })) => {
+    fn handle (&mut self, event: &AppEvent) -> Usually<bool> {
+        Ok(self.items[self.focus].handle(event)? || match event {
+            AppEvent::Input(event) => match event {
+                Event::Key(KeyEvent { code: KeyCode::Left, .. }) => {
+                    if self.focus == 0 {
+                        self.focus = self.items.len();
+                    }
+                    self.focus = self.focus - 1;
+                    true
+                },
+                Event::Key(KeyEvent { code: KeyCode::Right, .. }) => {
+                    self.focus = self.focus + 1;
+                    if self.focus >= self.items.len() {
+                        self.focus = 0;
+                    }
+                    true
+                },
+                Event::Key(KeyEvent { code: KeyCode::Enter, .. }) => {
+                    self.focused = false;
+                    self.items[self.focus].handle(&AppEvent::Focus)?;
+                    true
+                },
+                Event::Key(KeyEvent { code: KeyCode::Esc, .. }) => {
                     self.focused = true;
                     self.items[self.focus].handle(&AppEvent::Blur)?;
-                    Ok(())
+                    true
                 },
-                _ => self.items[self.focus].handle(event)
-            }
-        } else {
-            match event {
-                AppEvent::Input(event) => match event {
-                    Event::Key(KeyEvent { code: KeyCode::Left, .. }) => {
-                        if self.focus == 0 {
-                            self.focus = self.items.len();
-                        }
-                        self.focus = self.focus - 1;
-                    },
-                    Event::Key(KeyEvent { code: KeyCode::Right, .. }) => {
-                        self.focus = self.focus + 1;
-                        if self.focus >= self.items.len() {
-                            self.focus = 0;
-                        }
-                    },
-                    Event::Key(KeyEvent { code: KeyCode::Enter, .. }) => {
-                        self.focused = false;
-                        self.items[self.focus].handle(&AppEvent::Focus)?;
-                    },
-                    Event::Key(KeyEvent { code: KeyCode::Esc, .. }) => {
-                        self.focused = true;
-                        self.items[self.focus].handle(&AppEvent::Blur)?;
-                    },
-                    _ => {}
-                },
-                _ => {}
-            }
-            Ok(())
-        }
+                _ => false
+            },
+            _ => false
+        })
     }
     fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
         let mut w = 0u16;

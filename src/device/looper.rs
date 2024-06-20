@@ -20,8 +20,8 @@ pub fn render (_: &Looper, _: &mut Buffer, _: Rect) -> Usually<Rect> {
     Ok(Rect::default())
 }
 
-pub fn handle (_: &mut Looper, _: &AppEvent) -> Result<(), Box<dyn Error>> {
-    Ok(())
+pub fn handle (_: &mut Looper, _: &AppEvent) -> Usually<bool> {
+    Ok(false)
 }
 
 pub const ACTIONS: [(&'static str, &'static str);1] = [
