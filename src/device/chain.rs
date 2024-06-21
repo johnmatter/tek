@@ -48,11 +48,11 @@ pub fn render (state: &Chain, buf: &mut Buffer, area: Rect)
         },
         ChainView::Column => {
             let (area, areas) = draw_column(&state.items, buf, area, 0)?;
-            draw_box_styled(buf, area, Some(if state.focused {
-                Style::default().dim()
-            } else {
-                Style::default().not_dim()
-            }));
+            //draw_box_styled(buf, area, Some(if state.focused {
+                //Style::default().dim()
+            //} else {
+                //Style::default().not_dim()
+            //}));
             draw_box_styled(buf, areas[state.focus], Some(if state.focused {
                 Style::default().green().not_dim()
             } else {

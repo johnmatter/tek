@@ -23,7 +23,7 @@ fn main () -> Result<(), Box<dyn Error>> {
     let transport = Transport::new("Transport")?;
     let timebase  = transport.state.lock().unwrap().timebase();
     crate::device::run(Chain::new("Chain#0000", vec![
-        Box::new(Sequencer::new("Melody#000", &timebase)?),
+        Box::new(Sequencer::new("Phrase#000", &timebase)?),
         Box::new(Plugin::new("Plugin#000")?),
     ])?)
 }

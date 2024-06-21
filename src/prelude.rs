@@ -128,8 +128,7 @@ pub fn handle_keymap <T> (
         AppEvent::Input(Event::Key(event)) => {
             for (code, modifiers, _, _, command) in keymap.iter() {
                 if *code == event.code && modifiers.bits() == event.modifiers.bits() {
-                    command(state);
-                    return Ok(true)
+                    return command(state)
                 }
             }
         },
