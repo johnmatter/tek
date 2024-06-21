@@ -72,12 +72,12 @@ pub fn render (state: &Transport, buf: &mut Buffer, mut area: Rect)
         "STOP",
         "REC",
         "DUB",
-        "0.0.00",
-        "0:00.000",
         &format!("BPM {:03}.{:03}",
             state.timebase.tempo() / 1000,
             state.timebase.tempo() % 1000,
-        )
+        ),
+        "0.0+00",
+        "0:00.000",
     ].iter() {
         buf.set_string(area.x + x, area.y + 1, button, label);
         x = x + button.len() as u16 + 1;

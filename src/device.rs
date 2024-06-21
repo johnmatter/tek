@@ -7,6 +7,7 @@ mod sampler;
 mod mixer;
 mod looper;
 mod plugin;
+mod launcher;
 
 pub use self::transport::Transport;
 pub use self::chain::Chain;
@@ -15,6 +16,7 @@ pub use self::sampler::Sampler;
 pub use self::mixer::Mixer;
 pub use self::looper::Looper;
 pub use self::plugin::Plugin;
+pub use self::launcher::Launcher;
 
 use crossterm::event;
 
