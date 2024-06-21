@@ -25,8 +25,8 @@ pub fn draw_box_styled (buffer: &mut Buffer, area: Rect, style: Option<Style>) -
     let bottom = format!("╰{}╯", "─".repeat((area.width - 2).into()));
     buffer.set_string(area.x, area.y, top, style);
     for y in (area.y + 1)..(area.y + area.height - 1) {
-        buffer.set_string(area.x, y, format!("┇"), style);
-        buffer.set_string(area.x + area.width - 1, y, format!("┇"), style);
+        buffer.set_string(area.x, y, format!("│"), style);
+        buffer.set_string(area.x + area.width - 1, y, format!("│"), style);
     }
     buffer.set_string(area.x, area.y + area.height - 1, bottom, style);
     area
