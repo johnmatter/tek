@@ -17,7 +17,11 @@ pub use crate::layout::{
     FocusColumn,
     Focus,
     FocusEvent,
-    handle_focus
+    handle_focus,
+    draw_box,
+    draw_box_styled,
+    draw_row,
+    draw_column,
 };
 
 pub use std::error::Error;
