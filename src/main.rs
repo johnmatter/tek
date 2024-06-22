@@ -12,6 +12,7 @@ pub mod draw;
 pub mod config;
 pub mod layout;
 pub mod time;
+pub mod port;
 
 use crate::device::*;
 use crate::layout::*;

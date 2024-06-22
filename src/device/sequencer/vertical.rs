@@ -7,17 +7,23 @@ pub fn draw_vertical (
     mut area: Rect,
     beat: usize
 ) -> Usually<Rect> {
-    let ppq = s.timebase.ppq() as u32;
     area.x = area.x + 13;
+    let Rect { x, y, .. } = area;
+    keys(s, buf, area, beat);
+    steps(s, buf, area, beat);
+    let height = (s.time_axis.1-s.time_axis.0)/2;
+    footer(s, buf, x, y, height);
+    playhead(s, buf, x, y);
+    Ok(Rect { x, y, width: area.width, height: height + 1 })
+}
 
-    draw_keys_vertical(s, buf, area, beat);
-
+fn steps (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
+    let ppq = s.timebase.ppq() as u32;
+    let bw = Style::default().dim().on_black();
+    let bg = Style::default().on_black();
     let Rect { x, y, .. } = area;
     let (time0, time1) = s.time_axis;
     let (note0, note1) = s.note_axis;
-    let bw = Style::default().dim().on_black();
-    let bg = Style::default().on_black();
-
     for step in time0..time1 {
         let y = y - time0 + step / 2;
         let step = step as usize;
@@ -56,8 +62,9 @@ pub fn draw_vertical (
             }
         }
     }
+}
 
-    let height = (time1-time0)/2;
+fn footer (s: &Sequencer, buf: &mut Buffer, x: u16, y: u16, height: u16) {
     buf.set_string(x + 2, y + height + 1, format!(
         "Q 1/{} | N {} ({}-{}) | T {} ({}-{})",
         4 * s.resolution,
@@ -68,16 +75,18 @@ pub fn draw_vertical (
         s.time_axis.0 + 1,
         s.time_axis.1,
     ), Style::default().dim());
+}
+
+fn playhead (s: &Sequencer, buf: &mut Buffer, x: u16, y: u16) {
     buf.set_string(
         x + 5 + s.note_cursor,
         y + s.time_cursor / 2,
         if s.time_cursor % 2 == 0 { "▀" } else { "▄" },
         Style::default()
     );
-    Ok(Rect { x, y, width: area.width, height: height + 1 })
 }
 
-fn draw_keys_vertical (s: &Sequencer, buf: &mut Buffer, mut area: Rect, beat: usize) {
+fn keys (s: &Sequencer, buf: &mut Buffer, mut area: Rect, beat: usize) {
     let ppq = s.timebase.ppq() as u32;
     let Rect { x, y, .. } = area;
     let (note0, note1) = s.note_axis;

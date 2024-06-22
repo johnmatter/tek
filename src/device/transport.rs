@@ -15,15 +15,9 @@ impl Transport {
         DynamicDevice::new(render, handle, process, Self {
             name: name.into(),
             timebase: Arc::new(Timebase {
-                rate:  AtomicUsize::new(
-                    transport.query()?.pos.frame_rate().map(|x|x as usize).unwrap_or(0)
-                ),
-                tempo: AtomicUsize::new(
-                    113000
-                ),
-                ppq:   AtomicUsize::new(
-                    96
-                ),
+                rate:  AtomicUsize::new(client.sample_rate()),
+                tempo: AtomicUsize::new(113000),
+                ppq:   AtomicUsize::new(96),
             }),
             transport
         }).activate(client)
