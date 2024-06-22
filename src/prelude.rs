@@ -3,7 +3,6 @@ pub type Usually<T> = Result<T, Box<dyn Error>>;
 pub use crate::draw::*;
 pub use crate::device::*;
 pub use crate::time::*;
-pub use crate::port::*;
 pub use crate::layout::*;
 
 pub use std::error::Error;

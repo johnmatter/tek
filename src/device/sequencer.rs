@@ -13,9 +13,14 @@ mod vertical;
 use vertical::*;
 
 pub struct Sequencer {
-    name:       String,
+    name:        String,
     /// JACK transport handle.
-    transport:  ::jack::Transport,
+    transport:   ::jack::Transport,
+    /// JACK MIDI input port that will be created.
+    input_port:  Port<MidiIn>,
+    /// JACK MIDI output port that will be created.
+    output_port: Port<MidiOut>,
+
     /// Holds info about tempo
     timebase:   Arc<Timebase>,
     /// Sequencer resolution, e.g. 16 steps per beat.
@@ -24,29 +29,21 @@ pub struct Sequencer {
     /// Steps in sequence, e.g. 64 16ths = 4 beat loop.
     /// FIXME: play start / end / loop in ppm
     steps:      usize,
-
-    /// JACK MIDI input port that will be created.
-    input_port:     Port<MidiIn>,
-    /// Port name patterns to connect to.
-    input_connect:  Vec<String>,
-    /// Play input through output.
-    monitoring:     bool,
-    /// Red keys on piano roll.
-    notes_on:       Vec<bool>,
-    /// Write input to sequence.
-    recording:      bool,
     /// Sequence selector
-    sequence:       usize,
+    sequence:   usize,
     /// Map: tick -> MIDI events at tick
-    sequences:      Vec<Sequence>,
-    /// Don't delete when recording.
-    overdub:        bool,
+    sequences:  Vec<Sequence>,
+    /// Red keys on piano roll.
+    notes_on:   Vec<bool>,
+
     /// Play sequence to output.
-    playing:        bool,
-    /// JACK MIDI output port that will be created.
-    output_port:    Port<MidiOut>,
-    /// Port name patterns to connect to.
-    output_connect: Vec<String>,
+    playing:    TransportState,
+    /// Play input through output.
+    monitoring: bool,
+    /// Write input to sequence.
+    recording:  bool,
+    /// Don't delete when recording.
+    overdub:    bool,
 
     /// Display mode
     mode:        SequencerView,
@@ -71,130 +68,101 @@ enum SequencerView {
 impl Sequencer {
     pub fn new (name: &str, timebase: &Arc<Timebase>) -> Usually<DynamicDevice<Self>> {
         let (client, _status) = Client::new(name, ClientOptions::NO_START_SERVER)?;
+        let transport = client.transport();
+        let state     = transport.query_state()?;
         DynamicDevice::new(render, handle, Self::process, Self {
-            name:            name.into(),
-            transport:       client.transport(),
-            timebase:        timebase.clone(),
-            steps:           64,
-            resolution:      8,
+            name:         name.into(),
+            input_port:   client.register_port("in", MidiIn::default())?,
+            output_port:  client.register_port("out", MidiOut::default())?,
 
-            input_port:      client.register_port("in", MidiIn::default())?,
-            input_connect:   vec!["nanoKEY Studio * (capture): *".into()],
-            monitoring:      true,
-            notes_on:        vec![false;128],
-            recording:       false,
-            overdub:         true,
-            sequence:        0,
-            sequences:       vec![std::collections::BTreeMap::new();8],
-            playing:         true,
-            output_port:     client.register_port("out", MidiOut::default())?,
-            output_connect:  vec![],
+            timebase:     timebase.clone(),
+            steps:        64,
+            resolution:   8,
+            sequence:     0,
+            sequences:    vec![std::collections::BTreeMap::new();8],
+            notes_on:     vec![false;128],
 
-            mode:            SequencerView::Horizontal,
-            note_axis:       (36, 68),
-            note_cursor:     0,
-            time_axis:       (0,  64),
-            time_cursor:     0,
+            playing:      TransportState::Starting,
+            monitoring:   true,
+            recording:    true,
+            overdub:      true,
+            transport,
+
+            mode:         SequencerView::Horizontal,
+            note_axis:    (36, 68),
+            note_cursor:  0,
+            time_axis:    (0,  64),
+            time_cursor:  0,
         }).activate(client)
     }
 
     fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
         let transport = self.transport.query().unwrap();
-        process_out(self, scope, &transport);
-        process_in(self, scope, &transport);
-        Control::Continue
-    }
-}
-
-impl Ports for Sequencer {
-    fn audio_ins (&self) -> Usually<Vec<String>> {
-        Ok(vec![])
-    }
-    fn audio_outs (&self) -> Usually<Vec<String>> {
-        Ok(vec![])
-    }
-    fn midi_ins (&self) -> Usually<Vec<String>> {
-        Ok(vec![self.input_port.short_name()?])
-    }
-    fn midi_outs (&self) -> Usually<Vec<String>> {
-        Ok(vec![self.output_port.short_name()?])
-    }
-    fn connect (&mut self, connect: bool, source: &str, target: &str) {}
-}
-
-fn process_in (s: &mut Sequencer, scope: &ProcessScope, transport: &::jack::TransportStatePosition) {
-    if !s.recording {
-        return
-    }
-    let pos   = &transport.pos;
-    let usecs = s.timebase.frame_to_usec(pos.frame() as usize);
-    let steps = usecs / s.timebase.usec_per_step(s.resolution as usize);
-    let step  = steps % s.steps;
-    let tick  = step * s.timebase.ppq() / s.resolution;
-    let mut sequence = &mut s.sequences[s.sequence];
-    let mut writer = s.output_port.writer(scope);
-    for event in s.input_port.iter(scope) {
-        if s.monitoring {
-            writer.write(&event).expect(&format!("{event:?}"))
+        self.playing = transport.state;
+        let pos   = &transport.pos;
+        let usecs = self.timebase.frame_to_usec(pos.frame() as usize);
+        let steps = usecs / self.timebase.usec_per_step(self.resolution as usize);
+        let step  = steps % self.steps;
+        let tick  = step * self.timebase.ppq() / self.resolution;
+        let mut sequence = &mut self.sequences[self.sequence];
+        let mut writer = self.output_port.writer(scope);
+        if self.playing == TransportState::Rolling {
+            let frame = transport.pos.frame() as usize;
+            let ticks = self.timebase.frames_to_ticks(
+                frame,
+                frame + scope.n_frames() as usize,
+                self.timebase.fpb() as usize * self.steps / self.resolution
+            );
+            for (time, tick) in ticks.iter() {
+                if let Some(events) = sequence.get(&(*tick as u32)) {
+                    for message in events.iter() {
+                        let mut buf = vec![];
+                        ::midly::live::LiveEvent::Midi {
+                            channel: 0.into(),
+                            message: *message,
+                        }.write(&mut buf).unwrap();
+                        let midi = ::jack::RawMidi {
+                            time: *time as u32,
+                            bytes: &buf
+                        };
+                        writer.write(&midi).expect(&format!("{midi:?}"));
+                        //panic!("{midi:?}");
+                    }
+                }
+            }
         }
-        if s.recording {
-            match midly::live::LiveEvent::parse(event.bytes).unwrap() {
-                midly::live::LiveEvent::Midi { channel: _, message } => match message {
-                    midly::MidiMessage::NoteOn { key, vel: _ } => {
-                        s.notes_on[key.as_int() as usize] = true;
-                        let contains = sequence.contains_key(&(tick as u32));
-                        if contains {
-                            sequence.get_mut(&(tick as u32)).unwrap().push(message.clone());
-                        } else {
-                            sequence.insert(tick as u32, vec![message.clone()]);
-                        }
-                    },
-                    midly::MidiMessage::NoteOff { key, vel: _ } => {
-                        s.notes_on[key.as_int() as usize] = false;
-                        let contains = sequence.contains_key(&(tick as u32));
-                        if contains {
-                            sequence.get_mut(&(tick as u32)).unwrap().push(message.clone());
-                        } else {
-                            sequence.insert(tick as u32, vec![message.clone()]);
-                        }
+        for event in self.input_port.iter(scope) {
+            if self.monitoring {
+                writer.write(&event).expect(&format!("{event:?}"))
+            }
+            if self.recording {
+                match midly::live::LiveEvent::parse(event.bytes).unwrap() {
+                    midly::live::LiveEvent::Midi { channel: _, message } => match message {
+                        midly::MidiMessage::NoteOn { key, vel: _ } => {
+                            self.notes_on[key.as_int() as usize] = true;
+                            let contains = sequence.contains_key(&(tick as u32));
+                            if contains {
+                                sequence.get_mut(&(tick as u32)).unwrap().push(message.clone());
+                            } else {
+                                sequence.insert(tick as u32, vec![message.clone()]);
+                            }
+                        },
+                        midly::MidiMessage::NoteOff { key, vel: _ } => {
+                            self.notes_on[key.as_int() as usize] = false;
+                            let contains = sequence.contains_key(&(tick as u32));
+                            if contains {
+                                sequence.get_mut(&(tick as u32)).unwrap().push(message.clone());
+                            } else {
+                                sequence.insert(tick as u32, vec![message.clone()]);
+                            }
+                        },
+                        _ => {}
                     },
                     _ => {}
-                },
-                _ => {}
+                }
             }
         }
-    }
-}
-
-fn process_out (s: &mut Sequencer, scope: &ProcessScope, transport: &::jack::TransportStatePosition) {
-    if !s.playing {
-        return
-    }
-    if transport.state != ::jack::TransportState::Rolling {
-        return
-    }
-    let frame = transport.pos.frame() as usize;
-    let ticks = s.timebase.frames_to_ticks(
-        frame,
-        frame + scope.n_frames() as usize,
-        s.timebase.fpb() as usize * s.steps / s.resolution
-    );
-    let mut writer = s.output_port.writer(scope);
-    for (time, tick) in ticks.iter() {
-        if let Some(events) = s.sequences[s.sequence].get(&(*tick as u32)) {
-            for message in events.iter() {
-                let mut buf = vec![];
-                ::midly::live::LiveEvent::Midi {
-                    channel: 1.into(),
-                    message: *message,
-                }.write(&mut buf).unwrap();
-                let midi = ::jack::RawMidi {
-                    time: *time as u32,
-                    bytes: &buf
-                };
-                writer.write(&midi).expect(&format!("{midi:?}"))
-            }
-        }
+        Control::Continue
     }
 }
 
@@ -243,11 +211,15 @@ fn draw_header (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) -> Usu
     let style = Style::default().gray();
     let timer = format!("{rep}.{step:02} / {reps}.{steps}");
     buf.set_string(x + width - 2 - timer.len() as u16, y + 1, &timer, style.bold().not_dim());
-    if s.playing {
-        buf.set_string(x + 2, y + 1, &format!("▶ PLAYING"), style.not_dim().white().bold());
-    } else {
-        buf.set_string(x + 2, y + 1, &format!("⏹ STOPPED"), style.dim().bold());
-    }
+    buf.set_string(x + 2, y + 1, &match s.playing {
+        TransportState::Rolling  => format!("▶ PLAYING"),
+        TransportState::Starting => format!("READY ..."),
+        TransportState::Stopped  => format!("⏹ STOPPED")
+    }, match s.playing {
+        TransportState::Rolling  => style.dim().bold(),
+        TransportState::Starting => style.not_dim().bold(),
+        TransportState::Stopped  => style.not_dim().white().bold()
+    });
     buf.set_string(x, y + 2, format!("├{}┤", "-".repeat((area.width - 2).into())), style.dim());
     //buf.set_string(x + 2, y + 2,
         //&format!("▶ PLAY"), if s.playing {
@@ -282,10 +254,9 @@ fn draw_clips (s: &Sequencer, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
     let style = Style::default().gray();
     for i in 0..8 {
         buf.set_string(x + 2, y + 3 + i*2, &format!("▶ {}", &s.name), if i as usize == s.sequence {
-            if s.playing {
-                style.white().bold()
-            } else {
-                style.not_dim().bold()
+            match s.playing {
+                TransportState::Rolling => style.white().bold(),
+                _ => style.not_dim().bold()
             }
         } else {
             style.dim()
@@ -458,17 +429,23 @@ impl SequencerView {
     }
 }
 fn stop_and_rewind (s: &mut Sequencer) -> Usually<bool> {
-    s.playing = false;
+    s.transport.stop()?;
+    s.transport.locate(0)?;
+    s.playing = TransportState::Stopped;
     Ok(true)
 }
 fn toggle_play (s: &mut Sequencer) -> Usually<bool> {
-    s.playing = !s.playing;
-    if s.playing {
-        s.transport.start()?;
-    } else {
-        s.transport.stop()?;
-        s.transport.locate(0)?;
-    }
+    s.playing = match s.playing {
+        TransportState::Stopped => {
+            s.transport.start()?;
+            TransportState::Starting
+        },
+        _ => {
+            s.transport.stop()?;
+            s.transport.locate(0)?;
+            TransportState::Stopped
+        },
+    };
     Ok(true)
 }
 fn toggle_record (s: &mut Sequencer) -> Usually<bool> {
@@ -523,5 +500,14 @@ fn quantize_prev (s: &mut Sequencer) -> Usually<bool> {
         assert_eq!(chunk(412), vec![(120, 24)]);
         assert_eq!(chunk(413), vec![(5, 25), (130, 26)]);
         Ok(())
+    }
+}
+
+impl DevicePorts for Sequencer {
+    fn midi_ins  (&self) -> Usually<Vec<String>> {
+        Ok(vec!["in".into()])
+    }
+    fn midi_outs (&self) -> Usually<Vec<String>> {
+        Ok(vec!["out".into()])
     }
 }

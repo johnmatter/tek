@@ -14,7 +14,7 @@ pub fn draw_vertical (
     let height = (s.time_axis.1-s.time_axis.0)/2;
     footer(s, buf, x, y, height);
     playhead(s, buf, x, y);
-    Ok(Rect { x, y, width: area.width, height: height + 1 })
+    Ok(Rect { x, y, width: area.width, height: height + 3 })
 }
 
 fn steps (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {

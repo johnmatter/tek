@@ -119,3 +119,12 @@ pub fn handle (s: &mut Plugin, event: &AppEvent) -> Usually<bool> {
             }]
     }))
 }
+
+impl DevicePorts for Plugin {
+    fn midi_ins  (&self) -> Usually<Vec<String>> {
+        Ok(vec!["in".into()])
+    }
+    fn audio_outs (&self) -> Usually<Vec<String>> {
+        Ok(vec!["out L".into(), "out R".into()])
+    }
+}
