@@ -21,12 +21,5 @@ fn main () -> Result<(), Box<dyn Error>> {
     crate::config::create_dirs(&xdg)?;
     let transport = crate::device::Transport::new("Transport")?;
     let timebase  = transport.state.lock().unwrap().timebase();
-    //crate::device::run(Sequencer::new("Sequencer#0", &timebase)?)
-    crate::device::run(Launcher::new("Launcher#0", &timebase)?)
-    //crate::device::run(Chain::new("Chain#0000", vec![
-        //Box::new(Sequencer::new("Phrase#000", &timebase)?),
-        //Box::new(Sequencer::new("Phrase#001", &timebase)?),
-        ////Box::new(Sequencer::new("Phrase#002", &timebase)?),
-        ////Box::new(Plugin::new("Plugin#000")?),
-    //])?)
+    run(Launcher::new("Launcher#0", &timebase)?)
 }
