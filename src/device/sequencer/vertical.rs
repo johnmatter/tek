@@ -1,7 +1,7 @@
 use crate::prelude::*;
 use super::*;
 
-pub fn draw_vertical (
+pub fn draw (
     s: &Sequencer,
     buf: &mut Buffer,
     mut area: Rect,
@@ -17,7 +17,7 @@ pub fn draw_vertical (
     Ok(Rect { x, y, width: area.width, height: height + 3 })
 }
 
-fn steps (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
+pub fn steps (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
     let ppq = s.timebase.ppq() as u32;
     let bw = Style::default().dim().on_black();
     let bg = Style::default().on_black();
@@ -64,7 +64,7 @@ fn steps (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
     }
 }
 
-fn footer (s: &Sequencer, buf: &mut Buffer, x: u16, y: u16, height: u16) {
+pub fn footer (s: &Sequencer, buf: &mut Buffer, x: u16, y: u16, height: u16) {
     buf.set_string(x + 2, y + height + 1, format!(
         "Q 1/{} | N {} ({}-{}) | T {} ({}-{})",
         4 * s.resolution,
@@ -77,7 +77,7 @@ fn footer (s: &Sequencer, buf: &mut Buffer, x: u16, y: u16, height: u16) {
     ), Style::default().dim());
 }
 
-fn playhead (s: &Sequencer, buf: &mut Buffer, x: u16, y: u16) {
+pub fn playhead (s: &Sequencer, buf: &mut Buffer, x: u16, y: u16) {
     buf.set_string(
         x + 5 + s.note_cursor,
         y + s.time_cursor / 2,
@@ -86,7 +86,7 @@ fn playhead (s: &Sequencer, buf: &mut Buffer, x: u16, y: u16) {
     );
 }
 
-fn keys (s: &Sequencer, buf: &mut Buffer, mut area: Rect, beat: usize) {
+pub fn keys (s: &Sequencer, buf: &mut Buffer, mut area: Rect, beat: usize) {
     let ppq = s.timebase.ppq() as u32;
     let Rect { x, y, .. } = area;
     let (note0, note1) = s.note_axis;
