@@ -19,8 +19,9 @@ pub fn draw (
 
 pub fn steps (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
     let ppq = s.timebase.ppq() as u32;
-    let bw = Style::default().dim().on_black();
-    let bg = Style::default().on_black();
+    let bg = Style::default();
+    let bw = bg.dim();
+    let wh = bg.white();
     let Rect { x, y, .. } = area;
     let (time0, time1) = s.time_axis;
     let (note0, note1) = s.note_axis;
@@ -43,9 +44,9 @@ pub fn steps (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
                     contains_note_on(&s.sequences[s.sequence], key, a, b),
                     contains_note_on(&s.sequences[s.sequence], key, b, c),
                 ) {
-                    (true, true)   => ("█", bg),
-                    (true, false)  => ("▀", bg),
-                    (false, true)  => ("▄", bg),
+                    (true, true)   => ("█", wh),
+                    (true, false)  => ("▀", wh),
+                    (false, true)  => ("▄", wh),
                     (false, false) => ("·", bw),
                 };
                 buf.set_string(x + 5 + k - note0, y, character, style);
