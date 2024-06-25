@@ -116,7 +116,7 @@ pub fn render (state: &Plugin, buf: &mut Buffer, area: Rect)
         }
     };
     draw_header(state, buf, area.x, area.y, width);
-    Ok(area)
+    Ok(Rect { width, ..area })
 }
 
 fn draw_header (state: &Plugin, buf: &mut Buffer, x: u16, y: u16, w: u16) -> Usually<Rect> {
