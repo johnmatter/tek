@@ -13,11 +13,21 @@ pub fn plug_in (uri: &str) -> Usually<PluginKind> {
         break
     }
     let plugin = plugin.unwrap();
-    let mut ports = vec![];
+    let mut portList = vec![];
     for port in plugin.ports() {
-        ports.push(port);
+        portList.push(port);
     }
-    let instance = unsafe { plugin.instantiate(features.clone(), 48000.0).expect("boop") };
-    let result = PluginKind::LV2(ports, instance);
-    Ok(result)
+    Ok(PluginKind::LV2 {
+        input: ::livi::event::LV2AtomSequence::new(&features, 1024),
+        outputs: [
+            vec![0.0; features.max_block_length()],
+            vec![0.0; features.max_block_length()],
+        ],
+        instance: unsafe {
+            plugin.instantiate(features.clone(), 48000.0).expect("boop")
+        },
+        portList,
+        features,
+        world,
+    })
 }
