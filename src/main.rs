@@ -19,5 +19,5 @@ fn main () -> Result<(), Box<dyn Error>> {
     let _cli = cli::Cli::parse();
     let xdg = microxdg::XdgApp::new("dawdle")?;
     crate::config::create_dirs(&xdg)?;
-    run(Launcher::new("Launcher#0")?)
+    run(Launcher::new_with_controller("Launcher#0", ".*nanoKEY.*")?)
 }

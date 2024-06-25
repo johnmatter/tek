@@ -1,7 +1,7 @@
 use crate::prelude::*;
 use super::*;
 
-pub fn plug_in (uri: &str) -> Usually<PluginKind> {
+pub fn plug (uri: &str) -> Usually<PluginKind> {
     let world = ::livi::World::with_load_bundle(&uri);
     let features = world.build_features(::livi::FeaturesBuilder {
         min_block_length: 1,
@@ -18,11 +18,6 @@ pub fn plug_in (uri: &str) -> Usually<PluginKind> {
         portList.push(port);
     }
     Ok(PluginKind::LV2 {
-        input: ::livi::event::LV2AtomSequence::new(&features, 1024),
-        outputs: [
-            vec![0.0; features.max_block_length()],
-            vec![0.0; features.max_block_length()],
-        ],
         instance: unsafe {
             plugin.instantiate(features.clone(), 48000.0).expect("boop")
         },
