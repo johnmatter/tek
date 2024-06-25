@@ -19,7 +19,5 @@ fn main () -> Result<(), Box<dyn Error>> {
     let _cli = cli::Cli::parse();
     let xdg = microxdg::XdgApp::new("dawdle")?;
     crate::config::create_dirs(&xdg)?;
-    let transport = crate::device::Transport::new("Transport")?;
-    let timebase  = transport.state.lock().unwrap().timebase();
-    run(Launcher::new("Launcher#0", &timebase)?)
+    run(Launcher::new("Launcher#0")?)
 }
