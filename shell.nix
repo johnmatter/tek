@@ -1,6 +1,7 @@
 {pkgs?import<nixpkgs>{}}:pkgs.mkShell{
   nativeBuildInputs = with pkgs; [
     pkg-config
+    freetype
   ];
   buildInputs = with pkgs; [
     jack2
@@ -10,4 +11,10 @@
   ];
   VST3_SDK_DIR = "/home/user/Lab/Music/tek/vst3sdk/";
   LIBCLANG_PATH = "${pkgs.libclang.lib.outPath}/lib";
+  LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath (with pkgs; [
+    pipewire.jack
+    # for ChowKick.lv2:
+    freetype
+    libgcc.lib
+  ]);
 }

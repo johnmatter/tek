@@ -17,7 +17,7 @@ use crate::prelude::*;
 
 fn main () -> Result<(), Box<dyn Error>> {
     let _cli = cli::Cli::parse();
-    let xdg = microxdg::XdgApp::new("dawdle")?;
+    let xdg = microxdg::XdgApp::new("tek")?;
     crate::config::create_dirs(&xdg)?;
     run(Launcher::new_with_controller(
         "Launcher#0",

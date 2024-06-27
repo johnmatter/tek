@@ -15,7 +15,7 @@ impl Column {
         let mut w = 0u16;
         let mut h = 0u16;
         let mut rects = vec![];
-        for (i, device) in items.iter().enumerate() {
+        for (_i, device) in items.iter().enumerate() {
             let y      = area.y + h;
             let rect   = Rect { x: area.x, y, width: area.width, height: area.height - h };
             let result = device.render(buf, rect)?;
@@ -43,7 +43,7 @@ impl Row {
         let mut w = 0u16;
         let mut h = 0u16;
         let mut rects = vec![];
-        for (i, device) in items.iter().enumerate() {
+        for (_i, device) in items.iter().enumerate() {
             let x      = area.x + w;
             let rect   = Rect { x, y: area.y, width: area.width - w, height: area.height };
             let result = device.render(buf, rect)?;

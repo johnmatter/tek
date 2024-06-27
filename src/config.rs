@@ -1,6 +1,7 @@
 use crate::prelude::*;
 
-const CONFIG_FILE_NAME: &'static str = "dawdle.toml";
+const CONFIG_FILE_NAME:  &'static str = "tek.toml";
+const PROJECT_FILE_NAME: &'static str = "project.toml";
 
 pub fn create_dirs (xdg: &microxdg::XdgApp) -> Result<(), Box<dyn Error>> {
     use std::{path::Path,fs::{File,create_dir_all}};
@@ -18,6 +19,11 @@ pub fn create_dirs (xdg: &microxdg::XdgApp) -> Result<(), Box<dyn Error>> {
     if !Path::new(&data_dir).exists() {
         println!("Creating {data_dir:?}");
         create_dir_all(&data_dir)?;
+    }
+    let project_path = data_dir.join(PROJECT_FILE_NAME);
+    if !Path::new(&project_path).exists() {
+        println!("Creating {project_path:?}");
+        File::create_new(&project_path)?;
     }
     Ok(())
 }
