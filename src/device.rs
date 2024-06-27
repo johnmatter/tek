@@ -100,6 +100,9 @@ pub fn run (device: impl Device + Send + Sync + 'static) -> Result<(), Box<dyn E
 
 impl<T: Render + Handle + PortList + Send + Sync> Device for T {}
 
+pub trait Named {
+}
+
 pub trait Handle {
     // Handle an input event.
     // Returns Ok(true) if the device handled the event.
