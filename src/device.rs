@@ -1,25 +1,27 @@
 use crate::prelude::*;
 
-mod transport;
 mod chain;
-mod sequencer;
-mod sampler;
-mod mixer;
-mod looper;
-mod plugin;
 mod launcher;
+mod looper;
+mod mixer;
+mod plugin;
+mod sampler;
+mod sequencer;
+mod track;
+mod transport;
 
-pub use self::transport::Transport;
 pub use self::chain::Chain;
-pub use self::sequencer::Sequencer;
-pub use self::sampler::Sampler;
-pub use self::mixer::Mixer;
-pub use self::looper::Looper;
-pub use self::plugin::Plugin;
 pub use self::launcher::Launcher;
+pub use self::looper::Looper;
+pub use self::mixer::Mixer;
+pub use self::plugin::Plugin;
+pub use self::sampler::Sampler;
+pub use self::sequencer::Sequencer;
+pub use self::track::Track;
+pub use self::transport::Transport;
 
 use crossterm::event;
-use ::jack::{AudioIn, AudioOut, MidiIn, MidiOut, Port, PortSpec, Client};
+use ::jack::{Port, PortSpec, Client};
 
 pub trait Device: Render + Handle + PortList + Send + Sync {
     fn boxed (self) -> Box<dyn Device> where Self: Sized + 'static {

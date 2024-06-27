@@ -73,29 +73,23 @@ enum SequencerView {
 }
 
 impl Sequencer {
-    pub fn new (name: &str, timebase: &Arc<Timebase>) -> Usually<DynamicDevice<Self>> {
+    pub fn new (
+        name:      &str,
+        timebase:  &Arc<Timebase>, 
+        sequences: Option<Vec<Sequence>>,
+    ) -> Usually<DynamicDevice<Self>> {
         let (client, _status) = Client::new(name, ClientOptions::NO_START_SERVER)?;
         let transport = client.transport();
-        let state     = transport.query_state()?;
         DynamicDevice::new(render, handle, Self::process, Self {
             name:        name.into(),
-            midi_in:  client.register_port("in", MidiIn::default())?,
-            midi_out: client.register_port("out", MidiOut::default())?,
+            midi_in:     client.register_port("in",  MidiIn::default())?,
+            midi_out:    client.register_port("out", MidiOut::default())?,
 
             timebase:    timebase.clone(),
             steps:       64,
             resolution:  4,
             sequence:    0,
-            sequences:   vec![
-                Sequence::new(&"Phrase#01"),
-                Sequence::new(&"Phrase#02"),
-                Sequence::new(&"Phrase#03"),
-                Sequence::new(&"Phrase#04"),
-                Sequence::new(&"Phrase#05"),
-                Sequence::new(&"Phrase#06"),
-                Sequence::new(&"Phrase#07"),
-                Sequence::new(&"Phrase#08"),
-            ],
+            sequences:   sequences.unwrap_or(vec![Sequence::new("")]),
             notes_on:    vec![false;128],
 
             playing:     TransportState::Starting,
@@ -115,14 +109,18 @@ impl Sequencer {
     pub fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
 
         // Update time
-        let mut sequence = &mut self.sequences[self.sequence].notes;
+        let sequence = self.sequences.get_mut(self.sequence);
+        if sequence.is_none() {
+            return Control::Continue
+        }
+        let sequence  = &mut sequence.unwrap().notes;
         let transport = self.transport.query().unwrap();
-        self.playing = transport.state;
-        let pos   = &transport.pos;
-        let usecs = self.timebase.frame_to_usec(pos.frame() as usize);
-        let steps = usecs / self.timebase.usec_per_step(self.resolution as usize);
-        let step  = steps % self.steps;
-        let tick  = step * self.timebase.ppq() / self.resolution;
+        self.playing  = transport.state;
+        let pos       = &transport.pos;
+        let usecs     = self.timebase.frame_to_usec(pos.frame() as usize);
+        let steps     = usecs / self.timebase.usec_per_step(self.resolution as usize);
+        let step      = steps % self.steps;
+        let tick      = step * self.timebase.ppq() / self.resolution;
 
         // Prepare output buffer
         let frames = scope.n_frames() as usize;
@@ -231,7 +229,7 @@ impl PortList for Sequencer {
     }
 }
 
-fn render (s: &Sequencer, buf: &mut Buffer, mut area: Rect) -> Usually<Rect> {
+fn render (s: &Sequencer, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
     let Rect { x, y, width, .. } = area;
     let (time0, time1) = s.time_axis;
     let (note0, note1) = s.note_axis;
@@ -281,7 +279,7 @@ pub fn draw_header (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) ->
     draw_rec(buf, x + 13, y + 1, s.recording);
     draw_dub(buf, x + 20, y + 1, s.overdub);
     draw_mon(buf, x + 27, y + 1, s.monitoring);
-    let clips = draw_clips(s, buf, area)?;
+    let _ = draw_clips(s, buf, area)?;
     Ok(Rect { x, y, width: area.width, height: 3 })
 }
 pub fn draw_timer (
@@ -401,15 +399,13 @@ fn nop (_: &mut Sequencer) -> Usually<bool> {
     Ok(false)
 }
 fn note_add (s: &mut Sequencer) -> Usually<bool> {
-    let pos      = s.transport.query().unwrap().pos;
-    let usecs    = s.timebase.frame_to_usec(pos.frame() as usize);
     let step     = (s.time_axis.0 + s.time_cursor) as u32;
     let start    = (step as usize * s.timebase.ppq() / s.resolution) as u32;
     let end      = ((step + 1) as usize * s.timebase.ppq() / s.resolution) as u32;
     let key      = ::midly::num::u7::from_int_lossy((s.note_cursor + s.note_axis.0) as u8);
     let note_on  = ::midly::MidiMessage::NoteOn { key, vel: 100.into() };
     let note_off = ::midly::MidiMessage::NoteOff { key, vel: 100.into() };
-    let mut sequence = &mut s.sequences[s.sequence].notes;
+    let sequence = &mut s.sequences[s.sequence].notes;
     if sequence.contains_key(&start) {
         sequence.get_mut(&start).unwrap().push(note_on.clone());
     } else {

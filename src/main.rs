@@ -19,6 +19,7 @@ fn main () -> Result<(), Box<dyn Error>> {
     let _cli = cli::Cli::parse();
     let xdg = microxdg::XdgApp::new("tek")?;
     crate::config::create_dirs(&xdg)?;
+    //run(Sampler::new("Sampler#000")?)
     run(Launcher::new_with_controller(
         "Launcher#0",
         ".*nanoKEY.*",
