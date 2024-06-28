@@ -4,6 +4,8 @@ mod container;
 pub use container::*;
 mod scroll;
 pub use scroll::*;
+mod table;
+pub use table::*;
 
 use crate::prelude::*;
 

@@ -9,6 +9,7 @@ pub use std::error::Error;
 pub use std::io::{stdout, Stdout, Write};
 pub use std::thread::{spawn, JoinHandle};
 pub use std::time::Duration;
+pub use std::collections::BTreeMap;
 pub use std::sync::{
     Arc,
     Mutex,
@@ -39,6 +40,8 @@ pub use ratatui::{
     widgets::{Widget, WidgetRef},
     //style::Stylize,
 };
+
+pub use ::midly::{MidiMessage, live::LiveEvent, num::u7};
 
 pub use jack::{
     AsyncClient,

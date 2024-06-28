@@ -16,12 +16,12 @@ pub enum ChainView {
 }
 
 impl Chain {
-    pub fn new (name: &str, items: Vec<Box<dyn Device>>) -> Result<DynamicDevice<Self>, Box<dyn Error>> {
+    pub fn new (name: &str, items: Option<Vec<Box<dyn Device>>>) -> Result<DynamicDevice<Self>, Box<dyn Error>> {
         Ok(DynamicDevice::new(render, handle, process, Self {
             name: name.into(),
             focused: false,
             focus: 0,
-            items,
+            items: items.unwrap_or_else(||vec![]),
             view: ChainView::Column
         }))
     }
@@ -116,16 +116,35 @@ pub fn draw_as_row (
     state: &Chain, buf: &mut Buffer, area: Rect, selected: Option<Style>
 ) -> Usually<(Rect, Vec<Rect>)> {
     let Rect { mut x, mut y, width, height } = area;
-    let mut w = 0u16;
+    x = x + 1;
     let mut h = 0u16;
     let mut frames = vec![];
     for (i, device) in state.items.iter().enumerate() {
-        let midi_ins   = device.midi_ins()?;
-        let midi_outs  = device.midi_outs()?;
-        let audio_ins  = device.audio_ins()?;
-        let audio_outs = device.audio_outs()?;
-        let width = width.saturating_sub(x);
-        let frame = device.render(buf, Rect { x, y, width, height })?;
+        let mut x2 = 1u16;
+        let mut y2 = 1u16;
+        for port in device.midi_ins()?.iter() {
+            port.blit(buf, x, y + y2, Some(Style::default()));
+            x2 = x2.max(port.len() as u16);
+            y2 = y2 + 1;
+        }
+        for port in device.audio_ins()?.iter() {
+            port.blit(buf, x, y + y2, Some(Style::default()));
+            x2 = x2.max(port.len() as u16);
+            y2 = y2 + 1;
+        }
+        let width = width.saturating_sub(x).saturating_sub(x2);
+        let frame = device.render(buf, Rect { x: x + x2, y, width, height })?;
+        let mut y2 = 1u16;
+        for port in device.midi_outs()?.iter() {
+            port.blit(buf, x + x2 + frame.width, y + y2, Some(Style::default()));
+            x2 = x2.max(port.len() as u16);
+            y2 = y2 + 1;
+        }
+        for port in device.audio_outs()?.iter() {
+            port.blit(buf, x + x2 + frame.width, y + y2, Some(Style::default()));
+            x2 = x2.max(port.len() as u16);
+            y2 = y2 + 1;
+        }
         frames.push(frame);
         h = h.max(frame.height);
         x = x + frame.width;
