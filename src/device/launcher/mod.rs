@@ -59,7 +59,7 @@ impl Launcher {
             recording: false,
             overdub: true,
             transport,
-            cursor: (1, 1),
+            cursor: (0, 0),
             position: 0,
             scenes: scenes.unwrap_or_else(||vec![Scene::new(&"Scene 1", &[None])]),
             tracks: if let Some(tracks) = tracks { tracks } else { vec![
@@ -229,14 +229,26 @@ fn draw_section_sequencer (state: &Launcher, buf: &mut Buffer, area: Rect) -> Us
     };
     if let Some(track) = state.tracks.get(state.col().saturating_sub(1)) {
         let state = track.sequencer.state();
-        crate::device::sequencer::horizontal::keys(&state, buf, Rect { x, y: y + 1, width, height })?;
-        crate::device::sequencer::horizontal::lanes(&state, buf, x, y + 1, width);
-        crate::device::sequencer::horizontal::cursor(
-            &state, buf, x, y + 1, match view {
-                LauncherView::Sequencer => Style::default().green().not_dim(),
-                _ => Style::default().green().dim(),
-            }
-        );
+        let keys_area = Rect { x, y: y + 1, width, height };
+        crate::device::sequencer::horizontal::keys(buf, keys_area, state.note_axis.1)?;
+        if let Some(phrase) = state.phrase() {
+            crate::device::sequencer::horizontal::lanes(buf, x, y + 1,
+                &phrase,
+                state.timebase.ppq() as u32,
+                state.resolution  as u32,
+                state.time_axis.0 as u32,
+                state.time_axis.1 as u32,
+                state.note_axis.0 as u32,
+                state.note_axis.1 as u32,
+            );
+        }
+        let cursor_style = match view {
+            LauncherView::Sequencer => Style::default().green().not_dim(),
+            _ => Style::default().green().dim(),
+        };
+        crate::device::sequencer::horizontal::cursor(buf, x, y + 1, cursor_style,
+            state.time_cursor,
+            state.note_cursor);
     }
     Ok(area)
 }
@@ -246,7 +258,6 @@ fn draw_highlight (buf: &mut Buffer, highlight: &Option<Rect>, style: Style) {
     }
 }
 fn draw_section_chains (state: &Launcher, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
-    let Rect { x, y, width, height } = area;
     let style = Some(Style::default().green().dim());
     let chain = state.active_chain();
     let plugins = if let Some(chain) = &chain {

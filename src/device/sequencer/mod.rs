@@ -33,10 +33,7 @@ pub struct Sequencer {
     pub midi_out: Port<MidiOut>,
 
     /// Holds info about tempo
-    timebase:   Arc<Timebase>,
-    /// Sequencer resolution, e.g. 16 steps per beat.
-    /// FIXME: grid in ppm will simplify calculations
-    resolution: usize,
+    pub timebase: Arc<Timebase>,
     /// Steps in sequence, e.g. 64 16ths = 4 beat loop.
     /// FIXME: play start / end / loop in ppm
     steps:      usize,
@@ -59,13 +56,16 @@ pub struct Sequencer {
     /// Display mode
     mode:        SequencerView,
     /// Range of notes to display
-    note_axis:   (u16, u16),
+    pub note_axis:   (u16, u16),
     /// Position of cursor within note range
-    note_cursor: u16,
+    pub note_cursor: u16,
+    /// Sequencer resolution, e.g. 16 steps per beat.
+    /// FIXME: grid in ppm will simplify calculations
+    pub resolution:  usize,
     /// Range of time steps to display
-    time_axis:   (u16, u16),
+    pub time_axis:   (u16, u16),
     /// Position of cursor within time range
-    time_cursor: u16,
+    pub time_cursor: u16,
 }
 
 #[derive(Debug, Clone)]
@@ -109,6 +109,10 @@ impl Sequencer {
             time_axis:   (0,  64),
             time_cursor: 0,
         }).activate(client)
+    }
+
+    pub fn phrase <'a> (&'a self) -> Option<&'a Phrase> {
+        self.sequences.get(self.sequence)
     }
 
     pub fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {

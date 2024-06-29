@@ -78,7 +78,7 @@ fn add_track (state: &mut Launcher) -> Usually<bool> {
     Ok(true)
 }
 fn delete_track (state: &mut Launcher) -> Usually<bool> {
-    if state.cursor.0 >= 1 {
+    if state.tracks.len() > 0 && state.cursor.0 >= 1 {
         state.tracks.remove(state.cursor.0 - 1);
         state.cursor.0 = state.cursor.0.min(state.tracks.len());
     }
