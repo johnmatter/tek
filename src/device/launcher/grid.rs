@@ -13,8 +13,8 @@ impl<'a> LauncherGridView<'a> {
         Self { state, buf, area, separator, focused }
     }
     pub fn draw (&mut self) -> Usually<Rect> {
-        self.separator_h(0, false);
-        self.separator_h(2, false);
+        //self.separator_h(0, false);
+        //self.separator_h(2, false);
         self.separator_h((self.state.cursor.1 * 2) as u16, true);
         self.separator_h(((self.state.cursor.1 + 1) * 2) as u16, true);
         draw_box_styled(self.buf, self.area, Some(
