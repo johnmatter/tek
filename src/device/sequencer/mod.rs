@@ -24,37 +24,34 @@ impl Phrase {
 }
 
 pub struct Sequencer {
-    pub name:     String,
+    pub name:        String,
     /// JACK transport handle.
-    transport:    ::jack::Transport,
+    pub transport:   ::jack::Transport,
     /// JACK MIDI input port that will be created.
-    pub midi_in:  Port<MidiIn>,
+    pub midi_in:     Port<MidiIn>,
     /// JACK MIDI output port that will be created.
-    pub midi_out: Port<MidiOut>,
-
+    pub midi_out:    Port<MidiOut>,
     /// Holds info about tempo
-    pub timebase: Arc<Timebase>,
+    pub timebase:    Arc<Timebase>,
     /// Steps in sequence, e.g. 64 16ths = 4 beat loop.
     /// FIXME: play start / end / loop in ppm
-    steps:      usize,
+    pub steps:       usize,
     /// Phrase selector
-    sequence:   usize,
+    pub sequence:    usize,
     /// Map: tick -> MIDI events at tick
-    pub sequences: Vec<Phrase>,
+    pub sequences:   Vec<Phrase>,
     /// Red keys on piano roll.
-    notes_on:   Vec<bool>,
-
+    pub notes_on:    Vec<bool>,
     /// Play sequence to output.
-    pub playing:    TransportState,
+    pub playing:     TransportState,
     /// Play input through output.
-    pub monitoring: bool,
+    pub monitoring:  bool,
     /// Write input to sequence.
-    pub recording:  bool,
+    pub recording:   bool,
     /// Don't delete when recording.
-    pub overdub:    bool,
-
+    pub overdub:     bool,
     /// Display mode
-    mode:        SequencerView,
+    pub mode:        SequencerView,
     /// Range of notes to display
     pub note_axis:   (u16, u16),
     /// Position of cursor within note range

@@ -34,6 +34,7 @@ fn main () -> Result<(), Box<dyn Error>> {
 
             Track::new("Kick", &timebase, Some(vec![
                 //Plugin::lv2("Kick/ChowKick", "file:///home/user/.lv2/ChowKick.lv2", &[1, 1, 0, 2])?.boxed(),
+                Sampler::new("Sampler")?.boxed(),
             ]), Some(vec![
                 Phrase::new("HelloKick", ppq * 4, Some(BTreeMap::from([
                   ( ppq * 0, vec![MidiMessage::NoteOn { key: 36.into(), vel: 100.into() }] ),
@@ -58,7 +59,6 @@ fn main () -> Result<(), Box<dyn Error>> {
                 ])))
             ]))?,
 
-            //Sampler::new("Sampler")?.boxed(),
             //Plugin::lv2("Kick/ChowKick", "file:///home/user/.lv2/ChowKick.lv2", &[1, 1, 0, 2])?.boxed(),
             //Plugin::lv2("Bass/Helm",     "file:///home/user/.lv2/Helm.lv2",     &[1, 0, 0, 2])?.boxed(),
             //Plugin::lv2("Pads/Odin2",    "file:///home/user/.lv2/Odin2.lv2",    &[1, 0, 0, 2])?.boxed(),
