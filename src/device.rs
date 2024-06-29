@@ -11,7 +11,7 @@ mod transport;
 pub use self::track::Track;
 pub use self::launcher::{Launcher, Scene};
 pub use self::sequencer::{Sequencer, Phrase};
-pub use self::chain::{Chain, Sampler, Plugin};
+pub use self::chain::{Chain, Plugin, Sampler, Sample, Voice};
 
 pub use self::looper::Looper;
 pub use self::mixer::Mixer;
