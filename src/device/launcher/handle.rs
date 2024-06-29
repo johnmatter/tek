@@ -2,12 +2,8 @@ use crate::prelude::*;
 use super::*;
 pub fn handle (state: &mut Launcher, event: &AppEvent) -> Usually<bool> {
     Ok(handle_keymap(state, event, KEYMAP)? || match state.view {
-        LauncherView::Modal(ref mut device) => {
-            device.handle(event)?
-        },
-        LauncherView::Tracks => {
-            handle_keymap(state, event, KEYMAP_TRACKS)?
-        },
+        LauncherView::Modal(ref mut device) => device.handle(event)?,
+        LauncherView::Tracks => handle_keymap(state, event, KEYMAP_TRACKS)?,
         LauncherView::Sequencer => {
             let i = state.col().saturating_sub(1);
             if let Some(track) = state.tracks.get_mut(i) {

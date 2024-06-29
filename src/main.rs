@@ -125,7 +125,7 @@ fn main () -> Result<(), Box<dyn Error>> {
                 ]))),
             ]))?,
 
-            Track::new("Helm", &timebase, Some(vec![
+            Track::new("Odin2", &timebase, Some(vec![
                 //Plugin::lv2("Helm", "file:///home/user/.lv2/Helm.lv2", &[1, 0, 0, 2])?.boxed(),
                 Plugin::lv2("Odin2",    "file:///home/user/.lv2/Odin2.lv2",    &[1, 0, 0, 2])?.boxed(),
             ]), Some(vec![
