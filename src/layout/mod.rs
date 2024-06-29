@@ -6,6 +6,8 @@ mod scroll;
 pub use scroll::*;
 mod table;
 pub use table::*;
+mod lozenge;
+pub use lozenge::*;
 
 use crate::prelude::*;
 

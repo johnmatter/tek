@@ -17,13 +17,13 @@ impl<'a> LauncherGridView<'a> {
         //self.separator_h(2, false);
         //self.separator_h((self.state.cursor.1 * 2) as u16, true);
         //self.separator_h(((self.state.cursor.1 + 1) * 2) as u16, true);
-        draw_box_styled(self.buf, self.area, Some(
-            if self.focused {
-                Style::default().green().dim()
-            } else {
-                Style::default().dim()
-            }
-        ));
+        let style = Some(Style::default().green().dim());
+        if self.focused {
+            let Rect { x, y, width, height } = self.area;
+            lozenge_left(self.buf, x, y, height, style);
+            lozenge_right(self.buf, x + width - 1, y, height, style);
+        }
+
         let columns = self.column_names();
 
         let mut x = self.area.x;
