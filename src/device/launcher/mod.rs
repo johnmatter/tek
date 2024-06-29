@@ -53,14 +53,14 @@ impl Launcher {
         let ppq = timebase.ppq() as u32;
         DynamicDevice::new(render, handle, process, Self {
             name:       name.into(),
-            view:       LauncherView::Tracks,
+            view:       LauncherView::Chains,
             playing:    transport.query_state()?,
             transport,
             timebase:   timebase.clone(),
             monitoring: true,
             recording:  false,
             overdub:    true,
-            cursor:     (0, 0),
+            cursor:     (1, 1),
             position:   0,
             scenes: scenes.unwrap_or_else(||vec![Scene::new(&"Scene 1", &[None])]),
             tracks: if let Some(tracks) = tracks { tracks } else { vec![

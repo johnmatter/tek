@@ -22,8 +22,8 @@ pub struct Sample {
     pub channels: Vec<Vec<f32>>,
 }
 impl Sample {
-    fn new (name: &str) -> Arc<Self> {
-        Arc::new(Self { name: name.to_string(), start: 0, end: 0, channels: vec![] })
+    pub fn new (name: &str, start: usize, end: usize, channels: Vec<Vec<f32>>) -> Arc<Self> {
+        Arc::new(Self { name: name.to_string(), start, end, channels })
     }
     fn play (self: &Arc<Self>) -> Voice {
         Voice { sample: self.clone(), position: self.start }
@@ -64,7 +64,27 @@ impl Sampler {
     }
 
     pub fn process (&mut self, _: &Client, scope:  &ProcessScope) -> Control {
+        // Output buffer. This will be copied to the audio outs.
+        let channel_count = self.audio_outs.len();
+        let mut mixed = vec![vec![0.0;scope.n_frames() as usize];channel_count];
+
         // emit currently playing voices
+        for voice in self.voices.iter_mut() {
+            let chunk = voice.chunk(scope.n_frames() as usize);
+            for (i, channel) in chunk.iter().enumerate() {
+                let buffer = &mut mixed[i % channel_count];
+                for (i, sample) in channel.iter().enumerate() {
+                    buffer[i] += sample;
+                }
+            }
+        }
+        for (i, port) in self.audio_outs.iter_mut().enumerate() {
+            let buffer = &mixed[i];
+            for (i, value) in port.as_mut_slice(scope).iter_mut().enumerate() {
+                *value = *buffer.get(i).unwrap_or(&0.0);
+            }
+        }
+        Control::Continue
         // process midi in
         // add new voices
         // emit new voices starting from midi event frames
@@ -96,7 +116,6 @@ impl Sampler {
                 //}
             //}
         //}
-        Control::Continue
     }
 
     fn load_sample (&mut self, _path: &str) {}
@@ -127,7 +146,7 @@ pub fn render (state: &Sampler, buf: &mut Buffer, Rect { x, y, height, .. }: Rec
 {
     let width = 40;
     let style = Style::default().gray();
-    format!(" {} ", state.name).blit(buf, x+1, y, Some(style.white().bold().not_dim()));
+    format!(" {} ({})", state.name, state.voices.len()).blit(buf, x+1, y, Some(style.white().bold().not_dim()));
     for (i, (note, sample)) in state.samples.iter().enumerate() {
         let style = if i == state.cursor.0 {
             Style::default().green()
@@ -215,8 +234,10 @@ fn cursor_down (state: &mut Sampler) -> Usually<bool> {
     Ok(true)
 }
 fn select (state: &mut Sampler) -> Usually<bool> {
-    if let Some(sample) = state.samples.get(&u7::from_int_lossy(state.cursor.0 as u8)) {
-        state.voices.push(sample.play())
+    for (i, sample) in state.samples.values().enumerate() {
+        if i == state.cursor.0 {
+            state.voices.push(sample.play())
+        }
     }
     Ok(true)
 }
