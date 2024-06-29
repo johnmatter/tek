@@ -115,18 +115,18 @@ fn toggle_help (state: &mut Launcher) -> Usually<bool> {
 }
 fn focus_next (state: &mut Launcher) -> Usually<bool> {
     match state.view {
-        LauncherView::Tracks    => { state.view = LauncherView::Chains;    },
-        LauncherView::Chains    => { state.view = LauncherView::Sequencer; },
-        LauncherView::Sequencer => { state.view = LauncherView::Tracks;    },
+        LauncherView::Tracks    => { state.view = LauncherView::Sequencer; },
+        LauncherView::Sequencer => { state.view = LauncherView::Chains;    },
+        LauncherView::Chains    => { state.view = LauncherView::Tracks;    },
         _ => {},
     };
     Ok(true)
 }
 fn focus_prev (state: &mut Launcher) -> Usually<bool> {
     match state.view {
-        LauncherView::Tracks    => { state.view = LauncherView::Sequencer; },
-        LauncherView::Sequencer => { state.view = LauncherView::Chains;    },
-        LauncherView::Chains    => { state.view = LauncherView::Tracks;    },
+        LauncherView::Tracks    => { state.view = LauncherView::Chains;    },
+        LauncherView::Chains    => { state.view = LauncherView::Sequencer; },
+        LauncherView::Sequencer => { state.view = LauncherView::Tracks;    },
         _ => {},
     };
     Ok(true)

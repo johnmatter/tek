@@ -72,7 +72,7 @@ pub fn process (state: &mut Sequencer, _: &Client, scope: &ProcessScope) -> Cont
 type MIDIChunk = [Option<Vec<Vec<u8>>>];
 
 /// Add "all notes off" to the start of a buffer.
-fn all_notes_off (output: &mut MIDIChunk) {
+pub fn all_notes_off (output: &mut MIDIChunk) {
     output[0] = Some(vec![]);
     if let Some(Some(frame)) = output.get_mut(0) {
         let mut buf = vec![];
@@ -83,7 +83,7 @@ fn all_notes_off (output: &mut MIDIChunk) {
     }
 }
 
-fn play_from_sequence (
+pub fn play_from_sequence (
     output:     &mut MIDIChunk,
     sequence:   &PhraseData,
     timebase:   &Arc<Timebase>,
@@ -113,7 +113,7 @@ fn play_from_sequence (
     }
 }
 
-fn monitor_and_record (
+pub fn monitor_and_record (
     scope:      &ProcessScope,
     output:     &mut MIDIChunk,
     sequence:   &mut PhraseData,
