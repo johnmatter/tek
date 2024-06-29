@@ -184,7 +184,7 @@ pub fn render (state: &Launcher, buf: &mut Buffer, mut area: Rect) -> Usually<Re
     let mut y = y + 1;
     y = y + LauncherGridView::new(
         state, buf, Rect { x, y, width, height: 8 }, state.view.is_tracks()
-    ).draw()?.height;
+    ).draw()?.height - 1;
     y = y + draw_section_sequencer(state, buf, Rect { x, y, width, height: 8 })?.height;
     y = y + draw_section_chains(state, buf, Rect { x, y, width, height: 8 })?.height;
     area.height = y;
