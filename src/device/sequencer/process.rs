@@ -125,10 +125,10 @@ fn monitor_and_record (
     tick:       u32,
 ) {
     for event in midi_in.iter(scope) {
-        let msg  = midly::live::LiveEvent::parse(event.bytes).unwrap();
+        let msg = LiveEvent::parse(event.bytes).unwrap();
         match msg {
-            midly::live::LiveEvent::Midi { channel: _, message } => match message {
-                midly::MidiMessage::NoteOn { key, vel: _ } => {
+            LiveEvent::Midi { message, .. } => match message {
+                MidiMessage::NoteOn { key, vel: _ } => {
                     notes_on[key.as_int() as usize] = true;
                     if monitoring {
                         let t = event.time as usize;
