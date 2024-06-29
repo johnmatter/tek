@@ -57,6 +57,7 @@ pub use jack::{
     MidiOut,
     NotificationHandler,
     Port,
+    PortFlags,
     PortId,
     ProcessHandler,
     ProcessScope,

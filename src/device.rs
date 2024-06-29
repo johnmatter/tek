@@ -10,14 +10,15 @@ mod sequencer;
 mod track;
 mod transport;
 
+pub use self::track::Track;
+pub use self::launcher::{Launcher, Scene};
+pub use self::sequencer::{Sequencer, Phrase};
 pub use self::chain::Chain;
-pub use self::launcher::Launcher;
+pub use self::plugin::Plugin;
+
 pub use self::looper::Looper;
 pub use self::mixer::Mixer;
-pub use self::plugin::Plugin;
 pub use self::sampler::Sampler;
-pub use self::sequencer::{Sequencer, Phrase};
-pub use self::track::Track;
 pub use self::transport::Transport;
 
 use crossterm::event;
