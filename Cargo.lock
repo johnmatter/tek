@@ -526,6 +526,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "music-math"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8a7475e279ecd71671f462a096fcc33ab1840d0fb7e2e984df8b096831960050"
+dependencies = [
+ "num-traits",
+]
+
+[[package]]
 name = "num-traits"
 version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -892,6 +901,7 @@ dependencies = [
  "livi",
  "microxdg",
  "midly",
+ "music-math",
  "ratatui",
  "toml",
  "vst",
