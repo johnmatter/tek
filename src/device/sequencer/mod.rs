@@ -66,7 +66,7 @@ pub struct Sequencer {
 }
 
 #[derive(Debug, Clone)]
-enum SequencerView {
+pub enum SequencerView {
     Tiny,
     Compact,
     Horizontal,

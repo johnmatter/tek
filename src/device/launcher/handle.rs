@@ -39,15 +39,19 @@ pub const KEYMAP: &'static [KeyBinding<Launcher>] = keymap!(Launcher {
     //[Char(' '), SHIFT, "play_start",   "play from start",        play_start],
 });
 pub const KEYMAP_TRACKS: &'static [KeyBinding<Launcher>] = keymap!(Launcher {
-    [Up,        NONE,    "cursor_up",      "move cursor up",          cursor_up],
-    [Down,      NONE,    "cursor_down",    "move cursor down",        cursor_down],
-    [Left,      NONE,    "cursor_left",    "move cursor left",        cursor_left],
-    [Right,     NONE,    "cursor_right",   "move cursor right",       cursor_right],
-    [Char('.'), NONE,    "clip_next",      "set clip to next phrase", clip_next],
-    [Char(','), NONE,    "clip_prev",      "set clip to last phrase", clip_prev],
-    [Delete,    CONTROL, "delete_track",   "delete track",            delete_track],
+    [Up,        NONE,    "cursor_up",      "move cursor up",           cursor_up],
+    [Down,      NONE,    "cursor_down",    "move cursor down",         cursor_down],
+    [Left,      NONE,    "cursor_left",    "move cursor left",         cursor_left],
+    [Right,     NONE,    "cursor_right",   "move cursor right",        cursor_right],
+    [Char('.'), NONE,    "clip_next",      "set clip to next phrase",  clip_next],
+    [Char(','), NONE,    "clip_prev",      "set clip to last phrase",  clip_prev],
+    [Delete,    CONTROL, "delete_track",   "delete track",             delete_track],
+    [Char('d'), CONTROL, "duplicate",      "duplicate scene or track", duplicate],
     [Enter,     NONE,    "clip_enter",     "play or record clip or stop and advance", clip_enter],
 });
+fn duplicate (_: &mut Launcher) -> Usually<bool> {
+    Ok(true)
+}
 fn clip_enter (_: &mut Launcher) -> Usually<bool> {
     //let track = state.active_track().unwrap();
     //let scene = state.active_scene();
