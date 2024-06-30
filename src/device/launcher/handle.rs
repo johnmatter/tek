@@ -134,7 +134,7 @@ fn clip_next (state: &mut Launcher) -> Usually<bool> {
         let scene = &mut state.scenes[scene_id];
         scene.clips[clip_id] = match scene.clips[clip_id] {
             None => Some(0),
-            Some(i) => if i >= state.tracks[clip_id].sequencer.state().sequences.len().saturating_sub(1) {
+            Some(i) => if i >= state.tracks[clip_id].sequencer.state().phrases.len().saturating_sub(1) {
                 None
             } else {
                 Some(i + 1)
@@ -149,7 +149,7 @@ fn clip_prev (state: &mut Launcher) -> Usually<bool> {
         let clip_id  = state.cursor.0 - 1;
         let scene = &mut state.scenes[scene_id];
         scene.clips[clip_id] = match scene.clips[clip_id] {
-            None => Some(state.tracks[clip_id].sequencer.state().sequences.len().saturating_sub(1)),
+            None => Some(state.tracks[clip_id].sequencer.state().phrases.len().saturating_sub(1)),
             Some(i) => if i == 0 {
                 None
             } else {

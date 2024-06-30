@@ -4,7 +4,7 @@ use super::*;
 pub fn process (state: &mut Sequencer, _: &Client, scope: &ProcessScope) -> Control {
 
     // Get currently playing sequence
-    let sequence = state.sequences.get_mut(state.sequence);
+    let sequence = state.phrases.get_mut(state.sequence);
     if sequence.is_none() {
         return Control::Continue
     }

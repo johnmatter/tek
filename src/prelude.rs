@@ -12,7 +12,7 @@ pub use std::time::Duration;
 pub use std::collections::BTreeMap;
 pub use std::sync::{
     Arc,
-    Mutex,
+    Mutex, MutexGuard,
     atomic::{
         Ordering,
         AtomicBool,

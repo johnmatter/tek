@@ -41,8 +41,8 @@ pub fn steps (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
                     (step + 2) as u32 * ppq / s.resolution as u32,
                 );
                 let (character, style) = match (
-                    contains_note_on(&s.sequences[s.sequence], key, a, b),
-                    contains_note_on(&s.sequences[s.sequence], key, b, c),
+                    contains_note_on(&s.phrases[s.sequence], key, a, b),
+                    contains_note_on(&s.phrases[s.sequence], key, b, c),
                 ) {
                     (true, true)   => ("█", wh),
                     (true, false)  => ("▀", wh),
@@ -87,7 +87,7 @@ pub fn playhead (s: &Sequencer, buf: &mut Buffer, x: u16, y: u16) {
     );
 }
 
-pub fn keys (s: &Sequencer, buf: &mut Buffer, mut area: Rect, beat: usize) {
+pub fn keys (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
     let ppq = s.timebase.ppq() as u32;
     let Rect { x, y, .. } = area;
     let (note0, note1) = s.note_axis;
@@ -106,8 +106,8 @@ pub fn keys (s: &Sequencer, buf: &mut Buffer, mut area: Rect, beat: usize) {
             (step + 2) as u32 * ppq / s.resolution as u32,
         );
         let key = ::midly::num::u7::from(key as u8);
-        is_on = is_on || contains_note_on(&s.sequences[s.sequence], key, a, b);
-        is_on = is_on || contains_note_on(&s.sequences[s.sequence], key, b, c);
+        is_on = is_on || contains_note_on(&s.phrases[s.sequence], key, a, b);
+        is_on = is_on || contains_note_on(&s.phrases[s.sequence], key, b, c);
         if is_on {
             color = Style::default().red();
         }
