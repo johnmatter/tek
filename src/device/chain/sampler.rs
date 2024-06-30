@@ -152,9 +152,10 @@ impl PortList for Sampler {
 pub fn render (state: &Sampler, buf: &mut Buffer, Rect { x, y, height, .. }: Rect)
     -> Usually<Rect>
 {
-    let width = 40;
     let style = Style::default().gray();
-    format!(" {} ({})", state.name, state.voices.len()).blit(buf, x+1, y, Some(style.white().bold().not_dim()));
+    let title = format!(" {} ({})", state.name, state.voices.len());
+    title.blit(buf, x+1, y, Some(style.white().bold().not_dim()));
+    let mut width = title.len() + 2;
     for (i, (note, sample)) in state.samples.iter().enumerate() {
         let style = if i == state.cursor.0 {
             Style::default().green()
@@ -169,12 +170,14 @@ pub fn render (state: &Sampler, buf: &mut Buffer, Rect { x, y, height, .. }: Rec
         if i as usize == state.cursor.0 {
             "⯈".blit(buf, x+1, y1, Some(style.bold()));
         }
-        let label1 = format!("{note:3}  {:10}", sample.name);
-        let label2 = format!("{:>7} {:>7}", sample.start, sample.end);
+        let label1 = format!("{note:3} {:8}", sample.name);
+        let label2 = format!("{:>6} {:>6}", sample.start, sample.end);
         label1.blit(buf, x+2, y1, Some(style.bold()));
         label2.blit(buf, x+3+label1.len()as u16, y1, Some(style));
+        width = width.max(label1.len() + label2.len() + 4);
     }
-    Ok(Rect { x, y, width, height })
+    let height = ((1 + state.samples.len()) as u16).min(height);
+    Ok(Rect { x, y, width: width as u16, height })
 }
 
 //fn render_table (
@@ -225,9 +228,10 @@ pub fn handle (state: &mut Sampler, event: &AppEvent) -> Usually<bool> {
     Ok(handle_keymap(state, event, KEYMAP)?)
 }
 pub const KEYMAP: &'static [KeyBinding<Sampler>] = keymap!(Sampler {
-    [Up,    NONE, "cursor_up",   "move cursor up",           cursor_up],
-    [Down,  NONE, "cursor_down", "move cursor down",         cursor_down],
-    [Enter, NONE, "select",      "select item under cursor", select],
+    [Up,        NONE, "cursor_up",   "move cursor up",           cursor_up],
+    [Down,      NONE, "cursor_down", "move cursor down",         cursor_down],
+    [Char('t'), NONE, "trigger",     "play current sample",      trigger],
+    [Enter,     NONE, "select",      "select item under cursor", select],
 });
 fn cursor_up (state: &mut Sampler) -> Usually<bool> {
     state.cursor.0 = if state.cursor.0 == 0 {
@@ -241,10 +245,18 @@ fn cursor_down (state: &mut Sampler) -> Usually<bool> {
     state.cursor.0 = (state.cursor.0 + 1) % state.samples.len();
     Ok(true)
 }
-fn select (state: &mut Sampler) -> Usually<bool> {
+fn trigger (state: &mut Sampler) -> Usually<bool> {
     for (i, sample) in state.samples.values().enumerate() {
         if i == state.cursor.0 {
             state.voices.push(sample.play(0))
+        }
+    }
+    Ok(true)
+}
+fn select (state: &mut Sampler) -> Usually<bool> {
+    for (i, sample) in state.samples.values().enumerate() {
+        if i == state.cursor.0 {
+            //state.voices.push(sample.play(0))
         }
     }
     Ok(true)

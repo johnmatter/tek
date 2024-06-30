@@ -13,15 +13,15 @@ pub fn plug (uri: &str) -> Usually<PluginKind> {
         break
     }
     let plugin = plugin.unwrap();
-    let mut portList = vec![];
+    let mut port_list = vec![];
     for port in plugin.ports() {
-        portList.push(port);
+        port_list.push(port);
     }
     Ok(PluginKind::LV2 {
         instance: unsafe {
             plugin.instantiate(features.clone(), 48000.0).expect("boop")
         },
-        portList,
+        port_list,
         features,
         world,
     })

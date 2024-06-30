@@ -69,6 +69,9 @@ fn main () -> Result<(), Box<dyn Error>> {
                         MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
                         MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
                     ] ),
+                    play!(1 => [
+                        MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                    ]),
                     play!(2 => [
                         MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
                     ]),
@@ -146,6 +149,50 @@ fn main () -> Result<(), Box<dyn Error>> {
                         MidiMessage::NoteOff { key: 41.into(), vel: 100.into() },
                         MidiMessage::NoteOn  { key: 42.into(), vel: 100.into() },
                     ]),
+                ]))),
+                Phrase::new("E E G Bb", ppq * 4, Some(BTreeMap::from([
+                    play!(2 => [
+                        MidiMessage::NoteOff { key: 42.into(), vel: 100.into() },
+                        MidiMessage::NoteOn  { key: 36.into(), vel: 100.into() },
+                    ]),
+                    play!(6 => [
+                        MidiMessage::NoteOff { key: 36.into(), vel: 100.into() },
+                        MidiMessage::NoteOn  { key: 36.into(), vel: 100.into() },
+                    ]),
+                    play!(10 => [
+                        MidiMessage::NoteOff { key: 36.into(), vel: 100.into() },
+                        MidiMessage::NoteOn  { key: 39.into(), vel: 100.into() },
+                    ]),
+                    play!(14 => [
+                        MidiMessage::NoteOff { key: 39.into(), vel: 100.into() },
+                        MidiMessage::NoteOn  { key: 42.into(), vel: 100.into() },
+                    ]),
+                ]))),
+                Phrase::new("E E E E", ppq * 4, Some(BTreeMap::from([
+                    play!(0 => [
+                        MidiMessage::NoteOff { key: 36.into(), vel: 100.into() },
+                    ]),
+                    play!(2 => [
+                        MidiMessage::NoteOn  { key: 36.into(), vel: 100.into() },
+                    ]),
+                    play!(4 => [
+                        MidiMessage::NoteOff { key: 36.into(), vel: 100.into() },
+                    ]),
+                    play!(6 => [
+                        MidiMessage::NoteOn  { key: 36.into(), vel: 100.into() },
+                    ]),
+                    play!(8 => [
+                        MidiMessage::NoteOff { key: 36.into(), vel: 100.into() },
+                    ]),
+                    play!(10 => [
+                        MidiMessage::NoteOn  { key: 36.into(), vel: 100.into() },
+                    ]),
+                    play!(12 => [
+                        MidiMessage::NoteOff { key: 36.into(), vel: 100.into() },
+                    ]),
+                    play!(14 => [
+                        MidiMessage::NoteOn  { key: 36.into(), vel: 100.into() },
+                    ]),
                 ])))
             ]))?,
 
@@ -156,8 +203,8 @@ fn main () -> Result<(), Box<dyn Error>> {
         Some(vec![
             Scene::new(&"Scene 1", &[Some(0), None,    None, None]),
             Scene::new(&"Scene 2", &[Some(0), Some(0), None, None]),
-            Scene::new(&"Scene 3", &[Some(1), Some(0), None, None]),
-            Scene::new(&"Scene 4", &[Some(2), Some(0), None, None]),
+            Scene::new(&"Scene 3", &[Some(1), Some(1), None, None]),
+            Scene::new(&"Scene 4", &[Some(2), Some(2), None, None]),
             //Scene::new(&"Scene#03", &[None,    Some(0), None, None]),
             //Scene::new(&"Scene#04", &[None,    None,    None, None]),
             //Scene::new(&"Scene#05", &[None,    None,    None, None]),
