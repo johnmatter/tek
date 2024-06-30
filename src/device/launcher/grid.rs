@@ -1,4 +1,4 @@
-use crate::prelude::*;
+use crate::core::*;
 use super::*;
 pub struct LauncherGridView<'a> {
     state:     &'a Launcher,

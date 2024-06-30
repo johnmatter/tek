@@ -1,4 +1,4 @@
-use super::*;
+use crate::core::*;
 
 pub const KEY_WHITE: Style = Style {
     fg: Some(Color::Gray),

@@ -1,4 +1,4 @@
-use crate::prelude::*;
+use crate::core::*;
 
 mod lv2;
 mod vst2;

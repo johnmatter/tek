@@ -1,15 +1,18 @@
-mod focus;
-pub use focus::*;
-mod container;
-pub use container::*;
-mod scroll;
-pub use scroll::*;
-mod table;
-pub use table::*;
-mod lozenge;
-pub use lozenge::*;
+mod focus;     pub use self::focus::*;
+mod container; pub use self::container::*;
+mod scroll;    pub use self::scroll::*;
+mod table;     pub use self::table::*;
+mod lozenge;   pub use self::lozenge::*;
 
-use crate::prelude::*;
+use crate::core::*;
+
+pub trait MaxHeight: Device {
+    fn max_height (&self) -> u16 {
+        u16::MAX
+    }
+}
+
+impl<T: Device> MaxHeight for T {}
 
 pub fn draw_box (buffer: &mut Buffer, area: Rect) -> Rect {
     draw_box_styled(buffer, area, Some(Style::default().gray().dim()))

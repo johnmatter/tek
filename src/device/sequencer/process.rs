@@ -1,9 +1,12 @@
-use crate::prelude::*;
+use crate::core::*;
 use super::*;
 
 pub fn process (state: &mut Sequencer, _: &Client, scope: &ProcessScope) -> Control {
     // Get currently playing sequence
-    let sequence = state.phrases.get_mut(state.sequence);
+    if state.sequence.is_none() {
+        return Control::Continue
+    }
+    let sequence = state.phrases.get_mut(state.sequence.unwrap());
     if sequence.is_none() {
         return Control::Continue
     }

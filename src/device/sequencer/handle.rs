@@ -1,4 +1,4 @@
-use crate::prelude::*;
+use crate::core::*;
 use super::*;
 pub fn handle (s: &mut Sequencer, event: &AppEvent) -> Usually<bool> {
     handle_keymap(s, event, KEYMAP)
@@ -39,7 +39,7 @@ pub const KEYMAP: &'static [KeyBinding<Sequencer>] = keymap!(Sequencer {
 });
 const fn focus_seq (i: usize) -> impl Fn(&mut Sequencer)->Usually<bool> {
     move |s: &mut Sequencer| {
-        s.sequence = i;
+        s.sequence = Some(i);
         Ok(true)
     }
 }
@@ -47,13 +47,16 @@ fn nop (_: &mut Sequencer) -> Usually<bool> {
     Ok(false)
 }
 fn note_add (s: &mut Sequencer) -> Usually<bool> {
+    if s.sequence.is_none() {
+        return Ok(false)
+    }
     let step     = (s.time_axis.0 + s.time_cursor) as u32;
     let start    = (step as usize * s.timebase.ppq() / s.resolution) as u32;
     let end      = ((step + 1) as usize * s.timebase.ppq() / s.resolution) as u32;
     let key      = u7::from_int_lossy((s.note_cursor + s.note_axis.0) as u8);
     let note_on  = MidiMessage::NoteOn { key, vel: 100.into() };
     let note_off = MidiMessage::NoteOff { key, vel: 100.into() };
-    let sequence = &mut s.phrases[s.sequence].notes;
+    let sequence = &mut s.phrases[s.sequence.unwrap()].notes;
     if sequence.contains_key(&start) {
         sequence.get_mut(&start).unwrap().push(note_on.clone());
     } else {

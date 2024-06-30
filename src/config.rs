@@ -1,4 +1,4 @@
-use crate::prelude::*;
+use crate::core::*;
 
 const CONFIG_FILE_NAME:  &'static str = "tek.toml";
 const PROJECT_FILE_NAME: &'static str = "project.toml";

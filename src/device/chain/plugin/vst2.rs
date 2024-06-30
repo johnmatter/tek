@@ -1,4 +1,4 @@
-use crate::prelude::*;
+use crate::core::*;
 use super::*;
 
 impl ::vst::host::Host for Plugin {}

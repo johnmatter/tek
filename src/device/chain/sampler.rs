@@ -1,4 +1,4 @@
-use crate::prelude::*;
+use crate::core::*;
 
 pub struct Voice {
     sample:   Arc<Sample>,

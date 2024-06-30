@@ -1,4 +1,6 @@
-use crate::prelude::*;
+use crate::core::*;
+use crate::device::*;
+use crate::layout::*;
 pub struct Track {
     pub name:      String,
     pub sequencer: DynamicDevice<Sequencer>,

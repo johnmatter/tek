@@ -1,5 +1,4 @@
-use crate::prelude::*;
-use super::*;
+use crate::core::*;
 
 pub struct Column(pub Vec<Box<dyn Device>>);
 

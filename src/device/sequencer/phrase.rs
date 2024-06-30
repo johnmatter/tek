@@ -1,5 +1,4 @@
-use crate::prelude::*;
-use super::*;
+use crate::core::*;
 
 pub type PhraseData = BTreeMap<u32, Vec<MidiMessage>>;
 

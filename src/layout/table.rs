@@ -1,4 +1,4 @@
-use crate::prelude::*;
+use crate::core::*;
 
 pub struct Cell<T> {
     text:   String,

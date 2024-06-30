@@ -1,4 +1,4 @@
-use crate::prelude::*;
+use crate::core::*;
 
 const LOZENGE: [[&'static str;3];3] = [
     ["╭", "─", "╮"],
