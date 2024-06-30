@@ -1,29 +1,12 @@
 use crate::prelude::*;
 
-mod keys;
-use self::keys::*;
-mod handle;
-pub use self::handle::*;
-mod process;
-pub use self::process::*;
+mod keys;    use self::keys::*;
+mod handle;  pub use self::handle::*;
+mod process; pub use self::process::*;
+mod phrase;  pub use self::phrase::*;
 
 pub mod horizontal;
-
 pub mod vertical;
-
-pub type PhraseData = BTreeMap<u32, Vec<MidiMessage>>;
-
-pub struct Phrase {
-    pub name:   String,
-    pub length: u32,
-    pub notes:  PhraseData,
-}
-
-impl Phrase {
-    pub fn new (name: &str, length: u32, notes: Option<PhraseData>) -> Self {
-        Self { name: name.to_string(), length, notes: notes.unwrap_or(BTreeMap::new()) }
-    }
-}
 
 pub struct Sequencer {
     pub name:        String,

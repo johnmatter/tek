@@ -2,58 +2,46 @@ use crate::prelude::*;
 use super::*;
 
 pub fn process (state: &mut Sequencer, _: &Client, scope: &ProcessScope) -> Control {
-
     // Get currently playing sequence
     let sequence = state.phrases.get_mut(state.sequence);
     if sequence.is_none() {
         return Control::Continue
     }
     let sequence = sequence.unwrap();
-
     // Prepare output buffer and transport
+    let frame  = scope.last_frame_time() as usize;//transport.pos.frame() as usize;
     let frames = scope.n_frames() as usize;
     let mut output: Vec<Option<Vec<Vec<u8>>>> = vec![None;frames];
+    // Check transport state. If starting or stopping, send "all notes off":
     let transport = state.transport.query().unwrap();
-
-    // If starting or stopping, send "all notes off":
     if transport.state != state.playing {
         all_notes_off(&mut output);
     }
-
-    // Update time
     state.playing = transport.state;
-    let frame = transport.pos.frame() as usize;
-    let usecs = state.timebase.frame_to_usec(frame);
-    let steps = usecs / state.timebase.usec_per_step(state.resolution as usize);
-    let step  = steps % state.steps;
-    let tick  = step * state.timebase.ppq() / state.resolution;
-
     // Play from sequence into output buffer
     if state.playing == TransportState::Rolling {
-        play_from_sequence(
+        sequence.chunk_out(
             &mut output,
-            &sequence.notes,
+            frame,
+            frames,
             &state.timebase,
             state.steps,
             state.resolution,
-            frame,
-            frames,
         );
     }
-
     // Play from input to monitor, and record into sequence.
-    monitor_and_record(
-        &scope,
-        &mut output,
-        &mut sequence.notes,
+    let usecs = state.timebase.frame_to_usec(frame);
+    let steps = usecs / state.timebase.usec_per_step(state.resolution as usize);
+    let step  = steps % state.steps;
+    let tick  = (step * state.timebase.ppq() / state.resolution) as u32;
+    sequence.chunk_in(
         &state.midi_in,
+        &scope,
+        Some(&mut output),
+        state.recording && state.playing == TransportState::Rolling,
         &mut state.notes_on,
-        state.playing,
-        state.monitoring,
-        state.recording,
-        tick as u32
+        tick
     );
-
     // Write to port from output buffer
     // (containing notes from sequence and/or monitor)
     let mut writer = state.midi_out.writer(scope);
@@ -65,11 +53,9 @@ pub fn process (state: &mut Sequencer, _: &Client, scope: &ProcessScope) -> Cont
             }
         }
     }
-
     Control::Continue
 }
 
-type MIDIChunk = [Option<Vec<Vec<u8>>>];
 
 /// Add "all notes off" to the start of a buffer.
 pub fn all_notes_off (output: &mut MIDIChunk) {
@@ -80,97 +66,5 @@ pub fn all_notes_off (output: &mut MIDIChunk) {
         let evt = LiveEvent::Midi { channel: 0.into(), message: msg };
         evt.write(&mut buf).unwrap();
         frame.push(buf);
-    }
-}
-
-pub fn play_from_sequence (
-    output:     &mut MIDIChunk,
-    sequence:   &PhraseData,
-    timebase:   &Arc<Timebase>,
-    steps:      usize,
-    resolution: usize,
-    frame:      usize,
-    frames:     usize,
-) {
-    let quant = timebase.frames_per_beat() as usize * steps / resolution;
-    let ticks = timebase.frames_to_ticks(frame, frame + frames, quant);
-    for (time, tick) in ticks.iter() {
-        if let Some(events) = sequence.get(&(*tick as u32)) {
-            for message in events.iter() {
-                let mut buf = vec![];
-                let channel = 0.into();
-                let message = *message;
-                LiveEvent::Midi { channel, message }.write(&mut buf).unwrap();
-                let t = *time as usize;
-                if output[t].is_none() {
-                    output[t] = Some(vec![]);
-                }
-                if let Some(Some(frame)) = output.get_mut(t) {
-                    frame.push(buf);
-                }
-            }
-        }
-    }
-}
-
-pub fn monitor_and_record (
-    scope:      &ProcessScope,
-    output:     &mut MIDIChunk,
-    sequence:   &mut PhraseData,
-    midi_in:    &Port<MidiIn>,
-    notes_on:   &mut Vec<bool>,
-    playing:    TransportState,
-    monitoring: bool,
-    recording:  bool,
-    tick:       u32,
-) {
-    for event in midi_in.iter(scope) {
-        let msg = LiveEvent::parse(event.bytes).unwrap();
-        match msg {
-            LiveEvent::Midi { message, .. } => match message {
-                MidiMessage::NoteOn { key, vel: _ } => {
-                    notes_on[key.as_int() as usize] = true;
-                    if monitoring {
-                        let t = event.time as usize;
-                        if output[t].is_none() {
-                            output[t] = Some(vec![]);
-                        }
-                        if let Some(Some(frame)) = output.get_mut(t) {
-                            frame.push(event.bytes.into())
-                        }
-                    }
-                    if recording && playing == TransportState::Rolling {
-                        let contains = sequence.contains_key(&tick);
-                        if contains {
-                            sequence.get_mut(&tick).unwrap().push(message.clone());
-                        } else {
-                            sequence.insert(tick, vec![message.clone()]);
-                        }
-                    }
-                },
-                midly::MidiMessage::NoteOff { key, vel: _ } => {
-                    notes_on[key.as_int() as usize] = false;
-                    if monitoring {
-                        let t = event.time as usize;
-                        if output[t].is_none() {
-                            output[t] = Some(vec![]);
-                        }
-                        if let Some(Some(frame)) = output.get_mut(t) {
-                            frame.push(event.bytes.into())
-                        }
-                    }
-                    if recording && playing == TransportState::Rolling {
-                        let contains = sequence.contains_key(&tick);
-                        if contains {
-                            sequence.get_mut(&tick).unwrap().push(message.clone());
-                        } else {
-                            sequence.insert(tick, vec![message.clone()]);
-                        }
-                    }
-                },
-                _ => {}
-            },
-            _ => {}
-        }
     }
 }
