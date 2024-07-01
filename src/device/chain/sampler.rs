@@ -254,7 +254,7 @@ fn trigger (state: &mut Sampler) -> Usually<bool> {
     Ok(true)
 }
 fn select (state: &mut Sampler) -> Usually<bool> {
-    for (i, sample) in state.samples.values().enumerate() {
+    for (i, _sample) in state.samples.values().enumerate() {
         if i == state.cursor.0 {
             //state.voices.push(sample.play(0))
         }

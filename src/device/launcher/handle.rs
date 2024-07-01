@@ -50,7 +50,7 @@ fn duplicate (_: &mut Launcher) -> Usually<bool> {
 }
 fn activate (state: &mut Launcher) -> Usually<bool> {
     if let (
-        Some((scene_id, scene)),
+        Some((_scene_id, scene)),
         Some((track_id, track)),
     ) = (state.scene(), state.track()) {
         // Launch clip
@@ -61,7 +61,7 @@ fn activate (state: &mut Launcher) -> Usually<bool> {
             state.transport.start()?;
             state.playing = TransportState::Starting;
         }
-    } else if let Some((scene_id, scene)) = state.scene() {
+    } else if let Some((_scene_id, scene)) = state.scene() {
         // Launch scene
         for (track_id, track) in state.tracks.iter().enumerate() {
             if let Some(phrase_id) = scene.clips.get(track_id) {
@@ -72,7 +72,7 @@ fn activate (state: &mut Launcher) -> Usually<bool> {
             state.transport.start()?;
             state.playing = TransportState::Starting;
         }
-    } else if let Some((track_id, track)) = state.track() {
+    } else if let Some((_track_id, _track)) = state.track() {
         // Rename track?
     }
 

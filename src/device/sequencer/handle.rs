@@ -50,10 +50,10 @@ fn note_add (s: &mut Sequencer) -> Usually<bool> {
     if s.sequence.is_none() {
         return Ok(false)
     }
-    let step     = (s.time_axis.0 + s.time_cursor) as u32;
+    let step     = (s.time_start + s.time_cursor) as u32;
     let start    = (step as usize * s.timebase.ppq() / s.time_zoom) as u32;
     let end      = ((step + 1) as usize * s.timebase.ppq() / s.time_zoom) as u32;
-    let key      = u7::from_int_lossy((s.note_cursor + s.note_axis.0) as u8);
+    let key      = u7::from_int_lossy((s.note_cursor + s.note_start) as u8);
     let note_on  = MidiMessage::NoteOn { key, vel: 100.into() };
     let note_off = MidiMessage::NoteOff { key, vel: 100.into() };
     let sequence = &mut s.phrases[s.sequence.unwrap()].notes;
@@ -73,27 +73,23 @@ fn note_del (_: &mut Sequencer) -> Usually<bool> {
     Ok(true)
 }
 fn time_cursor_inc (s: &mut Sequencer) -> Usually<bool> {
-    let time = s.time_axis.1 - s.time_axis.0;
-    s.time_cursor = ((time + s.time_cursor) + 1) % time;
+    s.time_cursor = s.time_cursor + 1;
     Ok(true)
 }
 fn time_cursor_dec (s: &mut Sequencer) -> Usually<bool> {
-    let time = s.time_axis.1 - s.time_axis.0;
-    s.time_cursor = ((time + s.time_cursor) - 1) % time;
+    s.time_cursor = s.time_cursor.saturating_sub(1);
     Ok(true)
 }
 fn note_cursor_inc (s: &mut Sequencer) -> Usually<bool> {
-    let note = s.note_axis.1 - s.note_axis.0;
-    s.note_cursor = ((note + s.note_cursor) + 1) % note;
+    s.note_cursor = s.note_cursor + 1;
     Ok(true)
 }
 fn note_cursor_dec (s: &mut Sequencer) -> Usually<bool> {
-    let note = s.note_axis.1 - s.note_axis.0;
-    s.note_cursor = ((note + s.note_cursor) - 1) % note;
+    s.note_cursor = s.note_cursor.saturating_sub(1);
     Ok(true)
 }
 fn cursor_up (s: &mut Sequencer) -> Usually<bool> {
-    match s.mode {
+    match s.view {
         SequencerView::Vertical   => time_cursor_dec(s),
         SequencerView::Horizontal => note_cursor_dec(s),
         _ => Ok(false)
@@ -101,7 +97,7 @@ fn cursor_up (s: &mut Sequencer) -> Usually<bool> {
     Ok(true)
 }
 fn cursor_down (s: &mut Sequencer) -> Usually<bool> {
-    match s.mode {
+    match s.view {
         SequencerView::Vertical   => time_cursor_inc(s),
         SequencerView::Horizontal => note_cursor_inc(s),
         _ => Ok(false)
@@ -109,7 +105,7 @@ fn cursor_down (s: &mut Sequencer) -> Usually<bool> {
     Ok(true)
 }
 fn cursor_left (s: &mut Sequencer) -> Usually<bool> {
-    match s.mode {
+    match s.view {
         SequencerView::Vertical   => note_cursor_dec(s),
         SequencerView::Horizontal => time_cursor_dec(s),
         _ => Ok(false)
@@ -117,7 +113,7 @@ fn cursor_left (s: &mut Sequencer) -> Usually<bool> {
     Ok(true)
 }
 fn cursor_right (s: &mut Sequencer) -> Usually<bool> {
-    match s.mode {
+    match s.view {
         SequencerView::Vertical   => note_cursor_inc(s),
         SequencerView::Horizontal => time_cursor_inc(s),
         _ => Ok(false)
@@ -133,7 +129,7 @@ fn cursor_duration_dec (_: &mut Sequencer) -> Usually<bool> {
     Ok(true)
 }
 fn mode_next (s: &mut Sequencer) -> Usually<bool> {
-    s.mode = s.mode.next();
+    s.view = s.view.next();
     Ok(true)
 }
 impl SequencerView {

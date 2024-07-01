@@ -8,13 +8,10 @@ pub fn draw (
     beat: usize
 ) -> Usually<Rect> {
     area.x = area.x + 13;
-    let Rect { x, y, .. } = area;
     keys(s, buf, area, beat);
     steps(s, buf, area, beat);
-    let height = (s.time_axis.1-s.time_axis.0)/2;
-    footer(s, buf, x, y, height);
-    playhead(s, buf, x, y);
-    Ok(Rect { x, y, width: area.width, height: height + 3 })
+    playhead(s, buf, area.x, area.y);
+    Ok(area)
 }
 
 pub fn steps (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
@@ -26,16 +23,14 @@ pub fn steps (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
     let bw = bg.dim();
     let wh = bg.white();
     let Rect { x, y, .. } = area;
-    let (time0, time1) = s.time_axis;
-    let (note0, note1) = s.note_axis;
-    for step in time0..time1 {
-        let y = y - time0 + step / 2;
+    for step in s.time_start..s.time_start+area.height as usize {
+        let y = y - (s.time_start + step / 2) as u16;
         let step = step as usize;
-        //buf.set_string(x + 5, y, &" ".repeat(32.max(note1-note0)as usize), bg);
+        //buf.set_string(x + 5, y, &" ".repeat(32.max(note1-s.note_start)as usize), bg);
         if step % s.time_zoom == 0 {
             buf.set_string(x + 2, y, &format!("{:2} ", step + 1), Style::default());
         }
-        for k in note0..note1 {
+        for k in s.note_start..s.note_start+area.width as usize {
             let key = ::midly::num::u7::from_int_lossy(k as u8);
             if step % 2 == 0 {
                 let (a, b, c) = (
@@ -52,12 +47,12 @@ pub fn steps (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
                     (false, true)  => ("▄", wh),
                     (false, false) => ("·", bw),
                 };
-                buf.set_string(x + 5 + k - note0, y, character, style);
+                character.blit(buf, x + (5 + k - s.note_start) as u16, y, Some(style));
             }
         }
         if beat == step as usize {
             buf.set_string(x + 4, y, if beat % 2 == 0 { "▀" } else { "▄" }, Style::default().yellow());
-            for key in note0..note1 {
+            for key in s.note_start..s.note_start+area.width as usize {
                 let _color = if s.notes_on[key as usize] {
                     Style::default().red()
                 } else {
@@ -68,34 +63,18 @@ pub fn steps (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
     }
 }
 
-pub fn footer (s: &Sequencer, buf: &mut Buffer, x: u16, y: u16, height: u16) {
-    buf.set_string(x + 2, y + height + 1, format!(
-        "Q 1/{} | N {} ({}-{}) | T {} ({}-{})",
-        4 * s.time_zoom,
-        s.note_axis.0 + s.note_cursor,
-        s.note_axis.0,
-        s.note_axis.1 - 1,
-        s.time_axis.0 + s.time_cursor + 1,
-        s.time_axis.0 + 1,
-        s.time_axis.1,
-    ), Style::default().dim());
-}
-
 pub fn playhead (s: &Sequencer, buf: &mut Buffer, x: u16, y: u16) {
-    buf.set_string(
-        x + 5 + s.note_cursor,
-        y + s.time_cursor / 2,
-        if s.time_cursor % 2 == 0 { "▀" } else { "▄" },
-        Style::default()
-    );
+    let x = x + 5 + s.note_cursor as u16;
+    let y = y + s.time_cursor as u16 / 2;
+    let c = if s.time_cursor % 2 == 0 { "▀" } else { "▄" };
+    buf.set_string(x, y, c, Style::default());
 }
 
 pub fn keys (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
     let ppq = s.timebase.ppq() as u32;
     let Rect { x, y, .. } = area;
-    let (note0, note1) = s.note_axis;
-    for key in note0..note1 {
-        let x = x + 5 + key - note0;
+    for key in s.note_start..s.note_start+area.width as usize {
+        let x = x + (5 + key - s.note_start) as u16;
         if key % 12 == 0 {
             let octave = format!("C{}", (key / 12) as i8 - 4);
             buf.set_string(x, y, &octave, Style::default());
