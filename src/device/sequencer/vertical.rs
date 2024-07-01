@@ -5,11 +5,10 @@ pub fn draw (
     s: &Sequencer,
     buf: &mut Buffer,
     mut area: Rect,
-    beat: usize
 ) -> Usually<Rect> {
     area.x = area.x + 13;
-    keys(s, buf, area, beat);
-    steps(s, buf, area, beat);
+    keys(s, buf, area, 0);
+    steps(s, buf, area, 0);
     playhead(s, buf, area.x, area.y);
     Ok(area)
 }
@@ -18,7 +17,7 @@ pub fn steps (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
     if s.sequence.is_none() {
         return
     }
-    let ppq = s.timebase.ppq() as u32;
+    let ppq = s.timebase.ppq() as usize;
     let bg = Style::default();
     let bw = bg.dim();
     let wh = bg.white();
@@ -34,9 +33,9 @@ pub fn steps (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
             let key = ::midly::num::u7::from_int_lossy(k as u8);
             if step % 2 == 0 {
                 let (a, b, c) = (
-                    (step + 0) as u32 * ppq / s.time_zoom as u32,
-                    (step + 1) as u32 * ppq / s.time_zoom as u32,
-                    (step + 2) as u32 * ppq / s.time_zoom as u32,
+                    (step + 0) as usize * ppq / s.time_zoom as usize,
+                    (step + 1) as usize * ppq / s.time_zoom as usize,
+                    (step + 2) as usize * ppq / s.time_zoom as usize,
                 );
                 let (character, style) = match (
                     contains_note_on(&s.phrases[s.sequence.unwrap()], key, a, b),
@@ -71,7 +70,7 @@ pub fn playhead (s: &Sequencer, buf: &mut Buffer, x: u16, y: u16) {
 }
 
 pub fn keys (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
-    let ppq = s.timebase.ppq() as u32;
+    let ppq = s.timebase.ppq() as usize;
     let Rect { x, y, .. } = area;
     for key in s.note_start..s.note_start+area.width as usize {
         let x = x + (5 + key - s.note_start) as u16;
@@ -83,9 +82,9 @@ pub fn keys (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
         let mut is_on = s.notes_on[key as usize];
         let step = beat;
         let (a, b, c) = (
-            (step + 0) as u32 * ppq / s.time_zoom as u32,
-            (step + 1) as u32 * ppq / s.time_zoom as u32,
-            (step + 2) as u32 * ppq / s.time_zoom as u32,
+            (step + 0) as usize * ppq / s.time_zoom as usize,
+            (step + 1) as usize * ppq / s.time_zoom as usize,
+            (step + 2) as usize * ppq / s.time_zoom as usize,
         );
         let key = ::midly::num::u7::from(key as u8);
         is_on = is_on || contains_note_on(&s.phrases[s.sequence.unwrap()], key, a, b);

@@ -50,9 +50,10 @@ fn note_add (s: &mut Sequencer) -> Usually<bool> {
     if s.sequence.is_none() {
         return Ok(false)
     }
-    let step     = (s.time_start + s.time_cursor) as u32;
-    let start    = (step as usize * s.timebase.ppq() / s.time_zoom) as u32;
-    let end      = ((step + 1) as usize * s.timebase.ppq() / s.time_zoom) as u32;
+    let ppq      = s.timebase.ppq() as usize;
+    let step     = s.time_start + s.time_cursor;
+    let start    = step as usize * ppq / s.time_zoom;
+    let end      = (step + 1) as usize * ppq / s.time_zoom;
     let key      = u7::from_int_lossy((s.note_cursor + s.note_start) as u8);
     let note_on  = MidiMessage::NoteOn { key, vel: 100.into() };
     let note_off = MidiMessage::NoteOff { key, vel: 100.into() };

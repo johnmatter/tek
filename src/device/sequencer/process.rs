@@ -32,7 +32,7 @@ pub fn process (state: &mut Sequencer, _: &Client, scope: &ProcessScope) -> Cont
         );
     }
     // Play from input to monitor, and record into phrase.
-    //let usecs = state.timebase.frame_to_usec(frame);
+    //let usecs = state.timebase.frames_usecs(frame);
     //let steps = usecs / state.timebase.usec_per_step(state.time_zoom as usize);
     //let step  = steps % state.steps;
     //let tick  = (step * state.timebase.ppq() / state.time_zoom) as u32;
