@@ -19,12 +19,7 @@ pub struct Launcher {
     show_help:  bool,
     view:       LauncherView,
 }
-pub enum LauncherView {
-    Tracks,
-    Sequencer,
-    Chains,
-    Modal(Box<dyn Device>),
-}
+pub enum LauncherView { Tracks, Sequencer, Chains, Modal(Box<dyn Device>) }
 impl LauncherView {
     fn is_tracks (&self) -> bool {
         match self { Self::Tracks => true, _ => false }
@@ -118,25 +113,25 @@ impl Launcher {
         }
     }
 
-    fn track <'a> (&'a self) -> Option<(usize, &'a Track)> {
+    pub fn track <'a> (&'a self) -> Option<(usize, &'a Track)> {
         match self.col() { 0 => None, _ => {
             let id = self.col() as usize - 1;
             self.tracks.get(id).map(|t|(id, t))
         } }
     }
-    fn scene <'a> (&'a self) -> Option<(usize, &'a Scene)> {
+    pub fn scene <'a> (&'a self) -> Option<(usize, &'a Scene)> {
         match self.row() { 0 => None, _ => {
             let id = self.row() as usize - 1;
             self.scenes.get(id).map(|t|(id, t))
         } }
     }
-    fn sequencer <'a> (&'a self) -> Option<MutexGuard<Sequencer>> {
+    pub fn sequencer <'a> (&'a self) -> Option<MutexGuard<Sequencer>> {
         Some(self.track()?.1.sequencer.state())
     }
-    fn chain <'a> (&'a self) -> Option<MutexGuard<Chain>> {
+    pub fn chain <'a> (&'a self) -> Option<MutexGuard<Chain>> {
         Some(self.track()?.1.chain.state())
     }
-    fn phrase_id (&self) -> Option<usize> {
+    pub fn phrase_id (&self) -> Option<usize> {
         let (track_id, _) = self.track()?;
         let (_, scene) = self.scene()?;
         *scene.clips.get(track_id)?
