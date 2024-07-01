@@ -16,5 +16,7 @@
     # for ChowKick.lv2:
     freetype
     libgcc.lib
+    # for Panagement
+    xorg.libX11
   ]);
 }

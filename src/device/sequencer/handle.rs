@@ -51,8 +51,8 @@ fn note_add (s: &mut Sequencer) -> Usually<bool> {
         return Ok(false)
     }
     let step     = (s.time_axis.0 + s.time_cursor) as u32;
-    let start    = (step as usize * s.timebase.ppq() / s.resolution) as u32;
-    let end      = ((step + 1) as usize * s.timebase.ppq() / s.resolution) as u32;
+    let start    = (step as usize * s.timebase.ppq() / s.time_zoom) as u32;
+    let end      = ((step + 1) as usize * s.timebase.ppq() / s.time_zoom) as u32;
     let key      = u7::from_int_lossy((s.note_cursor + s.note_axis.0) as u8);
     let note_on  = MidiMessage::NoteOn { key, vel: 100.into() };
     let note_off = MidiMessage::NoteOff { key, vel: 100.into() };
@@ -179,14 +179,14 @@ fn toggle_monitor (s: &mut Sequencer) -> Usually<bool> {
     Ok(true)
 }
 fn quantize_next (s: &mut Sequencer) -> Usually<bool> {
-    if s.resolution < 64 {
-        s.resolution = s.resolution * 2;
+    if s.time_zoom < 64 {
+        s.time_zoom = s.time_zoom * 2;
     }
     Ok(true)
 }
 fn quantize_prev (s: &mut Sequencer) -> Usually<bool> {
-    if s.resolution > 1 {
-        s.resolution = s.resolution / 2;
+    if s.time_zoom > 1 {
+        s.time_zoom = s.time_zoom / 2;
     }
     Ok(true)
 }

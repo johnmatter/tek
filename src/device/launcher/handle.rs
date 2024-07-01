@@ -57,12 +57,20 @@ fn activate (state: &mut Launcher) -> Usually<bool> {
         if let Some(phrase_id) = scene.clips.get(track_id) {
             track.sequencer.state().sequence = *phrase_id;
         }
+        if state.playing == TransportState::Stopped {
+            state.transport.start()?;
+            state.playing = TransportState::Starting;
+        }
     } else if let Some((scene_id, scene)) = state.scene() {
         // Launch scene
         for (track_id, track) in state.tracks.iter().enumerate() {
             if let Some(phrase_id) = scene.clips.get(track_id) {
                 track.sequencer.state().sequence = *phrase_id;
             }
+        }
+        if state.playing == TransportState::Stopped {
+            state.transport.start()?;
+            state.playing = TransportState::Starting;
         }
     } else if let Some((track_id, track)) = state.track() {
         // Rename track?

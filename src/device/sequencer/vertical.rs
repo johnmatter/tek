@@ -32,16 +32,16 @@ pub fn steps (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
         let y = y - time0 + step / 2;
         let step = step as usize;
         //buf.set_string(x + 5, y, &" ".repeat(32.max(note1-note0)as usize), bg);
-        if step % s.resolution == 0 {
+        if step % s.time_zoom == 0 {
             buf.set_string(x + 2, y, &format!("{:2} ", step + 1), Style::default());
         }
         for k in note0..note1 {
             let key = ::midly::num::u7::from_int_lossy(k as u8);
             if step % 2 == 0 {
                 let (a, b, c) = (
-                    (step + 0) as u32 * ppq / s.resolution as u32,
-                    (step + 1) as u32 * ppq / s.resolution as u32,
-                    (step + 2) as u32 * ppq / s.resolution as u32,
+                    (step + 0) as u32 * ppq / s.time_zoom as u32,
+                    (step + 1) as u32 * ppq / s.time_zoom as u32,
+                    (step + 2) as u32 * ppq / s.time_zoom as u32,
                 );
                 let (character, style) = match (
                     contains_note_on(&s.phrases[s.sequence.unwrap()], key, a, b),
@@ -55,7 +55,7 @@ pub fn steps (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
                 buf.set_string(x + 5 + k - note0, y, character, style);
             }
         }
-        if beat % s.steps == step as usize {
+        if beat == step as usize {
             buf.set_string(x + 4, y, if beat % 2 == 0 { "▀" } else { "▄" }, Style::default().yellow());
             for key in note0..note1 {
                 let _color = if s.notes_on[key as usize] {
@@ -71,7 +71,7 @@ pub fn steps (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
 pub fn footer (s: &Sequencer, buf: &mut Buffer, x: u16, y: u16, height: u16) {
     buf.set_string(x + 2, y + height + 1, format!(
         "Q 1/{} | N {} ({}-{}) | T {} ({}-{})",
-        4 * s.resolution,
+        4 * s.time_zoom,
         s.note_axis.0 + s.note_cursor,
         s.note_axis.0,
         s.note_axis.1 - 1,
@@ -102,11 +102,11 @@ pub fn keys (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
         }
         let mut color = KEY_STYLE[key as usize % 12];
         let mut is_on = s.notes_on[key as usize];
-        let step = beat % s.steps;
+        let step = beat;
         let (a, b, c) = (
-            (step + 0) as u32 * ppq / s.resolution as u32,
-            (step + 1) as u32 * ppq / s.resolution as u32,
-            (step + 2) as u32 * ppq / s.resolution as u32,
+            (step + 0) as u32 * ppq / s.time_zoom as u32,
+            (step + 1) as u32 * ppq / s.time_zoom as u32,
+            (step + 2) as u32 * ppq / s.time_zoom as u32,
         );
         let key = ::midly::num::u7::from(key as u8);
         is_on = is_on || contains_note_on(&s.phrases[s.sequence.unwrap()], key, a, b);

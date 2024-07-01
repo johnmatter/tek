@@ -28,13 +28,13 @@ impl Render for Box<dyn Device> {
     }
 }
 
-impl WidgetRef for &dyn Render {
+impl ratatui::widgets::WidgetRef for &dyn Render {
     fn render_ref (&self, area: Rect, buf: &mut Buffer) {
         Render::render(*self, buf, area).expect("Failed to render device.");
     }
 }
 
-impl WidgetRef for dyn Render {
+impl ratatui::widgets::WidgetRef for dyn Render {
     fn render_ref (&self, area: Rect, buf: &mut Buffer) {
         Render::render(self, buf, area).expect("Failed to render device.");
     }

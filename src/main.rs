@@ -44,9 +44,9 @@ fn main () -> Result<(), Box<dyn Error>> {
     let output = ["Komplete.*:playback_FL", "Komplete.*:playback_FR"];
     let (client, _) = Client::new("init", ClientOptions::NO_START_SERVER)?;
     let timebase = Arc::new(Timebase {
-        rate:  AtomicUsize::new(client.sample_rate()),
-        tempo: AtomicUsize::new(150000),
-        ppq:   AtomicUsize::new(96),
+        rate: AtomicUsize::new(client.sample_rate()),
+        bpm:  AtomicUsize::new(99000),
+        ppq:  AtomicUsize::new(96),
     });
     let ppq = timebase.ppq() as u32;
     macro_rules! play {
@@ -54,84 +54,67 @@ fn main () -> Result<(), Box<dyn Error>> {
             ( $t1 * ppq / 4, vec![ $($msg),* ] )
         }
     }
+    macro_rules! phrase {
+        ($($t:expr => $msg:expr),* $(,)?) => {{
+            let mut phrase = BTreeMap::new();
+            $(phrase.insert($t, vec![]);)*
+            $(phrase.get_mut(&$t).unwrap().push($msg);)*
+            phrase
+        }}
+    }
     let app = Launcher::new("Launcher#0", &timebase,
         Some(vec![
 
             Track::new("Drums", &timebase, Some(vec![
-                //Plugin::lv2("Kick/ChowKick", "file:///home/user/.lv2/ChowKick.lv2", &[1, 1, 0, 2])?.boxed(),
+
                 Sampler::new("Sampler", Some(BTreeMap::from([
                     sample!(36, "Kick",  "/home/user/Lab/Music/pak/kik.wav"),
                     sample!(40, "Snare", "/home/user/Lab/Music/pak/sna.wav"),
                     sample!(44, "Hihat", "/home/user/Lab/Music/pak/chh.wav"),
                 ])))?.boxed(),
+
+                Plugin::lv2("Panagement", "file:///home/user/.lv2/Auburn Sounds Panagement 2.lv2")?.boxed(),
+
             ]), Some(vec![
-                Phrase::new("KSH", ppq * 4, Some(BTreeMap::from([
-                    play!(0 => [
-                        MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
-                        MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
-                    ] ),
-                    play!(1 => [
-                        MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
-                    ]),
-                    play!(2 => [
-                        MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
-                    ]),
-                    play!(4 => [
-                        MidiMessage::NoteOn { key: 40.into(), vel: 100.into() },
-                        MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
-                    ]),
-                    play!(6 => [
-                        MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
-                    ]),
-                    play!(8 => [
-                        MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
-                    ]),
-                    play!(10 => [
-                        MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
-                        MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
-                    ]),
-                    play!(12 => [
-                        MidiMessage::NoteOn { key: 40.into(), vel: 100.into() },
-                        MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
-                    ]),
-                    play!(14 => [
-                        MidiMessage::NoteOn { key: 40.into(), vel: 100.into() },
-                        MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
-                    ]),
-                ]))),
-                Phrase::new("4K", ppq * 4, Some(BTreeMap::from([
-                    play!(0 => [
-                        MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
-                    ] ),
-                    play!(4 => [
-                        MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
-                    ]),
-                    play!(8 => [
-                        MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
-                    ]),
-                    play!(12 => [
-                        MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
-                    ]),
-                ]))),
-                Phrase::new("KS", ppq * 4, Some(BTreeMap::from([
-                    play!(0 => [
-                        MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
-                    ] ),
-                    play!(4 => [
-                        MidiMessage::NoteOn { key: 40.into(), vel: 100.into() },
-                    ]),
-                    play!(10 => [
-                        MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
-                    ]),
-                    play!(12 => [
-                        MidiMessage::NoteOn { key: 40.into(), vel: 100.into() },
-                    ]),
-                ]))),
+
+                Phrase::new("KSH", ppq * 4, Some(phrase! {
+                    00 * ppq/4 => MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
+                    00 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                    01 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                    02 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                    04 * ppq/4 => MidiMessage::NoteOn { key: 40.into(), vel: 100.into() },
+                    04 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                    06 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                    08 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                    10 * ppq/4 => MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
+                    10 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                    11 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                    12 * ppq/4 => MidiMessage::NoteOn { key: 40.into(), vel: 100.into() },
+                    12 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                    14 * ppq/4 => MidiMessage::NoteOn { key: 40.into(), vel: 100.into() },
+                    14 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() }
+                })),
+
+                Phrase::new("4K", ppq * 4, Some(phrase! {
+                    00 * ppq/4 => MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
+                    04 * ppq/4 => MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
+                    08 * ppq/4 => MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
+                    12 * ppq/4 => MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
+                })),
+
+                Phrase::new("KS", ppq * 4, Some(phrase! {
+                    00 * ppq/4 => MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
+                    04 * ppq/4 => MidiMessage::NoteOn { key: 40.into(), vel: 100.into() },
+                    10 * ppq/4 => MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
+                    12 * ppq/4 => MidiMessage::NoteOn { key: 40.into(), vel: 100.into() },
+                })),
+
             ]))?,
 
             Track::new("Odin2", &timebase, Some(vec![
-                //Plugin::lv2("Helm", "file:///home/user/.lv2/Helm.lv2", &[1, 0, 0, 2])?.boxed(),
-                Plugin::lv2("Odin2",    "file:///home/user/.lv2/Odin2.lv2",    &[1, 0, 0, 2])?.boxed(),
+
+                Plugin::lv2("Odin2", "file:///home/user/.lv2/Odin2.lv2")?.boxed(),
+
             ]), Some(vec![
                 Phrase::new("E G A Bb", ppq * 4, Some(BTreeMap::from([
                     play!(2 => [
@@ -197,6 +180,7 @@ fn main () -> Result<(), Box<dyn Error>> {
                 ])))
             ]))?,
 
+            //Plugin::lv2("Helm", "file:///home/user/.lv2/Helm.lv2", &[1, 0, 0, 2])?.boxed(),
             //Plugin::lv2("Kick/ChowKick", "file:///home/user/.lv2/ChowKick.lv2", &[1, 1, 0, 2])?.boxed(),
             //Plugin::lv2("Bass/Helm",     "file:///home/user/.lv2/Helm.lv2",     &[1, 0, 0, 2])?.boxed(),
             //Plugin::lv2("Pads/Odin2",    "file:///home/user/.lv2/Odin2.lv2",    &[1, 0, 0, 2])?.boxed(),
