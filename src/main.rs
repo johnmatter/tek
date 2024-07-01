@@ -43,7 +43,7 @@ fn main () -> Result<(), Box<dyn Error>> {
     let input  = ".*nanoKEY.*";
     let output = ["Komplete.*:playback_FL", "Komplete.*:playback_FR"];
     let (client, _) = Client::new("init", ClientOptions::NO_START_SERVER)?;
-    let timebase = Arc::new(Timebase::new(client.sample_rate() as f64, 125000.0, 96.0));
+    let timebase = Arc::new(Timebase::new(client.sample_rate() as f64, 60.0, 96.0));
     let ppq = timebase.ppq() as usize;
     macro_rules! play {
         ($t1:expr => [ $($msg:expr),* $(,)? ]) => {

@@ -3,13 +3,19 @@ use crate::layout::*;
 
 pub fn draw_timer (buf: &mut Buffer, x: u16, y: u16, timebase: &Arc<Timebase>, frame: usize) {
     let ppq = timebase.ppq() as usize;
+
     let pulse = timebase.frames_pulses(frame as f64) as usize;
     let (beats, pulses) = (pulse / ppq, pulse % ppq);
-    let (bars, beats) = (beats / 4, beats % 4);
+    let (bars, beats)   = (beats / 4, beats % 4);
+
     let usecs = timebase.frames_usecs(frame as f64) as usize;
-    let (seconds, msecs) = (usecs / 1000000, usecs / 1000 % 1000);
+    let (seconds, msecs)   = (usecs / 1000000, usecs / 1000 % 1000);
     let (minutes, seconds) = (seconds / 60, seconds % 60);
-    let timer = format!("{minutes}:{seconds:02}:{msecs:03}  {}.{}.{pulses:02}", bars as usize + 1, beats as usize + 1);
+
+    let timer = format!("{minutes}:{seconds:02}:{msecs:03}  {}.{}.{pulses:02}",
+        bars as usize + 1,
+        beats as usize + 1
+    );
     timer.blit(buf, x - timer.len() as u16, y, Some(Style::default().not_dim()));
 }
 pub fn draw_play_stop (buf: &mut Buffer, x: u16, y: u16, state: &TransportState) {
