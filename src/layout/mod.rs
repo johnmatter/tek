@@ -6,6 +6,10 @@ mod lozenge;   pub use self::lozenge::*;
 
 use crate::core::*;
 
+pub trait Modal<T>: Device {
+    fn handle_with_state (&self, state: &mut T, event: &AppEvent) -> Usually<bool>;
+}
+
 pub trait MaxHeight: Device {
     fn max_height (&self) -> u16 {
         u16::MAX

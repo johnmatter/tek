@@ -18,8 +18,13 @@ pub struct Launcher {
     scenes:        Vec<Scene>,
     show_help:     bool,
     view:          LauncherView,
+    modal:         Option<Box<dyn Modal<Self>>>,
 }
-pub enum LauncherView { Tracks, Sequencer, Chains, Modal(Box<dyn Device>) }
+pub enum LauncherView {
+    Tracks,
+    Sequencer, 
+    Chains
+}
 impl LauncherView {
     fn is_tracks (&self) -> bool {
         match self { Self::Tracks => true, _ => false }
@@ -70,6 +75,7 @@ impl Launcher {
                 ]))?,
             ] },
             show_help: true,
+            modal: None
         }).activate(client)
     }
     fn cols (&self) -> usize {
@@ -208,6 +214,13 @@ pub fn render (state: &Launcher, buf: &mut Buffer, mut area: Rect) -> Usually<Re
         let style = Some(Style::default().bold().white().not_dim().on_black().italic());
         let hide = "[Tab] Mode  [Arrows] Move  [.,] Value  [F1] Toggle help ";
         hide.blit(buf, x + (width - hide.len() as u16) / 2, height - 1, style);
+    }
+
+    if let Some(ref modal) = state.modal {
+        for cell in buf.content.iter_mut() {
+            cell.fg = ::ratatui::style::Color::Gray;
+            cell.modifier = ::ratatui::style::Modifier::DIM;
+        }
     }
     Ok(area)
 }

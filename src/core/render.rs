@@ -1,4 +1,5 @@
 use crate::core::*;
+use ratatui::widgets::WidgetRef;
 
 /// Trait for things that render to the display.
 pub trait Render {
@@ -28,13 +29,13 @@ impl Render for Box<dyn Device> {
     }
 }
 
-impl ratatui::widgets::WidgetRef for &dyn Render {
+impl WidgetRef for &dyn Render {
     fn render_ref (&self, area: Rect, buf: &mut Buffer) {
         Render::render(*self, buf, area).expect("Failed to render device.");
     }
 }
 
-impl ratatui::widgets::WidgetRef for dyn Render {
+impl WidgetRef for dyn Render {
     fn render_ref (&self, area: Rect, buf: &mut Buffer) {
         Render::render(self, buf, area).expect("Failed to render device.");
     }
