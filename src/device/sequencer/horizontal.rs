@@ -127,8 +127,8 @@ pub fn lanes (
                 phrase.contains_note_on(u7::from_int_lossy(note_b as u8), a, b),
             ) {
               (true, true)   => ("█", wh),
-              (false, true)  => ("▄", wh),
-              (true, false)  => ("▀", wh),
+              (false, true)  => ("▀", wh),
+              (true, false)  => ("▄", wh),
               (false, false) => ("·", bw),
             };
             let y = y + height.saturating_sub(index+2) as u16;

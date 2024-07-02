@@ -1,13 +1,21 @@
 use crate::core::*;
+use crossterm::terminal::{
+    EnterAlternateScreen, LeaveAlternateScreen,
+    enable_raw_mode, disable_raw_mode
+};
 
 pub trait Run: Render + Handle + Send + Sized + 'static {
-    fn run (self) -> Usually<()> {
+    fn run (self, callback: Option<impl FnOnce(Arc<Mutex<Self>>)->Usually<()>>) -> Usually<()> {
         let device = Arc::new(Mutex::new(self));
         let exited = Arc::new(AtomicBool::new(false));
         let _input_thread = input_thread(&exited, &device);
         terminal_setup()?;
         panic_hook_setup();
-        main_thread(&exited, &device)?;
+        let main_thread = main_thread(&exited, &device)?;
+        if let Some(callback) = callback {
+            callback(device);
+        }
+        main_thread.join();
         terminal_teardown()?;
         Ok(())
     }
@@ -67,12 +75,13 @@ pub fn panic_hook_setup () {
 /// Main thread render loop
 pub fn main_thread (
     exited: &Arc<AtomicBool>,
-    device: &Arc<Mutex<impl Render>>
-) -> Usually<()> {
+    device: &Arc<Mutex<impl Render + Send + 'static>>
+) -> Usually<JoinHandle<()>> {
     let exited = exited.clone();
+    let device = device.clone();
     let mut terminal = ratatui::Terminal::new(CrosstermBackend::new(stdout()))?;
     let sleep = std::time::Duration::from_millis(16);
-    loop {
+    Ok(spawn(move || loop {
 
         terminal.draw(|frame|{
             let area   = frame.size();
@@ -86,8 +95,7 @@ pub fn main_thread (
 
         std::thread::sleep(sleep);
 
-    }
-    Ok(())
+    }))
 }
 /// Cleanup
 pub fn terminal_teardown () -> Usually<()> {

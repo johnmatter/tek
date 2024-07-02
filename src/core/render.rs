@@ -21,6 +21,16 @@ pub trait Render {
     fn max_height (&self) -> u16 {
         u16::MAX
     }
+
+    //fn boxed (self) -> Box<dyn Render> where Self: Sized + 'static {
+        //Box::new(self)
+    //}
+}
+
+impl<T: Fn(&mut Buffer, Rect) -> Usually<Rect>> Render for T {
+    fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
+        (*self).render(b, a)
+    }
 }
 
 impl Render for Box<dyn Device> {

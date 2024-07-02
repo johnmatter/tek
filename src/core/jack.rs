@@ -1,13 +1,37 @@
 use crate::core::*;
 
-pub type BoxedNotificationHandler =
-    Box<dyn Fn(AppEvent) + Send>;
+pub trait Process {
+    fn process (&mut self, c: &Client, s: &ProcessScope) -> Control;
+}
+
+pub type DynamicAsyncClient =
+    AsyncClient<DynamicNotifications, DynamicProcessHandler>;
+
+pub type DynamicNotifications =
+    Notifications<Box<dyn Fn(AppEvent) + Send + Sync>>;
+
+pub type DynamicProcessHandler =
+    ClosureProcessHandler<BoxedProcessHandler>;
 
 pub type BoxedProcessHandler =
     Box<dyn FnMut(&Client, &ProcessScope)-> Control + Send>;
 
-pub type Jack<N> =
-    AsyncClient<N, ClosureProcessHandler<BoxedProcessHandler>>;
+pub fn jack_run <T> (name: &str, app: &Arc<Mutex<T>>) -> Usually<DynamicAsyncClient>
+    where T: Handle + Process + Send + 'static
+{
+    let options = ClientOptions::NO_START_SERVER;
+    let (client, _status) = Client::new(name, options)?;
+    Ok(client.activate_async(
+        Notifications(Box::new({
+            let app = app.clone();
+            move|event|{app.lock().unwrap().handle(&event).unwrap();}
+        }) as Box<dyn Fn(AppEvent) + Send + Sync>),
+        ClosureProcessHandler::new(Box::new({
+            let app = app.clone();
+            move|c: &Client, s: &ProcessScope|{app.lock().unwrap().process(c, s)}
+        }) as BoxedProcessHandler)
+    )?)
+}
 
 pub use ::jack::{
     AsyncClient,

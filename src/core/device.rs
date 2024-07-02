@@ -16,7 +16,7 @@ pub struct DynamicDevice<T> {
     pub render:  Mutex<Box<dyn FnMut(&T, &mut Buffer, Rect)->Usually<Rect> + Send>>,
     pub handle:  Arc<Mutex<Box<dyn FnMut(&mut T, &AppEvent)->Usually<bool> + Send>>>,
     pub process: Arc<Mutex<Box<dyn FnMut(&mut T, &Client, &ProcessScope)->Control + Send>>>,
-    pub client: Option<DynamicAsyncClient>
+    pub client:  Option<DynamicAsyncClient>
 }
 
 impl<T> Handle for DynamicDevice<T> {
@@ -45,10 +45,6 @@ impl<T: PortList + Send + Sync + 'static> PortList for DynamicDevice<T> {
         self.state().midi_outs()
     }
 }
-
-type DynamicAsyncClient    = AsyncClient<DynamicNotifications, DynamicProcessHandler>;
-type DynamicNotifications  = Notifications<Box<dyn Fn(AppEvent) + Send + Sync>>;
-type DynamicProcessHandler = ClosureProcessHandler<BoxedProcessHandler>;
 
 impl<T: Send + Sync + 'static> DynamicDevice<T> {
     pub fn new <'a, R, H, P> (render: R, handle: H, process: P, state: T) -> Self where

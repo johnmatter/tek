@@ -1,9 +1,9 @@
 use crate::core::*;
 use crate::layout::*;
 use crate::device::*;
-mod grid;
-pub use self::grid::*; mod handle;
-pub use self::handle::*;
+mod grid;   pub use self::grid::*;
+mod handle; pub use self::handle::*;
+mod scene;  pub use self::scene::*;
 pub struct Launcher {
     name:          String,
     timebase:      Arc<Timebase>,
@@ -19,28 +19,6 @@ pub struct Launcher {
     show_help:     bool,
     view:          LauncherView,
     modal:         Option<Box<dyn Modal<Self>>>,
-}
-pub enum LauncherView {
-    Tracks,
-    Sequencer, 
-    Chains
-}
-impl LauncherView {
-    fn is_tracks (&self) -> bool {
-        match self { Self::Tracks => true, _ => false }
-    }
-}
-pub struct Scene {
-    name:  String,
-    clips: Vec<Option<usize>>,
-}
-impl Scene {
-    pub fn new (name: impl AsRef<str>, clips: impl AsRef<[Option<usize>]>) -> Self {
-        Self {
-            name: name.as_ref().into(),
-            clips: clips.as_ref().iter().map(|x|x.clone()).collect()
-        }
-    }
 }
 impl Launcher {
     pub fn new (
@@ -144,7 +122,7 @@ impl Launcher {
     }
 }
 impl DynamicDevice<Launcher> {
-    pub fn connect (self, midi_in: &str, audio_outs: &[&str]) -> Usually<Self> {
+    pub fn connect (&self, midi_in: &str, audio_outs: &[&str]) -> Usually<&Self> {
         {
             let state = &self.state();
             let (client, _status) = Client::new(
@@ -197,16 +175,26 @@ pub fn render (state: &Launcher, buf: &mut Buffer, mut area: Rect) -> Usually<Re
         frame:    state.current_frame
     }.render(buf, area)?.height;
 
-    y = y + LauncherGrid::new(
-        state, buf, Rect { x, y, width, height: height/3 }, state.view.is_tracks()
-    ).draw()?.height;
+    y = y + crate::device::launcher::SceneGrid {
+        buf,
+        area:    Rect { x, y, width, height },
+        name:    &state.name,
+        focused: state.view.is_tracks(),
+        scenes:  &state.scenes,
+        tracks:  &state.tracks,
+        cursor:  &state.cursor
+    }.draw()?.height;
 
     y = y + draw_section_chains(
-        state, buf, Rect { x, y, width, height: height/3 }
+        state,
+        buf,
+        Rect { x, y, width, height: height/3 }
     )?.height;
 
     y = y + draw_section_sequencer(
-        state, buf, Rect { x, y, width, height: height - y }
+        state,
+        buf,
+        Rect { x, y, width, height: height - y }
     )?.height;
 
     area.height = y;
@@ -262,14 +250,11 @@ fn draw_section_sequencer (state: &Launcher, buf: &mut Buffer, area: Rect) -> Us
 }
 fn draw_section_chains (state: &Launcher, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
     let style = Some(Style::default().green().dim());
-    match state.view {
-        LauncherView::Chains => {
-            let Rect { x, y, width, height} = area;
-            lozenge_left(buf, x, y, height, style);
-            lozenge_right(buf, x + width - 1, y, height, style);
-        },
-        _ => {},
-    };
+    if state.view.is_chains() {
+        let Rect { x, y, width, height} = area;
+        lozenge_left(buf, x, y, height, style);
+        lozenge_right(buf, x + width - 1, y, height, style);
+    }
     let chain = state.chain();
     let _ = if let Some(chain) = &chain {
         let (_, plugins) = crate::device::chain::draw_as_row(
@@ -280,4 +265,17 @@ fn draw_section_chains (state: &Launcher, buf: &mut Buffer, area: Rect) -> Usual
         vec![]
     };
     Ok(area)
+}
+pub enum LauncherView {
+    Tracks,
+    Sequencer,
+    Chains
+}
+impl LauncherView {
+    fn is_chains (&self) -> bool {
+        match self { Self::Chains => true, _ => false }
+    }
+    fn is_tracks (&self) -> bool {
+        match self { Self::Tracks => true, _ => false }
+    }
 }

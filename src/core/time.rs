@@ -1,5 +1,6 @@
 use crate::core::*;
 
+#[derive(Default)]
 pub struct Timebase {
     /// Frames per second
     pub rate: ::atomic_float::AtomicF64,
