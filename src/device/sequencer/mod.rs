@@ -157,18 +157,18 @@ fn render (s: &Sequencer, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
 pub fn draw_header (s: &Sequencer, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
     let Rect { x, y, width, .. } = area;
     let style = Style::default().gray();
-    crate::device::transport::draw_play_stop(buf, x + 2, y + 1, &s.playing);
+    crate::device::Transport {
+        timebase: &s.timebase,
+        playing:  s.playing,
+        record:   s.recording,
+        overdub:  s.overdub,
+        monitor:  s.monitoring,
+        frame:    0
+    }.render(buf, area)?;
     let separator = format!("├{}┤", "-".repeat((width - 2).into()));
     separator.blit(buf, x, y + 2, Some(style.dim()));
-    crate::device::transport::draw_rec(buf, x + 13, y + 1, s.recording);
-    crate::device::transport::draw_dub(buf, x + 20, y + 1, s.overdub);
-    crate::device::transport::draw_mon(buf, x + 27, y + 1, s.monitoring);
     let _ = draw_clips(s, buf, area)?;
     Ok(Rect { x, y, width, height: 3 })
-}
-pub fn draw_timer (buf: &mut Buffer, x: u16, y: u16, timer: &str) {
-    let style = Some(Style::default().gray().bold().not_dim());
-    timer.blit(buf, x - timer.len() as u16, y, style);
 }
 pub fn draw_clips (s: &Sequencer, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
     let Rect { x, y, .. } = area;

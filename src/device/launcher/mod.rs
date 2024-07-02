@@ -180,22 +180,29 @@ pub fn process (state: &mut Launcher, _: &Client, _: &ProcessScope) -> Control {
 pub fn render (state: &Launcher, buf: &mut Buffer, mut area: Rect) -> Usually<Rect> {
     //area.width  = 80; // DOS mode
     //area.height = 25;
-    let Rect { x, y, width, height } = area;
-    {
-        use crate::device::transport::*;
-        draw_play_stop(buf, x + 1, y, &state.playing);
-        draw_rec(buf, x + 12, y, state.sequencer().map(|s|s.recording).unwrap_or(false));
-        draw_dub(buf, x + 19, y, state.sequencer().map(|s|s.overdub).unwrap_or(false));
-        draw_mon(buf, x + 26, y, state.sequencer().map(|s|s.monitoring).unwrap_or(false));
-        draw_bpm(buf, x + 33, y, state.timebase.bpm() as usize);
-        draw_timer(buf, x + width - 1, y, &state.timebase, state.current_frame);
-    }
-    let mut y = y + 1;
+    let Rect { x, mut y, width, height } = area;
+
+    y = y + crate::device::Transport {
+        timebase: &state.timebase,
+        playing:  state.playing,
+        record:   state.sequencer().map(|s|s.recording).unwrap_or(false),
+        overdub:  state.sequencer().map(|s|s.overdub).unwrap_or(false),
+        monitor:  state.sequencer().map(|s|s.monitoring).unwrap_or(false),
+        frame:    state.current_frame
+    }.render(buf, area)?.height;
+
     y = y + LauncherGrid::new(
         state, buf, Rect { x, y, width, height: height/3 }, state.view.is_tracks()
     ).draw()?.height;
-    y = y + draw_section_chains(state, buf, Rect { x, y, width, height: height/3 })?.height;
-    y = y + draw_section_sequencer(state, buf, Rect { x, y, width, height: height - y })?.height;
+
+    y = y + draw_section_chains(
+        state, buf, Rect { x, y, width, height: height/3 }
+    )?.height;
+
+    y = y + draw_section_sequencer(
+        state, buf, Rect { x, y, width, height: height - y }
+    )?.height;
+
     area.height = y;
     if state.show_help {
         let style = Some(Style::default().bold().white().not_dim().on_black().italic());
