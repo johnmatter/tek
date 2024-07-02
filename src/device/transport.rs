@@ -55,7 +55,7 @@ pub fn draw_bpm (buf: &mut Buffer, x: u16, y: u16, bpm: usize) {
     let style = Style::default().not_dim();
     "BPM"
         .blit(buf, x, y, Some(style));
-    format!("{:03}.{:03}", bpm / 1000, bpm % 1000)
+    format!("{}.{:03}", bpm as usize, bpm % 1)
         .blit(buf, x + 4, y, Some(style.bold()));
     "SYNC"
         .blit(buf, x + 13, y, Some(style));

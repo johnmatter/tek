@@ -121,22 +121,21 @@ pub fn draw_as_row (
     state: &Chain, buf: &mut Buffer, area: Rect, _: Option<Style>
 ) -> Usually<(Rect, Vec<Rect>)> {
     let Rect { mut x, y, width, height } = area;
-    x = x + 1;
     let mut h = 0u16;
     let mut frames = vec![];
     for (i, device) in state.items.iter().enumerate() {
         let mut x2 = 1u16;
         let mut y2 = 1u16;
-        for port in device.midi_ins()?.iter() {
-            port.blit(buf, x, y + y2, Some(Style::default()));
-            x2 = x2.max(port.len() as u16);
-            y2 = y2 + 1;
-        }
-        for port in device.audio_ins()?.iter() {
-            port.blit(buf, x, y + y2, Some(Style::default()));
-            x2 = x2.max(port.len() as u16);
-            y2 = y2 + 1;
-        }
+        //for port in device.midi_ins()?.iter() {
+            //port.blit(buf, x, y + y2, Some(Style::default()));
+            //x2 = x2.max(port.len() as u16);
+            //y2 = y2 + 1;
+        //}
+        //for port in device.audio_ins()?.iter() {
+            //port.blit(buf, x, y + y2, Some(Style::default()));
+            //x2 = x2.max(port.len() as u16);
+            //y2 = y2 + 1;
+        //}
         let width = width.saturating_sub(x).saturating_sub(x2);
         let style = Some(if i == state.focus {
             if state.focused {
@@ -150,17 +149,17 @@ pub fn draw_as_row (
         lozenge_left(buf, x + x2, y, height, style);
         let frame = device.render(buf, Rect { x: x + x2, y, width, height })?;
         lozenge_right(buf, x + x2 + frame.width - 1, y, height, style);
-        let mut y2 = 1u16;
-        for port in device.midi_outs()?.iter() {
-            port.blit(buf, x + x2 + frame.width, y + y2, Some(Style::default()));
-            x2 = x2.max(port.len() as u16);
-            y2 = y2 + 1;
-        }
-        for port in device.audio_outs()?.iter() {
-            port.blit(buf, x + x2 + frame.width, y + y2, Some(Style::default()));
-            x2 = x2.max(port.len() as u16);
-            y2 = y2 + 1;
-        }
+        //let mut y2 = 1u16;
+        //for port in device.midi_outs()?.iter() {
+            //port.blit(buf, x + x2 + frame.width, y + y2, Some(Style::default()));
+            //x2 = x2.max(port.len() as u16);
+            //y2 = y2 + 1;
+        //}
+        //for port in device.audio_outs()?.iter() {
+            //port.blit(buf, x + x2 + frame.width, y + y2, Some(Style::default()));
+            //x2 = x2.max(port.len() as u16);
+            //y2 = y2 + 1;
+        //}
         frames.push(frame);
         h = h.max(frame.height);
         x = x + frame.width;

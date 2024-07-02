@@ -8,11 +8,11 @@ pub const KEYMAP: &'static [KeyBinding<Sequencer>] = keymap!(Sequencer {
     [Down,      NONE,  "cursor_down",     "move cursor down",         cursor_down],
     [Left,      NONE,  "cursor_left",     "move cursor left",         cursor_left],
     [Right,     NONE,  "cursor_right",    "move cursor right",        cursor_right],
-    [Char(']'), NONE,  "cursor_inc",      "increase note duration",   cursor_duration_inc],
-    [Char('['), NONE,  "cursor_dec",      "decrease note duration",   cursor_duration_dec],
+    [Char('.'), NONE,  "cursor_inc",      "increase note duration",   cursor_duration_inc],
+    [Char(','), NONE,  "cursor_dec",      "decrease note duration",   cursor_duration_dec],
     [Char('`'), NONE,  "mode_next",       "Next view mode",           mode_next],
-    [Char('+'), NONE,  "zoom_in",         "Zoom in",                  nop],
-    [Char('-'), NONE,  "zoom_out",        "Zoom out",                 nop],
+    [Char('='), NONE,  "zoom_in",         "Zoom in",                  zoom_in],
+    [Char('-'), NONE,  "zoom_out",        "Zoom out",                 zoom_out],
     [Char('a'), NONE,  "note_add",        "Add note",                 note_add],
     [Char('z'), NONE,  "note_del",        "Delete note",              note_del],
     [CapsLock,  NONE,  "advance",         "Toggle auto advance",      nop],
@@ -188,3 +188,11 @@ fn quantize_prev (s: &mut Sequencer) -> Usually<bool> {
     Ok(true)
 }
 
+fn zoom_in (s: &mut Sequencer) -> Usually<bool> {
+    s.time_zoom = s.time_zoom / 2;
+    Ok(true)
+}
+fn zoom_out (s: &mut Sequencer) -> Usually<bool> {
+    s.time_zoom = s.time_zoom * 2;
+    Ok(true)
+}

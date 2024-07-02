@@ -22,5 +22,5 @@ pub const KEY_STYLE: [Style;12] = [
 ];
 
 pub const KEYS_VERTICAL: [&'static str; 6] = [
-    "▀", "▀", "▀", "█", "▄", "▄",
+    "▄", "▄", "█", "▀", "▀", "▀",
 ];

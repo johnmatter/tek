@@ -77,7 +77,7 @@ impl Sequencer {
 
             view:        SequencerView::Horizontal,
             notes_on:    vec![false;128],
-            note_start:  36,
+            note_start:  12,
             note_cursor: 0,
             time_zoom:   24,
             time_start:  0,
