@@ -185,8 +185,8 @@ pub fn render (state: &Launcher, buf: &mut Buffer, mut area: Rect) -> Usually<Re
         use crate::device::transport::*;
         draw_play_stop(buf, x + 1, y, &state.playing);
         draw_rec(buf, x + 12, y, state.sequencer().map(|s|s.recording).unwrap_or(false));
-        draw_mon(buf, x + 19, y, state.sequencer().map(|s|s.monitoring).unwrap_or(false));
-        draw_dub(buf, x + 26, y, state.sequencer().map(|s|s.overdub).unwrap_or(false));
+        draw_dub(buf, x + 19, y, state.sequencer().map(|s|s.overdub).unwrap_or(false));
+        draw_mon(buf, x + 26, y, state.sequencer().map(|s|s.monitoring).unwrap_or(false));
         draw_bpm(buf, x + 33, y, state.timebase.bpm() as usize);
         draw_timer(buf, x + width - 1, y, &state.timebase, state.current_frame);
     }
@@ -259,23 +259,5 @@ fn draw_section_chains (state: &Launcher, buf: &mut Buffer, area: Rect) -> Usual
     } else {
         vec![]
     };
-    //match state.view {
-        //LauncherView::Chains => {
-            //draw_box_styled(buf, Rect { height: 18, ..area }, style);
-        //},
-        //_ => {},
-    //};
-    //draw_highlight(buf, &Some(area), match state.view {
-        //LauncherView::Chains => Style::default().green().dim(),
-        //_ => Style::default().dim()
-    //});
-    //if let Some(chain) = &chain {
-        //if let Some(plugin) = plugins.get(chain.focus) {
-            //draw_highlight(buf, &Some(*plugin), match state.view {
-                //LauncherView::Chains => Style::default().green().not_dim(),
-                //_ => Style::default().green().dim()
-            //});
-        //}
-    //}
     Ok(area)
 }

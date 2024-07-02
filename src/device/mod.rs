@@ -4,4 +4,4 @@ mod looper;    pub use self::looper::Looper;
 mod mixer;     pub use self::mixer::Mixer;
 mod sequencer; pub use self::sequencer::{Sequencer, Phrase};
 mod track;     pub use self::track::Track;
-mod transport; pub use self::transport::Transport;
+mod transport;
