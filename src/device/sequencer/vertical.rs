@@ -37,9 +37,10 @@ pub fn steps (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
                     (step + 1) as usize * ppq / s.time_zoom as usize,
                     (step + 2) as usize * ppq / s.time_zoom as usize,
                 );
+                let phrase = &s.phrases[s.sequence.unwrap()];
                 let (character, style) = match (
-                    contains_note_on(&s.phrases[s.sequence.unwrap()], key, a, b),
-                    contains_note_on(&s.phrases[s.sequence.unwrap()], key, b, c),
+                    phrase.contains_note_on(key, a, b),
+                    phrase.contains_note_on(key, b, c),
                 ) {
                     (true, true)   => ("█", wh),
                     (true, false)  => ("▀", wh),
@@ -87,8 +88,9 @@ pub fn keys (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
             (step + 2) as usize * ppq / s.time_zoom as usize,
         );
         let key = ::midly::num::u7::from(key as u8);
-        is_on = is_on || contains_note_on(&s.phrases[s.sequence.unwrap()], key, a, b);
-        is_on = is_on || contains_note_on(&s.phrases[s.sequence.unwrap()], key, b, c);
+        let phrase = &s.phrases[s.sequence.unwrap()];
+        is_on = is_on || phrase.contains_note_on(key, a, b);
+        is_on = is_on || phrase.contains_note_on(key, b, c);
         if is_on {
             color = Style::default().red();
         }

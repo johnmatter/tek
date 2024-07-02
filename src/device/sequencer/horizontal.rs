@@ -123,8 +123,8 @@ pub fn lanes (
             let note_a = note0 + index as usize * 2;
             let note_b = note0 + index as usize * 2 + 1;
             let (character, style) = match (
-                contains_note_on(phrase, u7::from_int_lossy(note_a as u8), a, b),
-                contains_note_on(phrase, u7::from_int_lossy(note_b as u8), a, b),
+                phrase.contains_note_on(u7::from_int_lossy(note_a as u8), a, b),
+                phrase.contains_note_on(u7::from_int_lossy(note_b as u8), a, b),
             ) {
               (true, true)   => ("█", wh),
               (false, true)  => ("▄", wh),
