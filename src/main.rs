@@ -71,11 +71,11 @@ pub fn main () -> Usually<()> {
         state.scene_cursor = 1;
         state.note_start   = 12;
         let client = jack.as_client();
-        for track in state.tracks.iter() {
-            if let Some(port) = track.midi_ins()?.get(0) {
-                client.connect_ports(&track.midi_out, port)?;
-            }
-        }
+        //for track in state.tracks.iter() {
+            //if let Some(port) = track.midi_ins()?.get(0) {
+                //client.connect_ports(&track.midi_out, port)?;
+            //}
+        //}
         state.midi_in   = Some(client.register_port("midi-in", MidiIn)?);
         state.transport = Some(client.transport());
         state.playing   = Some(TransportState::Stopped);
