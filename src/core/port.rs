@@ -2,10 +2,10 @@ use crate::core::*;
 
 /// Trait for things that may expose JACK ports.
 pub trait Ports {
-    fn audio_ins  (&self) -> Usually<Vec<&Port<AudioIn>>> {
+    fn audio_ins  <'a> (&'a self) -> Usually<Vec<&'a Port<AudioIn>>> {
         Ok(vec![])
     }
-    fn audio_outs (&self) -> Usually<Vec<&Port<AudioOut>>> {
+    fn audio_outs <'a> (&'a self) -> Usually<Vec<&'a Port<AudioOut>>> {
         Ok(vec![])
     }
     fn midi_ins  <'a> (&'a self) -> Usually<Vec<&'a Port<MidiIn>>> {

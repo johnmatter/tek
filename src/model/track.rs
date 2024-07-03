@@ -18,7 +18,7 @@ pub struct Track {
     /// Red keys on piano roll.
     pub notes_on:   Vec<bool>,
     /// Device chain
-    pub devices:    Vec<Box<dyn Device>>,
+    pub devices:    Vec<Arc<Mutex<Box<dyn Device>>>>,
     /// Device selector
     pub device:     usize,
 }
@@ -27,8 +27,8 @@ impl Track {
     pub fn new (
         name:    &str,
         jack:    &Client,
-        devices: Option<Vec<Box<dyn Device>>>,
         phrases: Option<Vec<Phrase>>,
+        devices: Option<Vec<Arc<Mutex<Box<dyn Device>>>>>,
     ) -> Usually<Self> {
         Ok(Self {
             name:       name.to_string(),
@@ -43,17 +43,17 @@ impl Track {
             device:     0,
         })
     }
-    pub fn device (&self) -> Option<&Box<dyn Device>> {
-        self.devices.get(self.device)
+    pub fn device (&self, i: usize) -> Option<MutexGuard<Box<dyn Device>>> {
+        self.devices.get(i).map(|d|d.lock().unwrap())
     }
-    pub fn device_mut (&mut self) -> Option<&mut Box<dyn Device>> {
-        self.devices.get_mut(self.device)
+    pub fn active_device (&self) -> Option<MutexGuard<Box<dyn Device>>> {
+        self.device(self.device)
     }
-    pub fn first_device (&self) -> Option<&Box<dyn Device>> {
-        self.devices.get(0)
+    pub fn first_device (&self) -> Option<MutexGuard<Box<dyn Device>>> {
+        self.device(0)
     }
-    pub fn last_device (&self) -> Option<&Box<dyn Device>> {
-        self.devices.get(self.devices.len().saturating_sub(1))
+    pub fn last_device (&self) -> Option<MutexGuard<Box<dyn Device>>> {
+        self.device(self.devices.len().saturating_sub(1))
     }
     pub fn phrase (&self) -> Option<&Phrase> {
         if let Some(phrase) = self.sequence {

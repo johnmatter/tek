@@ -145,6 +145,7 @@ pub fn draw_as_column (
     let mut w = 0u16;
     let mut frames = vec![];
     for device in state.devices.iter() {
+        let device      = device.lock().unwrap();
         let style_midi  = Style::default().black().bold().on_green();
         let style_audio = Style::default().black().bold().on_red();
         let midi_ins    = device.midi_ins()?;
