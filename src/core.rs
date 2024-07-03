@@ -24,6 +24,7 @@ pub use crate::{
     render,
     handle,
     process,
+    phrase,
     keymap, 
     key
 };
