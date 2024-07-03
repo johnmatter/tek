@@ -50,9 +50,13 @@ impl AppPaths {
 pub struct SetupModal(pub Option<Arc<XdgApp>>);
 
 render!(SetupModal |self, buf, area| {
+    for cell in buf.content.iter_mut() {
+        cell.fg = ratatui::style::Color::Gray;
+        cell.modifier = ratatui::style::Modifier::DIM;
+    }
     let lines = [
         ("                           ", Style::default().white().on_black().not_dim().bold()),
-        (" Welcome to TEK.           ", Style::default().white().on_black().not_dim().bold()),
+        (" Welcome to TEK!           ", Style::default().white().on_black().not_dim().bold()),
         ("                           ", Style::default().white().on_black().not_dim().bold()),
         (" Press ENTER to create the ", Style::default().white().on_black().not_dim()),
         (" following directories:    ", Style::default().white().on_black().not_dim()),
@@ -62,6 +66,8 @@ render!(SetupModal |self, buf, area| {
         ("                           ", Style::default().white().on_black().not_dim()),
         (" Data directory:           ", Style::default().white().on_black().not_dim()),
         ("   ~/.local/share/tek      ", Style::default().white().on_black().not_dim().bold()),
+        ("                           ", Style::default().white().on_black().not_dim().bold()),
+        (" Or press CTRL-C to exit.  ", Style::default().white().on_black().not_dim()),
         ("                           ", Style::default().white().on_black().not_dim()),
     ];
     let width = lines[0].0.len() as u16;

@@ -17,12 +17,13 @@ pub fn render (state: &Launcher, buf: &mut Buffer, mut area: Rect) -> Usually<Re
     y = y + SceneGridView {
         buf,
         area:    Rect { x, y, width, height },
+        mode:    false,
         name:    &state.name,
         focused: state.view.is_tracks(),
         scenes:  &state.scenes,
         tracks:  &state.tracks,
         cursor:  &state.cursor
-    }.draw()?.height;
+    }.draw_vertical()?.height;
 
     if let Some(chain) = state.chain() {
         y = y + ChainView {

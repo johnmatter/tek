@@ -42,4 +42,3 @@ fn select (state: &mut Sampler) -> Usually<bool> {
     }
     Ok(true)
 }
-
