@@ -46,6 +46,9 @@ impl Track {
     pub fn device (&self) -> Option<&Box<dyn Device>> {
         self.devices.get(self.device)
     }
+    pub fn device_mut (&mut self) -> Option<&mut Box<dyn Device>> {
+        self.devices.get_mut(self.device)
+    }
     pub fn first_device (&self) -> Option<&Box<dyn Device>> {
         self.devices.get(0)
     }
