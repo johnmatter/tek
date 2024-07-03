@@ -44,7 +44,7 @@ impl<'a> SceneGridView<'a> {
     }
 
     pub fn draw_horizontal (&mut self) -> Usually<Rect> {
-        let (w, h) = self.size_horizontal();
+        //let (w, h) = self.size_horizontal();
         //self.area.x = self.area.x + self.area.width.saturating_sub(w) / 2;
         self.area.height = self.tracks.len() as u16 + 2;
         //self.area.width  = w;

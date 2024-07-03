@@ -24,14 +24,14 @@ pub trait Component: Render + Handle {}
 impl<T: Render + Handle> Component for T {}
 
 /// A UI component that may have presence on the JACK grap.
-pub trait Device: Render + Handle + Process + Ports + Send + Sync {
+pub trait Device: Render + Handle + Process + Send + Sync {
     fn boxed (self) -> Box<dyn Device> where Self: Sized + 'static {
         Box::new(self)
     }
 }
 
 /// All things that implement the required traits can be treated as `Device`.
-impl<T: Render + Handle + Process + Ports + Send + Sync> Device for T {}
+impl<T: Render + Handle + Process + Send + Sync> Device for T {}
 
 // Reexport macros:
 pub use crate::{

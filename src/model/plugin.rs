@@ -17,16 +17,6 @@ pub struct Plugin {
 render!(Plugin = crate::view::plugin::render);
 handle!(Plugin = crate::control::plugin::handle);
 process!(Plugin = Plugin::process);
-ports!(Plugin {
-    audio: {
-        ins:  |p|Ok(p.ports.audio_ins.values().collect()),
-        outs: |p|Ok(p.ports.audio_outs.values().collect()),
-    }
-    midi: {
-        ins:  |p|Ok(p.ports.midi_ins.values().collect()),
-        outs: |p|Ok(p.ports.midi_outs.values().collect()),
-    }
-});
 
 pub enum PluginKind {
     LV2(LV2Plugin),
