@@ -46,10 +46,14 @@ render!(App |self, buf, area| {
         }.render(buf, Rect { x, y, width, height: height / 3 })?.height;
 
         y = y + SequencerView {
-            focused: self.section == 2,
-            ppq:     self.timebase.ppq() as usize,
-            track:   track,
-            phrase:  track.map(|t|&t.sequencer.phrases[0]),
+            focused:     self.section == 2,
+            ppq:         self.timebase.ppq() as usize,
+            phrase:      track.map(|t|&t.phrases[0]),
+            time_cursor: self.time_cursor,
+            time_start:  self.time_start,
+            time_zoom:   self.time_zoom,
+            note_cursor: self.note_cursor,
+            note_start:  self.note_start,
         }.render(buf, Rect { x, y, width, height })?.height;
     }
 
