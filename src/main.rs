@@ -112,7 +112,7 @@ pub struct App {
     pub time_cursor: usize,
 }
 
-process!(App |self, client, scope| {
+process!(App |self, _client, scope| {
     let transport = self.transport.as_ref().unwrap().query().unwrap();
     self.playing  = Some(transport.state);
     self.playhead = transport.pos.frame() as usize;
@@ -207,9 +207,6 @@ impl App {
             let id = self.scene_cursor as usize - 1;
             self.scenes.get_mut(id).map(|t|(id, t))
         } }
-    }
-    pub fn chain (&self) -> Option<&Chain> {
-        Some(&self.track()?.1.chain)
     }
     pub fn phrase_id (&self) -> Option<usize> {
         let (track_id, _) = self.track()?;

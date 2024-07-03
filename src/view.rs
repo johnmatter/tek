@@ -42,7 +42,7 @@ render!(App |self, buf, area| {
         let track = self.tracks.get(self.track_cursor - 1);
         y = y + ChainView {
             focused: self.section == 1,
-            chain:   track.map(|t|&t.chain),
+            chain:   track,
         }.render(buf, Rect { x, y, width, height: height / 3 })?.height;
 
         y = y + SequencerView {
