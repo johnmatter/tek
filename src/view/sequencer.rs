@@ -108,7 +108,7 @@ mod horizontal {
             let key = KEYS_VERTICAL[(index % 6) as usize];
             key.blit(buf, x + 1, y, Some(bw));
             "█".blit(buf, x + 2, y, Some(bw));
-            "|---".repeat(width.saturating_sub(6) as usize).blit(buf, x + 5, y, Some(bw.black()));
+            "░".repeat(width.saturating_sub(6) as usize).blit(buf, x + 5, y, Some(bw.black()));
             let note_a = note0 + (index * 2) as usize;
             if note_a % 12 == 0 {
                 let octave = format!("C{}", (note_a / 12) as i8 - 2);

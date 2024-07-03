@@ -85,7 +85,7 @@ pub fn main () -> Usually<()> {
         state.midi_in   = Some(client.register_port("midi-in", MidiIn)?);
         state.transport = Some(client.transport());
         state.playing   = Some(TransportState::Stopped);
-        state.time_zoom = 24;
+        state.time_zoom = 12;
         state.jack = Some(jack);
         Ok(())
     }))
