@@ -5,14 +5,14 @@ pub trait Component: Render + Handle {}
 impl<T: Render + Handle> Component for T {}
 
 /// A UI component that may have presence on the JACK grap.
-pub trait Device: Render + Handle + PortList + Send + Sync {
+pub trait Device: Render + Handle + Ports + Send + Sync {
     fn boxed (self) -> Box<dyn Device> where Self: Sized + 'static {
         Box::new(self)
     }
 }
 
 /// All things that implement the required traits can be treated as `Device`.
-impl<T: Render + Handle + PortList + Send + Sync> Device for T {}
+impl<T: Render + Handle + Ports + Send + Sync> Device for T {}
 
 /// A device dynamicammy composed of state and handlers.
 pub struct DynamicDevice<T> {
@@ -35,20 +35,7 @@ impl<T: Send> Render for DynamicDevice<T> {
     }
 }
 
-impl<T: PortList + Send + Sync + 'static> PortList for DynamicDevice<T> {
-    fn audio_ins  (&self) -> Usually<Vec<String>> {
-        self.state().audio_ins()
-    }
-    fn audio_outs (&self) -> Usually<Vec<String>> {
-        self.state().audio_outs()
-    }
-    fn midi_ins   (&self) -> Usually<Vec<String>> {
-        self.state().midi_ins()
-    }
-    fn midi_outs  (&self) -> Usually<Vec<String>> {
-        self.state().midi_outs()
-    }
-}
+impl<T: Ports + Send + Sync + 'static> Ports for DynamicDevice<T> {}
 
 impl<T: Send + Sync + 'static> DynamicDevice<T> {
     pub fn new <'a, R, H, P> (render: R, handle: H, process: P, state: T) -> Self where

@@ -144,33 +144,13 @@ impl Plugin {
     }
 }
 
-impl PortList for Plugin {
-    fn audio_ins (&self) -> Usually<Vec<String>> {
-        let mut ports = vec![];
-        for port in self.audio_ins.iter() {
-            ports.push(port.name()?);
-        }
-        Ok(ports)
+ports!(Plugin {
+    audio: {
+        ins:  |track|Ok(track.audio_ins.iter().collect()),
+        outs: |track|Ok(track.audio_outs.iter().collect()),
     }
-    fn audio_outs (&self) -> Usually<Vec<String>> {
-        let mut ports = vec![];
-        for port in self.audio_outs.iter() {
-            ports.push(port.name()?);
-        }
-        Ok(ports)
+    midi: {
+        ins:  |track|Ok(track.midi_ins.iter().collect()),
+        outs: |track|Ok(track.midi_outs.iter().collect()),
     }
-    fn midi_ins (&self) -> Usually<Vec<String>> {
-        let mut ports = vec![];
-        for port in self.midi_ins.iter() {
-            ports.push(port.name()?);
-        }
-        Ok(ports)
-    }
-    fn midi_outs (&self) -> Usually<Vec<String>> {
-        let mut ports = vec![];
-        for port in self.midi_outs.iter() {
-            ports.push(port.name()?);
-        }
-        Ok(ports)
-    }
-}
+});

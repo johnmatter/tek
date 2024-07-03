@@ -139,7 +139,7 @@ mod horizontal {
         //let time1    = time0 + width  as usize;
         //let note1    = note0 + height as usize;
         let bg       = Style::default();
-        let (bw, wh) = (bg.dim(), bg.white());
+        let (bw, wh) = (bg.dim(), bg.white().not_dim());
         let offset   = 5;
         for x in x+offset..x+width-offset {
             let step = (x-offset) as usize * time_z;

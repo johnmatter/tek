@@ -135,25 +135,15 @@ impl Sampler {
     fn load_sample (&mut self, _path: &str) {}
 }
 
-impl PortList for Sampler {
-    fn midi_ins (&self) -> Usually<Vec<String>> {
-        Ok(vec![self.midi_in.name()?])
+ports!(Sampler {
+    audio: {
+        ins:  |sampler|Ok(sampler.audio_ins.iter().collect()),
+        outs: |sampler|Ok(sampler.audio_outs.iter().collect()),
     }
-    fn audio_ins (&self) -> Usually<Vec<String>> {
-        let mut ports = vec![];
-        for port in self.audio_ins.iter() {
-            ports.push(port.name()?);
-        }
-        Ok(ports)
+    midi: {
+        ins:  |sampler|Ok(vec![&sampler.midi_in]),
     }
-    fn audio_outs (&self) -> Usually<Vec<String>> {
-        let mut ports = vec![];
-        for port in self.audio_outs.iter() {
-            ports.push(port.name()?);
-        }
-        Ok(ports)
-    }
-}
+});
 
 #[macro_export] macro_rules! sample {
     ($note:expr, $name:expr, $src:expr) => {
