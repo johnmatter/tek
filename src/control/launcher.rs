@@ -31,8 +31,8 @@ pub const KEYMAP: &'static [KeyBinding<Launcher>] = keymap!(Launcher {
     [Char('r'), NONE,    "record_toggle",  "toggle recording",        record_toggle],
     [Char('d'), NONE,    "overdub_toggle", "toggle overdub",          overdub_toggle],
     [Char('m'), NONE,    "monitor_toggle", "toggle input monitoring", monitor_toggle],
-    [Char('r'), CONTROL, "rename",         "rename current element",  rename],
-    [Char('t'), CONTROL, "add_track",      "add a new track",         add_track],
+    //[Char('r'), CONTROL, "rename",         "rename current element",  rename],
+    //[Char('t'), CONTROL, "add_track",      "add a new track",         add_track],
     //[Char(' '), SHIFT, "play_start",   "play from start",        play_start],
 });
 pub const KEYMAP_TRACKS: &'static [KeyBinding<Launcher>] = keymap!(Launcher {
@@ -105,16 +105,16 @@ fn activate (_: &mut Launcher) -> Usually<bool> {
     Ok(true)
 }
 
-fn rename (_: &mut Launcher) -> Usually<bool> {
-    Ok(true)
-}
+//fn rename (_: &mut Launcher) -> Usually<bool> {
+    //Ok(true)
+//}
 
-fn add_track (state: &mut Launcher) -> Usually<bool> {
-    let name = format!("Track {}", state.tracks.len() + 1);
-    state.tracks.push(Track::new(&name, &state.timebase, None, None)?);
-    state.cursor.0 = state.tracks.len();
-    Ok(true)
-}
+//fn add_track (state: &mut Launcher) -> Usually<bool> {
+    //let name = format!("Track {}", state.tracks.len() + 1);
+    //state.tracks.push(Track::new(&name, &state.timebase, None, None)?);
+    //state.cursor.0 = state.tracks.len();
+    //Ok(true)
+//}
 
 fn delete_track (state: &mut Launcher) -> Usually<bool> {
     if state.tracks.len() > 0 && state.cursor.0 >= 1 {

@@ -37,7 +37,7 @@ pub fn draw_as_row (
     state: &Chain, buf: &mut Buffer, area: Rect, style: Option<Style>
 ) -> Usually<(Rect, Vec<Rect>)> {
     let Rect { mut x, y, width, height } = area;
-    let mut h = 0u16;
+    let mut h = 3u16;
     let mut frames = vec![];
     for (i, device) in state.items.iter().enumerate() {
         let x2 = 0u16;

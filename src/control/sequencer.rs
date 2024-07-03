@@ -25,26 +25,7 @@ pub const KEYMAP: &'static [KeyBinding<Sequencer>] = keymap!(Sequencer {
     [Char('s'), NONE,  "stop_and_rewind", "Stop and rewind",          stop_and_rewind],
     [Char('q'), NONE,  "quantize_next",   "Next quantize value",      quantize_next],
     [Char('Q'), SHIFT, "quantize_prev",   "Previous quantize value",  quantize_prev],
-    [Char('n'), NONE,  "note_axis",       "Focus note axis",          nop],
-    [Char('t'), NONE,  "time_axis",       "Focus time axis",          nop],
-    [Char('v'), NONE,  "variations",      "Focus variation selector", nop],
-    [Char('s'), SHIFT, "sync",            "Focus sync selector",      nop],
-    [Char('1'), NONE,  "seq_1",           "Phrase 1",                 focus_seq(0)],
-    [Char('2'), NONE,  "seq_2",           "Phrase 2",                 focus_seq(1)],
-    [Char('3'), NONE,  "seq_3",           "Phrase 3",                 focus_seq(2)],
-    [Char('4'), NONE,  "seq_4",           "Phrase 4",                 focus_seq(3)],
-    [Char('5'), NONE,  "seq_5",           "Phrase 5",                 focus_seq(4)],
-    [Char('6'), NONE,  "seq_6",           "Phrase 6",                 focus_seq(5)],
-    [Char('7'), NONE,  "seq_7",           "Phrase 7",                 focus_seq(6)],
-    [Char('8'), NONE,  "seq_8",           "Phrase 8",                 focus_seq(7)],
 });
-
-const fn focus_seq (i: usize) -> impl Fn(&mut Sequencer)->Usually<bool> {
-    move |s: &mut Sequencer| {
-        s.sequence = Some(i);
-        Ok(true)
-    }
-}
 
 fn nop (_: &mut Sequencer) -> Usually<bool> {
     Ok(false)

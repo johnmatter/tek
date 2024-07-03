@@ -17,6 +17,15 @@ use crate::core::*;
 use crate::model::*;
 use crate::view::*;
 
+macro_rules! phrase {
+    ($($t:expr => $msg:expr),* $(,)?) => {{
+        let mut phrase = BTreeMap::new();
+        $(phrase.insert($t, vec![]);)*
+        $(phrase.get_mut(&$t).unwrap().push($msg);)*
+        phrase
+    }}
+}
+
 pub fn main () -> Usually<()> {
     App::default().run(Some(|app: Arc<Mutex<App>>|{
         let mut state = app.lock().unwrap();
@@ -26,20 +35,50 @@ pub fn main () -> Usually<()> {
             state.modal = Some(Box::new(crate::config::SetupModal(Some(xdg.clone()))));
         }
         state.scenes = vec![
-            Scene::new("Intro", vec![None, None, None, None]),
+            Scene::new("Intro", vec![Some(0), Some(0), None, None]),
         ];
+        let jack = jack_run("tek", &app)?;
+        let timebase = &state.timebase;
+        let ppq = timebase.ppq() as usize;
         state.tracks = vec![
-            Track::new("Drums", &state.timebase, Some(vec![
+
+            Track::new("Drums", &jack.as_client(), &timebase, Some(vec![
+
                 Sampler::new("Sampler", Some(BTreeMap::from([
                     sample!(36, "Kick",  "/home/user/Lab/Music/pak/kik.wav"),
                     sample!(40, "Snare", "/home/user/Lab/Music/pak/sna.wav"),
                     sample!(44, "Hihat", "/home/user/Lab/Music/pak/chh.wav"),
                 ])))?.boxed(),
+
+                Plugin::lv2(
+                    "Panagement",
+                    "file:///home/user/.lv2/Auburn Sounds Panagement 2.lv2"
+                )?.boxed(),
+
             ]), Some(vec![
-                Phrase::new("4 kicks", state.timebase.ppq() as usize * 4, None),
+                Phrase::new("4 kicks", ppq * 4, Some(phrase! {
+                    00 * ppq/4 => MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
+                    04 * ppq/4 => MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
+                    08 * ppq/4 => MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
+                    12 * ppq/4 => MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
+                })),
+            ]))?,
+
+            Track::new("Bass", &jack.as_client(), &timebase, Some(vec![
+            ]), Some(vec![
+                Phrase::new("Offbeat", ppq * 4, Some(phrase! {
+                    00 * ppq/4 => MidiMessage::NoteOff { key: 40.into(), vel: 100.into() },
+                    02 * ppq/4 => MidiMessage::NoteOn  { key: 40.into(), vel: 100.into() },
+                    04 * ppq/4 => MidiMessage::NoteOff { key: 40.into(), vel: 100.into() },
+                    06 * ppq/4 => MidiMessage::NoteOn  { key: 40.into(), vel: 100.into() },
+                    08 * ppq/4 => MidiMessage::NoteOff { key: 40.into(), vel: 100.into() },
+                    10 * ppq/4 => MidiMessage::NoteOn  { key: 40.into(), vel: 100.into() },
+                    12 * ppq/4 => MidiMessage::NoteOff { key: 40.into(), vel: 100.into() },
+                    14 * ppq/4 => MidiMessage::NoteOn  { key: 40.into(), vel: 100.into() },
+                })),
             ]))?,
         ];
-        state.jack = Some(jack_run("tek", &app)?);
+        state.jack = Some(jack);
         Ok(())
     }))
 }
@@ -48,13 +87,15 @@ pub fn main () -> Usually<()> {
 pub struct App {
     pub xdg:      Option<Arc<XdgApp>>,
     pub jack:     Option<DynamicAsyncClient>,
-    pub phrases:  Vec<Phrase>,
+    pub scene:    usize,
     pub scenes:   Vec<Scene>,
+    pub track_cursor: usize,
     pub tracks:   Vec<Track>,
     pub frame:    usize,
-    pub scene:    Vec<usize>,
     pub timebase: Arc<Timebase>,
     pub modal:    Option<Box<dyn Component>>,
+    pub section:  usize,
+    pub entered:  bool,
 }
 
 process!(App);
@@ -75,23 +116,26 @@ render!(App |self, buf, area| {
         buf,
         area:    Rect { x, y, width, height: height / 3 },
         name:    "",
-        focused: true,
+        focused: self.section == 0,
         scenes:  &self.scenes,
         tracks:  &self.tracks,
-        cursor:  &(0, 0)
+        cursor:  &(self.track_cursor, self.scene + 1)
     }.draw()?.height;
 
-    y = y + ChainView {
-        focused: true,
-        chain:   Some(&self.tracks[0].chain),
-    }.render(buf, Rect { x, y, width, height: height / 3 })?.height;
+    if self.track_cursor > 0 {
+        let track = self.tracks.get(self.track_cursor - 1);
+        y = y + ChainView {
+            focused: self.section == 1,
+            chain:   track.map(|t|&t.chain),
+        }.render(buf, Rect { x, y, width, height: height / 3 })?.height;
 
-    y = y + SequencerView {
-        focused: true,
-        ppq:     self.timebase.ppq() as usize,
-        track:   Some(&self.tracks[0]),
-        phrase:  Some(&self.tracks[0].sequencer.phrases[0]),
-    }.render(buf, Rect { x, y, width, height })?.height;
+        y = y + SequencerView {
+            focused: self.section == 2,
+            ppq:     self.timebase.ppq() as usize,
+            track:   track,
+            phrase:  track.map(|t|&t.sequencer.phrases[0]),
+        }.render(buf, Rect { x, y, width, height })?.height;
+    }
 
     if let Some(ref modal) = self.modal {
         for cell in buf.content.iter_mut() {
@@ -134,27 +178,90 @@ handle!(App |self, e| {
     }))
 });
 
-fn increment (_: &mut App) -> Usually<bool> { Ok(true) }
-fn decrement (_: &mut App) -> Usually<bool> { Ok(true) }
-fn delete (_: &mut App) -> Usually<bool> { Ok(true) }
+fn focus_next (app: &mut App) -> Usually<bool> {
+    if app.section >= 2 {
+        app.section = 0;
+    } else {
+        app.section = app.section + 1;
+    }
+    Ok(true)
+}
+fn focus_prev (app: &mut App) -> Usually<bool> {
+    if app.section == 0 {
+        app.section = 2;
+    } else {
+        app.section = app.section - 1;
+    }
+    Ok(true)
+}
+fn cursor_up (app: &mut App) -> Usually<bool> {
+    focus_prev(app)
+}
+fn cursor_down (app: &mut App) -> Usually<bool> {
+    focus_next(app)
+}
+fn cursor_left (app: &mut App) -> Usually<bool> {
+    match app.section {
+        0 => {
+            app.track_cursor = if app.track_cursor == 0 {
+                app.tracks.len()
+            } else {
+                app.track_cursor
+            } - 1;
+            Ok(true)
+        }
+        _ => Ok(false)
+    }
+}
+fn cursor_right (app: &mut App) -> Usually<bool> {
+    match app.section {
+        0 => {
+            app.track_cursor = if app.track_cursor >= app.tracks.len() {
+                0
+            } else {
+                app.track_cursor + 1
+            };
+            Ok(true)
+        },
+        _ => Ok(false)
+    }
+}
+fn increment (app: &mut App) -> Usually<bool> {
+    match app.section {
+        0 => clip_next(app),
+        _ => Ok(false)
+    }
+}
+fn decrement (app: &mut App) -> Usually<bool> {
+    match app.section {
+        0 => clip_prev(app),
+        _ => Ok(false)
+    }
+}
+fn delete (app: &mut App) -> Usually<bool> {
+    match app.section {
+        0 => delete_track(app),
+        _ => Ok(false)
+    }
+}
 fn duplicate (_: &mut App) -> Usually<bool> { Ok(true) }
 fn activate (_: &mut App) -> Usually<bool> { Ok(true) }
 fn rename (_: &mut App) -> Usually<bool> { Ok(true) }
 fn add_track (app: &mut App) -> Usually<bool> {
     let name = format!("Track {}", app.tracks.len() + 1);
-    app.tracks.push(Track::new(&name, &app.timebase, None, None)?);
+    app.tracks.push(Track::new(&name, app.jack.as_ref().unwrap().as_client(), &app.timebase, None, None)?);
+    app.track_cursor = app.tracks.len() - 1;
     Ok(true)
 }
-fn delete_track (_: &mut App) -> Usually<bool> {
-    Ok(true)
+fn delete_track (app: &mut App) -> Usually<bool> {
+    if app.tracks.len() > 0 {
+        app.tracks.remove(app.track_cursor);
+        app.track_cursor = app.track_cursor.saturating_sub(1);
+        return Ok(true)
+    }
+    Ok(false)
 }
-fn cursor_up (_: &mut App) -> Usually<bool> { Ok(true) }
-fn cursor_down (_: &mut App) -> Usually<bool> { Ok(true) }
-fn cursor_left (_: &mut App) -> Usually<bool> { Ok(true) }
-fn cursor_right (_: &mut App) -> Usually<bool> { Ok(true) }
 fn toggle_help (_: &mut App) -> Usually<bool> { Ok(true) }
-fn focus_next (_: &mut App) -> Usually<bool> { Ok(true) }
-fn focus_prev (_: &mut App) -> Usually<bool> { Ok(true) }
 fn clip_next (_: &mut App) -> Usually<bool> { Ok(true) }
 fn clip_prev (_: &mut App) -> Usually<bool> { Ok(true) }
 fn play_toggle (_: &mut App) -> Usually<bool> { Ok(true) }
@@ -174,14 +281,6 @@ fn monitor_toggle (_: &mut App) -> Usually<bool> { Ok(true) }
         //($t1:expr => [ $($msg:expr),* $(,)? ]) => {
             //( $t1 * ppq / 4, vec![ $($msg),* ] )
         //}
-    //}
-    //macro_rules! phrase {
-        //($($t:expr => $msg:expr),* $(,)?) => {{
-            //let mut phrase = BTreeMap::new();
-            //$(phrase.insert($t, vec![]);)*
-            //$(phrase.get_mut(&$t).unwrap().push($msg);)*
-            //phrase
-        //}}
     //}
     //Launcher::new("Launcher#0", &timebase,
         //Some(vec![

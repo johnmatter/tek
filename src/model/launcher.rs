@@ -61,7 +61,7 @@ impl Launcher {
             cursor:     (2, 2),
             current_frame: 0,
             scenes: scenes.unwrap_or_else(||vec![Scene::new(&"Scene 1", &[None])]),
-            tracks: if let Some(tracks) = tracks { tracks } else { vec![
+            tracks: vec![]/*if let Some(tracks) = tracks { tracks } else { vec![
                 Track::new("Track 1", &timebase, None, Some(vec![
                     Phrase::new("MIDI Clip 1", ppq * 4, Some(BTreeMap::from([
                       ( ppq * 0, vec![MidiMessage::NoteOn { key: 36.into(), vel: 100.into() }] ),
@@ -70,7 +70,7 @@ impl Launcher {
                       ( ppq * 3, vec![MidiMessage::NoteOn { key: 36.into(), vel: 100.into() }] ),
                     ])))
                 ]))?,
-            ] },
+            ] }*/,
             show_help: true,
         })
     }
