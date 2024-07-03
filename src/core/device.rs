@@ -1,5 +1,9 @@
 use crate::core::*;
 
+pub trait Component: Render + Handle {}
+
+impl<T: Render + Handle> Component for T {}
+
 /// A UI component that may have presence on the JACK grap.
 pub trait Device: Render + Handle + PortList + Send + Sync {
     fn boxed (self) -> Box<dyn Device> where Self: Sized + 'static {
@@ -25,7 +29,7 @@ impl<T> Handle for DynamicDevice<T> {
     }
 }
 
-impl<T> Render for DynamicDevice<T> {
+impl<T: Send> Render for DynamicDevice<T> {
     fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
         self.render.lock().unwrap()(&*self.state.lock().unwrap(), buf, area)
     }

@@ -10,6 +10,26 @@ pub trait Handle {
     }
 }
 
+#[macro_export] macro_rules! handle {
+    ($T:ty) => {
+        impl Handle for $T {}
+    };
+    ($T:ty |$self:ident, $e:ident|$block:tt) => {
+        impl Handle for $T {
+            fn handle (&mut $self, $e: &AppEvent) -> Usually<bool> {
+                $block
+            }
+        }
+    };
+    ($T:ty = $handle:path) => {
+        impl Handle for $T {
+            fn handle (&mut self, e: &AppEvent) -> Usually<bool> {
+                $handle(self, e)
+            }
+        }
+    }
+}
+
 #[derive(Debug)]
 pub enum AppEvent {
     /// Terminal input
