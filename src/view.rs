@@ -20,7 +20,7 @@ render!(App |self, buf, area| {
 
     y = y + TransportView {
         timebase: &self.timebase,
-        playing:  *self.playing.as_ref().unwrap(),
+        playing:  *self.playing.as_ref().unwrap_or(&TransportState::Stopped),
         record:   false,
         overdub:  false,
         monitor:  false,

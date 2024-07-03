@@ -16,7 +16,21 @@ pub struct Plugin {
     pub midi_outs:  Vec<Port<MidiOut>>,
     pub audio_ins:  Vec<Port<AudioIn>>,
     pub audio_outs: Vec<Port<AudioOut>>,
+    pub jack:       Client,
 }
+render!(Plugin = crate::view::plugin::render);
+handle!(Plugin = crate::control::plugin::handle);
+process!(Plugin = Plugin::process);
+ports!(Plugin {
+    audio: {
+        ins:  |track|Ok(track.audio_ins.iter().collect()),
+        outs: |track|Ok(track.audio_outs.iter().collect()),
+    }
+    midi: {
+        ins:  |track|Ok(track.midi_ins.iter().collect()),
+        outs: |track|Ok(track.midi_outs.iter().collect()),
+    }
+});
 
 pub enum PluginKind {
     LV2(LV2Plugin),
@@ -26,71 +40,22 @@ pub enum PluginKind {
     VST3,
 }
 
-const HELM: &'static str = "file:///nix/store/ij3sz7nqg5l7v2dygdvzy3w6cj62bd6r-helm-0.9.0/lib/lv2/helm.lv2";
-
 impl Plugin {
     /// Load a LV2 plugin.
-    pub fn lv2 (name: &str, path: &str) -> Usually<DynamicDevice<Self>> {
-        let host       = Self::new(name)?;
-        let plugin     = LV2Plugin::new(path)?;
-        let mut state  = host.state();
-        let client     = host.client.as_ref().unwrap().as_client();
-        let (midi_ins, midi_outs, audio_ins, audio_outs) = (
-            plugin.plugin.port_counts().atom_sequence_inputs,
-            plugin.plugin.port_counts().atom_sequence_outputs,
-            plugin.plugin.port_counts().audio_inputs,
-            plugin.plugin.port_counts().audio_outputs,
-        );
-        state.midi_ins = {
-            let mut ports = vec![];
-            for i in 0..midi_ins {
-                ports.push(client.register_port(&format!("midi-in-{i}"), MidiIn::default())?)
-            }
-            ports
-        };
-        state.midi_outs = {
-            let mut ports = vec![];
-            for i in 0..midi_outs {
-                ports.push(client.register_port(&format!("midi-out-{i}"), MidiOut::default())?)
-            }
-            ports
-        };
-        state.audio_ins = {
-            let mut ports = vec![];
-            for i in 0..audio_ins {
-                ports.push(client.register_port(&format!("audio-in-{i}"), AudioIn::default())?)
-            }
-            ports
-        };
-        state.audio_outs = {
-            let mut ports = vec![];
-            for i in 0..audio_outs {
-                ports.push(client.register_port(&format!("audio-out-{i}"), AudioOut::default())?)
-            }
-            ports
-        };
-        state.plugin = Some(PluginKind::LV2(plugin));
-        state.path   = Some(String::from(path));
-        std::mem::drop(state);
-        Ok(host)
-    }
-    pub fn new (name: &str) -> Usually<DynamicDevice<Self>> {
-        DynamicDevice::new(
-            crate::view::plugin::render,
-            crate::control::plugin::handle,
-            Self::process, 
-            Self {
-                name:       name.into(),
-                path:       None,
-                plugin:     None,
-                selected:   0,
-                mapping:    false,
-                midi_ins:   vec![],
-                midi_outs:  vec![],
-                audio_ins:  vec![],
-                audio_outs: vec![],
-            }
-        ).activate(Client::new(name, ClientOptions::NO_START_SERVER)?.0)
+    pub fn new (name: &str) -> Usually<Self> {
+        let (jack, _) = Client::new(name, ClientOptions::NO_START_SERVER)?;
+        Ok(Self {
+            name:       name.into(),
+            path:       None,
+            plugin:     None,
+            selected:   0,
+            mapping:    false,
+            midi_ins:   vec![],
+            midi_outs:  vec![],
+            audio_ins:  vec![],
+            audio_outs: vec![],
+            jack,
+        })
     }
     pub fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
         match self.plugin.as_mut() {
@@ -143,14 +108,3 @@ impl Plugin {
         Control::Continue
     }
 }
-
-ports!(Plugin {
-    audio: {
-        ins:  |track|Ok(track.audio_ins.iter().collect()),
-        outs: |track|Ok(track.audio_outs.iter().collect()),
-    }
-    midi: {
-        ins:  |track|Ok(track.midi_ins.iter().collect()),
-        outs: |track|Ok(track.midi_outs.iter().collect()),
-    }
-});
