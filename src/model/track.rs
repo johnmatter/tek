@@ -59,6 +59,13 @@ impl Track {
             None
         }
     }
+    pub fn phrase_mut (&mut self) -> Option<&mut Phrase> {
+        if let Some(phrase) = self.sequence {
+            return self.phrases.get_mut(phrase)
+        } else {
+            None
+        }
+    }
 }
 
 ports!(Track {
