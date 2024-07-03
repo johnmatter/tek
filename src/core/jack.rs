@@ -16,7 +16,8 @@ pub fn jack_run <T> (name: &str, app: &Arc<Mutex<T>>) -> Usually<DynamicAsyncCli
         ClosureProcessHandler::new(Box::new({
             let app = app.clone();
             move|c: &Client, s: &ProcessScope|{
-                app.lock().unwrap().process(c, s)
+                //app.lock().unwrap().process(c, s)
+                Control::Continue
             }
         }) as BoxedProcessHandler)
     )?)
