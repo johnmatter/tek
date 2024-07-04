@@ -4,9 +4,11 @@ use crate::{core::*,model::*,view::*};
 pub enum SequencerMode { Tiny, Compact, Horizontal, Vertical, }
 
 pub struct SequencerView<'a> {
-    pub focused: bool,
-    pub phrase:  Option<&'a Phrase>,
-    pub ppq:     usize,
+    pub focused:     bool,
+    /// Displayed phrase
+    pub phrase:      Option<&'a Phrase>,
+    /// Resolution of MIDI sequence
+    pub ppq:         usize,
     /// Range of notes to display
     pub note_start:  usize,
     /// Position of cursor within note range
@@ -17,9 +19,8 @@ pub struct SequencerView<'a> {
     pub time_start:  usize,
     /// Position of cursor within time range
     pub time_cursor: usize,
-
     /// Current time
-    pub now: usize
+    pub now:         usize
 }
 
 impl<'a> Render for SequencerView<'a> {
@@ -96,6 +97,10 @@ mod horizontal {
             "-".blit(buf, x, area.y, Some(style))
         }
     }
+
+    pub const KEYS_VERTICAL: [&'static str; 6] = [
+        "▄", "▄", "█", "▀", "▀", "▀",
+    ];
 
     pub fn keys (buf: &mut Buffer, area: Rect, note0: usize, _notes: &[bool])
         -> Usually<Rect>
@@ -186,6 +191,7 @@ mod horizontal {
         c.blit(buf, x, y, Some(style));
     }
 }
+
 
     //pub fn footer (
         //buf:    &mut Buffer,
@@ -292,6 +298,27 @@ mod horizontal {
         //let c = if s.time_cursor % 2 == 0 { "▀" } else { "▄" };
         //buf.set_string(x, y, c, Style::default());
     //}
+
+//pub const KEY_WHITE: Style = Style {
+    //fg: Some(Color::Gray),
+    //bg: None,
+    //underline_color: None,
+    //add_modifier: ::ratatui::style::Modifier::empty(),
+    //sub_modifier: ::ratatui::style::Modifier::empty(),
+//};
+
+//pub const KEY_BLACK: Style = Style {
+    //fg: Some(Color::Black),
+    //bg: None,
+    //underline_color: None,
+    //add_modifier: ::ratatui::style::Modifier::empty(),
+    //sub_modifier: ::ratatui::style::Modifier::empty(),
+//};
+
+//pub const KEY_STYLE: [Style;12] = [
+    //KEY_WHITE, KEY_BLACK, KEY_WHITE, KEY_BLACK, KEY_WHITE,
+    //KEY_WHITE, KEY_BLACK, KEY_WHITE, KEY_BLACK, KEY_WHITE, KEY_BLACK, KEY_WHITE,
+//];
 
     //pub fn keys (s: &Sequencer, buf: &mut Buffer, area: Rect, beat: usize) {
         //let ppq = s.timebase.ppq() as usize;
