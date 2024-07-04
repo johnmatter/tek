@@ -51,7 +51,7 @@ const KEYMAP: &'static [KeyBinding<App>] = keymap!(App {
         Ok(true)
     }],
     [Char('t'), CONTROL, "add_track",      "add a new track",           |app: &mut App| {
-        app.add_track(None)?;
+        app.add_track(None, None)?;
         Ok(true)
     }],
     [Char('`'), NONE,    "switch_mode",    "switch the display mode",   |app: &mut App| {
