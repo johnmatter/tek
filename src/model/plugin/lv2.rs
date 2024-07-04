@@ -44,7 +44,7 @@ impl super::Plugin {
     pub fn lv2 (name: &str, path: &str) -> Usually<JackDevice> {
         let plugin = LV2Plugin::new(path)?;
         Jack::new(name)?
-            .ports_from_lv2(&plugin.plugin)?
+            .ports_from_lv2(&plugin.plugin)
             .run(|ports|Box::new(Self {
                 name:       name.into(),
                 path:       Some(String::from(path)),

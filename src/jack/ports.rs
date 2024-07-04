@@ -2,7 +2,6 @@ use super::*;
 
 #[derive(Default)]
 pub struct JackPorts {
-    lifesaver: Arc<()>,
     pub audio_ins:  BTreeMap<String, Port<AudioIn>>,
     pub midi_ins:   BTreeMap<String, Port<MidiIn>>,
     pub audio_outs: BTreeMap<String, Port<AudioOut>>,
@@ -18,27 +17,19 @@ pub struct UnownedJackPorts {
 }
 
 impl JackPorts {
-    pub fn clone_unowned (&self, client: &Client) -> UnownedJackPorts {
+    pub fn clone_unowned (&self) -> UnownedJackPorts {
         let mut unowned = UnownedJackPorts::default();
         for (name, port) in self.midi_ins.iter() {
-            unowned.midi_ins.insert(name.clone(), unsafe {
-                Port::from_raw(::jack::Unowned, client.raw(), port.raw(), Arc::downgrade(&self.lifesaver))
-            });
+            unowned.midi_ins.insert(name.clone(), port.clone_unowned());
         }
         for (name, port) in self.midi_outs.iter() {
-            unowned.midi_outs.insert(name.clone(), unsafe {
-                Port::from_raw(::jack::Unowned, client.raw(), port.raw(), Arc::downgrade(&self.lifesaver))
-            });
+            unowned.midi_outs.insert(name.clone(), port.clone_unowned());
         }
         for (name, port) in self.audio_ins.iter() {
-            unowned.audio_ins.insert(name.clone(), unsafe {
-                Port::from_raw(::jack::Unowned, client.raw(), port.raw(), Arc::downgrade(&self.lifesaver))
-            });
+            unowned.audio_ins.insert(name.clone(), port.clone_unowned());
         }
         for (name, port) in self.audio_outs.iter() {
-            unowned.audio_outs.insert(name.clone(), unsafe {
-                Port::from_raw(::jack::Unowned, client.raw(), port.raw(), Arc::downgrade(&self.lifesaver))
-            });
+            unowned.audio_outs.insert(name.clone(), port.clone_unowned());
         }
         unowned
     }
