@@ -27,17 +27,15 @@ pub fn main () -> Usually<()> {
         state.scenes = vec![
             Scene::new("Intro",  vec![None,    Some(0), None, None]),
             Scene::new("Hook",   vec![Some(0), Some(0), None, None]),
-            Scene::new("Verse",  vec![None,    Some(0), None, None]),
-            Scene::new("Chorus", vec![None,    Some(0), None, None]),
-            Scene::new("Bridge", vec![None,    Some(0), None, None]),
+            Scene::new("Verse",  vec![Some(1), Some(0), None, None]),
+            Scene::new("Chorus", vec![Some(0), Some(0), None, None]),
+            Scene::new("Bridge", vec![Some(2), Some(0), None, None]),
             Scene::new("Outro",  vec![None,    Some(0), None, None]),
         ];
         let jack     = jack_run("tek", &app)?;
         let client   = jack.as_client();
         let timebase = &state.timebase;
         let ppq      = timebase.ppq() as usize;
-        state.tracks[0].sequence = Some(0);
-        state.tracks[1].sequence = Some(0);
         state.track_cursor = 1;
         state.scene_cursor = 1;
         state.note_start   = 12;

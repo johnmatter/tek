@@ -114,7 +114,7 @@ pub fn main_thread (
         terminal.draw(|frame|{
             let area   = frame.size();
             let buffer = frame.buffer_mut();
-            device.lock().unwrap().render(buffer, area).expect("Failed to render content.");
+            device.lock().unwrap().render(buffer, area).expect("Failed to render content");
         }).expect("Failed to render frame");
 
         if exited.fetch_and(true, Ordering::Relaxed) {
@@ -125,6 +125,7 @@ pub fn main_thread (
 
     }))
 }
+
 /// Spawn thread that listens for user input
 pub fn input_thread (
     exited: &Arc<AtomicBool>,

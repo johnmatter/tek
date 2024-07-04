@@ -2,16 +2,10 @@ use crate::core::*;
 use crate::view::*;
 use crate::model::*;
 
-pub enum ChainViewMode {
-    Hidden,
-    Compact,
-    Row,
-    Column,
-}
-
 pub struct ChainView<'a> {
-    pub focused: bool,
-    pub track:   Option<&'a Track>,
+    pub focused:  bool,
+    pub track:    Option<&'a Track>,
+    pub vertical: bool,
 }
 
 impl<'a> Render for ChainView<'a> {
@@ -33,7 +27,11 @@ impl<'a> Render for ChainView<'a> {
         }
         lozenge_left(buf, x, y, height, style);
         let (area, _plugins) = if let Some(ref chain) = self.track {
-            self.draw_as_row(buf, area, style)?
+            if self.vertical {
+                self.draw_as_column(buf, area, style)?
+            } else {
+                self.draw_as_row(buf, area, style)?
+            }
         } else {
             (area, vec![])
         };
@@ -98,91 +96,93 @@ impl<'a> ChainView<'a> {
         Ok((Rect { x: area.x, y: area.y, width: x, height: h }, frames))
     }
 
-}
+    pub fn draw_as_column (
+        &self, buf: &mut Buffer, area: Rect, selected: Option<Style>
+    ) -> Usually<(Rect, Vec<Rect>)> {
+        let Rect { x, mut y, width, height } = area;
+        let mut w = 0u16;
+        let mut frames = vec![];
+        let track = self.track.as_ref().unwrap();
+        for (i, device) in track.devices.iter().enumerate() {
+            //let midi_ins    = device.midi_ins()?;
+            //let midi_outs   = device.midi_outs()?;
+            //let audio_ins   = device.audio_ins()?;
+            //let audio_outs  = device.audio_outs()?;
+            let device      = device.state.lock().unwrap();
+            //let style_midi  = Style::default().black().bold().on_green();
+            //let style_audio = Style::default().black().bold().on_red();
+            //y = y + midi_ins.len() as u16;
+            let frame = device.render(buf, Rect {
+                x, y, width, height: height.saturating_sub(y)
+            })?;
+            frames.push(frame);
+            w = w.max(frame.width);
+            y = y + frame.height;
+            //y = y - midi_ins.len() as u16;
+            //for port in midi_ins.iter() {
+                //buf.set_string(x + frame.width - 10, y, &format!(" <i> MIDI {} ", port.name()?), style_midi);
+                //y = y + 1;
+            //}
+            //y = y - audio_ins.len() as u16;
+            //for port in audio_ins.iter() {
+                //buf.set_string(x + frame.width - 10, y, &format!(" <i> MIDI {} ", port.name()?), style_audio);
+                //y = y + 1;
+            //}
+            //y = y + frame.height - 1;
+            //y = y + midi_outs.len() as u16;
+            //for port in midi_outs.iter() {
+                //buf.set_string(x + 2, y, &format!(" <o> MIDI {} ", port.name()?), style_midi);
+                //y = y + 1;
+            //}
+            //y = y + audio_outs.len() as u16;
+            //for port in audio_outs.iter() {
+                //buf.set_string(x + 2, y, &format!(" <o> Audio {} ", port.name()?), style_audio);
+                //y = y + 1;
+            //}
+        }
+        draw_box_styled(buf, frames[track.device], selected);
+        Ok((Rect { x, y: area.y, width: w, height: y - area.y }, frames))
 
-pub fn draw_as_column (
-    state: &Track, buf: &mut Buffer, area: Rect, selected: Option<Style>
-) -> Usually<Rect> {
-    //let area = Rect { x, y, width: 40, height: 30 };
-    //let mut y = area.y;
-    //buf.set_string(area.x, y, "│", Style::default().black());
-    //buf.set_string(area.x + area.width - 1, y, "│", Style::default().black());
-    //buf.set_string(area.x + 2, y, "Input...", Style::default().dim());
-    //let mut x = 0u16;
-    //for (i, device) in state.items.iter().enumerate() {
-        //let result = device.render(buf, Rect {
-            //x: area.x,
-            //y,
-            //width: area.width,
-            //height: 21//area.height.saturating_sub(y)
-        //})?;
-        //if i == state.focus {
-            //if state.focused {
-                //draw_box_styled(buf, result, Some(Style::default().green().not_dim()))
-            //} else {
-                //draw_box_styled_dotted(buf, result, Some(Style::default().green().dim()))
-            //};
-        //};
-        ////let result = Rect { x: 0, y: 0, width: result.width, height: 21 };
-        //x = x.max(result.width);
-        //y = y + result.height;
-        ////y = y + 1;
+        //let area = Rect { x, y, width: 40, height: 30 };
+        //let mut y = area.y;
         //buf.set_string(area.x, y, "│", Style::default().black());
         //buf.set_string(area.x + area.width - 1, y, "│", Style::default().black());
-        //buf.set_string(area.x + 2, y, "      Patch in ┐ │ └ Patch out", Style::default().dim());
-        //y = y + 1;
-        ////buf.set_string(area.x, y, format!("{y}---BOT---"), Style::default().red());
-        ////buf.set_string(area.x + area.width - 1, area.y + 1, "│", Style::default().black());
-        ////buf.set_string(area.x + 2, y, "Patch...", Style::default().dim());
-    //}
-    //Ok(draw_box(buf, Rect {
-        //x: area.x,
-        //y: area.y,
-        //width:  area.width,
-        //height: y - area.y,
-    //}))
-    let Rect { x, mut y, width, height } = area;
-    //let (area, areas) = Column::draw(buf, area, &state.items, 0)?;
-    let mut w = 0u16;
-    let mut frames = vec![];
-    for device in state.devices.iter() {
-        let midi_ins    = device.midi_ins()?;
-        let midi_outs   = device.midi_outs()?;
-        let audio_ins   = device.audio_ins()?;
-        let audio_outs  = device.audio_outs()?;
-        let device      = device.state.lock().unwrap();
-        let style_midi  = Style::default().black().bold().on_green();
-        let style_audio = Style::default().black().bold().on_red();
-        y = y + midi_ins.len() as u16;
-        let frame = device.render(buf, Rect {
-            x, y, width, height: height.saturating_sub(y)
-        })?;
-        frames.push(frame);
-        w = w.max(frame.width);
-        y = y - midi_ins.len() as u16;
-        for port in midi_ins.iter() {
-            buf.set_string(x + frame.width - 10, y, &format!(" <i> MIDI {} ", port.name()?), style_midi);
-            y = y + 1;
-        }
-        y = y - audio_ins.len() as u16;
-        for port in audio_ins.iter() {
-            buf.set_string(x + frame.width - 10, y, &format!(" <i> MIDI {} ", port.name()?), style_audio);
-            y = y + 1;
-        }
-        y = y + frame.height - 1;
-        y = y + midi_outs.len() as u16;
-        for port in midi_outs.iter() {
-            buf.set_string(x + 2, y, &format!(" <o> MIDI {} ", port.name()?), style_midi);
-            y = y + 1;
-        }
-        y = y + audio_outs.len() as u16;
-        for port in audio_outs.iter() {
-            buf.set_string(x + 2, y, &format!(" <o> Audio {} ", port.name()?), style_audio);
-            y = y + 1;
-        }
+        //buf.set_string(area.x + 2, y, "Input...", Style::default().dim());
+        //let mut x = 0u16;
+        //for (i, device) in state.items.iter().enumerate() {
+            //let result = device.render(buf, Rect {
+                //x: area.x,
+                //y,
+                //width: area.width,
+                //height: 21//area.height.saturating_sub(y)
+            //})?;
+            //if i == state.focus {
+                //if state.focused {
+                    //draw_box_styled(buf, result, Some(Style::default().green().not_dim()))
+                //} else {
+                    //draw_box_styled_dotted(buf, result, Some(Style::default().green().dim()))
+                //};
+            //};
+            ////let result = Rect { x: 0, y: 0, width: result.width, height: 21 };
+            //x = x.max(result.width);
+            //y = y + result.height;
+            ////y = y + 1;
+            //buf.set_string(area.x, y, "│", Style::default().black());
+            //buf.set_string(area.x + area.width - 1, y, "│", Style::default().black());
+            //buf.set_string(area.x + 2, y, "      Patch in ┐ │ └ Patch out", Style::default().dim());
+            //y = y + 1;
+            ////buf.set_string(area.x, y, format!("{y}---BOT---"), Style::default().red());
+            ////buf.set_string(area.x + area.width - 1, area.y + 1, "│", Style::default().black());
+            ////buf.set_string(area.x + 2, y, "Patch...", Style::default().dim());
+        //}
+        //Ok(draw_box(buf, Rect {
+            //x: area.x,
+            //y: area.y,
+            //width:  area.width,
+            //height: y - area.y,
+        //}))
     }
-    draw_box_styled(buf, frames[state.device], selected);
-    Ok(area)
+
 }
 
 //pub fn render (state: &Chain, buf: &mut Buffer, area: Rect)
@@ -211,4 +211,11 @@ pub fn draw_as_column (
         //},
     //};
     //Ok(result)
+//}
+
+//pub enum ChainViewMode {
+    //Hidden,
+    //Compact,
+    //Row,
+    //Column,
 //}
