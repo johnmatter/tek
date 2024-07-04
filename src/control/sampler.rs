@@ -1,7 +1,7 @@
 use crate::{core::*, model::*};
 
 pub fn handle (state: &mut Sampler, event: &AppEvent) -> Usually<bool> {
-    Ok(handle_keymap(state, event, KEYMAP)?)
+    handle_keymap(state, event, KEYMAP)
 }
 
 pub const KEYMAP: &'static [KeyBinding<Sampler>] = keymap!(Sampler {
