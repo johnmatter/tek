@@ -26,4 +26,3 @@ impl JackDevice {
         self.state.lock().unwrap()
     }
 }
-
