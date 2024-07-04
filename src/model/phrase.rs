@@ -77,61 +77,6 @@ impl Phrase {
             }
         }
     }
-    /// Read a chunk of MIDI events from an input port.
-    pub fn process_in (
-        &mut self,
-        input:       ::jack::MidiIter,
-        notes_on:    &mut Vec<bool>,
-        mut monitor: Option<&mut MIDIChunk>,
-        record:      bool,
-        timebase:    &Arc<Timebase>,
-        frame0:      usize,
-    ) {
-        for RawMidi { time, bytes } in input {
-            let time  = time as usize;
-            let pulse = timebase.frames_pulses((frame0 + time) as f64) as usize;
-            if let LiveEvent::Midi { message, .. } = LiveEvent::parse(bytes).unwrap() {
-                if let MidiMessage::NoteOn { key, vel: _ } = message {
-                    notes_on[key.as_int() as usize] = true;
-                    if let Some(ref mut monitor) = monitor {
-                        if monitor[time].is_none() {
-                            monitor[time] = Some(vec![]);
-                        }
-                        if let Some(Some(frame)) = monitor.get_mut(time) {
-                            frame.push(bytes.into())
-                        }
-                    }
-                    if record {
-                        let contains = self.notes.contains_key(&pulse);
-                        if contains {
-                            self.notes.get_mut(&pulse).unwrap().push(message.clone());
-                        } else {
-                            self.notes.insert(pulse, vec![message.clone()]);
-                        }
-                    }
-                } else if let midly::MidiMessage::NoteOff { key, vel: _ } = message {
-                    notes_on[key.as_int() as usize] = false;
-                    if let Some(ref mut monitor) = monitor {
-                        if monitor[time].is_none() {
-                            monitor[time] = Some(vec![]);
-                        }
-                        if let Some(Some(frame)) = monitor.get_mut(time) {
-                            frame.push(bytes.into())
-                        }
-                    }
-                    if record {
-                        let contains = self.notes.contains_key(&pulse);
-                        if contains {
-                            self.notes.get_mut(&pulse).unwrap().push(message.clone());
-                        } else {
-                            self.notes.insert(pulse, vec![message.clone()]);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
 }
 
 #[macro_export] macro_rules! phrase {

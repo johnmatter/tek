@@ -25,6 +25,7 @@ pub use ::_jack::{
     Control,
     Frames,
     MidiIn,
+    MidiIter,
     MidiOut,
     NotificationHandler,
     Port,

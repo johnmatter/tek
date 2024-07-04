@@ -85,7 +85,7 @@ render!(App |self, buf, area| {
                 track:    Some(track),
                 vertical: true,
             }
-                .render(buf, Rect { x, y: y + 1, width, height: height / 3 })?
+                .render(buf, Rect { x, y: y + 1, width, height: height - y - 1 })?
                 .width
                 .max(track.name.len() as u16);
         }
