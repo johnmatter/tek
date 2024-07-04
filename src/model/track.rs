@@ -61,7 +61,7 @@ impl Track {
         frames:   usize,
         panic:    bool,
     ) {
-        // Need to be borrowed outside the conditional
+        // Need to be borrowed outside the conditionals?
         let recording  = self.recording;
         let monitoring = self.monitoring;
         // Output buffer
@@ -82,39 +82,42 @@ impl Track {
             }
         }
         // Monitor and record input
-        let phrase = &mut self.phrase_mut();
-        for (time, event, bytes) in parse_midi_input(input) {
-            let pulse = timebase.frames_pulses((frame0 + time) as f64) as usize;
-            match event {
-                LiveEvent::Midi { message, .. } => {
-                    if monitoring {
-                        if let Some(Some(frame)) = output.get_mut(time) {
-                            frame.push(bytes.into())
-                        } else {
-                            output[time] = Some(vec![bytes.into()]);
-                        }
-                    }
-                    if recording {
-                        if let Some(phrase) = phrase {
-                            let contains = phrase.notes.contains_key(&pulse);
-                            if contains {
-                                phrase.notes.get_mut(&pulse).unwrap().push(message.clone());
+        if self.recording || self.monitoring {
+            let phrase = &mut self.phrase_mut();
+            for (time, event, bytes) in parse_midi_input(input) {
+                match event {
+                    LiveEvent::Midi { message, .. } => {
+                        if monitoring {
+                            if let Some(Some(frame)) = output.get_mut(time) {
+                                frame.push(bytes.into())
                             } else {
-                                phrase.notes.insert(pulse, vec![message.clone()]);
+                                output[time] = Some(vec![bytes.into()]);
                             }
-                        };
-                    }
-                    match message {
-                        MidiMessage::NoteOn { key, .. } => {
-                            notes_on[key.as_int() as usize] = true;
                         }
-                        MidiMessage::NoteOff { key, .. } => {
-                            notes_on[key.as_int() as usize] = false;
-                        },
-                        _ => {}
-                    }
-                },
-                _ => {}
+                        if recording {
+                            if let Some(phrase) = phrase {
+                                let pulse = timebase.frames_pulses((frame0 + time) as f64) as usize;
+                                let pulse = pulse % phrase.length;
+                                let contains = phrase.notes.contains_key(&pulse);
+                                if contains {
+                                    phrase.notes.get_mut(&pulse).unwrap().push(message.clone());
+                                } else {
+                                    phrase.notes.insert(pulse, vec![message.clone()]);
+                                }
+                            };
+                        }
+                        match message {
+                            MidiMessage::NoteOn { key, .. } => {
+                                notes_on[key.as_int() as usize] = true;
+                            }
+                            MidiMessage::NoteOff { key, .. } => {
+                                notes_on[key.as_int() as usize] = false;
+                            },
+                            _ => {}
+                        }
+                    },
+                    _ => {}
+                }
             }
         }
         self.notes_on = notes_on;
@@ -170,5 +173,14 @@ impl Track {
         self.phrases.push(Phrase::new(name, length, data));
         let index = self.phrases.len() - 1;
         &mut self.phrases[index]
+    }
+    pub fn toggle_monitor (&mut self) {
+        self.monitoring = !self.monitoring;
+    }
+    pub fn toggle_record (&mut self) {
+        self.recording = !self.recording;
+    }
+    pub fn toggle_overdub (&mut self) {
+        self.overdub = !self.overdub;
     }
 }

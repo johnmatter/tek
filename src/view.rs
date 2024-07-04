@@ -21,9 +21,9 @@ render!(App |self, buf, area| {
     y = y + TransportView {
         timebase: &self.timebase,
         playing:  *self.playing.as_ref().unwrap_or(&TransportState::Stopped),
-        record:   false,
-        overdub:  false,
-        monitor:  false,
+        monitor:  self.track().map(|t|t.1.monitoring).unwrap_or(false),
+        record:   self.track().map(|t|t.1.recording).unwrap_or(false),
+        overdub:  self.track().map(|t|t.1.overdub).unwrap_or(false),
         frame:    self.playhead,
     }.render(buf, area)?.height;
 
