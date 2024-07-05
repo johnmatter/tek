@@ -302,10 +302,12 @@ fn activate (app: &mut App) -> Usually<bool> {
                 if app.track_cursor == 0 {
                     for (i, track) in app.tracks.iter_mut().enumerate() {
                         track.sequence = scene.clips[i];
+                        track.reset = true;
                     }
                 } else {
                     let track = &mut app.tracks[app.track_cursor - 1];
                     track.sequence = scene.clips[app.track_cursor - 1];
+                    track.reset = true;
                 };
                 true
             }
