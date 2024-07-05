@@ -5,7 +5,7 @@ pub struct JackDevice {
     /// The active JACK client of this device.
     pub client: DynamicAsyncClient,
     /// The device state, encapsulated for sharing between threads.
-    pub state:  Arc<Mutex<Box<dyn Device>>>,
+    pub state:  Arc<RwLock<Box<dyn Device>>>,
     /// Unowned copies of the device's JACK ports, for connecting to the device.
     /// The "real" readable/writable `Port`s are owned by the `state`.
     pub ports:  UnownedJackPorts,
@@ -22,8 +22,12 @@ ports!(JackDevice {
 });
 impl JackDevice {
     /// Returns a locked mutex of the state's contents.
-    pub fn state (&self) -> MutexGuard<Box<dyn Device>> {
-        self.state.lock().unwrap()
+    pub fn state (&self) -> LockResult<RwLockReadGuard<Box<dyn Device>>> {
+        self.state.read()
+    }
+    /// Returns a locked mutex of the state's contents.
+    pub fn state_mut (&self) -> LockResult<RwLockWriteGuard<Box<dyn Device>>> {
+        self.state.write()
     }
     pub fn connect_midi_in (&self, index: usize, port: &Port<Unowned>) -> Usually<()> {
         Ok(self.client.as_client().connect_ports(port, self.midi_ins()?[index])?)

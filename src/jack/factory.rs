@@ -41,7 +41,7 @@ impl Jack {
             .map(|p|Ok(p.name()?)).collect::<Usually<Vec<_>>>()?;
         let audio_ins = owned_ports.audio_ins.values()
             .map(|p|Ok(p.name()?)).collect::<Usually<Vec<_>>>()?;
-        let state = Arc::new(Mutex::new(state(owned_ports) as Box<dyn Device>));
+        let state = Arc::new(RwLock::new(state(owned_ports) as Box<dyn Device>));
         let client = self.client.activate_async(
             Notifications(Box::new({
                 let _state = state.clone();
@@ -53,7 +53,7 @@ impl Jack {
             ClosureProcessHandler::new(Box::new({
                 let state = state.clone();
                 move|c: &Client, s: &ProcessScope|{
-                    state.lock().unwrap().process(c, s)
+                    state.write().unwrap().process(c, s)
                 }
             }) as BoxedProcessHandler)
         )?;
