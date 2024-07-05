@@ -44,38 +44,20 @@ impl<'a> SequencerView<'a> {
             Style::default().green().dim()
         });
         let notes = &[];
-        pulse_to_note_length(self.time_zoom)
-            .blit(buf, area.x, area.y, Some(Style::default().dim()));
         self::horizontal::keys(buf, area, self.note_start, notes)?;
+        let quant = ppq_to_name(self.time_zoom);
+        quant.blit(
+            buf,
+            area.x + area.width - 1 - quant.len() as u16,
+            area.y + area.height - 2,
+            style
+        );
         if let Some(phrase) = self.phrase {
             self::horizontal::timer(buf, area, self.time_start, self.time_zoom, self.now % phrase.length);
             self::horizontal::lanes(buf, area, phrase, self.ppq, self.time_zoom, self.time_start, self.note_start);
         }
-        let style = style.unwrap_or_else(||{Style::default().green().not_dim()});
-        self::horizontal::cursor(buf, area, style, self.time_cursor, self.note_cursor);
+        self::horizontal::cursor(buf, area, style.unwrap(), self.time_cursor, self.note_cursor);
         Ok(())
-    }
-}
-
-fn pulse_to_note_length (time_z: usize) -> &'static str {
-    match time_z {
-         1 => "1/384",
-         2 => "1/192",
-         3 => "1/128",
-         4 => "1/96",
-         6 => "1/64",
-         8 => "1/48",
-        12 => "1/32",
-        16 => "1/24",
-        24 => "1/16",
-        32 => "1/12",
-        48 => "1/8",
-        64 => "1/6",
-        96 => "1/4",
-       128 => "1/3",
-       192 => "1/2",
-       384 => "1/1",
-       _ => ""
     }
 }
 

@@ -50,6 +50,7 @@ impl Phrase {
         let end    = timebase.usecs_frames((usec0 + usecs) as f64);
         let repeat = timebase.pulses_frames(self.length as f64);
         let ticks  = timebase.frames_to_ticks(start, end, repeat);
+        //panic!("{start} {end} {repeat} {ticks:?}");
         for (time, tick) in ticks.iter() {
             if let Some(events) = self.notes.get(&(*tick as usize)) {
                 for message in events.iter() {
