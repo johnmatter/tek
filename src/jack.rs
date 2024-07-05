@@ -23,6 +23,7 @@ pub use ::_jack::{
     ClientStatus,
     ClosureProcessHandler,
     Control,
+    CycleTimes,
     Frames,
     MidiIn,
     MidiIter,
