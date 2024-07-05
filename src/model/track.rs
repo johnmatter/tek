@@ -15,6 +15,7 @@ pub struct Track {
     pub sequence:   Option<usize>,
     /// Output from current sequence.
     pub midi_out:   Port<MidiOut>,
+    midi_out_buf:   Vec<Vec<Vec<u8>>>,
     /// Red keys on piano roll.
     pub notes_on:   Vec<bool>,
     /// Device chain
@@ -39,89 +40,30 @@ impl Track {
         devices: Option<Vec<JackDevice>>,
     ) -> Usually<Self> {
         Ok(Self {
-            name:       name.to_string(),
-            midi_out:   jack.register_port(name, MidiOut)?,
-            notes_on:   vec![],
-            monitoring: false,
-            recording:  false,
-            overdub:    true,
-            sequence:   None,
-            phrases:    phrases.unwrap_or_else(||Vec::with_capacity(16)),
-            devices:    devices.unwrap_or_else(||Vec::with_capacity(16)),
-            device:     0,
+            name:         name.to_string(),
+            midi_out:     jack.register_port(name, MidiOut)?,
+            midi_out_buf: vec![vec![];1024],
+            notes_on:     vec![false;128],
+            monitoring:   false,
+            recording:    false,
+            overdub:      true,
+            sequence:     None,
+            phrases:      phrases.unwrap_or_else(||Vec::with_capacity(16)),
+            devices:      devices.unwrap_or_else(||Vec::with_capacity(16)),
+            device:       0,
         })
     }
-    pub fn process (
-        &mut self,
-        input:    MidiIter,
-        timebase: &Arc<Timebase>,
-        playing:  Option<TransportState>,
-        scope:    &ProcessScope,
-        frame0:   usize,
-        frames:   usize,
-        panic:    bool,
-    ) {
-        // Need to be borrowed outside the conditionals?
-        let recording  = self.recording;
-        let monitoring = self.monitoring;
-        // Output buffer
-        let mut output: Vec<Option<Vec<Vec<u8>>>> = vec![None;frames];
-        // For highlighting keys
-        let mut notes_on = vec![false;128];
-        if panic { all_notes_off(&mut output); }
-        // Play from phrase into output buffer
-        if let Some(phrase) = self.phrase() {
-            if playing == Some(TransportState::Rolling) {
-                phrase.process_out(
-                    &mut output,
-                    &mut notes_on,
-                    timebase,
-                    frame0,
-                    frames
-                );
-            }
-        }
-        // Monitor and record input
-        if self.recording || self.monitoring {
-            let phrase = &mut self.phrase_mut();
-            for (time, event, bytes) in parse_midi_input(input) {
-                match event {
-                    LiveEvent::Midi { message, .. } => {
-                        if monitoring {
-                            if let Some(Some(frame)) = output.get_mut(time) {
-                                frame.push(bytes.into())
-                            } else {
-                                output[time] = Some(vec![bytes.into()]);
-                            }
-                        }
-                        if recording {
-                            if let Some(phrase) = phrase {
-                                let pulse = timebase.frames_pulses((frame0 + time) as f64) as usize;
-                                let pulse = pulse % phrase.length;
-                                let contains = phrase.notes.contains_key(&pulse);
-                                if contains {
-                                    phrase.notes.get_mut(&pulse).unwrap().push(message.clone());
-                                } else {
-                                    phrase.notes.insert(pulse, vec![message.clone()]);
-                                }
-                            };
-                        }
-                        match message {
-                            MidiMessage::NoteOn { key, .. } => {
-                                notes_on[key.as_int() as usize] = true;
-                            }
-                            MidiMessage::NoteOff { key, .. } => {
-                                notes_on[key.as_int() as usize] = false;
-                            },
-                            _ => {}
-                        }
-                    },
-                    _ => {}
-                }
-            }
-        }
-        self.notes_on = notes_on;
-        write_midi_output(&mut self.midi_out.writer(scope), &output, frames);
+    pub fn device (&self) -> Option<MutexGuard<Box<dyn Device>>> {
+        self.get_device(self.device)
+    }
+    pub fn first_device (&self) -> Option<MutexGuard<Box<dyn Device>>> {
+        self.get_device(0)
+    }
+    pub fn last_device (&self) -> Option<MutexGuard<Box<dyn Device>>> {
+        self.get_device(self.devices.len().saturating_sub(1))
+    }
+    pub fn get_device (&self, i: usize) -> Option<MutexGuard<Box<dyn Device>>> {
+        self.devices.get(i).map(|d|d.state.lock().unwrap())
     }
     pub fn add_device (&mut self, device: JackDevice) -> Usually<&mut JackDevice> {
         self.devices.push(device);
@@ -137,18 +79,6 @@ impl Track {
         self.devices.push(device);
         let index = self.devices.len() - 1;
         Ok(&mut self.devices[index])
-    }
-    pub fn get_device (&self, i: usize) -> Option<MutexGuard<Box<dyn Device>>> {
-        self.devices.get(i).map(|d|d.state.lock().unwrap())
-    }
-    pub fn device (&self) -> Option<MutexGuard<Box<dyn Device>>> {
-        self.get_device(self.device)
-    }
-    pub fn first_device (&self) -> Option<MutexGuard<Box<dyn Device>>> {
-        self.get_device(0)
-    }
-    pub fn last_device (&self) -> Option<MutexGuard<Box<dyn Device>>> {
-        self.get_device(self.devices.len().saturating_sub(1))
     }
     pub fn phrase (&self) -> Option<&Phrase> {
         if let Some(phrase) = self.sequence {
@@ -179,5 +109,81 @@ impl Track {
     }
     pub fn toggle_overdub (&mut self) {
         self.overdub = !self.overdub;
+    }
+    pub fn process (
+        &mut self,
+        input:    MidiIter,
+        timebase: &Arc<Timebase>,
+        playing:  Option<TransportState>,
+        scope:    &ProcessScope,
+        frame0:   usize,
+        frames:   usize,
+        panic:    bool,
+    ) {
+        // Need to be borrowed outside the conditionals?
+        let recording  = self.recording;
+        let monitoring = self.monitoring;
+        // Clear the section of the output buffer that we will be using
+        for frame in &mut self.midi_out_buf[0..frames] {
+            frame.clear();
+        }
+        // Emit "all notes off" at start of buffer if requested
+        if panic {
+            all_notes_off(&mut self.midi_out_buf);
+        }
+        // Play from phrase into output buffer
+        if let Some(Some(phrase)) = self.sequence.map(|id|self.phrases.get(id)) {
+            if playing == Some(TransportState::Rolling) {
+                phrase.process_out(
+                    &mut self.midi_out_buf,
+                    &mut self.notes_on,
+                    timebase,
+                    frame0,
+                    frames
+                );
+            }
+        }
+        // Monitor and record input
+        if self.recording || self.monitoring {
+            // For highlighting keys
+            let notes_on = &mut self.notes_on;
+            let phrase   = &mut self.sequence.map(|id|self.phrases.get_mut(id));
+            for (time, event, bytes) in parse_midi_input(input) {
+                match event {
+                    LiveEvent::Midi { message, .. } => {
+                        if monitoring {
+                            self.midi_out_buf[time].push(bytes.to_vec())
+                        }
+                        if recording {
+                            if let Some(Some(phrase)) = phrase {
+                                let pulse = timebase.frames_pulses((frame0 + time) as f64) as usize;
+                                let pulse = pulse % phrase.length;
+                                let contains = phrase.notes.contains_key(&pulse);
+                                if contains {
+                                    phrase.notes.get_mut(&pulse).unwrap().push(message.clone());
+                                } else {
+                                    phrase.notes.insert(pulse, vec![message.clone()]);
+                                }
+                            };
+                        }
+                        match message {
+                            MidiMessage::NoteOn { key, .. } => {
+                                notes_on[key.as_int() as usize] = true;
+                            }
+                            MidiMessage::NoteOff { key, .. } => {
+                                notes_on[key.as_int() as usize] = false;
+                            },
+                            _ => {}
+                        }
+                    },
+                    _ => {}
+                }
+            }
+        }
+        write_midi_output(
+            &mut self.midi_out.writer(scope),
+            &self.midi_out_buf,
+            frames
+        );
     }
 }

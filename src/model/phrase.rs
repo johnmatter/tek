@@ -68,12 +68,7 @@ impl Phrase {
                 }
                 LiveEvent::Midi { channel, message }.write(&mut buf).unwrap();
                 let t = *time as usize;
-                if output[t].is_none() {
-                    output[t] = Some(vec![]);
-                }
-                if let Some(Some(frame)) = output.get_mut(t) {
-                    frame.push(buf);
-                }
+                output[t].push(buf);
             }
         }
     }
