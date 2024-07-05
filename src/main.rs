@@ -37,8 +37,8 @@ pub fn main () -> Usually<()> {
     app.quant        = 24;
 
     // Start main loop
-    app.run(Some(|app: Arc<Mutex<App>>|{
-        let mut state = app.lock().unwrap();
+    app.run(Some(|app: Arc<RwLock<App>>|{
+        let mut state = app.write().unwrap();
 
         // Start JACK and setup device graph
         let jack        = jack_run("tek", &app)?;

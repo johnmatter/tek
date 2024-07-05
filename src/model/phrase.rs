@@ -63,7 +63,7 @@ impl Phrase {
                         _ => {}
                     }
                     LiveEvent::Midi { channel, message }.write(&mut buf).unwrap();
-                    let t = *time as usize;
+                    let t = *time as usize; // FIXME miscalculated, skipping notes
                     output[t].push(buf);
                 }
             }
