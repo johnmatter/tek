@@ -68,14 +68,8 @@ impl Sampler {
         }
         // Emit next chunk of each currently playing voice,
         // dropping voices that have reached their ends.
-        let mut voices = vec![];
-        std::mem::swap(&mut voices, &mut self.voices);
         let gain = 0.5;
-        loop {
-            if voices.len() < 1 {
-                break
-            }
-            let mut voice = voices.swap_remove(0);
+        self.voices.retain_mut(|voice|{
             if let Some(chunk) = voice.chunk(scope.n_frames() as usize) {
                 for (i, channel) in chunk.iter().enumerate() {
                     let buffer = &mut mixed[i % channel_count];
@@ -83,9 +77,11 @@ impl Sampler {
                         buffer[i] += sample * gain;
                     }
                 }
-                self.voices.push(voice);
+                true
+            } else {
+                false
             }
-        }
+        });
         // Write output buffer to output ports.
         for (i, port) in self.ports.audio_outs.values_mut().enumerate() {
             let buffer = &mixed[i];
