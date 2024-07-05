@@ -123,10 +123,7 @@ impl Track {
         self.notes_on = notes_on;
         write_midi_output(&mut self.midi_out.writer(scope), &output, frames);
     }
-    pub fn add_device (
-        &mut self,
-        mut device: JackDevice,
-    ) -> Usually<&mut JackDevice> {
+    pub fn add_device (&mut self, device: JackDevice) -> Usually<&mut JackDevice> {
         self.devices.push(device);
         let index = self.devices.len() - 1;
         Ok(&mut self.devices[index])

@@ -51,9 +51,7 @@ render!(App |self, buf, area| {
         }
             .render(buf, Rect { x, y: y + height - height / 3 - 1, width, height: height / 3 })?.height;
 
-        let phrase = self.phrase_id()
-            .map(|id|track.phrases.get(id))
-            .flatten();
+        let phrase = self.phrase();
 
         let seq_area = SequencerView {
             focused:     self.section == 2,

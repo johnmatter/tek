@@ -19,7 +19,14 @@ handle!(App |self, e| {
 
 const KEYMAP: &'static [KeyBinding<App>] = keymap!(App {
     [Char('x'), NONE, "extend",            "double the current clip",   |app: &mut App| {
-        // TODO: This duplicates the current clip's contents and doubles the length.
+        if let Some(phrase) = app.phrase_mut() {
+            let mut notes = BTreeMap::new();
+            for (time, events) in phrase.notes.iter() {
+                notes.insert(time + phrase.length, events.clone());
+            }
+            phrase.notes.append(&mut notes);
+            phrase.length = phrase.length * 2;
+        }
         Ok(true)
     }],
     [Char('l'), NONE, "toggle_loop",       "toggle looping",            |app: &mut App| {
