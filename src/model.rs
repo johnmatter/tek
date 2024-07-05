@@ -32,7 +32,7 @@ pub struct App {
     /// Current position according to transport
     pub playhead:     usize,
     /// Position of T0 for this playback within global timeline
-    pub play_started: Option<usize>,
+    pub play_started: Option<(usize, usize)>,
     /// Current sample rate and tempo.
     pub timebase:     Arc<Timebase>,
     /// Display mode of grid section
@@ -86,7 +86,10 @@ process!(App |self, _client, scope| {
     if self.playing != Some(transport.state) {
         match transport.state {
             TransportState::Rolling => {
-                self.play_started = Some(current_usecs as usize);
+                self.play_started = Some((
+                    current_frames as usize,
+                    current_usecs  as usize,
+                ));
             },
             TransportState::Stopped => {
                 self.play_started = None;
