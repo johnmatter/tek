@@ -25,6 +25,11 @@ impl<'a> Render for ChainView<'a> {
                 Some(Style::default().dim().bold())
             );
         }
+        fill_bg(buf, area, if self.focused {
+            Color::Rgb(20, 45, 5)
+        } else {
+            Color::Reset
+        });
         lozenge_left(buf, x, y, height, style);
         let (area, _plugins) = if self.track.is_some() {
             if self.vertical {

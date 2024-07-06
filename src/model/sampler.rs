@@ -88,6 +88,9 @@ impl Sampler {
             for index in 0..scope.n_frames() as usize {
                 if let Some(frame) = voice.next() {
                     for (channel, sample) in frame.iter().enumerate() {
+                        //self.buffer[channel % channel_count][index] = (
+                            //(self.buffer[channel % channel_count][index] + sample * self.output_gain) / 2.0
+                        //);
                         self.buffer[channel % channel_count][index] += sample * self.output_gain;
                     }
                 } else {
