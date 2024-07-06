@@ -26,7 +26,7 @@ impl<'a> Render for ChainView<'a> {
             );
         }
         lozenge_left(buf, x, y, height, style);
-        let (area, _plugins) = if let Some(ref chain) = self.track {
+        let (area, _plugins) = if self.track.is_some() {
             if self.vertical {
                 self.draw_as_column(buf, area, style)?
             } else {
