@@ -59,7 +59,7 @@ render!(App |self, buf, area| {
             phrase,
             focused:     self.section == 2,
             ppq:         self.timebase.ppq() as usize,
-            now:         self.timebase.frames_pulses(self.playhead as f64) as usize,
+            now:         self.timebase.pulse_to_frame(self.playhead as f64) as usize,
             time_cursor: self.time_cursor,
             time_start:  self.time_start,
             time_zoom:   self.time_zoom,
