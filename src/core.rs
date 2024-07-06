@@ -111,7 +111,7 @@ pub fn main_thread (
     let exited = exited.clone();
     let device = device.clone();
     let mut terminal = ratatui::Terminal::new(CrosstermBackend::new(stdout()))?;
-    let sleep = Duration::from_millis(16);
+    let sleep = Duration::from_millis(20);
     Ok(spawn(move || loop {
 
         if let Ok(device) = device.try_read() {

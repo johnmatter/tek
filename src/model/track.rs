@@ -45,7 +45,7 @@ impl Track {
         Ok(Self {
             name:         name.to_string(),
             midi_out:     jack.register_port(name, MidiOut)?,
-            midi_out_buf: vec![vec![];1024],
+            midi_out_buf: vec![vec![];16384],
             notes_on:     vec![false;128],
             monitoring:   false,
             recording:    false,

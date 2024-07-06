@@ -1,5 +1,8 @@
 use super::*;
 
+pub type DynamicNotifications =
+    Notifications<Box<dyn Fn(AppEvent) + Send + Sync>>;
+
 #[derive(Debug)]
 pub enum JackEvent {
     ThreadInit,
