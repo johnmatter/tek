@@ -17,6 +17,7 @@ use crate::{render, App, core::*};
 
 render!(App |self, buf, area| {
     let Rect { x, mut y, width, height } = area;
+    return Ok(area);
 
     y = y + TransportView {
         timebase: &self.timebase,

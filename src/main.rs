@@ -19,6 +19,7 @@ pub mod jack;
 
 use crate::{core::*, model::*};
 
+/// Application entrypoint.
 pub fn main () -> Usually<()> {
     let mut app = App::default();
 

@@ -1,5 +1,6 @@
 use crate::core::*;
 
+/// Define a MIDI phrase.
 #[macro_export] macro_rules! phrase {
     ($($t:expr => $msg:expr),* $(,)?) => {{
         let mut phrase = BTreeMap::new();

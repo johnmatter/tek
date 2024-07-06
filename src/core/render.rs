@@ -24,6 +24,7 @@ pub trait Render: Send {
     }
 }
 
+/// Implement the `Render` trait.
 #[macro_export] macro_rules! render {
     ($T:ty) => {
         impl Render for $T {}

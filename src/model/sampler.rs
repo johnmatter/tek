@@ -109,6 +109,7 @@ impl Sampler {
     }
 }
 
+/// Load sample from WAV and assign to MIDI note.
 #[macro_export] macro_rules! sample {
     ($note:expr, $name:expr, $src:expr) => {
         {

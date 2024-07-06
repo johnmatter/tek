@@ -51,6 +51,7 @@ pub trait Ports {
     }
 }
 
+/// Implement the `Ports` trait.
 #[macro_export] macro_rules! ports {
     ($T:ty $({ $(audio: {
         $(ins:  |$ai_arg:ident|$ai_impl:expr,)?
