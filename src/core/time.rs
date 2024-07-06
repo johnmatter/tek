@@ -53,7 +53,7 @@ impl Timebase {
     #[inline] pub fn pulse_per_frame (&self) -> f64 {
         self.usec_per_pulse() / self.usec_per_frame() as f64
     }
-    #[inline] fn usec_per_pulse (&self) -> f64 {
+    #[inline] pub fn usec_per_pulse (&self) -> f64 {
         self.usec_per_beat() / self.ppq() as f64
     }
     #[inline] pub fn pulse_to_frame (&self, pulses: f64) -> f64 {

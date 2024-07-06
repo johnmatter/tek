@@ -45,23 +45,23 @@ const KEYMAP: &'static [KeyBinding<App>] = keymap!(App {
         }
         Ok(true)
     }],
-    [Char('l'), NONE, "loop_toggle",       "toggle looping",            |app: &mut App| {
+    [Char('l'), NONE, "loop_toggle",       "toggle looping",            |_app: &mut App| {
         // TODO: This toggles the loop flag for the clip under the cursor.
         Ok(true)
     }],
-    [Char('['), NONE, "loop_start_dec",    "move loop start back",      |app: &mut App| {
+    [Char('['), NONE, "loop_start_dec",    "move loop start back",      |_app: &mut App| {
         // TODO: This moves the loop start to the previous quant.
         Ok(true)
     }],
-    [Char(']'), NONE, "loop_start_inc",    "move loop start forward",   |app: &mut App| {
+    [Char(']'), NONE, "loop_start_inc",    "move loop start forward",   |_app: &mut App| {
         // TODO: This moves the loop start to the next quant.
         Ok(true)
     }],
-    [Char('{'), NONE, "loop_end_dec",      "move loop end back",        |app: &mut App| {
+    [Char('{'), NONE, "loop_end_dec",      "move loop end back",        |_app: &mut App| {
         // TODOO: This moves the loop end to the previous quant.
         Ok(true)
     }],
-    [Char('}'), NONE, "loop_end_inc",      "move loop end forward",     |app: &mut App| {
+    [Char('}'), NONE, "loop_end_inc",      "move loop end forward",     |_app: &mut App| {
         // TODO: This moves the loop end to the next quant.
         Ok(true)
     }],
