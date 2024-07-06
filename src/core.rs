@@ -13,7 +13,6 @@ pub(crate) use std::sync::{
 
 // Non-stdlib dependencies:
 pub(crate) use microxdg::XdgApp;
-pub(crate) use ratatui::prelude::*;
 pub(crate) use midly::{MidiMessage, live::LiveEvent, num::u7};
 pub(crate) use crossterm::{ExecutableCommand};
 pub(crate) use crossterm::event::{Event, KeyEvent, KeyCode, KeyModifiers};
