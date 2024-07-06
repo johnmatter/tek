@@ -2,6 +2,9 @@
 //#![feature(unboxed_closures)]
 #![allow(macro_expanded_macro_exports_accessed_by_absolute_paths)]
 
+//#[global_allocator]
+//static A: rlsf::SmallGlobalTlsf = rlsf::SmallGlobalTlsf::new();
+
 extern crate clap;
 extern crate jack as _jack;
 extern crate crossterm;

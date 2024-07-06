@@ -46,13 +46,13 @@ impl Phrase {
         timebase: &Arc<Timebase>,
         (frame0, frames, _): (usize, usize, f64),
     ) {
-        let start  = frame0;
-        let end    = frame0 + frames;
-        let repeat = timebase.pulses_frames(self.length as f64);
-        let ticks  = timebase.frames_to_ticks(start as f64, end as f64, repeat);
-        //panic!("{start} {end} {repeat} {ticks:?}");
-        for (time, tick) in ticks.iter() {
-            if let Some(events) = self.notes.get(&(*tick as usize)) {
+        for (time, tick) in frames_to_ticks(
+            timebase.pulse_frame(),
+            timebase.pulses_frames(self.length as f64),
+            frame0 as f64,
+            (frame0 + frames) as f64,
+        ) {
+            if let Some(events) = self.notes.get(&(tick as usize)) {
                 for message in events.iter() {
                     let mut buf = vec![];
                     let channel = 0.into();
@@ -63,59 +63,57 @@ impl Phrase {
                         _ => {}
                     }
                     LiveEvent::Midi { channel, message }.write(&mut buf).unwrap();
-                    let t = *time as usize; // FIXME miscalculated, skipping notes
-                    output[t].push(buf);
+                    output[time as usize].push(buf);
                 }
             }
         }
     }
 }
 
-impl Timebase {
-    pub fn frames_to_ticks (
-        &self,
-        start:  f64,
-        end:    f64,
-        repeat: f64,
-    ) -> Vec<(usize, usize)> {
-        let start_frame     = start % repeat;
-        let end_frame       = end   % repeat;
-        let fpt             = self.pulse_frame();
-        //panic!("{start_frame} {end_frame} {fpt}");
-        let mut ticks       = vec![];
-        let mut add_frame   = |frame: f64|{
-            let jitter      = frame.rem_euclid(fpt); // ramps
-            let next_jitter = (frame + 1.0).rem_euclid(fpt);
-            if jitter > next_jitter { // at head of ramp crossing
-                ticks.push((
-                    frame as usize % (end as usize-start as usize),
-                    (frame / fpt) as usize)
-                );
-            };
+fn frames_to_ticks (fpt: f64, repeat: f64, start: f64, end: f64) -> Box<dyn Iterator<Item=(usize, usize)>> {
+    let mut ticks       = vec![];
+    let mut add_frame   = |frame: f64|{
+        let jitter      = frame.rem_euclid(fpt); // ramps
+        let next_jitter = (frame + 1.0).rem_euclid(fpt);
+        if jitter > next_jitter { // at head of ramp crossing
+            ticks.push((
+                frame as usize % (end as usize-start as usize),
+                (frame / fpt) as usize)
+            );
         };
-        if start_frame < end_frame {
-            for frame in start_frame as usize..end_frame as usize {
-                add_frame(frame as f64);
-            }
-        } else {
-            let mut frame = start_frame as usize;
+    };
+    let start_frame = start % repeat;
+    let end_frame   = end   % repeat;
+    if start_frame < end_frame {
+        frames_to_ticks_1(&mut add_frame, start % repeat, end % repeat);
+    } else {
+        frames_to_ticks_2(&mut add_frame, start % repeat, end % repeat, repeat);
+    }
+    Box::new(ticks.into_iter())
+}
+
+fn frames_to_ticks_1 (add_frame: &mut impl FnMut(f64), start_frame: f64, end_frame: f64) {
+    for frame in start_frame as usize..end_frame as usize {
+        add_frame(frame as f64);
+    }
+}
+
+fn frames_to_ticks_2 (add_frame: &mut impl FnMut(f64), start_frame: f64, end_frame: f64, repeat: f64) {
+    let mut frame = start_frame as usize;
+    loop {
+        add_frame(frame as f64);
+        frame = frame + 1;
+        if frame >= repeat as usize {
+            frame = 0;
             loop {
                 add_frame(frame as f64);
                 frame = frame + 1;
-                if frame >= repeat as usize {
-                    frame = 0;
-                    loop {
-                        add_frame(frame as f64);
-                        frame = frame + 1;
-                        if frame >= (end_frame as usize).saturating_sub(1) {
-                            break
-                        }
-                    }
+                if frame >= (end_frame as usize).saturating_sub(1) {
                     break
                 }
             }
+            break
         }
-        ticks
     }
 }
 
