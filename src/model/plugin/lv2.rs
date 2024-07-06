@@ -1,18 +1,29 @@
 use crate::core::*;
 
+use ::livi::{
+    World,
+    Instance,
+    Plugin,
+    Features,
+    FeaturesBuilder,
+    Port,
+    event::LV2AtomSequence,
+};
+
 pub struct LV2Plugin {
-    pub world:     ::livi::World,
-    pub instance:  ::livi::Instance,
-    pub plugin:    ::livi::Plugin,
-    pub features:  Arc<::livi::Features>,
-    pub port_list: Vec<::livi::Port>,
+    pub world:        World,
+    pub instance:     Instance,
+    pub plugin:       Plugin,
+    pub features:     Arc<Features>,
+    pub port_list:    Vec<Port>,
+    pub input_buffer: Vec<LV2AtomSequence>
 }
 
 impl LV2Plugin {
     pub fn new (uri: &str) -> Usually<Self> {
         // Get 1st plugin at URI
-        let world    = ::livi::World::with_load_bundle(&uri);
-        let features = ::livi::FeaturesBuilder { min_block_length: 1, max_block_length: 65536 };
+        let world    = World::with_load_bundle(&uri);
+        let features = FeaturesBuilder { min_block_length: 1, max_block_length: 65536 };
         let features = world.build_features(features);
         let mut plugin = None;
         for p in world.iter_plugins() {
@@ -39,6 +50,7 @@ impl LV2Plugin {
             },
             plugin,
             features,
+            input_buffer: Vec::with_capacity(1024)
         })
     }
 }

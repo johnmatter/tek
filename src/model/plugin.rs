@@ -40,9 +40,14 @@ impl Plugin {
     }
     pub fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
         match self.plugin.as_mut() {
-            Some(PluginKind::LV2(LV2Plugin { features, ref mut instance, .. })) => {
+            Some(PluginKind::LV2(LV2Plugin {
+                features,
+                ref mut instance,
+                ref mut input_buffer,
+                ..
+            })) => {
                 let urid = features.midi_urid();
-                let mut inputs = vec![];
+                input_buffer.clear();
                 for port in self.ports.midi_ins.values() {
                     let mut atom = ::livi::event::LV2AtomSequence::new(
                         &features,
@@ -58,7 +63,7 @@ impl Plugin {
                             _ => {}
                         }
                     }
-                    inputs.push(atom);
+                    input_buffer.push(atom);
                 }
                 let mut outputs = vec![];
                 for _ in self.ports.midi_outs.iter() {
@@ -69,7 +74,7 @@ impl Plugin {
                 }
                 let ports = ::livi::EmptyPortConnections::new()
                     .with_atom_sequence_inputs(
-                        inputs.iter()
+                        input_buffer.iter()
                     )
                     .with_atom_sequence_outputs(
                         outputs.iter_mut()
