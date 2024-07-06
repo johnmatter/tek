@@ -1,8 +1,9 @@
 mod focus;     pub use self::focus::*;
 mod container; pub use self::container::*;
 mod scroll;    pub use self::scroll::*;
-mod table;     pub use self::table::*;
 mod lozenge;   pub use self::lozenge::*;
+
+pub mod table;
 
 use crate::core::*;
 

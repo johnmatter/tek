@@ -1,6 +1,6 @@
 use crate::core::*;
 pub(crate) use ratatui::prelude::*;
-use ratatui::buffer::Cell;
+pub(crate) use ratatui::buffer::Cell;
 use ratatui::widgets::WidgetRef;
 
 pub trait Blit {
