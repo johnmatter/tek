@@ -126,8 +126,24 @@ pub fn main () -> Usually<()> {
                 12 * ppq/4 => MidiMessage::NoteOn { key: 40.into(), vel: 100.into() },
             }));
             track.add_phrase("Garage", ppq * 4, Some(phrase! {
+                00 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                01 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                02 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                03 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                04 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                06 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                07 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                09 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                10 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                12 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+                14 * ppq/4 => MidiMessage::NoteOn { key: 44.into(), vel: 100.into() },
+
+                00 * ppq/4 => MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
                 00 * ppq/4 => MidiMessage::NoteOn { key: 35.into(), vel: 100.into() },
+                02 * ppq/4 => MidiMessage::NoteOn { key: 34.into(), vel: 100.into() },
+                07 * ppq/4 => MidiMessage::NoteOn { key: 34.into(), vel: 100.into() },
                 04 * ppq/4 => MidiMessage::NoteOn { key: 40.into(), vel: 100.into() },
+                11 * ppq/4 => MidiMessage::NoteOn { key: 36.into(), vel: 100.into() },
                 11 * ppq/4 => MidiMessage::NoteOn { key: 35.into(), vel: 100.into() },
                 12 * ppq/4 => MidiMessage::NoteOn { key: 40.into(), vel: 100.into() },
             }));
@@ -164,19 +180,19 @@ pub fn main () -> Usually<()> {
         })?;
 
         state.add_track_with_cb(Some("Lead"), |_, track|{
-            track.add_device_with_cb(Plugin::lv2(
-                "Helm",
-                "file:///home/user/.lv2/Helm.lv2"
-            )?, |track, device|{
-                device.connect_midi_in(0, &track.midi_out.clone_unowned())?;
-                if let Some(Some(left))  = audio_outs.get(0) {
-                    device.connect_audio_out(0, left)?;
-                }
-                if let Some(Some(right)) = audio_outs.get(0) {
-                    device.connect_audio_out(1, right)?;
-                }
-                Ok(())
-            })?;
+            //track.add_device_with_cb(Plugin::lv2(
+                //"Helm",
+                //"file:///home/user/.lv2/Helm.lv2"
+            //)?, |track, device|{
+                //device.connect_midi_in(0, &track.midi_out.clone_unowned())?;
+                //if let Some(Some(left))  = audio_outs.get(0) {
+                    //device.connect_audio_out(0, left)?;
+                //}
+                //if let Some(Some(right)) = audio_outs.get(0) {
+                    //device.connect_audio_out(1, right)?;
+                //}
+                //Ok(())
+            //})?;
             track.sequence = Some(0); // FIXME
             track.add_phrase("Custom", ppq * 4, None);
             Ok(())

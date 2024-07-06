@@ -20,12 +20,15 @@ impl LV2Plugin {
             break
         }
         let plugin = plugin.unwrap();
+        let err = &format!("init {uri}");
 
         // Instantiate
         Ok(Self {
             world,
             instance: unsafe {
-                plugin.instantiate(features.clone(), 48000.0).expect("boop")
+                plugin
+                    .instantiate(features.clone(), 48000.0)
+                    .expect(&err)
             },
             port_list: {
                 let mut port_list = vec![];

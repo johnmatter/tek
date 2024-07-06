@@ -1,5 +1,14 @@
 use crate::core::*;
 
+#[macro_export] macro_rules! phrase {
+    ($($t:expr => $msg:expr),* $(,)?) => {{
+        let mut phrase = BTreeMap::new();
+        $(phrase.insert($t, vec![]);)*
+        $(phrase.get_mut(&$t).unwrap().push($msg);)*
+        phrase
+    }}
+}
+
 pub struct Phrase {
     pub name:   String,
     pub length: usize,
@@ -46,12 +55,10 @@ impl Phrase {
         timebase: &Arc<Timebase>,
         (frame0, frames, _): (usize, usize, f64),
     ) {
-        for (time, tick) in frames_to_ticks(
-            timebase.pulse_per_frame(),
-            timebase.frame_to_pulse(self.length as f64),
-            frame0 as f64,
-            (frame0 + frames) as f64,
+        for (time, tick) in Ticks(timebase.pulse_per_frame()).between_frames(
+            frame0, frame0 + frames
         ) {
+            let tick = tick % self.length;
             if let Some(events) = self.notes.get(&(tick as usize)) {
                 for message in events.iter() {
                     let mut buf = vec![];
@@ -70,59 +77,38 @@ impl Phrase {
     }
 }
 
-fn frames_to_ticks (fpt: f64, repeat: f64, start: f64, end: f64) -> Box<dyn Iterator<Item=(usize, usize)>> {
-    let mut ticks       = vec![];
-    let mut add_frame   = |frame: f64|{
-        let jitter      = frame.rem_euclid(fpt); // ramps
-        let next_jitter = (frame + 1.0).rem_euclid(fpt);
-        if jitter > next_jitter { // at head of ramp crossing
-            let time = frame as usize % (end as usize-start as usize);
-            let tick = (frame / fpt) as usize;
-            ticks.push((time, tick));
-        };
-    };
-    let start_frame = start % repeat;
-    let end_frame   = end   % repeat;
-    if start_frame < end_frame {
-        frames_to_ticks_1(&mut add_frame, start % repeat, end % repeat);
-    } else {
-        frames_to_ticks_2(&mut add_frame, start % repeat, end % repeat, repeat);
-    }
-    Box::new(ticks.into_iter())
-}
+struct Ticks(f64);
 
-fn frames_to_ticks_1 (add_frame: &mut impl FnMut(f64), start_frame: f64, end_frame: f64) {
-    for frame in start_frame as usize..end_frame as usize {
-        add_frame(frame as f64);
+impl Ticks {
+    fn between_frames (&self, start: usize, end: usize) -> TicksIterator {
+        TicksIterator(self.0, start, start, end)
     }
 }
 
-fn frames_to_ticks_2 (add_frame: &mut impl FnMut(f64), start_frame: f64, end_frame: f64, repeat: f64) {
-    let mut frame = start_frame as usize;
-    loop {
-        add_frame(frame as f64);
-        frame = frame + 1;
-        if frame >= repeat as usize {
-            frame = 0;
-            loop {
-                add_frame(frame as f64);
-                frame = frame + 1;
-                if frame >= (end_frame as usize).saturating_sub(1) {
-                    break
-                }
+struct TicksIterator(f64, usize, usize, usize);
+
+impl Iterator for TicksIterator {
+    type Item = (usize, usize);
+    fn next (&mut self) -> Option<Self::Item> {
+        loop {
+            if self.1 > self.3 {
+                return None
             }
-            break
+            let fpt   = self.0;
+            let frame = self.1 as f64;
+            let start = self.2;
+            let end   = self.3;
+            self.1 = self.1 + 1;
+            //println!("{fpt} {frame} {start} {end}");
+            let jitter = frame.rem_euclid(fpt); // ramps
+            let next_jitter = (frame + 1.0).rem_euclid(fpt);
+            if jitter > next_jitter { // at crossing:
+                let time = (frame as usize) % (end as usize-start as usize);
+                let tick = (frame / fpt) as usize;
+                return Some((time, tick))
+            }
         }
     }
-}
-
-#[macro_export] macro_rules! phrase {
-    ($($t:expr => $msg:expr),* $(,)?) => {{
-        let mut phrase = BTreeMap::new();
-        $(phrase.insert($t, vec![]);)*
-        $(phrase.get_mut(&$t).unwrap().push($msg);)*
-        phrase
-    }}
 }
 
 #[cfg(test)]
@@ -131,11 +117,8 @@ mod test {
 
     #[test]
     fn test_frames_to_ticks () {
-        let fpt    = Timebase::default().pulse_per_frame();
-        let repeat = 0.0;
-        let start  = 0.0;
-        let end    = 0.0;
-        println!("{:?}", frames_to_ticks(fpt, repeat, start, end).collect::<Vec<_>>()) 
+        let ticks = Ticks(12.3).between_frames(0, 100).collect::<Vec<_>>();
+        println!("{ticks:?}");
     }
 
 }
