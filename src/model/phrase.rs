@@ -3,6 +3,7 @@ use crate::core::*;
 /// Define a MIDI phrase.
 #[macro_export] macro_rules! phrase {
     ($($t:expr => $msg:expr),* $(,)?) => {{
+        #[allow(unused_mut)]
         let mut phrase = BTreeMap::new();
         $(phrase.insert($t, vec![]);)*
         $(phrase.get_mut(&$t).unwrap().push($msg);)*
