@@ -131,7 +131,7 @@ impl<'a> SceneGridViewVertical<'a> {
                 (0 == self.cursor.0) && (index + 1 == self.cursor.1)
             ).bold());
             "⯈".blit(self.buf, x, y, style);
-            scene.name.blit(self.buf, x + 1, y, style);
+            scene.name.blit(self.buf, x + 2, y, style);
         }
     }
 

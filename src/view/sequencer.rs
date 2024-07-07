@@ -155,11 +155,11 @@ mod horizontal {
         cell_bg_tick.set_style(bw);
 
         let mut cell_a = Cell::default();
-        cell_a.set_char('▀');
+        cell_a.set_char('▄');
         cell_a.set_style(wh);
 
         let mut cell_b = Cell::default();
-        cell_b.set_char('▄');
+        cell_b.set_char('▀');
         cell_b.set_style(wh);
 
         let mut cell_ab = Cell::default();

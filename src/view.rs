@@ -48,7 +48,7 @@ render!(App |self, buf, area| {
                 Style::default().green()
             } else {
                 Style::default().green().dim()
-            }).draw(buf, Rect { x, y, width, height: chain.height })
+            }).draw(buf, chain)
         }
         let phrase = self.draw_phrase(buf, Rect {
             x, y, width, height: height - height / 3 

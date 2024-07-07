@@ -16,11 +16,13 @@ pub mod core;
 pub mod model;
 pub mod view;
 pub mod jack;
+pub mod edn;
 
 use crate::{core::*, model::*};
 
 /// Application entrypoint.
 pub fn main () -> Usually<()> {
+
     let mut app = App::default();
 
     // Load config
@@ -74,6 +76,8 @@ pub fn main () -> Usually<()> {
             .collect();
 
         state.jack = Some(jack);
+
+        state.load_edn(include_str!("../demos/project.edn"));
 
         state.add_track_with_cb(Some("Drums"), |_, track|{
 
