@@ -78,11 +78,13 @@ pub fn main () -> Usually<()> {
         state.add_track_with_cb(Some("Drums"), |_, track|{
 
             track.add_device_with_cb(Sampler::new("Sampler", Some(BTreeMap::from([
-                sample!(34, "808",   "/home/user/Lab/Music/pak/808.wav"),
-                sample!(35, "Kick1", "/home/user/Lab/Music/pak/kik.wav"),
-                sample!(36, "Kick2", "/home/user/Lab/Music/pak/kik2.wav"),
-                sample!(40, "Snare", "/home/user/Lab/Music/pak/sna.wav"),
-                sample!(44, "Hihat", "/home/user/Lab/Music/pak/chh.wav"),
+                sample!(34, "808",    "/home/user/Lab/Music/pak/808.wav"),
+                sample!(35, "Kick1",  "/home/user/Lab/Music/pak/kik.wav"),
+                sample!(36, "Kick2",  "/home/user/Lab/Music/pak/kik2.wav"),
+                sample!(38, "Snare1", "/home/user/Lab/Music/pak/sna.wav"),
+                sample!(40, "Snare2", "/home/user/Lab/Music/pak/sna2.wav"),
+                sample!(42, "Hihat",  "/home/user/Lab/Music/pak/chh.wav"),
+                sample!(44, "Hihat",  "/home/user/Lab/Music/pak/chh2.wav"),
             ])))?, |track, device|{
                 device.connect_midi_in(0, &track.midi_out.clone_unowned())?;
                 Ok(())

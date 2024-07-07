@@ -12,6 +12,7 @@ pub struct TransportView<'a> {
 
 impl<'a> Render for TransportView<'a> {
     fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+        fill_bg(buf, area, Color::Rgb(20, 45, 5));
         let Rect { x, y, width, .. } = area;
         draw_play_stop(buf, x + 1, y, &self.playing);
         if width > 100 {

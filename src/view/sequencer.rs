@@ -25,17 +25,8 @@ pub struct SequencerView<'a> {
 
 impl<'a> Render for SequencerView<'a> {
     fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
-        let Rect { x, y, width, height } = area;
-        let style = Some(Style::default().green().dim());
-        fill_bg(buf, area, if self.focused {
-            Color::Rgb(20, 45, 5)
-        } else {
-            Color::Reset
-        });
-        if self.focused {
-            lozenge_left(buf, x, y, height, style);
-            lozenge_right(buf, x + width - 1, y, height, style);
-        }
+        let bg = if self.focused { Color::Rgb(20, 45, 5) } else { Color::Reset };
+        fill_bg(buf, area, bg);
         self.draw_horizontal(buf, area)?;
         Ok(area)
     }

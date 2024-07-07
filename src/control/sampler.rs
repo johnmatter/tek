@@ -28,7 +28,7 @@ fn cursor_down (state: &mut Sampler) -> Usually<bool> {
 fn trigger (state: &mut Sampler) -> Usually<bool> {
     for (i, sample) in state.samples.values().enumerate() {
         if i == state.cursor.0 {
-            state.voices.push(sample.play(0))
+            state.voices.push(sample.play(0, &100.into()))
         }
     }
     Ok(true)

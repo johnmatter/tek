@@ -146,12 +146,6 @@ impl App {
         };
         Ok(())
     }
-    pub fn add_scene (&mut self, name: Option<&str>) -> Usually<&mut Scene> {
-        let name = name.ok_or_else(||format!("Scene {}", self.scenes.len() + 1))?;
-        self.scenes.push(Scene::new(&name, vec![]));
-        self.scene_cursor = self.scenes.len();
-        Ok(&mut self.scenes[self.scene_cursor - 1])
-    }
     pub fn add_track (
         &mut self,
         name: Option<&str>,
@@ -184,6 +178,12 @@ impl App {
             let id = self.track_cursor as usize - 1;
             self.tracks.get_mut(id).map(|t|(id, t)) 
         } }
+    }
+    pub fn add_scene (&mut self, name: Option<&str>) -> Usually<&mut Scene> {
+        let name = name.ok_or_else(||format!("Scene {}", self.scenes.len() + 1))?;
+        self.scenes.push(Scene::new(&name, vec![]));
+        self.scene_cursor = self.scenes.len();
+        Ok(&mut self.scenes[self.scene_cursor - 1])
     }
     pub fn scene (&self) -> Option<(usize, &Scene)> {
         match self.scene_cursor { 0 => None, _ => {

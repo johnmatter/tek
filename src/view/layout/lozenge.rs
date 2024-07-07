@@ -1,5 +1,68 @@
 use crate::core::*;
 
+pub trait BorderStyle {
+    const NW: &'static str = "";
+    const N:  &'static str = "";
+    const NE: &'static str = "";
+    const E:  &'static str = "";
+    const SE: &'static str = "";
+    const S:  &'static str = "";
+    const SW: &'static str = "";
+    const W:  &'static str = "";
+
+    fn draw (&self, buf: &mut Buffer, area: Rect) {
+        let style = self.style();
+        for x in area.x+1..(area.x+area.width).saturating_sub(2) {
+            Self::N.blit(buf, x, area.y, style);
+            Self::S.blit(buf, x, area.y + area.height - 1, style);
+        }
+        for y in area.y+1..(area.y+area.height).saturating_sub(2) {
+            Self::W.blit(buf, area.x, y, style);
+            Self::E.blit(buf, area.x + area.width - 1, y, style);
+        }
+        Self::NW.blit(buf, area.x, area.y, style);
+        Self::NE.blit(buf, area.x + area.width - 1, area.y, style);
+        Self::SW.blit(buf, area.x, area.y + area.height - 1, style);
+        Self::SE.blit(buf, area.x + area.width - 1, area.y + area.height - 1, style);
+    }
+
+    fn style (&self) -> Option<Style> {
+        None
+    }
+}
+
+pub struct Lozenge(pub Style);
+
+impl BorderStyle for Lozenge {
+    const N:  &'static str = "─";
+    const S:  &'static str = "─";
+    const NW: &'static str = "╭";
+    const W:  &'static str = "│";
+    const SW: &'static str = "╰";
+    const NE: &'static str = "╮";
+    const E:  &'static str = "│";
+    const SE: &'static str = "╯";
+
+    fn style (&self) -> Option<Style> {
+        Some(self.0)
+    }
+}
+
+pub struct RailV(pub Style);
+
+impl BorderStyle for RailV {
+    const NW: &'static str = "▌";
+    const W:  &'static str = "▌";
+    const SW: &'static str = "▌";
+    const NE: &'static str = "▐";
+    const E:  &'static str = "▐";
+    const SE: &'static str = "▐";
+
+    fn style (&self) -> Option<Style> {
+        Some(self.0)
+    }
+}
+
 const LOZENGE: [[&'static str;3];3] = [
     ["╭", "─", "╮"],
     ["│", " ", "│"],

@@ -6,7 +6,7 @@ pub struct Mixer {
     pub selected_track:  usize,
     pub selected_column: usize,
 }
-render!(Mixer = crate::view::mixer::render);
+//render!(Mixer = crate::view::mixer::render);
 handle!(Mixer = crate::control::mixer::handle);
 process!(Mixer = process);
 
