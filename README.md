@@ -11,9 +11,10 @@ Tek is a MIDI sequencer, sampler, and plugin host for the Linux terminal.
 ## Recommended
 
 * MIDI controller
-* Samples
+* Samples at ~/Lab/Music/pak
+* Odin2 LV2 ~/.lv2/Odin2.lv2
 
-TODO:
+## TODO:
 
 * Focus transport to set BPM/sync/quant with `.,`
 * Sample browser
