@@ -2,6 +2,8 @@
 
 Tek is a MIDI sequencer, sampler, and plugin host for the Linux terminal.
 
+See `demos/project.edn` for the initial contents of the session.
+
 ## Requirements
 
 * Linux
