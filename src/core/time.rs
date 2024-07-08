@@ -14,7 +14,7 @@ impl Default for Timebase {
     fn default () -> Self {
         Self {
             rate: 48000f64.into(),
-            bpm:  100f64.into(),
+            bpm:  150f64.into(),
             ppq:  96f64.into(),
         }
     }
@@ -38,6 +38,9 @@ impl Timebase {
     /// Beats per minute
     #[inline] pub fn bpm (&self) -> f64 {
         self.bpm.load(Ordering::Relaxed)
+    }
+    #[inline] pub fn set_bpm (&self, bpm: f64) {
+        self.bpm.store(bpm, Ordering::Relaxed)
     }
     #[inline] fn usec_per_beat (&self) -> f64 {
         60_000_000f64 / self.bpm() as f64

@@ -11,6 +11,7 @@ use crate::core::*;
     }}
 }
 
+#[derive(Debug)]
 pub struct Phrase {
     pub name:   String,
     pub length: usize,

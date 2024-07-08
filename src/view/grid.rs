@@ -166,7 +166,7 @@ impl<'a> SceneGridViewVertical<'a> {
                         " "
                     }, phrase.name)
                 } else {
-                    format!("????")
+                    format!("    ???   ")
                 }
             } else {
                 format!(" ·········")
