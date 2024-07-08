@@ -54,7 +54,7 @@ impl Phrase {
     pub fn process_out (
         &self,
         output:   &mut MIDIChunk,
-        notes_on: &mut Vec<bool>,
+        notes_on: &mut [bool;128],
         timebase: &Arc<Timebase>,
         (frame0, frames, _): (usize, usize, f64),
     ) {
