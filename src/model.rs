@@ -185,9 +185,22 @@ impl App {
             self.tracks.get_mut(id).map(|t|(id, t)) 
         } }
     }
+    pub fn new_scene_name (&self) -> String {
+        format!("Scene {}", self.scenes.len() + 1)
+    }
     pub fn add_scene (&mut self, name: Option<&str>) -> Usually<&mut Scene> {
-        let name = name.ok_or_else(||format!("Scene {}", self.scenes.len() + 1))?;
+        let name = name.ok_or_else(||self.new_scene_name())?;
         self.scenes.push(Scene::new(&name, vec![]));
+        self.scene_cursor = self.scenes.len();
+        Ok(&mut self.scenes[self.scene_cursor - 1])
+    }
+    pub fn add_scene_with_clips (
+        &mut self,
+        name: Option<&str>, 
+        clips: &[Option<usize>]
+    ) -> Usually<&mut Scene> {
+        let name = name.ok_or_else(||self.new_scene_name())?;
+        self.scenes.push(Scene::new(&name, Vec::from(clips)));
         self.scene_cursor = self.scenes.len();
         Ok(&mut self.scenes[self.scene_cursor - 1])
     }

@@ -1,5 +1,12 @@
 (bpm 150)
 
+(scene { :name "Intro"  } _ 0 _ _)
+(scene { :name "Hook"   } 0 1 0 _)
+(scene { :name "Verse"  } 2 2 1 _)
+(scene { :name "Chorus" } 1 3 2 _)
+(scene { :name "Bridge" } 3 4 3 _)
+(scene { :name "Outro"  } _ 1 4 _)
+
 (track { :name "Drums" :gain +0.0 }
   (phrase { :name "4 kicks" :beats 4 :steps 16 }
     (:00 (36 128))

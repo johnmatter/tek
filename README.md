@@ -1,3 +1,18 @@
+# tek
+
+Tek is a MIDI sequencer, sampler, and plugin host for the Linux terminal.
+
+## Requirements
+
+* Linux
+* Rust toolchain
+* JACK or Pipewire
+
+## Recommended
+
+* MIDI controller
+* Samples
+
 TODO:
 
 * Focus transport to set BPM/sync/quant with `.,`
