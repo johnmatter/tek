@@ -35,7 +35,7 @@ pub fn main () -> Usually<()> {
     // Init view
     app.track_cursor = 1;
     app.scene_cursor = 1;
-    app.note_start   = 12;
+    app.note_start   = 2;
     app.time_zoom    = 12;
     app.quant        = 24;
 

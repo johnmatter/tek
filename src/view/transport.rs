@@ -1,4 +1,4 @@
-use crate::core::*;
+use crate::{core::*, model::App};
 
 pub struct TransportView<'a> {
     pub timebase: &'a Arc<Timebase>,
@@ -8,6 +8,20 @@ pub struct TransportView<'a> {
     pub monitor:  bool,
     pub frame:    usize,
     pub quant:    usize,
+}
+
+impl<'a> TransportView<'a> {
+    pub fn new (app: &'a App) -> Self {
+        Self {
+            timebase: &app.timebase,
+            playing:  *app.playing.as_ref().unwrap_or(&TransportState::Stopped),
+            monitor:  app.track().map(|t|t.1.monitoring).unwrap_or(false),
+            record:   app.track().map(|t|t.1.recording).unwrap_or(false),
+            overdub:  app.track().map(|t|t.1.overdub).unwrap_or(false),
+            frame:    app.playhead,
+            quant:    app.quant,
+        }
+    }
 }
 
 impl<'a> Render for TransportView<'a> {
