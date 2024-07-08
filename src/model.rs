@@ -24,7 +24,7 @@ pub struct App {
     /// Main MIDI controller.
     pub midi_in:      Option<Port<MidiIn>>,
     /// Main audio outputs.
-    pub audio_outs:   Option<Vec<Port<AudioOut>>>,
+    pub audio_outs:   Vec<Arc<Port<Unowned>>>,
     /// JACK transport handle.
     pub transport:    Option<Transport>,
     /// Current transport state
@@ -123,6 +123,9 @@ impl App {
         (
             reset, current_frames as usize, current_usecs as usize, next_usecs as usize, period_usecs as f64
         )
+    }
+    pub fn audio_out (&self, index: usize) -> Option<Arc<Port<Unowned>>> {
+        self.audio_outs.get(index).map(|x|x.clone())
     }
     pub fn client (&self) -> &Client {
         self.jack.as_ref().unwrap().as_client()
