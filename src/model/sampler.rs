@@ -166,8 +166,6 @@ pub struct Voice {
     pub velocity: f32,
 }
 
-const BUFFER: [f32;64] = [0.0f32;64];
-
 impl Iterator for Voice {
     type Item = [f32;2];
     fn next (&mut self) -> Option<Self::Item> {
