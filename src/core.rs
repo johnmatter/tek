@@ -60,7 +60,7 @@ pub trait Device: Render + Handle + Process + Send + Sync {
 impl<T: Render + Handle + Process + Send + Sync> Device for T {}
 
 // Reexport macros:
-pub use crate::{submod, pubmod, render, handle, process, phrase, keymap, key, ports};
+pub use crate::{submod, pubmod, render, handle, process, phrase, keymap, ports};
 
 // Reexport JACK proto-lib:
 pub use crate::jack::*;
