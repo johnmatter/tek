@@ -17,12 +17,11 @@ pub use self::sequencer::SequencerView;
 use crate::{render, App, core::*};
 
 render!(App |self, buf, area| {
-    let track = self.track_cursor;
     Split::down([
         &TransportView::new(self),
         &Split::down([
             &ArrangerView::new(&self, !self.arranger_mode),
-            &If(track > 0, &Split::right([
+            &If(self.track_cursor > 0, &Split::right([
                 &ChainView::vertical(&self),
                 &SequencerView::new(&self),
             ]))
