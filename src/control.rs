@@ -1,9 +1,6 @@
-pub mod focus;
 pub mod mixer;
 pub mod plugin;
 pub mod sampler;
-
-pub use self::focus::*;
 
 use crate::{core::*, handle, App, AppSection};
 

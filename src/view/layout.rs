@@ -1,8 +1,4 @@
 use crate::core::*;
-mod container; pub use self::container::*;
-mod scroll;    pub use self::scroll::*;
-
-pub mod table;
 
 pub trait Modal<T>: Device {
     fn handle_with_state (&self, state: &mut T, event: &AppEvent) -> Usually<bool>;
@@ -16,39 +12,47 @@ pub trait MaxHeight: Device {
 
 impl<T: Device> MaxHeight for T {}
 
-pub fn draw_box (buffer: &mut Buffer, area: Rect) -> Rect {
-    draw_box_styled(buffer, area, Some(Style::default().gray().dim()))
+pub enum Collected<'a> {
+    Box(Box<dyn Render + Sync + 'a>),
+    Ref(&'a (dyn Render + Sync + 'a)),
+    None
 }
 
-pub fn draw_box_styled (buffer: &mut Buffer, area: Rect, style: Option<Style>) -> Rect {
-    if area.width < 1 || area.height < 1 {
-        return area
+impl<'a> Render for Collected<'a> {
+    fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+        match self {
+            Self::Box(item) => (*item).render(buf, area),
+            Self::Ref(item) => (*item).render(buf, area),
+            Self::None => Ok(area),
+        }
     }
-    format!("╭{}╮", "─".repeat((area.width - 2).into()))
-        .blit(buffer, area.x, area.y, style);
-    for y in (area.y + 1)..(area.y + area.height - 1) {
-        "│".blit(buffer, area.x, y, style);
-        "│".blit(buffer, area.x + area.width - 1, y, style);
-    }
-    format!("╰{}╯", "─".repeat((area.width - 2).into()))
-        .blit(buffer, area.x, area.y + area.height - 1, style);
-    area
 }
 
-pub fn draw_box_styled_dotted (buffer: &mut Buffer, area: Rect, style: Option<Style>) -> Rect {
-    if area.width < 1 || area.height < 1 {
-        return area
+pub struct Collector<'a>(pub Vec<Collected<'a>>);
+
+//impl<'a, R: Render + 'a> FnOnce<(R,)> for Collector<'a> {
+    //type Output = ();
+    //extern "rust-call" fn call_once (self, (device, ): (R,)) -> Self::Output {
+        //self.add(widget.into_collected());
+    //}
+//}
+
+impl<'a> Collector<'a> {
+    pub fn collect (collect: impl Fn(&mut Collector<'a>)) -> Self {
+        let mut items = Self(vec![]);
+        collect(&mut items);
+        items
     }
-    format!("╭{}╮", "┅".repeat((area.width - 2).into()))
-        .blit(buffer, area.x, area.y, style);
-    for y in (area.y + 1)..(area.y + area.height - 1) {
-        "┇".blit(buffer, area.x, y, style);
-        "┇".blit(buffer, area.x + area.width - 1, y, style);
+    fn add (mut self, widget: Collected<'a>) -> Self {
+        self.0.push(widget);
+        self
     }
-    format!("╰{}╯", "┅".repeat((area.width - 2).into()))
-        .blit(buffer, area.x, area.y + area.height - 1, style);
-    area
 }
+
+pub trait Collection<'a, T, U> {
+    fn add (self, widget: impl Render + 'a) -> Self;
+}
+
 
 //struct AppLayout {
     //focus:        usize,

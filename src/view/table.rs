@@ -31,3 +31,4 @@ impl<T> Table<T> {
         self.columns[col][row] = cell;
     }
 }
+

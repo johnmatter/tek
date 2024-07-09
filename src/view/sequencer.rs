@@ -30,7 +30,10 @@ pub struct SequencerView<'a> {
 
 impl<'a> SequencerView<'a> {
     pub fn new (app: &'a App) -> Self {
-        let track  = app.tracks.get(app.track_cursor - 1);
+        let track  = match app.track_cursor {
+            0 => None,
+            _ => app.tracks.get(app.track_cursor - 1)
+        };
         let phrase = app.phrase();
         Self {
             phrase,
