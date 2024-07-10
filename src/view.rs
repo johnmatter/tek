@@ -19,13 +19,11 @@ use crate::{render, App, core::*};
 render!(App |self, buf, area| {
     Split::down([
         &TransportView::new(self),
-        &Split::down([
-            &ArrangerView::new(&self, !self.arranger_mode),
-            &If(self.track_cursor > 0, &Split::right([
-                &ChainView::vertical(&self),
-                &SequencerView::new(&self),
-            ]))
-        ])
+        &ArrangerView::new(&self, !self.arranger_mode),
+        &If(self.track_cursor > 0, &Split::right([
+            &ChainView::vertical(&self),
+            &SequencerView::new(&self),
+        ]))
     ]).render(buf, area)?;
     if let Some(ref modal) = self.modal {
         modal.render(buf, area)?;

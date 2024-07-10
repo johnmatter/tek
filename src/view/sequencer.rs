@@ -114,7 +114,7 @@ impl<'a> SequencerView<'a> {
             let step = (time0 + (x-offset) as usize) * time_z;
             let next_step = (time0 + (x-offset) as usize + 1) * time_z;
             let style = Self::style_timer_step(now, step, next_step);
-            "-".blit(buf, x, area.y, Some(style))
+            "-".blit(buf, x, area.y, Some(style));
         }
     }
 
