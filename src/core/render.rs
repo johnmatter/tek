@@ -63,7 +63,7 @@ pub trait Render: Send {
 }
 
 impl Render for () {
-    fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
+    fn render (&self, _: &mut Buffer, a: Rect) -> Usually<Rect> {
         Ok(Rect { x: a.x, y: a.y, width: 0, height: 0 })
     }
 }
