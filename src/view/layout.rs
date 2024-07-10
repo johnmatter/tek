@@ -1,3 +1,5 @@
+//#![feature(fn_traits)]
+//#![feature(unboxed_closures)]
 use crate::core::*;
 
 pub trait Modal<T>: Device {
