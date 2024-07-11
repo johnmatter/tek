@@ -1,4 +1,4 @@
-use crate::core::*;
+use crate::{core::*, model::App};
 
 /// Define a MIDI phrase.
 #[macro_export] macro_rules! phrase {
@@ -87,5 +87,24 @@ impl Phrase {
         } else {
             self.notes.insert(pulse, vec![message.clone()]);
         }
+    }
+}
+
+impl App {
+    pub fn phrase (&self) -> Option<&Phrase> {
+        let (track_id, track) = self.track()?;
+        let (_, scene) = self.scene()?;
+        track.phrases.get((*scene.clips.get(track_id)?)?)
+    }
+    pub fn phrase_mut (&mut self) -> Option<&mut Phrase> {
+        let (track_id, _) = self.track()?;
+        let (_, scene) = self.scene()?;
+        let clip = (*scene.clips.get(track_id)?)?;
+        self.track_mut()?.1.phrases.get_mut(clip)
+    }
+    pub fn phrase_id (&self) -> Option<usize> {
+        let (track_id, _) = self.track()?;
+        let (_, scene) = self.scene()?;
+        *scene.clips.get(track_id)?
     }
 }

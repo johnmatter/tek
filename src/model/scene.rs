@@ -1,3 +1,5 @@
+use crate::{core::*, model::App};
+
 pub struct Scene {
     pub name:  String,
     pub clips: Vec<Option<usize>>,
@@ -9,5 +11,39 @@ impl Scene {
             name: name.as_ref().into(),
             clips: clips.as_ref().iter().map(|x|x.clone()).collect()
         }
+    }
+}
+
+impl App {
+    pub fn new_scene_name (&self) -> String {
+        format!("Scene {}", self.scenes.len() + 1)
+    }
+    pub fn add_scene (&mut self, name: Option<&str>) -> Usually<&mut Scene> {
+        let name = name.ok_or_else(||self.new_scene_name())?;
+        self.scenes.push(Scene::new(&name, vec![]));
+        self.scene_cursor = self.scenes.len();
+        Ok(&mut self.scenes[self.scene_cursor - 1])
+    }
+    pub fn add_scene_with_clips (
+        &mut self,
+        name: Option<&str>,
+        clips: &[Option<usize>]
+    ) -> Usually<&mut Scene> {
+        let name = name.ok_or_else(||self.new_scene_name())?;
+        self.scenes.push(Scene::new(&name, Vec::from(clips)));
+        self.scene_cursor = self.scenes.len();
+        Ok(&mut self.scenes[self.scene_cursor - 1])
+    }
+    pub fn scene (&self) -> Option<(usize, &Scene)> {
+        match self.scene_cursor { 0 => None, _ => {
+            let id = self.scene_cursor as usize - 1;
+            self.scenes.get(id).map(|t|(id, t))
+        } }
+    }
+    pub fn scene_mut (&mut self) -> Option<(usize, &mut Scene)> {
+        match self.scene_cursor { 0 => None, _ => {
+            let id = self.scene_cursor as usize - 1;
+            self.scenes.get_mut(id).map(|t|(id, t))
+        } }
     }
 }
