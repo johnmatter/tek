@@ -6,7 +6,7 @@ pub fn render (state: &Sampler, buf: &mut Buffer, Rect { x, y, height, .. }: Rec
 {
     let style = Style::default().gray();
     let title = format!(" {} ({})", state.name, state.voices.len());
-    title.blit(buf, x+1, y, Some(style.white().bold().not_dim()));
+    title.blit(buf, x+1, y, Some(style.white().bold().not_dim()))?;
     let mut width = title.len() + 2;
     for (i, (note, sample)) in state.samples.iter().enumerate() {
         let style = if i == state.cursor.0 {
@@ -20,15 +20,15 @@ pub fn render (state: &Sampler, buf: &mut Buffer, Rect { x, y, height, .. }: Rec
             break
         }
         if i as usize == state.cursor.0 {
-            "⯈".blit(buf, x+1, y1, Some(style.bold()));
+            "⯈".blit(buf, x+1, y1, Some(style.bold()))?;
         }
         let label1 = format!("{note:3} {:8}", sample.name);
         let label2 = format!("{:>6} {:>6}", sample.start, sample.end);
-        label1.blit(buf, x+2, y1, Some(style.bold()));
-        label2.blit(buf, x+3+label1.len()as u16, y1, Some(style));
+        label1.blit(buf, x+2, y1, Some(style.bold()))?;
+        label2.blit(buf, x+3+label1.len()as u16, y1, Some(style))?;
         width = width.max(label1.len() + label2.len() + 4);
     }
-    let height = ((1 + state.samples.len()) as u16).min(height);
+    let height = ((2 + state.samples.len()) as u16).min(height);
     Ok(Rect { x, y, width: width as u16, height })
 }
 

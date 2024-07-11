@@ -1,21 +1,13 @@
 use crate::{core::*, model::App};
 
-pub struct Scene {
-    pub name:  String,
-    pub clips: Vec<Option<usize>>,
-}
-
-impl Scene {
-    pub fn new (name: impl AsRef<str>, clips: impl AsRef<[Option<usize>]>) -> Self {
-        Self {
-            name: name.as_ref().into(),
-            clips: clips.as_ref().iter().map(|x|x.clone()).collect()
-        }
-    }
-}
-
 impl App {
-    pub fn new_scene_name (&self) -> String {
+    pub fn next_scene (&mut self) {
+        self.scene_cursor = self.scenes.len().min(self.scene_cursor + 1);
+    }
+    pub fn prev_scene (&mut self) {
+        self.scene_cursor = self.scene_cursor.saturating_sub(1);
+    }
+    fn new_scene_name (&self) -> String {
         format!("Scene {}", self.scenes.len() + 1)
     }
     pub fn add_scene (&mut self, name: Option<&str>) -> Usually<&mut Scene> {
@@ -45,5 +37,19 @@ impl App {
             let id = self.scene_cursor as usize - 1;
             self.scenes.get_mut(id).map(|t|(id, t))
         } }
+    }
+}
+
+pub struct Scene {
+    pub name:  String,
+    pub clips: Vec<Option<usize>>,
+}
+
+impl Scene {
+    fn new (name: impl AsRef<str>, clips: impl AsRef<[Option<usize>]>) -> Self {
+        Self {
+            name: name.as_ref().into(),
+            clips: clips.as_ref().iter().map(|x|x.clone()).collect()
+        }
     }
 }

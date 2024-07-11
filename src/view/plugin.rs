@@ -24,7 +24,7 @@ pub fn render (state: &Plugin, buf: &mut Buffer, area: Rect)
                         Some(Style::default().green())
                     } else {
                         None
-                    });
+                    })?;
                 } else {
                     break
                 }
@@ -39,10 +39,10 @@ pub fn render (state: &Plugin, buf: &mut Buffer, area: Rect)
 fn draw_header (state: &Plugin, buf: &mut Buffer, x: u16, y: u16, w: u16) -> Usually<Rect> {
     let style  = Style::default().gray();
     let label1 = format!(" {}", state.name);
-    label1.blit(buf, x + 1, y, Some(style.white().bold()));
+    label1.blit(buf, x + 1, y, Some(style.white().bold()))?;
     if let Some(ref path) = state.path {
         let label2 = format!("{}…", &path[..((w as usize - 10).min(path.len()))]);
-        label2.blit(buf, x + 2 + label1.len() as u16, y, Some(style.not_dim()));
+        label2.blit(buf, x + 2 + label1.len() as u16, y, Some(style.not_dim()))?;
     }
     Ok(Rect { x, y, width: w, height: 1 })
 }

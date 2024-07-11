@@ -20,7 +20,7 @@
     (:12 (36 100))
     (:14 (36 110)))
   (phrase { :name "D Beat" :beats 4 :steps 16 }
-    (:00 (36 128))
+    (:00 (36 128) (49 110))
     (:00 (44 50))
     (:02 (44 30))
     (:04 (40 100))
@@ -89,10 +89,16 @@
     (sample { :midi 34 :name "808" :file "808.wav"  })
     (sample { :midi 35 :name "KC1" :file "kik.wav"  })
     (sample { :midi 36 :name "KC2" :file "kik2.wav" })
+    (sample { :midi 37 :name "RIM" :file "rim.wav" })
     (sample { :midi 38 :name "SN1" :file "sna.wav"  })
+    (sample { :midi 39 :name "SHK" :file "shk.wav"  })
     (sample { :midi 40 :name "SN2" :file "sna2.wav" })
     (sample { :midi 42 :name "HH1" :file "chh.wav"  })
-    (sample { :midi 44 :name "HH2" :file "chh2.wav" })))
+    (sample { :midi 45 :name "HH1" :file "ohh.wav"  })
+    (sample { :midi 46 :name "HH1" :file "ohh1.wav" })
+    (sample { :midi 47 :name "HH1" :file "ohh2.wav" })
+    (sample { :midi 44 :name "HH2" :file "chh2.wav" })
+    (sample { :midi 49 :name "CRS" :file "crs.wav" })))
 
 (track { :name "Bass" :gain +0.0 }
   (phrase { :name "Bass 1" :beats 4 })

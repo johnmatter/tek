@@ -12,7 +12,7 @@ pub use self::layout::*;
 pub use self::transport::TransportView;
 pub use self::arranger::*;
 pub use self::chain::ChainView;
-pub use self::sequencer::SequencerView;
+pub use self::sequencer::{SequencerView, BufferedSequencerView};
 
 use crate::{render, App, core::*};
 
@@ -22,7 +22,7 @@ render!(App |self, buf, area| {
         &ArrangerView::new(&self, !self.arranger_mode),
         &If(self.track_cursor > 0, &Split::right([
             &ChainView::vertical(&self),
-            &SequencerView::new(&self),
+            &self.seq_buf,
         ]))
     ]).render(buf, area)?;
     if let Some(ref modal) = self.modal {

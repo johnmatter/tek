@@ -1,5 +1,82 @@
 use crate::{core::*,model::*};
 
+pub struct BufferedSequencerView {
+    pub ppq:        usize,
+    pub length:     usize,
+    pub character:  [Vec<char>;64],
+    pub fg:         [Vec<Color>;64],
+    pub bg:         [Vec<Color>;64],
+    pub notes:      [bool;128],
+    /// 1st time step to displayRange of time steps to display
+    pub time_start: usize,
+    /// PPQ per display unit
+    pub time_zoom:  usize,
+}
+render!(BufferedSequencerView |self, buf, area| {
+    let mut area = area;
+    area.height = area.height.min(64);
+    for y in 0..area.height {
+        for x in 0..area.width {
+            let cell = buf.get_mut(area.x + x, area.y + y);
+            let time_index = (self.time_start + x as usize) * self.time_zoom;
+            let note_index = 63 - y as usize;
+            cell.set_char(self.character[note_index][time_index]);
+        }
+    }
+    Ok(area)
+});
+impl BufferedSequencerView {
+    pub fn new (ppq: usize, length: usize) -> Self {
+        let dots: Vec<char> = vec!['·';length]
+            .iter()
+            .enumerate()
+            .map(|(i,x)|if i % ppq == 0 { '|' } else { *x })
+            .collect();
+        Self {
+            ppq,
+            length,
+            character:  core::array::from_fn(|_|dots.clone()),
+            fg:         core::array::from_fn(|_|vec![Color::Reset;length]),
+            bg:         core::array::from_fn(|_|vec![Color::Reset;length]),
+            notes:      [false;128],
+            time_start: 0,
+            time_zoom:  12,
+        }
+    }
+    pub fn update (&mut self, phrase: Option<&Phrase>) {
+        if phrase.is_none() {
+            return
+        }
+        let phrase = phrase.unwrap();
+        if phrase.length != self.length {
+            *self = Self::new(self.ppq, phrase.length);
+        }
+        self.notes = [false;128];
+        for (x, messages) in phrase.notes.iter().enumerate() {
+            for message in messages.iter() {
+                match message {
+                    MidiMessage::NoteOn { key, .. } => {
+                        self.notes[key.as_int() as usize] = true;
+                    },
+                    MidiMessage::NoteOff { key, .. } => {
+                        self.notes[key.as_int() as usize] = false;
+                    },
+                    _ => {}
+                }
+            }
+            for y in 0..64 {
+                let note1 = self.notes[y * 2];
+                let note2 = self.notes[y * 2 + 1];
+                if let Some(block) = half_block(note1, note2) {
+                    self.character[63 - y][x] = block;
+                } else if x % self.ppq == 0 {
+                    self.character[63 - y][x] = '|';
+                }
+            }
+        }
+    }
+}
+
 pub struct SequencerView<'a> {
     focused:     bool,
     /// Displayed phrase
@@ -37,8 +114,8 @@ impl<'a> SequencerView<'a> {
             ppq:         app.timebase.ppq() as usize,
             now:         app.timebase.frame_to_pulse(app.playhead as f64) as usize,
             time_cursor: app.time_cursor,
-            time_start:  app.time_start,
-            time_zoom:   app.time_zoom,
+            time_start:  app.seq_buf.time_start,
+            time_zoom:   app.seq_buf.time_zoom,
             note_cursor: app.note_cursor,
             note_start:  app.note_start,
             notes_in:    if let Some(track) = track { &track.notes_in } else { &[false;128] },

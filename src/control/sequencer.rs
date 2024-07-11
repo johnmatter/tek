@@ -13,7 +13,7 @@ pub const KEYMAP_SEQUENCER: &'static [KeyBinding<App>] = keymap!(App {
         if app.entered {
             app.time_cursor = app.time_cursor.saturating_sub(1);
         } else {
-            app.time_start = app.time_start.saturating_sub(1);
+            app.seq_buf.time_start = app.seq_buf.time_start.saturating_sub(1);
         }
         Ok(true)
     }],
@@ -21,7 +21,7 @@ pub const KEYMAP_SEQUENCER: &'static [KeyBinding<App>] = keymap!(App {
         if app.entered {
             app.time_cursor = app.time_cursor + 1;
         } else {
-            app.time_start = app.time_start + 1;
+            app.seq_buf.time_start = app.seq_buf.time_start + 1;
         }
         Ok(true)
     }],

@@ -96,11 +96,11 @@ const KEYMAP: &'static [KeyBinding<App>] = keymap!(App {
     }],
 
     [Char('='), NONE, "zoom_in",  "Zoom in",  |app: &mut App| {
-        app.time_zoom = prev_note_length(app.time_zoom);
+        app.seq_buf.time_zoom = prev_note_length(app.seq_buf.time_zoom);
         Ok(true)
     }],
     [Char('-'), NONE, "zoom_out", "Zoom out", |app: &mut App| {
-        app.time_zoom = next_note_length(app.time_zoom);
+        app.seq_buf.time_zoom = next_note_length(app.seq_buf.time_zoom);
         Ok(true)
     }],
 
