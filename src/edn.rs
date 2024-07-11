@@ -187,6 +187,7 @@ impl Phrase {
             },
             _ => panic!("unexpected in phrase '{name}': {edn:?}"),
         });
+        phrase.name = name;
         Ok(phrase)
     }
 }
