@@ -2,7 +2,7 @@ use crate::{core::*, model::App};
 
 pub const KEYMAP_ARRANGER: &'static [KeyBinding<App>] = keymap!(App {
     [Char('`'), NONE, "arranger_mode_switch", "switch the display mode", |app: &mut App| {
-        app.arranger_mode = !app.seq_mode;
+        app.arranger_mode = !app.arranger_mode;
         Ok(true)
     }],
     [Up,    NONE, "arranger_cursor_up",    "move cursor up",    |app: &mut App| Ok(

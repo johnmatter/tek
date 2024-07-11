@@ -124,7 +124,7 @@ impl Track {
         Ok(match self.devices.get(self.devices.len().saturating_sub(1)) {
             Some(device) => {
                 app.audio_out(0).map(|left|device.connect_audio_out(0, &left)).transpose()?;
-                app.audio_out(1).map(|right|device.connect_audio_out(0, &right)).transpose()?;
+                app.audio_out(1).map(|right|device.connect_audio_out(1, &right)).transpose()?;
                 ()
             },
             None => ()

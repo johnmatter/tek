@@ -10,6 +10,9 @@ pub struct JackDevice {
     /// The "real" readable/writable `Port`s are owned by the `state`.
     pub ports:  UnownedJackPorts,
 }
+render!(JackDevice |self, buf, area| {
+    self.state.read().unwrap().render(buf, area)
+});
 ports!(JackDevice {
     audio: {
         ins:  |s|Ok(s.ports.audio_ins.values().collect()),

@@ -73,7 +73,7 @@ render!(SetupModal |self, buf, area| {
     let width = lines[0].0.len() as u16;
     let x = area.x + (area.width - width) / 2;
     for (i, (line, style)) in lines.iter().enumerate() {
-        line.blit(buf, x, area.y + area.height / 2 - (lines.len() / 2) as u16 + i as u16, Some(*style));
+        line.blit(buf, x, area.y + area.height / 2 - (lines.len() / 2) as u16 + i as u16, Some(*style))?;
     }
     Ok(area)
 });
