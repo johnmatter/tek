@@ -22,7 +22,7 @@ pub struct App {
     pub jack:          Option<JackClient>,
     /// Map of external MIDI outs in the jack graph
     /// to internal MIDI ins of this app.
-    pub midi_in:       Option<Port<MidiIn>>,
+    pub midi_in:       Option<Arc<Port<MidiIn>>>,
     /// Names of ports to connect to main MIDI IN.
     pub midi_ins:      Vec<String>,
     /// Main audio outputs.
@@ -172,7 +172,6 @@ impl App {
                 })
                 .collect::<Usually<()>>())
             .collect::<Usually<()>>()?;
-        self.midi_in = Some(midi_in);
         Ok(self)
     }
     pub fn activate (mut self, init: Option<impl FnOnce(&Arc<RwLock<Self>>)->Usually<()>>) -> Usually<Arc<RwLock<Self>>> {
