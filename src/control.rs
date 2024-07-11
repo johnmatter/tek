@@ -186,7 +186,7 @@ fn delete_track (app: &mut App) -> Usually<bool> {
     if app.tracks.len() > 0 {
         let track = app.tracks.remove(app.track_cursor);
         app.track_cursor = app.track_cursor.saturating_sub(1);
-        app.client().unregister_port(track.midi_out)?;
+        track.midi_out.map(|port|app.client().unregister_port(port)).transpose()?;
         return Ok(true)
     }
     Ok(false)
