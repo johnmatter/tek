@@ -11,45 +11,49 @@ pub trait BorderStyle {
     const W:  &'static str = "";
 
     #[inline]
-    fn draw (&self, buf: &mut Buffer, area: Rect) {
-        self.draw_horizontal(buf, area, None);
-        self.draw_vertical(buf, area, None);
-        self.draw_corners(buf, area, None);
+    fn draw (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+        self.draw_horizontal(buf, area, None)?;
+        self.draw_vertical(buf, area, None)?;
+        self.draw_corners(buf, area, None)?;
+        Ok(area)
     }
 
     #[inline]
-    fn draw_horizontal (&self, buf: &mut Buffer, area: Rect, style: Option<Style>) {
+    fn draw_horizontal (&self, buf: &mut Buffer, area: Rect, style: Option<Style>) -> Usually<Rect> {
         let style = style.or_else(||self.style_horizontal());
         for x in area.x..(area.x+area.width).saturating_sub(1) {
-            self.draw_north(buf, x, area.y, style);
-            self.draw_south(buf, x, (area.y + area.height).saturating_sub(1), style);
+            self.draw_north(buf, x, area.y, style)?;
+            self.draw_south(buf, x, (area.y + area.height).saturating_sub(1), style)?;
         }
+        Ok(area)
     }
     #[inline]
-    fn draw_north (&self, buf: &mut Buffer, x: u16, y: u16, style: Option<Style>) {
-        Self::N.blit(buf, x, y, style);
+    fn draw_north (&self, buf: &mut Buffer, x: u16, y: u16, style: Option<Style>) -> Usually<Rect> {
+        Self::N.blit(buf, x, y, style)
     }
     #[inline]
-    fn draw_south (&self, buf: &mut Buffer, x: u16, y: u16, style: Option<Style>) {
-        Self::S.blit(buf, x, y, style);
+    fn draw_south (&self, buf: &mut Buffer, x: u16, y: u16, style: Option<Style>) -> Usually<Rect> {
+        Self::S.blit(buf, x, y, style)
     }
 
     #[inline]
-    fn draw_vertical (&self, buf: &mut Buffer, area: Rect, style: Option<Style>) {
+    fn draw_vertical (&self, buf: &mut Buffer, area: Rect, style: Option<Style>) -> Usually<Rect> {
         let style = style.or_else(||self.style_vertical());
         for y in area.y..(area.y+area.height).saturating_sub(1) {
-            Self::W.blit(buf, area.x, y, style);
-            Self::E.blit(buf, area.x + area.width - 1, y, style);
+            Self::W.blit(buf, area.x, y, style)?;
+            Self::E.blit(buf, area.x + area.width - 1, y, style)?;
         }
+        Ok(area)
     }
 
     #[inline]
-    fn draw_corners (&self, buf: &mut Buffer, area: Rect, style: Option<Style>) {
+    fn draw_corners (&self, buf: &mut Buffer, area: Rect, style: Option<Style>) -> Usually<Rect> {
         let style = style.or_else(||self.style_corners());
-        Self::NW.blit(buf, area.x, area.y, style);
-        Self::NE.blit(buf, area.x + area.width - 1, area.y, style);
-        Self::SW.blit(buf, area.x, area.y + area.height - 1, style);
-        Self::SE.blit(buf, area.x + area.width - 1, area.y + area.height - 1, style);
+        Self::NW.blit(buf, area.x, area.y, style)?;
+        Self::NE.blit(buf, area.x + area.width - 1, area.y, style)?;
+        Self::SW.blit(buf, area.x, area.y + area.height - 1, style)?;
+        Self::SE.blit(buf, area.x + area.width - 1, area.y + area.height - 1, style)?;
+        Ok(area)
     }
 
     #[inline]

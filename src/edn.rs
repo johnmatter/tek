@@ -137,10 +137,10 @@ impl Track {
 
 impl Phrase {
     fn load_edn <'e> (ppq: usize, args: &[Edn<'e>]) -> Usually<Self> {
-        let mut name  = String::new();
-        let mut beats = 0usize;
-        let mut steps = 0usize;
-        let mut data  = BTreeMap::new();
+        let mut phrase = Self::default();
+        let mut name   = String::new();
+        let mut beats  = 0usize;
+        let mut steps  = 0usize;
         edn!(edn in args {
             Edn::Map(map) => {
                 if let Some(Edn::Str(n)) = map.get(&Edn::Key(":name")) {
@@ -148,6 +148,10 @@ impl Phrase {
                 }
                 if let Some(Edn::Int(b)) = map.get(&Edn::Key(":beats")) {
                     beats = *b as usize;
+                    phrase.length = ppq * beats;
+                    for _ in phrase.notes.len()..phrase.length {
+                        phrase.notes.push(Vec::with_capacity(16))
+                    }
                 }
                 if let Some(Edn::Int(s)) = map.get(&Edn::Key(":steps")) {
                     steps = *s as usize;
@@ -169,15 +173,11 @@ impl Phrase {
                             args.get(0),
                             args.get(1),
                         ) {
-                            if !data.contains_key(&time) {
-                                data.insert(time, vec![]);
-                            }
                             let (key, vel) = (
                                 u7::from((*key as u8).min(127)), 
                                 u7::from((*vel as u8).min(127))
                             );
-                            data.get_mut(&time).unwrap()
-                                .push(MidiMessage::NoteOn { key, vel })
+                            phrase.notes[time].push(MidiMessage::NoteOn { key, vel })
                         } else {
                             panic!("unexpected list in phrase '{name}'")
                         },
@@ -187,7 +187,7 @@ impl Phrase {
             },
             _ => panic!("unexpected in phrase '{name}': {edn:?}"),
         });
-        Ok(Self::new(&name, beats * ppq, Some(data)))
+        Ok(phrase)
     }
 }
 

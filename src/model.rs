@@ -6,7 +6,7 @@ pub mod sampler;
 pub mod scene;
 pub mod track;
 
-pub use self::phrase::Phrase;
+pub use self::phrase::{Phrase, PhraseData};
 pub use self::scene::Scene;
 pub use self::track::Track;
 pub use self::sampler::{Sampler, Sample, read_sample_data};

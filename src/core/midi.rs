@@ -1,8 +1,5 @@
 use crate::core::*;
 
-pub type PhraseData =
-    BTreeMap<usize, Vec<MidiMessage>>;
-
 pub type MIDIMessage =
     Vec<u8>;
 
