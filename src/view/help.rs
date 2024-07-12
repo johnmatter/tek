@@ -3,18 +3,27 @@ use crate::{core::*, view::*};
 pub struct HelpModal {
     cursor: usize,
     search: Option<String>,
+    exited: bool,
 }
 
 impl HelpModal {
     pub fn new () -> Self {
-        Self { cursor: 0, search: None }
+        Self { cursor: 0, search: None, exited: false }
+    }
+}
+impl Exit for HelpModal {
+    fn exited (&self) -> bool {
+        self.exited
+    }
+    fn exit (&mut self) {
+        self.exited = true;
     }
 }
 
 render!(HelpModal |self, buf, area|{
     for cell in buf.content.iter_mut() {
-        cell.bg = ratatui::style::Color::Rgb(44,44,44);
-        cell.fg = ratatui::style::Color::Rgb(88,88,88);
+        cell.bg = ratatui::style::Color::Rgb(30,30,30);
+        cell.fg = ratatui::style::Color::Rgb(100,100,100);
         cell.modifier = ratatui::style::Modifier::DIM;
     }
     let width  = 64.min(area.width * 3 / 5);
@@ -40,25 +49,28 @@ render!(HelpModal |self, buf, area|{
     for i in 0..height-3 {
         let y = y + i;
         if let Some(command) = crate::control::KEYMAP_FOCUS.get(i as usize) {
-            format!("{:?}", command.0).blit(buf, x, y, Some(Style::default().bold()))?;
-            command.2.blit(buf, x + 11,  y, Some(Style::default().bold()))?;
-            command.3.blit(buf, x + 26, y, None)?;
+            format!("{:?}", command.0).blit(buf, x, y, Some(Style::default().white().bold()))?;
+            command.2.blit(buf, x + 11, y, Some(Style::default().white().bold()))?;
+            command.3.blit(buf, x + 26, y, Some(Style::default().white().dim()))?;
         } else if let Some(command) = crate::control::KEYMAP.get((i as usize) - crate::control::KEYMAP_FOCUS.len()) {
-            format!("{:?}", command.0).blit(buf, x, y, Some(Style::default().bold()))?;
-            command.2.blit(buf, x + 11,  y, Some(Style::default().bold()))?;
-            command.3.blit(buf, x + 26, y, None)?;
+            format!("{:?}", command.0).blit(buf, x, y, Some(Style::default().white().bold()))?;
+            command.2.blit(buf, x + 11, y, Some(Style::default().white().bold()))?;
+            command.3.blit(buf, x + 26, y, Some(Style::default().white().dim()))?;
         } else {
             break
         }
     }
     let hi_area = Rect { x: area.x + 1, width: area.width - 2, y: area.y + 3 + self.cursor as u16, height: 1 };
     fill_bg(buf, hi_area, Nord::bg_hi(true, true));
-    fill_fg(buf, hi_area, Color::Reset);
+    fill_fg(buf, hi_area, Color::White);
     Lozenge(Style::default()).draw(buf, area)
 });
 
 handle!(HelpModal |self, e| {
-    Ok(handle_keymap(self, e, KEYMAP_HELP)? || match e {
+    if handle_keymap(self, e, KEYMAP_HELP)? {
+        return Ok(true)
+    }
+    Ok(match e {
         AppEvent::Input(Event::Key(KeyEvent {
             code:      KeyCode::Char(c),
             modifiers: KeyModifiers::NONE, ..
@@ -67,22 +79,23 @@ handle!(HelpModal |self, e| {
                 self.search = Some(String::new());
             }
             self.search.as_mut().unwrap().push(*c);
-            false
+            true
         },
-        _ => false
+        _ => true
     })
 });
 
 pub const KEYMAP_HELP: &'static [KeyBinding<HelpModal>] = keymap!(HelpModal {
-    [Esc,  NONE, "help_close", "close help dialog",       |_: &mut HelpModal|{
+    [Esc,  NONE, "help_close", "close help dialog",       |modal: &mut HelpModal|{
+        modal.exit();
         Ok(true)
     }],
     [Up,   NONE, "help_prev",  "select previous command", |modal: &mut HelpModal|{
         modal.cursor = modal.cursor.saturating_sub(1);
-        Ok(false)
+        Ok(true)
     }],
     [Down, NONE, "help_next",  "select next command",     |modal: &mut HelpModal|{
         modal.cursor = modal.cursor + 1;
-        Ok(false)
+        Ok(true)
     }],
 });
