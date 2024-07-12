@@ -83,15 +83,14 @@ impl<'a> ArrangerView<'a> {
                         if y + 2 * scene_index as u16 >= height {
                             break
                         }
-                        let label = if let Some(Some(clip)) = scene.clips.get(track_index) {
-                            if let Some(phrase) = track.phrases.get(*clip) {
-                                let icon = match track.sequence { Some(_) => "", None => "┊" };
+                        let label = match scene.clips.get(track_index) {
+                            Some(Some(clip)) => if let Some(phrase) = track.phrases.get(*clip) {
+                                let icon = if track.sequence == Some(*clip) { "" } else { "┊" };
                                 format!("{icon} {}", phrase.name)
                             } else {
                                 format!("    ???   ")
-                            }
-                        } else {
-                            format!("┊ ········")
+                            },
+                            _ => format!("┊ ········")
                         };
                         let hi = (track_index + 1 == self.cursor.0) && (scene_index + 1 == self.cursor.1);
                         let style = Some(Nord::style_hi(self.focused, hi));

@@ -1,4 +1,4 @@
-use crate::{core::*, model::App};
+use crate::{core::*, model::*};
 
 impl App {
     pub fn next_scene (&mut self) {
@@ -11,8 +11,11 @@ impl App {
         format!("Scene {}", self.scenes.len() + 1)
     }
     pub fn add_scene (&mut self, name: Option<&str>) -> Usually<&mut Scene> {
-        let name = name.ok_or_else(||self.new_scene_name())?;
-        self.scenes.push(Scene::new(&name, vec![]));
+        let clips = vec![None;self.tracks.len()];
+        self.scenes.push(match name {
+            Some(name) => Scene::new(name, clips),
+            None       => Scene::new(&self.new_scene_name(), clips)
+        });
         self.scene_cursor = self.scenes.len();
         Ok(&mut self.scenes[self.scene_cursor - 1])
     }
