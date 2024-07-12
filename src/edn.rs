@@ -1,3 +1,5 @@
+//! Project file format.
+
 use crate::{core::*, model::*, App};
 
 use clojure_reader::{edn::{read, Edn}, error::Error as EdnError};

@@ -9,7 +9,7 @@ extern crate clap;
 extern crate jack as _jack;
 extern crate crossterm;
 
-mod core; crate::core::submod! { cli config control model view jack edn }
+mod core; crate::core::pubmod! { cli config control model view jack edn }
 
 use crate::{core::*, model::*};
 

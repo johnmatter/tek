@@ -1,3 +1,5 @@
+//! Audio engine.
+
 use crate::core::*;
 
 submod!( device event factory ports );

@@ -1,3 +1,5 @@
+//! Command line option parser.
+
 use clap::{Parser, Subcommand};
 
 #[derive(Debug, Parser)]

@@ -1,3 +1,5 @@
+//! Handling of input events.
+
 use crate::{core::*, handle, App, AppFocus};
 
 pubmod!{ arranger chain focus mixer plugin sampler sequencer transport }

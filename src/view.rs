@@ -1,3 +1,5 @@
+//! Rendering of application to display.
+
 pub mod arranger;
 pub mod border;
 pub mod chain;

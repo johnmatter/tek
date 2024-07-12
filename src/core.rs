@@ -1,3 +1,5 @@
+//! Prelude.
+
 // Stdlib dependencies:
 pub(crate) use std::error::Error;
 pub(crate) use std::io::{stdout};

@@ -79,18 +79,3 @@ render!(TransportToolbar |self, buf, area| {
 
     ]).render(buf, area)
 });
-
-        // Record button/indicator
-        //&|buf: &mut Buffer, Rect { x, y, .. }: Rect|{
-            //"⏺ REC".blit(buf, x, y, Some(if self.record { red } else { dim }))
-        //},
-
-        //// Overdub button/indicator
-        //&|buf: &mut Buffer, Rect { x, y, .. }: Rect|{
-            //"⏺ DUB".blit(buf, x, y, Some(if self.overdub { yellow } else { dim }))
-        //},
-
-        //// Monitor button/indicator
-        //&|buf: &mut Buffer, Rect { x, y, .. }: Rect|{
-            //"⏺ MON".blit(buf, x, y, Some(if self.monitor { green } else { dim }))
-        //},

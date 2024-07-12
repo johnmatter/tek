@@ -1,3 +1,5 @@
+//! Application state.
+
 pub mod looper;
 pub mod mixer;
 pub mod phrase;
