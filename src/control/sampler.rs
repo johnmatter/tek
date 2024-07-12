@@ -5,15 +5,16 @@ pub fn handle (state: &mut Sampler, event: &AppEvent) -> Usually<bool> {
 }
 
 pub const KEYMAP: &'static [KeyBinding<Sampler>] = keymap!(Sampler {
-    [Up,        NONE, "cursor_up",   "move cursor up",           cursor_up],
-    [Down,      NONE, "cursor_down", "move cursor down",         cursor_down],
-    [Char('t'), NONE, "trigger",     "play current sample",      trigger],
-    [Enter,     NONE, "select",      "select item under cursor", select],
+    [Up,        NONE, "cursor_up",    "move cursor up",           cursor_up],
+    [Down,      NONE, "cursor_down",  "move cursor down",         cursor_down],
+    [Char('t'), NONE, "sample_play",  "play current sample",      trigger],
+    [Char('a'), NONE, "sample_add",   "add a new sample",         add_sample],
+    [Enter,     NONE, "sample_edit",  "edit selected sample",     edit_sample],
 });
 
 fn cursor_up (state: &mut Sampler) -> Usually<bool> {
     state.cursor.0 = if state.cursor.0 == 0 {
-        state.samples.len() - 1
+        state.mapped.len() - 1
     } else {
         state.cursor.0 - 1
     };
@@ -21,24 +22,25 @@ fn cursor_up (state: &mut Sampler) -> Usually<bool> {
 }
 
 fn cursor_down (state: &mut Sampler) -> Usually<bool> {
-    state.cursor.0 = (state.cursor.0 + 1) % state.samples.len();
+    state.cursor.0 = (state.cursor.0 + 1) % state.mapped.len();
     Ok(true)
 }
 
 fn trigger (state: &mut Sampler) -> Usually<bool> {
-    for (i, sample) in state.samples.values().enumerate() {
-        if i == state.cursor.0 {
-            state.voices.push(sample.play(0, &100.into()))
-        }
+    if let Some(sample) = state.sample() {
+        state.voices.push(sample.play(0, &100.into()))
     }
     Ok(true)
 }
 
-fn select (state: &mut Sampler) -> Usually<bool> {
-    for (i, _sample) in state.samples.values().enumerate() {
-        if i == state.cursor.0 {
-            //state.voices.push(sample.play(0))
-        }
+fn add_sample (state: &mut Sampler) -> Usually<bool> {
+    state.unmapped.push(Sample::new("", 0, 0, vec![]));
+    Ok(true)
+}
+
+fn edit_sample (state: &mut Sampler) -> Usually<bool> {
+    if let Some(sample) = state.sample() {
+        state.editing = Some(sample.clone());
     }
     Ok(true)
 }

@@ -1,12 +1,14 @@
 use crate::core::*;
 
 pub struct Sampler {
-    pub name:    String,
-    pub cursor:  (usize, usize),
-    pub samples: BTreeMap<u7, Arc<Sample>>,
-    pub voices:  Vec<Voice>,
-    pub ports:   JackPorts,
-    pub buffer:  Vec<Vec<f32>>,
+    pub name:     String,
+    pub cursor:   (usize, usize),
+    pub editing:  Option<Arc<Sample>>,
+    pub mapped:   BTreeMap<u7, Arc<Sample>>,
+    pub unmapped: Vec<Arc<Sample>>,
+    pub voices:   Vec<Voice>,
+    pub ports:    JackPorts,
+    pub buffer:   Vec<Vec<f32>>,
     pub output_gain: f32
 }
 render!(Sampler |self, buf, area| {
@@ -15,7 +17,7 @@ render!(Sampler |self, buf, area| {
     let title = format!(" {} ({})", self.name, self.voices.len());
     title.blit(buf, x+1, y, Some(style.white().bold().not_dim()))?;
     let mut width = title.len() + 2;
-    for (i, (note, sample)) in self.samples.iter().enumerate() {
+    for (i, (note, sample)) in self.mapped.iter().enumerate() {
         let style = if i == self.cursor.0 {
             Style::default().green()
         } else {
@@ -35,38 +37,15 @@ render!(Sampler |self, buf, area| {
         label2.blit(buf, x+3+label1.len()as u16, y1, Some(style))?;
         width = width.max(label1.len() + label2.len() + 4);
     }
-    let height = ((2 + self.samples.len()) as u16).min(height);
+    let height = ((2 + self.mapped.len()) as u16).min(height);
     Ok(Rect { x, y, width: (width as u16).min(area.width), height })
 });
 
 handle!(Sampler = crate::control::sampler::handle);
-//jack!(Sampler {
-    //process = Sampler::process,
-    //audio = {
-        //ins  = |s|Ok(s.jack.audio_ins.values().collect()),
-        //outs = |s|Ok(s.jack.audio_outs.values().collect()),
-    //}
-    //midi = {
-        //ins  = |s|Ok(s.jack.midi_ins.values().collect()),
-        //outs = |s|Ok(s.jack.midi_outs.values().collect()),
-    //}
-//});
 process!(Sampler = Sampler::process);
-//ports!(Sampler {
-    //audio: {
-        //ins:  |s|Ok(s.ports.audio_ins.values().collect()),
-        //outs: |s|Ok(s.ports.audio_outs.values().collect()),
-    //}
-    //midi: {
-        //ins:  |s|Ok(s.ports.midi_ins.values().collect()),
-        //outs: |s|Ok(s.ports.midi_outs.values().collect()),
-    //}
-//});
 
 impl Sampler {
-    pub fn new (
-        name: &str, samples: Option<BTreeMap<u7, Arc<Sample>>>,
-    ) -> Usually<JackDevice> {
+    pub fn new (name: &str, mapped: Option<BTreeMap<u7, Arc<Sample>>>) -> Usually<JackDevice> {
         Jack::new(name)?
             .midi_in("midi")
             .audio_in("recL")
@@ -74,14 +53,26 @@ impl Sampler {
             .audio_out("outL")
             .audio_out("outR")
             .run(|ports|Box::new(Self {
-                name:    name.into(),
-                cursor:  (0, 0),
-                samples: samples.unwrap_or(BTreeMap::new()),
-                voices:  vec![],
+                name:     name.into(),
+                cursor:   (0, 0),
+                editing:  None,
+                mapped:   mapped.unwrap_or_else(||BTreeMap::new()),
+                unmapped: vec![],
+                voices:   vec![],
                 ports,
-                buffer:  vec![vec![0.0;16384];2],
+                buffer:   vec![vec![0.0;16384];2],
                 output_gain: 0.5,
             }))
+    }
+
+    /// Immutable reference to sample at cursor.
+    pub fn sample (&self) -> Option<&Arc<Sample>> {
+        for (i, sample) in self.mapped.values().enumerate() {
+            if i == self.cursor.0 {
+                return Some(sample)
+            }
+        }
+        None
     }
 
     pub fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
@@ -96,7 +87,7 @@ impl Sampler {
         for RawMidi { time, bytes } in self.ports.midi_ins.get("midi").unwrap().iter(scope) {
             if let LiveEvent::Midi { message, .. } = LiveEvent::parse(bytes).unwrap() {
                 if let MidiMessage::NoteOn { ref key, ref vel } = message {
-                    if let Some(sample) = self.samples.get(key) {
+                    if let Some(sample) = self.mapped.get(key) {
                         self.voices.push(sample.play(time as usize, vel));
                     }
                 }
