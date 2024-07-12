@@ -22,10 +22,11 @@ See `demos/project.edn` for the initial contents of the session.
   * [ ] Customize key map
   * [ ] MIDI map
   * [ ] Scriptable
-* Save project
-  * [ ] Preserve layout
+* Save project:
+  * [ ] Preserve EDN layout
 * Samples:
   * [ ] Sample browser
+  * [ ] Sample editor
   * [ ] Envelope
   * [ ] Stretch sample to BPM
   * [ ] Set BPM to sample

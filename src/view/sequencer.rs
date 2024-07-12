@@ -111,7 +111,7 @@ impl<'a> SequencerView<'a> {
         };
         Self {
             phrase:      app.phrase(),
-            focused:     app.section == AppSection::Sequencer,
+            focused:     app.section == AppFocus::Sequencer,
             entered:     app.entered,
             ppq:         app.transport.ppq(),
             now:         app.transport.pulse(),

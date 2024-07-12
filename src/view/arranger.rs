@@ -14,7 +14,7 @@ pub struct ArrangerView<'a> {
 impl<'a> ArrangerView<'a> {
     pub fn new (app: &'a App, vertical: bool) -> Self {
         Self {
-            focused: app.section == AppSection::Arranger,
+            focused: app.section == AppFocus::Arranger,
             entered: app.entered,
             scenes:  &app.scenes,
             tracks:  &app.tracks,

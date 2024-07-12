@@ -18,7 +18,7 @@ impl<'a> ChainView<'a> {
         Self {
             direction,
             entered:  app.entered,
-            focused:  app.section == AppSection::Chain,
+            focused:  app.section == AppFocus::Chain,
             track:    match app.track_cursor {
                 0 => None,
                 _ => app.tracks.get(app.track_cursor - 1)
