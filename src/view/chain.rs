@@ -19,10 +19,7 @@ impl<'a> ChainView<'a> {
             direction,
             entered:  app.entered,
             focused:  app.section == AppFocus::Chain,
-            track:    match app.track_cursor {
-                0 => None,
-                _ => app.tracks.get(app.track_cursor - 1)
-            },
+            track:    app.arranger.track()
         }
     }
 }

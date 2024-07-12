@@ -3,57 +3,43 @@ use crate::{core::*, model::App};
 /// Key bindings for arranger section.
 pub const KEYMAP_ARRANGER: &'static [KeyBinding<App>] = keymap!(App {
     [Char('`'), NONE, "arranger_mode_switch", "switch the display mode", |app: &mut App| {
-        app.arranger_mode = !app.arranger_mode;
+        app.arranger.mode = !app.arranger.mode;
         Ok(true)
     }],
     [Up,    NONE, "arranger_cursor_up",    "move cursor up",    |app: &mut App| Ok(
-        match app.arranger_mode {
-            false => {app.prev_scene();true},
-            true  => {app.prev_track();true},
+        match app.arranger.mode {
+            false => {app.arranger.scene_prev();true},
+            true  => {app.arranger.track_prev();true},
         }
     )],
     [Down,  NONE, "arranger_cursor_down",  "move cursor down",  |app: &mut App| Ok(
-        match app.arranger_mode {
-            false => {app.next_scene();true},
-            true  => {app.next_track();true},
+        match app.arranger.mode {
+            false => {app.arranger.scene_next();true},
+            true  => {app.arranger.track_next();true},
         }
     )],
     [Left,  NONE, "arranger_cursor_left",  "move cursor left",  |app: &mut App| Ok(
-        match app.arranger_mode {
-            false => {app.prev_track();true},
-            true  => {app.prev_scene();true},
+        match app.arranger.mode {
+            false => {app.arranger.track_prev();true},
+            true  => {app.arranger.scene_prev();true},
         }
     )],
     [Right, NONE, "arranger_cursor_right", "move cursor right", |app: &mut App| Ok(
-        match app.arranger_mode {
-            false => {app.next_track();true},
-            true  => {app.next_scene();true}
-        }
-    )],
-    [Enter, NONE, "arranger_activate", "activate item at cursor", |app: &mut App| Ok(
-        if app.scene_cursor == 0 {
-            false
-        } else {
-            let scene = &app.scenes[app.scene_cursor - 1];
-            if app.track_cursor == 0 {
-                for (i, track) in app.tracks.iter_mut().enumerate() {
-                    track.sequence = scene.clips[i];
-                    track.reset = true;
-                }
-            } else {
-                let track = &mut app.tracks[app.track_cursor - 1];
-                track.sequence = scene.clips[app.track_cursor - 1];
-                track.reset = true;
-            };
-            true
+        match app.arranger.mode {
+            false => {app.arranger.track_next();true},
+            true  => {app.arranger.scene_next();true}
         }
     )],
     [Char('.'), NONE, "arranger_increment", "set next clip at cursor", |app: &mut App| {
-        app.next_phrase();
+        app.arranger.phrase_next();
         Ok(true)
     }],
     [Char(','), NONE, "arranger_decrement", "set previous clip at cursor", |app: &mut App| {
-        app.prev_phrase();
+        app.arranger.phrase_prev();
+        Ok(true)
+    }],
+    [Enter, NONE, "arranger_activate", "activate item at cursor", |app: &mut App| {
+        app.arranger.activate();
         Ok(true)
     }],
 });

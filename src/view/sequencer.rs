@@ -105,12 +105,9 @@ pub struct SequencerView<'a> {
 
 impl<'a> SequencerView<'a> {
     pub fn new (app: &'a App) -> Self {
-        let track  = match app.track_cursor {
-            0 => None,
-            _ => app.tracks.get(app.track_cursor - 1)
-        };
+        let track = app.arranger.track();
         Self {
-            phrase:      app.phrase(),
+            phrase:      app.arranger.phrase(),
             focused:     app.section == AppFocus::Sequencer,
             entered:     app.entered,
             ppq:         app.transport.ppq(),
@@ -120,7 +117,7 @@ impl<'a> SequencerView<'a> {
             time_zoom:   app.seq_buf.time_zoom,
             note_cursor: app.note_cursor,
             note_start:  app.note_start,
-            notes_in:    if let Some(track) = track { &track.notes_in } else { &[false;128] },
+            notes_in:    if let Some(track) = track { &track.notes_in  } else { &[false;128] },
             notes_out:   if let Some(track) = track { &track.notes_out } else { &[false;128] },
         }
     }

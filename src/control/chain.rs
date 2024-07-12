@@ -9,20 +9,18 @@ pub const KEYMAP_CHAIN: &'static [KeyBinding<App>] = keymap!(App {
         Ok(true)
     }],
     [Left,  NONE, "chain_cursor_left", "move cursor left", |app: &mut App| {
-        if let Some((_, track)) = app.track_mut() {
+        if let Some(track) = app.arranger.track_mut() {
             track.device = track.device.saturating_sub(1);
-            Ok(true)
-        } else {
-            Ok(false)
+            return Ok(true)
         }
+        Ok(false)
     }],
     [Right, NONE, "chain_cursor_right", "move cursor right", |app: &mut App| {
-        if let Some((_, track)) = app.track_mut() {
+        if let Some(track) = app.arranger.track_mut() {
             track.device = (track.device + 1).min(track.devices.len().saturating_sub(1));
-            Ok(true)
-        } else {
-            Ok(false)
+            return Ok(true)
         }
+        Ok(false)
     }],
     [Char('`'), NONE, "chain_mode_switch", "switch the display mode", |app: &mut App| {
         app.chain_mode = !app.seq_mode;

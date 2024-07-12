@@ -14,12 +14,17 @@ pub struct ArrangerView<'a> {
 impl<'a> ArrangerView<'a> {
     pub fn new (app: &'a App, vertical: bool) -> Self {
         Self {
+            vertical,
             focused: app.section == AppFocus::Arranger,
             entered: app.entered,
-            scenes:  &app.scenes,
-            tracks:  &app.tracks,
-            cursor:  (app.track_cursor, app.scene_cursor),
-            vertical
+            scenes:  &app.arranger.scenes,
+            tracks:  &app.arranger.tracks,
+            cursor:  match app.arranger.selected {
+                ArrangerFocus::Mix        => (0, 0),
+                ArrangerFocus::Scene(s)   => (0, s + 1),
+                ArrangerFocus::Track(t)   => (t + 1, 0),
+                ArrangerFocus::Clip(t, s) => (t + 1, s + 1),
+            },
         }
     }
 }
@@ -100,8 +105,7 @@ impl<'a> ArrangerView<'a> {
                         let hi = (track_index + 1 == self.cursor.0) && (scene_index + 1 == self.cursor.1);
                         let style = Some(Nord::style_hi(self.focused, hi));
                         let y = 1 + y + 2 * scene_index as u16;
-                        "┊".blit(buf, x, y, Some(Style::default().dim()))?;
-                        "┊".blit(buf, x, y + 1, Some(Style::default().dim()))?;
+                        "┊".blit(buf, x, y + 1, style)?;
                         label.blit(buf, x, y, style)?;
                     }
                     if track_index + 1 == self.cursor.0 {

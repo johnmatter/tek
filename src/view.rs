@@ -9,8 +9,8 @@ submod! {
 render!(App |self, buf, area| {
     Split::down([
         &self.transport,
-        &ArrangerView::new(&self, !self.arranger_mode),
-        &If(self.track_cursor > 0, &Split::right([
+        &ArrangerView::new(&self, !self.arranger.mode),
+        &If(self.arranger.selected.is_clip(), &Split::right([
             &ChainView::vertical(&self),
             &SequencerView::new(&self),
         ]))

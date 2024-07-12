@@ -1,46 +1,5 @@
 use crate::{core::*, model::*};
 
-impl App {
-    pub fn next_track (&mut self) {
-        self.track_cursor = self.tracks.len().min(self.track_cursor + 1); 
-    }
-    pub fn prev_track (&mut self) {
-        self.track_cursor = self.track_cursor.saturating_sub(1); 
-    }
-    pub fn new_track_name (&self) -> String {
-        format!("Track {}", self.tracks.len() + 1)
-    }
-    pub fn add_track (&mut self, name: Option<&str>) -> Usually<&mut Track> {
-        self.tracks.push(match name {
-            Some(name) => Track::new(name, None, None)?,
-            None       => Track::new(&self.new_track_name(), None, None)?
-        });
-        self.track_cursor = self.tracks.len();
-        Ok(&mut self.tracks[self.track_cursor - 1])
-    }
-    pub fn del_track (&mut self) -> Usually<bool> {
-        if self.tracks.len() > 0 {
-            let track = self.tracks.remove(self.track_cursor);
-            self.track_cursor = self.track_cursor.saturating_sub(1);
-            track.midi_out.map(|port|self.client().unregister_port(port)).transpose()?;
-            return Ok(true)
-        }
-        Ok(false)
-    }
-    pub fn track (&self) -> Option<(usize, &Track)> {
-        match self.track_cursor { 0 => None, _ => {
-            let id = self.track_cursor as usize - 1;
-            self.tracks.get(id).map(|t|(id, t))
-        } }
-    }
-    pub fn track_mut (&mut self) -> Option<(usize, &mut Track)> {
-        match self.track_cursor { 0 => None, _ => {
-            let id = self.track_cursor as usize - 1;
-            self.tracks.get_mut(id).map(|t|(id, t))
-        } }
-    }
-}
-
 /// A sequencer track.
 pub struct Track {
     pub name:       String,
@@ -72,7 +31,7 @@ pub struct Track {
 }
 
 impl Track {
-    fn new (
+    pub fn new (
         name:    &str,
         phrases: Option<Vec<Phrase>>,
         devices: Option<Vec<JackDevice>>,
