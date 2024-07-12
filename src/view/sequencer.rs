@@ -1,4 +1,4 @@
-use crate::{core::*,model::*};
+use crate::{core::*,model::*,view::*};
 
 pub struct BufferedSequencerView {
     pub ppq:        usize,
@@ -79,6 +79,7 @@ impl BufferedSequencerView {
 
 pub struct SequencerView<'a> {
     focused:     bool,
+    entered:     bool,
     /// Displayed phrase
     phrase:      Option<&'a Phrase>,
     /// Resolution of MIDI sequence
@@ -111,6 +112,7 @@ impl<'a> SequencerView<'a> {
         Self {
             phrase:      app.phrase(),
             focused:     app.section == AppSection::Sequencer,
+            entered:     app.entered,
             ppq:         app.timebase.ppq() as usize,
             now:         app.timebase.frame_to_pulse(app.playhead as f64) as usize,
             time_cursor: app.time_cursor,
@@ -126,9 +128,11 @@ impl<'a> SequencerView<'a> {
 
 impl<'a> Render for SequencerView<'a> {
     fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
-        let bg = if self.focused { Color::Rgb(20, 45, 5) } else { Color::Reset };
-        fill_bg(buf, area, bg);
+        fill_bg(buf, area, Nord::bg_lo(self.focused, self.entered));
         self.horizontal_draw(buf, area)?;
+        if self.focused && self.entered {
+            Corners(Style::default().green().not_dim()).draw(buf, area)?;
+        }
         Ok(area)
     }
 }

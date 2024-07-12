@@ -24,6 +24,8 @@ handle!{
 
 fn handle_focused (state: &mut App, e: &AppEvent) -> Usually<bool> {
     match state.section {
+        AppSection::Transport =>
+            Ok(false),
         AppSection::Arranger =>
             handle_keymap(state, e, crate::control::arranger::KEYMAP_ARRANGER),
         AppSection::Sequencer =>

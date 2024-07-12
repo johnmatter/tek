@@ -3,6 +3,7 @@
 //#![feature(fn_traits)]
 //#![feature(unboxed_closures)]
 #![allow(macro_expanded_macro_exports_accessed_by_absolute_paths)]
+#![allow(ambiguous_glob_reexports)]
 
 extern crate clap;
 extern crate jack as _jack;

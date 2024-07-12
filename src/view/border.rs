@@ -99,6 +99,7 @@ pub struct LozengeDotted(pub Style);
 pub struct Quarter(pub Style);
 pub struct QuarterV(pub Style);
 pub struct Chamfer(pub Style);
+pub struct Corners(pub Style);
 
 border! {
     Lozenge {
@@ -145,6 +146,14 @@ border! {
         "🭂" "▔" "🭍"
         "▎"     "🮇"
         "🭓" "▁" "🭞"
+        fn style (&self) -> Option<Style> {
+            Some(self.0)
+        }
+    },
+    Corners {
+        "🬆" "" "🬊"
+        ""     ""
+        "🬱" "" "🬵"
         fn style (&self) -> Option<Style> {
             Some(self.0)
         }

@@ -24,37 +24,6 @@ impl<'a> ArrangerView<'a> {
             vertical
         }
     }
-    fn track_names (&self) -> Vec<&'a str> {
-        let mut track_names = vec!["Mix"];
-        for track in self.tracks.iter() {
-            track_names.push(track.name.as_str());
-        }
-        track_names
-    }
-    fn track_widths (&self) -> Vec<u16> {
-        self.track_names()
-            .iter()
-            .map(|name|(name.len() as u16).max(10) + 3)
-            .collect()
-    }
-    fn bg_color_lo (&self) -> Color {
-        if self.focused && self.entered {
-            Color::Rgb(25, 60, 15)
-        } else if self.focused {
-            Color::Rgb(20, 45, 5)
-        } else {
-            Color::Reset
-        }
-    }
-    fn bg_color_hi (&self) -> Color {
-        if self.focused && self.entered {
-            Color::Rgb(30, 90, 25)
-        } else if self.focused {
-            Color::Rgb(25, 60, 15)
-        } else {
-            Color::Reset
-        }
-    }
 }
 
 impl<'a> Render for ArrangerView<'a> {
@@ -64,7 +33,7 @@ impl<'a> Render for ArrangerView<'a> {
         } else {
             self.tracks.len() as u16 * 2
         });
-        fill_bg(buf, area, self.bg_color_lo());
+        fill_bg(buf, area, Nord::bg_lo(self.focused, self.entered));
         area = if self.vertical {
             self.draw_vertical(buf, area)
         } else {
@@ -73,7 +42,7 @@ impl<'a> Render for ArrangerView<'a> {
         if self.focused {
             //HELP.blit(buf, area.x + 2, area.y + area.height - 1, Some(Style::default().dim()))?;
             if self.entered {
-                QuarterV(Style::default().green().dim()).draw(buf, area)?;
+                Corners(Style::default().green().not_dim()).draw(buf, area)?;
             }
         }
         Ok(area)
@@ -81,45 +50,6 @@ impl<'a> Render for ArrangerView<'a> {
 }
 
 impl<'a> ArrangerView<'a> {
-
-    fn vertical_clips (&self, buf: &mut Buffer, x: u16, y: u16, height: u16, track: usize) -> Usually<u16> {
-        let mut index = 0;
-        let mut width = 10;
-        loop {
-            if index >= self.scenes.len() {
-                break
-            }
-            if y + index as u16 >= height {
-                break
-            }
-            width = 10.max(if let Some(scene) = self.scenes.get(index) {
-                let hi = (track + 1 == self.cursor.0) &&
-                         (index + 1 == self.cursor.1);
-                let style = Some(highlight(self.focused, hi));
-                let clip  = scene.clips.get(track);
-                let index = index as u16;
-                let label = if let Some(Some(clip)) = clip {
-                    if let Some(phrase) = self.tracks[track].phrases.get(*clip) {
-                        format!("{} {}", if self.tracks[track].sequence == Some(*clip) {
-                            ""
-                        } else {
-                            " "
-                        }, phrase.name)
-                    } else {
-                        format!("    ???   ")
-                    }
-                } else {
-                    format!(" ·········")
-                };
-                label.blit(buf, x, y + index, style)?;
-                label.len() as u16
-            } else {
-                0u16
-            });
-            index = index + 1;
-        }
-        Ok(width)
-    }
 
     fn draw_vertical (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
 
@@ -140,7 +70,7 @@ impl<'a> ArrangerView<'a> {
                     "⯈".blit(buf, x+1, y, style)?;
                     scene.name.blit(buf, x + 2, y, style)?;
                 }
-                let width = 2+self.scenes.iter()
+                let width = 2 + self.scenes.iter()
                     .map(|x|&x.name).fold(0, |x,y|x.max(y.len() as u16+1));
                 Ok(Rect { width, ..area })
             },
@@ -180,20 +110,13 @@ impl<'a> ArrangerView<'a> {
                         //width = width.max(2label.len() as u16 + 3);
                     }
                     if track_index + 1 == self.cursor.0 {
+                        let bg = Nord::bg_hi(self.focused, self.entered);
                         if self.cursor.1 == 0 {
                             let y = area.y;
-                            fill_bg(buf, Rect { x, y, width, height: 1 }, if self.focused {
-                                Color::Rgb(30, 90, 25)
-                            } else {
-                                Color::Rgb(25, 60, 15)
-                            })
+                            fill_bg(buf, Rect { x, y, width, height: 1 }, bg)
                         } else {
                             let y = 1 + area.y + 2 * (self.cursor.1 as u16 - 1);
-                            fill_bg(buf, Rect { x, y, width, height: 2 }, if self.focused {
-                                Color::Rgb(30, 90, 25)
-                            } else {
-                                Color::Rgb(25, 60, 15)
-                            })
+                            fill_bg(buf, Rect { x, y, width, height: 2 }, bg)
                         }
                     };
                     x = x + width as u16;
@@ -202,9 +125,7 @@ impl<'a> ArrangerView<'a> {
             }
         ]).render(buf, area);
     }
-}
 
-impl<'a> ArrangerView<'a> {
     fn draw_horizontal (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
         let style1 = Some(Style::default().bold().not_dim());
         let style2 = Some(Style::default().not_dim());

@@ -1,12 +1,13 @@
 pub mod chain;
 pub mod arranger;
-pub mod sampler;
 pub mod sequencer;
 pub mod transport;
 pub mod plugin;
 pub mod border;
+pub mod theme;
 
 pub use self::border::*;
+pub use self::theme::*;
 pub use self::transport::TransportView;
 pub use self::arranger::*;
 pub use self::chain::ChainView;
