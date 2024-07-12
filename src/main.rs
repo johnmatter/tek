@@ -1,3 +1,5 @@
+//! ***Tek*** is a MIDI sequencer, sampler, and audio plugin host for the Linux terminal.
+
 //#[global_allocator]
 //static A: rlsf::SmallGlobalTlsf = rlsf::SmallGlobalTlsf::new();
 //#![feature(fn_traits)]
