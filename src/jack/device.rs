@@ -1,6 +1,8 @@
+//! Wrap JACK-enabled [Device]s.
+
 use super::*;
 
-/// A Device bound to a JACK client and a set of ports.
+/// A [Device] bound to a JACK client and a set of ports.
 pub struct JackDevice {
     /// The active JACK client of this device.
     pub client: DynamicAsyncClient,

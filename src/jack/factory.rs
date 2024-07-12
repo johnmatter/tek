@@ -1,3 +1,4 @@
+//! Encapsulate and run [Device]s as [JackDevice]s.
 use super::*;
 
 /// `JackDevice` factory. Creates JACK `Client`s, performs port registration

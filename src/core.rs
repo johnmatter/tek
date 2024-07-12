@@ -71,6 +71,7 @@ pub use crate::{submod, pubmod, render, handle, process, phrase, keymap, ports};
 // Reexport JACK proto-lib:
 pub use crate::jack::*;
 
+/// Run the main loop.
 pub fn run <T> (state: Arc<RwLock<T>>) -> Usually<Arc<RwLock<T>>>
     where T: Render + Handle + Send + Sync + Sized + 'static
 {

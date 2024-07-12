@@ -1,9 +1,14 @@
+//! JACK event handling.
+
 use super::*;
 
+/// Notification handler used by the [Jack] factory
+/// when constructing [JackDevice]s.
 pub type DynamicNotifications =
     Notifications<Box<dyn Fn(AppEvent) + Send + Sync>>;
 
 #[derive(Debug)]
+/// Event enum for JACK events in [AppEvent].
 pub enum JackEvent {
     ThreadInit,
     Shutdown(ClientStatus, String),
@@ -17,6 +22,7 @@ pub enum JackEvent {
     XRun,
 }
 
+/// Generic notification handler that emits [AppEvent]::Jack([JackEvent])s.
 pub struct Notifications<T: Fn(AppEvent) + Send>(pub T);
 
 impl<T: Fn(AppEvent) + Send> NotificationHandler for Notifications<T> {

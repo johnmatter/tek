@@ -21,7 +21,7 @@ impl TransportFocus {
     }
 }
 
-/// Stored and displays time-related state.
+/// Stores and displays time-related state.
 pub struct TransportToolbar {
     /// Enable metronome?
     pub metronome: bool,

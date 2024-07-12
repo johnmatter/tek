@@ -1,6 +1,8 @@
+//! Handling JACK ports.
 use super::*;
 
 #[derive(Default)]
+/// Collection of JACK ports as [AudioIn]/[AudioOut]/[MidiIn]/[MidiOut].
 pub struct JackPorts {
     pub audio_ins:  BTreeMap<String, Port<AudioIn>>,
     pub midi_ins:   BTreeMap<String, Port<MidiIn>>,
@@ -9,11 +11,12 @@ pub struct JackPorts {
 }
 
 #[derive(Default)]
+/// Collection of JACK ports as [Unowned].
 pub struct UnownedJackPorts {
-    pub audio_ins:  BTreeMap<String, Port<::jack::Unowned>>,
-    pub midi_ins:   BTreeMap<String, Port<::jack::Unowned>>,
-    pub audio_outs: BTreeMap<String, Port<::jack::Unowned>>,
-    pub midi_outs:  BTreeMap<String, Port<::jack::Unowned>>,
+    pub audio_ins:  BTreeMap<String, Port<Unowned>>,
+    pub midi_ins:   BTreeMap<String, Port<Unowned>>,
+    pub audio_outs: BTreeMap<String, Port<Unowned>>,
+    pub midi_outs:  BTreeMap<String, Port<Unowned>>,
 }
 
 impl JackPorts {
