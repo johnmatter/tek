@@ -1,5 +1,6 @@
 use crate::{core::*, model::{App, TransportFocus}};
 
+/// Key bindings for transport toolbar.
 pub const KEYMAP_TRANSPORT: &'static [KeyBinding<App>] = keymap!(App {
     [Left,  NONE, "transport_prev", "select previous control",  |app: &mut App| Ok({
         app.transport.selected.prev();

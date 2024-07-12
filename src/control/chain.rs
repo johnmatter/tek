@@ -1,5 +1,6 @@
 use crate::{core::*, model::App};
 
+/// Key bindings for chain section.
 pub const KEYMAP_CHAIN: &'static [KeyBinding<App>] = keymap!(App {
     [Up,    NONE, "chain_cursor_up",   "move cursor up", |_: &mut App| {
         Ok(true)

@@ -1,5 +1,6 @@
 use crate::{core::*, model::{App, AppFocus}};
 
+/// Generic key bindings for views that support focus.
 pub const KEYMAP_FOCUS: &'static [KeyBinding<App>] = keymap!(App {
     [Char(';'), NONE, "command", "open command palette", |app: &mut App| {
         app.modal = Some(Box::new(crate::view::HelpModal::new()));

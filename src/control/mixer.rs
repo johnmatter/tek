@@ -10,7 +10,7 @@ use crate::{core::*, model::*};
     //("Ins/Del", "Add/remove track"),
 //];
 
-pub fn handle (state: &mut Mixer, event: &AppEvent) -> Usually<bool> {
+pub fn handle_mixer (state: &mut Mixer, event: &AppEvent) -> Usually<bool> {
     if let AppEvent::Input(crossterm::event::Event::Key(event)) = event {
 
         match event.code {

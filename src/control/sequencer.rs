@@ -1,5 +1,6 @@
 use crate::{core::*, model::App};
 
+/// Key bindings for phrase editor.
 pub const KEYMAP_SEQUENCER: &'static [KeyBinding<App>] = keymap!(App {
     [Up,    NONE, "seq_cursor_up",    "move cursor up", |app: &mut App| {
         app.note_cursor = app.note_cursor.saturating_sub(1);

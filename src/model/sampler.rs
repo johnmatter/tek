@@ -41,7 +41,7 @@ render!(Sampler |self, buf, area| {
     Ok(Rect { x, y, width: (width as u16).min(area.width), height })
 });
 
-handle!(Sampler = crate::control::sampler::handle);
+handle!(Sampler = crate::control::handle_sampler);
 process!(Sampler = Sampler::process);
 
 impl Sampler {

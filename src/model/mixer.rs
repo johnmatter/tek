@@ -7,7 +7,7 @@ pub struct Mixer {
     pub selected_column: usize,
 }
 //render!(Mixer = crate::view::mixer::render);
-handle!(Mixer = crate::control::mixer::handle);
+handle!(Mixer = crate::control::handle_mixer);
 process!(Mixer = process);
 
 impl Mixer {

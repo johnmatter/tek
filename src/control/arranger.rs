@@ -1,5 +1,6 @@
 use crate::{core::*, model::App};
 
+/// Key bindings for arranger section.
 pub const KEYMAP_ARRANGER: &'static [KeyBinding<App>] = keymap!(App {
     [Char('`'), NONE, "arranger_mode_switch", "switch the display mode", |app: &mut App| {
         app.arranger_mode = !app.arranger_mode;

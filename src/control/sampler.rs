@@ -1,10 +1,11 @@
 use crate::{core::*, model::*};
 
-pub fn handle (state: &mut Sampler, event: &AppEvent) -> Usually<bool> {
-    handle_keymap(state, event, KEYMAP)
+pub fn handle_sampler (state: &mut Sampler, event: &AppEvent) -> Usually<bool> {
+    handle_keymap(state, event, KEYMAP_SAMPLER)
 }
 
-pub const KEYMAP: &'static [KeyBinding<Sampler>] = keymap!(Sampler {
+/// Key bindings for sampler device.
+pub const KEYMAP_SAMPLER: &'static [KeyBinding<Sampler>] = keymap!(Sampler {
     [Up,        NONE, "cursor_up",    "move cursor up",           cursor_up],
     [Down,      NONE, "cursor_down",  "move cursor down",         cursor_down],
     [Char('t'), NONE, "sample_play",  "play current sample",      trigger],

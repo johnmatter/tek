@@ -2,7 +2,7 @@
 
 use crate::{core::*, handle, App, AppFocus};
 
-pubmod!{ arranger chain focus mixer plugin sampler sequencer transport }
+submod!{ arranger chain focus mixer plugin sampler sequencer transport }
 
 handle!{
     App |self, e| {
@@ -16,10 +16,10 @@ handle!{
         }
         Ok(if self.entered {
             handle_focused(self, e)?
-                || handle_keymap(self, e, KEYMAP)?
+                || handle_keymap(self, e, KEYMAP_GLOBAL)?
                 || handle_keymap(self, e, crate::control::focus::KEYMAP_FOCUS)?
         } else {
-            handle_keymap(self, e, KEYMAP)?
+            handle_keymap(self, e, KEYMAP_GLOBAL)?
                 || handle_keymap(self, e, crate::control::focus::KEYMAP_FOCUS)?
                 || handle_focused(self, e)?
         })
@@ -51,7 +51,8 @@ fn handle_device (state: &mut App, e: &AppEvent) -> Usually<bool> {
         .map(|x|x.unwrap_or(false))
 }
 
-pub const KEYMAP: &'static [KeyBinding<App>] = keymap!(App {
+/// Global key bindings.
+pub const KEYMAP_GLOBAL: &'static [KeyBinding<App>] = keymap!(App {
     [Char(' '), NONE, "play_toggle",    "play or pause",    |app: &mut App| {
         app.transport.toggle_play()?;
         Ok(true)

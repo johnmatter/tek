@@ -15,7 +15,7 @@ pub struct Plugin {
     pub ports:    JackPorts,
 }
 render!(Plugin = crate::view::plugin::render);
-handle!(Plugin = crate::control::plugin::handle);
+handle!(Plugin = crate::control::handle_plugin);
 process!(Plugin = Plugin::process);
 
 pub enum PluginKind {
