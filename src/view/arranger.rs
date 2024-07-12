@@ -11,8 +11,6 @@ pub struct ArrangerView<'a> {
     vertical: bool,
 }
 
-const HELP: &'static str = "[C-t] Add track  [C-a] Add scene  [v] Show/hide track";
-
 impl<'a> ArrangerView<'a> {
     pub fn new (app: &'a App, vertical: bool) -> Self {
         Self {
@@ -39,11 +37,8 @@ impl<'a> Render for ArrangerView<'a> {
         } else {
             self.draw_horizontal(buf, area)
         }?;
-        if self.focused {
-            //HELP.blit(buf, area.x + 2, area.y + area.height - 1, Some(Style::default().dim()))?;
-            if self.entered {
-                Corners(Style::default().green().not_dim()).draw(buf, area)?;
-            }
+        if self.focused && self.entered {
+            Corners(Style::default().green().not_dim()).draw(buf, area)?;
         }
         Ok(area)
     }
@@ -62,7 +57,7 @@ impl<'a> ArrangerView<'a> {
                     if y + 2 * scene_index as u16 >= height {
                         break
                     }
-                    let style = Some(highlight(
+                    let style = Some(Nord::style_hi(
                         self.focused,
                         (0 == self.cursor.0) && (scene_index + 1 == self.cursor.1)
                     ).bold());
@@ -82,7 +77,7 @@ impl<'a> ArrangerView<'a> {
                     if x >= width {
                         break
                     }
-                    let mut width = 16u16;
+                    let width = 16u16;
                     track.name.blit(buf, x, y, Some(Style::default().bold()))?;
                     for (scene_index, scene) in self.scenes.iter().enumerate() {
                         if y + 2 * scene_index as u16 >= height {
@@ -90,11 +85,8 @@ impl<'a> ArrangerView<'a> {
                         }
                         let label = if let Some(Some(clip)) = scene.clips.get(track_index) {
                             if let Some(phrase) = track.phrases.get(*clip) {
-                                format!("{} {}", if track.sequence == Some(*clip) {
-                                    ""
-                                } else {
-                                    "┊"
-                                }, phrase.name)
+                                let icon = match track.sequence { Some(_) => "", None => "┊" };
+                                format!("{icon} {}", phrase.name)
                             } else {
                                 format!("    ???   ")
                             }
@@ -102,12 +94,11 @@ impl<'a> ArrangerView<'a> {
                             format!("┊ ········")
                         };
                         let hi = (track_index + 1 == self.cursor.0) && (scene_index + 1 == self.cursor.1);
-                        let style = Some(highlight(self.focused, hi));
+                        let style = Some(Nord::style_hi(self.focused, hi));
                         let y = 1 + y + 2 * scene_index as u16;
                         "┊".blit(buf, x, y, Some(Style::default().dim()))?;
                         "┊".blit(buf, x, y + 1, Some(Style::default().dim()))?;
                         label.blit(buf, x, y, style)?;
-                        //width = width.max(2label.len() as u16 + 3);
                     }
                     if track_index + 1 == self.cursor.0 {
                         let bg = Nord::bg_hi(self.focused, self.entered);
@@ -305,25 +296,11 @@ impl<'a> ArrangerView<'a> {
                             x3 = x3.max(label.len() as u16)
                         }
                     }
-                    x2 = x2 + x3;
-
-                    x2 = x2 + 1;
+                    x2 = x2 + x3 + 1;
                 }
                 Ok(Rect { x, y, height, width: x2 })
             },
         ]).render(buf, area)
-    }
-}
-
-fn highlight (focused: bool, highlight: bool) -> Style {
-    if highlight {
-        if focused {
-            Style::default().yellow().not_dim()
-        } else {
-            Style::default().yellow().dim()
-        }
-    } else {
-        Style::default()
     }
 }
 

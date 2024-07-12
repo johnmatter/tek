@@ -77,10 +77,6 @@ pub fn run <T> (state: Arc<RwLock<T>>) -> Usually<Arc<RwLock<T>>>
     terminal_teardown()?;
     Ok(state)
 }
-pub trait Run: Render + Handle + Send + Sync + Sized + 'static {
-    fn run (self) -> Usually<Arc<RwLock<Self>>> { run(Arc::new(RwLock::new(self))) }
-}
-impl<T: Render + Handle + Send + Sync + Sized + 'static> Run for T {}
 
 /// Set up panic hook
 pub fn panic_hook_setup () {

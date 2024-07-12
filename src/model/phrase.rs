@@ -44,11 +44,6 @@ impl App {
         let clip = (*scene.clips.get(track_id)?)?;
         self.track_mut()?.1.phrases.get_mut(clip)
     }
-    fn phrase_id (&self) -> Option<usize> {
-        let (track_id, _) = self.track()?;
-        let (_, scene) = self.scene()?;
-        *scene.clips.get(track_id)?
-    }
 }
 
 /// Define a MIDI phrase.

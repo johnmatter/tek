@@ -29,6 +29,16 @@ pub trait Theme {
             Color::Reset
         }
     }
+
+    fn style_hi (focused: bool, highlight: bool) -> Style {
+        if highlight && focused {
+            Style::default().yellow().not_dim()
+        }  else if highlight {
+            Style::default().yellow().dim()
+        } else {
+            Style::default()
+        }
+    }
 }
 
 pub struct Nord;
