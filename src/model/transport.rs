@@ -1,11 +1,7 @@
 use crate::core::*;
 
 #[derive(PartialEq)]
-pub enum TransportFocus {
-    BPM,
-    Quant,
-    Sync,
-}
+pub enum TransportFocus { BPM, Quant, Sync }
 
 impl TransportFocus {
     pub fn prev (&mut self) {
