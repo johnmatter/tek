@@ -5,6 +5,20 @@ pub(crate) use ratatui::layout::Rect;
 pub(crate) use ratatui::buffer::{Buffer, Cell};
 use ratatui::widgets::WidgetRef;
 
+pub fn fill_fg (buf: &mut Buffer, area: Rect, color: Color) {
+    let Rect { x, y, width, height } = area;
+    for y in y..y+height {
+        if y >= buf.area.height {
+            break
+        }
+        for x in x..x+width {
+            if x >= buf.area.width {
+                break
+            }
+            buf.get_mut(x, y).set_fg(color);
+        }
+    }
+}
 pub fn fill_bg (buf: &mut Buffer, area: Rect, color: Color) {
     let Rect { x, y, width, height } = area;
     for y in y..y+height {
@@ -16,6 +30,20 @@ pub fn fill_bg (buf: &mut Buffer, area: Rect, color: Color) {
                 break
             }
             buf.get_mut(x, y).set_bg(color);
+        }
+    }
+}
+pub fn fill_char (buf: &mut Buffer, area: Rect, c: char) {
+    let Rect { x, y, width, height } = area;
+    for y in y..y+height {
+        if y >= buf.area.height {
+            break
+        }
+        for x in x..x+width {
+            if x >= buf.area.width {
+                break
+            }
+            buf.get_mut(x, y).set_char(c);
         }
     }
 }
