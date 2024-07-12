@@ -1,9 +1,9 @@
-use crate::{core::*,view::*,model::{App, AppSection}};
+use crate::core::*;
 
 pub struct TransportToolbar {
-    mode:         bool,
-    pub focused:      bool,
-    pub entered:      bool,
+    pub mode:     bool,
+    pub focused:  bool,
+    pub entered:  bool,
     /// Current sample rate, tempo, and PPQ.
     pub timebase: Arc<Timebase>,
     /// JACK transport handle.

@@ -18,6 +18,15 @@ impl App {
         self.track_cursor = self.tracks.len();
         Ok(&mut self.tracks[self.track_cursor - 1])
     }
+    pub fn del_track (&mut self) -> Usually<bool> {
+        if self.tracks.len() > 0 {
+            let track = self.tracks.remove(self.track_cursor);
+            self.track_cursor = self.track_cursor.saturating_sub(1);
+            track.midi_out.map(|port|self.client().unregister_port(port)).transpose()?;
+            return Ok(true)
+        }
+        Ok(false)
+    }
     pub fn track (&self) -> Option<(usize, &Track)> {
         match self.track_cursor { 0 => None, _ => {
             let id = self.track_cursor as usize - 1;

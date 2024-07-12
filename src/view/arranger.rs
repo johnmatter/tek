@@ -228,7 +228,7 @@ impl<'a> ArrangerView<'a> {
                         " DEL ".blit(buf, area.x, area.y + y, style2)?;
                     } else if y % 2 == 1 {
                         let index = y as usize / 2;
-                        if let Some(track) = self.tracks.get(index) {
+                        if let Some(_) = self.tracks.get(index) {
                             " DEL ".blit(buf, area.x, area.y + y, style4)?;
                         } else {
                             area.height = y;
@@ -247,7 +247,7 @@ impl<'a> ArrangerView<'a> {
                         " GAIN ".blit(buf, area.x, area.y + y, style2)?;
                     } else if y % 2 == 1 {
                         let index = y as usize / 2;
-                        if let Some(track) = self.tracks.get(index) {
+                        if let Some(_) = self.tracks.get(index) {
                             " +0.0 ".blit(buf, area.x, area.y + y, style4)?;
                         } else {
                             area.height = y;

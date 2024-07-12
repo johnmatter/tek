@@ -4,12 +4,8 @@ pub(crate) use std::io::{stdout};
 pub(crate) use std::thread::{spawn, JoinHandle};
 pub(crate) use std::time::Duration;
 pub(crate) use std::collections::BTreeMap;
-pub(crate) use std::sync::atomic::{Ordering, AtomicBool, AtomicUsize};
-pub(crate) use std::sync::{
-    Arc,
-    Mutex, MutexGuard,
-    RwLock, LockResult, TryLockResult, RwLockReadGuard, RwLockWriteGuard
-};
+pub(crate) use std::sync::atomic::{Ordering, AtomicBool};
+pub(crate) use std::sync::{Arc, Mutex, RwLock, LockResult, RwLockReadGuard, RwLockWriteGuard};
 
 // Non-stdlib dependencies:
 pub(crate) use microxdg::XdgApp;

@@ -2,7 +2,7 @@ use crate::core::*;
 pub(crate) use ratatui::prelude::CrosstermBackend;
 pub(crate) use ratatui::style::{Stylize, Style, Color};
 pub(crate) use ratatui::layout::Rect;
-pub(crate) use ratatui::buffer::{Buffer, Cell};
+pub(crate) use ratatui::buffer::Buffer;
 use ratatui::widgets::WidgetRef;
 
 pub fn fill_fg (buf: &mut Buffer, area: Rect, color: Color) {

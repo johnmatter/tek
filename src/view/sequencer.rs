@@ -210,8 +210,7 @@ impl<'a> SequencerView<'a> {
     fn horizontal_keys (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
         let note0 = self.note_start;
         let not_dim = Style::default().not_dim();
-        let black = not_dim.black();
-        let Rect { x, y, width, height } = area;
+        let Rect { x, y, height, .. } = area;
         let height = height.min(128);
         let h = height.saturating_sub(3);
         for index in 0..h {
