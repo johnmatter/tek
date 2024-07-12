@@ -1,6 +1,6 @@
 use crate::{core::*, handle, App, AppSection};
 
-pubmod!{ arranger chain mixer plugin sampler sequencer }
+pubmod!{ arranger chain focus mixer plugin sampler sequencer transport }
 
 handle!{
     App |self, e| {
@@ -15,10 +15,10 @@ handle!{
         Ok(if self.entered {
             handle_focused(self, e)?
                 || handle_keymap(self, e, KEYMAP)?
-                || handle_keymap(self, e, KEYMAP_FOCUS)?
+                || handle_keymap(self, e, crate::control::focus::KEYMAP_FOCUS)?
         } else {
             handle_keymap(self, e, KEYMAP)?
-                || handle_keymap(self, e, KEYMAP_FOCUS)?
+                || handle_keymap(self, e, crate::control::focus::KEYMAP_FOCUS)?
                 || handle_focused(self, e)?
         })
     }
@@ -27,13 +27,14 @@ handle!{
 fn handle_focused (state: &mut App, e: &AppEvent) -> Usually<bool> {
     match state.section {
         AppSection::Transport =>
-            Ok(false),
+            handle_keymap(state, e, crate::control::transport::KEYMAP_TRANSPORT),
         AppSection::Arranger =>
             handle_keymap(state, e, crate::control::arranger::KEYMAP_ARRANGER),
         AppSection::Sequencer =>
             handle_keymap(state, e, crate::control::sequencer::KEYMAP_SEQUENCER),
         AppSection::Chain => Ok(if state.entered {
-            handle_device(state, e)? || handle_keymap(state, e, crate::control::chain::KEYMAP_CHAIN)?
+            handle_device(state, e)? ||
+            handle_keymap(state, e, crate::control::chain::KEYMAP_CHAIN)?
         } else {
             handle_keymap(state, e, crate::control::chain::KEYMAP_CHAIN)? || handle_device(state, e)?
         })
@@ -48,32 +49,7 @@ fn handle_device (state: &mut App, e: &AppEvent) -> Usually<bool> {
         .map(|x|x.unwrap_or(false))
 }
 
-pub const KEYMAP_FOCUS: &'static [KeyBinding<App>] = keymap!(App {
-    [Char(';'), NONE, "command", "open command palette", |app: &mut App| {
-        app.modal = Some(Box::new(crate::view::HelpModal::new()));
-        Ok(true)
-    }],
-    [Tab, NONE,  "focus_next", "focus next area",     focus_next],
-    [Tab, SHIFT, "focus_prev", "focus previous area", focus_prev],
-    [Esc, NONE,  "focus_exit", "unfocus", |app: &mut App|{
-        app.entered = false;
-        Ok(true)
-    }],
-    [Enter, NONE, "focus_enter", "activate item at cursor", |app: &mut App|{
-        app.entered = true;
-        Ok(true)
-    }],
-});
-
 pub const KEYMAP: &'static [KeyBinding<App>] = keymap!(App {
-    [Up,   NONE, "focus_prev", "focus previous area", |app: &mut App|match app.track_cursor {
-        0 => {app.section = AppSection::Arranger;Ok(true)},
-        _ => focus_prev(app)
-    }],
-    [Down, NONE, "focus_next", "focus next area",     |app: &mut App|match app.track_cursor {
-        0 => {app.section = AppSection::Chain;Ok(true)},
-        _ => focus_next(app)
-    }],
     [Char(' '), NONE, "play_toggle",    "play or pause",    |app: &mut App| {
         app.transport.toggle_play()?;
         Ok(true)
@@ -144,15 +120,3 @@ pub const KEYMAP: &'static [KeyBinding<App>] = keymap!(App {
         Ok(true)
     }],
 });
-
-fn focus_next (app: &mut App) -> Usually<bool> {
-    app.section.next();
-    app.transport.focused = app.section == AppSection::Transport;
-    Ok(true)
-}
-
-fn focus_prev (app: &mut App) -> Usually<bool> {
-    app.section.prev();
-    app.transport.focused = app.section == AppSection::Transport;
-    Ok(true)
-}

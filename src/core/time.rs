@@ -4,11 +4,11 @@ use atomic_float::AtomicF64;
 /// Keeps track of global time units.
 pub struct Timebase {
     /// Frames per second
-    rate: AtomicF64,
+    pub rate: AtomicF64,
     /// Beats per minute
-    bpm:  AtomicF64,
+    pub bpm:  AtomicF64,
     /// Ticks per beat
-    ppq:  AtomicF64,
+    pub ppq:  AtomicF64,
 }
 impl Default for Timebase {
     fn default () -> Self {

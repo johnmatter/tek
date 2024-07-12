@@ -13,7 +13,7 @@ pub use self::track::Track;
 pub use self::sampler::{Sampler, Sample, read_sample_data};
 pub use self::mixer::Mixer;
 pub use self::plugin::{Plugin, PluginKind, lv2::LV2Plugin};
-pub use self::transport::TransportToolbar;
+pub use self::transport::{TransportToolbar, TransportFocus};
 
 use crate::{core::*, view::*};
 
