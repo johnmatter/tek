@@ -9,7 +9,7 @@ submod! {
 render!(App |self, buf, area| {
     Split::down([
         &self.transport,
-        &ArrangerView::new(&self, !self.arranger.mode),
+        &self.arranger,
         &If(self.arranger.selected.is_clip(), &Split::right([
             &ChainView::vertical(&self),
             &SequencerView::new(&self),
