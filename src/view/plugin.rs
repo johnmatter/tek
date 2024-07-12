@@ -1,6 +1,6 @@
 use crate::{core::*, model::*};
 
-pub fn render (state: &Plugin, buf: &mut Buffer, area: Rect)
+pub fn render_plugin (state: &Plugin, buf: &mut Buffer, area: Rect)
     -> Usually<Rect>
 {
     let Rect { x, y, height, .. } = area;

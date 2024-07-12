@@ -43,6 +43,7 @@ impl App {
     }
 }
 
+/// A collection of phrases to play on each track.
 pub struct Scene {
     pub name:  String,
     pub clips: Vec<Option<usize>>,

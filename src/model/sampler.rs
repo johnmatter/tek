@@ -1,5 +1,6 @@
 use crate::core::*;
 
+/// The sampler plugin plays sounds.
 pub struct Sampler {
     pub name:     String,
     pub cursor:   (usize, usize),

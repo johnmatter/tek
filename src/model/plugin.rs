@@ -1,11 +1,8 @@
 use crate::core::*;
 
-pub mod lv2;
-pub mod vst2;
-pub mod vst3;
+submod! { lv2 vst2 vst3 }
 
-use self::lv2::*;
-
+/// A plugin device.
 pub struct Plugin {
     pub name:     String,
     pub path:     Option<String>,
@@ -14,10 +11,11 @@ pub struct Plugin {
     pub mapping:  bool,
     pub ports:    JackPorts,
 }
-render!(Plugin = crate::view::plugin::render);
+render!(Plugin = crate::view::render_plugin);
 handle!(Plugin = crate::control::handle_plugin);
 process!(Plugin = Plugin::process);
 
+/// Supported plugin formats.
 pub enum PluginKind {
     LV2(LV2Plugin),
     VST2 {

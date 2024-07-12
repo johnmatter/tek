@@ -41,6 +41,7 @@ impl App {
     }
 }
 
+/// A sequencer track.
 pub struct Track {
     pub name:       String,
     /// Play input through output.

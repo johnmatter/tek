@@ -1,5 +1,6 @@
 use crate::core::*;
 
+/// TODO: audio mixer.
 pub struct Mixer {
     pub name:            String,
     pub tracks:          Vec<MixerTrack>,
@@ -31,7 +32,7 @@ impl Mixer {
     }
 }
 
-pub fn process (
+fn process (
     _: &mut Mixer,
     _: &Client,
     _: &ProcessScope
@@ -39,6 +40,7 @@ pub fn process (
     Control::Continue
 }
 
+/// TODO: A track in the mixer. (Integrate with [crate::model::Track]?)
 pub struct MixerTrack {
     pub name:              String,
     pub channels:          u8,

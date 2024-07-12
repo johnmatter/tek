@@ -10,6 +10,7 @@ use ::livi::{
     event::LV2AtomSequence,
 };
 
+/// A LV2 plugin.
 pub struct LV2Plugin {
     pub world:        World,
     pub instance:     Instance,

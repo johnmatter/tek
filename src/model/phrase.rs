@@ -60,6 +60,7 @@ impl App {
 pub type PhraseData = Vec<Vec<MidiMessage>>;
 
 #[derive(Debug)]
+/// A MIDI sequence.
 pub struct Phrase {
     pub name:   String,
     pub length: usize,
