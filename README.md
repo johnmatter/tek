@@ -10,7 +10,7 @@ See `demos/project.edn` for the initial contents of the session.
 * Rust toolchain
 * JACK or Pipewire
 
-## Recommended
+### Recommended
 
 * MIDI controller
 * Samples at ~/Lab/Music/pak

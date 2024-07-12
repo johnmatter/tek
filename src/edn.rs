@@ -59,6 +59,28 @@ impl App {
                     Some(Edn::Symbol("track")) => {
                         Track::load_edn(self, &items[1..])?;
                     },
+                    Some(Edn::Symbol("midi-in")) => {
+                        self.midi_ins = items[1..].iter().map(|x|match x {
+                            Edn::Str(n) => n.to_string(),
+                            _ => panic!("unexpected midi-in")
+                        }).collect::<Vec<_>>();
+                    },
+                    Some(Edn::Symbol("audio-out")) => {
+                        let client = self.client();
+                        self.audio_outs = items[1..].iter().map(|x|match x {
+                            Edn::Str(n) => n.to_string(),
+                            _ => panic!("unexpected midi-in")
+                        }).collect::<Vec<_>>()
+                            .iter()
+                            .map(|name|client
+                                .ports(Some(name), None, PortFlags::empty())
+                                .get(0)
+                                .map(|name|client.port_by_name(name)))
+                            .flatten()
+                            .filter_map(|x|x)
+                            .map(Arc::new)
+                            .collect();
+                    },
                     _ => panic!("unexpected edn: {:?}", items.get(0))
                 }
             },
