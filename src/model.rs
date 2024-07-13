@@ -1,8 +1,8 @@
 //! Application state.
 
-use crate::{core::*, devices::{arranger::*, sequencer::*}};
+use crate::{core::*, devices::{arranger::*, sequencer::*, transport::*}};
 
-submod! { axis looper mixer phrase plugin sampler scene track transport }
+submod! { axis looper mixer phrase plugin scene track }
 
 /// Root of application state.
 pub struct App {

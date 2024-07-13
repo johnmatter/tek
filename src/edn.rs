@@ -13,8 +13,7 @@
 //! * [Sample::load_edn]
 //! * [LV2Plugin::load_edn]
 
-use crate::{core::*, model::*, App};
-
+use crate::{core::*, model::*, App, devices::sampler::{Sampler, Sample, read_sample_data}};
 use clojure_reader::{edn::{read, Edn}, error::Error as EdnError};
 
 /// EDN parsing helper.

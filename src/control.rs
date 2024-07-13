@@ -2,7 +2,7 @@
 
 use crate::{core::*, handle, App, AppFocus};
 
-submod!{ chain focus mixer plugin sampler transport }
+submod!{ chain focus mixer plugin }
 
 handle!{
     App |self, e| {
@@ -29,7 +29,7 @@ handle!{
 fn handle_focused (state: &mut App, e: &AppEvent) -> Usually<bool> {
     match state.section {
         AppFocus::Transport =>
-            handle_keymap(state, e, crate::control::transport::KEYMAP_TRANSPORT),
+            handle_keymap(state, e, crate::devices::transport::KEYMAP_TRANSPORT),
         AppFocus::Arranger =>
             handle_keymap(state, e, crate::devices::arranger::KEYMAP_ARRANGER),
         AppFocus::Sequencer =>

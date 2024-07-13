@@ -1,1 +1,1 @@
-crate::core::pubmod! { sequencer arranger }
+crate::core::pubmod! { arranger sampler sequencer transport }
