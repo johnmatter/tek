@@ -32,15 +32,15 @@ impl<'a> Render for ChainView<'a> {
                 Direction::Right => area.width = area.width.min(10),
             }
             fill_bg(buf, area, Nord::bg_lo(self.focused, self.entered));
-            let area = self.direction
+            let (area, areas) = self.direction
                 .split_focus(0, track.devices.as_slice(), if self.focused {
                     Style::default().green().dim()
                 } else {
                     Style::default().dim()
                 })
-                .render(buf, area)?;
+                .render_areas(buf, area)?;
             if self.focused && self.entered {
-                Corners(Style::default().green().not_dim()).draw(buf, area)?;
+                Corners(Style::default().green().not_dim()).draw(buf, areas[0])?;
             }
             Ok(area)
         } else {

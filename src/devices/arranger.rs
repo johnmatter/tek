@@ -120,12 +120,14 @@ impl Arranger {
     }
 
     fn draw_vertical (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+        let bg_hi = Nord::bg_hier(self.focused, self.entered);
+        let bg_lo = Nord::bg_hi(self.focused, self.entered);
 
         return Split::right([
 
             // Scene column
             &|buf: &mut Buffer, area: Rect|{
-                let Rect { x, y, height, .. } = area;
+                let Rect { x, y, width, height } = area;
                 for (scene_index, scene) in self.scenes.iter().enumerate() {
                     if y + 2 * scene_index as u16 >= height {
                         break
@@ -140,6 +142,14 @@ impl Arranger {
                         });
                     if playing { "" } else { " " }.blit(buf, x+1, y, style)?;
                     scene.name.blit(buf, x + 2, y, style)?;
+                    if self.selected.scene() == Some(scene_index) {
+                        let bg = if self.selected == ArrangerFocus::Scene(scene_index) {
+                            bg_hi
+                        } else {
+                            bg_lo
+                        };
+                        fill_bg(buf, Rect { x, y, width, height: 2 }, bg)
+                    }
                 }
                 let width = 2 + self.scenes.iter()
                     .map(|x|&x.name).fold(0, |x,y|x.max(y.len() as u16+1));
@@ -155,7 +165,6 @@ impl Arranger {
                     }
                     let width = 16u16;
                     track.name.blit(buf, x, y, Some(Style::default().bold()))?;
-                    let bg = Nord::bg_hi(self.focused, self.entered);
                     for (scene_index, scene) in self.scenes.iter().enumerate() {
                         if y + 2 * scene_index as u16 >= height {
                             break
@@ -175,11 +184,13 @@ impl Arranger {
                         "┊".blit(buf, x, y + 1, style)?;
                         label.blit(buf, x, y, style)?;
                         if self.selected == ArrangerFocus::Clip(track_index, scene_index) {
-                            fill_bg(buf, Rect { x, y, width, height: 2 }, bg)
+                            fill_bg(buf, Rect { x: area.x, y, width: area.width, height: 2 }, bg_lo);
+                            fill_bg(buf, Rect { x, y: area.y, width, height: area.height }, bg_lo);
+                            fill_bg(buf, Rect { x, y, width, height: 2 }, bg_hi);
                         }
                     }
                     if self.selected == ArrangerFocus::Track(track_index) {
-                        fill_bg(buf, Rect { x, y: area.y, width, height: 1 }, bg)
+                        fill_bg(buf, Rect { x, y: area.y, width, height: 1 }, bg_hi)
                     }
                     x = x + width as u16;
                 }
@@ -524,11 +535,18 @@ impl ArrangerFocus {
     }
     pub fn track_prev (&mut self) {
         *self = match self {
-            Self::Mix        => Self::Mix,
-            Self::Scene(s)   => Self::Scene(*s),
-            Self::Track(0)   => Self::Mix,
-            Self::Track(t)   => Self::Track(*t - 1),
-            Self::Clip(t, s) => Self::Clip(t.saturating_sub(1), *s),
+            Self::Mix      => Self::Mix,
+            Self::Scene(s) => Self::Scene(*s),
+            Self::Track(t) => if *t == 0 {
+                Self::Mix
+            } else {
+                Self::Track(*t - 1)
+            },
+            Self::Clip(t, s) => if *t == 0 {
+                Self::Scene(*s)
+            } else {
+                Self::Clip(t.saturating_sub(1), *s)
+            }
         }
     }
 }
@@ -545,18 +563,25 @@ impl ArrangerFocus {
     pub fn scene_next (&mut self, last_scene: usize) {
         *self = match self {
             Self::Mix        => Self::Scene(0),
-            Self::Track(t)   => Self::Scene(*t),
+            Self::Track(t)   => Self::Clip(*t, 0),
             Self::Scene(s)   => Self::Scene(last_scene.min(*s + 1)),
             Self::Clip(t, s) => Self::Clip(*t, last_scene.min(*s + 1)),
         }
     }
     pub fn scene_prev (&mut self) {
         *self = match self {
-            Self::Mix        => Self::Mix,
-            Self::Track(t)   => Self::Track(*t),
-            Self::Scene(0)   => Self::Mix,
-            Self::Scene(s)   => Self::Scene(*s - 1),
-            Self::Clip(t, s) => Self::Clip(*t, s.saturating_sub(1)),
+            Self::Mix      => Self::Mix,
+            Self::Track(t) => Self::Track(*t),
+            Self::Scene(s) => if *s == 0 {
+                Self::Mix
+            } else {
+                Self::Scene(*s - 1)
+            },
+            Self::Clip(t, s) => if *s == 0 {
+                Self::Track(*t)
+            } else {
+                Self::Clip(*t, s.saturating_sub(1))
+            }
         }
     }
 }

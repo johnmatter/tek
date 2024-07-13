@@ -10,6 +10,16 @@ pub trait Theme {
     const YELLOW: Color;
     const GREEN:  Color;
 
+    fn bg_hier (focused: bool, entered: bool) -> Color {
+        if focused && entered {
+            Self::BG3
+        } else if focused {
+            Self::BG2
+        } else {
+            Self::BG1
+        }
+    }
+
     fn bg_hi (focused: bool, entered: bool) -> Color {
         if focused && entered {
             Self::BG2

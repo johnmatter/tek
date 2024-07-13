@@ -51,11 +51,9 @@ impl<'a, const N: usize> Split<'a, N> {
     pub fn right (items: [&'a (dyn Render + Sync);N]) -> Self {
         Self(Direction::Right, items)
     }
-}
-
-impl<'a, const N: usize> Render for Split<'a, N> {
-    fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+    pub fn render_areas (&self, buf: &mut Buffer, area: Rect) -> Usually<(Rect, Vec<Rect>)> {
         let Rect { mut x, mut y, mut width, mut height } = area;
+        let mut areas = vec![];
         for item in self.1 {
             if width == 0 || height == 0 {
                 break
@@ -70,9 +68,16 @@ impl<'a, const N: usize> Render for Split<'a, N> {
                     x = x + result.width;
                     width = width.saturating_sub(result.width);
                 },
-            }
+            };
+            areas.push(area);
         }
-        Ok(area)
+        Ok((area, areas))
+    }
+}
+
+impl<'a, const N: usize> Render for Split<'a, N> {
+    fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+        Ok(self.render_areas(buf, area)?.0)
     }
 }
 
@@ -80,16 +85,16 @@ type Renderables<'a> = &'a [JackDevice];
 
 pub struct SplitFocus<'a>(pub Direction, pub usize, pub Renderables<'a>, pub Style);
 
-impl<'a> Render for SplitFocus<'a> {
-    fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+impl<'a> SplitFocus<'a> {
+    pub fn render_areas (&self, buf: &mut Buffer, area: Rect) -> Usually<(Rect, Vec<Rect>)> {
         let Rect { mut x, mut y, mut width, mut height } = area;
-        let mut results = vec![];
+        let mut areas = vec![];
         for item in self.2.iter() {
             if width == 0 || height == 0 {
                 break
             }
             let result = item.render(buf, Rect { x, y, width, height })?;
-            results.push(result);
+            areas.push(result);
             match self.0 {
                 Direction::Down => {
                     y = y + result.height;
@@ -100,11 +105,14 @@ impl<'a> Render for SplitFocus<'a> {
                     width = width.saturating_sub(result.width);
                 },
             }
+            Lozenge(self.3).draw(buf, result)?;
         }
-        results
-            .get(self.1)
-            .map(|focused|Lozenge(self.3).draw(buf, Rect { width, ..*focused }))
-            .transpose()?;
-        Ok(area)
+        Ok((area, areas))
+    }
+}
+
+impl<'a> Render for SplitFocus<'a> {
+    fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+        Ok(self.render_areas(buf, area)?.0)
     }
 }
