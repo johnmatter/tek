@@ -3,26 +3,30 @@ use crate::{core::*, model::App};
 /// Key bindings for phrase editor.
 pub const KEYMAP_SEQUENCER: &'static [KeyBinding<App>] = keymap!(App {
     [Up,    NONE, "seq_cursor_up",    "move cursor up", |app: &mut App| {
-        app.sequencer.note_cursor = app.sequencer.note_cursor.saturating_sub(1);
+        match app.sequencer.entered {
+            true  => { app.sequencer.note_axis.point_dec(); },
+            false => { app.sequencer.note_axis.start_dec(); },
+        }
         Ok(true)
     }],
-    [Down,  NONE, "seq_cursor_down",  "move cursor up", |app: &mut App| {
-        app.sequencer.note_cursor = app.sequencer.note_cursor + 1;
+    [Down,  NONE, "seq_cursor_down",  "move cursor down", |app: &mut App| {
+        match app.sequencer.entered {
+            true  => { app.sequencer.note_axis.point_inc(); },
+            false => { app.sequencer.note_axis.start_inc(); },
+        }
         Ok(true)
     }],
     [Left,  NONE, "seq_cursor_left",  "move cursor up", |app: &mut App| {
-        if app.sequencer.entered {
-            app.sequencer.time_cursor = app.sequencer.time_cursor.saturating_sub(1);
-        } else {
-            app.sequencer.time_start = app.sequencer.time_start.saturating_sub(1);
+        match app.sequencer.entered {
+            true  => { app.sequencer.time_axis.point_dec(); },
+            false => { app.sequencer.time_axis.start_dec(); },
         }
         Ok(true)
     }],
     [Right, NONE, "seq_cursor_right", "move cursor up", |app: &mut App| {
-        if app.sequencer.entered {
-            app.sequencer.time_cursor = app.sequencer.time_cursor + 1;
-        } else {
-            app.sequencer.time_start = app.sequencer.time_start + 1;
+        match app.sequencer.entered {
+            true  => { app.sequencer.time_axis.point_inc(); },
+            false => { app.sequencer.time_axis.start_inc(); },
         }
         Ok(true)
     }],
@@ -35,4 +39,3 @@ pub const KEYMAP_SEQUENCER: &'static [KeyBinding<App>] = keymap!(App {
 //    [CapsLock,  NONE,  "advance",         "Toggle auto advance",      nop],
 //    [Char('w'), NONE,  "rest",            "Advance by note duration", nop],
 });
-

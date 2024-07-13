@@ -11,7 +11,7 @@ pub const KEYMAP_ARRANGER: &'static [KeyBinding<App>] = keymap!(App {
             false => app.arranger.scene_prev(),
             true  => app.arranger.track_prev(),
         };
-        app.sequencer.phrase = app.arranger.phrase().map(Clone::clone);
+        app.sequencer.show(app.arranger.phrase())?;
         Ok(true)
     }],
     [Down,  NONE, "arranger_cursor_down",  "move cursor down",  |app: &mut App| {
@@ -19,7 +19,7 @@ pub const KEYMAP_ARRANGER: &'static [KeyBinding<App>] = keymap!(App {
             false => app.arranger.scene_next(),
             true  => app.arranger.track_next(),
         };
-        app.sequencer.phrase = app.arranger.phrase().map(Clone::clone);
+        app.sequencer.show(app.arranger.phrase())?;
         Ok(true)
     }],
     [Left,  NONE, "arranger_cursor_left",  "move cursor left",  |app: &mut App| {
@@ -27,7 +27,7 @@ pub const KEYMAP_ARRANGER: &'static [KeyBinding<App>] = keymap!(App {
             false => app.arranger.track_prev(),
             true  => app.arranger.scene_prev(),
         };
-        app.sequencer.phrase = app.arranger.phrase().map(Clone::clone);
+        app.sequencer.show(app.arranger.phrase())?;
         Ok(true)
     }],
     [Right, NONE, "arranger_cursor_right", "move cursor right", |app: &mut App| {
@@ -35,7 +35,7 @@ pub const KEYMAP_ARRANGER: &'static [KeyBinding<App>] = keymap!(App {
             false => app.arranger.track_next(),
             true  => app.arranger.scene_next()
         };
-        app.sequencer.phrase = app.arranger.phrase().map(Clone::clone);
+        app.sequencer.show(app.arranger.phrase())?;
         Ok(true)
     }],
     [Char('.'), NONE, "arranger_increment", "set next clip at cursor", |app: &mut App| {

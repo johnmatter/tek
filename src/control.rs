@@ -78,11 +78,11 @@ pub const KEYMAP_GLOBAL: &'static [KeyBinding<App>] = keymap!(App {
         Ok(true)
     }],
     [Char('='), NONE, "zoom_in",  "show fewer ticks per block",  |app: &mut App| {
-        app.sequencer.time_zoom = prev_note_length(app.sequencer.time_zoom);
+        app.sequencer.time_axis.scale_mut(&prev_note_length);
         Ok(true)
     }],
     [Char('-'), NONE, "zoom_out", "show more ticks per block", |app: &mut App| {
-        app.sequencer.time_zoom = next_note_length(app.sequencer.time_zoom);
+        app.sequencer.time_axis.scale_mut(&next_note_length);
         Ok(true)
     }],
     [Char('x'), NONE, "extend", "double the current clip",   |app: &mut App| {

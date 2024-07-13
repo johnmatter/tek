@@ -1,6 +1,6 @@
 //! Application state.
 
-submod! { arranger looper mixer phrase plugin sampler sequencer scene track transport }
+submod! { axis arranger looper mixer phrase plugin sampler sequencer scene track transport }
 
 use crate::core::*;
 
@@ -71,7 +71,7 @@ process!(App |self, _client, scope| {
             &self.transport.timebase,
             self.transport.playing,
             self.transport.started,
-            self.transport.quant,
+            self.transport.quant as usize,
             reset,
             &scope,
             (current_frames as usize, self.chunk_size),

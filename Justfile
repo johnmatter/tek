@@ -4,3 +4,6 @@ status:
   cargo c
   cloc --by-file src/
   git status
+push:
+  git push -u codeberg main
+  git push -u origin main

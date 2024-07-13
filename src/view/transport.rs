@@ -48,7 +48,7 @@ render!(TransportToolbar |self, buf, area| {
         // Quantization
         &|buf: &mut Buffer, Rect { x, y, .. }: Rect|{
             "QUANT".blit(buf, x, y, Some(not_dim))?;
-            let width = ppq_to_name(*quant).blit(buf, x, y + 1, Some(not_dim_bold))?.width;
+            let width = ppq_to_name(*quant as u16).blit(buf, x, y + 1, Some(not_dim_bold))?.width;
             let area  = Rect { x, y, width: (width + 2).max(10), height: 2 };
             if self.focused && self.entered && self.selected == TransportFocus::Quant {
                 corners.draw(buf, Rect { x: area.x - 1, ..area })?;
@@ -59,7 +59,7 @@ render!(TransportToolbar |self, buf, area| {
         // Clip launch sync
         &|buf: &mut Buffer, Rect { x, y, .. }: Rect|{
             "SYNC".blit(buf, x, y, Some(not_dim))?;
-            let width = ppq_to_name(*sync).blit(buf, x, y + 1, Some(not_dim_bold))?.width;
+            let width = ppq_to_name(*sync as u16).blit(buf, x, y + 1, Some(not_dim_bold))?.width;
             let area  = Rect { x, y, width: (width + 2).max(10), height: 2 };
             if self.focused && self.entered && self.selected == TransportFocus::Sync {
                 corners.draw(buf, Rect { x: area.x - 1, ..area })?;

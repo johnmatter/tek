@@ -80,7 +80,7 @@ pub fn run <T> (state: Arc<RwLock<T>>) -> Usually<Arc<RwLock<T>>>
     terminal_setup()?;
     panic_hook_setup();
     let main_thread = main_thread(&exited, &state)?;
-    main_thread.join().unwrap();
+    main_thread.join().expect("main thread failed");
     terminal_teardown()?;
     Ok(state)
 }

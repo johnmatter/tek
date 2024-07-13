@@ -24,12 +24,13 @@ impl Sequencer {
             Style::default()
         }
     }
-    fn index_to_color (&self, index: usize, default: Color) -> Color {
-        if self.notes_in[index] && self.notes_out[index] {
+    fn index_to_color (&self, index: u16, default: Color) -> Color {
+        let index = index as usize;
+        if self.keys_in[index] && self.keys_out[index] {
             Color::Yellow
-        } else if self.notes_in[index] {
+        } else if self.keys_in[index] {
             Color::Red
-        } else if self.notes_out[index] {
+        } else if self.keys_out[index] {
             Color::Green
         } else {
             default
@@ -44,166 +45,77 @@ impl Sequencer {
 
     fn horizontal_draw (&self, buf: &mut Buffer, area: Rect) -> Usually<()> {
         self.horizontal_keys(buf, area)?;
-        self.horizontal_quant(buf, area)?;
-        self.horizontal_timer(buf, area, &self.phrase)?;
-        self.horizontal_lanes(buf, area, &self.phrase)?;
+        if let Some(ref phrase) = self.phrase {
+            self.horizontal_timer(buf, area, phrase)?;
+        }
+        self.horizontal_notes(buf, area)?;
         self.horizontal_cursor(buf, area)?;
+        self.horizontal_quant(buf, area)?;
         Ok(())
     }
 
+    fn horizontal_notes (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+        let area = Rect {
+            x:      area.x + Self::H_KEYS_OFFSET,
+            y:      area.y + 1,
+            width:  area.width - Self::H_KEYS_OFFSET,
+            height: area.height - 1
+        };
+        buffer_update(buf, area, &|cell, x, y|{
+            let src_x = (x + self.time_axis.start) * self.time_axis.scale;
+            let src_y = y + self.note_axis.start;
+            if src_x < self.buffer.area.width && src_y < self.buffer.area.height {
+                let src = self.buffer.get(src_x, src_y);
+                cell.set_symbol(src.symbol());
+                cell.set_fg(src.fg);
+            }
+        });
+        Ok(area)
+    }
+
+    fn horizontal_keys (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+        let area = Rect {
+            x: area.x,
+            y: area.y + 1,
+            width: 2,
+            height: area.height - 2
+        };
+        buffer_update(buf, area, &|cell, x, y|{
+            *cell = self.keys.get(x, y % 6).clone()
+        });
+        Ok(area)
+    }
+
     fn horizontal_quant (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
-        let quant = ppq_to_name(self.time_zoom);
+        let quant = ppq_to_name(self.time_axis.scale);
         let quant_x = area.x + area.width - 1 - quant.len() as u16;
         let quant_y = area.y + area.height - 2;
         quant.blit(buf, quant_x, quant_y, self.style_focus())
     }
 
     fn horizontal_cursor (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
-        let (time, note) = (self.time_cursor, self.note_cursor);
-        let x = area.x + Self::H_KEYS_OFFSET + time as u16;
-        let y = area.y + 1 + note as u16 / 2;
-        let c = if note % 2 == 0 { "▀" } else { "▄" };
-        c.blit(buf, x, y, self.style_focus())
+        if let (Some(time), Some(note)) = (self.time_axis.point, self.note_axis.point) {
+            let x = area.x + Self::H_KEYS_OFFSET + time as u16;
+            let y = area.y + 1 + note as u16 / 2;
+            let c = if note % 2 == 0 { "▀" } else { "▄" };
+            c.blit(buf, x, y, self.style_focus())
+        } else {
+            Ok(Rect::default())
+        }
     }
 
     fn horizontal_timer (
-        &self, buf: &mut Buffer, area: Rect, phrase: &Option<Arc<RwLock<Phrase>>>
+        &self, buf: &mut Buffer, area: Rect, phrase: &RwLock<Phrase>
     ) -> Usually<Rect> {
-        if let Some(phrase) = phrase {
-            let phrase = phrase.read().unwrap();
-            let (time0, time_z, now) = (self.time_start, self.time_zoom, self.now % phrase.length);
-            let Rect { x, width, .. } = area;
-            for x in x+Self::H_KEYS_OFFSET..x+width {
-                let step = (time0 + (x-Self::H_KEYS_OFFSET) as usize) * time_z;
-                let next_step = (time0 + (x-Self::H_KEYS_OFFSET) as usize + 1) * time_z;
-                let style = Self::style_timer_step(now, step, next_step);
-                "-".blit(buf, x, area.y, Some(style))?;
-            }
+        let phrase = phrase.read().unwrap();
+        let (time0, time_z, now) = (self.time_axis.start, self.time_axis.scale, self.now % phrase.length);
+        let Rect { x, width, .. } = area;
+        for x in x+Self::H_KEYS_OFFSET..x+width {
+            let step = (time0 + (x-Self::H_KEYS_OFFSET)) * time_z;
+            let next_step = (time0 + (x-Self::H_KEYS_OFFSET) + 1) * time_z;
+            let style = Self::style_timer_step(now, step as usize, next_step as usize);
+            "-".blit(buf, x, area.y, Some(style))?;
         }
         return Ok(Rect { x: area.x, y: area.y, width: area.width, height: 1 })
-    }
-
-    fn horizontal_keys (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
-        let note0 = self.note_start;
-        let not_dim = Style::default().not_dim();
-        let Rect { x, y, height, .. } = area;
-        let height = height.min(128);
-        let h = height.saturating_sub(3);
-        for index in 0..h {
-            let y = y + h - index;
-            let key1 = buf.get_mut(x + 1, y);
-            key1.set_char('▄');
-            key1.set_style(not_dim);
-            let (fg, bg) = match index % 6 {
-                0 => (Color::White, Color::Black),
-                1 => (Color::White, Color::Black),
-                2 => (Color::White, Color::White),
-                3 => (Color::Black, Color::White),
-                4 => (Color::Black, Color::White),
-                5 => (Color::Black, Color::White),
-                _ => { unreachable!(); }
-            };
-            key1.set_fg(self.index_to_color(index as usize * 2,     fg));
-            key1.set_bg(self.index_to_color(index as usize * 2 + 1, bg));
-            let key2 = buf.get_mut(x + 2, y);
-            key2.set_char('▄');
-            key2.set_style(not_dim);
-            key2.set_fg(self.index_to_color(index as usize * 2,     Color::White));
-            key2.set_bg(self.index_to_color(index as usize * 2 + 1, Color::White));
-            //for x in x+Self::H_KEYS_OFFSET..x+width-1 {
-                //let cell = buf.get_mut(x, y);
-                //cell.set_char('░');
-                //cell.set_style(black);
-            //}
-            let note_a = note0 + (index * 2) as usize;
-            if note_a % 12 == 0 {
-                let octave = format!("C{}", (note_a / 12) as i8 - 2);
-                octave.blit(buf, x + 3, y, None)?;
-                continue
-            }
-            let note_b = note0 + (index * 2) as usize;
-            if note_b % 12 == 0 {
-                let octave = format!("C{}", (note_b / 12) as i8 - 2);
-                octave.blit(buf, x + 3, y, None)?;
-                continue
-            }
-        }
-        Ok(area)
-    }
-
-    fn horizontal_lanes (
-        &self, buf: &mut Buffer, area: Rect, phrase: &Option<Arc<RwLock<Phrase>>>
-    ) -> Usually<Rect> {
-        if let Some(phrase) = phrase {
-            let Rect { x, y, width, height } = area;
-            let phrase = phrase.read().unwrap();
-            let now    = self.now % phrase.length;
-            let ppq    = self.ppq;
-            let time_z = self.time_zoom;
-            let time0  = self.time_start;
-            let note0  = self.note_start;
-            let dim    = Style::default().dim();
-            let offset = Self::H_KEYS_OFFSET;
-            let phrase_area = Rect { x: x + offset, y, width: width - offset, height: height - 2 };
-            let mut steps = Vec::with_capacity(phrase_area.width as usize);
-            for x in phrase_area.x .. phrase_area.x + phrase_area.width {
-                let x0 = x.saturating_sub(phrase_area.x) as usize;
-                let step = (0 + time0 + x0) * time_z;
-                let next = (1 + time0 + x0) * time_z;
-                if step >= phrase.length {
-                    break
-                }
-                let style = Self::style_timer_step(now, step, next);
-                let cell = buf.get_mut(x, area.y);
-                cell.set_char('-');
-                cell.set_style(style);
-                steps.push((x, step, next));
-                for y in phrase_area.y .. phrase_area.y + phrase_area.height {
-                    if y == phrase_area.y {
-                        if step % (4 * ppq) == 0 {
-                            format!("{}", 1 + step / (4 * ppq)).blit(buf, x, y, None)?;
-                        } else if step % ppq == 0 {
-                            let cell = buf.get_mut(x, y);
-                            cell.set_char(if step % ppq == 0 { '|' } else { '·' });
-                            cell.set_style(dim);
-                        }
-                    } else {
-                        let cell = buf.get_mut(x, y);
-                        cell.set_char(if step % ppq == 0 { '|' } else { '·' });
-                        cell.set_style(dim);
-                    }
-                }
-            }
-
-            let wh = Style::default().white().not_dim();
-            for index in 0..height-2 {
-                let note_a = note0 + index as usize * 2;
-                let note_b = note0 + index as usize * 2 + 1;
-                for (x, step, next_step) in steps.iter() {
-                    let (a, b) = (
-                        phrase.contains_note_on(u7::from_int_lossy(note_a as u8), *step, *next_step),
-                        phrase.contains_note_on(u7::from_int_lossy(note_b as u8), *step, *next_step),
-                    );
-                    if let Some(block) = half_block(a, b) {
-                        let y = y + height.saturating_sub(index+2) as u16;
-                        let cell = buf.get_mut(*x, y);
-                        cell.set_char(block);
-                        cell.set_style(wh);
-                    }
-                }
-            }
-        Ok(area)
-        } else {
-            return Ok(Rect { x: area.x, y: area.x, width: 0, height: 0 })
-        }
-    }
-}
-
-fn half_block (lower: bool, upper: bool) -> Option<char> {
-    match (lower, upper) {
-        (true, true)  => Some('█'),
-        (true, false) => Some('▄'),
-        (false, true) => Some('▀'),
-        _ => None
     }
 }

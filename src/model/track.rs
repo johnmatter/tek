@@ -123,7 +123,7 @@ impl Track {
                         (frame0.saturating_sub(start_frame), frames, period)
                     );
                 }
-            });
+            }).unwrap();
             let mut phrase = phrase.write().unwrap();
             let length = phrase.length;
             // Monitor and record input
