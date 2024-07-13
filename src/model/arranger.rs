@@ -19,7 +19,7 @@ impl Arranger {
     pub fn new () -> Self {
         Self {
             mode:     false,
-            selected: ArrangerFocus::Mix,
+            selected: ArrangerFocus::Clip(0, 0),
             scenes:   vec![],
             tracks:   vec![],
             entered:  true,

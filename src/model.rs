@@ -28,7 +28,7 @@ pub struct App {
     /// Display mode of chain section
     pub chain_mode: bool,
     /// Paths to user directories
-    xdg:            Option<Arc<XdgApp>>,
+    _xdg:           Option<Arc<XdgApp>>,
     /// Main audio outputs.
     pub audio_outs: Vec<Arc<Port<Unowned>>>,
     /// Number of frames requested by process callback
@@ -56,7 +56,7 @@ impl App {
             chunk_size: 0,
             midi_in:    None,
             midi_ins:   vec![],
-            xdg:        Some(xdg),
+            _xdg:       Some(xdg),
         })
     }
 }

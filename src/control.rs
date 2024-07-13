@@ -92,6 +92,7 @@ pub const KEYMAP_GLOBAL: &'static [KeyBinding<App>] = keymap!(App {
             phrase.notes = notes;
             phrase.length = phrase.length * 2;
         });
+        app.sequencer.show(app.arranger.phrase())?;
         Ok(true)
     }],
     [Char('l'), NONE, "loop_toggle",       "toggle looping",            |_app: &mut App| {

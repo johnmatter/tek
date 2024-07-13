@@ -59,13 +59,13 @@ impl Sequencer {
             x:      area.x + Self::H_KEYS_OFFSET,
             y:      area.y + 1,
             width:  area.width - Self::H_KEYS_OFFSET,
-            height: area.height - 1
+            height: area.height - 2
         };
         buffer_update(buf, area, &|cell, x, y|{
             let src_x = (x + self.time_axis.start) * self.time_axis.scale;
             let src_y = y + self.note_axis.start;
-            if src_x < self.buffer.area.width && src_y < self.buffer.area.height {
-                let src = self.buffer.get(src_x, src_y);
+            if src_x < self.buffer.area.width && src_y < self.buffer.area.height - 1 {
+                let src = self.buffer.get(src_x, self.buffer.area.height - src_y);
                 cell.set_symbol(src.symbol());
                 cell.set_fg(src.fg);
             }
@@ -77,11 +77,14 @@ impl Sequencer {
         let area = Rect {
             x: area.x,
             y: area.y + 1,
-            width: 2,
+            width: 5,
             height: area.height - 2
         };
         buffer_update(buf, area, &|cell, x, y|{
-            *cell = self.keys.get(x, y % 6).clone()
+            let y = y + self.note_axis.start;
+            if x < self.keys.area.width && y < self.keys.area.height {
+                *cell = self.keys.get(x, y).clone()
+            }
         });
         Ok(area)
     }
