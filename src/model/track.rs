@@ -22,8 +22,7 @@ pub struct Track {
     /// Device selector
     pub device:     usize,
     /// Send all notes off
-    /// FIXME: Some(nframes)?
-    pub reset:      bool,
+    pub reset:      bool, // TODO?: after Some(nframes)
     /// Highlight keys on piano roll.
     pub notes_in:   [bool;128],
     /// Highlight keys on piano roll.

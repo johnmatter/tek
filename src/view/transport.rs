@@ -1,16 +1,16 @@
 use crate::{core::*,view::*,model::*};
 
 render!(TransportToolbar |self, buf, area| {
+    let mut area     = area;
+    area.height      = 2;
     let gray         = Style::default().gray();
     let not_dim      = Style::default().not_dim();
     let not_dim_bold = not_dim.bold();
-
-    let mut area = area;
-    area.height = 2;
-    let ppq = self.ppq();
-    let bpm = self.bpm();
-    let pulse = self.pulse();
-    let usecs = self.usecs();
+    let corners      = Corners(Style::default().green().not_dim());
+    let ppq          = self.ppq();
+    let bpm          = self.bpm();
+    let pulse        = self.pulse();
+    let usecs        = self.usecs();
     let Self { quant, sync, focused, entered, .. } = self;
     fill_bg(buf, area, Nord::bg_lo(*focused, *entered));
     Split::right([
@@ -40,7 +40,7 @@ render!(TransportToolbar |self, buf, area| {
             let width = format!("{}.{:03}", bpm, bpm % 1).blit(buf, x, y + 1, Some(not_dim_bold))?.width;
             let area  = Rect { x, y, width: (width + 2).max(10), height: 2 };
             if self.focused && self.entered && self.selected == TransportFocus::BPM {
-                Corners(Style::default().green().not_dim()).draw(buf, Rect { x: area.x - 1, ..area })?;
+                corners.draw(buf, Rect { x: area.x - 1, ..area })?;
             }
             Ok(area)
         },
@@ -51,7 +51,7 @@ render!(TransportToolbar |self, buf, area| {
             let width = ppq_to_name(*quant).blit(buf, x, y + 1, Some(not_dim_bold))?.width;
             let area  = Rect { x, y, width: (width + 2).max(10), height: 2 };
             if self.focused && self.entered && self.selected == TransportFocus::Quant {
-                Corners(Style::default().green().not_dim()).draw(buf, Rect { x: area.x - 1, ..area })?;
+                corners.draw(buf, Rect { x: area.x - 1, ..area })?;
             }
             Ok(area)
         },
@@ -62,7 +62,7 @@ render!(TransportToolbar |self, buf, area| {
             let width = ppq_to_name(*sync).blit(buf, x, y + 1, Some(not_dim_bold))?.width;
             let area  = Rect { x, y, width: (width + 2).max(10), height: 2 };
             if self.focused && self.entered && self.selected == TransportFocus::Sync {
-                Corners(Style::default().green().not_dim()).draw(buf, Rect { x: area.x - 1, ..area })?;
+                corners.draw(buf, Rect { x: area.x - 1, ..area })?;
             }
             Ok(area)
         },
