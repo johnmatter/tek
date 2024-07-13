@@ -2,9 +2,7 @@
 
 use crate::{render, App, core::*};
 
-submod! {
-    arranger border chain help plugin sequencer split theme transport
-}
+submod! { border chain help plugin split theme transport }
 
 render!(App |self, buf, area| {
     Split::down([
