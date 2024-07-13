@@ -1,3 +1,5 @@
+//! Transport controller.
+
 use crate::{core::*, view::*, model::App};
 
 /// Key bindings for transport toolbar.

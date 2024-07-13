@@ -1,5 +1,6 @@
-use crate::{core::*, model::*};
+//! Sampler (currently 16bit WAVs at system rate; TODO convert/resample)
 
+use crate::{core::*, model::*};
 
 /// Key bindings for sampler device.
 pub const KEYMAP_SAMPLER: &'static [KeyBinding<Sampler>] = keymap!(Sampler {

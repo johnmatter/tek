@@ -1,4 +1,4 @@
-/// Arrangement editor.
+//! Clip launcher and arrangement editor.
 
 use crate::{core::*, model::*, view::*};
 

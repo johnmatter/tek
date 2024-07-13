@@ -4,13 +4,8 @@ use crate::{core::*, handle, App, AppFocus};
 
 handle!{
     App |self, e| {
-        if let Some(ref mut modal) = self.modal {
-            if modal.handle(e)? {
-                if modal.exited() {
-                    self.modal = None;
-                }
-                return Ok(true)
-            };
+        if handle_modal(self, e)? {
+            return Ok(true)
         }
         Ok(if self.entered {
             handle_focused(self, e)?
@@ -22,6 +17,18 @@ handle!{
                 || handle_focused(self, e)?
         })
     }
+}
+
+fn handle_modal (state: &mut App, e: &AppEvent) -> Usually<bool> {
+    if let Some(ref mut modal) = state.modal {
+        if modal.handle(e)? {
+            if modal.exited() {
+                state.modal = None;
+            }
+            return Ok(true)
+        };
+    }
+    Ok(false)
 }
 
 fn handle_focused (state: &mut App, e: &AppEvent) -> Usually<bool> {

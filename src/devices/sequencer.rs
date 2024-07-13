@@ -1,4 +1,4 @@
-/// Phrase editor.
+//! Phrase editor.
 
 use crate::{core::*, model::*, view::*};
 

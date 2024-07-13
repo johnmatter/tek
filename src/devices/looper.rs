@@ -1,6 +1,7 @@
+//! TODO: audio looper (merge with [crate::devices::sampler::Sampler]?)
+
 use crate::core::*;
 
-/// TODO: audio looper. (Integrate with [crate::model::Sampler]?)
 pub struct Looper {
     pub name: String
 }

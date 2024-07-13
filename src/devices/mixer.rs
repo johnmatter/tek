@@ -1,4 +1,6 @@
-use crate::{core::*, model::*};
+//! TODO: audio mixer (merge with [crate::devices::arranger::Arranger]?)
+
+use crate::core::*;
 
 // TODO:
 // - Meters: propagate clipping:
@@ -10,7 +12,6 @@ use crate::{core::*, model::*};
     //("Ins/Del", "Add/remove track"),
 //];
 
-/// TODO: audio mixer.
 pub struct Mixer {
     pub name:            String,
     pub tracks:          Vec<MixerTrack>,

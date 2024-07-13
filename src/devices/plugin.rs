@@ -1,5 +1,6 @@
-use crate::core::*;
+//! Plugin (currently LV2 only; TODO other formats)
 
+use crate::core::*;
 use ::livi::{
     World,
     Instance,
