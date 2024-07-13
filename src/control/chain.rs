@@ -23,7 +23,7 @@ pub const KEYMAP_CHAIN: &'static [KeyBinding<App>] = keymap!(App {
         Ok(false)
     }],
     [Char('`'), NONE, "chain_mode_switch", "switch the display mode", |app: &mut App| {
-        app.chain_mode = !app.seq_mode;
+        app.chain_mode = !app.chain_mode;
         Ok(true)
     }],
 });

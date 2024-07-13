@@ -10,7 +10,7 @@ pub struct Track {
     /// Overdub input to sequence.
     pub overdub:    bool,
     /// Map: tick -> MIDI events at tick
-    pub phrases:    Vec<Phrase>,
+    pub phrases:    Vec<Arc<RwLock<Phrase>>>,
     /// Phrase selector
     pub sequence:   Option<usize>,
     /// Output from current sequence.
@@ -30,11 +30,7 @@ pub struct Track {
 }
 
 impl Track {
-    pub fn new (
-        name:    &str,
-        phrases: Option<Vec<Phrase>>,
-        devices: Option<Vec<JackDevice>>,
-    ) -> Usually<Self> {
+    pub fn new (name: &str) -> Usually<Self> {
         Ok(Self {
             name:         name.to_string(),
             midi_out:     None,
@@ -45,8 +41,8 @@ impl Track {
             recording:    false,
             overdub:      true,
             sequence:     None,
-            phrases:      phrases.unwrap_or_else(||Vec::with_capacity(16)),
-            devices:      devices.unwrap_or_else(||Vec::with_capacity(16)),
+            phrases:      vec![],
+            devices:      vec![],
             device:       0,
             reset:        true,
         })
@@ -118,14 +114,18 @@ impl Track {
         ) = (
             playing, started, self.sequence.and_then(|id|self.phrases.get_mut(id))
         ) {
-            if self.midi_out.is_some() {
-                phrase.process_out(
-                    &mut self.midi_out_buf,
-                    &mut self.notes_out,
-                    timebase,
-                    (frame0.saturating_sub(start_frame), frames, period)
-                );
-            }
+            phrase.read().map(|phrase|{
+                if self.midi_out.is_some() {
+                    phrase.process_out(
+                        &mut self.midi_out_buf,
+                        &mut self.notes_out,
+                        timebase,
+                        (frame0.saturating_sub(start_frame), frames, period)
+                    );
+                }
+            });
+            let mut phrase = phrase.write().unwrap();
+            let length = phrase.length;
             // Monitor and record input
             if input.is_some() && (self.recording || self.monitoring) {
                 // For highlighting keys and note repeat
@@ -143,7 +143,7 @@ impl Track {
                                     let quantized = (
                                         pulse / quant as f64
                                     ).round() as usize * quant;
-                                    let looped = quantized % phrase.length;
+                                    let looped = quantized % length;
                                     looped
                                 }, message);
                             }

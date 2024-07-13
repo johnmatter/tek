@@ -12,7 +12,7 @@ render!(App |self, buf, area| {
         &self.arranger,
         &If(self.arranger.selected.is_clip(), &Split::right([
             &ChainView::vertical(&self),
-            &SequencerView::new(&self),
+            &self.sequencer,
         ]))
     ]).render(buf, area)?;
     if let Some(ref modal) = self.modal {

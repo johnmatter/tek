@@ -65,7 +65,7 @@ impl Arranger {
                         let label = match scene.clips.get(track_index) {
                             Some(Some(clip)) => if let Some(phrase) = track.phrases.get(*clip) {
                                 let icon = if track.sequence == Some(*clip) { "" } else { "┊" };
-                                format!("{icon} {}", phrase.name)
+                                format!("{icon} {}", phrase.read().unwrap().name)
                             } else {
                                 format!("    ???   ")
                             },
@@ -233,7 +233,7 @@ impl Arranger {
             &|buf: &mut Buffer, area: Rect|{
                 let mut x2 = 0;
                 let Rect { x, y, height, .. } = area;
-                for (i, scene) in self.scenes.iter().enumerate() {
+                for (_scene_index, scene) in self.scenes.iter().enumerate() {
                     let active_scene = false;//self.selected == ArrangerFocus::Scene(i) || cursor.1 > 0 && self.cursor.1 - 1 == i;
                     let sep = Some(if active_scene {
                         Style::default().yellow().not_dim()
@@ -252,11 +252,10 @@ impl Arranger {
                         let active_track = false;//self.cursor.0 > 0 && self.cursor.0 - 1 == i;
                         if let Some(clip) = clip {
                             let y2 = y + 1 + i as u16 * 2;
-                            let label = format!("{}", if let Some(phrase) = self.tracks[i].phrases.get(*clip) {
-                                &phrase.name
-                            } else {
-                                "...."
-                            });
+                            let label = match self.tracks[i].phrases.get(*clip) {
+                                Some(phrase) => &format!("{}", phrase.read().unwrap().name),
+                                None => "...."
+                            };
                             label.blit(buf, x + x2, y2, Some(if active_track && active_scene {
                                 Style::default().not_dim().yellow().bold()
                             } else {
