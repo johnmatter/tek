@@ -2,8 +2,6 @@
 
 use crate::{core::*, handle, App, AppFocus};
 
-submod!{ chain focus mixer plugin }
-
 handle!{
     App |self, e| {
         if let Some(ref mut modal) = self.modal {
@@ -17,10 +15,10 @@ handle!{
         Ok(if self.entered {
             handle_focused(self, e)?
                 || handle_keymap(self, e, KEYMAP_GLOBAL)?
-                || handle_keymap(self, e, crate::control::focus::KEYMAP_FOCUS)?
+                || handle_keymap(self, e, crate::control::KEYMAP_FOCUS)?
         } else {
             handle_keymap(self, e, KEYMAP_GLOBAL)?
-                || handle_keymap(self, e, crate::control::focus::KEYMAP_FOCUS)?
+                || handle_keymap(self, e, crate::control::KEYMAP_FOCUS)?
                 || handle_focused(self, e)?
         })
     }
@@ -36,9 +34,9 @@ fn handle_focused (state: &mut App, e: &AppEvent) -> Usually<bool> {
             handle_keymap(state, e, crate::devices::sequencer::KEYMAP_SEQUENCER),
         AppFocus::Chain => Ok(if state.entered {
             handle_device(state, e)? ||
-            handle_keymap(state, e, crate::control::chain::KEYMAP_CHAIN)?
+            handle_keymap(state, e, crate::control::KEYMAP_CHAIN)?
         } else {
-            handle_keymap(state, e, crate::control::chain::KEYMAP_CHAIN)? || handle_device(state, e)?
+            handle_keymap(state, e, crate::control::KEYMAP_CHAIN)? || handle_device(state, e)?
         })
     }
 }
@@ -124,3 +122,77 @@ pub const KEYMAP_GLOBAL: &'static [KeyBinding<App>] = keymap!(App {
         Ok(true)
     }],
 });
+
+/// Key bindings for chain section.
+pub const KEYMAP_CHAIN: &'static [KeyBinding<App>] = keymap!(App {
+    [Up,    NONE, "chain_cursor_up",   "move cursor up", |_: &mut App| {
+        Ok(true)
+    }],
+    [Down,  NONE, "chain_cursor_down", "move cursor down", |_: &mut App| {
+        Ok(true)
+    }],
+    [Left,  NONE, "chain_cursor_left", "move cursor left", |app: &mut App| {
+        if let Some(track) = app.arranger.track_mut() {
+            track.device = track.device.saturating_sub(1);
+            return Ok(true)
+        }
+        Ok(false)
+    }],
+    [Right, NONE, "chain_cursor_right", "move cursor right", |app: &mut App| {
+        if let Some(track) = app.arranger.track_mut() {
+            track.device = (track.device + 1).min(track.devices.len().saturating_sub(1));
+            return Ok(true)
+        }
+        Ok(false)
+    }],
+    [Char('`'), NONE, "chain_mode_switch", "switch the display mode", |app: &mut App| {
+        app.chain_mode = !app.chain_mode;
+        Ok(true)
+    }],
+});
+
+/// Generic key bindings for views that support focus.
+pub const KEYMAP_FOCUS: &'static [KeyBinding<App>] = keymap!(App {
+    [Char(';'), NONE, "command", "open command palette", |app: &mut App| {
+        app.modal = Some(Box::new(crate::view::HelpModal::new()));
+        Ok(true)
+    }],
+    [Tab, NONE,  "focus_next", "focus next area",     focus_next],
+    [Tab, SHIFT, "focus_prev", "focus previous area", focus_prev],
+    [Esc, NONE,  "focus_exit", "unfocus", |app: &mut App|{
+        app.entered = false;
+        app.transport.entered = app.entered;
+        app.arranger.entered  = app.entered;
+        app.sequencer.entered = app.entered;
+        Ok(true)
+    }],
+    [Enter, NONE, "focus_enter", "activate item at cursor", |app: &mut App|{
+        app.entered = true;
+        app.transport.entered = app.entered;
+        app.arranger.entered  = app.entered;
+        app.sequencer.entered = app.entered;
+        Ok(true)
+    }],
+});
+
+pub fn focus_next (app: &mut App) -> Usually<bool> {
+    app.section.next();
+    app.transport.focused = app.section == AppFocus::Transport;
+    app.transport.entered = app.entered;
+    app.arranger.focused  = app.section == AppFocus::Arranger;
+    app.arranger.entered  = app.entered;
+    app.sequencer.focused = app.section == AppFocus::Sequencer;
+    app.sequencer.entered = app.entered;
+    Ok(true)
+}
+
+pub fn focus_prev (app: &mut App) -> Usually<bool> {
+    app.section.prev();
+    app.transport.focused = app.section == AppFocus::Transport;
+    app.transport.entered = app.entered;
+    app.arranger.focused  = app.section == AppFocus::Arranger;
+    app.arranger.entered  = app.entered;
+    app.sequencer.focused = app.section == AppFocus::Sequencer;
+    app.sequencer.entered = app.entered;
+    Ok(true)
+}

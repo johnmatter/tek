@@ -2,7 +2,7 @@
 
 use crate::{core::*, devices::{arranger::*, sequencer::*, transport::*}};
 
-submod! { axis looper mixer phrase plugin scene track }
+submod! { axis phrase scene track }
 
 /// Root of application state.
 pub struct App {
