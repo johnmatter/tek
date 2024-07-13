@@ -1,3 +1,5 @@
+//! Help modal / command palette.
+
 use crate::{core::*, view::*};
 
 /// Command palette.

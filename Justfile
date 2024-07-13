@@ -7,3 +7,6 @@ status:
 push:
   git push -u codeberg main
   git push -u origin main
+fpush:
+  git push -fu codeberg main
+  git push -fu origin main

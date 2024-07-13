@@ -1,2 +1,2 @@
 //! Music-making apparatuses.
-crate::core::pubmod!{arranger looper mixer plugin sampler sequencer transport}
+crate::core::pubmod!{arranger help looper mixer plugin sampler setup sequencer transport}
