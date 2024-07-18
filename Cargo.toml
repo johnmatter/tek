@@ -1,12 +1,13 @@
 [package]
 name = "tek"
 edition = "2021"
+version = "0.1.0"
 
 [dependencies]
 jack = "0.10"
 clap = { version = "4.5.4", features = [ "derive" ] }
 crossterm = "0.27"
-ratatui = { version = "0.26.3", features = [ "unstable-widget-ref" ] }
+ratatui = { version = "0.26.3", features = [ "unstable-widget-ref", "underline-color" ] }
 backtrace = "0.3.72"
 microxdg = "0.1.2"
 toml = "0.8.12"

@@ -12,6 +12,11 @@ pub struct JackDevice {
     /// The "real" readable/writable `Port`s are owned by the `state`.
     pub ports:  UnownedJackPorts,
 }
+impl std::fmt::Debug for JackDevice {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("JackDevice").field("ports", &self.ports).finish()
+    }
+}
 render!(JackDevice |self, buf, area| {
     self.state.read().unwrap().render(buf, area)
 });

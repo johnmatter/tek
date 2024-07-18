@@ -6,13 +6,15 @@ pub(crate) use ratatui::buffer::{Buffer, Cell};
 use ratatui::widgets::WidgetRef;
 
 pub fn buffer_update (
-    buffer: &mut Buffer, area: Rect, callback: &impl Fn(&mut Cell, u16, u16)
+    buf: &mut Buffer, area: Rect, callback: &impl Fn(&mut Cell, u16, u16)
 ) {
     for row in 0..area.height {
         let y = area.y + row;
         for col in 0..area.width {
             let x = area.x + col;
-            callback(buffer.get_mut(x, y), col, row);
+            if x < buf.area.width && y < buf.area.height {
+                callback(buf.get_mut(x, y), col, row);
+            }
         }
     }
 }
@@ -63,7 +65,7 @@ pub trait Render: Send {
     ($T:ty) => {
         impl Render for $T {}
     };
-    ($T:ty |$self:ident, $buf:ident, $area:ident|$block:tt) => {
+    ($T:ty |$self:ident, $buf:ident, $area:ident|$block:expr) => {
         impl Render for $T {
             fn render (&$self, $buf: &mut Buffer, $area: Rect) -> Usually<Rect> {
                 $block

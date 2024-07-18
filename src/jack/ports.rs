@@ -12,6 +12,7 @@ pub struct JackPorts {
 
 #[derive(Default)]
 /// Collection of JACK ports as [Unowned].
+#[derive(Debug)]
 pub struct UnownedJackPorts {
     pub audio_ins:  BTreeMap<String, Port<Unowned>>,
     pub midi_ins:   BTreeMap<String, Port<Unowned>>,

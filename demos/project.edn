@@ -55,7 +55,7 @@
     (:12 (44 100) (40 100))
     (:14 (44 100)))
 
-  (phrase { :name "Trapping" :beats 8 :steps 96 }
+  (phrase { :name "Trap Pinging" :beats 8 :steps 96 }
     (:00 (42 100) (36 100) (34 120) (49 100))
     (:01 (42 100))
     (:02 (42 100))

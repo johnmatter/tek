@@ -14,7 +14,11 @@
 //! * [LV2Plugin::load_edn]
 
 use crate::{core::*, model::*, App};
-use crate::devices::sampler::{Sampler, Sample, read_sample_data};
+use crate::devices::{
+    arranger::Scene,
+    sequencer::Phrase,
+    sampler::{Sampler, Sample, read_sample_data}
+};
 use crate::devices::plugin::{Plugin, LV2Plugin};
 use clojure_reader::{edn::{read, Edn}, error::Error as EdnError};
 
