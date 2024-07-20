@@ -27,7 +27,9 @@ See `demos/project.edn` for the initial contents of the session.
 * Save project:
   * [ ] Preserve EDN layout
 * Samples:
-  * [ ] Sample browser
+  * [x] Sample browser
+  * [ ] Resample
+  * [ ] Repitch
   * [ ] Sample editor
   * [ ] Envelope
   * [ ] Stretch sample to BPM
