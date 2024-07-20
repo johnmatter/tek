@@ -185,6 +185,9 @@ mod draw_vertical {
         move |buf: &mut Buffer, area: Rect| {
             for (_, y) in rows.iter() {
                 let y = area.y + (*y / 96) as u16 + 1;
+                if y >= buf.area.height {
+                    break
+                }
                 for x in area.x..area.width+area.y-2 {
                     let cell = buf.get_mut(x, y);
                     cell.modifier = Modifier::UNDERLINED;
