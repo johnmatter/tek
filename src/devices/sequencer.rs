@@ -239,6 +239,9 @@ impl Sequencer {
     }
 
     fn horizontal_notes (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+        if area.height < 2 {
+            return Ok(area)
+        }
         let area = Rect {
             x:      area.x + Self::H_KEYS_OFFSET,
             y:      area.y + 1,
@@ -258,6 +261,9 @@ impl Sequencer {
     }
 
     fn horizontal_keys (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+        if area.height < 2 {
+            return Ok(area)
+        }
         let area = Rect {
             x: area.x,
             y: area.y + 1,
