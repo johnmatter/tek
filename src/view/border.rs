@@ -151,7 +151,7 @@ border! {
         }
     },
     Corners {
-        "🬆" "" "🬊"
+        "🬆" "" "🬊" // 🬴 🬸
         ""     ""
         "🬱" "" "🬵"
         fn style (&self) -> Option<Style> {
