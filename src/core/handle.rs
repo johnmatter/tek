@@ -15,7 +15,7 @@ pub trait Handle {
     ($T:ty) => {
         impl Handle for $T {}
     };
-    ($T:ty |$self:ident, $e:ident|$block:tt) => {
+    ($T:ty |$self:ident, $e:ident|$block:expr) => {
         impl Handle for $T {
             fn handle (&mut $self, $e: &AppEvent) -> Usually<bool> {
                 $block

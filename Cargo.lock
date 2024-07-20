@@ -1058,6 +1058,7 @@ dependencies = [
  "microxdg",
  "midly",
  "music-math",
+ "once_cell",
  "r8brain-rs",
  "ratatui",
  "rlsf",

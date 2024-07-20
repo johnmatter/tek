@@ -13,26 +13,11 @@ impl HelpModal {
         Self { cursor: 0, search: None, exited: false }
     }
 }
-impl Exit for HelpModal {
-    fn exited (&self) -> bool {
-        self.exited
-    }
-    fn exit (&mut self) {
-        self.exited = true;
-    }
-}
+exit!(HelpModal);
 
 render!(HelpModal |self, buf, area|{
-    for cell in buf.content.iter_mut() {
-        cell.bg = ratatui::style::Color::Rgb(30,30,30);
-        cell.fg = ratatui::style::Color::Rgb(100,100,100);
-        cell.modifier = ratatui::style::Modifier::DIM;
-    }
-    let width  = 64.min(area.width * 3 / 5);
-    let height = 20.min(area.width * 3 / 5);
-    let x = area.x + (area.width  - width)  / 2;
-    let y = area.y + (area.height - height) / 2;
-    let area = Rect { x, y, width, height };
+    make_dim(buf);
+    let area = center_box(area, 64, 20);
     fill_fg(buf, area, Color::Reset);
     fill_bg(buf, area, Nord::bg_lo(true, true));
     fill_char(buf, area, ' ');
@@ -48,7 +33,7 @@ render!(HelpModal |self, buf, area|{
     let y = y + 1;
     fill_char(buf, Rect { y, height: 1, ..area }, '-');
     let y = y + 1;
-    for i in 0..height-3 {
+    for i in 0..area.height-3 {
         let y = y + i;
         if let Some(command) = crate::control::KEYMAP_FOCUS.get(i as usize) {
             format!("{:?}", command.0).blit(buf, x, y, Some(Style::default().white().bold()))?;

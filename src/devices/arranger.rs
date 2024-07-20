@@ -338,7 +338,7 @@ mod draw_vertical {
                             y,
                             width:  *w as u16,
                             height: area.height,
-                        }, Color::Rgb(40,80,50));
+                        }, Color::Rgb(60,100,50));
                     }
                 }
             }
@@ -353,17 +353,18 @@ mod draw_horizontal {
 
     pub fn draw (state: &Arranger, buf: &mut Buffer, mut area: Rect) -> Usually<Rect> {
         area.height = area.height.min((2 + state.tracks.len() * 2) as u16);
-        let area = Split::right([
-            &track_name_column(state),
-            &track_mon_column(state),
-            &track_rec_column(state),
-            &track_ovr_column(state),
-            &track_del_column(state),
-            &track_gain_column(state),
-            &track_scenes_column(state),
-        ]).render(buf, area)?;
-        fill_bg(buf, area, Nord::bg_lo(state.focused, state.entered));
-        Ok(area)
+        Layered([
+            &to_fill_bg(Nord::bg_lo(state.focused, state.entered)),
+            &Split::right([
+                &track_name_column(state),
+                &track_mon_column(state),
+                &track_rec_column(state),
+                &track_ovr_column(state),
+                &track_del_column(state),
+                &track_gain_column(state),
+                &track_scenes_column(state),
+            ]),
+        ]).render(buf, area)
     }
 
     fn track_name_column <'a> (state: &'a Arranger) -> impl Render + 'a {

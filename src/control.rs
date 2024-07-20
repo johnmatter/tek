@@ -1,10 +1,10 @@
 //! Handling of input events.
 
-use crate::{core::*, handle, App, AppFocus};
+use crate::{core::*, handle, App, AppFocus, model::MODAL};
 
 handle!{
     App |self, e| {
-        if handle_modal(self, e)? {
+        if handle_modal(e)? {
             return Ok(true)
         }
         Ok(if self.entered {
@@ -19,16 +19,21 @@ handle!{
     }
 }
 
-fn handle_modal (state: &mut App, e: &AppEvent) -> Usually<bool> {
-    if let Some(ref mut modal) = state.modal {
+fn handle_modal (e: &AppEvent) -> Usually<bool> {
+    let mut handled = false;
+    let mut close = false;
+    if let Some(ref mut modal) = *MODAL.lock().unwrap() {
         if modal.handle(e)? {
+            handled = true;
             if modal.exited() {
-                state.modal = None;
+                close = true;
             }
-            return Ok(true)
         };
     }
-    Ok(false)
+    if close {
+        *MODAL.lock().unwrap() = None;
+    }
+    Ok(handled)
 }
 
 fn handle_focused (state: &mut App, e: &AppEvent) -> Usually<bool> {
@@ -160,8 +165,8 @@ pub const KEYMAP_CHAIN: &'static [KeyBinding<App>] = keymap!(App {
 
 /// Generic key bindings for views that support focus.
 pub const KEYMAP_FOCUS: &'static [KeyBinding<App>] = keymap!(App {
-    [Char(';'), NONE, "command", "open command palette", |app: &mut App| {
-        app.modal = Some(Box::new(crate::devices::help::HelpModal::new()));
+    [Char(';'), NONE, "command", "open command palette", |_: &mut App| {
+        *MODAL.lock().unwrap() = Some(Box::new(crate::devices::help::HelpModal::new()));
         Ok(true)
     }],
     [Tab, NONE,  "focus_next", "focus next area",     focus_next],
