@@ -1,5 +1,16 @@
 use crate::{core::*, view::*};
 
+pub struct Layered<'a, const N: usize>(pub [&'a (dyn Render + Sync); N]);
+
+impl<'a, const N: usize> Render for Layered<'a, N> {
+    fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+        for layer in self.0.iter() {
+            layer.render(buf, area)?;
+        }
+        Ok(area)
+    }
+}
+
 pub struct If<'a>(pub bool, pub &'a (dyn Render + Sync));
 
 impl<'a> Render for If<'a> {

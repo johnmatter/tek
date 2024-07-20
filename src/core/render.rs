@@ -24,6 +24,12 @@ pub fn fill_fg (buf: &mut Buffer, area: Rect, color: Color) {
 pub fn fill_bg (buf: &mut Buffer, area: Rect, color: Color) {
     buffer_update(buf, area, &|cell,_,_|{cell.set_bg(color);})
 }
+pub fn to_fill_bg (color: Color) -> impl Render {
+    move |buf: &mut Buffer, area: Rect|{
+        fill_bg(buf, area, color);
+        Ok(area)
+    }
+}
 pub fn fill_char (buf: &mut Buffer, area: Rect, c: char) {
     buffer_update(buf, area, &|cell,_,_|{cell.set_char(c);})
 }
