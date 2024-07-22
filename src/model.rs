@@ -108,7 +108,9 @@ impl App {
             .collect();
         Ok(self)
     }
-    pub fn activate (mut self, init: Option<impl FnOnce(&Arc<RwLock<Self>>)->Usually<()>>) -> Usually<Arc<RwLock<Self>>> {
+    pub fn activate (
+        mut self, init: Option<impl FnOnce(&Arc<RwLock<Self>>)->Usually<()>>
+    ) -> Usually<Arc<RwLock<Self>>> {
         let jack = self.jack.take().expect("no jack client");
         let app = Arc::new(RwLock::new(self));
         app.write().unwrap().jack = Some(jack.activate(&app.clone(), |state, client, scope|{

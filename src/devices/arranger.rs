@@ -143,7 +143,7 @@ mod draw_vertical {
 
     pub fn draw_compact (state: &Arranger, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
         let track_cols = track_clip_name_lengths(state.tracks.as_slice());
-        let scene_rows = (0..=state.scenes.len()).map(|i|(96, 96*(i+1))).collect::<Vec<_>>();
+        let scene_rows = (0..=state.scenes.len()+3).map(|i|(96, 96*i)).collect::<Vec<_>>();
         draw(state, buf, area, track_cols.as_slice(), scene_rows.as_slice())
     }
 
@@ -301,7 +301,7 @@ mod draw_vertical {
                 if y > height {
                     break
                 }
-                let h = (pulses / 96) as u16;
+                let h = 1.max((pulses / 96) as u16);
                 let area = Rect { x: area.x, y, width: area.width, height: h.min(area.height - y) };
                 scene_row(state, buf, area, scene, track_cols, offset)?;
                 y = y + h
