@@ -255,11 +255,17 @@ impl Sample {
                     while sample.channels.len() < spec.channels.count() {
                         sample.channels.push(vec![]);
                     }
-                    let mut samples = SampleBuffer::new(decoded.frames() as u64, spec);
-                    samples.copy_interleaved_ref(decoded);
-                    for frame in samples.samples().chunks(spec.channels.count()) {
-                        for (chan, frame) in frame.iter().enumerate() {
-                            sample.channels[chan].push(*frame)
+                    // Load sample
+                    let mut samples = SampleBuffer::new(
+                        decoded.frames() as u64,
+                        spec
+                    );
+                    if samples.capacity() > 0 {
+                        samples.copy_interleaved_ref(decoded);
+                        for frame in samples.samples().chunks(spec.channels.count()) {
+                            for (chan, frame) in frame.iter().enumerate() {
+                                sample.channels[chan].push(*frame)
+                            }
                         }
                     }
                 },

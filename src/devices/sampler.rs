@@ -75,7 +75,7 @@ pub const KEYMAP_SAMPLER: &'static [KeyBinding<Sampler>] = keymap!(Sampler {
         state.cursor.0 = (state.cursor.0 + 1) % (state.mapped.len() + state.unmapped.len());
         Ok(true)
     }],
-    [Char('t'), NONE, "/sampler/play", "play current sample",  |state: &mut Sampler| {
+    [Char('p'), NONE, "/sampler/play", "play current sample",  |state: &mut Sampler| {
         if let Some(sample) = state.sample() {
             state.voices.write().unwrap().push(Sample::play(sample, 0, &100.into()));
         }

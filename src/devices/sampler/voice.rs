@@ -20,7 +20,7 @@ impl Iterator for Voice {
         if self.position < sample.end {
             let position = self.position;
             self.position = self.position + 1;
-            return Some([
+            return sample.channels[0].get(position).map(|amplitude|[
                 sample.channels[0][position] * self.velocity,
                 sample.channels[0][position] * self.velocity,
             ])
@@ -28,4 +28,3 @@ impl Iterator for Voice {
         None
     }
 }
-
