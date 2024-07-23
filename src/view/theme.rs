@@ -10,6 +10,9 @@ pub trait Theme {
     const YELLOW: Color;
     const GREEN:  Color;
 
+    const PLAYING: Color;
+    const SEPARATOR: Color;
+
     fn bg_hier (focused: bool, entered: bool) -> Color {
         if focused && entered {
             Self::BG3
@@ -62,4 +65,7 @@ impl Theme for Nord {
     const RED:    Color = Color::Rgb(191, 97, 106);
     const YELLOW: Color = Color::Rgb(235, 203, 139);
     const GREEN:  Color = Color::Rgb(163, 190, 140);
+
+    const PLAYING:   Color = Color::Rgb(60, 100, 50);
+    const SEPARATOR: Color = Color::Rgb(0, 0, 0);
 }
