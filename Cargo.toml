@@ -26,5 +26,9 @@ rlsf = "0.2.1"
 r8brain-rs = "0.3.5"
 clojure-reader = "0.1.0"
 once_cell = "1.19.0"
+
 symphonia = { version = "0.5.4", features = [ "all" ] }
+
 dasp = { version = "0.11.0", features = [ "all" ] }
+
+rubato = "0.15.0"
