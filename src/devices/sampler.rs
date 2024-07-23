@@ -11,7 +11,7 @@ pub struct Sampler {
     pub editing:     Option<Arc<RwLock<Sample>>>,
     pub mapped:      BTreeMap<u7, Arc<RwLock<Sample>>>,
     pub unmapped:    Vec<Arc<RwLock<Sample>>>,
-    pub voices:      Vec<Voice>,
+    pub voices:      Arc<RwLock<Vec<Voice>>>,
     pub ports:       JackPorts,
     pub buffer:      Vec<Vec<f32>>,
     pub output_gain: f32
@@ -20,7 +20,7 @@ pub struct Sampler {
 render!(Sampler |self, buf, area| {
     let Rect { x, y, height, .. } = area;
     let style = Style::default().gray();
-    let title = format!(" {} ({})", self.name, self.voices.len());
+    let title = format!(" {} ({})", self.name, self.voices.read().unwrap().len());
     title.blit(buf, x+1, y, Some(style.white().bold().not_dim()))?;
     let mut width = title.len() + 2;
     let mut y1 = 1;
@@ -63,7 +63,7 @@ handle!(Sampler |self, event| handle_keymap(self, event, KEYMAP_SAMPLER));
 
 /// Key bindings for sampler device.
 pub const KEYMAP_SAMPLER: &'static [KeyBinding<Sampler>] = keymap!(Sampler {
-    [Up, NONE, "cursor_up", "move cursor up", |state: &mut Sampler| {
+    [Up, NONE, "/sampler/cursor/up", "move cursor up", |state: &mut Sampler| {
         state.cursor.0 = if state.cursor.0 == 0 {
             state.mapped.len() + state.unmapped.len() - 1
         } else {
@@ -71,29 +71,29 @@ pub const KEYMAP_SAMPLER: &'static [KeyBinding<Sampler>] = keymap!(Sampler {
         };
         Ok(true)
     }],
-    [Down, NONE, "cursor_down", "move cursor down", |state: &mut Sampler| {
+    [Down, NONE, "/sampler/cursor/down", "move cursor down", |state: &mut Sampler| {
         state.cursor.0 = (state.cursor.0 + 1) % (state.mapped.len() + state.unmapped.len());
         Ok(true)
     }],
-    [Char('t'), NONE, "sample_play", "play current sample",  |state: &mut Sampler| {
+    [Char('t'), NONE, "/sampler/play", "play current sample",  |state: &mut Sampler| {
         if let Some(sample) = state.sample() {
-            state.voices.push(Sample::play(sample, 0, &100.into()))
+            state.voices.write().unwrap().push(Sample::play(sample, 0, &100.into()));
         }
         Ok(true)
     }],
-    [Char('a'), NONE, "sample_add", "add a new sample", |state: &mut Sampler| {
-        let sample = Sample::new("", 0, 0, vec![]);
-        *MODAL.lock().unwrap() = Some(Exit::boxed(AddSampleModal::new(&sample)?));
+    [Char('a'), NONE, "/sampler/add", "add a new sample", |state: &mut Sampler| {
+        let sample = Arc::new(RwLock::new(Sample::new("", 0, 0, vec![])));
+        *MODAL.lock().unwrap() = Some(Exit::boxed(AddSampleModal::new(&sample, &state.voices)?));
         state.unmapped.push(sample);
         Ok(true)
     }],
-    [Char('r'), NONE, "sample_replace", "replace selected sample", |state: &mut Sampler| {
+    [Char('r'), NONE, "/sampler/replace", "replace selected sample", |state: &mut Sampler| {
         if let Some(sample) = state.sample() {
-            *MODAL.lock().unwrap() = Some(Exit::boxed(AddSampleModal::new(&sample)?));
+            *MODAL.lock().unwrap() = Some(Exit::boxed(AddSampleModal::new(&sample, &state.voices)?));
         }
         Ok(true)
     }],
-    [Enter, NONE, "sample_edit", "edit selected sample", |state: &mut Sampler| {
+    [Enter, NONE, "/sampler/edit", "edit selected sample", |state: &mut Sampler| {
         if let Some(sample) = state.sample() {
             state.editing = Some(sample.clone());
         }
@@ -117,7 +117,7 @@ impl Sampler {
                 editing:  None,
                 mapped:   mapped.unwrap_or_else(||BTreeMap::new()),
                 unmapped: vec![],
-                voices:   vec![],
+                voices:   Arc::new(RwLock::new(vec![])),
                 ports,
                 buffer:   vec![vec![0.0;16384];2],
                 output_gain: 0.5,
@@ -153,7 +153,7 @@ impl Sampler {
             if let LiveEvent::Midi { message, .. } = LiveEvent::parse(bytes).unwrap() {
                 if let MidiMessage::NoteOn { ref key, ref vel } = message {
                     if let Some(sample) = self.mapped.get(key) {
-                        self.voices.push(Sample::play(sample, time as usize, vel));
+                        self.voices.write().unwrap().push(Sample::play(sample, time as usize, vel));
                     }
                 }
             }
@@ -170,7 +170,7 @@ impl Sampler {
     /// Mix all currently playing samples into the output.
     fn process_audio_out (&mut self, scope: &ProcessScope) {
         let channel_count = self.buffer.len();
-        self.voices.retain_mut(|voice|{
+        self.voices.write().unwrap().retain_mut(|voice|{
             for index in 0..scope.n_frames() as usize {
                 if let Some(frame) = voice.next() {
                     for (channel, sample) in frame.iter().enumerate() {

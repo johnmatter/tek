@@ -295,7 +295,7 @@ impl Sample {
             _ => panic!("unexpected in sample {name}"),
         });
         let (end, data) = read_sample_data(&format!("{dir}/{file}"))?;
-        Ok((midi, Self::new(&name, start, end, data)))
+        Ok((midi, Arc::new(RwLock::new(Self::new(&name, start, end, data)))))
     }
 }
 

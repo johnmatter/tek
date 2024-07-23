@@ -2,7 +2,7 @@ use crate::core::*;
 use super::*;
 
 /// A sound sample.
-#[derive(Default)]
+#[derive(Default, Debug)]
 pub struct Sample {
     pub name:     String,
     pub start:    usize,
@@ -12,10 +12,8 @@ pub struct Sample {
 }
 
 impl Sample {
-    pub fn new (
-        name: &str, start: usize, end: usize, channels: Vec<Vec<f32>>
-    ) -> Arc<RwLock<Self>> {
-        Arc::new(RwLock::new(Self { name: name.to_string(), start, end, channels, rate: None }))
+    pub fn new (name: &str, start: usize, end: usize, channels: Vec<Vec<f32>>) -> Self {
+        Self { name: name.to_string(), start, end, channels, rate: None }
     }
     pub fn play (sample: &Arc<RwLock<Self>>, after: usize, velocity: &u7) -> Voice {
         Voice {
