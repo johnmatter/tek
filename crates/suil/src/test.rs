@@ -2,6 +2,7 @@ use crate::*;
 
 #[test]
 fn panics () {
+    let host = Host::new();
     self::ui::UI::run().join();
     panic!();
 }

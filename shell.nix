@@ -11,6 +11,7 @@
     lilv
     serd
     libclang
+    suil
   ];
   VST3_SDK_DIR = "/home/user/Lab/Music/tek/vst3sdk/";
   LIBCLANG_PATH = "${pkgs.libclang.lib.outPath}/lib";
@@ -24,5 +25,6 @@
     xorg.libXcursor
     xorg.libXi
     libxkbcommon
+    suil
   ]);
 }

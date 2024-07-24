@@ -3,10 +3,10 @@ use std::env::var;
 use bindgen::{Builder, CargoCallbacks};
 fn main() {
     //println!("cargo:rustc-link-lib=lv2");
-    //println!("cargo:rustc-link-lib=suil");
+    println!("cargo:rustc-link-lib=suil-0");
     let bindings = Builder::default()
         .header("wrapper.h")
-        .clang_arg("-Ilv2/include/lv2")
+        //.clang_arg("-Ilv2/include/lv2")
         .clang_arg("-Isuil/include/suil")
         .parse_callbacks(Box::new(CargoCallbacks::new()))
         .generate()
