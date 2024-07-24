@@ -32,8 +32,8 @@ fn test_lv2_ui () {
             "http://tytel.org/helm",
             "http://tytel.org/helm#ParentUI",
             "http://lv2plug.in/ns/extensions/ui#X11UI",
-            "/home/user/.lv2/Odin2.lv2/helm.so",
-            "/home/user/.lv2/Odin2.lv2/helm.so",
+            "/home/user/.lv2/Helm.lv2/helm.so",
+            "/home/user/.lv2/Helm.lv2/helm.so",
             &features,
         ).unwrap());
         //println!("{:?}", instance.get_widget());

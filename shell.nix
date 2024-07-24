@@ -37,6 +37,7 @@ in pkgs.mkShell {
     # for Helm:
     alsa-lib
     curl
-    xorg_sys_opengl
+    libglvnd
+    #xorg_sys_opengl
   ]);
 }
