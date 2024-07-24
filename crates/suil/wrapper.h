@@ -6,10 +6,10 @@
 #ifndef SUIL_SUIL_H
 #define SUIL_SUIL_H
 
-#include "lv2/core/lv2.h"
+typedef struct { const char *URI; void *data; } LV2_Feature;
 
-#include <stdbool.h>
-#include <stdint.h>
+#include "stdbool.h"
+#include "stdint.h"
 
 // SUIL_LIB_IMPORT and SUIL_LIB_EXPORT mark the entry points of shared libraries
 #ifdef _WIN32

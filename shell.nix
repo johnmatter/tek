@@ -3,6 +3,8 @@
   nativeBuildInputs = with pkgs; [
     pkg-config
     freetype
+    libclang
+    bear
   ];
   buildInputs = with pkgs; [
     jack2
