@@ -2134,6 +2134,7 @@ name = "suil"
 version = "0.1.0"
 dependencies = [
  "bindgen",
+ "livi",
  "winit",
 ]
 
