@@ -1,15 +1,8 @@
 //! Plugin (currently LV2 only; TODO other formats)
 
 use crate::core::*;
-use ::livi::{
-    World,
-    Instance,
-    Plugin as LiviPlugin,
-    Features,
-    FeaturesBuilder,
-    Port,
-    event::LV2AtomSequence,
-};
+
+submod! { lv2 }
 
 pub fn handle_plugin (state: &mut Plugin, event: &AppEvent) -> Usually<bool> {
     handle_keymap(state, event, KEYMAP_PLUGIN)
@@ -17,29 +10,29 @@ pub fn handle_plugin (state: &mut Plugin, event: &AppEvent) -> Usually<bool> {
 
 /// Key bindings for plugin device.
 pub const KEYMAP_PLUGIN: &'static [KeyBinding<Plugin>] = keymap!(Plugin {
-    [Up,        NONE, "cursor_up",   "move cursor up",   |s: &mut Plugin|{
+    [Up,        NONE, "/plugin/cursor_up",   "move cursor up",   |s: &mut Plugin|{
         s.selected = s.selected.saturating_sub(1);
         Ok(true)
     }],
-    [Down,      NONE, "cursor_down", "move cursor down", |s: &mut Plugin|{
+    [Down,      NONE, "/plugin/cursor_down", "move cursor down", |s: &mut Plugin|{
         s.selected = (s.selected + 1).min(match &s.plugin {
             Some(PluginKind::LV2(LV2Plugin { port_list, .. })) => port_list.len() - 1,
             _ => unimplemented!()
         });
         Ok(true)
     }],
-    [PageUp,    NONE, "cursor_up",   "move cursor up",   |s: &mut Plugin|{
+    [PageUp,    NONE, "/plugin/cursor_page_up",   "move cursor up",   |s: &mut Plugin|{
         s.selected = s.selected.saturating_sub(8);
         Ok(true)
     }],
-    [PageDown,  NONE, "cursor_down", "move cursor down", |s: &mut Plugin|{
+    [PageDown,  NONE, "/plugin/cursor_page_down", "move cursor down", |s: &mut Plugin|{
         s.selected = (s.selected + 10).min(match &s.plugin {
             Some(PluginKind::LV2(LV2Plugin { port_list, .. })) => port_list.len() - 1,
             _ => unimplemented!()
         });
         Ok(true)
     }],
-    [Char(','), NONE, "decrement",   "decrement value",  |s: &mut Plugin|{
+    [Char(','), NONE, "/plugin/decrement",   "decrement value",  |s: &mut Plugin|{
         match s.plugin.as_mut() {
             Some(PluginKind::LV2(LV2Plugin { port_list, ref mut instance, .. })) => {
                 let index = port_list[s.selected].index;
@@ -51,7 +44,7 @@ pub const KEYMAP_PLUGIN: &'static [KeyBinding<Plugin>] = keymap!(Plugin {
         }
         Ok(true)
     }],
-    [Char('.'), NONE, "increment",   "increment value",  |s: &mut Plugin|{
+    [Char('.'), NONE, "/plugin/decrement",   "increment value",  |s: &mut Plugin|{
         match s.plugin.as_mut() {
             Some(PluginKind::LV2(LV2Plugin { port_list, ref mut instance, .. })) => {
                 let index = port_list[s.selected].index;
@@ -60,6 +53,16 @@ pub const KEYMAP_PLUGIN: &'static [KeyBinding<Plugin>] = keymap!(Plugin {
                 }
             },
             _ => {}
+        }
+        Ok(true)
+    }],
+    [Char('g'), NONE, "/plugin/gui_toggle", "toggle plugin UI", |s: &mut Plugin|{
+        match s.plugin {
+            Some(PluginKind::LV2(ref mut plugin)) => {
+                plugin.ui_thread = Some(run_lv2_ui(LV2PluginUI::new()?)?);
+            },
+            Some(_) => unreachable!(),
+            None => {}
         }
         Ok(true)
     }],
@@ -203,68 +206,6 @@ fn draw_header (state: &Plugin, buf: &mut Buffer, x: u16, y: u16, w: u16) -> Usu
     Ok(Rect { x, y, width: w, height: 1 })
 }
 
-/// A LV2 plugin.
-pub struct LV2Plugin {
-    pub world:        World,
-    pub instance:     Instance,
-    pub plugin:       LiviPlugin,
-    pub features:     Arc<Features>,
-    pub port_list:    Vec<Port>,
-    pub input_buffer: Vec<LV2AtomSequence>
-}
-
-impl LV2Plugin {
-    pub fn new (uri: &str) -> Usually<Self> {
-        // Get 1st plugin at URI
-        let world    = World::with_load_bundle(&uri);
-        let features = FeaturesBuilder { min_block_length: 1, max_block_length: 65536 };
-        let features = world.build_features(features);
-        let mut plugin = None;
-        for p in world.iter_plugins() {
-            plugin = Some(p);
-            break
-        }
-        let plugin = plugin.unwrap();
-        let err = &format!("init {uri}");
-
-        // Instantiate
-        Ok(Self {
-            world,
-            instance: unsafe {
-                plugin
-                    .instantiate(features.clone(), 48000.0)
-                    .expect(&err)
-            },
-            port_list: {
-                let mut port_list = vec![];
-                for port in plugin.ports() {
-                    port_list.push(port);
-                }
-                port_list
-            },
-            plugin,
-            features,
-            input_buffer: Vec::with_capacity(1024)
-        })
-    }
-}
-
-impl Plugin {
-    pub fn lv2 (name: &str, path: &str) -> Usually<JackDevice> {
-        let plugin = LV2Plugin::new(path)?;
-        Jack::new(name)?
-            .ports_from_lv2(&plugin.plugin)
-            .run(|ports|Box::new(Self {
-                name:       name.into(),
-                path:       Some(String::from(path)),
-                plugin:     Some(PluginKind::LV2(plugin)),
-                selected:   0,
-                mapping:    false,
-                ports
-            }))
-    }
-}
-
 impl ::vst::host::Host for Plugin {}
 
 fn set_vst_plugin (host: &Arc<Mutex<Plugin>>, _path: &str) -> Usually<PluginKind> {
@@ -277,3 +218,10 @@ fn set_vst_plugin (host: &Arc<Mutex<Plugin>>, _path: &str) -> Usually<PluginKind
     })
 }
 
+//pub struct LV2PluginUI {
+    //write:      (),
+    //controller: (),
+    //widget:     (),
+    //features:   (),
+    //transfer:   (),
+//}

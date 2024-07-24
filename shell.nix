@@ -19,5 +19,8 @@
     libgcc.lib
     # for Panagement
     xorg.libX11
+    xorg.libXcursor
+    xorg.libXi
+    libxkbcommon
   ]);
 }

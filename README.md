@@ -63,6 +63,7 @@ Ardour, and probably others. The main view consists of three sections:
   * [ ] Pattern chain
   * [ ] Actually sync
 * Chain:
+  * [ ] Add device
   * [ ] View and connect device ports in chain view
   * [ ] Open LV2 GUI
   * [ ] Pin favorite FX parameters with `*`

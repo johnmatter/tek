@@ -1,6 +1,7 @@
 (bpm 150)
 
 (midi-in "nanoKEY Studio.*capture.*")
+(midi-in "nanoKEY Studio.*capture.*")
 (audio-out "Built-.+:playback_FL", "Built-.+:playback_FR")
 
 (scene { :name "Intro"  } 0 0 _ _)

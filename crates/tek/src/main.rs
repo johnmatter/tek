@@ -17,7 +17,7 @@ use crate::{core::*, model::*};
 
 /// Application entrypoint.
 pub fn main () -> Usually<()> {
-    run(App::from_edn(include_str!("../demos/project.edn"))?
+    run(App::from_edn(include_str!("../../../demos/project.edn"))?
         .activate(Some(|app: &Arc<RwLock<App>>|Ok({
             let (midi_in, mut midi_outs) = {
                 let app = app.read().unwrap();
