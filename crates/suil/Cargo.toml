@@ -1,13 +1,14 @@
 [package]
-name = "suil"
+name = "suil-rs"
 version = "0.1.0"
 edition = "2021"
 
 [dependencies]
+gtk = "0.18.1"
+livi = "0.7.4"
 
 [build-dependencies]
 bindgen = "0.69.4"
 
 [dev-dependencies]
 winit = { version = "0.30.4", features = [ "x11" ] }
-livi = "0.7.4"

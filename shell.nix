@@ -18,6 +18,8 @@ in pkgs.mkShell {
     serd
     libclang
     suil
+    glib
+    gtk3
   ];
   VST3_SDK_DIR = "/home/user/Lab/Music/tek/vst3sdk/";
   LIBCLANG_PATH = "${pkgs.libclang.lib.outPath}/lib";
@@ -32,5 +34,9 @@ in pkgs.mkShell {
     xorg.libXi
     libxkbcommon
     suil
+    # for Helm:
+    alsa-lib
+    curl
+    xorg_sys_opengl
   ]);
 }

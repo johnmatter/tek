@@ -3,26 +3,43 @@ use std::sync::Arc;
 
 #[test]
 fn test_lv2_ui () {
-    let host = Host::new();
-    let mut plugin = plugin::LV2Plugin::new("file:///home/user/.lv2/Odin2.lv2").unwrap();
-    for ui in plugin.plugin.raw().uis().unwrap().iter() {
-        println!("{:?}", ui.uri());
-        println!("{:?}", ui.classes());
-    }
     let mut features = [];
     std::mem::forget(features);
-    let instance = Arc::new(host.instance(
-        &mut plugin.instance.raw(),
-        "http://lv2plug.in/ns/extensions/ui#Gtk3UI",
-        "https://thewavewarden.com/odin2",
-        "https://thewavewarden.com/odin2#ParentUI",
-        "http://lv2plug.in/ns/extensions/ui#X11UI",
-        "/home/user/.lv2/Odin2.lv2/Odin2.so",
-        "/home/user/.lv2/Odin2.lv2/Odin2.so",
-        &features,
-    ).unwrap());
-    println!("{:?}", instance.get_widget());
-    self::ui::UI::run(&instance).join();
+    gtk::init().unwrap();
+    //use gtk::prelude::{ApplicationExt, ApplicationExtManual};
+    //let app = gtk::Application::builder().application_id("lol.tek").build();
+    //app.connect_activate(move |app| {
+        let host = Host::new();
+        //let mut plugin = plugin::LV2Plugin::new("file:///home/user/.lv2/Odin2.lv2").unwrap();
+        let mut plugin = plugin::LV2Plugin::new("file:///home/user/.lv2/Helm.lv2").unwrap();
+        for ui in plugin.plugin.raw().uis().unwrap().iter() {
+            println!("{:?}", ui.uri());
+            println!("{:?}", ui.classes());
+        }
+        //let instance = Arc::new(host.instance(
+            //&mut plugin,
+            //"http://lv2plug.in/ns/extensions/ui#Gtk3UI",
+            //"https://thewavewarden.com/odin2",
+            //"https://thewavewarden.com/odin2#ParentUI",
+            //"http://lv2plug.in/ns/extensions/ui#X11UI",
+            //"/home/user/.lv2/Odin2.lv2/Odin2.so",
+            //"/home/user/.lv2/Odin2.lv2/Odin2.so",
+            //&features,
+        //).unwrap());
+        let instance = Arc::new(host.instance(
+            &mut plugin,
+            "http://lv2plug.in/ns/extensions/ui#Gtk3UI",
+            "http://tytel.org/helm",
+            "http://tytel.org/helm#ParentUI",
+            "http://lv2plug.in/ns/extensions/ui#X11UI",
+            "/home/user/.lv2/Odin2.lv2/helm.so",
+            "/home/user/.lv2/Odin2.lv2/helm.so",
+            &features,
+        ).unwrap());
+        //println!("{:?}", instance.get_widget());
+    //});
+    //app.run();
+    //self::ui::UI::run(&instance).join();
 }
 
 mod ui {

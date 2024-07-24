@@ -36,4 +36,4 @@ rubato = "0.15.0"
 winit = { version = "0.30.4", features = [ "x11" ] }
 #winit = { path = "../winit" }
 
-suil = { path = "../suil" }
+suil-rs = { path = "../suil" }
