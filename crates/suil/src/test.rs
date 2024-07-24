@@ -13,14 +13,15 @@ fn test_lv2_ui () {
     std::mem::forget(features);
     let instance = Arc::new(host.instance(
         &mut plugin.instance.raw(),
-        "http://lv2plug.in/ns/extensions/ui#X11UI",
+        "http://lv2plug.in/ns/extensions/ui#Gtk3UI",
         "https://thewavewarden.com/odin2",
         "https://thewavewarden.com/odin2#ParentUI",
-        "/home/user/.lv2/Odin2.lv2",
+        "http://lv2plug.in/ns/extensions/ui#X11UI",
         "/home/user/.lv2/Odin2.lv2/Odin2.so",
         "/home/user/.lv2/Odin2.lv2/Odin2.so",
         &features,
     ).unwrap());
+    println!("{:?}", instance.get_widget());
     self::ui::UI::run(&instance).join();
 }
 
