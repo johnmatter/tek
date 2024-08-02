@@ -15,7 +15,7 @@ use ::winit::{
     window::{Window, WindowId},
     platform::x11::EventLoopBuilderExtX11
 };
-use ::suil::{self};
+use ::suil_rs::{self};
 
 impl Plugin {
     pub fn lv2 (name: &str, path: &str) -> Usually<JackDevice> {
