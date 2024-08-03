@@ -1,0 +1,9 @@
+[package]
+name = "tek_sequencer"
+edition = "2021"
+version = "0.1.0"
+
+[dependencies]
+tek_core = { path = "../tek_core" }
+tek_jack = { path = "../tek_jack" }
+tek_timer = { path = "../tek_timer" }

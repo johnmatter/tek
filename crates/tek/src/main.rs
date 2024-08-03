@@ -11,9 +11,7 @@ extern crate clap;
 extern crate jack as _jack;
 extern crate crossterm;
 
-mod core; crate::core::pubmod! { cli config control devices model view jack edn }
-
-use crate::{core::*, model::*};
+pub(crate) use tek_core::*;
 
 /// Application entrypoint.
 pub fn main () -> Usually<()> {
