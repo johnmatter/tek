@@ -1,6 +1,6 @@
 //! Inital setup dialog (TODO: make this the options dialog too?)
 
-use crate::{core::*, config::AppPaths};
+use crate::*;
 
 /// Appears on first run (i.e. if state dir is missing).
 pub struct SetupModal(pub Option<Arc<XdgApp>>, pub bool);

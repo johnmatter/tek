@@ -1,6 +1,6 @@
 //! Help modal / command palette.
 
-use crate::{core::*, view::*};
+use crate::*;
 
 /// Command palette.
 pub struct HelpModal {

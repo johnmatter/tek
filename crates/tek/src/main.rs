@@ -7,11 +7,22 @@
 #![allow(macro_expanded_macro_exports_accessed_by_absolute_paths)]
 #![allow(ambiguous_glob_reexports)]
 
-extern crate clap;
-extern crate jack as _jack;
-extern crate crossterm;
-
 pub(crate) use tek_core::*;
+pub(crate) use tek_jack::{*, jack::*};
+pub(crate) use tek_timer::*;
+pub(crate) use microxdg::XdgApp;
+
+submod! {
+    app
+    app_focus
+    app_paths
+    cli
+    control
+    edn
+    help
+    modal
+    setup
+}
 
 /// Application entrypoint.
 pub fn main () -> Usually<()> {

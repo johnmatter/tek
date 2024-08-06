@@ -1,6 +1,6 @@
 //! Handling of input events.
 
-use crate::{core::*, handle, App, AppFocus, model::MODAL};
+use crate::*;
 
 handle!{
     App |self, e| {
@@ -38,12 +38,9 @@ fn handle_modal (e: &AppEvent) -> Usually<bool> {
 
 fn handle_focused (state: &mut App, e: &AppEvent) -> Usually<bool> {
     match state.section {
-        AppFocus::Transport =>
-            handle_keymap(state, e, crate::devices::transport::KEYMAP_TRANSPORT),
-        AppFocus::Arranger =>
-            handle_keymap(state, e, crate::devices::arranger::KEYMAP_ARRANGER),
-        AppFocus::Sequencer =>
-            handle_keymap(state, e, crate::devices::sequencer::KEYMAP_SEQUENCER),
+        AppFocus::Transport => state.transport.handle(e),
+        AppFocus::Arranger  => state.arranger.sequencer.handle(e),
+        AppFocus::Sequencer => state.arranger.sequencer.handle(e),
         AppFocus::Chain => Ok(if state.entered {
             handle_device(state, e)? ||
             handle_keymap(state, e, crate::control::KEYMAP_CHAIN)?
@@ -88,11 +85,11 @@ pub const KEYMAP_GLOBAL: &'static [KeyBinding<App>] = keymap!(App {
         Ok(true)
     }],
     [Char('='), NONE, "zoom_in",  "show fewer ticks per block",  |app: &mut App| {
-        app.sequencer.time_axis.scale_mut(&prev_note_length);
+        app.arranger.sequencer.time_axis.scale_mut(&prev_note_length);
         Ok(true)
     }],
     [Char('-'), NONE, "zoom_out", "show more ticks per block", |app: &mut App| {
-        app.sequencer.time_axis.scale_mut(&next_note_length);
+        app.arranger.sequencer.time_axis.scale_mut(&next_note_length);
         Ok(true)
     }],
     [Char('x'), NONE, "extend", "double the current clip",   |app: &mut App| {
@@ -102,7 +99,7 @@ pub const KEYMAP_GLOBAL: &'static [KeyBinding<App>] = keymap!(App {
             phrase.notes = notes;
             phrase.length = phrase.length * 2;
         });
-        app.sequencer.show(app.arranger.phrase())?;
+        app.arranger.sequencer.show(app.arranger.phrase())?;
         Ok(true)
     }],
     [Char('l'), NONE, "loop_toggle",       "toggle looping",            |_app: &mut App| {
@@ -147,14 +144,14 @@ pub const KEYMAP_FOCUS: &'static [KeyBinding<App>] = keymap!(App {
         app.entered = false;
         app.transport.entered = app.entered;
         app.arranger.entered  = app.entered;
-        app.sequencer.entered = app.entered;
+        app.arranger.sequencer.entered = app.entered;
         Ok(true)
     }],
     [Enter, NONE, "focus_enter", "activate item at cursor", |app: &mut App|{
         app.entered = true;
         app.transport.entered = app.entered;
         app.arranger.entered  = app.entered;
-        app.sequencer.entered = app.entered;
+        app.arranger.sequencer.entered = app.entered;
         Ok(true)
     }],
 });
@@ -165,8 +162,8 @@ pub fn focus_next (app: &mut App) -> Usually<bool> {
     app.transport.entered = app.entered;
     app.arranger.focused  = app.section == AppFocus::Arranger;
     app.arranger.entered  = app.entered;
-    app.sequencer.focused = app.section == AppFocus::Sequencer;
-    app.sequencer.entered = app.entered;
+    app.arranger.sequencer.focused = app.section == AppFocus::Sequencer;
+    app.arranger.sequencer.entered = app.entered;
     Ok(true)
 }
 
@@ -176,7 +173,7 @@ pub fn focus_prev (app: &mut App) -> Usually<bool> {
     app.transport.entered = app.entered;
     app.arranger.focused  = app.section == AppFocus::Arranger;
     app.arranger.entered  = app.entered;
-    app.sequencer.focused = app.section == AppFocus::Sequencer;
-    app.sequencer.entered = app.entered;
+    app.arranger.sequencer.focused = app.section == AppFocus::Sequencer;
+    app.arranger.sequencer.entered = app.entered;
     Ok(true)
 }

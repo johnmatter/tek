@@ -1,4 +1,6 @@
 use crate::*;
+use tek_timer::TransportToolbar;
+use tek_sequencer::Arranger;
 
 /// Root of application state.
 pub struct App {
@@ -29,7 +31,7 @@ pub struct App {
 
 impl App {
     pub fn new () -> Usually<Self> {
-        let xdg = Arc::new(microxdg::XdgApp::new("tek")?);
+        let xdg = Arc::new(XdgApp::new("tek")?);
         let first_run = crate::config::AppPaths::new(&xdg)?.should_create();
         let jack = JackClient::Inactive(Client::new("tek", ClientOptions::NO_START_SERVER)?.0);
         *MODAL.lock().unwrap() = first_run.then(||{
@@ -49,31 +51,6 @@ impl App {
             _xdg:       Some(xdg),
         })
     }
-}
-
-process!(App |self, _client, scope| {
-    let (
-        reset, current_frames, chunk_size, current_usecs, next_usecs, period_usecs
-    ) = self.transport.update(&scope);
-    self.chunk_size = chunk_size;
-    for track in self.arranger.tracks.iter_mut() {
-        track.process(
-            self.midi_in.as_ref().map(|p|p.iter(&scope)),
-            &self.transport.timebase,
-            self.transport.playing,
-            self.transport.started,
-            self.transport.quant as usize,
-            reset,
-            &scope,
-            (current_frames as usize, self.chunk_size),
-            (current_usecs as usize, next_usecs.saturating_sub(current_usecs) as usize),
-            period_usecs as f64
-        );
-    }
-    Control::Continue
-});
-
-impl App {
     pub fn client (&self) -> &Client {
         self.jack.as_ref().unwrap().client()
     }
@@ -113,7 +90,6 @@ impl App {
     }
 }
 
-
 render!(App |self, buf, area| {
     Split::down([
         &self.transport,
@@ -127,4 +103,26 @@ render!(App |self, buf, area| {
         modal.render(buf, area)?;
     }
     Ok(area)
+});
+
+process!(App |self, _client, scope| {
+    let (
+        reset, current_frames, chunk_size, current_usecs, next_usecs, period_usecs
+    ) = self.transport.update(&scope);
+    self.chunk_size = chunk_size;
+    for track in self.arranger.tracks.iter_mut() {
+        track.process(
+            self.midi_in.as_ref().map(|p|p.iter(&scope)),
+            &self.transport.timebase,
+            self.transport.playing,
+            self.transport.started,
+            self.transport.quant as usize,
+            reset,
+            &scope,
+            (current_frames as usize, self.chunk_size),
+            (current_usecs as usize, next_usecs.saturating_sub(current_usecs) as usize),
+            period_usecs as f64
+        );
+    }
+    Control::Continue
 });

@@ -2,7 +2,10 @@ pub use ratatui;
 pub use crossterm;
 pub use midly;
 pub use std::sync::{Arc, Mutex, RwLock};
+pub use std::collections::BTreeMap;
 pub use crossterm::event::{Event, KeyEvent, KeyCode, KeyModifiers};
+pub use ratatui::prelude::{Rect, Style, Color, Buffer};
+pub use ratatui::style::Stylize;
 
 pub(crate) use std::error::Error;
 pub(crate) use std::io::{stdout};

@@ -1,6 +1,6 @@
 //! Global settings.
 
-use crate::core::*;
+use crate::*;
 use std::path::{Path, PathBuf};
 use std::fs::{File, create_dir_all};
 
