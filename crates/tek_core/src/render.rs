@@ -291,7 +291,7 @@ impl<'a, const N: usize> Render for Split<'a, N> {
     }
 }
 
-type Renderables<'a> = &'a [&'a dyn Component];
+type Renderables<'a> = &'a [&'a (dyn Render + Send + Sync)];
 
 pub struct SplitFocus<'a>(pub Direction, pub usize, pub Renderables<'a>, pub Style);
 

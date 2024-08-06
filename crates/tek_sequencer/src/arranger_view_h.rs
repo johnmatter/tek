@@ -1,5 +1,4 @@
 use crate::*;
-use super::{Arranger, arr_track::*};
 
 pub fn draw (state: &Arranger, buf: &mut Buffer, mut area: Rect) -> Usually<Rect> {
     area.height = area.height.min((2 + state.tracks.len() * 2) as u16);

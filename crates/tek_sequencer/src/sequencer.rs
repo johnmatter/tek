@@ -18,7 +18,6 @@ pub struct Sequencer {
     pub ppq:       usize,
     pub note_axis: FixedAxis<usize>,
     pub time_axis: ScaledAxis<usize>,
-
 }
 
 render!(Sequencer |self, buf, area| {

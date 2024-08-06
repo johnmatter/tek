@@ -8,7 +8,22 @@ pub(crate) use tek_jack::{*, jack::*};
 pub(crate) use tek_timer::*;
 pub(crate) use std::sync::{Arc, RwLock};
 
-submod! { midi phrase arranger sequencer sequencer_track }
+submod! {
+    midi
+    phrase
+    sequencer
+    sequencer_track
+    arranger
+    arranger_focus
+    arranger_phrase
+    arranger_scene
+    arranger_track
+}
+
+pubmod! {
+    arranger_view_h
+    arranger_view_v
+}
 
 /// Key bindings for phrase editor.
 pub const KEYMAP_SEQUENCER: &'static [KeyBinding<Sequencer>] = keymap!(Sequencer {

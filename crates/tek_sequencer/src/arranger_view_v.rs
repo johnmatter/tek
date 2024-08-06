@@ -1,10 +1,4 @@
 use crate::*;
-use super::{
-    Arranger,
-    arr_focus::ArrangerFocus,
-    arr_track::track_clip_name_lengths,
-    arr_scene::{Scene, scene_ppqs, scene_name_max_len}
-};
 
 pub fn draw_expanded (state: &Arranger, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
     let track_cols = track_clip_name_lengths(state.tracks.as_slice());
