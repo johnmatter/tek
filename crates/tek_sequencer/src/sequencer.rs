@@ -29,6 +29,8 @@ render!(Sequencer |self, buf, area| {
     Ok(area)
 });
 
+handle!(Sequencer |self, e| handle_keymap(self, e, KEYMAP_SEQUENCER));
+
 impl Sequencer {
     pub fn new () -> Self {
         Self {

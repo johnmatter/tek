@@ -1,4 +1,4 @@
-//! Sampler (currently 16bit WAVs at system rate; TODO convert/resample)
+// Sampler (currently 16bit WAVs at system rate; TODO convert/resample)
 
 pub(crate) use tek_core::*;
 pub(crate) use tek_core::ratatui::prelude::*;
