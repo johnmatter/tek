@@ -27,7 +27,7 @@ impl<'a> Render for ChainView<'a> {
                     Style::default().dim()
                 })
                 .render_areas(buf, area)?;
-            if self.focused && self.entered {
+            if self.focused && self.entered && areas.len() > 0 {
                 Corners(Style::default().green().not_dim()).draw(buf, areas[0])?;
             }
             Ok(area)

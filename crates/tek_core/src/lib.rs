@@ -1,13 +1,14 @@
 pub use ratatui;
 pub use crossterm;
 pub use midly;
+pub use std::sync::{Arc, Mutex, RwLock};
+pub use crossterm::event::{Event, KeyEvent, KeyCode, KeyModifiers};
 
 pub(crate) use std::error::Error;
 pub(crate) use std::io::{stdout};
 pub(crate) use std::thread::{spawn, JoinHandle};
 pub(crate) use std::time::Duration;
 pub(crate) use std::sync::atomic::{Ordering, AtomicBool};
-pub(crate) use std::sync::{Arc, Mutex, RwLock};
 //, LockResult, RwLockReadGuard, RwLockWriteGuard};
 //pub(crate) use std::path::PathBuf;
 //pub(crate) use std::fs::read_dir;
@@ -17,7 +18,6 @@ pub(crate) use std::sync::{Arc, Mutex, RwLock};
 //pub(crate) use microxdg::XdgApp;
 //pub(crate) use midly::{MidiMessage, live::LiveEvent, num::u7};
 pub(crate) use crossterm::{ExecutableCommand};
-pub(crate) use crossterm::event::{Event, KeyEvent, KeyCode, KeyModifiers};
 use better_panic::{Settings, Verbosity};
 use crossterm::terminal::{
     EnterAlternateScreen, LeaveAlternateScreen,

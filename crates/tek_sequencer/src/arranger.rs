@@ -123,8 +123,9 @@ impl Arranger {
     }
 
     fn show_phrase (&mut self) -> Usually<()> {
-        let phrase = self.phrase();
-        self.sequencer.show(phrase)
+        unimplemented!()
+        //let phrase = self.phrase();
+        //self.sequencer.show(phrase)
     }
 }
 
