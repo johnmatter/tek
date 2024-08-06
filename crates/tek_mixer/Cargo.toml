@@ -7,3 +7,10 @@ version = "0.1.0"
 tek_core = { path = "../tek_core" }
 tek_jack = { path = "../tek_jack" }
 tek_chain = { path = "../tek_chain" }
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tek_mixer"
+path = "src/main.rs"

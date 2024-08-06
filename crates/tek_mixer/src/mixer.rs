@@ -12,7 +12,7 @@ pub struct Mixer {
     pub selected_column: usize,
 }
 
-//render!(Mixer = crate::view::mixer::render);
+render!(Mixer |self, buf, area| Ok(area));
 handle!(Mixer = handle_mixer);
 process!(Mixer = process);
 

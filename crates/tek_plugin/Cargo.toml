@@ -11,3 +11,10 @@ winit = { version = "0.30.4", features = [ "x11" ] }
 suil-rs = { path = "../suil" }
 vst = "0.4.0"
 #vst3 = "0.1.0"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tek_plugin"
+path = "src/main.rs"

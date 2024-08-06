@@ -1,5 +1,3 @@
-//! Plugin (currently LV2 only; TODO other formats)
-
 pub(crate) use tek_core::*;
 pub(crate) use tek_core::ratatui::prelude::*;
 pub(crate) use tek_core::crossterm::event::{KeyCode, KeyModifiers};
