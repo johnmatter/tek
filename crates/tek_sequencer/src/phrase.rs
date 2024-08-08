@@ -1,18 +1,5 @@
 use crate::*;
 
-/// Define a MIDI phrase.
-#[macro_export] macro_rules! phrase {
-    ($($t:expr => $msg:expr),* $(,)?) => {{
-        #[allow(unused_mut)]
-        let mut phrase = BTreeMap::new();
-        $(phrase.insert($t, vec![]);)*
-        $(phrase.get_mut(&$t).unwrap().push($msg);)*
-        phrase
-    }}
-}
-
-pub type PhraseData = Vec<Vec<MidiMessage>>;
-
 #[derive(Debug)]
 /// A MIDI sequence.
 pub struct Phrase {
@@ -23,6 +10,8 @@ pub struct Phrase {
     /// All notes are displayed with minimum length
     pub percussive: bool
 }
+
+pub type PhraseData = Vec<Vec<MidiMessage>>;
 
 impl Default for Phrase {
     fn default () -> Self {
@@ -90,4 +79,15 @@ impl Phrase {
             }
         }
     }
+}
+
+/// Define a MIDI phrase.
+#[macro_export] macro_rules! phrase {
+    ($($t:expr => $msg:expr),* $(,)?) => {{
+        #[allow(unused_mut)]
+        let mut phrase = BTreeMap::new();
+        $(phrase.insert($t, vec![]);)*
+        $(phrase.get_mut(&$t).unwrap().push($msg);)*
+        phrase
+    }}
 }

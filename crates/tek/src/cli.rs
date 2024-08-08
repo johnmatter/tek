@@ -1,6 +1,6 @@
 //! Command line option parser.
 
-use clap::{Parser, Subcommand};
+use tek_core::clap::{self, Parser, Subcommand};
 
 #[derive(Debug, Parser)]
 #[command(version, about, long_about = None)]

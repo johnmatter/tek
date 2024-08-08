@@ -4,7 +4,6 @@ edition = "2021"
 version = "0.1.0"
 
 [dependencies]
-clap = { version = "4.5.4", features = [ "derive" ] }
 clojure-reader = "0.1.0"
 microxdg = "0.1.2"
 

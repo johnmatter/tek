@@ -12,6 +12,7 @@ submod! {
     midi
     phrase
     sequencer
+    sequencer_cli
     sequencer_control
     sequencer_track
     arranger

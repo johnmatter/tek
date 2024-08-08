@@ -20,9 +20,12 @@ submod! {
     control
     edn
     help
-    modal
     setup
 }
+
+/// Global modal dialog
+pub static MODAL: Lazy<Arc<Mutex<Option<Box<dyn Exit>>>>> =
+    Lazy::new(||Arc::new(Mutex::new(None)));
 
 /// Application entrypoint.
 pub fn main () -> Usually<()> {

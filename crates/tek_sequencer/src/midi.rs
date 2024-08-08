@@ -1,5 +1,4 @@
 use crate::*;
-use tek_jack::jack::*;
 
 /// MIDI message serialized to bytes
 pub type MIDIMessage = Vec<u8>;

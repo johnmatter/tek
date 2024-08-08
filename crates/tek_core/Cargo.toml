@@ -10,3 +10,4 @@ backtrace = "0.3.72"
 toml = "0.8.12"
 better-panic = "0.3.0"
 midly = "0.5"
+clap = { version = "4.5.4", features = [ "derive" ] }

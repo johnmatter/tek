@@ -32,10 +32,12 @@ pub struct App {
 impl App {
     pub fn new () -> Usually<Self> {
         let xdg = Arc::new(XdgApp::new("tek")?);
-        let first_run = crate::config::AppPaths::new(&xdg)?.should_create();
-        let jack = JackClient::Inactive(Client::new("tek", ClientOptions::NO_START_SERVER)?.0);
+        let first_run = AppPaths::new(&xdg)?.should_create();
+        let jack = JackClient::Inactive(
+            Client::new("tek", ClientOptions::NO_START_SERVER)?.0
+        );
         *MODAL.lock().unwrap() = first_run.then(||{
-            Exit::boxed(crate::devices::setup::SetupModal(Some(xdg.clone()), false))
+            Exit::boxed(SetupModal(Some(xdg.clone()), false))
         });
         Ok(Self {
             entered:    true,
@@ -95,7 +97,7 @@ render!(App |self, buf, area| {
         &self.transport,
         &self.arranger,
         &If(self.arranger.selected.is_clip(), &Split::right([
-            &ChainView::vertical(&self),
+            &tek_chain::ChainView::vertical(&self),
             &self.sequencer,
         ]))
     ]).render(buf, area)?;

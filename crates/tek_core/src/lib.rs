@@ -1,6 +1,7 @@
 pub use ratatui;
 pub use crossterm;
 pub use midly;
+pub use clap;
 pub use std::sync::{Arc, Mutex, RwLock};
 pub use std::collections::BTreeMap;
 pub use crossterm::event::{Event, KeyEvent, KeyCode, KeyModifiers};
