@@ -4,5 +4,6 @@ pub(crate) use tek_core::crossterm::event::{KeyCode, KeyModifiers};
 pub(crate) use tek_jack::{*, jack::*};
 submod! {
     mixer
-    mixer_track
+    track
+    track_view
 }

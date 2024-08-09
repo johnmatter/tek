@@ -13,7 +13,6 @@ tek_plugin = { path = "../tek_plugin" }
 tek_sampler = { path = "../tek_sampler" }
 tek_sequencer = { path = "../tek_sequencer" }
 tek_timer = { path = "../tek_timer" }
-tek_chain = { path = "../tek_chain" }
 tek_mixer = { path = "../tek_mixer", features = ["standalone_devices"] }
 #jack = "0.10"
 #crossterm = "0.27"

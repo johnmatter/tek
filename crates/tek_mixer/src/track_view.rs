@@ -1,14 +1,14 @@
 use crate::*;
 use tek_core::Direction;
 
-pub struct ChainView<'a> {
-    pub chain:     Option<&'a Chain>,
+pub struct TrackView<'a> {
+    pub chain:     Option<&'a Track>,
     pub direction: Direction,
     pub focused:   bool,
     pub entered:   bool,
 }
 
-impl<'a> Render for ChainView<'a> {
+impl<'a> Render for TrackView<'a> {
     fn render (&self, buf: &mut Buffer, mut area: Rect) -> Usually<Rect> {
         if let Some(chain) = self.chain {
             match self.direction {
@@ -41,20 +41,3 @@ impl<'a> Render for ChainView<'a> {
         }
     }
 }
-
-//impl<'a> ChainView<'a> {
-    //pub fn horizontal (app: &'a App) -> Self {
-        //Self::new(app, Direction::Right)
-    //}
-    //pub fn vertical (app: &'a App) -> Self {
-        //Self::new(app, Direction::Down)
-    //}
-    //pub fn new (app: &'a App, direction: Direction) -> Self {
-        //Self {
-            //direction,
-            //entered:  app.entered,
-            //focused:  app.section == AppFocus::Chain,
-            //chain:    app.arranger.chain()
-        //}
-    //}
-//}

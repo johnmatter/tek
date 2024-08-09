@@ -7,7 +7,7 @@ use crate::*;
 
 pub struct Mixer {
     pub name:            String,
-    pub tracks:          Vec<MixerTrack>,
+    pub tracks:          Vec<Track>,
     pub selected_track:  usize,
     pub selected_column: usize,
 }
@@ -27,9 +27,12 @@ impl Mixer {
         })
     }
     pub fn add_track (&mut self, name: &str, channels: usize) -> Usually<&mut Self> {
-        let track = MixerTrack::new(name, channels)?;
+        let track = Track::new(name)?;
         self.tracks.push(track);
         Ok(self)
+    }
+    pub fn track (&self) -> Option<&Track> {
+        self.tracks.get(self.selected_track)
     }
 }
 

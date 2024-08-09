@@ -17,9 +17,8 @@ submod! {
     sequencer_track
     arranger
     arranger_focus
-    arranger_phrase
-    arranger_scene
     arranger_track
+    scene
 }
 
 pubmod! {

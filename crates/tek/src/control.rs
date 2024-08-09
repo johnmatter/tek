@@ -51,7 +51,7 @@ fn handle_focused (state: &mut App, e: &AppEvent) -> Usually<bool> {
 }
 
 fn handle_device (state: &mut App, e: &AppEvent) -> Usually<bool> {
-    state.arranger.track()
+    state.mixer.track()
         .and_then(|track|track.device_mut())
         .map(|mut device|device.handle(e))
         .transpose()
@@ -99,7 +99,7 @@ pub const KEYMAP_GLOBAL: &'static [KeyBinding<App>] = keymap!(App {
             phrase.notes = notes;
             phrase.length = phrase.length * 2;
         });
-        app.arranger.sequencer.show(app.arranger.phrase())?;
+        //app.arranger.show_phrase()?;
         Ok(true)
     }],
     [Char('l'), NONE, "loop_toggle",       "toggle looping",            |_app: &mut App| {

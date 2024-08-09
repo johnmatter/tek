@@ -2511,7 +2511,6 @@ version = "0.1.0"
 dependencies = [
  "clojure-reader",
  "microxdg",
- "tek_chain",
  "tek_core",
  "tek_jack",
  "tek_mixer",
@@ -2519,14 +2518,6 @@ dependencies = [
  "tek_sampler",
  "tek_sequencer",
  "tek_timer",
-]
-
-[[package]]
-name = "tek_chain"
-version = "0.1.0"
-dependencies = [
- "tek_core",
- "tek_jack",
 ]
 
 [[package]]
@@ -2556,7 +2547,6 @@ dependencies = [
 name = "tek_mixer"
 version = "0.1.0"
 dependencies = [
- "tek_chain",
  "tek_core",
  "tek_jack",
  "tek_plugin",

@@ -59,10 +59,10 @@ impl App {
                         }
                     },
                     Some(Edn::Symbol("scene")) => {
-                        tek_sequencer::Scene::from_edn(self, &items[1..])?;
+                        tek_sequencer::Scene::from_edn(&items[1..])?;
                     },
                     Some(Edn::Symbol("track")) => {
-                        tek_mixer::MixerTrack::from_edn(self, &items[1..])?;
+                        tek_mixer::Track::from_edn(&items[1..])?;
                     },
                     Some(Edn::Symbol("midi-in")) => {
                         self.midi_ins = items[1..].iter().map(|x|match x {

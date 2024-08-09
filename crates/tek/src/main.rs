@@ -24,7 +24,7 @@ submod! {
 }
 
 /// Global modal dialog
-pub static MODAL: Lazy<Arc<Mutex<Option<Box<dyn Exit>>>>> =
+pub static MODAL: Lazy<Arc<Mutex<Option<Box<dyn ExitableComponent>>>>> =
     Lazy::new(||Arc::new(Mutex::new(None)));
 
 /// Application entrypoint.
@@ -55,10 +55,10 @@ pub fn main () -> Usually<()> {
                 for (index, track) in app.arranger.tracks.iter_mut().enumerate() {
                     track.midi_out = midi_outs[index].take();
                 }
-                for track in app.arranger.tracks.iter() {
-                    track.connect_first_device()?;
-                    track.connect_last_device(&app)?;
-                }
+                //for track in app.arranger.tracks.iter() {
+                    //track.connect_first_device()?;
+                    //track.connect_last_device(&app)?;
+                //}
             };
         })))?)?;
     Ok(())

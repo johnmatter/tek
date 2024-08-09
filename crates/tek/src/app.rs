@@ -1,6 +1,8 @@
 use crate::*;
+use tek_core::Direction;
 use tek_timer::TransportToolbar;
 use tek_sequencer::Arranger;
+use tek_mixer::Mixer;
 
 /// Root of application state.
 pub struct App {
@@ -10,8 +12,10 @@ pub struct App {
     pub section:    AppFocus,
     /// Transport model and view.
     pub transport:  TransportToolbar,
-    /// Arranger/sequencer
+    /// Arranger (contains sequencers)
     pub arranger:   Arranger,
+    /// Mixer (contains tracks)
+    pub mixer:      Mixer,
     /// Main JACK client.
     pub jack:       Option<JackClient>,
     /// Map of external MIDI outs in the jack graph
@@ -37,13 +41,14 @@ impl App {
             Client::new("tek", ClientOptions::NO_START_SERVER)?.0
         );
         *MODAL.lock().unwrap() = first_run.then(||{
-            Exit::boxed(SetupModal(Some(xdg.clone()), false))
+            ExitableComponent::boxed(SetupModal(Some(xdg.clone()), false))
         });
         Ok(Self {
             entered:    true,
             section:    AppFocus::default(),
             transport:  TransportToolbar::new(Some(jack.transport())),
             arranger:   Arranger::new(),
+            mixer:      Mixer::new("")?,
             jack:       Some(jack),
             audio_outs: vec![],
             chain_mode: false,
@@ -97,8 +102,13 @@ render!(App |self, buf, area| {
         &self.transport,
         &self.arranger,
         &If(self.arranger.selected.is_clip(), &Split::right([
-            &tek_chain::ChainView::vertical(&self),
-            &self.sequencer,
+            &tek_mixer::TrackView {
+                direction: Direction::Down,
+                entered:   self.entered,
+                focused:   self.section == AppFocus::Chain,
+                chain:     self.mixer.track()
+            },
+            &self.arranger.sequencer,
         ]))
     ]).render(buf, area)?;
     if let Some(ref modal) = *MODAL.lock().unwrap() {
