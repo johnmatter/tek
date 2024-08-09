@@ -34,7 +34,7 @@ render!(SetupModal |self, buf, area| {
     Ok(area)
 });
 handle!(SetupModal |self, e| {
-    if let AppEvent::Input(::crossterm::event::Event::Key(KeyEvent {
+    if let AppEvent::Input(Event::Key(KeyEvent {
         code: KeyCode::Enter,
         ..
     })) = e {

@@ -7,6 +7,11 @@ version = "0.1.0"
 tek_core = { path = "../tek_core" }
 tek_jack = { path = "../tek_jack" }
 tek_chain = { path = "../tek_chain" }
+tek_sampler = { path = "../tek_sampler", optional = true }
+tek_plugin = { path = "../tek_plugin", optional = true }
+
+[features]
+standalone_devices = [ "tek_sampler", "tek_plugin" ]
 
 [lib]
 path = "src/lib.rs"

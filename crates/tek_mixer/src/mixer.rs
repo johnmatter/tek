@@ -23,17 +23,13 @@ impl Mixer {
             name: name.into(),
             selected_column: 0,
             selected_track:  1,
-            tracks: vec![
-                MixerTrack::new(&client, 1, "Mono 1")?,
-                MixerTrack::new(&client, 1, "Mono 2")?,
-                MixerTrack::new(&client, 2, "Stereo 1")?,
-                MixerTrack::new(&client, 2, "Stereo 2")?,
-                MixerTrack::new(&client, 2, "Stereo 3")?,
-                MixerTrack::new(&client, 2, "Bus 1")?,
-                MixerTrack::new(&client, 2, "Bus 2")?,
-                MixerTrack::new(&client, 2, "Mix")?,
-            ],
+            tracks: vec![],
         })
+    }
+    pub fn add_track (&mut self, name: &str, channels: usize) -> Usually<&mut Self> {
+        let track = MixerTrack::new(name, channels)?;
+        self.tracks.push(track);
+        Ok(self)
     }
 }
 

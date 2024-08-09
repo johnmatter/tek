@@ -135,7 +135,7 @@ pub const KEYMAP_GLOBAL: &'static [KeyBinding<App>] = keymap!(App {
 /// Generic key bindings for views that support focus.
 pub const KEYMAP_FOCUS: &'static [KeyBinding<App>] = keymap!(App {
     [Char(';'), NONE, "command", "open command palette", |_: &mut App| {
-        *MODAL.lock().unwrap() = Some(Box::new(crate::devices::help::HelpModal::new()));
+        *MODAL.lock().unwrap() = Some(Box::new(HelpModal::new()));
         Ok(true)
     }],
     [Tab, NONE,  "focus_next", "focus next area",     focus_next],

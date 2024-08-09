@@ -2539,6 +2539,7 @@ dependencies = [
  "clojure-reader",
  "crossterm",
  "midly",
+ "once_cell",
  "ratatui",
  "toml",
 ]
@@ -2558,6 +2559,8 @@ dependencies = [
  "tek_chain",
  "tek_core",
  "tek_jack",
+ "tek_plugin",
+ "tek_sampler",
 ]
 
 [[package]]
