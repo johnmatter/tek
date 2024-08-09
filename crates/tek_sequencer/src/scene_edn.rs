@@ -1,7 +1,7 @@
 use crate::*;
 
 impl Scene {
-    fn load_edn <'a, 'e> (app: &'a mut App, args: &[Edn<'e>]) -> Usually<&'a mut Self> {
+    pub fn load_edn <'a, 'e> (app: &'a mut App, args: &[Edn<'e>]) -> Usually<&'a mut Self> {
         let mut name  = None;
         let mut clips = vec![];
         edn!(edn in args {

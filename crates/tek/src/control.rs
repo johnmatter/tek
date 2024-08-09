@@ -41,12 +41,12 @@ fn handle_focused (state: &mut App, e: &AppEvent) -> Usually<bool> {
         AppFocus::Transport => state.transport.handle(e),
         AppFocus::Arranger  => state.arranger.sequencer.handle(e),
         AppFocus::Sequencer => state.arranger.sequencer.handle(e),
-        AppFocus::Chain => Ok(if state.entered {
+        AppFocus::Chain => Ok(false)/*if state.entered {
             handle_device(state, e)? ||
             handle_keymap(state, e, crate::control::KEYMAP_CHAIN)?
         } else {
             handle_keymap(state, e, crate::control::KEYMAP_CHAIN)? || handle_device(state, e)?
-        })
+        })*/
     }
 }
 

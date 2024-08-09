@@ -7,6 +7,7 @@ pub use std::collections::BTreeMap;
 pub use crossterm::event::{Event, KeyEvent, KeyCode, KeyModifiers};
 pub use ratatui::prelude::{Rect, Style, Color, Buffer};
 pub use ratatui::style::Stylize;
+pub use clojure_reader::{edn::{read, Edn}, error::Error as EdnError};
 
 pub(crate) use std::error::Error;
 pub(crate) use std::io::{stdout};
@@ -40,6 +41,18 @@ use crossterm::terminal::{
 
 submod! {
     exit render handle
+}
+
+/// EDN parsing helper.
+#[macro_export] macro_rules! edn {
+    ($edn:ident { $($pat:pat => $expr:expr),* $(,)? }) => {
+        match $edn { $($pat => $expr),* }
+    };
+    ($edn:ident in $args:ident { $($pat:pat => $expr:expr),* $(,)? }) => {
+        for $edn in $args {
+            edn!($edn { $($pat => $expr),* })
+        }
+    };
 }
 
 /// Standard result type.

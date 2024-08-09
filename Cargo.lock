@@ -2536,6 +2536,7 @@ dependencies = [
  "backtrace",
  "better-panic",
  "clap",
+ "clojure-reader",
  "crossterm",
  "midly",
  "ratatui",
