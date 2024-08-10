@@ -73,8 +73,11 @@ render!(TransportToolbar |self, buf, area| {
             let (bars, beats)      = ((beats / 4) + 1, (beats % 4) + 1);
             let (seconds, msecs)   = (usecs / 1000000, usecs / 1000 % 1000);
             let (minutes, seconds) = (seconds / 60, seconds % 60);
-            let timer = format!("{minutes}:{seconds:02}:{msecs:03}  {bars}.{beats}.{pulses:02}");
-            timer.blit(buf, x + width - timer.len() as u16 - 1, y, Some(not_dim))
+            let timer = format!("{bars}.{beats}.{pulses:02}");
+            timer.blit(buf, x + width - timer.len() as u16 - 1, y + 0, Some(not_dim))?;
+            let timer = format!("{minutes}:{seconds:02}:{msecs:03}");
+            timer.blit(buf, x + width - timer.len() as u16 - 1, y + 1, Some(not_dim))?;
+            Ok(area)
         }
 
     ]).render(buf, area)

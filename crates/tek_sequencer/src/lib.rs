@@ -13,11 +13,15 @@ submod! {
     phrase
     sequencer
     sequencer_cli
-    sequencer_control
+    sequencer_handle
+    sequencer_render
     sequencer_track
     arranger
+    arranger_cli
     arranger_focus
+    arranger_handle
     arranger_track
+    arranger_view
     scene
 }
 

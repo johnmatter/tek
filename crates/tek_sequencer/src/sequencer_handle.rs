@@ -1,5 +1,7 @@
 use crate::*;
 
+handle!(Sequencer |self, e| handle_keymap(self, e, KEYMAP_SEQUENCER));
+
 /// Key bindings for phrase editor.
 pub const KEYMAP_SEQUENCER: &'static [KeyBinding<Sequencer>] = keymap!(Sequencer {
     [Up,    NONE, "seq_cursor_up",    "move cursor up", |sequencer: &mut Sequencer| {

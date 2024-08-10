@@ -1,0 +1,57 @@
+use crate::*;
+
+handle!(Arranger |self, e| handle_keymap(self, e, KEYMAP_ARRANGER));
+
+/// Key bindings for arranger section.
+pub const KEYMAP_ARRANGER: &'static [KeyBinding<Arranger>] = keymap!(Arranger {
+    [Char('`'), NONE, "arranger_mode_switch", "switch the display mode", |arranger: &mut Arranger| {
+        arranger.mode.to_next();
+        Ok(true)
+    }],
+    [Up,    NONE, "arranger_cursor_up",    "move cursor up",    |arranger: &mut Arranger| {
+        match arranger.mode {
+            ArrangerViewMode::Horizontal => arranger.track_prev(),
+            _ => arranger.scene_prev(),
+        };
+        arranger.show_phrase()?;
+        Ok(true)
+    }],
+    [Down,  NONE, "arranger_cursor_down",  "move cursor down",  |arranger: &mut Arranger| {
+        match arranger.mode {
+            ArrangerViewMode::Horizontal => arranger.track_next(),
+            _ => arranger.scene_next(),
+        };
+        arranger.show_phrase()?;
+        Ok(true)
+    }],
+    [Left,  NONE, "arranger_cursor_left",  "move cursor left",  |arranger: &mut Arranger| {
+        match arranger.mode {
+            ArrangerViewMode::Horizontal => arranger.scene_prev(),
+            _ => arranger.track_prev(),
+        };
+        arranger.show_phrase()?;
+        Ok(true)
+    }],
+    [Right, NONE, "arranger_cursor_right", "move cursor right", |arranger: &mut Arranger| {
+        match arranger.mode {
+            ArrangerViewMode::Horizontal => arranger.scene_next(),
+            _ => arranger.track_next(),
+        };
+        arranger.show_phrase()?;
+        Ok(true)
+    }],
+    [Char('.'), NONE, "arranger_increment", "set next clip at cursor", |arranger: &mut Arranger| {
+        arranger.phrase_next();
+        arranger.sequencer.phrase = arranger.phrase().map(Clone::clone);
+        Ok(true)
+    }],
+    [Char(','), NONE, "arranger_decrement", "set previous clip at cursor", |arranger: &mut Arranger| {
+        arranger.phrase_prev();
+        arranger.sequencer.phrase = arranger.phrase().map(Clone::clone);
+        Ok(true)
+    }],
+    [Enter, NONE, "arranger_activate", "activate item at cursor", |arranger: &mut Arranger| {
+        arranger.activate();
+        Ok(true)
+    }],
+});

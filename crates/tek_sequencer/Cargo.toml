@@ -13,4 +13,8 @@ path = "src/lib.rs"
 
 [[bin]]
 name = "tek_sequencer"
-path = "src/main.rs"
+path = "src/sequencer_main.rs"
+
+[[bin]]
+name = "tek_arranger"
+path = "src/arranger_main.rs"

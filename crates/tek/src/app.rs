@@ -47,7 +47,7 @@ impl App {
             entered:    true,
             section:    AppFocus::default(),
             transport:  TransportToolbar::new(Some(jack.transport())),
-            arranger:   Arranger::new(),
+            arranger:   Arranger::new(""),
             mixer:      Mixer::new("")?,
             jack:       Some(jack),
             audio_outs: vec![],

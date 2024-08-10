@@ -1,6 +1,4 @@
-//! Command line option parser.
-
-use tek_core::clap::{self, Parser, Subcommand};
+use tek_core::clap::{self, Parser};
 use tek_timer::TransportToolbar;
 use crate::*;
 
