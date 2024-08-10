@@ -1,7 +1,6 @@
 pub(crate) use tek_core::*;
-pub(crate) use tek_core::ratatui::prelude::*;
 pub(crate) use tek_core::crossterm::event::{KeyCode, KeyModifiers};
-pub(crate) use tek_jack::jack::*;
+pub(crate) use tek_jack::{*, jack::*};
 pub(crate) use std::sync::{Arc, atomic::Ordering};
 pub(crate) use atomic_float::AtomicF64;
 submod! {
@@ -9,6 +8,8 @@ submod! {
     ticks
     transport
     transport_focus
+    transport_handle
+    transport_render
 }
 
 /// (pulses, name)

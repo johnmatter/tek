@@ -13,4 +13,4 @@ path = "src/lib.rs"
 
 [[bin]]
 name = "tek_timer"
-path = "src/main.rs"
+path = "src/transport_main.rs"
