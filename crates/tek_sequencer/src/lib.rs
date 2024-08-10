@@ -15,7 +15,6 @@ submod! {
     sequencer_cli
     sequencer_handle
     sequencer_render
-    sequencer_track
     arranger
     arranger_cli
     arranger_focus

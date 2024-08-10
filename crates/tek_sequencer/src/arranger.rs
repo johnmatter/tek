@@ -11,13 +11,12 @@ pub struct Arranger {
     /// Currently selected element.
     pub selected: ArrangerFocus,
     /// Collection of tracks.
-    pub tracks: Vec<SequencerTrack>,
+    pub tracks: Vec<Sequencer>,
     /// Collection of scenes.
     pub scenes: Vec<Scene>,
     pub focused: bool,
     pub entered: bool,
     pub fixed_height: bool,
-    pub sequencer: Sequencer,
     pub transport: Option<Arc<RwLock<TransportToolbar>>>,
 }
 
@@ -32,7 +31,6 @@ impl Arranger {
             entered:      true,
             focused:      true,
             fixed_height: false,
-            sequencer:    Sequencer::new(),
             transport:    None
         }
     }

@@ -18,7 +18,7 @@ pub struct SequencerCli {
 impl Sequencer {
     pub fn from_args () -> Self {
         let args = SequencerCli::parse();
-        let mut seq = Self::new();
+        let mut seq = Self::new("");
         if let Some(name) = args.name {
             seq.name = name.clone();
         }

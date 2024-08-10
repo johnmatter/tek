@@ -42,12 +42,10 @@ pub const KEYMAP_ARRANGER: &'static [KeyBinding<Arranger>] = keymap!(Arranger {
     }],
     [Char('.'), NONE, "arranger_increment", "set next clip at cursor", |arranger: &mut Arranger| {
         arranger.phrase_next();
-        arranger.sequencer.phrase = arranger.phrase().map(Clone::clone);
         Ok(true)
     }],
     [Char(','), NONE, "arranger_decrement", "set previous clip at cursor", |arranger: &mut Arranger| {
         arranger.phrase_prev();
-        arranger.sequencer.phrase = arranger.phrase().map(Clone::clone);
         Ok(true)
     }],
     [Enter, NONE, "arranger_activate", "activate item at cursor", |arranger: &mut Arranger| {
