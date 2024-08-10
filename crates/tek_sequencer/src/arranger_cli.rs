@@ -30,8 +30,11 @@ impl Arranger {
         if let Some(tracks) = args.tracks {
             for track in 0..tracks {
                 arr.track_add(None)?;
-                if let Some(scenes) = args.scenes {
-                }
+            }
+        }
+        if let Some(scenes) = args.scenes {
+            for scene in 0..scenes {
+                arr.scene_add(None)?;
             }
         }
         Ok(arr)
