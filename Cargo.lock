@@ -2514,16 +2514,14 @@ dependencies = [
  "tek_core",
  "tek_jack",
  "tek_mixer",
- "tek_plugin",
- "tek_sampler",
  "tek_sequencer",
- "tek_timer",
 ]
 
 [[package]]
 name = "tek_core"
 version = "0.1.0"
 dependencies = [
+ "atomic_float",
  "backtrace",
  "better-panic",
  "clap",
@@ -2547,48 +2545,20 @@ dependencies = [
 name = "tek_mixer"
 version = "0.1.0"
 dependencies = [
- "tek_core",
- "tek_jack",
- "tek_plugin",
- "tek_sampler",
-]
-
-[[package]]
-name = "tek_plugin"
-version = "0.1.0"
-dependencies = [
  "livi",
  "suil-rs",
- "tek_core",
- "tek_jack",
- "vst",
- "winit",
-]
-
-[[package]]
-name = "tek_sampler"
-version = "0.1.0"
-dependencies = [
  "symphonia",
  "tek_core",
  "tek_jack",
+ "vst",
  "wavers",
+ "winit",
 ]
 
 [[package]]
 name = "tek_sequencer"
 version = "0.1.0"
 dependencies = [
- "tek_core",
- "tek_jack",
- "tek_timer",
-]
-
-[[package]]
-name = "tek_timer"
-version = "0.1.0"
-dependencies = [
- "atomic_float",
  "tek_core",
  "tek_jack",
 ]

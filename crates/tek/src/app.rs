@@ -1,7 +1,6 @@
 use crate::*;
 use tek_core::Direction;
-use tek_timer::TransportToolbar;
-use tek_sequencer::Arranger;
+use tek_sequencer::{TransportToolbar, Arranger};
 use tek_mixer::Mixer;
 
 /// Root of application state.
@@ -108,7 +107,7 @@ render!(App |self, buf, area| {
                 focused:   self.section == AppFocus::Chain,
                 chain:     self.mixer.track()
             },
-            &self.arranger.sequencer,
+            &self.arranger.sequencer(),
         ]))
     ]).render(buf, area)?;
     if let Some(ref modal) = *MODAL.lock().unwrap() {

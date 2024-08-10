@@ -1,5 +1,3 @@
-use crate::*;
-
 /// Defines frames per tick.
 pub struct Ticks(pub f64);
 

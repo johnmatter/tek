@@ -9,12 +9,13 @@ pub use ratatui::prelude::{Rect, Style, Color, Buffer};
 pub use ratatui::style::Stylize;
 pub use clojure_reader::{edn::{read, Edn}, error::Error as EdnError};
 pub use once_cell::sync::Lazy;
+pub use std::sync::atomic::{Ordering, AtomicBool};
 
 pub(crate) use std::error::Error;
 pub(crate) use std::io::{stdout};
 pub(crate) use std::thread::{spawn, JoinHandle};
 pub(crate) use std::time::Duration;
-pub(crate) use std::sync::atomic::{Ordering, AtomicBool};
+pub(crate) use atomic_float::*;
 //, LockResult, RwLockReadGuard, RwLockWriteGuard};
 //pub(crate) use std::path::PathBuf;
 //pub(crate) use std::fs::read_dir;
@@ -41,7 +42,12 @@ use crossterm::terminal::{
 }
 
 submod! {
-    exit render handle
+    exit
+    render
+    handle
+    time_base
+    time_note
+    time_tick
 }
 
 /// EDN parsing helper.

@@ -145,6 +145,15 @@ impl Render for () {
     }
 }
 
+impl<T: Render> Render for Option<T> {
+    fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
+        match self {
+            Some(widget) => widget.render(b, a),
+            None => ().render(b, a),
+        }
+    }
+}
+
 impl<T: Fn(&mut Buffer, Rect) -> Usually<Rect> + Send> Render for T {
     fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
         (*self)(b, a)

@@ -9,7 +9,7 @@
 
 pub(crate) use tek_core::*;
 pub(crate) use tek_jack::{*, jack::*};
-pub(crate) use tek_timer::*;
+pub(crate) use tek_sequencer::*;
 pub(crate) use microxdg::XdgApp;
 
 submod! {
