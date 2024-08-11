@@ -5,7 +5,6 @@ version = "0.1.0"
 
 [dependencies]
 tek_core = { path = "../tek_core" }
-tek_jack = { path = "../tek_jack" }
 
 [lib]
 path = "src/lib.rs"

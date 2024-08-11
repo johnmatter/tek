@@ -37,17 +37,18 @@ fn handle_modal (e: &AppEvent) -> Usually<bool> {
 }
 
 fn handle_focused (state: &mut App, e: &AppEvent) -> Usually<bool> {
-    match state.section {
-        AppFocus::Transport => state.transport.handle(e),
-        AppFocus::Arranger  => state.arranger.sequencer_mut().map(|s|s.handle(e)),
-        AppFocus::Sequencer => state.arranger.sequencer_mut().map(|s|s.handle(e)),
-        AppFocus::Chain => Ok(false)/*if state.entered {
-            handle_device(state, e)? ||
-            handle_keymap(state, e, crate::control::KEYMAP_CHAIN)?
-        } else {
-            handle_keymap(state, e, crate::control::KEYMAP_CHAIN)? || handle_device(state, e)?
-        })*/
-    }
+    unimplemented!()
+    //match state.section {
+        //AppFocus::Transport => state.transport.handle(e),
+        //AppFocus::Arranger  => state.arranger.sequencer_mut().map(|s|s.handle(e)),
+        //AppFocus::Sequencer => state.arranger.sequencer_mut().map(|s|s.handle(e)),
+        //AppFocus::Chain => Ok(false)[>if state.entered {
+            //handle_device(state, e)? ||
+            //handle_keymap(state, e, crate::control::KEYMAP_CHAIN)?
+        //} else {
+            //handle_keymap(state, e, crate::control::KEYMAP_CHAIN)? || handle_device(state, e)?
+        //})*/
+    //}
 }
 
 fn handle_device (state: &mut App, e: &AppEvent) -> Usually<bool> {

@@ -2512,7 +2512,6 @@ dependencies = [
  "clojure-reader",
  "microxdg",
  "tek_core",
- "tek_jack",
  "tek_mixer",
  "tek_sequencer",
 ]
@@ -2527,18 +2526,11 @@ dependencies = [
  "clap",
  "clojure-reader",
  "crossterm",
+ "jack",
  "midly",
  "once_cell",
  "ratatui",
  "toml",
-]
-
-[[package]]
-name = "tek_jack"
-version = "0.1.0"
-dependencies = [
- "jack",
- "tek_core",
 ]
 
 [[package]]
@@ -2549,7 +2541,6 @@ dependencies = [
  "suil-rs",
  "symphonia",
  "tek_core",
- "tek_jack",
  "vst",
  "wavers",
  "winit",
@@ -2560,7 +2551,6 @@ name = "tek_sequencer"
 version = "0.1.0"
 dependencies = [
  "tek_core",
- "tek_jack",
 ]
 
 [[package]]

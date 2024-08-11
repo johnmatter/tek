@@ -4,13 +4,14 @@ edition = "2021"
 version = "0.1.0"
 
 [dependencies]
-crossterm = "0.27"
-ratatui = { version = "0.26.3", features = [ "unstable-widget-ref", "underline-color" ] }
+atomic_float = "1.0.0"
 backtrace = "0.3.72"
-toml = "0.8.12"
 better-panic = "0.3.0"
-midly = "0.5"
 clap = { version = "4.5.4", features = [ "derive" ] }
 clojure-reader = "0.1.0"
+crossterm = "0.27"
+jack = "0.10"
+midly = "0.5"
 once_cell = "1.19.0"
-atomic_float = "1.0.0"
+ratatui = { version = "0.26.3", features = [ "unstable-widget-ref", "underline-color" ] }
+toml = "0.8.12"

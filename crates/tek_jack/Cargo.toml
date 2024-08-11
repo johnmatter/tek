@@ -1,8 +1,0 @@
-[package]
-name = "tek_jack"
-edition = "2021"
-version = "0.1.0"
-
-[dependencies]
-tek_core = { path = "../tek_core" }
-jack = "0.10"

@@ -1,8 +1,9 @@
 pub use ratatui;
 pub use crossterm;
+pub use jack;
 pub use midly;
 pub use clap;
-pub use std::sync::{Arc, Mutex, RwLock, RwLockReadGuard, RwLockWriteGuard};
+pub use std::sync::{Arc, Mutex, LockResult, RwLock, RwLockReadGuard, RwLockWriteGuard};
 pub use std::collections::BTreeMap;
 pub use crossterm::event::{Event, KeyEvent, KeyCode, KeyModifiers};
 pub use ratatui::prelude::{Rect, Style, Color, Buffer};
@@ -16,7 +17,6 @@ pub(crate) use std::io::{stdout};
 pub(crate) use std::thread::{spawn, JoinHandle};
 pub(crate) use std::time::Duration;
 pub(crate) use atomic_float::*;
-//, LockResult, RwLockReadGuard, RwLockWriteGuard};
 //pub(crate) use std::path::PathBuf;
 //pub(crate) use std::fs::read_dir;
 //pub(crate) use std::ffi::OsString;
@@ -48,6 +48,10 @@ submod! {
     time_base
     time_note
     time_tick
+    jack_core
+    jack_device
+    jack_event
+    jack_ports
 }
 
 /// EDN parsing helper.

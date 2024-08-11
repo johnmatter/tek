@@ -7,9 +7,9 @@
 #![allow(macro_expanded_macro_exports_accessed_by_absolute_paths)]
 #![allow(ambiguous_glob_reexports)]
 
-pub(crate) use tek_core::*;
-pub(crate) use tek_jack::{*, jack::*};
+pub(crate) use tek_core::{*, jack::*};
 pub(crate) use tek_sequencer::*;
+pub(crate) use tek_mixer::*;
 pub(crate) use microxdg::XdgApp;
 
 submod! {
@@ -29,7 +29,7 @@ pub static MODAL: Lazy<Arc<Mutex<Option<Box<dyn ExitableComponent>>>>> =
 
 /// Application entrypoint.
 pub fn main () -> Usually<()> {
-    run(App::from_edn(include_str!("../../../demos/project.edn"))?
+    run(App::from_edn(include_str!("../example.edn"))?
         .activate(Some(|app: &Arc<RwLock<App>>|Ok({
             let (midi_in, mut midi_outs) = {
                 let app = app.read().unwrap();

@@ -1,7 +1,4 @@
-//! Wrap JACK-enabled [Device]s.
-
-use super::*;
-use tek_core::ratatui::prelude::{Buffer, Rect};
+use crate::{*, jack::*};
 
 /// A [Device] bound to a JACK client and a set of ports.
 pub struct JackDevice {
@@ -52,3 +49,4 @@ impl JackDevice {
         Ok(self.client.as_client().connect_ports(self.audio_outs()?[index], port)?)
     }
 }
+

@@ -1,5 +1,4 @@
-//! Handling JACK ports.
-use super::*;
+use crate::{*, jack::*};
 
 /// Collection of JACK ports as [AudioIn]/[AudioOut]/[MidiIn]/[MidiOut].
 #[derive(Default, Debug)]
@@ -92,3 +91,4 @@ pub trait Ports {
         )?}
     };
 }
+

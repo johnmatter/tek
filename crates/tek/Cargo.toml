@@ -8,7 +8,6 @@ clojure-reader = "0.1.0"
 microxdg = "0.1.2"
 
 tek_core = { path = "../tek_core" }
-tek_jack = { path = "../tek_jack" }
 tek_sequencer = { path = "../tek_sequencer" }
 tek_mixer = { path = "../tek_mixer" }
 #jack = "0.10"

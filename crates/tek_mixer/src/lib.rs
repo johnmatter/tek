@@ -2,7 +2,7 @@ pub(crate) use tek_core::*;
 pub(crate) use tek_core::ratatui::prelude::*;
 pub(crate) use tek_core::crossterm::event::{KeyCode, KeyModifiers};
 pub(crate) use tek_core::midly::{num::u7, live::LiveEvent, MidiMessage};
-pub(crate) use tek_jack::{*, jack::*};
+pub(crate) use tek_core::jack::*;
 
 pub(crate) use std::collections::BTreeMap;
 pub(crate) use std::sync::{Arc, Mutex, RwLock};
