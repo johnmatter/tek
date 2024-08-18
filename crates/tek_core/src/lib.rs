@@ -46,6 +46,7 @@ submod! {
     handle
     render
     render_split
+    render_border
     time_base
     time_note
     time_tick

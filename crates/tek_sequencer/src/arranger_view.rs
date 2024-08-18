@@ -1,3 +1,6 @@
+use crate::*;
+use tek_core::Direction;
+
 /// Display mode of arranger
 pub enum ArrangerViewMode {
     VerticalExpanded,
@@ -16,3 +19,40 @@ impl ArrangerViewMode {
         }
     }
 }
+
+render!(Arranger |self, buf, area| {
+    let arrangement = |buf, area| match self.mode {
+        ArrangerViewMode::Horizontal =>
+            super::arranger_view_h::draw(self, buf, area),
+        ArrangerViewMode::VerticalCompact1 =>
+            super::arranger_view_v::draw_compact_1(self, buf, area),
+        ArrangerViewMode::VerticalCompact2 =>
+            super::arranger_view_v::draw_compact_2(self, buf, area),
+        ArrangerViewMode::VerticalExpanded =>
+            super::arranger_view_v::draw_expanded(self, buf, area),
+    };
+    if let Some(direction) = self.show_sequencer {
+        let arrangement = arrangement(buf, area)?;
+        match direction {
+            Direction::Down => {
+                let sequencer = if let Some(sequencer) = self.sequencer() {
+                    sequencer.render(buf, Rect {
+                        y: area.y + arrangement.height,
+                        height: area.height - arrangement.height,
+                        ..area
+                    })?
+                } else {
+                    Rect::default()
+                };
+                Corners(Style::default().green().not_dim()).draw(buf, match self.focus_sequencer {
+                    true => sequencer,
+                    false => arrangement,
+                })?;
+            },
+            _ => unimplemented!()
+        }
+        Ok(area)
+    } else {
+        arrangement(buf, area)
+    }
+});
