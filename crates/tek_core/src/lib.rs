@@ -43,8 +43,9 @@ use crossterm::terminal::{
 
 submod! {
     exit
-    render
     handle
+    render
+    render_split
     time_base
     time_note
     time_tick

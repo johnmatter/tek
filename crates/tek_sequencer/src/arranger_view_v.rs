@@ -1,14 +1,23 @@
 use crate::*;
 
-pub fn draw_expanded (state: &Arranger, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+/// Draw arranger with 1 row per scene.
+pub fn draw_compact_1 (state: &Arranger, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
     let track_cols = track_clip_name_lengths(state.tracks.as_slice());
-    let scene_rows = scene_ppqs(state.tracks.as_slice(), state.scenes.as_slice());
+    let scene_rows = (0..=state.scenes.len()).map(|i|(96, 96*i)).collect::<Vec<_>>();
     draw(state, buf, area, track_cols.as_slice(), scene_rows.as_slice())
 }
 
-pub fn draw_compact (state: &Arranger, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+/// Draw arranger with 2 rows per scene.
+pub fn draw_compact_2 (state: &Arranger, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
     let track_cols = track_clip_name_lengths(state.tracks.as_slice());
-    let scene_rows = (0..=state.scenes.len()+3).map(|i|(96, 96*i)).collect::<Vec<_>>();
+    let scene_rows = (0..=state.scenes.len()).map(|i|(192, 192*i)).collect::<Vec<_>>();
+    draw(state, buf, area, track_cols.as_slice(), scene_rows.as_slice())
+}
+
+/// Draw arranger with number of rows per scene corresponding to duration of scene.
+pub fn draw_expanded (state: &Arranger, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+    let track_cols = track_clip_name_lengths(state.tracks.as_slice());
+    let scene_rows = scene_ppqs(state.tracks.as_slice(), state.scenes.as_slice());
     draw(state, buf, area, track_cols.as_slice(), scene_rows.as_slice())
 }
 

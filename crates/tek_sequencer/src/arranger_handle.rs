@@ -52,4 +52,12 @@ pub const KEYMAP_ARRANGER: &'static [KeyBinding<Arranger>] = keymap!(Arranger {
         arranger.activate();
         Ok(true)
     }],
+    [Char('a'), CONTROL, "scene_add", "add a new scene", |arranger: &mut Arranger| {
+        arranger.scene_add(None)?;
+        Ok(true)
+    }],
+    [Char('t'), CONTROL, "track_add", "add a new track", |arranger: &mut Arranger| {
+        arranger.track_add(None)?;
+        Ok(true)
+    }],
 });

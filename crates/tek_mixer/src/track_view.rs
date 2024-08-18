@@ -34,6 +34,7 @@ impl<'a> Render for TrackView<'a> {
             match self.direction {
                 Direction::Down  => area.width = area.width.min(40),
                 Direction::Right => area.width = area.width.min(10),
+                _ => { unimplemented!() },
             }
             fill_bg(buf, area, Nord::bg_lo(self.focused, self.entered));
             let devices: Vec<&(dyn Render + Send + Sync)> = chain.devices.as_slice()
