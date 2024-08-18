@@ -57,26 +57,19 @@ impl Sequencer {
             reset:        true,
             notes_in:     [false;128],
             notes_out:    [false;128],
-            buffer:    Default::default(),
-            keys:      keys_vert(),
-            entered:   false,
-            focused:   false,
-            mode:      false,
-            keys_in:  [false;128],
-            keys_out: [false;128],
-            phrase:    None,
-            now:       0,
-            ppq:       96,
-            transport: None,
-            note_axis: FixedAxis {
-                start: 12,
-                point: Some(36)
-            },
-            time_axis: ScaledAxis {
-                start: 0,
-                scale: 24,
-                point: Some(0)
-            },
+            buffer:       Default::default(),
+            keys:         keys_vert(),
+            entered:      false,
+            focused:      false,
+            mode:         false,
+            keys_in:      [false;128],
+            keys_out:     [false;128],
+            phrase:       None,
+            now:          0,
+            ppq:          96,
+            transport:    None,
+            note_axis: FixedAxis { start: 12, point: Some(36) },
+            time_axis: ScaledAxis { start: 0, scale: 24, point: Some(0) },
         }
     }
     pub fn toggle_monitor (&mut self) {

@@ -41,7 +41,7 @@ pub fn track_name_max_len (tracks: &[Sequencer]) -> usize {
 pub fn track_clip_name_lengths (tracks: &[Sequencer]) -> Vec<(usize, usize)> {
     let mut total = 0;
     let mut lengths: Vec<(usize, usize)> = tracks.iter().map(|track|{
-        let len = 2 + track.phrases
+        let len = 4 + track.phrases
             .iter()
             .fold(track.name.len(), |len, phrase|{
                 len.max(phrase.read().unwrap().name.len())

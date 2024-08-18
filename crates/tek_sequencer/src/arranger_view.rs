@@ -44,6 +44,14 @@ render!(Arranger |self, buf, area| {
                 } else {
                     Rect::default()
                 };
+                match self.focus_sequencer {
+                    true => {
+                        "[Arrows] Move, [A]dd, [D]elete, [R]ecord, [P]lay".blit(buf, area.x + 1, area.height - 1, None)?;
+                    },
+                    false => {
+                        "[Arrows] Move, [P]lay, [R]ecord, [N]ame, [E]dit, [C-T]rack add, [C-A]dd scene".blit(buf, area.x + 1, area.y + arrangement.height, None)?;
+                    },
+                }
                 Corners(Style::default().green().not_dim()).draw(buf, match self.focus_sequencer {
                     true => sequencer,
                     false => arrangement,

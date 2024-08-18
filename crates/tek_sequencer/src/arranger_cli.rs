@@ -11,9 +11,9 @@ pub struct ArrangerCli {
     /// Whether to include a transport toolbar (default: true)
     #[arg(short, long)] transport: Option<bool>,
     /// Number of tracks
-    #[arg(short = 'x', long, default_value_t = 1)] tracks: usize,
+    #[arg(short = 'x', long, default_value_t = 8)] tracks: usize,
     /// Number of scenes
-    #[arg(short, long, default_value_t = 1)] scenes: usize,
+    #[arg(short, long, default_value_t = 8)] scenes: usize,
 }
 
 impl Arranger {

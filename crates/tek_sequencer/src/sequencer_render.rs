@@ -57,7 +57,19 @@ impl Sequencer {
 
     const H_KEYS_OFFSET: usize = 5;
 
-    fn horizontal_draw (&self, buf: &mut Buffer, area: Rect) -> Usually<()> {
+    fn horizontal_draw (&self, buf: &mut Buffer, mut area: Rect) -> Usually<()> {
+        "Start   1.1.1".blit(buf, area.x + 1, area.y + 2, None)?;
+        "End     2.1.1".blit(buf, area.x + 1, area.y + 3, None)?;
+        "[ Loop off ] ".blit(buf, area.x + 1, area.y + 5, None)?;
+        "Loop    1.1.1".blit(buf, area.x + 1, area.y + 6, None)?;
+        "Length  1.0.0".blit(buf, area.x + 1, area.y + 7, None)?;
+        "Notes -------".blit(buf, area.x + 1, area.y + 9, None)?;
+        "[ /2 ] [ x2 ]".blit(buf, area.x + 1, area.y + 10, None)?;
+        "[ Reverse   ]".blit(buf, area.x + 1, area.y + 11, None)?;
+        "[ Invert    ]".blit(buf, area.x + 1, area.y + 12, None)?;
+        "[ Duplicate ]".blit(buf, area.x + 1, area.y + 13, None)?;
+        area.x = area.x + 16;
+        area.width = area.width.saturating_sub(12);
         self.horizontal_keys(buf, area)?;
         if let Some(ref phrase) = self.phrase {
             self.horizontal_timer(buf, area, phrase)?;

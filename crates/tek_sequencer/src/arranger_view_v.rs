@@ -212,7 +212,7 @@ fn scene_row (
         ) {
             if let Some(phrase) = track.phrases.get(*clip) {
                 let phrase = phrase.read().unwrap();
-                phrase.name.blit(buf, x, y, style)?;
+                phrase.name.blit(buf, x + 1, y, style)?;
                 if track.sequence == Some(*clip) {
                     fill_bg(buf, Rect {
                         x: x - 1,
