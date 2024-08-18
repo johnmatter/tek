@@ -1,0 +1,6 @@
+on: [push]
+jobs:
+  build:
+    runs-on: rust
+    stepS:
+      - run: cargo build
