@@ -76,15 +76,15 @@ fn cursor_focus <'a> (
     state: &'a Arranger, offset: u16, cols: &'a [(usize, usize)], rows: &'a [(usize, usize)],
 ) -> impl Render + 'a {
     move |buf: &mut Buffer, area: Rect| {
-        match state.selected {
+        let area = match state.selected {
             ArrangerFocus::Mix => if state.focused
                 && state.entered
                 && state.selected == ArrangerFocus::Mix
             {
                 fill_bg(buf, area, Nord::bg_hi(state.focused, state.entered));
-                Corners(Style::default().green().not_dim()).draw(buf, area)
+                area
             } else {
-                Ok(area)
+                area
             },
             ArrangerFocus::Track(t) => {
                 let area = Rect {
@@ -94,7 +94,7 @@ fn cursor_focus <'a> (
                     height: area.height
                 };
                 fill_bg(buf, area, Nord::bg_hi(state.focused, state.entered));
-                Corners(Style::default().green().not_dim()).draw(buf, area)
+                area
             },
             ArrangerFocus::Scene(s) => {
                 let area = Rect {
@@ -104,7 +104,7 @@ fn cursor_focus <'a> (
                     height: (rows[s].0 / 96) as u16
                 };
                 fill_bg(buf, area, Nord::bg_hi(state.focused, state.entered));
-                Corners(Style::default().green().not_dim()).draw(buf, area)
+                area
             },
             ArrangerFocus::Clip(t, s) => {
                 let track_area = Rect {
@@ -130,9 +130,13 @@ fn cursor_focus <'a> (
                 fill_bg(buf, track_area, lo);
                 fill_bg(buf, scene_area, lo);
                 fill_bg(buf, area, hi);
-                Corners(Style::default().green().not_dim()).draw(buf, area)
+                area
             },
+        };
+        if !state.focus_sequencer {
+            Corners(Style::default().green().not_dim()).draw(buf, area)?;
         }
+        Ok(area)
     }
 }
 

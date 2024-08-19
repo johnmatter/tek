@@ -46,10 +46,14 @@ render!(Arranger |self, buf, area| {
                 };
                 match self.focus_sequencer {
                     true => {
-                        "[Arrows] Move, [A]dd, [D]elete, [R]ecord, [P]lay".blit(buf, area.x + 1, area.height - 1, None)?;
+                        "[Arrows] Move, [A]dd, [D]elete, [R]ecord, [P]lay".blit(
+                            buf, area.x + 1, area.height - 1, Some(Style::default().dim())
+                        )?;
                     },
                     false => {
-                        "[Arrows] Move, [P]lay, [R]ecord, [N]ame, [E]dit, [C-T]rack add, [C-A]dd scene".blit(buf, area.x + 1, area.y + arrangement.height, None)?;
+                        "[Arrows] Move, [P]lay, [R]ecord, [N]ame, [E]dit, [C-T]rack add, [C-A]dd scene".blit(
+                            buf, area.x + 1, area.y + arrangement.height, Some(Style::default().dim())
+                        )?;
                     },
                 }
                 Corners(Style::default().green().not_dim()).draw(buf, match self.focus_sequencer {
