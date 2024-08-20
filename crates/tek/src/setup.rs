@@ -52,4 +52,4 @@ impl Exit for SetupModal {
     fn exit (&mut self) {
         self.1 = true
     }
-t }
+}

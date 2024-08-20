@@ -44,16 +44,17 @@ use crossterm::terminal::{
 submod! {
     exit
     handle
-    render
-    render_split
-    render_border
-    time_base
-    time_note
-    time_tick
     jack_core
     jack_device
     jack_event
     jack_ports
+    render
+    render_border
+    render_split
+    render_theme
+    time_base
+    time_note
+    time_tick
 }
 
 /// EDN parsing helper.

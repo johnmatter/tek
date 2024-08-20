@@ -1,7 +1,6 @@
 use crate::*;
 
 render!(Sequencer |self, buf, area| {
-    fill_bg(buf, area, Nord::bg_lo(self.focused, self.entered));
     self.horizontal_draw(buf, area)?;
     if self.focused && self.entered {
         Corners(Style::default().green().not_dim()).draw(buf, area)?;
@@ -58,20 +57,20 @@ impl Sequencer {
     const H_KEYS_OFFSET: usize = 5;
 
     fn horizontal_draw (&self, buf: &mut Buffer, mut area: Rect) -> Usually<()> {
-        Lozenge(Style::default().fg(Nord::bg_hi(false, false))).draw(buf, Rect {
+        Lozenge(Style::default().fg(Nord::BG2)).draw(buf, Rect {
             x: area.x, y: area.y + 1, width: 15, height: 4
         })?;
         "Start   1.1.1".blit(buf, area.x + 1, area.y + 2, None)?;
         "End     2.1.1".blit(buf, area.x + 1, area.y + 3, None)?;
 
-        Lozenge(Style::default().fg(Nord::bg_hi(false, false))).draw(buf, Rect {
+        Lozenge(Style::default().fg(Nord::BG2)).draw(buf, Rect {
             x: area.x, y: area.y + 5, width: 15, height: 5
         })?;
         "[ Loop off ] ".blit(buf, area.x + 1, area.y + 6, None)?;
         "Loop    1.1.1".blit(buf, area.x + 1, area.y + 7, None)?;
         "Length  1.0.0".blit(buf, area.x + 1, area.y + 8, None)?;
 
-        Lozenge(Style::default().fg(Nord::bg_hi(false, false))).draw(buf, Rect {
+        Lozenge(Style::default().fg(Nord::BG2)).draw(buf, Rect {
             x: area.x, y: area.y + 10, width: 15, height: 7
         })?;
         "Notes -------".blit(buf, area.x + 1, area.y + 11, None)?;

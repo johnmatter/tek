@@ -41,7 +41,7 @@ render!(Arranger |self, buf, area| {
             y: area.y - 1,
             height: area.height + 2,
         };
-        Lozenge(Style::default().fg(Nord::bg_hi(false, false))).draw(buf, area)
+        Lozenge(Style::default().fg(Nord::BG2)).draw(buf, area)
     };
     let area = if let Some(direction) = self.show_sequencer {
         let arrangement = arrangement(buf, area)?;

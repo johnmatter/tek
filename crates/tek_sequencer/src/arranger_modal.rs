@@ -11,12 +11,14 @@ impl ArrangerRenameModal {
 
 render!(ArrangerRenameModal |self, buf, area| {
     let y = area.y + area.height / 2;
-    Lozenge(Style::default().bold().white().dim()).draw(buf, Rect {
+    let bg_area = Rect {
         x: 1,
         y: y - 1,
         width: area.width - 2,
         height: 3
-    })?;
+    };
+    fill_bg(buf, bg_area, Nord::BG0);
+    Lozenge(Style::default().bold().white().dim()).draw(buf, bg_area)?;
     let label = match self.1 {
         ArrangerFocus::Mix => "Rename project:",
         ArrangerFocus::Track(_) => "Rename track:",
