@@ -14,6 +14,7 @@ submod! {
     arranger_handle
     arranger_track
     arranger_view
+    arranger_modal
     midi
     phrase
     scene

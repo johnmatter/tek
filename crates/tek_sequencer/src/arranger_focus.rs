@@ -1,6 +1,6 @@
 use crate::*;
 
-#[derive(PartialEq)]
+#[derive(PartialEq, Clone, Copy)]
 /// Represents the current user selection in the arranger
 pub enum ArrangerFocus {
     /** The whole mix is selected */

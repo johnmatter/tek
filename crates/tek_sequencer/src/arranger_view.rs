@@ -31,7 +31,7 @@ render!(Arranger |self, buf, area| {
         ArrangerViewMode::VerticalExpanded =>
             super::arranger_view_v::draw_expanded(self, buf, area),
     };
-    if let Some(direction) = self.show_sequencer {
+    let area = if let Some(direction) = self.show_sequencer {
         let arrangement = arrangement(buf, area)?;
         match direction {
             Direction::Down => {
@@ -66,5 +66,11 @@ render!(Arranger |self, buf, area| {
         Ok(area)
     } else {
         arrangement(buf, area)
+    }?;
+    if let Some(ref modal) = self.modal {
+        fill_bg(buf, area, Nord::bg_lo(false, false));
+        fill_fg(buf, area, Nord::bg_hi(false, false));
+        modal.render(buf, area)?;
     }
+    Ok(area)
 });
