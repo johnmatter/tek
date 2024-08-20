@@ -1,11 +1,11 @@
 use crate::*;
 
 /// Appears on first run (i.e. if state dir is missing).
-pub struct ArrangerRenameModal(bool, ArrangerFocus);
+pub struct ArrangerRenameModal(bool, ArrangerFocus, String);
 
 impl ArrangerRenameModal {
-    pub fn new (focus: ArrangerFocus) -> Self {
-        Self(false, focus)
+    pub fn new (focus: ArrangerFocus, name: String) -> Self {
+        Self(false, focus, name)
     }
 }
 
@@ -23,7 +23,12 @@ render!(ArrangerRenameModal |self, buf, area| {
         ArrangerFocus::Scene(_) => "Rename scene:",
         ArrangerFocus::Clip(_, _) => "Rename clip:",
     };
-    label.blit(buf, area.x + 3, y, Some(Style::default().not_bold().white().not_dim()))?;
+    label.blit(
+        buf, area.x + 3, y, Some(Style::default().not_bold().white().not_dim())
+    )?;
+    self.2.blit(
+        buf, area.x + 3 + label.len() as u16 + 1, y, Some(Style::default().bold().white().not_dim())
+    )?;
     Ok(area)
 });
 

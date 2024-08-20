@@ -148,6 +148,14 @@ impl Arranger {
         format!("Scene {}", self.scenes.len() + 1)
     }
     pub fn rename_selected (&mut self) {
-        self.modal = Some(Box::new(ArrangerRenameModal::new(self.selected)));
+        self.modal = Some(Box::new(ArrangerRenameModal::new(
+            self.selected,
+            match self.selected {
+                ArrangerFocus::Mix => self.name.clone(),
+                ArrangerFocus::Track(t) => self.tracks[t].name.clone(),
+                ArrangerFocus::Scene(s) => self.scenes[s].name.clone(),
+                ArrangerFocus::Clip(t, s) => self.tracks[t].phrases[s].read().unwrap().name.clone(),
+            }
+        )));
     }
 }
