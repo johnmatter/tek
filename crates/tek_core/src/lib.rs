@@ -53,6 +53,7 @@ submod! {
     render_border
     render_collect
     render_fill
+    render_layered
     render_split
     render_theme
     time_base

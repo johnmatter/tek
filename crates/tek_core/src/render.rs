@@ -2,10 +2,9 @@
 
 use crate::*;
 pub(crate) use ratatui::prelude::CrosstermBackend;
-pub(crate) use ratatui::style::{Stylize, Style, Color};
+pub(crate) use ratatui::style::Style;
 pub(crate) use ratatui::layout::Rect;
 pub(crate) use ratatui::buffer::{Buffer, Cell};
-use ratatui::widgets::WidgetRef;
 
 /// Main thread render loop
 pub fn render_thread (
@@ -37,7 +36,7 @@ pub fn render_thread (
 }
 
 /// Trait for things that render to the display.
-pub trait Render {
+pub trait Render: Send + Sync {
     // Render something to an area of the buffer.
     // Returns area used by component.
     // This is insufficient but for the most basic dynamic layout algorithms.
@@ -76,23 +75,23 @@ impl Render for () {
     }
 }
 
-//impl<T: Render> Render for &T {
-    //fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
-        //(*self).render(buf, area)
-    //}
-    //fn into_collected <'a> (self) -> Collected<'a> where Self: Sized + 'a {
-        //Collected::Ref(self)
-    //}
-//}
+impl<T: Render> Render for &T {
+    fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+        (*self).render(buf, area)
+    }
+    fn into_collected <'a> (self) -> Collected<'a> where Self: Sized + 'a {
+        Collected::Ref(self)
+    }
+}
 
-//impl<T: Render> Render for &mut T {
-    //fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
-        //(**self).render(buf, area)
-    //}
-    //fn into_collected <'a> (self) -> Collected<'a> where Self: Sized + 'a {
-        //Collected::Ref(self)
-    //}
-//}
+impl<T: Render> Render for &mut T {
+    fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+        (**self).render(buf, area)
+    }
+    fn into_collected <'a> (self) -> Collected<'a> where Self: Sized + 'a {
+        Collected::Ref(self)
+    }
+}
 
 impl<T: Render> Render for Option<T> {
     fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
@@ -112,17 +111,17 @@ impl<'a> Render for Box<dyn Render + 'a> {
     }
 }
 
-impl<'a, T: Fn(&mut Buffer, Rect) -> Usually<Rect> + Send + Sync + 'a> Render for T {
-    fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
-        (*self)(b, a)
-    }
-}
-
-//impl<'a> Render for Box<dyn Fn(&mut Buffer, Rect) -> Usually<Rect> + Send + Sync + 'a> {
+//impl<'a, T: Fn(&mut Buffer, Rect) -> Usually<Rect> + Send + Sync + 'a> Render for T {
     //fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
         //(*self)(b, a)
     //}
 //}
+
+impl<'a> Render for Box<dyn Fn(&mut Buffer, Rect) -> Usually<Rect> + Send + Sync + 'a> {
+    fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
+        (*self)(b, a)
+    }
+}
 
 impl<T: Render> Render for Arc<Mutex<T>> {
     fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
@@ -200,17 +199,6 @@ impl BigBuffer {
     }
     pub fn index_of (&self, x: usize, y: usize) -> usize {
         y * self.width + x
-    }
-}
-
-pub struct Layered<'a, const N: usize>(pub [&'a (dyn Render + Sync); N]);
-
-impl<'a, const N: usize> Render for Layered<'a, N> {
-    fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
-        for layer in self.0.iter() {
-            layer.render(buf, area)?;
-        }
-        Ok(area)
     }
 }
 
