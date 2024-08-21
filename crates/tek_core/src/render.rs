@@ -76,23 +76,23 @@ impl Render for () {
     }
 }
 
-impl<T: Render> Render for &T {
-    fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
-        (*self).render(buf, area)
-    }
-    fn into_collected <'a> (self) -> Collected<'a> where Self: Sized + 'a {
-        Collected::Ref(self)
-    }
-}
+//impl<T: Render> Render for &T {
+    //fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+        //(*self).render(buf, area)
+    //}
+    //fn into_collected <'a> (self) -> Collected<'a> where Self: Sized + 'a {
+        //Collected::Ref(self)
+    //}
+//}
 
-impl<T: Render> Render for &mut T {
-    fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
-        (**self).render(buf, area)
-    }
-    fn into_collected <'a> (self) -> Collected<'a> where Self: Sized + 'a {
-        Collected::Ref(self)
-    }
-}
+//impl<T: Render> Render for &mut T {
+    //fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
+        //(**self).render(buf, area)
+    //}
+    //fn into_collected <'a> (self) -> Collected<'a> where Self: Sized + 'a {
+        //Collected::Ref(self)
+    //}
+//}
 
 impl<T: Render> Render for Option<T> {
     fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
@@ -103,20 +103,26 @@ impl<T: Render> Render for Option<T> {
     }
 }
 
-impl Render for Box<dyn Render> {
+impl<'a> Render for Box<dyn Render + 'a> {
     fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
         (**self).render(buf, area)
     }
-    fn into_collected <'a> (self) -> Collected<'a> where Self: Sized + 'a {
+    fn into_collected <'b> (self) -> Collected<'b> where Self: Sized + 'b {
         Collected::Box(self)
     }
 }
 
-impl Render for Box<dyn Fn(&mut Buffer, Rect) -> Usually<Rect> + Send + Sync> {
+impl<'a, T: Fn(&mut Buffer, Rect) -> Usually<Rect> + Send + Sync + 'a> Render for T {
     fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
         (*self)(b, a)
     }
 }
+
+//impl<'a> Render for Box<dyn Fn(&mut Buffer, Rect) -> Usually<Rect> + Send + Sync + 'a> {
+    //fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
+        //(*self)(b, a)
+    //}
+//}
 
 impl<T: Render> Render for Arc<Mutex<T>> {
     fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {

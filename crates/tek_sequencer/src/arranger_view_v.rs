@@ -31,7 +31,7 @@ pub fn draw (
     area.height = 2 + (rows[rows.len() - 1].1 / 96) as u16;
     let offset = 3 + scene_name_max_len(state.scenes.as_ref()) as u16;
     Layered([
-        &to_fill_bg(Nord::bg_lo(state.focused, state.entered)),
+        &FillBg(Nord::bg_lo(state.focused, state.entered)),
         &column_separators(offset, cols),
         &cursor_focus(state, offset, cols, rows),
         &Split::down([

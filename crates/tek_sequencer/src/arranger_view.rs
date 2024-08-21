@@ -20,8 +20,6 @@ impl ArrangerViewMode {
     }
 }
 
-use std::iter::IntoIterator;
-
 struct Split<'a>(Collection<'a>, Direction);
 
 impl<'a> Split<'a> {
@@ -37,8 +35,8 @@ impl<'a> Render for Split<'a> {
 }
 
 impl<'a> Collect<'a> for Split<'a> {
-    fn add (mut self, item: Box<dyn Render>) -> Self {
-        self.0 = self.0.add(item);
+    fn add_box (mut self, item: Box<dyn Render + 'a>) -> Self {
+        self.0 = self.0.add_box(item);
         self
     }
     fn add_ref (mut self, item: &'a dyn Render) -> Self {
@@ -79,10 +77,10 @@ render!(Arranger |self, buf, area| {
         });
 
     if let Some(direction) = self.show_sequencer {
-        layout = layout.add(Box::new(Split::new(direction)
-            .add(arrangement)));
+        let sequencer = Box::new(Split::new(direction).add_box(arrangement));
+        layout = layout.add_box(sequencer);
     } else {
-        layout = layout.add(arrangement);
+        layout = layout.add_box(arrangement);
     }
 
     layout.render(buf, area)

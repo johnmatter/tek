@@ -137,6 +137,7 @@ mod plugin {
             let features = FeaturesBuilder { min_block_length: 1, max_block_length: 65536 };
             let features = world.build_features(features);
             let mut plugin = None;
+            #[allow(clippy::never_loop)]
             for p in world.iter_plugins() {
                 plugin = Some(p);
                 break

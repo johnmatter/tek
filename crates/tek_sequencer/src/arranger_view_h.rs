@@ -3,7 +3,7 @@ use crate::*;
 pub fn draw (state: &Arranger, buf: &mut Buffer, mut area: Rect) -> Usually<Rect> {
     area.height = area.height.min((2 + state.tracks.len() * 2) as u16);
     Layered([
-        &to_fill_bg(Nord::bg_lo(state.focused, state.entered)),
+        &FillBg(Nord::bg_lo(state.focused, state.entered)),
         &Split::right([
             &track_name_column(state),
             &track_mon_column(state),

@@ -25,12 +25,12 @@ impl<'a> Collection<'a> {
 }
 
 pub trait Collect<'a> {
-    fn add_box (self, item: Box<dyn Render>) -> Self;
+    fn add_box (self, item: Box<dyn Render + 'a>) -> Self;
     fn add_ref (self, item: &'a dyn Render) -> Self;
 }
 
 impl<'a> Collect<'a> for Collection<'a> {
-    fn add_box (mut self, item: Box<dyn Render>) -> Self {
+    fn add_box (mut self, item: Box<dyn Render + 'a>) -> Self {
         self.0.push(Collected::Box(item));
         self
     }

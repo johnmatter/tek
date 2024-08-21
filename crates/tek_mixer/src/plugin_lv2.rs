@@ -44,9 +44,8 @@ impl LV2Plugin {
         let features = FeaturesBuilder { min_block_length: 1, max_block_length: 65536 };
         let features = world.build_features(features);
         let mut plugin = None;
-        for p in world.iter_plugins() {
+        if let Some(p) = world.iter_plugins().next() {
             plugin = Some(p);
-            break
         }
         let plugin = plugin.unwrap();
         let err = &format!("init {uri}");
