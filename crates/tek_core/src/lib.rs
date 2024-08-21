@@ -49,7 +49,10 @@ submod! {
     jack_event
     jack_ports
     render
+    render_axis
     render_border
+    render_collect
+    render_fill
     render_split
     render_theme
     time_base
