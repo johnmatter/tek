@@ -45,11 +45,11 @@ impl<'a> Split<'a> {
             let result = item.render(buf, Rect { x, y, width, height })?;
             match self.1 {
                 Direction::Down => {
-                    y = y + result.height;
+                    y += result.height;
                     height = height.saturating_sub(result.height);
                 },
                 Direction::Right => {
-                    x = x + result.width;
+                    x += result.width;
                     width = width.saturating_sub(result.width);
                 },
                 _ => unimplemented!()
@@ -135,11 +135,11 @@ impl<'a> SplitFocus<'a> {
             areas.push(result);
             match self.0 {
                 Direction::Down => {
-                    y = y + result.height;
+                    y += result.height;
                     height = height.saturating_sub(result.height);
                 },
                 Direction::Right => {
-                    x = x + result.width;
+                    x += result.width;
                     width = width.saturating_sub(result.width);
                 },
                 _ => unimplemented!()

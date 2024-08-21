@@ -4,25 +4,16 @@ const CORNERS: Corners = Corners(NOT_DIM_GREEN);
 
 render!(TransportToolbar |self, buf, area| {
     let mut area = area;
-    area.height  = 2;
-    let ppq      = self.ppq();
-    let bpm      = self.bpm();
-    let pulse    = self.pulse();
-    let usecs    = self.usecs();
+    area.height = 2;
     let Self { quant, sync, focused, entered, .. } = self;
     fill_bg(buf, area, Nord::bg_lo(*focused, *entered));
     let active = self.focused && self.entered;
-    let playing = TransportPlayPauseButton(self.playing);
-    let bpm = TransportBPM(bpm, active && self.selected == TransportFocus::BPM);
-    let quant = TransportQuantize(*quant, active && self.selected == TransportFocus::Quant);
-    let sync = TransportSync(*sync, active && self.selected == TransportFocus::Sync);
-    let clock = TransportClock(pulse, ppq, usecs);
     Split::right()
-        .add_ref(&playing)
-        .add_ref(&bpm)
-        .add_ref(&quant)
-        .add_ref(&sync)
-        .add_ref(&clock)
+        .add(TransportPlayPauseButton(self.playing))
+        .add(TransportBPM(self.bpm(), active && self.selected == TransportFocus::BPM))
+        .add(TransportQuantize(*quant, active && self.selected == TransportFocus::Quant))
+        .add(TransportSync(*sync, active && self.selected == TransportFocus::Sync))
+        .add(TransportClock(self.pulse(), self.ppq(), self.usecs()))
         .render(buf, area)
 });
 
@@ -31,7 +22,6 @@ struct TransportPlayPauseButton(Option<TransportState>);
 
 render!(TransportPlayPauseButton |self, buf, area| {
     let Rect { x, y, .. } = area;
-    let gray = Style::default().gray();
     let style = Some(match self.0 {
         Some(TransportState::Stopped)  => GRAY_DIM.bold(),
         Some(TransportState::Starting) => GRAY_NOT_DIM_BOLD,

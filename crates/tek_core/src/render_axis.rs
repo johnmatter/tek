@@ -3,7 +3,7 @@ use crate::*;
 macro_rules! impl_axis_common { ($A:ident $T:ty) => {
     impl $A<$T> {
         pub fn start_inc (&mut self) -> $T {
-            self.start = self.start + 1;
+            self.start += 1;
             self.start
         }
         pub fn start_dec (&mut self) -> $T {

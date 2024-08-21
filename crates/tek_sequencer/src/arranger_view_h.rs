@@ -49,7 +49,7 @@ impl<'a> Render for TrackMonitorColumn<'a> {
         let Self(tracks) = self;
         let on  = Some(Style::default().not_dim().green().bold());
         let off = Some(DIM);
-        area.x = area.x + 1;
+        area.x += 1;
         for y in 0..area.height {
             if y == 0 {
                 //" MON ".blit(buf, area.x, area.y + y, style2)?;
@@ -76,7 +76,7 @@ impl<'a> Render for TrackRecordColumn<'a> {
         let Self(tracks) = self;
         let on  = Some(Style::default().not_dim().red().bold());
         let off = Some(Style::default().dim());
-        area.x = area.x + 1;
+        area.x += 1;
         for y in 0..area.height {
             if y == 0 {
                 //" REC ".blit(buf, area.x, area.y + y, style2)?;

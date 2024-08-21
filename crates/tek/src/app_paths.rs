@@ -4,8 +4,8 @@ use crate::*;
 use std::path::{Path, PathBuf};
 use std::fs::{File, create_dir_all};
 
-const CONFIG_FILE_NAME:  &'static str = "tek.toml";
-const PROJECT_FILE_NAME: &'static str = "project.toml";
+const CONFIG_FILE_NAME:  &str = "tek.toml";
+const PROJECT_FILE_NAME: &str = "project.toml";
 
 /// Filesystem locations of things.
 pub struct AppPaths {

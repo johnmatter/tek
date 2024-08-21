@@ -97,19 +97,19 @@ impl App {
 }
 
 render!(App |self, buf, area| {
-    Split::down([
-        &self.transport,
-        &self.arranger,
-        &If(self.arranger.selected.is_clip(), &Split::right([
-            &tek_mixer::TrackView {
+    Split::down()
+        .add_ref(&self.transport)
+        .add_ref(&self.arranger)
+        .add(If(self.arranger.selected.is_clip(), &Split::right()
+            .add(tek_mixer::TrackView {
                 direction: Direction::Down,
                 entered:   self.entered,
                 focused:   self.section == AppFocus::Chain,
                 chain:     self.mixer.track()
-            },
-            &self.arranger.sequencer(),
-        ]))
-    ]).render(buf, area)?;
+            })
+            .add_ref(&self.arranger.sequencer())
+        ))
+        .render(buf, area)?;
     if let Some(ref modal) = *MODAL.lock().unwrap() {
         modal.render(buf, area)?;
     }

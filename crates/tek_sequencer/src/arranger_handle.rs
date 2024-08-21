@@ -1,30 +1,15 @@
 use crate::*;
 
 handle!(Arranger |self, e| {
-    if let Some(modal) = self.modal.as_mut() {
-        let result = modal.handle(e)?;
-        if modal.exited() {
-            self.modal = None;
-        }
-        Ok(result)
-    } else {
-        match e {
-            AppEvent::Input(Event::Key(k)) => {
-                if k.code == KeyCode::Tab {
-                    self.focus_sequencer = !self.focus_sequencer;
-                    Ok(true)
-                } else if self.focus_sequencer {
-                    if let Some(sequencer) = self.sequencer_mut() {
-                        handle_keymap(sequencer, e, KEYMAP_SEQUENCER)
-                    } else {
-                        Ok(false)
-                    }
-                } else {
-                    handle_keymap(self, e, KEYMAP_ARRANGER)
-                }
-            },
-            _ => Ok(false),
-        }
+    match self.modal.as_mut() {
+        Some(modal) => {
+            let result = modal.handle(e)?;
+            if modal.exited() {
+                self.modal = None;
+            }
+            Ok(result)
+        },
+        None => handle_keymap(self, e, KEYMAP_ARRANGER)
     }
 });
 

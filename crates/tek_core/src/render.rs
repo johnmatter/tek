@@ -9,7 +9,7 @@ pub(crate) use ratatui::buffer::{Buffer, Cell};
 /// Main thread render loop
 pub fn render_thread (
     exited: &Arc<AtomicBool>,
-    device: &Arc<RwLock<impl Render + Send + Sync + 'static>>
+    device: &Arc<RwLock<impl Render + 'static>>
 ) -> Usually<JoinHandle<()>> {
     let exited = exited.clone();
     let device = device.clone();

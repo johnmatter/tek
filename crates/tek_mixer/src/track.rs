@@ -1,9 +1,5 @@
 use crate::*;
 use tek_core::edn;
-#[cfg(feature = "standalone_devices")]
-use tek_sampler::*;
-#[cfg(feature = "standalone_devices")]
-use tek_plugin::*;
 
 /// A sequencer track.
 #[derive(Debug)]
@@ -74,9 +70,7 @@ impl Track {
             Edn::List(args) => match args.get(0) {
                 // Add a sampler device to the track
                 Some(Edn::Symbol(SYM_SAMPLER)) => {
-                    #[cfg(feature = "standalone_devices")]
                     devices.push(Sampler::from_edn(&args[1..])?);
-                    #[cfg(not(feature = "standalone_devices"))]
                     panic!(
                         "unsupported in track {}: {:?}; tek_mixer not compiled with feature \"sampler\"",
                         &track.name,
@@ -85,9 +79,7 @@ impl Track {
                 },
                 // Add a LV2 plugin to the track.
                 Some(Edn::Symbol(SYM_LV2)) => {
-                    #[cfg(feature = "standalone_devices")]
                     devices.push(LV2Plugin::from_edn(&args[1..])?);
-                    #[cfg(not(feature = "standalone_devices"))]
                     panic!(
                         "unsupported in track {}: {:?}; tek_mixer not compiled with feature \"plugin\"",
                         &track.name,

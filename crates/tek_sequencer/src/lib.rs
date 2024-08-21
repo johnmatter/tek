@@ -9,7 +9,6 @@ pub(crate) use std::sync::{Arc, RwLock};
 
 submod! {
     arranger
-    arranger_cli
     arranger_focus
     arranger_handle
     arranger_track

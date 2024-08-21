@@ -6,7 +6,7 @@ pub mod bound;
 pub struct Host(*mut self::bound::SuilHost);
 
 impl Drop for Host {
-    fn drop (&mut self) -> () {
+    fn drop (&mut self) {
         unsafe {
             bound::suil_host_free(self.0)
         }
@@ -75,7 +75,6 @@ unsafe extern "C" fn write (
 unsafe extern "C" fn index (
     _controller: *mut c_void, _: *const i8
 ) -> u32 {
-    panic!("index");
     0
 }
 

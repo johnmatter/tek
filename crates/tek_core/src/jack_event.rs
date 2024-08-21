@@ -1,4 +1,4 @@
-use crate::{*, jack::*};
+use crate::jack::*;
 
 /// Notification handler used by the [Jack] factory
 /// when constructing [JackDevice]s.
