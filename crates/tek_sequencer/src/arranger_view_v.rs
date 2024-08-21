@@ -162,7 +162,7 @@ impl<'a> Render for TracksHeader<'a> {
             if x > width {
                 break
             }
-            track.name.blit(buf, offset + x, y, Some(Style::default()))?;
+            track.name.blit(buf, offset + x + 1, y, Some(Style::default()))?;
         }
         Ok(Rect { x: area.x, y, width, height: 2 })
     }

@@ -7,18 +7,18 @@ use tek_core::Direction;
 pub struct Arranger {
     /// Name of arranger
     pub name:            String,
-    /// Display mode of arranger
-    pub mode:            ArrangerViewMode,
-    /// Currently selected element.
-    pub selected:        ArrangerFocus,
     /// Collection of tracks.
     pub tracks:          Vec<Sequencer>,
     /// Collection of scenes.
     pub scenes:          Vec<Scene>,
+    /// Currently selected element.
+    pub selected:        ArrangerFocus,
+    /// Display mode of arranger
+    pub mode:            ArrangerViewMode,
+
+
     pub focused:         bool,
     pub entered:         bool,
-    pub transport:       Option<Arc<RwLock<TransportToolbar>>>,
-    pub show_sequencer:  Option<Direction>,
     pub focus_sequencer: bool,
     pub modal:           Option<Box<dyn ExitableComponent>>,
 }
@@ -33,8 +33,6 @@ impl Arranger {
             tracks:          vec![],
             entered:         true,
             focused:         true,
-            transport:       None,
-            show_sequencer:  Some(Direction::Down),
             focus_sequencer: false,
             modal:           None
         }
