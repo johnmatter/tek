@@ -52,6 +52,9 @@ impl ArrangerStandalone {
         }
         for _ in 0..args.scenes {
             let scene = app.arranger.scene_add(None)?;
+            for i in 0..args.tracks {
+                scene.clips[i] = Some(i);
+            }
         }
         Ok(app)
     }
