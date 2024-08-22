@@ -60,6 +60,14 @@ handle!(ArrangerRenameModal |self, e| {
                 KeyCode::Right => {
                     self.cursor = self.value.len().min(self.cursor + 1)
                 },
+                KeyCode::Backspace => {
+                    let last = self.value.len().saturating_sub(1);
+                    self.value = format!("{}{}",
+                        &self.value[0..self.cursor.min(last)],
+                        &self.value[self.cursor.min(last)..last]
+                    );
+                    self.cursor = self.cursor.saturating_sub(1)
+                }
                 KeyCode::Char(c) => {
                     self.value.insert(self.cursor, c);
                     self.cursor = self.value.len().min(self.cursor + 1)
