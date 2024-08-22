@@ -37,6 +37,13 @@ pub fn fill_bg (buf: &mut Buffer, area: Rect, color: Color) {
     buffer_update(buf, area, &|cell,_,_|{cell.set_bg(color);})
 }
 
+pub fn fill_ul (buf: &mut Buffer, area: Rect, color: Color) {
+    buffer_update(buf, area, &|cell,_,_|{
+        cell.modifier = ratatui::prelude::Modifier::UNDERLINED;
+        cell.underline_color = color;
+    })
+}
+
 pub fn fill_char (buf: &mut Buffer, area: Rect, c: char) {
     buffer_update(buf, area, &|cell,_,_|{cell.set_char(c);})
 }
