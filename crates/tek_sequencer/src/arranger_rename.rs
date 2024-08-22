@@ -1,20 +1,36 @@
 use crate::*;
 
+impl Arranger {
+    pub fn rename_selected (&mut self) {
+        self.modal = Some(Box::new(ArrangerRenameModal::new(
+            self.selected,
+            &match self.selected {
+                ArrangerFocus::Mix => self.name.clone(),
+                ArrangerFocus::Track(t) => self.tracks[t].name.clone(),
+                ArrangerFocus::Scene(s) => self.scenes[s].name.clone(),
+                ArrangerFocus::Clip(t, s) => self.tracks[t].phrases[s].read().unwrap().name.clone(),
+            }
+        )));
+    }
+}
+
 /// Appears on first run (i.e. if state dir is missing).
 pub struct ArrangerRenameModal {
     done:   bool,
     target: ArrangerFocus,
     value:  String,
+    result: Arc<RwLock<String>>,
     cursor: usize
 }
 
 impl ArrangerRenameModal {
-    pub fn new (target: ArrangerFocus, value: String) -> Self {
+    pub fn new (target: ArrangerFocus, value: &Arc<RwLock<String>>) -> Self {
         Self {
             done: false,
             target,
-            value:  value.to_string(),
-            cursor: value.len()
+            value:  value.read().unwrap().clone(),
+            cursor: value.read().unwrap().len(),
+            result: value.clone(),
         }
     }
 }
@@ -52,7 +68,8 @@ handle!(ArrangerRenameModal |self, e| {
                     self.exit();
                 },
                 KeyCode::Enter => {
-                    todo!();
+                    *self.result.write().unwrap() = self.value.clone();
+                    self.exit();
                 },
                 KeyCode::Left => {
                     self.cursor = self.cursor.saturating_sub(1);

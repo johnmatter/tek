@@ -19,7 +19,7 @@ impl Sequencer {
         let args = SequencerCli::parse();
         let mut seq = Self::new("");
         if let Some(name) = args.name {
-            seq.name = name.clone();
+            seq.name = Arc::new(RwLock::new(name.clone()));
         }
         if let Some(ppq) = args.ppq {
             seq.ppq = ppq;

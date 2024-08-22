@@ -36,7 +36,7 @@ pub fn main () -> Usually<()> {
                 let jack = app.jack.as_ref().unwrap();
                 let midi_in = jack.register_port("midi-in", MidiIn)?;
                 let midi_outs = app.arranger.tracks.iter()
-                    .map(|t|Some(jack.register_port(&t.name, MidiOut).unwrap()))
+                    .map(|t|Some(jack.register_port(&t.name.read().unwrap(), MidiOut).unwrap()))
                     .collect::<Vec<_>>();
                 (midi_in, midi_outs)
             };

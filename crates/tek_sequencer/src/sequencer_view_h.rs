@@ -53,7 +53,7 @@ impl<'a> Render for SequenceName<'a> {
         let frame = Rect { x, y, width: 10, height: 4 };
         Lozenge(Style::default().fg(Nord::BG2)).draw(buf, frame)?;
         "Name:".blit(buf, x + 1, y + 1, STYLE_LABEL)?;
-        self.0.name.blit(buf, x + 1, y + 2, STYLE_VALUE)?;
+        self.0.name.read().unwrap().blit(buf, x + 1, y + 2, STYLE_VALUE)?;
         Ok(frame)
     }
 }

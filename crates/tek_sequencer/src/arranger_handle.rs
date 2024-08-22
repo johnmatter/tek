@@ -75,4 +75,8 @@ pub const KEYMAP_ARRANGER: &'static [KeyBinding<Arranger>] = keymap!(Arranger {
         arranger.rename_selected();
         Ok(true)
     }],
+    [Char('l'), NONE, "length", "set length of item at cursor", |arranger: &mut Arranger| {
+        todo!();
+        Ok(true)
+    }]
 });

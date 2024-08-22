@@ -3,7 +3,7 @@ use crate::*;
 #[derive(Debug)]
 /// A MIDI sequence.
 pub struct Phrase {
-    pub name:   String,
+    pub name:   Arc<RwLock<String>>,
     pub length: usize,
     pub notes:  PhraseData,
     pub looped: Option<(usize, usize)>,
@@ -22,7 +22,7 @@ impl Default for Phrase {
 impl Phrase {
     pub fn new (name: &str, length: usize, notes: Option<PhraseData>) -> Self {
         Self {
-            name:   name.to_string(),
+            name:   Arc::new(RwLock::new(name.into())),
             length,
             notes:  notes.unwrap_or(vec![Vec::with_capacity(16);length]),
             looped: Some((0, length)),
@@ -130,7 +130,7 @@ impl Phrase {
             },
             _ => panic!("unexpected in phrase '{name}': {edn:?}"),
         });
-        phrase.name = name;
+        *phrase.name.write().unwrap() = name;
         Ok(phrase)
     }
 }

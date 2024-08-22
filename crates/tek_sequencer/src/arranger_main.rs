@@ -40,7 +40,7 @@ impl ArrangerStandalone {
             show_sequencer: Some(tek_core::Direction::Down),
         };
         if let Some(name) = args.name {
-            app.arranger.name = name.clone();
+            *app.arranger.name.write().unwrap() = name.clone();
         }
         for _ in 0..args.tracks {
             let track = app.arranger.track_add(None)?;

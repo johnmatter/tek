@@ -34,7 +34,7 @@ impl<'a> Render for TrackNameColumn<'a> {
                     let selected = selected.track() == Some(index);
                     let style = if selected { yellow } else { white };
                     format!(" {index:>02} ").blit(buf, area.x, area.y + y, style)?;
-                    track.name.blit(buf, area.x + 4, area.y + y, style)?;
+                    track.name.read().unwrap().blit(buf, area.x + 4, area.y + y, style)?;
                 }
             }
         }
@@ -193,14 +193,15 @@ impl<'a> Render for TrackScenesColumn<'a> {
             for y in y+1..y+height {
                 "│".blit(buf, x + x2, y, sep)?;
             }
-            let mut x3 = scene.name.len() as u16;
-            scene.name.blit(buf, x + x2, y, sep)?;
+            let name = scene.name.read().unwrap();
+            let mut x3 = name.len() as u16;
+            name.blit(buf, x + x2, y, sep)?;
             for (i, clip) in scene.clips.iter().enumerate() {
                 let active_track = selected.track() == Some(i);
                 if let Some(clip) = clip {
                     let y2 = y + 2 + i as u16 * 2;
                     let label = match tracks[i].phrases.get(*clip) {
-                        Some(phrase) => &format!("{}", phrase.read().unwrap().name),
+                        Some(phrase) => &format!("{}", phrase.read().unwrap().name.read().unwrap()),
                         None => "...."
                     };
                     label.blit(buf, x + x2, y2, Some(if active_track && active_scene {

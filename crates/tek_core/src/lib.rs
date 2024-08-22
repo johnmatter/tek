@@ -11,6 +11,8 @@ pub use ratatui::style::Stylize;
 pub use clojure_reader::{edn::{read, Edn}, error::Error as EdnError};
 pub use once_cell::sync::Lazy;
 pub use std::sync::atomic::{Ordering, AtomicBool};
+pub use std::rc::Rc;
+pub use std::cell::RefCell;
 
 pub(crate) use std::error::Error;
 pub(crate) use std::io::{stdout};
