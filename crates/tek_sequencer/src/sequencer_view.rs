@@ -25,7 +25,7 @@ impl Sequencer {
         Ok(())
     }
 
-    fn style_focus (&self) -> Option<Style> {
+    pub(crate) fn style_focus (&self) -> Option<Style> {
         Some(if self.focused {
             Style::default().green().not_dim()
         } else {
@@ -33,7 +33,7 @@ impl Sequencer {
         })
     }
 
-    fn style_timer_step (now: usize, step: usize, next_step: usize) -> Style {
+    pub(crate) fn style_timer_step (now: usize, step: usize, next_step: usize) -> Style {
         if step <= now && now < next_step {
             Style::default().yellow().bold().not_dim()
         } else {
@@ -52,121 +52,6 @@ impl Sequencer {
         } else {
             default
         }
-    }
-
-    const H_KEYS_OFFSET: usize = 5;
-
-    fn horizontal_draw (&self, buf: &mut Buffer, mut area: Rect) -> Usually<()> {
-        Lozenge(Style::default().fg(Nord::BG2)).draw(buf, Rect {
-            x: area.x, y: area.y + 1, width: 15, height: 4
-        })?;
-        "Start   1.1.1".blit(buf, area.x + 1, area.y + 2, None)?;
-        "End     2.1.1".blit(buf, area.x + 1, area.y + 3, None)?;
-
-        Lozenge(Style::default().fg(Nord::BG2)).draw(buf, Rect {
-            x: area.x, y: area.y + 5, width: 15, height: 5
-        })?;
-        "[ Loop off ] ".blit(buf, area.x + 1, area.y + 6, None)?;
-        "Loop    1.1.1".blit(buf, area.x + 1, area.y + 7, None)?;
-        "Length  1.0.0".blit(buf, area.x + 1, area.y + 8, None)?;
-
-        Lozenge(Style::default().fg(Nord::BG2)).draw(buf, Rect {
-            x: area.x, y: area.y + 10, width: 15, height: 7
-        })?;
-        "Notes -------".blit(buf, area.x + 1, area.y + 11, None)?;
-        "[ /2 ] [ x2 ]".blit(buf, area.x + 1, area.y + 12, None)?;
-        "[ Reverse   ]".blit(buf, area.x + 1, area.y + 13, None)?;
-        "[ Invert    ]".blit(buf, area.x + 1, area.y + 14, None)?;
-        "[ Duplicate ]".blit(buf, area.x + 1, area.y + 15, None)?;
-
-        area.x = area.x + 15;
-        area.width = area.width.saturating_sub(12);
-        self.horizontal_keys(buf, area)?;
-        if let Some(ref phrase) = self.phrase {
-            self.horizontal_timer(buf, area, phrase)?;
-        }
-        self.horizontal_notes(buf, area)?;
-        self.horizontal_cursor(buf, area)?;
-        self.horizontal_quant(buf, area)?;
-        Ok(())
-    }
-
-    fn horizontal_notes (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
-        if area.height < 2 {
-            return Ok(area)
-        }
-        let area = Rect {
-            x:      area.x + Self::H_KEYS_OFFSET as u16,
-            y:      area.y + 1,
-            width:  area.width - Self::H_KEYS_OFFSET as u16,
-            height: area.height - 2
-        };
-        buffer_update(buf, area, &move |cell, x, y|{
-            let src_x = ((x as usize + self.time_axis.start) * self.time_axis.scale) as usize;
-            let src_y = (y as usize + self.note_axis.start) as usize;
-            if src_x < self.buffer.width && src_y < self.buffer.height - 1 {
-                let src = self.buffer.get(src_x, self.buffer.height - src_y);
-                src.map(|src|{
-                    cell.set_symbol(src.symbol());
-                    cell.set_fg(src.fg);
-                });
-            }
-        });
-        Ok(area)
-    }
-
-    fn horizontal_keys (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
-        if area.height < 2 {
-            return Ok(area)
-        }
-        let area = Rect {
-            x: area.x,
-            y: area.y + 1,
-            width: 5,
-            height: area.height - 2
-        };
-        buffer_update(buf, area, &|cell, x, y|{
-            let y = y + self.note_axis.start as u16;
-            if x < self.keys.area.width && y < self.keys.area.height {
-                *cell = self.keys.get(x, y).clone()
-            }
-        });
-        Ok(area)
-    }
-
-    fn horizontal_quant (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
-        let quant = ppq_to_name(self.time_axis.scale);
-        let quant_x = area.x + area.width - 1 - quant.len() as u16;
-        let quant_y = area.y + area.height - 2;
-        quant.blit(buf, quant_x, quant_y, self.style_focus())
-    }
-
-    fn horizontal_cursor (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
-        if let (Some(time), Some(note)) = (self.time_axis.point, self.note_axis.point) {
-            let x = area.x + Self::H_KEYS_OFFSET as u16 + time as u16;
-            let y = area.y + 1 + note as u16 / 2;
-            let c = if note % 2 == 0 { "▀" } else { "▄" };
-            c.blit(buf, x, y, self.style_focus())
-        } else {
-            Ok(Rect::default())
-        }
-    }
-
-    fn horizontal_timer (
-        &self, buf: &mut Buffer, area: Rect, phrase: &RwLock<Phrase>
-    ) -> Usually<Rect> {
-        let phrase = phrase.read().unwrap();
-        let (time0, time_z, now) = (self.time_axis.start, self.time_axis.scale, self.now % phrase.length);
-        let Rect { x, width, .. } = area;
-        let x2 = x as usize + Self::H_KEYS_OFFSET;
-        let x3 = x as usize + width as usize;
-        for x in x2..x3 {
-            let step = (time0 + x2) * time_z;
-            let next_step = (time0 + x2 + 1) * time_z;
-            let style = Self::style_timer_step(now, step as usize, next_step as usize);
-            "-".blit(buf, x as u16, area.y, Some(style))?;
-        }
-        return Ok(Rect { x: area.x, y: area.y, width: area.width, height: 1 })
     }
 }
 

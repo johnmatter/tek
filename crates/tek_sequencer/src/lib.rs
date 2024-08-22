@@ -20,7 +20,7 @@ submod! {
     sequencer
     sequencer_cli
     sequencer_handle
-    sequencer_render
+    sequencer_view
     transport
     transport_focus
     transport_handle
@@ -30,4 +30,6 @@ submod! {
 pubmod! {
     arranger_view_h
     arranger_view_v
+    sequencer_view_h
+    sequencer_view_v
 }
