@@ -4,7 +4,7 @@ pub fn draw (state: &Arranger, buf: &mut Buffer, mut area: Rect) -> Usually<Rect
     area.height = area.height.min((2 + state.tracks.len() * 2) as u16);
     let tracks = state.tracks.as_slice();
     Layered::new()
-        .add(FillBg(Nord::bg_lo(state.focused, state.entered)))
+        //.add(FillBg(Nord::bg_lo(state.focused, state.entered)))
         .add(Split::right()
             .add(TrackNameColumn(tracks, state.selected))
             .add(TrackMonitorColumn(tracks))

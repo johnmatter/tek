@@ -15,25 +15,19 @@ pub struct Arranger {
     pub selected:        ArrangerFocus,
     /// Display mode of arranger
     pub mode:            ArrangerViewMode,
-
-    pub focused:         bool,
-    pub entered:         bool,
-    pub focus_sequencer: bool,
+    /// Slot for modal dialog displayed on top of app.
     pub modal:           Option<Box<dyn ExitableComponent>>,
 }
 
 impl Arranger {
     pub fn new (name: &str) -> Self {
         Self {
-            name:            Arc::new(RwLock::new(name.into())),
-            mode:            ArrangerViewMode::VerticalCompact2,
-            selected:        ArrangerFocus::Clip(0, 0),
-            scenes:          vec![],
-            tracks:          vec![],
-            entered:         true,
-            focused:         true,
-            focus_sequencer: false,
-            modal:           None
+            name:     Arc::new(RwLock::new(name.into())),
+            mode:     ArrangerViewMode::VerticalCompact2,
+            selected: ArrangerFocus::Clip(0, 0),
+            scenes:   vec![],
+            tracks:   vec![],
+            modal:    None
         }
     }
     pub fn activate (&mut self) {

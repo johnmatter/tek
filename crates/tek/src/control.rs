@@ -144,14 +144,14 @@ pub const KEYMAP_FOCUS: &'static [KeyBinding<App>] = keymap!(App {
     [Esc, NONE,  "focus_exit", "unfocus", |app: &mut App|{
         app.entered = false;
         app.transport.entered = app.entered;
-        app.arranger.entered  = app.entered;
+        //app.arranger.entered  = app.entered;
         app.arranger.sequencer_mut().map(|s|s.entered = app.entered);
         Ok(true)
     }],
     [Enter, NONE, "focus_enter", "activate item at cursor", |app: &mut App|{
         app.entered = true;
         app.transport.entered = app.entered;
-        app.arranger.entered  = app.entered;
+        //app.arranger.entered  = app.entered;
         app.arranger.sequencer_mut().map(|s|s.entered = app.entered);
         Ok(true)
     }],
@@ -161,8 +161,8 @@ pub fn focus_next (app: &mut App) -> Usually<bool> {
     app.section.next();
     app.transport.focused = app.section == AppFocus::Transport;
     app.transport.entered = app.entered;
-    app.arranger.focused  = app.section == AppFocus::Arranger;
-    app.arranger.entered  = app.entered;
+    //app.arranger.focused  = app.section == AppFocus::Arranger;
+    //app.arranger.entered  = app.entered;
     app.arranger.sequencer_mut().map(|s|{
         s.focused = app.section == AppFocus::Sequencer;
         s.entered = app.entered;
@@ -174,8 +174,8 @@ pub fn focus_prev (app: &mut App) -> Usually<bool> {
     app.section.prev();
     app.transport.focused = app.section == AppFocus::Transport;
     app.transport.entered = app.entered;
-    app.arranger.focused  = app.section == AppFocus::Arranger;
-    app.arranger.entered  = app.entered;
+    //app.arranger.focused  = app.section == AppFocus::Arranger;
+    //app.arranger.entered  = app.entered;
     app.arranger.sequencer_mut().map(|s|{
         s.focused = app.section == AppFocus::Sequencer;
         s.entered = app.entered;

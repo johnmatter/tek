@@ -123,13 +123,19 @@ impl<'a> Render for Box<dyn Fn(&mut Buffer, Rect) -> Usually<Rect> + Send + Sync
     }
 }
 
-impl<T: Render> Render for Arc<Mutex<T>> {
+impl<T: Render> Render for Arc<T> {
+    fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
+        self.as_ref().render(b, a)
+    }
+}
+
+impl<T: Render> Render for Mutex<T> {
     fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
         self.lock().unwrap().render(b, a)
     }
 }
 
-impl<T: Render + Sync> Render for Arc<RwLock<T>> {
+impl<T: Render + Sync> Render for RwLock<T> {
     fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
         self.read().unwrap().render(b, a)
     }
