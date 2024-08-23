@@ -241,7 +241,7 @@ impl<'a> Render for SceneClip<'a> {
         if let Some(phrase) = track.phrases.get(*clip) {
             let phrase = phrase.read().unwrap();
             let name = phrase.name.read().unwrap();
-            name.blit(buf, area.x + 1, area.y, style)?;
+            format!("{clip:02} {name}").blit(buf, area.x + 1, area.y, style)?;
             fill_bg(buf, area, if track.sequence == Some(*clip) {
                 Nord::PLAYING
             } else {
