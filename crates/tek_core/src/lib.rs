@@ -46,7 +46,6 @@ use crossterm::terminal::{
 submod! {
     exit
     handle
-    handle_focus
     handle_keymap
     jack_core
     jack_device

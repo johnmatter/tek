@@ -28,12 +28,51 @@ pub fn input_thread (
 }
 
 /// Trait for things that handle input events.
-pub trait Handle {
+pub trait Handle: Send + Sync {
     /// Handle an input event.
     /// Returns Ok(true) if the device handled the event.
     /// This is the mechanism which allows nesting of components;.
     fn handle (&mut self, _e: &AppEvent) -> Usually<bool> {
         Ok(false)
+    }
+}
+
+impl<T: Handle> Handle for &mut T {
+    fn handle (&mut self, e: &AppEvent) -> Usually<bool> {
+        (*self).handle(e)
+    }
+}
+
+impl<T: Handle> Handle for Option<T> {
+    fn handle (&mut self, e: &AppEvent) -> Usually<bool> {
+        match self {
+            Some(handle) => handle.handle(e),
+            None => Ok(false)
+        }
+    }
+}
+
+impl<T: Handle> Handle for Mutex<T> {
+    fn handle (&mut self, e: &AppEvent) -> Usually<bool> {
+        self.lock().unwrap().handle(e)
+    }
+}
+
+impl<T: Handle> Handle for Arc<Mutex<T>> {
+    fn handle (&mut self, e: &AppEvent) -> Usually<bool> {
+        self.lock().unwrap().handle(e)
+    }
+}
+
+impl<T: Handle> Handle for RwLock<T> {
+    fn handle (&mut self, e: &AppEvent) -> Usually<bool> {
+        self.write().unwrap().handle(e)
+    }
+}
+
+impl<T: Handle> Handle for Arc<RwLock<T>> {
+    fn handle (&mut self, e: &AppEvent) -> Usually<bool> {
+        self.write().unwrap().handle(e)
     }
 }
 
