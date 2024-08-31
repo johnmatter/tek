@@ -111,18 +111,6 @@ impl<'a> Render for Box<dyn Render + 'a> {
     }
 }
 
-//impl<'a, T: Fn(&mut Buffer, Rect) -> Usually<Rect> + Send + Sync + 'a> Render for T {
-    //fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
-        //(*self)(b, a)
-    //}
-//}
-
-impl<'a> Render for Box<dyn Fn(&mut Buffer, Rect) -> Usually<Rect> + Send + Sync + 'a> {
-    fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
-        (*self)(b, a)
-    }
-}
-
 impl<T: Render> Render for Arc<T> {
     fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
         self.as_ref().render(b, a)
@@ -138,6 +126,18 @@ impl<T: Render> Render for Mutex<T> {
 impl<T: Render + Sync> Render for RwLock<T> {
     fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
         self.read().unwrap().render(b, a)
+    }
+}
+
+//impl<'a, T: Fn(&mut Buffer, Rect) -> Usually<Rect> + Send + Sync + 'a> Render for T {
+    //fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
+        //(*self)(b, a)
+    //}
+//}
+
+impl<'a> Render for Box<dyn Fn(&mut Buffer, Rect) -> Usually<Rect> + Send + Sync + 'a> {
+    fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
+        (*self)(b, a)
     }
 }
 

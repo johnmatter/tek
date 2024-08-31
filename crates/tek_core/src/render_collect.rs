@@ -27,7 +27,9 @@ impl<'a> Collection<'a> {
 pub trait Collect<'a> {
     fn add_box (self, item: Box<dyn Render + 'a>) -> Self;
     fn add_ref (self, item: &'a dyn Render) -> Self;
-    fn add <T: Render + Sized + 'a> (self, item: T) -> Self where Self: Sized {
+    fn add <T: Render + Sized + 'a> (self, item: T) -> Self
+        where Self: Sized
+    {
         self.add_box(Box::new(item))
     }
 }

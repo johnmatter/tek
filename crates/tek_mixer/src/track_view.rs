@@ -37,17 +37,11 @@ impl<'a> Render for TrackView<'a> {
                 _ => { unimplemented!() },
             }
             fill_bg(buf, area, Nord::bg_lo(self.focused, self.entered));
-            let devices: Vec<&(dyn Render + Send + Sync)> = chain.devices.as_slice()
-                .iter()
-                .map(|d|d as &(dyn Render + Send + Sync))
-                .collect();
-            let (area, areas) = self.direction
-                .split_focus(0, devices.as_slice(), if self.focused {
-                    Style::default().green().dim()
-                } else {
-                    Style::default().dim()
-                })
-                .render_areas(buf, area)?;
+            let mut split = Split::new(self.direction);
+            for device in chain.devices.as_slice().iter() {
+                split = split.add_ref(device);
+            }
+            let (area, areas) = split.render_areas(buf, area)?;
             if self.focused && self.entered && areas.len() > 0 {
                 Corners(Style::default().green().not_dim()).draw(buf, areas[0])?;
             }
