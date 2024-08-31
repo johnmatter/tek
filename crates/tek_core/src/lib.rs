@@ -45,6 +45,7 @@ use crossterm::terminal::{
 
 submod! {
     exit
+    focus
     handle
     handle_keymap
     jack_core

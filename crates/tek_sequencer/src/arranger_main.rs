@@ -18,33 +18,7 @@ struct ArrangerStandalone {
     focus:           usize,
 }
 
-impl ArrangerStandalone {
-    fn focus_prev (&mut self) {
-        self.focus = if self.focus > 0 { 1 } else { self.focus - 1 };
-    }
-    fn focus_next (&mut self) {
-        self.focus = if self.focus < 1 { self.focus + 1 } else { 0 };
-    }
-    fn focused (&self) -> &dyn Render {
-        self.focusable()[self.focus]
-    }
-    fn focusable (&self) -> [&dyn Render;2] {
-        [
-            &self.transport as &dyn Render,
-            &self.arranger  as &dyn Render,
-        ]
-    }
-    fn focused_mut (&mut self) -> &mut dyn Handle {
-        let focus = self.focus;
-        self.focusable_mut()[focus]
-    }
-    fn focusable_mut (&mut self) -> [&mut dyn Handle;2] {
-        [
-            &mut self.transport as &mut dyn Handle,
-            &mut self.arranger  as &mut dyn Handle
-        ]
-    }
-}
+focus!(ArrangerStandalone (focus) : 2 => [ transport, arranger ]);
 
 #[derive(Debug, Parser)]
 #[command(version, about, long_about = None)]
