@@ -95,11 +95,25 @@ impl Render for ArrangerStandalone {
 impl Handle for ArrangerStandalone {
     fn handle (&mut self, e: &AppEvent) -> Usually<bool> {
         match e {
-            AppEvent::Input(Event::Key(KeyEvent { code: KeyCode::Tab, .. })) => {
+            AppEvent::Input(Event::Key(KeyEvent {
+                code: KeyCode::Char(' '), ..
+            })) => {
+                if let Some(ref mut transport) = self.transport {
+                    transport.toggle_play()?;
+                    Ok(true)
+                } else {
+                    Ok(false)
+                }
+            },
+            AppEvent::Input(Event::Key(KeyEvent {
+                code: KeyCode::Tab, ..
+            })) => {
                 self.focus_next();
                 Ok(true)
             },
-            AppEvent::Input(Event::Key(KeyEvent { code: KeyCode::BackTab, .. })) => {
+            AppEvent::Input(Event::Key(KeyEvent {
+                code: KeyCode::BackTab, ..
+            })) => {
                 self.focus_prev();
                 Ok(true)
             },

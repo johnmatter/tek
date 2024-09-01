@@ -1,3 +1,7 @@
 [workspace]
 resolver = "2"
-members = [ "crates/*" ]
+members = [
+  "crates/tek_core",
+  "crates/tek_mixer",
+  "crates/tek_sequencer",
+]
