@@ -15,6 +15,9 @@ pub enum ArrangerFocus {
 
 /// Focus identification methods
 impl ArrangerFocus {
+    pub fn is_mix (&self) -> bool {
+        match self { Self::Mix => true, _ => false }
+    }
     pub fn is_track (&self) -> bool {
         match self { Self::Track(_) => true, _ => false }
     }

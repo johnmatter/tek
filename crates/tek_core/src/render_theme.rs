@@ -135,10 +135,10 @@ pub const NOT_DIM: Style = Style {
 };
 
 pub const NOT_DIM_GREEN: Style = Style {
-    fg: Some(Color::Green),
-    bg: None,
+    fg: Some(Color::Rgb(96, 255, 32)),
+    bg: Some(COLOR_BG1),
     underline_color: None,
-    add_modifier:    Modifier::BOLD,
+    add_modifier:    Modifier::empty(),
     sub_modifier:    Modifier::DIM,
 };
 

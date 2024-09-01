@@ -90,12 +90,8 @@ impl TransportToolbar {
     pub fn new (transport: Option<Transport>) -> Self {
         let timebase = Arc::new(Timebase::default());
         Self {
-            metronome: false,
-            focused:   false,
-            focus:     0,
-            started:   None,
-            jack:      None,
-            transport,
+            focused: false,
+            focus:   0,
 
             playing:   TransportPlayPauseButton {
                 value:   Some(TransportState::Stopped),
@@ -121,7 +117,11 @@ impl TransportToolbar {
                 focused: false
             },
 
+            transport,
             timebase,
+            metronome: false,
+            started:   None,
+            jack:      None,
         }
     }
 

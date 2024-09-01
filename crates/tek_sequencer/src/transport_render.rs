@@ -5,14 +5,18 @@ const CORNERS: Corners = Corners(NOT_DIM_GREEN);
 render!(TransportToolbar |self, buf, area| {
     let mut area = area;
     area.height = 2;
-    fill_bg(buf, area, Nord::BG0);
-    Split::right()
+    let area = Split::right()
         .add_ref(&self.playing)
         .add_ref(&self.bpm)
         .add_ref(&self.quant)
         .add_ref(&self.sync)
         .add_ref(&self.clock)
-        .render(buf, area)
+        .render(buf, area)?;
+    //if self.is_focused() {
+        //fill_bg(buf, area, COLOR_BG0);
+        //CORNERS_DIM.draw(buf, area)?;
+    //}
+    Ok(area)
 });
 
 render!(TransportPlayPauseButton |self, buf, area| {
@@ -32,8 +36,11 @@ render!(TransportPlayPauseButton |self, buf, area| {
     };
     let mut area = label.blit(buf, x + 1, y, style)?;
     area.width = area.width + 1;
+    area.height = area.height + 1;
     if *focused {
-        CORNERS.draw(buf, Rect { x: area.x - 1, ..area })?;
+        let area = Rect { x: area.x - 1, width: area.width - 1, ..area };
+        CORNERS.draw(buf, area)?;
+        fill_bg(buf, area, COLOR_BG1);
     }
     Ok(area)
 });
@@ -45,7 +52,9 @@ render!(TransportBPM |self, buf, area| {
     let width = format!("{}.{:03}", value, (value * 1000.0) % 1000.0).blit(buf, x, y + 1, Some(NOT_DIM_BOLD))?.width;
     let area  = Rect { x, y, width: (width + 2).max(10), height: 2 };
     if *focused {
-        CORNERS.draw(buf, Rect { x: area.x - 1, ..area })?;
+        let area = Rect { x: area.x - 1, width: area.width - 1, ..area };
+        CORNERS.draw(buf, area)?;
+        fill_bg(buf, area, COLOR_BG1);
     }
     Ok(area)
 });
@@ -57,7 +66,9 @@ render!(TransportQuantize |self, buf, area| {
     let width = ppq_to_name(*value as usize).blit(buf, x, y + 1, Some(NOT_DIM_BOLD))?.width;
     let area  = Rect { x, y, width: (width + 2).max(10), height: 2 };
     if *focused {
-        CORNERS.draw(buf, Rect { x: area.x - 1, ..area })?;
+        let area = Rect { x: area.x - 1, width: area.width - 1, ..area };
+        CORNERS.draw(buf, area)?;
+        fill_bg(buf, area, COLOR_BG1);
     }
     Ok(area)
 });
@@ -69,7 +80,9 @@ render!(TransportSync |self, buf, area| {
     let width = ppq_to_name(*value as usize).blit(buf, x, y + 1, Some(NOT_DIM_BOLD))?.width;
     let area  = Rect { x, y, width: (width + 2).max(10), height: 2 };
     if *focused {
-        CORNERS.draw(buf, Rect { x: area.x - 1, ..area })?;
+        let area = Rect { x: area.x - 1, width: area.width - 1, ..area };
+        CORNERS.draw(buf, area)?;
+        fill_bg(buf, area, COLOR_BG1);
     }
     Ok(area)
 });
@@ -85,5 +98,12 @@ render!(TransportClock |self, buf, area| {
     timer.blit(buf, x + width - timer.len() as u16 - 1, y + 0, Some(NOT_DIM))?;
     let timer = format!("{minutes}:{seconds:02}:{msecs:03}");
     timer.blit(buf, x + width - timer.len() as u16 - 1, y + 1, Some(NOT_DIM))?;
+    let mut area = area;
+    area.width = area.width + 1;
+    if *focused {
+        let area = Rect { x: area.x - 1, ..area };
+        CORNERS.draw(buf, area)?;
+        fill_bg(buf, area, COLOR_BG1);
+    }
     Ok(area)
 });
