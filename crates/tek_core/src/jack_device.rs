@@ -1,39 +1,51 @@
 use crate::{*, jack::*};
 
 /// A [Device] bound to a JACK client and a set of ports.
-pub struct JackDevice {
+pub struct JackDevice<T, U> {
     /// The active JACK client of this device.
     pub client: DynamicAsyncClient,
     /// The device state, encapsulated for sharing between threads.
-    pub state:  Arc<RwLock<Box<dyn Device>>>,
+    pub state:  Arc<RwLock<Box<dyn Device<T, U>>>>,
     /// Unowned copies of the device's JACK ports, for connecting to the device.
     /// The "real" readable/writable `Port`s are owned by the `state`.
     pub ports:  UnownedJackPorts,
 }
-impl std::fmt::Debug for JackDevice {
+impl<T, U> std::fmt::Debug for JackDevice<T, U> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("JackDevice").field("ports", &self.ports).finish()
     }
 }
-render!(JackDevice |self, buf, area| self.state.read().unwrap().render(buf, area));
-handle!(JackDevice |self, event| self.state.write().unwrap().handle(event));
-ports!(JackDevice {
-    audio: {
-        ins:  |s|Ok(s.ports.audio_ins.values().collect()),
-        outs: |s|Ok(s.ports.audio_outs.values().collect()),
+impl<'a, T, U> Render<T, U> for JackDevice<T, U> {
+    fn render (&self, to: &mut T) -> Perhaps<U> {
+        self.state.read().unwrap().render(to)
     }
-    midi: {
-        ins:  |s|Ok(s.ports.midi_ins.values().collect()),
-        outs: |s|Ok(s.ports.midi_outs.values().collect()),
+}
+impl<T, U> Handle for JackDevice<T, U> {
+    fn handle (&mut self, event: &AppEvent) -> Usually<bool> {
+        self.state.write().unwrap().handle(event)
     }
-});
-impl JackDevice {
+}
+impl<T, U> Ports for JackDevice<T, U> {
+    fn audio_ins (&self) -> Usually<Vec<&Port<Unowned>>> {
+        Ok(self.ports.audio_ins.values().collect())
+    }
+    fn audio_outs (&self) -> Usually<Vec<&Port<Unowned>>> {
+        Ok(self.ports.audio_outs.values().collect())
+    }
+    fn midi_ins (&self) -> Usually<Vec<&Port<Unowned>>> {
+        Ok(self.ports.midi_ins.values().collect())
+    }
+    fn midi_outs (&self) -> Usually<Vec<&Port<Unowned>>> {
+        Ok(self.ports.midi_outs.values().collect())
+    }
+}
+impl<T, U> JackDevice<T, U> {
     /// Returns a locked mutex of the state's contents.
-    pub fn state (&self) -> LockResult<RwLockReadGuard<Box<dyn Device>>> {
+    pub fn state (&self) -> LockResult<RwLockReadGuard<Box<dyn Device<T, U>>>> {
         self.state.read()
     }
     /// Returns a locked mutex of the state's contents.
-    pub fn state_mut (&self) -> LockResult<RwLockWriteGuard<Box<dyn Device>>> {
+    pub fn state_mut (&self) -> LockResult<RwLockWriteGuard<Box<dyn Device<T, U>>>> {
         self.state.write()
     }
     pub fn connect_midi_in (&self, index: usize, port: &Port<Unowned>) -> Usually<()> {

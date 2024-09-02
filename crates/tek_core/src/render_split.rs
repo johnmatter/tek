@@ -17,13 +17,13 @@ impl Direction {
     }
 }
 
-pub struct Split<'a> {
-    items:     Collection<'a>,
+pub struct Split<'a, T, U> {
+    items:     Collection<'a, T, U>,
     direction: Direction,
     focus:     Option<usize>
 }
 
-impl<'a> Split<'a> {
+impl<'a, T, U> Split<'a, T, U> {
     pub fn new (direction: Direction) -> Self {
         Self {
             items: Collection::new(),
@@ -41,47 +41,53 @@ impl<'a> Split<'a> {
         self.focus = focus;
         self
     }
-    pub fn render_areas (&self, buf: &mut Buffer, area: Rect) -> Usually<(Rect, Vec<Rect>)> {
-        let Rect { mut x, mut y, mut width, mut height } = area;
+}
+
+impl<'a, T, U> Collect<'a, T, U> for Split<'a, T, U> {
+    fn add_box (mut self, item: Box<dyn Render<T, U> + 'a>) -> Self {
+        self.items = self.items.add_box(item);
+        self
+    }
+    fn add_ref (mut self, item: &'a dyn Render<T, U>) -> Self {
+        self.items = self.items.add_ref(item);
+        self
+    }
+}
+
+impl<'a> Render<TuiOutput<'a>, Rect> for Split<'a, TuiOutput<'a>, Rect> {
+    fn render (&self, to: &mut TuiOutput<'a>) -> Perhaps<Rect> {
+        Ok(Some(self.render_areas(to)?.0))
+    }
+}
+
+impl<'a> Split<'a, TuiOutput<'a>, Rect> {
+    pub fn render_areas (&self, to: &mut TuiOutput<'a>) -> Usually<(Rect, Vec<Rect>)> {
+        let Rect { mut x, mut y, mut width, mut height } = to.area;
         let mut areas = vec![];
+        let buffer = &mut to.buffer;
         for (index, item) in self.items.0.iter().enumerate() {
             if width == 0 || height == 0 {
                 break
             }
-            let result = item.render(buf, Rect { x, y, width, height })?;
-            match self.direction {
-                Direction::Down => {
-                    y += result.height;
-                    height = height.saturating_sub(result.height);
-                },
-                Direction::Right => {
-                    x += result.width;
-                    width = width.saturating_sub(result.width);
-                },
-                _ => unimplemented!()
-            };
-            areas.push(result);
-            if self.focus == Some(index) {
-                Corners(Style::default().green().not_dim()).draw(buf, result)?;
+            let target = TuiOutput { buffer, area: Rect { x, y, width, height } };
+            if let Some(result) = item.render(&mut target)? {
+                match self.direction {
+                    Direction::Down => {
+                        y += result.height;
+                        height = height.saturating_sub(result.height);
+                    },
+                    Direction::Right => {
+                        x += result.width;
+                        width = width.saturating_sub(result.width);
+                    },
+                    _ => unimplemented!()
+                };
+                areas.push(result);
+                if self.focus == Some(index) {
+                    Corners(Style::default().green().not_dim()).draw(buffer, result)?;
+                }
             }
         }
-        Ok((area, areas))
-    }
-}
-
-impl<'a> Render for Split<'a> {
-    fn render (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
-        Ok(self.render_areas(buf, area)?.0)
-    }
-}
-
-impl<'a> Collect<'a> for Split<'a> {
-    fn add_box (mut self, item: Box<dyn Render + 'a>) -> Self {
-        self.items = self.items.add_box(item);
-        self
-    }
-    fn add_ref (mut self, item: &'a dyn Render) -> Self {
-        self.items = self.items.add_ref(item);
-        self
+        Ok((to.area, areas))
     }
 }

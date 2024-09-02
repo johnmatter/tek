@@ -1,19 +1,19 @@
 use crate::{*, jack::*};
 
 /// A UI component that may be associated with a JACK client by the `Jack` factory.
-pub trait Device: Render + Handle + Process + Send + Sync {
+pub trait Device<T, U>: Render<T, U> + Handle + Process + Send + Sync {
     /// Perform type erasure for collecting heterogeneous devices.
-    fn boxed (self) -> Box<dyn Device> where Self: Sized + 'static {
+    fn boxed (self) -> Box<dyn Device<T, U>> where Self: Sized + 'static {
         Box::new(self)
     }
 }
 
 /// All things that implement the required traits can be treated as `Device`.
-impl<T: Render + Handle + Process + Send + Sync> Device for T {}
+impl<D, T, U> Device<T, U> for D where D: Render<T, U> + Handle + Process {}
 
-impl Render for Box<dyn Device> {
-    fn render (&self, b: &mut Buffer, a: Rect) -> Usually<Rect> {
-        (**self).render(b, a)
+impl<T, U> Render<T, U> for Box<dyn Device<T, U>> {
+    fn render (&self, to: &mut T) -> Result<Option<U>, Box<dyn std::error::Error>> {
+        (**self).render(to)
     }
 }
 
@@ -143,10 +143,8 @@ impl Jack {
             )?.0,
         })
     }
-    pub fn run <T: Device + Process + Sized + 'static> (
-        self, state: impl FnOnce(JackPorts)->Box<T>
-    )
-        -> Usually<JackDevice>
+    pub fn run <D, T, U> (self, state: impl FnOnce(JackPorts)->Box<D>) -> Usually<JackDevice<T, U>>
+        where D: Device<T, U> + Process + Sized + 'static
     {
         let owned_ports = JackPorts {
             audio_ins:  register_ports(&self.client, self.audio_ins,  AudioIn)?,
@@ -162,7 +160,7 @@ impl Jack {
             .map(|p|Ok(p.name()?)).collect::<Usually<Vec<_>>>()?;
         let audio_ins = owned_ports.audio_ins.values()
             .map(|p|Ok(p.name()?)).collect::<Usually<Vec<_>>>()?;
-        let state = Arc::new(RwLock::new(state(owned_ports) as Box<dyn Device>));
+        let state = Arc::new(RwLock::new(state(owned_ports) as Box<dyn Device<T, U>>));
         let client = self.client.activate_async(
             Notifications(Box::new({
                 let _state = state.clone();

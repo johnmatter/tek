@@ -2,10 +2,12 @@ use crate::*;
 
 pub struct FillBg(pub Color);
 
-render!(FillBg |self, buf, area| {
-    fill_bg(buf, area, self.0);
-    Ok(area)
-});
+impl<'a> Render<TuiOutput<'a>, Rect> for FillBg {
+    fn render (&self, to: &mut TuiOutput<'a>) -> Perhaps<Rect> {
+        fill_bg(to.buffer, to.area, self.0);
+        Ok(Some(to.area))
+    }
+}
 
 pub fn make_dim (buf: &mut Buffer) {
     for cell in buf.content.iter_mut() {
