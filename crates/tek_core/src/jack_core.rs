@@ -144,7 +144,9 @@ impl Jack {
         })
     }
     pub fn run <D, T, U> (self, state: impl FnOnce(JackPorts)->Box<D>) -> Usually<JackDevice<T, U>>
-        where D: Device<T, U> + Process + Sized + 'static
+        where D: Device<T, U> + Process + Sized + 'static,
+              T: 'static,
+              U: 'static
     {
         let owned_ports = JackPorts {
             audio_ins:  register_ports(&self.client, self.audio_ins,  AudioIn)?,

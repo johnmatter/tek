@@ -8,29 +8,30 @@ pub struct TuiOutput<'a> {
 }
 
 /// Main thread render loop
-pub fn tui_render_thread <'a, T: Render<TuiOutput<'a>, Rect> + 'static> (
+pub fn tui_render_thread <'a: 'static, T> (
     exited: &Arc<AtomicBool>, device: &Arc<RwLock<T>>,
-) -> Usually<JoinHandle<()>> {
+) -> Usually<JoinHandle<()>> where
+    T: Render<TuiOutput<'a>, Rect> + 'static
+{
     let exited = exited.clone();
     let device = device.clone();
     let mut terminal = ratatui::Terminal::new(CrosstermBackend::new(stdout()))?;
     let sleep = Duration::from_millis(20);
-    Ok(spawn(move || loop {
-
-        if let Ok(device) = device.try_read() {
-            terminal.draw(|frame|{
-                let area = frame.size();
-                let buffer = frame.buffer_mut();
-                let mut output = TuiOutput { buffer, area };
-                device.render(&mut output).expect("Failed to render content");
-            })
-                .expect("Failed to render frame");
+    Ok(spawn(move || {
+        let draw = |frame: &'a mut ratatui::Frame|{
+            let area   = frame.size();
+            let buffer = frame.buffer_mut();
+            device.render(&mut TuiOutput { buffer, area }).expect("Failed to render content");
+        };
+        loop {
+            if let Ok(_) = device.try_read() {
+                terminal.draw(draw).expect("Failed to render frame");
+            }
+            if exited.fetch_and(true, Ordering::Relaxed) {
+                break
+            }
+            std::thread::sleep(sleep);
         }
-
-        if exited.fetch_and(true, Ordering::Relaxed) {
-            break
-        }
-        std::thread::sleep(sleep);
     }))
 }
 
@@ -76,19 +77,8 @@ impl<T: AsRef<str>> Blit for T {
 
 /// Rendering unit struct to Ratatui returns zero-sized [Rect] at render coordinates.
 impl<'a> Render<TuiOutput<'a>, Rect> for () {
-    fn render (&self, (_, area): (&mut Buffer, Rect)) -> Perhaps<Rect> {
-        Ok(Some(Rect { x: area.x, y: area.y, width: 0, height: 0 }))
-    }
-}
-
-/// Boxed closures can be rendered.
-/// 
-/// Rendering unboxed closures should also be possible;
-/// but in practice implementing the trait for an unboxed
-/// `Fn` closure causes an impl conflict.
-impl<'a, T, U> Render<T, U> for Box<dyn Fn(T) -> Usually<U> + Send + Sync + 'a> {
-    fn render (&self, to: T) -> Usually<U> {
-        (*self)(to)
+    fn render (&self, to: &mut TuiOutput<'a>) -> Perhaps<Rect> {
+        Ok(Some(Rect { x: to.area.x, y: to.area.y, width: 0, height: 0 }))
     }
 }
 
