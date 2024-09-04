@@ -1,12 +1,14 @@
 use crate::*;
 
-render!(Sequencer |self, buf, area| {
-    self.horizontal_draw(buf, area)?;
-    if self.focused && self.entered {
-        Corners(Style::default().green().not_dim()).draw(buf, area)?;
+impl<'a> Render<TuiOutput<'a>, Rect> for Sequencer {
+    fn render (&self, target: &mut TuiOutput<'a>) -> Perhaps<Rect> {
+        self.horizontal_draw(target)?;
+        if self.focused && self.entered {
+            Corners(Style::default().green().not_dim()).draw(buf, area)?;
+        }
+        Ok(area)
     }
-    Ok(area)
-});
+}
 
 impl Sequencer {
     /// Select which pattern to display. This pre-renders it to the buffer at full resolution.

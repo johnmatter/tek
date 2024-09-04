@@ -106,8 +106,8 @@ pub trait ExitableComponent<T, U>: Exit + Component<T, U> {
 impl<E: Exit + Component<T, U>, T, U> ExitableComponent<T, U> for E {}
 
 /// Run the main loop.
-pub fn run <'a, R> (state: Arc<RwLock<R>>) -> Usually<Arc<RwLock<R>>>
-    where R: Render<TuiOutput<'a>, Rect> + Handle + Sized + 'static
+pub fn run <R> (state: Arc<RwLock<R>>) -> Usually<Arc<RwLock<R>>>
+    where R: for <'a> Render<TuiOutput<'a>, Rect> + Handle + Sized + 'static
 {
     let exited = Arc::new(AtomicBool::new(false));
     let _input_thread = input_thread(&exited, &state);

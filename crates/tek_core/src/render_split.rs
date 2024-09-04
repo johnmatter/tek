@@ -56,7 +56,7 @@ impl<'a, T, U> Collect<'a, T, U> for Split<'a, T, U> {
 
 impl<'a> Render<TuiOutput<'a>, Rect> for Split<'a, TuiOutput<'a>, Rect> {
     fn render (&self, to: &mut TuiOutput<'a>) -> Perhaps<Rect> {
-        Ok(Some(self.render_areas(to)?.0))
+        Ok(None)//Rect::default())//Some(self.render_areas(to)?.0))
     }
 }
 
