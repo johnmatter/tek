@@ -1,7 +1,7 @@
 use crate::*;
 
 /// A UI component.
-pub trait Component<E: Engine>: Render<E, E::Rendered> + Handle<E, E::Handled> {}
+pub trait Component<E: Engine>: Render<E> + Handle<E> {}
 
 /// Everything that implements [Render] and [Handle] is a [Component].
-impl<E: Engine, C: Render<E, E::Rendered> + Handle<E, E::Handled>> Component<E> for C {}
+impl<E: Engine, C: Render<E> + Handle<E>> Component<E> for C {}

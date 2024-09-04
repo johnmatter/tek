@@ -11,7 +11,7 @@ pub trait Device<E: Engine>: Component<E> + Process {
 /// All things that implement the required traits can be treated as `Device`.
 impl<D, E: Engine> Device<E> for D where D: Component<E> + Process {}
 
-impl<E: Engine> Render<E, E::Rendered> for Box<dyn Device<E>> {
+impl<E: Engine> Render<E> for Box<dyn Device<E>> {
     fn render (&self, to: &mut E) -> Perhaps<E::Rendered> {
         (**self).render(to)
     }
@@ -99,7 +99,7 @@ pub trait Process {
 
 /// Just run thing with JACK. Returns the activated client.
 pub fn jack_run <T, E: Engine> (name: &str, app: &Arc<RwLock<T>>) -> Usually<DynamicAsyncClient>
-    where T: Handle<E, E::Handled> + Process + Send + Sync + 'static
+    where T: Handle<E> + Process + Send + Sync + 'static
 {
     let options = ClientOptions::NO_START_SERVER;
     let (client, _status) = Client::new(name, options)?;

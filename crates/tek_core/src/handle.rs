@@ -1,18 +1,18 @@
 use crate::*;
 
 /// Handle input
-pub trait Handle<T, U>: Send + Sync {
-    fn handle (&mut self, context: &T) -> Perhaps<U>;
+pub trait Handle<E: Engine>: Send + Sync {
+    fn handle (&mut self, context: &E) -> Perhaps<E::Handled>;
 }
 
-impl<H, T, U> Handle<T, U> for &mut H where H: Handle<T, U> {
-    fn handle (&mut self, context: &T) -> Perhaps<U> {
+impl<H, E: Engine> Handle<E> for &mut H where H: Handle<E> {
+    fn handle (&mut self, context: &E) -> Perhaps<E::Handled> {
         (*self).handle(context)
     }
 }
 
-impl<H, T, U> Handle<T, U> for Option<H> where H: Handle<T, U> {
-    fn handle (&mut self, context: &T) -> Perhaps<U> {
+impl<H, E: Engine> Handle<E> for Option<H> where H: Handle<E> {
+    fn handle (&mut self, context: &E) -> Perhaps<E::Handled> {
         if let Some(ref mut handle) = self {
             handle.handle(context)
         } else {
@@ -21,26 +21,26 @@ impl<H, T, U> Handle<T, U> for Option<H> where H: Handle<T, U> {
     }
 }
 
-impl<H, T, U> Handle<T, U> for Mutex<H> where H: Handle<T, U> {
-    fn handle (&mut self, context: &T) -> Perhaps<U> {
+impl<H, E: Engine> Handle<E> for Mutex<H> where H: Handle<E> {
+    fn handle (&mut self, context: &E) -> Perhaps<E::Handled> {
         self.lock().unwrap().handle(context)
     }
 }
 
-impl<H, T, U> Handle<T, U> for Arc<Mutex<H>> where H: Handle<T, U> {
-    fn handle (&mut self, context: &T) -> Perhaps<U> {
+impl<H, E: Engine> Handle<E> for Arc<Mutex<H>> where H: Handle<E> {
+    fn handle (&mut self, context: &E) -> Perhaps<E::Handled> {
         self.lock().unwrap().handle(context)
     }
 }
 
-impl<H, T, U> Handle<T, U> for RwLock<H> where H: Handle<T, U> {
-    fn handle (&mut self, context: &T) -> Perhaps<U> {
+impl<H, E: Engine> Handle<E> for RwLock<H> where H: Handle<E> {
+    fn handle (&mut self, context: &E) -> Perhaps<E::Handled> {
         self.write().unwrap().handle(context)
     }
 }
 
-impl<H, T, U> Handle<T, U> for Arc<RwLock<H>> where H: Handle<T, U> {
-    fn handle (&mut self, context: &T) -> Perhaps<U> {
+impl<H, E: Engine> Handle<E> for Arc<RwLock<H>> where H: Handle<E> {
+    fn handle (&mut self, context: &E) -> Perhaps<E::Handled> {
         self.write().unwrap().handle(context)
     }
 }

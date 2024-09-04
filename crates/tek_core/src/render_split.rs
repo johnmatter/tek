@@ -17,13 +17,13 @@ impl Direction {
     }
 }
 
-pub struct Split<'a, T, U> {
-    items:     Collection<'a, T, U>,
+pub struct Split<'a, E: Engine> {
+    items:     Collection<'a, E>,
     direction: Direction,
     focus:     Option<usize>
 }
 
-impl<'a, T, U> Split<'a, T, U> {
+impl<'a, E: Engine> Split<'a, E> {
     pub fn new (direction: Direction) -> Self {
         Self {
             items: Collection::new(),
@@ -43,25 +43,25 @@ impl<'a, T, U> Split<'a, T, U> {
     }
 }
 
-impl<'a, T, U> Collect<'a, T, U> for Split<'a, T, U> {
-    fn add_box (mut self, item: Box<dyn Render<T, U> + 'a>) -> Self {
+impl<'a, E: Engine> Collect<'a, E> for Split<'a, E> {
+    fn add_box (mut self, item: Box<dyn Render<E> + 'a>) -> Self {
         self.items = self.items.add_box(item);
         self
     }
-    fn add_ref (mut self, item: &'a dyn Render<T, U>) -> Self {
+    fn add_ref (mut self, item: &'a dyn Render<E>) -> Self {
         self.items = self.items.add_ref(item);
         self
     }
 }
 
-impl<'a> Render<TuiContext, Rect> for Split<'a, TuiContext, Rect> {
-    fn render (&self, to: &mut TuiContext) -> Perhaps<Rect> {
+impl<'a> Render<Tui> for Split<'a, Tui> {
+    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
         Ok(None)//Rect::default())//Some(self.render_areas(to)?.0))
     }
 }
 
-impl<'a> Split<'a, TuiContext, Rect> {
-    pub fn render_areas (&self, to: &mut TuiContext) -> Usually<(Rect, Vec<Rect>)> {
+impl<'a> Split<'a, Tui> {
+    pub fn render_areas (&self, to: &mut Tui) -> Usually<(Rect, Vec<Rect>)> {
         Ok((Rect::default(), vec![]))
         //let Rect { mut x, mut y, mut width, mut height } = to.area;
         //let TuiOutput { buffer, area } = to;

@@ -9,15 +9,9 @@ pub trait App<T: Engine> {
 pub trait Engine {
     type Handled;
     type Rendered;
-    fn setup (&mut self) -> Usually<()> {
-        Ok(())
-    }
-    fn teardown (&mut self) -> Usually<()> {
-        Ok(())
-    }
-    fn handle (&self, _: &mut impl Handle<Self, Self::Handled>)
-        -> Usually<()> where Self: Sized;
-    fn render (&mut self, _: &impl Render<Self, Self::Rendered>)
-        -> Usually<()> where Self: Sized;
-    fn exited (&self) -> bool;
+    fn setup    (&mut self) -> Usually<()> { Ok(()) }
+    fn teardown (&mut self) -> Usually<()> { Ok(()) }
+    fn handle   (&self, _: &mut impl Handle<Self>) -> Usually<()> where Self: Sized;
+    fn render   (&mut self, _: &impl Render<Self>) -> Usually<()> where Self: Sized;
+    fn exited   (&self) -> bool;
 }
