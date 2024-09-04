@@ -1,3 +1,5 @@
+use crate::*;
+
 pub trait Exit: Send {
     fn exited (&self) -> bool;
     fn exit (&mut self);
@@ -16,5 +18,13 @@ pub trait Exit: Send {
                 self.exited = true
             }
         }
+    }
+}
+
+/// Marker trait for [Component]s that can [Exit]
+pub trait ExitableComponent<E>: Exit + Component<E> where E: Engine {
+    /// Perform type erasure for collecting heterogeneous components.
+    fn boxed (self) -> Box<dyn ExitableComponent<E>> where Self: Sized + 'static {
+        Box::new(self)
     }
 }
