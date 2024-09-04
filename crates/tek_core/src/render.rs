@@ -2,7 +2,7 @@ use crate::*;
 
 /// Render to output.
 pub trait Render<T, U>: Send + Sync {
-    fn render (&self, context: &mut T) -> Perhaps<U>;
+    fn render (&self, to: &mut T) -> Perhaps<U>;
 }
 
 /// Options can be rendered optionally.

@@ -27,6 +27,7 @@ use better_panic::{Settings, Verbosity};
 }
 
 submod! {
+    collect
     component
     edn
     engine
@@ -42,7 +43,6 @@ submod! {
     render
     render_axis
     render_buffer
-    render_collect
     render_layered
     render_split
     time

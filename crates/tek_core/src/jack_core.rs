@@ -1,18 +1,18 @@
 use crate::{*, jack::*};
 
 /// A UI component that may be associated with a JACK client by the `Jack` factory.
-pub trait Device<'a, T, U>: Render<'a, T, U> + Handle + Process + Send + Sync {
+pub trait Device<E: Engine>: Component<E> + Process {
     /// Perform type erasure for collecting heterogeneous devices.
-    fn boxed (self) -> Box<dyn Device<'a, T, U>> where Self: Sized + 'static {
+    fn boxed (self) -> Box<dyn Device<E>> where Self: Sized + 'static {
         Box::new(self)
     }
 }
 
 /// All things that implement the required traits can be treated as `Device`.
-impl<'a, D, T, U> Device<'a, T, U> for D where D: Render<'a, T, U> + Handle + Process {}
+impl<D, E: Engine> Device<E> for D where D: Component<E> + Process {}
 
-impl<'a, T, U> Render<'a, T, U> for Box<dyn Device<'a, T, U>> {
-    fn render (&self, to: &'a mut T) -> Result<Option<U>, Box<dyn std::error::Error>> {
+impl<E: Engine> Render<E, E::Rendered> for Box<dyn Device<E>> {
+    fn render (&self, to: &mut E) -> Perhaps<E::Rendered> {
         (**self).render(to)
     }
 }
@@ -98,8 +98,8 @@ pub trait Process {
 }
 
 /// Just run thing with JACK. Returns the activated client.
-pub fn jack_run <T> (name: &str, app: &Arc<RwLock<T>>) -> Usually<DynamicAsyncClient>
-    where T: Handle + Process + Send + Sync + 'static
+pub fn jack_run <T, E: Engine> (name: &str, app: &Arc<RwLock<T>>) -> Usually<DynamicAsyncClient>
+    where T: Handle<E, E::Handled> + Process + Send + Sync + 'static
 {
     let options = ClientOptions::NO_START_SERVER;
     let (client, _status) = Client::new(name, options)?;
@@ -143,12 +143,11 @@ impl Jack {
             )?.0,
         })
     }
-    pub fn run <'a: 'static, D, T, U> (
+    pub fn run <'a: 'static, D, E> (
         self, state: impl FnOnce(JackPorts)->Box<D>
-    ) -> Usually<JackDevice<'a, T, U>>
-        where D: Device<'a, T, U> + Process + Sized + 'static,
-              T: 'static,
-              U: 'static
+    ) -> Usually<JackDevice<E>>
+        where D: Device<E> + Sized + 'static,
+              E: Engine + 'static,
     {
         let owned_ports = JackPorts {
             audio_ins:  register_ports(&self.client, self.audio_ins,  AudioIn)?,
@@ -164,7 +163,7 @@ impl Jack {
             .map(|p|Ok(p.name()?)).collect::<Usually<Vec<_>>>()?;
         let audio_ins = owned_ports.audio_ins.values()
             .map(|p|Ok(p.name()?)).collect::<Usually<Vec<_>>>()?;
-        let state = Arc::new(RwLock::new(state(owned_ports) as Box<dyn Device<T, U>>));
+        let state = Arc::new(RwLock::new(state(owned_ports) as Box<dyn Device<E>>));
         let client = self.client.activate_async(
             Notifications(Box::new({
                 let _state = state.clone();

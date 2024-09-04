@@ -20,7 +20,7 @@ impl<'a, T, U> Collect<'a, T, U> for Layered<'a, T, U> {
 }
 
 impl<'a> Render<TuiContext, Rect> for Layered<'a, TuiContext, Rect> {
-    fn render (&self, to: &mut impl TuiTarget) -> Perhaps<Rect> {
+    fn render (&self, to: &mut TuiContext) -> Perhaps<Rect> {
         let area = to.area();
         for layer in self.0.0.iter() {
             layer.render(to)?;

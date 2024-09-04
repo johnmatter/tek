@@ -44,24 +44,24 @@ impl<'a, T, U> Split<'a, T, U> {
 }
 
 impl<'a, T, U> Collect<'a, T, U> for Split<'a, T, U> {
-    fn add_box (mut self, item: Box<dyn Render<'a, T, U> + 'a>) -> Self {
+    fn add_box (mut self, item: Box<dyn Render<T, U> + 'a>) -> Self {
         self.items = self.items.add_box(item);
         self
     }
-    fn add_ref (mut self, item: &'a dyn Render<'a, T, U>) -> Self {
+    fn add_ref (mut self, item: &'a dyn Render<T, U>) -> Self {
         self.items = self.items.add_ref(item);
         self
     }
 }
 
-impl<'a> Render<'a, TuiOutput<'a>, Rect> for Split<'a, TuiOutput<'a>, Rect> {
-    fn render (&self, to: &mut TuiOutput<'a>) -> Perhaps<Rect> {
+impl<'a> Render<TuiContext, Rect> for Split<'a, TuiContext, Rect> {
+    fn render (&self, to: &mut TuiContext) -> Perhaps<Rect> {
         Ok(None)//Rect::default())//Some(self.render_areas(to)?.0))
     }
 }
 
-impl<'a, 'b: 'a> Split<'a, TuiOutput<'a>, Rect> {
-    pub fn render_areas (&'a self, to: &mut TuiOutput<'a>) -> Usually<(Rect, Vec<Rect>)> {
+impl<'a> Split<'a, TuiContext, Rect> {
+    pub fn render_areas (&self, to: &mut TuiContext) -> Usually<(Rect, Vec<Rect>)> {
         Ok((Rect::default(), vec![]))
         //let Rect { mut x, mut y, mut width, mut height } = to.area;
         //let TuiOutput { buffer, area } = to;
