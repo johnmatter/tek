@@ -7,12 +7,17 @@ pub struct TuiOutput<'a> {
     pub buffer: &'a mut Buffer,
     pub area:   Rect
 }
+impl<'a> TuiOutput<'a> {
+    pub fn area (&'a mut self, area: Rect) -> Self {
+        Self { buffer: self.buffer, area }
+    }
+}
 
 /// Main thread render loop
 pub fn tui_render_thread <T> (exited: &Arc<AtomicBool>, device: &Arc<RwLock<T>>)
     -> Usually<JoinHandle<()>>
 where
-    T: for <'a> Render<TuiOutput<'a>, Rect> + 'static
+    T: for <'a> Render<'a, TuiOutput<'a>, Rect> + 'static
 {
     let exited      = exited.clone();
     let device      = device.clone();
@@ -29,7 +34,7 @@ where
                 let previous_buffer = &buffers[1 - index];
                 let current_buffer  = &buffers[index];
                 let updates = previous_buffer.diff(current_buffer);
-                backend.draw(updates.into_iter());
+                backend.draw(updates.into_iter()).expect("failed to render");
                 buffers[1 - index].reset();
                 index = 1 - index;
             }
@@ -82,7 +87,7 @@ impl<T: AsRef<str>> Blit for T {
 }
 
 /// Rendering unit struct to Ratatui returns zero-sized [Rect] at render coordinates.
-impl<'a> Render<TuiOutput<'a>, Rect> for () {
+impl<'a> Render<'a, TuiOutput<'a>, Rect> for () {
     fn render (&self, to: &mut TuiOutput<'a>) -> Perhaps<Rect> {
         Ok(Some(Rect { x: to.area.x, y: to.area.y, width: 0, height: 0 }))
     }
@@ -103,4 +108,54 @@ pub fn half_block (lower: bool, upper: bool) -> Option<char> {
         (false, true) => Some('▀'),
         _ => None
     }
+}
+
+pub struct FillBg(pub Color);
+
+impl<'a> Render<'a, TuiOutput<'a>, Rect> for FillBg {
+    fn render (&self, to: &mut TuiOutput<'a>) -> Perhaps<Rect> {
+        fill_bg(to.buffer, to.area, self.0);
+        Ok(Some(to.area))
+    }
+}
+
+pub fn make_dim (buf: &mut Buffer) {
+    for cell in buf.content.iter_mut() {
+        cell.bg = ratatui::style::Color::Rgb(30,30,30);
+        cell.fg = ratatui::style::Color::Rgb(100,100,100);
+        cell.modifier = ratatui::style::Modifier::DIM;
+    }
+}
+
+pub fn buffer_update (
+    buf: &mut Buffer, area: Rect, callback: &impl Fn(&mut Cell, u16, u16)
+) {
+    for row in 0..area.height {
+        let y = area.y + row;
+        for col in 0..area.width {
+            let x = area.x + col;
+            if x < buf.area.width && y < buf.area.height {
+                callback(buf.get_mut(x, y), col, row);
+            }
+        }
+    }
+}
+
+pub fn fill_fg (buf: &mut Buffer, area: Rect, color: Color) {
+    buffer_update(buf, area, &|cell,_,_|{cell.set_fg(color);})
+}
+
+pub fn fill_bg (buf: &mut Buffer, area: Rect, color: Color) {
+    buffer_update(buf, area, &|cell,_,_|{cell.set_bg(color);})
+}
+
+pub fn fill_ul (buf: &mut Buffer, area: Rect, color: Color) {
+    buffer_update(buf, area, &|cell,_,_|{
+        cell.modifier = ratatui::prelude::Modifier::UNDERLINED;
+        cell.underline_color = color;
+    })
+}
+
+pub fn fill_char (buf: &mut Buffer, area: Rect, c: char) {
+    buffer_update(buf, area, &|cell,_,_|{cell.set_char(c);})
 }

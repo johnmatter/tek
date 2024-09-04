@@ -12,7 +12,6 @@ submod! {
     arranger_focus
     arranger_handle
     arranger_track
-    arranger_view
     arranger_rename
     midi
     phrase

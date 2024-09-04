@@ -3,7 +3,7 @@ use crate::*;
 use super::Arranger;
 
 /// Track management methods
-impl Arranger {
+impl<T, U> Arranger<T, U> {
     pub fn track (&self) -> Option<&Sequencer> {
         self.selected.track().map(|t|self.tracks.get(t)).flatten()
     }

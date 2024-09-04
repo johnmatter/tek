@@ -1,18 +1,18 @@
 use crate::{*, jack::*};
 
 /// A UI component that may be associated with a JACK client by the `Jack` factory.
-pub trait Device<T, U>: Render<T, U> + Handle + Process + Send + Sync {
+pub trait Device<'a, T, U>: Render<'a, T, U> + Handle + Process + Send + Sync {
     /// Perform type erasure for collecting heterogeneous devices.
-    fn boxed (self) -> Box<dyn Device<T, U>> where Self: Sized + 'static {
+    fn boxed (self) -> Box<dyn Device<'a, T, U>> where Self: Sized + 'static {
         Box::new(self)
     }
 }
 
 /// All things that implement the required traits can be treated as `Device`.
-impl<D, T, U> Device<T, U> for D where D: Render<T, U> + Handle + Process {}
+impl<'a, D, T, U> Device<'a, T, U> for D where D: Render<'a, T, U> + Handle + Process {}
 
-impl<T, U> Render<T, U> for Box<dyn Device<T, U>> {
-    fn render (&self, to: &mut T) -> Result<Option<U>, Box<dyn std::error::Error>> {
+impl<'a, T, U> Render<'a, T, U> for Box<dyn Device<'a, T, U>> {
+    fn render (&self, to: &'a mut T) -> Result<Option<U>, Box<dyn std::error::Error>> {
         (**self).render(to)
     }
 }
@@ -143,8 +143,10 @@ impl Jack {
             )?.0,
         })
     }
-    pub fn run <D, T, U> (self, state: impl FnOnce(JackPorts)->Box<D>) -> Usually<JackDevice<T, U>>
-        where D: Device<T, U> + Process + Sized + 'static,
+    pub fn run <'a: 'static, D, T, U> (
+        self, state: impl FnOnce(JackPorts)->Box<D>
+    ) -> Usually<JackDevice<'a, T, U>>
+        where D: Device<'a, T, U> + Process + Sized + 'static,
               T: 'static,
               U: 'static
     {

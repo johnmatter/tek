@@ -22,7 +22,7 @@ pub struct LV2Plugin {
 }
 
 impl LV2Plugin {
-    pub fn from_edn <'e> (args: &[Edn<'e>]) -> Usually<JackDevice> {
+    pub fn from_edn <'e, T, U> (args: &[Edn<'e>]) -> Usually<JackDevice<T, U>> {
         let mut name = String::new();
         let mut path = String::new();
         edn!(edn in args {

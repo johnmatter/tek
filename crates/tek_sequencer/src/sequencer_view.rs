@@ -1,12 +1,12 @@
 use crate::*;
 
 impl<'a> Render<TuiOutput<'a>, Rect> for Sequencer {
-    fn render (&self, target: &mut TuiOutput<'a>) -> Perhaps<Rect> {
-        self.horizontal_draw(target)?;
+    fn render (&self, to: &mut TuiOutput<'a>) -> Perhaps<Rect> {
+        self.horizontal_draw(to)?;
         if self.focused && self.entered {
-            Corners(Style::default().green().not_dim()).draw(buf, area)?;
+            Corners(Style::default().green().not_dim()).draw(to.buffer, to.area)?;
         }
-        Ok(area)
+        Ok(Some(to.area))
     }
 }
 

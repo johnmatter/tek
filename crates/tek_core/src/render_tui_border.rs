@@ -11,11 +11,11 @@ pub trait BorderStyle {
     const W:  &'static str = "";
 
     #[inline]
-    fn draw (&self, buf: &mut Buffer, area: Rect) -> Usually<Rect> {
-        self.draw_horizontal(buf, area, None)?;
-        self.draw_vertical(buf, area, None)?;
-        self.draw_corners(buf, area, None)?;
-        Ok(area)
+    fn draw <'a> (&self, to: &mut TuiOutput<'a>) -> Perhaps<Rect> {
+        self.draw_horizontal(to.buffer, to.area, None)?;
+        self.draw_vertical(to.buffer, to.area, None)?;
+        self.draw_corners(to.buffer, to.area, None)?;
+        Ok(Some(to.area))
     }
 
     #[inline]

@@ -1,6 +1,5 @@
 use tek_core::clap::{self, Parser};
 use crate::*;
-
 #[derive(Debug, Parser)]
 #[command(version, about, long_about = None)]
 pub struct MixerCli {
@@ -9,8 +8,7 @@ pub struct MixerCli {
     /// Number of tracks
     #[arg(short, long)] channels: Option<usize>,
 }
-
-impl Mixer {
+impl<T, U> Mixer<T, U> {
     pub fn from_args () -> Usually<Self> {
         let args = MixerCli::parse();
         let mut mix = Self::new("")?;

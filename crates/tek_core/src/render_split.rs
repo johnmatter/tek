@@ -44,17 +44,17 @@ impl<'a, T, U> Split<'a, T, U> {
 }
 
 impl<'a, T, U> Collect<'a, T, U> for Split<'a, T, U> {
-    fn add_box (mut self, item: Box<dyn Render<T, U> + 'a>) -> Self {
+    fn add_box (mut self, item: Box<dyn Render<'a, T, U> + 'a>) -> Self {
         self.items = self.items.add_box(item);
         self
     }
-    fn add_ref (mut self, item: &'a dyn Render<T, U>) -> Self {
+    fn add_ref (mut self, item: &'a dyn Render<'a, T, U>) -> Self {
         self.items = self.items.add_ref(item);
         self
     }
 }
 
-impl<'a> Render<TuiOutput<'a>, Rect> for Split<'a, TuiOutput<'a>, Rect> {
+impl<'a> Render<'a, TuiOutput<'a>, Rect> for Split<'a, TuiOutput<'a>, Rect> {
     fn render (&self, to: &mut TuiOutput<'a>) -> Perhaps<Rect> {
         Ok(None)//Rect::default())//Some(self.render_areas(to)?.0))
     }
