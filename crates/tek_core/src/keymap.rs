@@ -41,28 +41,28 @@ pub fn handle_keymap <T> (
 
 #[macro_export] macro_rules! key {
     ($code:pat) => {
-        crossterm::event::Event::Key(crossterm::event::KeyEvent {
+        TuiEvent::Input(crossterm::event::Event::Key(crossterm::event::KeyEvent {
             code:      $code,
             modifiers: crossterm::event::KeyModifiers::NONE,
             kind:      crossterm::event::KeyEventKind::Press,
             state:     crossterm::event::KeyEventState::NONE
-        })
+        }))
     };
     (Ctrl-$code:pat) => {
-        crossterm::event::Event::Key(crossterm::event::KeyEvent {
+        TuiEvent::Input(crossterm::event::Event::Key(crossterm::event::KeyEvent {
             code:      $code,
             modifiers: crossterm::event::KeyModifiers::CONTROL,
             kind:      crossterm::event::KeyEventKind::Press,
             state:     crossterm::event::KeyEventState::NONE
-        })
+        }))
     };
     (Alt-$code:pat) => {
-        crossterm::event::Event::Key(crossterm::event::KeyEvent {
+        TuiEvent::Input(crossterm::event::Event::Key(crossterm::event::KeyEvent {
             code:      $code,
             modifiers: crossterm::event::KeyModifiers::ALT,
             kind:      crossterm::event::KeyEventKind::Press,
             state:     crossterm::event::KeyEventState::NONE
-        })
+        }))
     }
 }
 

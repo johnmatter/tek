@@ -28,3 +28,5 @@ pub trait ExitableComponent<E>: Exit + Component<E> where E: Engine {
         Box::new(self)
     }
 }
+
+impl<E: Engine, C: Component<E> + Exit> ExitableComponent<E> for C {}
