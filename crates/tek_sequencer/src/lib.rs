@@ -21,9 +21,8 @@ submod! {
     sequencer_handle
     sequencer_view
     transport
-    transport_focus
     transport_handle
-    transport_render
+    transport_view
 }
 
 pubmod! {

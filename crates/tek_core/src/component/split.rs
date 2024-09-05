@@ -13,9 +13,9 @@ impl Direction {
 }
 
 pub struct Split<'a, E: Engine> {
-    items:     Collection<'a, E>,
-    direction: Direction,
-    focus:     Option<usize>
+    pub items:     Collection<'a, E>,
+    pub direction: Direction,
+    pub focus:     Option<usize>
 }
 
 impl<'a, E: Engine> Split<'a, E> {
