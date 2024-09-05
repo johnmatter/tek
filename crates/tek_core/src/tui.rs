@@ -17,8 +17,6 @@ pub struct Tui {
     backend: CrosstermBackend<Stdout>,
     event:   RwLock<Option<TuiEvent>>,
     area:    Rect,
-    sleep:   Duration,
-    poll:    Duration,
 }
 impl Engine for Tui {
     type HandleInput = Self;
@@ -42,26 +40,10 @@ impl Engine for Tui {
         stdout().execute(LeaveAlternateScreen)?;
         disable_raw_mode().map_err(Into::into)
     }
-    fn handle (&self, state: &mut impl Handle<Self>) -> Usually<()> {
-        if ::crossterm::event::poll(self.poll).is_ok() {
-            let event = ::crossterm::event::read().unwrap();
-            if let Event::Key(KeyEvent {
-                code: KeyCode::Char('c'), modifiers: KeyModifiers::CONTROL, ..
-            }) = event {
-                self.exited.store(true, Ordering::Relaxed);
-            } else {
-                *self.event.write().unwrap() = Some(TuiEvent::Input(event));
-                let result = state.handle(self);
-                if let Err(e) = result {
-                    panic!("{e}")
-                }
-            }
-        }
+    fn handle (&self, _: &mut impl Handle<Self>) -> Usually<()> {
         Ok(())
     }
-    fn render (&mut self, state: &impl Render<Self>) -> Usually<()> {
-        state.render(self).expect("render failed");
-        self.flip();
+    fn render (&mut self, _: &impl Render<Self>) -> Usually<()> {
         Ok(())
     }
 }
@@ -72,42 +54,58 @@ impl Tui {
     ) -> Usually<Arc<RwLock<R>>> {
         let backend = CrosstermBackend::new(stdout());
         let area    = backend.size()?;
-        let engine  = Arc::new(RwLock::new(Self {
-            sleep:   Duration::from_millis(20),
-            poll:    Duration::from_millis(100),
+        let mut engine = Self {
             exited:  Arc::new(AtomicBool::new(false)),
             event:   RwLock::new(None),
             buffer:  0,
             buffers: [Buffer::empty(area), Buffer::empty(area)],
             backend,
             area,
-        }));
+        };
+        engine.setup()?;
+        let engine = Arc::new(RwLock::new(engine));
         let _input_thread = {
             let engine = engine.clone();
             let state  = state.clone();
+            let poll   = Duration::from_millis(100);
             spawn(move || loop {
-                let engine = engine.read().unwrap();
-                if engine.exited() {
+                if ::crossterm::event::poll(poll).is_ok() {
+                    let event = TuiEvent::Input(::crossterm::event::read().unwrap());
+                    match event {
+                        key!(Ctrl-KeyCode::Char('c')) => {
+                            engine.write().unwrap().exited.store(true, Ordering::Relaxed);
+                        },
+                        _ => {
+                            *engine.write().unwrap().event.write().unwrap() = Some(event);
+                            if let Err(e) = state.write().unwrap().handle(&*engine.read().unwrap()) {
+                                panic!("{e}")
+                            }
+                        }
+                    }
+                }
+                if engine.read().unwrap().exited() {
                     break
                 }
-                engine.handle(&mut *state.write().unwrap()).expect("handle failed");
+                //engine.read().unwrap().handle(&mut *state.write().unwrap()).expect("handle failed");
             })
         };
         let main_thread = {
             let engine = engine.clone();
             let state  = state.clone();
+            let sleep  = Duration::from_millis(20);
             spawn(move || loop {
-                let mut engine = engine.write().unwrap();
-                if engine.exited() {
-                    break
-                }
-                if let Ok(state) = state.try_read() {
+                if let (Ok(mut engine), Ok(state)) = (engine.write(), state.try_read()) {
+                    if engine.exited() {
+                        break
+                    }
                     engine.render(&*state).expect("render failed");
+                    engine.flip();
                 }
-                std::thread::sleep(engine.sleep);
+                std::thread::sleep(sleep);
             })
         };
         main_thread.join().expect("main thread failed");
+        engine.write().unwrap().teardown()?;
         Ok(state)
     }
     pub fn event (&self) -> TuiEvent {

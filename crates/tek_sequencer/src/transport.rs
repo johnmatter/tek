@@ -34,7 +34,7 @@ impl TransportToolbar {
         transport.write().unwrap().jack = Some(
             jack.activate(
                 &transport.clone(),
-                |state, client, scope| {
+                |state: &Arc<RwLock<TransportToolbar>>, client, scope| {
                     state.write().unwrap().process(client, scope)
                 }
             )?

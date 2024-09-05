@@ -1,4 +1,5 @@
-use crate::{*, jack::*};
+use jack::*;
+use crate::*;
 
 /// A UI component that may be associated with a JACK client by the `Jack` factory.
 pub trait Device<E: Engine>: Component<E> + Process {

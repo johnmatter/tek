@@ -32,4 +32,4 @@ path = "src/sampler_main.rs"
 
 [[bin]]
 name = "tek_plugin"
-path = "src/sampler_main.rs"
+path = "src/plugin_main.rs"
