@@ -26,5 +26,6 @@ submod! {
     sampler
     sampler_edn
     sampler_view
+    sampler_handle
     voice
 }

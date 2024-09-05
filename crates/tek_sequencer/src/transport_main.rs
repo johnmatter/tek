@@ -1,6 +1,6 @@
 include!("lib.rs");
 /// Application entrypoint.
 pub fn main () -> Usually<()> {
-    run(TransportToolbar::standalone()?)?;
+    Tui::run(TransportToolbar::standalone()?)?;
     Ok(())
 }
