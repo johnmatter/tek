@@ -1,6 +1,10 @@
 use crate::*;
 
-handle!(Sequencer |self, e| handle_keymap(self, e, KEYMAP_SEQUENCER));
+impl Handle<Tui> for TransportQuantize {
+    fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
+        handle_keymap(self, e, KEYMAP_SEQUENCER)
+    }
+}
 
 /// Key bindings for phrase editor.
 pub const KEYMAP_SEQUENCER: &'static [KeyBinding<Sequencer>] = keymap!(Sequencer {

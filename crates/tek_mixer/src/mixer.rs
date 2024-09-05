@@ -1,12 +1,12 @@
 use crate::*;
 
-pub struct Mixer<E> {
+pub struct Mixer<E: Engine> {
     pub name:            String,
     pub tracks:          Vec<Track<E>>,
     pub selected_track:  usize,
     pub selected_column: usize,
 }
-impl<E> Mixer<E> {
+impl<E: Engine> Mixer<E> {
     pub fn new (name: &str) -> Usually<Self> {
         let (client, _status) = Client::new(name, ClientOptions::NO_START_SERVER)?;
         Ok(Self {
@@ -25,7 +25,7 @@ impl<E> Mixer<E> {
         self.tracks.get(self.selected_track)
     }
 }
-impl<E> Process for Mixer<E> {
+impl<E: Engine> Process for Mixer<E> {
     fn process (&mut self, _: &Client, _: &ProcessScope) -> Control {
         Control::Continue
     }

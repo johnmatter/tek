@@ -117,16 +117,7 @@ impl Tui {
         &mut self.buffers[self.buffer]
     }
     pub fn buffer_update (&mut self, area: Rect, callback: &impl Fn(&mut Cell, u16, u16)) {
-        let buf = self.buffer();
-        for row in 0..area.height {
-            let y = area.y + row;
-            for col in 0..area.width {
-                let x = area.x + col;
-                if x < buf.area.width && y < buf.area.height {
-                    callback(buf.get_mut(x, y), col, row);
-                }
-            }
-        }
+        buffer_update(self.buffer(), area, callback)
     }
     pub fn fill_bg (&mut self, area: Rect, color: Color) {
         self.buffer_update(area, &|cell,_,_|{cell.set_bg(color);})
@@ -626,5 +617,17 @@ impl<R: Render<Tui>> Render<Tui> for (Outset<u16>, R) {
             width  + self.0.0 + self.0.2,
             height + self.0.1 + self.0.3,
         )))
+    }
+}
+
+pub fn buffer_update (buf: &mut Buffer, area: Rect, callback: &impl Fn(&mut Cell, u16, u16)) {
+    for row in 0..area.height {
+        let y = area.y + row;
+        for col in 0..area.width {
+            let x = area.x + col;
+            if x < buf.area.width && y < buf.area.height {
+                callback(buf.get_mut(x, y), col, row);
+            }
+        }
     }
 }

@@ -25,5 +25,6 @@ submod! {
     sample_add
     sampler
     sampler_edn
+    sampler_view
     voice
 }

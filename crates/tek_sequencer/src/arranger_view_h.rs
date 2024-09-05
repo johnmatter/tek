@@ -1,9 +1,7 @@
 use crate::*;
 
-pub fn draw <'a> (
-    state: &Arranger<TuiOutput<'a>, Rect>, to: &mut TuiOutput<'a>
-) -> Perhaps<Rect> {
-    let mut area = to.area;
+pub fn draw (state: &Arranger<Tui>, to: &mut Tui) -> Perhaps<Rect> {
+    let mut area = to.area();
     area.height = area.height.min((2 + state.tracks.len() * 2) as u16);
     let tracks = state.tracks.as_slice();
     Layered::new()
@@ -21,10 +19,10 @@ pub fn draw <'a> (
 
 struct TrackNameColumn<'a>(&'a [Sequencer], ArrangerFocus);
 
-impl<'a> Render<TuiOutput<'a>, Rect> for TrackNameColumn<'a> {
-    fn render (&self, to: &mut TuiOutput<'a>) -> Perhaps<Rect> {
+impl<'a> Render<Tui> for TrackNameColumn<'a> {
+    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
         let Self(tracks, selected) = self;
-        let mut area = to.area;
+        let mut area = to.area();
         let yellow = Some(Style::default().yellow().bold().not_dim());
         let white  = Some(Style::default().white().bold().not_dim());
         area.width = 3 + 5.max(track_name_max_len(tracks)) as u16;
@@ -48,10 +46,10 @@ impl<'a> Render<TuiOutput<'a>, Rect> for TrackNameColumn<'a> {
 
 struct TrackMonitorColumn<'a>(&'a [Sequencer]);
 
-impl<'a> Render<TuiOutput<'a>, Rect> for TrackMonitorColumn<'a> {
-    fn render (&self, to: &mut TuiOutput<'a>) -> Perhaps<Rect> {
+impl<'a> Render<Tui> for TrackMonitorColumn<'a> {
+    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
         let Self(tracks) = self;
-        let mut area = to.area;
+        let mut area = to.area();
         let on  = Some(Style::default().not_dim().green().bold());
         let off = Some(DIM);
         area.x += 1;
@@ -76,10 +74,10 @@ impl<'a> Render<TuiOutput<'a>, Rect> for TrackMonitorColumn<'a> {
 
 struct TrackRecordColumn<'a>(&'a [Sequencer]);
 
-impl<'a> Render<TuiOutput<'a>, Rect> for TrackRecordColumn<'a> {
-    fn render (&self, to: &mut TuiOutput<'a>) -> Perhaps<Rect> {
+impl<'a> Render<Tui> for TrackRecordColumn<'a> {
+    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
         let Self(tracks) = self;
-        let mut area = to.area;
+        let mut area = to.area();
         let on  = Some(Style::default().not_dim().red().bold());
         let off = Some(Style::default().dim());
         area.x += 1;
@@ -104,10 +102,10 @@ impl<'a> Render<TuiOutput<'a>, Rect> for TrackRecordColumn<'a> {
 
 struct TrackOverdubColumn<'a>(&'a [Sequencer]);
 
-impl<'a> Render<TuiOutput<'a>, Rect> for TrackOverdubColumn<'a> {
-    fn render (&self, to: &mut TuiOutput<'a>) -> Perhaps<Rect> {
+impl<'a> Render<Tui> for TrackOverdubColumn<'a> {
+    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
         let Self(tracks) = self;
-        let mut area = to.area;
+        let mut area = to.area();
         let on  = Some(Style::default().not_dim().yellow().bold());
         let off = Some(Style::default().dim());
         area.x = area.x + 1;
@@ -135,10 +133,10 @@ impl<'a> Render<TuiOutput<'a>, Rect> for TrackOverdubColumn<'a> {
 
 struct TrackEraseColumn<'a>(&'a [Sequencer]);
 
-impl<'a> Render<TuiOutput<'a>, Rect> for TrackEraseColumn<'a> {
-    fn render (&self, to: &mut TuiOutput<'a>) -> Perhaps<Rect> {
+impl<'a> Render<Tui> for TrackEraseColumn<'a> {
+    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
         let Self(tracks) = self;
-        let mut area = to.area;
+        let mut area = to.area();
         let off = Some(Style::default().dim());
         area.x = area.x + 1;
         for y in 0..area.height {
@@ -147,7 +145,7 @@ impl<'a> Render<TuiOutput<'a>, Rect> for TrackEraseColumn<'a> {
             } else if y % 2 == 0 {
                 let index = (y as usize - 2) / 2;
                 if let Some(_) = tracks.get(index) {
-                    " DEL ".blit(to.buffer, area.x, area.y + y, off)?;
+                    to.blit(&" DEL ", area.x, area.y + y, off)?;
                 } else {
                     area.height = y;
                     break
@@ -161,10 +159,10 @@ impl<'a> Render<TuiOutput<'a>, Rect> for TrackEraseColumn<'a> {
 
 struct TrackGainColumn<'a>(&'a [Sequencer]);
 
-impl<'a> Render<TuiOutput<'a>, Rect> for TrackGainColumn<'a> {
-    fn render (&self, to: &mut TuiOutput<'a>) -> Perhaps<Rect> {
+impl<'a> Render<Tui> for TrackGainColumn<'a> {
+    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
         let Self(tracks) = self;
-        let mut area = to.area;
+        let mut area = to.area();
         let off = Some(Style::default().dim());
         area.x = area.x + 1;
         for y in 0..area.height {
@@ -173,7 +171,7 @@ impl<'a> Render<TuiOutput<'a>, Rect> for TrackGainColumn<'a> {
             } else if y % 2 == 0 {
                 let index = (y as usize - 2) / 2;
                 if let Some(_) = tracks.get(index) {
-                    " +0.0 ".blit(to.buffer, area.x, area.y + y, off)?;
+                    to.blit(&" +0.0 ", area.x, area.y + y, off)?;
                 } else {
                     area.height = y;
                     break
@@ -187,10 +185,10 @@ impl<'a> Render<TuiOutput<'a>, Rect> for TrackGainColumn<'a> {
 
 struct TrackScenesColumn<'a>(&'a [Sequencer], &'a [Scene], ArrangerFocus);
 
-impl<'a> Render<TuiOutput<'a>, Rect> for TrackScenesColumn<'a> {
-    fn render (&self, to: &mut TuiOutput<'a>) -> Perhaps<Rect> {
+impl<'a> Render<Tui> for TrackScenesColumn<'a> {
+    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
         let Self(tracks, scenes, selected) = self;
-        let area = to.area;
+        let area = to.area();
         let mut x2 = 0;
         let Rect { x, y, height, .. } = area;
         for (scene_index, scene) in scenes.iter().enumerate() {
@@ -201,11 +199,11 @@ impl<'a> Render<TuiOutput<'a>, Rect> for TrackScenesColumn<'a> {
                 Style::default().dim()
             });
             for y in y+1..y+height {
-                "│".blit(to.buffer, x + x2, y, sep)?;
+                to.blit(&"│", x + x2, y, sep)?;
             }
             let name = scene.name.read().unwrap();
             let mut x3 = name.len() as u16;
-            name.blit(to.buffer, x + x2, y, sep)?;
+            to.blit(&name, x + x2, y, sep)?;
             for (i, clip) in scene.clips.iter().enumerate() {
                 let active_track = selected.track() == Some(i);
                 if let Some(clip) = clip {
@@ -214,7 +212,7 @@ impl<'a> Render<TuiOutput<'a>, Rect> for TrackScenesColumn<'a> {
                         Some(phrase) => &format!("{}", phrase.read().unwrap().name.read().unwrap()),
                         None => "...."
                     };
-                    label.blit(to.buffer, x + x2, y2, Some(if active_track && active_scene {
+                    to.blit(&label, x + x2, y2, Some(if active_track && active_scene {
                         Style::default().not_dim().yellow().bold()
                     } else {
                         Style::default().not_dim()

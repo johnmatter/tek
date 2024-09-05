@@ -1,6 +1,6 @@
 use crate::*;
 
-impl Handle<Tui, bool> for TransportToolbar {
+impl Handle<Tui> for TransportToolbar {
     fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
         Ok(
             from.key(KeyCode::Right).does(||self.focus_next())?
@@ -12,38 +12,55 @@ impl Handle<Tui, bool> for TransportToolbar {
     }
 }
 
-handle!(TransportPlayPauseButton |self, _e| Ok(false));
+impl Handle<Tui> for TransportPlayPauseButton {
+    fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
+        Ok(false)
+    }
+}
 
-handle!(TransportBPM |self, _e| {
-            //TransportFocus::BPM   => {
-                //transport.timebase.bpm.fetch_add(1.0, Ordering::Relaxed);
-            //},
-            //TransportFocus::BPM   => {
-                //transport.timebase.bpm.fetch_sub(1.0, Ordering::Relaxed);
-            //},
-    Ok(false)
-});
+impl Handle<Tui> for TransportBPM { 
+    fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
+        //TransportFocus::BPM   => {
+            //transport.timebase.bpm.fetch_add(1.0, Ordering::Relaxed);
+        //},
+        //TransportFocus::BPM   => {
+            //transport.timebase.bpm.fetch_sub(1.0, Ordering::Relaxed);
+        //},
+        Ok(false)
+    }
+}
 
-handle!(TransportQuantize |self, _e| {
-            //TransportFocus::Quant => {
-                //transport.quant.value = next_note_length(transport.quant)
-            //},
-            //TransportFocus::Quant => {
-                //transport.quant.value = prev_note_length(transport.quant);
-            //},
-    Ok(false)
-});
+impl Handle<Tui> for TransportQuantize {
+    fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
+        //TransportFocus::Quant => {
+            //transport.quant.value = next_note_length(transport.quant)
+        //},
+        //TransportFocus::Quant => {
+            //transport.quant.value = prev_note_length(transport.quant);
+        //},
+        Ok(false)
+    }
+}
 
-handle!(TransportSync |self, _e| {
-            //TransportFocus::Sync  => {
-                //transport.sync.value = next_note_length(transport.sync)
-            //},
-            //TransportFocus::Sync  => {
-                //transport.sync.value = prev_note_length(transport.sync);
-            //},
-    Ok(false)
-});
+impl Handle<Tui> for TransportSync {
+    fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
+        //TransportFocus::Sync  => {
+            //transport.sync.value = next_note_length(transport.sync)
+        //},
+        //TransportFocus::Sync  => {
+            //transport.sync.value = prev_note_length(transport.sync);
+        //},
+    }
+}
 
-handle!(TransportClock |self, _e| {
-    Ok(false)
-});
+impl Handle<Tui> for TransportClock {
+    fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
+        //TransportFocus::Sync  => {
+            //transport.sync.value = next_note_length(transport.sync)
+        //},
+        //TransportFocus::Sync  => {
+            //transport.sync.value = prev_note_length(transport.sync);
+        //},
+        Ok(false)
+    }
+}
