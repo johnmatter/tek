@@ -9,10 +9,10 @@ pub type KeyBinding<T> = (
 pub type KeyMap<T> = [KeyBinding<T>];
 
 pub fn handle_keymap <T> (
-    state: &mut T, event: &AppEvent, keymap: &KeyMap<T>,
+    state: &mut T, event: &TuiEvent, keymap: &KeyMap<T>,
 ) -> Usually<bool> {
     match event {
-        AppEvent::Input(crossterm::event::Event::Key(event)) => {
+        TuiEvent::Input(crossterm::event::Event::Key(event)) => {
             for (code, modifiers, _, _, command) in keymap.iter() {
                 if *code == event.code && modifiers.bits() == event.modifiers.bits() {
                     return command(state)

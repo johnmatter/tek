@@ -2,7 +2,7 @@ use crate::*;
 
 impl Handle<Tui> for TransportQuantize {
     fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
-        handle_keymap(self, e, KEYMAP_SEQUENCER)
+        handle_keymap(self, &from.event(), KEYMAP_SEQUENCER)
     }
 }
 

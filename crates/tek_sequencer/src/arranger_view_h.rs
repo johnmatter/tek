@@ -29,14 +29,14 @@ impl<'a> Render<Tui> for TrackNameColumn<'a> {
         let offset = 0; // track scroll offset
         for y in 0..area.height {
             if y == 0 {
-                "Mixer".blit(to.buffer, area.x + 1, area.y + y, Some(DIM))?;
+                to.blit(&"Mixer", area.x + 1, area.y + y, Some(DIM))?;
             } else if y % 2 == 0 {
                 let index = (y as usize - 2) / 2 + offset;
                 if let Some(track) = tracks.get(index) {
                     let selected = selected.track() == Some(index);
                     let style = if selected { yellow } else { white };
-                    format!(" {index:>02} ").blit(to.buffer, area.x, area.y + y, style)?;
-                    track.name.read().unwrap().blit(to.buffer, area.x + 4, area.y + y, style)?;
+                    to.blit(&format!(" {index:>02} "), area.x, area.y + y, style)?;
+                    to.blit(&*track.name.read().unwrap(), area.x + 4, area.y + y, style)?;
                 }
             }
         }
@@ -60,7 +60,7 @@ impl<'a> Render<Tui> for TrackMonitorColumn<'a> {
                 let index = (y as usize - 2) / 2;
                 if let Some(track) = tracks.get(index) {
                     let style = if track.monitoring { on } else { off };
-                    " MON ".blit(to.buffer, area.x, area.y + y, style)?;
+                    to.blit(&" MON ", area.x, area.y + y, style)?;
                 } else {
                     area.height = y;
                     break
@@ -88,7 +88,7 @@ impl<'a> Render<Tui> for TrackRecordColumn<'a> {
                 let index = (y as usize - 2) / 2;
                 if let Some(track) = tracks.get(index) {
                     let style = if track.recording { on } else { off };
-                    " REC ".blit(to.buffer, area.x, area.y + y, style)?;
+                    to.blit(&" REC ", area.x, area.y + y, style)?;
                 } else {
                     area.height = y;
                     break
@@ -115,7 +115,7 @@ impl<'a> Render<Tui> for TrackOverdubColumn<'a> {
             } else if y % 2 == 0 {
                 let index = (y as usize - 2) / 2;
                 if let Some(track) = tracks.get(index) {
-                    " OVR ".blit(to.buffer, area.x, area.y + y, if track.overdub {
+                    to.blit(&" OVR ", area.x, area.y + y, if track.overdub {
                         on
                     } else {
                         off
@@ -203,7 +203,7 @@ impl<'a> Render<Tui> for TrackScenesColumn<'a> {
             }
             let name = scene.name.read().unwrap();
             let mut x3 = name.len() as u16;
-            to.blit(&name, x + x2, y, sep)?;
+            to.blit(&*name, x + x2, y, sep)?;
             for (i, clip) in scene.clips.iter().enumerate() {
                 let active_track = selected.track() == Some(i);
                 if let Some(clip) = clip {

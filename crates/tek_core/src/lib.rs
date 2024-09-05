@@ -30,17 +30,14 @@ submod! {
     component
     edn
     engine
-    event
     exit
     focus
-    handle
     jack_core
     jack_device
     jack_event
     jack_ports
     keymap
     space
-    render
     time
     tui
 }

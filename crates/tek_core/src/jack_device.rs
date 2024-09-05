@@ -16,12 +16,12 @@ impl<E: Engine> std::fmt::Debug for JackDevice<E> {
     }
 }
 impl<E: Engine> Render<E> for JackDevice<E> {
-    fn render (&self, to: &mut E) -> Perhaps<E::Rendered> {
+    fn render (&self, to: &mut E::RenderInput) -> Perhaps<E::Rendered> {
         self.state.read().unwrap().render(to)
     }
 }
 impl<E: Engine> Handle<E> for JackDevice<E> {
-    fn handle (&mut self, from: &E) -> Perhaps<E::Handled> {
+    fn handle (&mut self, from: &E::HandleInput) -> Perhaps<E::Handled> {
         self.state.write().unwrap().handle(from)
     }
 }

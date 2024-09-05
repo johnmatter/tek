@@ -13,8 +13,8 @@ pub struct Sampler {
     pub modal:       Arc<Mutex<Option<Box<dyn Exit + Send>>>>,
     pub output_gain: f32
 }
-impl<E: Engine> Handle<E> for Sampler {
-    fn handle (&mut self, e: &E) -> Usually<E::Handled> {
+impl Handle<Tui> for Sampler {
+    fn handle (&mut self, e: &Tui) -> Perhaps<bool> {
         handle_keymap(self, event, KEYMAP_SAMPLER)
     }
 }
@@ -69,7 +69,7 @@ pub const KEYMAP_SAMPLER: &'static [KeyBinding<Sampler>] = keymap!(Sampler {
 });
 
 impl Sampler {
-    pub fn from_edn <'e, E: Engine> (args: &[Edn<'e>]) -> Usually<JackDevice<E>> {
+    pub fn from_edn <'e> (args: &[Edn<'e>]) -> Usually<JackDevice<Tui>> {
         let mut name = String::new();
         let mut dir  = String::new();
         let mut samples = BTreeMap::new();
@@ -98,9 +98,9 @@ impl Sampler {
         Self::new(&name, Some(samples))
     }
 
-    pub fn new <E: Engine> (
+    pub fn new (
         name: &str, mapped: Option<BTreeMap<u7, Arc<RwLock<Sample>>>>
-    ) -> Usually<JackDevice<E>> {
+    ) -> Usually<JackDevice<Tui>> {
         Jack::new(name)?
             .midi_in("midi")
             .audio_in("recL")

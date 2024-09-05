@@ -14,7 +14,7 @@ impl Handle<Tui> for TransportToolbar {
 
 impl Handle<Tui> for TransportPlayPauseButton {
     fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
-        Ok(false)
+        Ok(None)
     }
 }
 
@@ -26,7 +26,7 @@ impl Handle<Tui> for TransportBPM {
         //TransportFocus::BPM   => {
             //transport.timebase.bpm.fetch_sub(1.0, Ordering::Relaxed);
         //},
-        Ok(false)
+        Ok(None)
     }
 }
 
@@ -38,7 +38,7 @@ impl Handle<Tui> for TransportQuantize {
         //TransportFocus::Quant => {
             //transport.quant.value = prev_note_length(transport.quant);
         //},
-        Ok(false)
+        Ok(None)
     }
 }
 
@@ -50,6 +50,7 @@ impl Handle<Tui> for TransportSync {
         //TransportFocus::Sync  => {
             //transport.sync.value = prev_note_length(transport.sync);
         //},
+        Ok(None)
     }
 }
 
@@ -61,6 +62,6 @@ impl Handle<Tui> for TransportClock {
         //TransportFocus::Sync  => {
             //transport.sync.value = prev_note_length(transport.sync);
         //},
-        Ok(false)
+        Ok(None)
     }
 }

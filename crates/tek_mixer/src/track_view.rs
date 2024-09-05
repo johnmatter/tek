@@ -46,7 +46,7 @@ impl<'a> Render<Tui> for TrackView<'a, Tui> {
             }
             let (area, areas) = split.render_areas(to)?;
             if self.focused && self.entered && areas.len() > 0 {
-                Corners(Style::default().green().not_dim()).draw(to.buffer, areas[0])?;
+                Corners(Style::default().green().not_dim()).draw(to.with_rect(areas[0]))?;
             }
             Ok(Some(area))
         } else {
@@ -54,7 +54,7 @@ impl<'a> Render<Tui> for TrackView<'a, Tui> {
             let label = "No chain selected";
             let x = x + (width - label.len() as u16) / 2;
             let y = y + height / 2;
-            label.blit(to.buffer(), x, y, Some(Style::default().dim().bold()))?;
+            to.blit(&label, x, y, Some(Style::default().dim().bold()))?;
             Ok(Some(area))
         }
     }

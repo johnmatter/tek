@@ -2524,9 +2524,18 @@ dependencies = [
  "suil-rs",
  "symphonia",
  "tek_core",
+ "tek_proc",
  "vst",
  "wavers",
  "winit",
+]
+
+[[package]]
+name = "tek_proc"
+version = "0.1.0"
+dependencies = [
+ "quote",
+ "syn 2.0.60",
 ]
 
 [[package]]
@@ -2534,6 +2543,7 @@ name = "tek_sequencer"
 version = "0.1.0"
 dependencies = [
  "tek_core",
+ "tek_proc",
 ]
 
 [[package]]

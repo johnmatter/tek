@@ -42,7 +42,7 @@ impl Render<Tui> for ArrangerRenameModal {
             height: 3
         };
         to.fill_bg(bg_area, Nord::BG0);
-        Lozenge(Style::default().bold().white().dim()).draw(to.buffer, bg_area)?;
+        Lozenge(Style::default().bold().white().dim()).draw(to.with_rect(bg_area));
         let label = match self.target {
             ArrangerFocus::Mix => "Rename project:",
             ArrangerFocus::Track(_) => "Rename track:",
@@ -58,10 +58,10 @@ impl Render<Tui> for ArrangerRenameModal {
         Ok(Some(area))
     }
 }
-impl Handle<Tui> for TransportQuantize {
+impl Handle<Tui> for ArrangerRenameModal {
     fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
-        match e {
-            AppEvent::Input(Event::Key(k)) => {
+        match from.event() {
+            TuiEvent::Input(Event::Key(k)) => {
                 match k.code {
                     KeyCode::Esc => {
                         self.exit();
@@ -90,9 +90,9 @@ impl Handle<Tui> for TransportQuantize {
                     },
                     _ => {}
                 }
-                Ok(true)
+                Ok(Some(true))
             },
-            _ => Ok(false),
+            _ => Ok(None),
         }
     }
 }

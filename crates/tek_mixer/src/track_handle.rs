@@ -1,9 +1,9 @@
 use crate::*;
 
-impl <T, U> Handle for Track<T, U> {
-    fn handle (&mut self, event: &AppEvent) -> Usually<bool> {
-        match event {
-            AppEvent::Input(crossterm::event::Event::Key(event)) => {
+impl Handle<Tui> for Track<Tui> {
+    fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
+        match from.event() {
+            TuiEvent::Input(crossterm::event::Event::Key(event)) => {
                 for (code, modifiers, _, _, command) in [
                     key!(Up,    NONE, "chain_cursor_up",   "move cursor up", || {
                         Ok(true)
@@ -34,9 +34,9 @@ impl <T, U> Handle for Track<T, U> {
                         return command()
                     }
                 }
-                return Ok(false)
+                return Ok(None)
             },
-            _ => Ok(false)
+            _ => Ok(None)
         }
     }
 }

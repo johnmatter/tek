@@ -79,7 +79,7 @@ pub fn scene_ppqs (tracks: &[Sequencer], scenes: &[Scene]) -> Vec<(usize, usize)
     scenes
 }
 
-impl<T, U> Arranger<T, U> {
+impl<E: Engine> Arranger<E> {
     pub fn scene (&self) -> Option<&Scene> {
         self.selected.scene().map(|s|self.scenes.get(s)).flatten()
     }

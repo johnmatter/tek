@@ -8,7 +8,7 @@ pub struct MixerCli {
     /// Number of tracks
     #[arg(short, long)] channels: Option<usize>,
 }
-impl<T, U> Mixer<T, U> {
+impl<E: Engine> Mixer<E> {
     pub fn from_args () -> Usually<Self> {
         let args = MixerCli::parse();
         let mut mix = Self::new("")?;
