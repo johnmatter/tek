@@ -58,8 +58,8 @@ impl Render<Tui> for AddSampleModal {
     }
 }
 impl Handle<Tui> for AddSampleModal {
-    fn handle (&mut self, e: &Tui) -> Usually<bool> {
-        if handle_keymap(self, e, KEYMAP_ADD_SAMPLE)? {
+    fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
+        if handle_keymap(self, &from.event(), KEYMAP_ADD_SAMPLE)? {
             return Ok(true)
         }
         Ok(true)

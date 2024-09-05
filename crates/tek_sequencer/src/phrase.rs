@@ -146,7 +146,7 @@ impl Phrase {
     }}
 }
 
-impl<T, U> Arranger<T, U> {
+impl<E: Engine> Arranger<E> {
     pub fn phrase (&self) -> Option<&Arc<RwLock<Phrase>>> {
         let track_id = self.selected.track()?;
         self.tracks.get(track_id)?.phrases.get((*self.scene()?.clips.get(track_id)?)?)

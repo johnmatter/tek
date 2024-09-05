@@ -1,5 +1,11 @@
 use crate::*;
 
+impl Render<Tui> for Sampler {
+    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
+        tui_render_sampler(self, to)
+    }
+}
+
 pub fn tui_render_sampler (sampler: &Sampler, to: &mut Tui) -> Perhaps<Rect> {
     let Rect { x, y, height, .. } = to.area();
     let style = Style::default().gray();

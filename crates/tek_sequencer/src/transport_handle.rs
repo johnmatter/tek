@@ -2,13 +2,14 @@ use crate::*;
 
 impl Handle<Tui> for TransportToolbar {
     fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
-        Ok(
-            from.key(KeyCode::Right).does(||self.focus_next())?
-            ||
-            from.key(KeyCode::Left).does(||self.focus_prev())?
-            ||
-            from.key(KeyCode::Char(' ')).does(||self.toggle_play())?
-        )
+        Ok(None)
+        //Ok(
+            //from.key(KeyCode::Right).does(||self.focus_next())?
+            //||
+            //from.key(KeyCode::Left).does(||self.focus_prev())?
+            //||
+            //from.key(KeyCode::Char(' ')).does(||self.toggle_play())?
+        //)
     }
 }
 

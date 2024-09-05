@@ -1,6 +1,6 @@
 use crate::*;
 
-impl Handle<Tui> for TransportQuantize {
+impl Handle<Tui> for Sequencer {
     fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
         handle_keymap(self, &from.event(), KEYMAP_SEQUENCER)
     }

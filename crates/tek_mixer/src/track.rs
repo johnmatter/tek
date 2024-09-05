@@ -50,7 +50,7 @@ impl<E: Engine> Track<E> {
         //})
     //}
 
-    pub fn from_edn <'a, 'e> (args: &[Edn<'e>]) -> Usually<Self> {
+    pub fn from_edn <'a, 'e> (args: &[Edn<'e>]) -> Usually<Track<Tui>> {
         let mut _gain = 0.0f64;
         let mut track = Self::new("")?;
         #[allow(unused_mut)]

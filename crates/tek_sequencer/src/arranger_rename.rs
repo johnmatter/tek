@@ -1,5 +1,5 @@
 use crate::*;
-impl<'a> Arranger<Tui> {
+impl Arranger<Tui> {
     pub fn rename_selected (&mut self) {
         self.modal = Some(Box::new(ArrangerRenameModal::new(
             self.selected,
