@@ -60,9 +60,9 @@ impl Render<Tui> for AddSampleModal {
 impl Handle<Tui> for AddSampleModal {
     fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
         if handle_keymap(self, &from.event(), KEYMAP_ADD_SAMPLE)? {
-            return Ok(true)
+            return Ok(Some(true))
         }
-        Ok(true)
+        Ok(Some(true))
     }
 }
 

@@ -10,8 +10,8 @@ pub struct Plugin {
     pub ports:    JackPorts,
 }
 impl Handle<Tui> for Plugin {
-    fn handle (&mut self, e: &Tui) -> Perhaps<bool> {
-        handle_keymap(self, event, KEYMAP_PLUGIN)
+    fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
+        handle_keymap(self, &from.event(), KEYMAP_PLUGIN).map(|x|Some(x))
     }
 }
 process!(Plugin = Plugin::process);
