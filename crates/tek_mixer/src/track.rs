@@ -3,16 +3,16 @@ use tek_core::edn;
 
 /// A sequencer track.
 #[derive(Debug)]
-pub struct Track<T, U> {
+pub struct Track<E: Engine> {
     pub name:    String,
     /// Inputs and outputs of 1st and last device
     pub ports:   JackPorts,
     /// Device chain
-    pub devices: Vec<JackDevice<T, U>>,
+    pub devices: Vec<JackDevice<E>>,
     /// Device selector
     pub device:  usize,
 }
-impl<T, U> Track<T, U> {
+impl<E: Engine> Track<E> {
     pub fn new (name: &str) -> Usually<Self> {
         Ok(Self {
             name:    name.to_string(),
@@ -21,14 +21,14 @@ impl<T, U> Track<T, U> {
             device:  0,
         })
     }
-    fn get_device_mut (&self, i: usize) -> Option<RwLockWriteGuard<Box<dyn Device<T, U>>>> {
+    fn get_device_mut (&self, i: usize) -> Option<RwLockWriteGuard<Box<dyn Device<E>>>> {
         self.devices.get(i).map(|d|d.state.write().unwrap())
     }
-    pub fn device_mut (&self) -> Option<RwLockWriteGuard<Box<dyn Device<T, U>>>> {
+    pub fn device_mut (&self) -> Option<RwLockWriteGuard<Box<dyn Device<E>>>> {
         self.get_device_mut(self.device)
     }
     /// Add a device to the end of the chain.
-    pub fn append_device (&mut self, device: JackDevice<T, U>) -> Usually<&mut JackDevice<T, U>> {
+    pub fn append_device (&mut self, device: JackDevice<E>) -> Usually<&mut JackDevice<E>> {
         self.devices.push(device);
         let index = self.devices.len() - 1;
         Ok(&mut self.devices[index])
@@ -54,7 +54,7 @@ impl<T, U> Track<T, U> {
         let mut _gain = 0.0f64;
         let mut track = Self::new("")?;
         #[allow(unused_mut)]
-        let mut devices: Vec<JackDevice<T, U>> = vec![];
+        let mut devices: Vec<JackDevice<E>> = vec![];
         edn!(edn in args {
             Edn::Map(map) => {
                 if let Some(Edn::Str(n)) = map.get(&Edn::Key(SYM_NAME)) {
@@ -95,7 +95,7 @@ impl<T, U> Track<T, U> {
         }
         Ok(track)
     }
-    pub fn add_device (&mut self, device: JackDevice<T, U>) {
+    pub fn add_device (&mut self, device: JackDevice<E>) {
         self.devices.push(device);
     }
 }

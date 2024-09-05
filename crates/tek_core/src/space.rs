@@ -31,3 +31,4 @@ impl<T: Copy> ScaledAxis<T> {
         self.scale = cb(self.scale)
     }
 }
+

@@ -27,7 +27,6 @@ use better_panic::{Settings, Verbosity};
 }
 
 submod! {
-    collect
     component
     edn
     engine
@@ -40,11 +39,8 @@ submod! {
     jack_event
     jack_ports
     keymap
+    space
     render
-    render_axis
-    render_buffer
-    render_layered
-    render_split
     time
     tui
 }
