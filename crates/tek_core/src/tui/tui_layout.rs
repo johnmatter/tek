@@ -51,29 +51,22 @@ impl<'a> Render<Tui> for Split<'a, Tui> {
 
 impl<'a> Split<'a, Tui> {
     pub fn render_areas (&self, to: &mut Tui) -> Usually<(Rect, Vec<Rect>)> {
-        //Ok((Rect::default(), vec![]))
         let Rect { mut x, mut y, mut width, mut height } = to.area();
         let mut areas = vec![];
         for (index, item) in self.items.0.iter().enumerate() {
             if width == 0 || height == 0 {
                 break
             }
-            if let Some(result) = item.render(to.with_area(x, y, width, height))? {
-                match self.direction {
-                    Direction::Down => {
-                        y += result.height;
-                        height = height.saturating_sub(result.height);
-                    },
-                    Direction::Right => {
-                        x += result.width;
-                        width = width.saturating_sub(result.width);
-                    },
-                    _ => unimplemented!()
-                };
-                areas.push(result);
-                if self.focus == Some(index) {
-                    Corners(Style::default().green().not_dim()).draw(to.with_rect(result))?;
-                }
+            let result = item.render(to.with_area(x, y, width, height))?.unwrap_or(Rect::default());
+            let Rect { width: w, height: h, .. } = result;
+            match self.direction {
+                Direction::Down => { y += h; height = height.saturating_sub(h); },
+                Direction::Right => { x += w; width = width.saturating_sub(w); },
+                _ => unimplemented!()
+            };
+            areas.push(result);
+            if self.focus == Some(index) {
+                Corners(Style::default().green().not_dim()).draw(to.with_rect(result))?;
             }
         }
         Ok((to.area, areas))

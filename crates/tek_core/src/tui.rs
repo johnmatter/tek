@@ -104,6 +104,7 @@ impl Tui {
                     if engine.exited() {
                         break
                     }
+                    engine.area = engine.backend.size().expect("get size failed");
                     state.render(&mut engine).expect("render failed");
                     engine.flip();
                 }

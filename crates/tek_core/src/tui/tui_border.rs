@@ -21,7 +21,6 @@ pub trait BorderStyle {
     #[inline]
     fn draw_horizontal (&self, to: &mut Tui, style: Option<Style>) -> Usually<Rect> {
         let area = to.area();
-        let buf = to.buffer();
         let style = style.or_else(||self.style_horizontal());
         for x in area.x..(area.x+area.width).saturating_sub(1) {
             self.draw_north(to, x, area.y, style)?;
