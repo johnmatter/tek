@@ -1,4 +1,5 @@
-use crate::{*, jack::*};
+use ::jack::*;
+use crate::*;
 
 /// A [Device] bound to a JACK client and a set of ports.
 pub struct JackDevice<E: Engine> {
@@ -61,4 +62,5 @@ impl<E: Engine> JackDevice<E> {
         Ok(self.client.as_client().connect_ports(self.audio_outs()?[index], port)?)
     }
 }
+
 

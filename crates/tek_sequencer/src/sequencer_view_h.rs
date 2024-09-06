@@ -143,8 +143,8 @@ impl<'a> Render<Tui> for SequenceNotes<'a> {
         let area = Rect {
             x:      area.x + Sequencer::H_KEYS_OFFSET as u16,
             y:      area.y + 1,
-            width:  area.width - Sequencer::H_KEYS_OFFSET as u16,
-            height: area.height - 2
+            width:  area.width.saturating_sub(Sequencer::H_KEYS_OFFSET as u16),
+            height: area.height.saturating_sub(2),
         };
         to.buffer_update(area, &move |cell, x, y|{
             let src_x = ((x as usize + self.0.time_axis.start) * self.0.time_axis.scale) as usize;

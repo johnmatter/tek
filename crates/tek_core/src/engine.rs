@@ -25,6 +25,9 @@ pub trait HandleContext {}
 pub trait RenderContext {}
 
 submod! {
-    render
+    exit
+    focus
     handle
+    keymap
+    render
 }

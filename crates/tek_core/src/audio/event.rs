@@ -1,4 +1,5 @@
-use crate::jack::*;
+use ::jack::*;
+use crate::*;
 
 /// Notification handler used by the [Jack] factory
 /// when constructing [JackDevice]s.
@@ -68,4 +69,3 @@ impl<T: Fn(JackEvent) + Send> NotificationHandler for Notifications<T> {
         Control::Continue
     }
 }
-

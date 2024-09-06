@@ -77,7 +77,7 @@ impl<'a> Render<Tui> for RowSeparators<'a> {
             if y >= to.buffer().area.height {
                 break
             }
-            for x in area.x..area.width+area.y-2 {
+            for x in area.x..(area.width+area.y).saturating_sub(2) {
                 let cell = to.buffer().get_mut(x, y);
                 cell.modifier = Modifier::UNDERLINED;
                 cell.underline_color = Nord::SEPARATOR;

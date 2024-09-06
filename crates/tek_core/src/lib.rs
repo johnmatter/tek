@@ -27,16 +27,10 @@ use better_panic::{Settings, Verbosity};
 }
 
 submod! {
+    audio
     component
     edn
     engine
-    exit
-    focus
-    jack_core
-    jack_device
-    jack_event
-    jack_ports
-    keymap
     space
     time
     tui

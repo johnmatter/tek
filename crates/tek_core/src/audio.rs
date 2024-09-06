@@ -1,6 +1,12 @@
 use jack::*;
 use crate::*;
 
+submod! {
+    device
+    event
+    ports
+}
+
 /// A UI component that may be associated with a JACK client by the `Jack` factory.
 pub trait Device<E: Engine>: Component<E> + Process {
     /// Perform type erasure for collecting heterogeneous devices.
@@ -228,4 +234,3 @@ fn query_ports (
         ports
     })
 }
-
