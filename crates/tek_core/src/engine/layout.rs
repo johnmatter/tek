@@ -1,6 +1,6 @@
 use crate::*;
 
-/// Compute drawing area before rendering 
+/// Trait for structs that compute drawing area before rendering
 pub trait Layout<E: Engine>: Render<E> {
     fn layout (&self, area: impl Rectangle<E::Unit>) -> Perhaps<impl Rectangle<E::Unit>>;
 }

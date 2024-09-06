@@ -10,12 +10,9 @@ use crossterm::terminal::{
     EnterAlternateScreen, LeaveAlternateScreen,
     enable_raw_mode, disable_raw_mode
 };
-submod! {
-    tui_border
-    tui_buffer
-    tui_colors
-    tui_layout
-}
+
+submod! { tui_border tui_buffer tui_colors tui_layout }
+
 pub struct Tui {
     exited:  Arc<AtomicBool>,
     buffer:  usize,
@@ -24,6 +21,7 @@ pub struct Tui {
     event:   RwLock<Option<TuiEvent>>,
     area:    Rect,
 }
+
 impl Engine for Tui {
     type Unit        = u16;
     type Area        = Rect;
@@ -42,10 +40,12 @@ impl Engine for Tui {
             better_panic_handler(info);
         }));
         stdout().execute(EnterAlternateScreen)?;
+        self.backend.hide_cursor()?;
         enable_raw_mode().map_err(Into::into)
     }
     fn teardown (&mut self) -> Usually<()> {
         stdout().execute(LeaveAlternateScreen)?;
+        self.backend.show_cursor()?;
         disable_raw_mode().map_err(Into::into)
     }
     // FIXME
