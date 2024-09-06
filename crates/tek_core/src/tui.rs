@@ -224,7 +224,7 @@ pub fn half_block (lower: bool, upper: bool) -> Option<char> {
     }
 }
 
-impl Rectangle<u16> for Rect {
+impl Area<u16> for Rect {
     fn x (&self) -> u16 { self.x }
     fn y (&self) -> u16 { self.y }
     fn w (&self) -> u16 { self.width }

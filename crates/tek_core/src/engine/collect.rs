@@ -1,15 +1,24 @@
 use crate::*;
 
 pub enum Collected<'a, E: Engine> {
-    Box(Box<dyn Render<E> + 'a>),
-    Ref(&'a (dyn Render<E> + 'a)),
+    Box(Box<dyn Layout<E> + 'a>),
+    Ref(&'a (dyn Layout<E> + 'a)),
 }
 
 impl<'a, E: Engine> Render<E> for Collected<'a, E> {
     fn render (&self, to: &mut E) -> Perhaps<E::Rendered> {
         match self {
-            Self::Box(item) => (*item).render(to),
-            Self::Ref(item) => (*item).render(to),
+            Self::Box(inner) => (*inner).render(to),
+            Self::Ref(inner) => (*inner).render(to),
+        }
+    }
+}
+
+impl<'a, E: Engine> Layout<E> for &Collected<'a, E> {
+    fn layout (&self, area: E::Area) -> Perhaps<E::Area> {
+        match *self {
+            Collected::Box(inner) => (*inner).layout(area),
+            Collected::Ref(inner) => (*inner).layout(area),
         }
     }
 }
@@ -25,9 +34,9 @@ impl<'a, E: Engine> Collection<'a, E> {
 }
 
 pub trait Collect<'a, E: Engine> {
-    fn add_box (self, item: Box<dyn Render<E> + 'a>) -> Self;
-    fn add_ref (self, item: &'a dyn Render<E>) -> Self;
-    fn add <R: Render<E> + Sized + 'a> (self, item: R) -> Self
+    fn add_box (self, item: Box<dyn Layout<E> + 'a>) -> Self;
+    fn add_ref (self, item: &'a dyn Layout<E>) -> Self;
+    fn add <R: Layout<E> + Sized + 'a> (self, item: R) -> Self
         where Self: Sized
     {
         self.add_box(Box::new(item))
@@ -35,11 +44,11 @@ pub trait Collect<'a, E: Engine> {
 }
 
 impl<'a, E: Engine> Collect<'a, E> for Collection<'a, E> {
-    fn add_box (mut self, item: Box<dyn Render<E> + 'a>) -> Self {
+    fn add_box (mut self, item: Box<dyn Layout<E> + 'a>) -> Self {
         self.0.push(Collected::Box(item));
         self
     }
-    fn add_ref (mut self, item: &'a dyn Render<E>) -> Self {
+    fn add_ref (mut self, item: &'a dyn Layout<E>) -> Self {
         self.0.push(Collected::Ref(item));
         self
     }
@@ -54,11 +63,11 @@ impl<'a, E: Engine> Layered<'a, E> {
 }
 
 impl<'a, E: Engine> Collect<'a, E> for Layered<'a, E> {
-    fn add_box (mut self, item: Box<dyn Render<E> + 'a>) -> Self {
+    fn add_box (mut self, item: Box<dyn Layout<E> + 'a>) -> Self {
         self.0 = self.0.add_box(item);
         self
     }
-    fn add_ref (mut self, item: &'a dyn Render<E>) -> Self {
+    fn add_ref (mut self, item: &'a dyn Layout<E>) -> Self {
         self.0 = self.0.add_ref(item);
         self
     }
@@ -103,11 +112,11 @@ impl<'a, E: Engine> Split<'a, E> {
 }
 
 impl<'a, E: Engine> Collect<'a, E> for Split<'a, E> {
-    fn add_box (mut self, item: Box<dyn Render<E> + 'a>) -> Self {
+    fn add_box (mut self, item: Box<dyn Layout<E> + 'a>) -> Self {
         self.items = self.items.add_box(item);
         self
     }
-    fn add_ref (mut self, item: &'a dyn Render<E>) -> Self {
+    fn add_ref (mut self, item: &'a dyn Layout<E>) -> Self {
         self.items = self.items.add_ref(item);
         self
     }

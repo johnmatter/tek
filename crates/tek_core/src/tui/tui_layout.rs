@@ -16,91 +16,43 @@ impl<'a> Render<Tui> for Split<'a, Tui> {
     }
 }
 
+// TODO
 impl<'a> Split<'a, Tui> {
-    pub fn render_areas (&self, to: &mut Tui) -> Usually<(Rect, Vec<Rect>)> {
-        // FIXME very shitty code
-        let Rect { mut x, mut y, mut width, mut height } = to.area();
+    pub fn render_areas (&self, to: &mut Tui) -> Usually<(Rect, Vec<Option<Rect>>)> {
+        let area = to.area();
+        let mut w = 0u16;
+        let mut h = 0u16;
         let mut areas = vec![];
-        match self.direction {
-            Direction::Down  => { width = 0 },
-            Direction::Right => { height = 0 },
-            _ => unimplemented!()
-        }
-        for (index, item) in self.items.0.iter().enumerate() {
-            match self.direction {
-                Direction::Down => { if height == 0 { break } },
-                Direction::Right => { if width == 0 { break } },
-                _ => unimplemented!()
-            }
-            let result = item.render(to.with_area(x, y, width, height))?.unwrap_or(Rect::default());
-            let Rect { width: w, height: h, .. } = result;
-            match self.direction {
-                Direction::Down => {
-                    y += h;
-                    height = height.saturating_sub(h);
-                    width = width.max(w);
-                },
-                Direction::Right => {
-                    x += w;
-                    width = width.saturating_sub(w);
-                    height = height.max(h);
-                },
-                _ => unimplemented!()
-            };
-            areas.push(result);
-            if self.focus == Some(index) {
-                Corners(Style::default().green().not_dim()).draw(to.with_rect(result))?;
-            }
-        }
-        let area = match self.direction {
-            Direction::Down => Rect { x: to.area.x, y: to.area.y, width, height: y },
-            Direction::Right => Rect { x: to.area.x, y: to.area.y, width: x, height },
-            _ => unimplemented!()
-        };
-        //panic!("{:?}", Rect { x: to.area.x, y: to.area.y, width: x, height });
-        Ok((Rect { x, y, width, height }, areas))
+        Ok((match self.direction {
+            Direction::Down => {
+                for component in self.items.0.iter() {
+                    if h >= area.h() {
+                        break
+                    }
+                    let result = Offset::Y(h, component).render(to)?;
+                    areas.push(result);
+                    if let Some(Rect { width, height, .. }) = result {
+                        h += height;
+                        w = w.max(width)
+                    }
+                }
+                Rect { x: area.x(), y: area.y(), width: w, height: h }
+            },
+            Direction::Right => {
+                for component in self.items.0.iter() {
+                    if w >= area.x() {
+                        break
+                    }
+                    let result = Offset::X(w, component).render(to)?;
+                    areas.push(result);
+                    if let Some(Rect { width, height, .. }) = result {
+                        w += width;
+                        h = h.max(height)
+                    }
+                }
+                Rect { x: area.x(), y: area.y(), width: w, height: h }
+            },
+            _ => todo!()
+        }, areas))
     }
 }
-
-// TODO
-//impl<'a> Split<'a, Tui> {
-    //pub fn render_areas (&self, to: &mut Tui)
-        //-> Usually<(Rectangle<Tui>, Vec<Option<Rectangle<Tui>>>)>
-    //{
-        //let area = to.area();
-        //let mut w = 0u16;
-        //let mut h = 0u16;
-        //let mut areas = vec![];
-        //Ok((match self.direction {
-            //Direction::Down => {
-                //for component in self.items.0.iter() {
-                    //if h >= area.h() {
-                        //break
-                    //}
-                    //let result = Offset::Y(h, component).render(to)?;
-                    //areas.push(result);
-                    //if let Some(Rect { width, height, .. }) = result {
-                        //h += height;
-                        //w = w.max(width)
-                    //}
-                //}
-                //(area.x(), area.y(), w, h)
-            //},
-            //Direction::Right => {
-                //for component in self.items.0.iter() {
-                    //if w >= area.x() {
-                        //break
-                    //}
-                    //let result = Offset::X(w, component).render(to)?;
-                    //areas.push(result);
-                    //if let Some(Rect { width, height, .. }) = result {
-                        //w += width;
-                        //h = h.max(height)
-                    //}
-                //}
-                //(area.x(), area.y(), w, h)
-            //},
-            //_ => todo!()
-        //}, areas))
-    //}
-//}
