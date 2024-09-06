@@ -25,10 +25,11 @@ pub struct Tui {
     area:    Rect,
 }
 impl Engine for Tui {
+    type Unit        = u16;
     type HandleInput = Self;
-    type Handled  = bool;
+    type Handled     = bool;
     type RenderInput = Self;
-    type Rendered = Rect;
+    type Rendered    = Rect;
     fn exited (&self) -> bool {
         self.exited.fetch_and(true, Ordering::Relaxed)
     }
@@ -45,12 +46,6 @@ impl Engine for Tui {
     fn teardown (&mut self) -> Usually<()> {
         stdout().execute(LeaveAlternateScreen)?;
         disable_raw_mode().map_err(Into::into)
-    }
-    fn handle (&self, _: &mut impl Handle<Self>) -> Usually<()> {
-        Ok(())
-    }
-    fn render (&mut self, _: &impl Render<Self>) -> Usually<()> {
-        Ok(())
     }
 }
 impl Tui {

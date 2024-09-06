@@ -28,7 +28,6 @@ use better_panic::{Settings, Verbosity};
 
 submod! {
     audio
-    component
     edn
     engine
     space

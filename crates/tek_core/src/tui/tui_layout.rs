@@ -1,35 +1,69 @@
 use crate::*;
 
-impl<R: Render<Tui>> Render<Tui> for (Offset<u16>, R) {
+impl Rectangle<u16> for Rect {
+    fn x (&self) -> u16 { self.x }
+    fn y (&self) -> u16 { self.y }
+    fn w (&self) -> u16 { self.width }
+    fn h (&self) -> u16 { self.height }
+}
+
+impl<R> Render<Tui> for Min<<Tui as Engine>::Unit, R> where R: Render<Tui> + Layout<Tui> {
     fn render (&self, engine: &mut Tui) -> Perhaps<Rect> {
-        self.1.render(engine.alter_area(|x, y, width, height|(
-            x + self.0.0,
-            y + self.0.1,
-            width.saturating_sub(self.0.0),
-            height.saturating_sub(self.0.1),
-        )))
+        self.layout(engine.area())?
+            .map(|area|engine.with_area(area.x(), area.y(), area.w(), area.h()))
+            .map(|engine|engine.render(match self {
+                Self::W(_, inner) => inner,
+                Self::H(_, inner) => inner,
+                Self::WH(_, _, inner) => inner,
+            }))
     }
 }
 
-impl<R: Render<Tui>> Render<Tui> for (Inset<u16>, R) {
+impl<R> Render<Tui> for Max<<Tui as Engine>::Unit, R> where R: Render<Tui> + Layout<Tui> {
     fn render (&self, engine: &mut Tui) -> Perhaps<Rect> {
-        self.1.render(engine.alter_area(|x, y, width, height|(
-            x + self.0.0,
-            y + self.0.1,
-            width.saturating_sub(self.0.0 + self.0.2),
-            height.saturating_sub(self.0.1 + self.0.3),
-        )))
+        self.layout(engine.area())?
+            .map(|area|engine.with_area(area.x(), area.y(), area.w(), area.h()))
+            .map(|engine|engine.render(match self {
+                Self::W(_, inner) => inner,
+                Self::H(_, inner) => inner,
+                Self::WH(_, _, inner) => inner,
+            }))
     }
 }
 
-impl<R: Render<Tui>> Render<Tui> for (Outset<u16>, R) {
+impl<R> Render<Tui> for Inset<<Tui as Engine>::Unit, R> where R: Render<Tui> + Layout<Tui> {
     fn render (&self, engine: &mut Tui) -> Perhaps<Rect> {
-        self.1.render(engine.alter_area(|x, y, width, height|(
-            x.saturating_sub(self.0.0),
-            y.saturating_sub(self.0.1),
-            width  + self.0.0 + self.0.2,
-            height + self.0.1 + self.0.3,
-        )))
+        self.layout(engine.area())?
+            .map(|area|engine.with_area(area.x(), area.y(), area.w(), area.h()))
+            .map(|engine|engine.render(match self {
+                Self::W(_, inner) => inner,
+                Self::H(_, inner) => inner,
+                Self::WH(_, _, inner) => inner,
+            }))
+    }
+}
+
+impl<R> Render<Tui> for Outset<<Tui as Engine>::Unit, R> where R: Render<Tui> + Layout<Tui> {
+    fn render (&self, engine: &mut Tui) -> Perhaps<Rect> {
+        self.layout(engine.area())?
+            .map(|area|engine.with_area(area.x(), area.y(), area.w(), area.h()))
+            .map(|engine|engine.render(match self {
+                Self::W(_, inner) => inner,
+                Self::H(_, inner) => inner,
+                Self::WH(_, _, inner) => inner,
+            }))
+    }
+}
+
+impl<R> Render<Tui> for Offset<<Tui as Engine>::Unit, R> where R: Render<Tui> + Layout<Tui> {
+    fn render (&self, engine: &mut Tui) -> Perhaps<Rect> {
+        self.layout(engine.area())?
+            .map(|area|engine.with_area(area.x(), area.y(), area.w(), area.h()))
+            .map(|engine|engine.render(match self {
+                Self::X(_, inner) => inner,
+                Self::Y(_, inner) => inner,
+                Self::XY(_, _, inner) => inner,
+            }))
     }
 }
 
