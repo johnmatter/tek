@@ -45,8 +45,6 @@ submod! {
     focus
     handle
     keymap
-    layered
     layout
     render
-    split
 }
