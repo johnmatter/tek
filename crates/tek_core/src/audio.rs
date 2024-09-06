@@ -19,7 +19,7 @@ pub trait Device<E: Engine>: Component<E> + Process {
 impl<D, E: Engine> Device<E> for D where D: Component<E> + Process {}
 
 impl<E: Engine> Render<E> for Box<dyn Device<E>> {
-    fn render (&self, to: &mut E::RenderInput) -> Perhaps<E::Rendered> {
+    fn render (&self, to: &mut E) -> Perhaps<E::Rendered> {
         (**self).render(to)
     }
 }

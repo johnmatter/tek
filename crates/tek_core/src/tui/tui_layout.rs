@@ -1,82 +1,5 @@
 use crate::*;
 
-impl Rectangle<u16> for Rect {
-    fn x (&self) -> u16 { self.x }
-    fn y (&self) -> u16 { self.y }
-    fn w (&self) -> u16 { self.width }
-    fn h (&self) -> u16 { self.height }
-}
-
-impl<R> Render<Tui> for Min<<Tui as Engine>::Unit, R> where R: Render<Tui> + Layout<Tui> {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
-        self.layout(to.area())?
-            .map(|area|to.with_area(area.x(), area.y(), area.w(), area.h()))
-            .map(|to|match self {
-                Self::W(_, inner) => inner,
-                Self::H(_, inner) => inner,
-                Self::WH(_, _, inner) => inner,
-            }.render(to))
-            .transpose()
-            .map(|x|x.flatten())
-    }
-}
-
-impl<R> Render<Tui> for Max<<Tui as Engine>::Unit, R> where R: Render<Tui> + Layout<Tui> {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
-        self.layout(to.area())?
-            .map(|area|to.with_area(area.x(), area.y(), area.w(), area.h()))
-            .map(|to|match self {
-                Self::W(_, inner) => inner,
-                Self::H(_, inner) => inner,
-                Self::WH(_, _, inner) => inner,
-            }.render(to))
-            .transpose()
-            .map(|x|x.flatten())
-    }
-}
-
-impl<R> Render<Tui> for Inset<<Tui as Engine>::Unit, R> where R: Render<Tui> + Layout<Tui> {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
-        self.layout(to.area())?
-            .map(|area|to.with_area(area.x(), area.y(), area.w(), area.h()))
-            .map(|to|match self {
-                Self::W(_, inner) => inner,
-                Self::H(_, inner) => inner,
-                Self::WH(_, _, inner) => inner,
-            }.render(to))
-            .transpose()
-            .map(|x|x.flatten())
-    }
-}
-
-impl<R> Render<Tui> for Outset<<Tui as Engine>::Unit, R> where R: Render<Tui> + Layout<Tui> {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
-        self.layout(to.area())?
-            .map(|area|to.with_area(area.x(), area.y(), area.w(), area.h()))
-            .map(|to|match self {
-                Self::W(_, inner) => inner,
-                Self::H(_, inner) => inner,
-                Self::WH(_, _, inner) => inner,
-            }.render(to))
-            .transpose()
-            .map(|x|x.flatten())
-    }
-}
-
-impl<R> Render<Tui> for Offset<<Tui as Engine>::Unit, R> where R: Render<Tui> + Layout<Tui> {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
-        self.layout(to.area())?
-            .map(|area|to.with_area(area.x(), area.y(), area.w(), area.h()))
-            .map(|to|match self {
-                Self::X(_, inner) => inner,
-                Self::Y(_, inner) => inner,
-                Self::XY(_, _, inner) => inner,
-            }.render(to))
-            .transpose()
-            .map(|x|x.flatten())
-    }
-}
-
 impl<'a> Render<Tui> for Layered<'a, Tui> {
     fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
         let area = to.area();
@@ -138,3 +61,46 @@ impl<'a> Split<'a, Tui> {
         Ok((Rect { x, y, width, height }, areas))
     }
 }
+
+// TODO
+//impl<'a> Split<'a, Tui> {
+    //pub fn render_areas (&self, to: &mut Tui)
+        //-> Usually<(Rectangle<Tui>, Vec<Option<Rectangle<Tui>>>)>
+    //{
+        //let area = to.area();
+        //let mut w = 0u16;
+        //let mut h = 0u16;
+        //let mut areas = vec![];
+        //Ok((match self.direction {
+            //Direction::Down => {
+                //for component in self.items.0.iter() {
+                    //if h >= area.h() {
+                        //break
+                    //}
+                    //let result = Offset::Y(h, component).render(to)?;
+                    //areas.push(result);
+                    //if let Some(Rect { width, height, .. }) = result {
+                        //h += height;
+                        //w = w.max(width)
+                    //}
+                //}
+                //(area.x(), area.y(), w, h)
+            //},
+            //Direction::Right => {
+                //for component in self.items.0.iter() {
+                    //if w >= area.x() {
+                        //break
+                    //}
+                    //let result = Offset::X(w, component).render(to)?;
+                    //areas.push(result);
+                    //if let Some(Rect { width, height, .. }) = result {
+                        //w += width;
+                        //h = h.max(height)
+                    //}
+                //}
+                //(area.x(), area.y(), w, h)
+            //},
+            //_ => todo!()
+        //}, areas))
+    //}
+//}

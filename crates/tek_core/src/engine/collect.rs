@@ -6,7 +6,7 @@ pub enum Collected<'a, E: Engine> {
 }
 
 impl<'a, E: Engine> Render<E> for Collected<'a, E> {
-    fn render (&self, to: &mut E::RenderInput) -> Perhaps<E::Rendered> {
+    fn render (&self, to: &mut E) -> Perhaps<E::Rendered> {
         match self {
             Self::Box(item) => (*item).render(to),
             Self::Ref(item) => (*item).render(to),
