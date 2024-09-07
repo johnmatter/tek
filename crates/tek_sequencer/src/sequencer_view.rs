@@ -168,8 +168,10 @@ fn fill_seq_fg (buf: &mut BigBuffer, phrase: &Phrase) -> Usually<()> {
 }
 
 pub(crate) fn keys_vert () -> Buffer {
-    let area = Rect { x: 0, y: 0, width: 5, height: 64 };
-    let mut buffer = Buffer::empty(area);
+    let area = [0, 0, 5, 64];
+    let mut buffer = Buffer::empty(Rect {
+        x: area.x(), y: area.y(), width: area.w(), height: area.h()
+    });
     buffer_update(&mut buffer, area, &|cell, x, y| {
         let y = 63 - y;
         match x {

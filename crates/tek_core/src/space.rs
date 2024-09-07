@@ -17,7 +17,7 @@ impl<N: Number> Point<N> for [N;2] {
     fn y (&self) -> N { self[1] }
 }
 
-pub trait Area<N: Number> {
+pub trait Area<N: Number>: Copy {
     fn x (&self) -> N;
     fn y (&self) -> N;
     fn w (&self) -> N;
