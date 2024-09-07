@@ -86,8 +86,8 @@ macro_rules! border {
     ($($T:ty {
         $nw:literal $n:literal $ne:literal $w:literal $e:literal $sw:literal $s:literal $se:literal
         $($x:tt)*
-    }),+) => {
-        $(impl BorderStyle for $T {
+    }),+) => {$(
+        impl BorderStyle for $T {
             const NW: &'static str = $nw;
             const N:  &'static str = $n;
             const NE: &'static str = $ne;
@@ -97,8 +97,13 @@ macro_rules! border {
             const S:  &'static str = $s;
             const SE: &'static str = $se;
             $($x)*
-        })+
-    }
+        }
+        impl Render<Tui> for $T {
+            fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
+                self.draw(to)
+            }
+        }
+    )+}
 }
 
 pub struct Lozenge(pub Style);

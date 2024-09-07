@@ -57,13 +57,15 @@ impl<R, E: Engine> Render<E> for RwLock<R> where R: Render<E> {
     }
 }
 
-/// Boxed closures can be rendered.
-///
-/// Rendering unboxed closures should also be possible;
-/// but in practice implementing the trait for an unboxed
-/// `Fn` closure causes an impl conflict.
-impl<'a, E: Engine> Render<E> for Box<dyn Fn(&mut E) -> Perhaps<E::Rendered> + Send + Sync + 'a> {
-    fn render (&self, to: &mut E) -> Perhaps<E::Rendered> {
-        (*self)(to)
-    }
-}
+// FIXME: components are now 2 thunks (layout and render).
+// maybe this resolves the conflict describe below?
+///// Boxed closures can be rendered.
+/////
+///// Rendering unboxed closures should also be possible;
+///// but in practice implementing the trait for an unboxed
+///// `Fn` closure causes an impl conflict.
+//impl<'a, E: Engine> Render<E> for Box<dyn Fn(&mut E) -> Perhaps<E::Rendered> + Send + Sync + 'a> {
+    //fn render (&self, to: &mut E) -> Perhaps<E::Rendered> {
+        //(*self)(to)
+    //}
+//}

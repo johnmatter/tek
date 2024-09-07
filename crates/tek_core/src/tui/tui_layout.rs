@@ -1,5 +1,24 @@
 use crate::*;
 
+impl<T: Layout<Tui>> Layout<Tui> for Option<T> {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        match self {
+            Some(layout) => layout.layout(area),
+            None => ().layout(area)
+        }
+    }
+}
+
+impl<'a> Render<Tui> for Layers<'a, Tui> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
+        let area = to.area();
+        for layer in self.0.iter() {
+            layer.render(to)?;
+        }
+        Ok(Some(area))
+    }
+}
+
 impl<'a> Render<Tui> for Layered<'a, Tui> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
@@ -13,6 +32,12 @@ impl<'a> Render<Tui> for Layered<'a, Tui> {
 impl<'a> Render<Tui> for Split<'a, Tui> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         Ok(Some(self.render_areas(to)?.0))
+    }
+}
+
+impl<'a> Layout<Tui> for Split<'a, Tui> {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        todo!()
     }
 }
 

@@ -48,6 +48,12 @@ const STYLE_VALUE: Option<Style> = Some(Style {
 
 struct SequenceName<'a>(&'a Sequencer);
 
+impl<'a> Layout<Tui> for SequenceName<'a> {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        todo!()
+    }
+}
+
 impl<'a> Render<Tui> for SequenceName<'a> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let [x, y, ..] = to.area();
@@ -60,6 +66,12 @@ impl<'a> Render<Tui> for SequenceName<'a> {
 }
 
 struct SequenceRange;
+
+impl Layout<Tui> for SequenceRange {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        todo!()
+    }
+}
 
 impl<'a> Render<Tui> for SequenceRange {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
@@ -76,6 +88,12 @@ impl<'a> Render<Tui> for SequenceRange {
 
 struct SequenceLoopRange;
 
+impl Layout<Tui> for SequenceLoopRange {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        todo!()
+    }
+}
+
 impl<'a> Render<Tui> for SequenceLoopRange {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let [x, y, ..] = to.area();
@@ -91,6 +109,12 @@ impl<'a> Render<Tui> for SequenceLoopRange {
 }
 
 struct SequenceNoteRange;
+
+impl Layout<Tui> for SequenceNoteRange {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        todo!()
+    }
+}
 
 impl<'a> Render<Tui> for SequenceNoteRange {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
@@ -110,6 +134,12 @@ impl<'a> Render<Tui> for SequenceNoteRange {
 
 struct SequenceKeys<'a>(&'a Sequencer);
 
+impl<'a> Layout<Tui> for SequenceKeys<'a> {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        todo!()
+    }
+}
+
 impl<'a> Render<Tui> for SequenceKeys<'a> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
@@ -128,6 +158,12 @@ impl<'a> Render<Tui> for SequenceKeys<'a> {
 }
 
 struct SequenceNotes<'a>(&'a Sequencer);
+
+impl<'a> Layout<Tui> for SequenceNotes<'a> {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        todo!()
+    }
+}
 
 impl<'a> Render<Tui> for SequenceNotes<'a> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
@@ -158,6 +194,12 @@ impl<'a> Render<Tui> for SequenceNotes<'a> {
 
 struct SequenceCursor<'a>(&'a Sequencer);
 
+impl<'a> Layout<Tui> for SequenceCursor<'a> {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        todo!()
+    }
+}
+
 impl<'a> Render<Tui> for SequenceCursor<'a> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
@@ -174,6 +216,12 @@ impl<'a> Render<Tui> for SequenceCursor<'a> {
 
 struct SequenceZoom<'a>(&'a Sequencer);
 
+impl<'a> Layout<Tui> for SequenceZoom<'a> {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        todo!()
+    }
+}
+
 impl<'a> Render<Tui> for SequenceZoom<'a> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
@@ -185,6 +233,12 @@ impl<'a> Render<Tui> for SequenceZoom<'a> {
 }
 
 struct SequenceTimer<'a>(&'a Sequencer, Arc<RwLock<Phrase>>);
+
+impl<'a> Layout<Tui> for SequenceTimer<'a> {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        todo!()
+    }
+}
 
 impl<'a> Render<Tui> for SequenceTimer<'a> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {

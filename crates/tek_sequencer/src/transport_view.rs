@@ -21,31 +21,60 @@ impl Render<Tui> for TransportToolbar {
     }
 }
 
+impl Layout<Tui> for TransportPlayPauseButton {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        area.expect_min(10, 1)?;
+        Ok(Some([area.x(), area.y(), 10, 1]))
+    }
+}
+
 impl Render<Tui> for TransportPlayPauseButton {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
-        let area = to.area();
-        let [x, y, ..] = area;
         let Self { value, focused } = &self;
-        let style = Some(match value {
-            Some(TransportState::Stopped)  => GRAY_DIM.bold(),
-            Some(TransportState::Starting) => GRAY_NOT_DIM_BOLD,
-            Some(TransportState::Rolling)  => WHITE_NOT_DIM_BOLD,
-            _ => unreachable!(),
-        });
-        let label = match value {
-            Some(TransportState::Rolling)  => "▶ PLAYING",
-            Some(TransportState::Starting) => "READY ...",
-            Some(TransportState::Stopped)  => "⏹ STOPPED",
-            _ => unreachable!(),
-        };
-        let area = to.blit(&label, x + 1, y, style)?.unwrap();
-        let area = [area.x(), area.y(), area.w() + 1, area.h() + 1];
-        if *focused {
-            let area = [area.x() - 1, area.y(), area.w() - 1, area.h() ];
-            CORNERS.draw(to)?;
-            to.fill_bg(area, COLOR_BG1);
-        }
-        Ok(Some(area))
+        Layers(&[
+            &focused.then_some(CORNERS),
+            &Inset::W(1, Styled(match value {
+                Some(TransportState::Stopped)  => Some(GRAY_DIM.bold()),
+                Some(TransportState::Starting) => Some(GRAY_NOT_DIM_BOLD),
+                Some(TransportState::Rolling)  => Some(WHITE_NOT_DIM_BOLD),
+                _ => unreachable!(),
+            }, match value {
+                Some(TransportState::Rolling)  => "▶ PLAYING",
+                Some(TransportState::Starting) => "READY ...",
+                Some(TransportState::Stopped)  => "⏹ STOPPED",
+                _ => unreachable!(),
+            }))
+        ]).render(to)
+        //let area = to.area();
+        //let [x, y, ..] = area;
+        //let Self { value, focused } = &self;
+        //let style = Some(match value {
+            //Some(TransportState::Stopped)  => GRAY_DIM.bold(),
+            //Some(TransportState::Starting) => GRAY_NOT_DIM_BOLD,
+            //Some(TransportState::Rolling)  => WHITE_NOT_DIM_BOLD,
+            //_ => unreachable!(),
+        //});
+        //let label = match value {
+            //Some(TransportState::Rolling)  => "▶ PLAYING",
+            //Some(TransportState::Starting) => "READY ...",
+            //Some(TransportState::Stopped)  => "⏹ STOPPED",
+            //_ => unreachable!(),
+        //};
+        //let area = to.blit(&label, x + 1, y, style)?.unwrap();
+        //let area = [area.x(), area.y(), area.w() + 1, area.h() + 1];
+        //if *focused {
+            //let area = [area.x() - 1, area.y(), area.w() - 1, area.h() ];
+            //CORNERS.draw(to)?;
+            //to.fill_bg(area, COLOR_BG1);
+        //}
+        //Ok(Some(area))
+    }
+}
+
+impl Layout<Tui> for TransportBPM {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        area.expect_min(10, 1)?;
+        Ok(Some([area.x(), area.y(), 10, 1]))
     }
 }
 
@@ -68,6 +97,13 @@ impl Render<Tui> for TransportBPM {
     }
 }
 
+impl Layout<Tui> for TransportQuantize {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        area.expect_min(10, 1)?;
+        Ok(Some([area.x(), area.y(), 10, 1]))
+    }
+}
+
 impl Render<Tui> for TransportQuantize {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let [x, y, ..] = to.area();
@@ -86,6 +122,13 @@ impl Render<Tui> for TransportQuantize {
     }
 }
 
+impl Layout<Tui> for TransportSync {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        area.expect_min(10, 1)?;
+        Ok(Some([area.x(), area.y(), 10, 1]))
+    }
+}
+
 impl Render<Tui> for TransportSync {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let [x, y, ..] = to.area();
@@ -101,6 +144,13 @@ impl Render<Tui> for TransportSync {
             to.fill_bg(area, COLOR_BG1);
         }
         Ok(Some(area))
+    }
+}
+
+impl Layout<Tui> for TransportClock {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        area.expect_min(10, 1)?;
+        Ok(Some([area.x(), area.y(), 20, 1]))
     }
 }
 

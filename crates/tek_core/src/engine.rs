@@ -1,6 +1,4 @@
 use crate::*;
-use std::ops::{Add, Sub};
-use std::cmp::{Ord, Eq, PartialEq};
 
 /// Entry point for main loop
 pub trait App<T: Engine> {
@@ -28,18 +26,6 @@ pub trait Engine: Sized {
     fn with_area (&mut self, x: Self::Unit, y: Self::Unit, w: Self::Unit, h: Self::Unit)
         -> &mut Self;
 }
-
-pub trait Number: Send + Sync + Copy
-    + Add<Self, Output=Self>
-    + Sub<Self, Output=Self>
-    + Ord + PartialEq + Eq {}
-
-impl<T> Number for T where
-    T: Send + Sync + Copy
-        + Add<Self, Output=Self>
-        + Sub<Self, Output=Self>
-        + Ord + PartialEq + Eq
-{}
 
 submod! {
     collect
