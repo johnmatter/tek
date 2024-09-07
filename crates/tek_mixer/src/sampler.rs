@@ -143,3 +143,9 @@ impl Sampler {
         }
     }
 }
+
+impl Layout<Tui> for Sampler {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        todo!()
+    }
+}

@@ -72,3 +72,56 @@ impl<'a> Split<'a, Tui> {
         }, areas))
     }
 }
+
+impl<L: Layout<Tui>> Layout<Tui> for Align<L> where Self: Render<Tui> {
+    fn layout (&self, outer_area: [u16;4]) -> Perhaps<[u16;4]> {
+        Ok(match self {
+            Self::Center(inner) => inner,
+            Self::NW(inner) => inner,
+            Self::N(inner)  => inner,
+            Self::NE(inner) => inner,
+            Self::W(inner)  => inner,
+            Self::E(inner)  => inner,
+            Self::SW(inner) => inner,
+            Self::S(inner)  => inner,
+            Self::SE(inner) => inner,
+        }
+            .layout(outer_area)?
+            .map(|inner_area|match self {
+                Self::Center(_) => {
+                    let [_, _, w, h] = inner_area.xywh();
+                    let offset_x = (outer_area.w() - w) / 2;
+                    let offset_y = (outer_area.h() - h) / 2;
+                    [outer_area.x() + offset_x, outer_area.y() + offset_y, w, h]
+                },
+                Self::NW(_) => { todo!() },
+                Self::N(_)  => { todo!() },
+                Self::NE(_) => { todo!() },
+                Self::W(_)  => { todo!() },
+                Self::E(_)  => { todo!() },
+                Self::SW(_) => { todo!() },
+                Self::S(_)  => { todo!() },
+                Self::SE(_) => { todo!() },
+            }))
+    }
+}
+
+impl<R: Render<Tui> + Layout<Tui>> Render<Tui> for Align<R> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
+        self.layout(to.area())?
+            .map(|area|to.with_area(area.x(), area.y(), area.w(), area.h()))
+            .map(|to|match self {
+                Self::Center(inner) => inner,
+                Self::NW(inner) => inner,
+                Self::N(inner)  => inner,
+                Self::NE(inner) => inner,
+                Self::W(inner)  => inner,
+                Self::E(inner)  => inner,
+                Self::SW(inner) => inner,
+                Self::S(inner)  => inner,
+                Self::SE(inner) => inner,
+            }.render(to))
+            .transpose()
+            .map(|x|x.flatten())
+    }
+}

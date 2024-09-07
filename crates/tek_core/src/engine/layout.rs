@@ -2,19 +2,18 @@ use crate::*;
 
 // TODO: Convert to component
 // pub enum Align { Center, NW, N, NE, E, SE, S, SW, W, }
-pub fn center_box (area: Rect, w: u16, h: u16) -> Rect {
-    let width  = w.min(area.width * 3 / 5);
-    let height = h.min(area.width * 3 / 5);
-    let x = area.x + (area.width  - width)  / 2;
-    let y = area.y + (area.height - height) / 2;
-    Rect { x, y, width, height }
+pub fn center_box (area: [u16;4], w: u16, h: u16) -> [u16;4] {
+    let width  = w.min(area.w() * 3 / 5);
+    let height = h.min(area.w() * 3 / 5);
+    let x = area.x() + (area.w() - width)  / 2;
+    let y = area.y() + (area.h() - height) / 2;
+    [x, y, width, height]
 }
 
 /// Trait for structs that compute drawing area before rendering
 pub trait Layout<E: Engine>: Render<E> {
     fn layout (&self, area: E::Area) -> Perhaps<E::Area>;
 }
-
 impl<E: Engine, T: Layout<E>> Layout<E> for &T {
     fn layout (&self, area: E::Area) -> Perhaps<E::Area> {
         (*self).layout(area)
@@ -29,6 +28,8 @@ impl<E: Engine, T: Layout<E>> Layout<E> for Option<T> {
     }
 }
 
+/// Override X and Y coordinates, aligning to corner, side, or center of area
+pub enum Align<L> { Center(L), NW(L), N(L), NE(L), W(L), E(L), SW(L), S(L), SE(L) }
 /// Enforce minimum size of drawing area
 pub enum Min<U: Number, L> { W(U, L), H(U, L), WH(U, U, L), }
 /// Enforce maximum size of drawing area

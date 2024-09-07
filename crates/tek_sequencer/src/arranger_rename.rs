@@ -99,3 +99,8 @@ impl Exit for ArrangerRenameModal {
         self.done = true
     }
 }
+impl Layout<Tui> for ArrangerRenameModal {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        todo!()
+    }
+}
