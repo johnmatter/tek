@@ -1,5 +1,10 @@
 use crate::*;
 
+impl Layout<Tui> for Sequencer {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        todo!()
+    }
+}
 impl<'a> Render<Tui> for Sequencer {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         self.horizontal_draw(to)?;

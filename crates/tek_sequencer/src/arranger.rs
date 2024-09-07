@@ -99,6 +99,11 @@ impl ArrangerViewMode {
         }
     }
 }
+impl Layout<Tui> for Arranger<Tui> {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        todo!()
+    }
+}
 /// Render arranger to terminal
 impl Render<Tui> for Arranger<Tui> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {

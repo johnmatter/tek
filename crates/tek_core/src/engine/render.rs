@@ -5,6 +5,12 @@ pub trait Render<E: Engine>: Send + Sync {
     fn render (&self, to: &mut E) -> Perhaps<E::Rendered>;
 }
 
+impl<E: Engine> Render<E> for () {
+    fn render (&self, to: &mut E) -> Perhaps<E::Rendered> {
+        Ok(None)
+    }
+}
+
 /// Options can be rendered optionally.
 impl<R, E: Engine> Render<E> for Option<R> where R: Render<E> {
     fn render (&self, to: &mut E) -> Perhaps<E::Rendered> {

@@ -13,12 +13,11 @@ impl<'a, E: Engine> Render<E> for Collected<'a, E> {
         }
     }
 }
-
-impl<'a, E: Engine> Layout<E> for &Collected<'a, E> {
+impl<'a, E: Engine> Layout<E> for Collected<'a, E> {
     fn layout (&self, area: E::Area) -> Perhaps<E::Area> {
-        match *self {
-            Collected::Box(inner) => (*inner).layout(area),
-            Collected::Ref(inner) => (*inner).layout(area),
+        match self {
+            Self::Box(inner) => (*inner).layout(area),
+            Self::Ref(inner) => (*inner).layout(area),
         }
     }
 }

@@ -14,6 +14,21 @@ pub fn center_box (area: Rect, w: u16, h: u16) -> Rect {
 pub trait Layout<E: Engine>: Render<E> {
     fn layout (&self, area: E::Area) -> Perhaps<E::Area>;
 }
+
+impl<E: Engine, T: Layout<E>> Layout<E> for &T {
+    fn layout (&self, area: E::Area) -> Perhaps<E::Area> {
+        (*self).layout(area)
+    }
+}
+impl<E: Engine, T: Layout<E>> Layout<E> for Option<T> {
+    fn layout (&self, area: E::Area) -> Perhaps<E::Area> {
+        match self {
+            Some(layout) => layout.layout(area),
+            None => Ok(None)
+        }
+    }
+}
+
 /// Enforce minimum size of drawing area
 pub enum Min<U: Number, L> { W(U, L), H(U, L), WH(U, U, L), }
 /// Enforce maximum size of drawing area

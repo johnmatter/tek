@@ -2,22 +2,21 @@ use crate::*;
 
 const CORNERS: Corners = Corners(NOT_DIM_GREEN);
 
+impl Layout<Tui> for TransportToolbar {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        Ok(Some([area.x(), area.y(), area.w(), 2]))
+    }
+}
+
 impl Render<Tui> for TransportToolbar {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
-        let area = to.area();
-        let area = [area.x(), area.y(), area.w(), 2];
-        let area = Split::right()
+        Split::right()
             .add_ref(&self.playing)
             .add_ref(&self.bpm)
             .add_ref(&self.quant)
             .add_ref(&self.sync)
             .add_ref(&self.clock)
-            .render(to.with_rect(area))?;
-        //if self.is_focused() {
-            //fill_bg(buf, area, COLOR_BG0);
-            //CORNERS_DIM.draw(buf, area)?;
-        //}
-        Ok(area)
+            .render(to.with_rect(self.layout(to.area())?.unwrap()))
     }
 }
 

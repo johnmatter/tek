@@ -1,14 +1,5 @@
 use crate::*;
 
-impl<T: Layout<Tui>> Layout<Tui> for Option<T> {
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
-        match self {
-            Some(layout) => layout.layout(area),
-            None => ().layout(area)
-        }
-    }
-}
-
 impl<'a> Render<Tui> for Layers<'a, Tui> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
