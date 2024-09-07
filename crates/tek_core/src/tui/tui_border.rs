@@ -11,7 +11,7 @@ pub trait BorderStyle {
     const W:  &'static str = "";
 
     #[inline]
-    fn draw <'a> (&self, to: &mut Tui) -> Perhaps<Rect> {
+    fn draw <'a> (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         self.draw_horizontal(to, None)?;
         self.draw_vertical(to, None)?;
         self.draw_corners(to, None)?;
@@ -19,41 +19,42 @@ pub trait BorderStyle {
     }
 
     #[inline]
-    fn draw_horizontal (&self, to: &mut Tui, style: Option<Style>) -> Usually<Rect> {
+    fn draw_horizontal (&self, to: &mut Tui, style: Option<Style>) -> Usually<[u16;4]> {
         let area = to.area();
         let style = style.or_else(||self.style_horizontal());
-        for x in area.x..(area.x+area.width).saturating_sub(1) {
-            self.draw_north(to, x, area.y, style)?;
-            self.draw_south(to, x, (area.y + area.height).saturating_sub(1), style)?;
+        let [x, x2, y, y2] = area.lrtb();
+        for x in x..x2.saturating_sub(1) {
+            self.draw_north(to, x, y, style)?;
+            self.draw_south(to, x, y2.saturating_sub(1), style)?;
         }
         Ok(area)
     }
     #[inline]
-    fn draw_north (&self, to: &mut Tui, x: u16, y: u16, style: Option<Style>) -> Perhaps<Rect> {
+    fn draw_north (&self, to: &mut Tui, x: u16, y: u16, style: Option<Style>) -> Perhaps<[u16;4]> {
         to.blit(&Self::N, x, y, style)
     }
     #[inline]
-    fn draw_south (&self, to: &mut Tui, x: u16, y: u16, style: Option<Style>) -> Perhaps<Rect> {
+    fn draw_south (&self, to: &mut Tui, x: u16, y: u16, style: Option<Style>) -> Perhaps<[u16;4]> {
         to.blit(&Self::S, x, y, style)
     }
 
     #[inline]
-    fn draw_vertical (&self, to: &mut Tui, style: Option<Style>) -> Usually<Rect> {
+    fn draw_vertical (&self, to: &mut Tui, style: Option<Style>) -> Usually<[u16;4]> {
         let area = to.area();
         let style = style.or_else(||self.style_vertical());
-        let Rect { x, y, width, height } = area;
-        for y in y..(y+height).saturating_sub(1) {
+        let [x, x2, y, y2] = area.lrtb();
+        for y in y..y2.saturating_sub(1) {
             to.blit(&Self::W, x, y, style)?;
-            to.blit(&Self::E, x + width - 1, y, style)?;
+            to.blit(&Self::E, x2.saturating_sub(1), y, style)?;
         }
         Ok(area)
     }
 
     #[inline]
-    fn draw_corners (&self, to: &mut Tui, style: Option<Style>) -> Usually<Rect> {
+    fn draw_corners (&self, to: &mut Tui, style: Option<Style>) -> Usually<[u16;4]> {
         let area = to.area();
         let style = style.or_else(||self.style_corners());
-        let Rect { x, y, width, height } = area;
+        let [x, y, width, height] = area.xywh();
         if width > 0 && height > 0 {
             to.blit(&Self::NW, x, y, style)?;
             to.blit(&Self::NE, x + width - 1, y, style)?;

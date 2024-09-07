@@ -1,7 +1,7 @@
 use crate::*;
 
 impl<'a> Render<Tui> for Layered<'a, Tui> {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
         for layer in self.0.0.iter() {
             layer.render(to)?;
@@ -11,14 +11,14 @@ impl<'a> Render<Tui> for Layered<'a, Tui> {
 }
 
 impl<'a> Render<Tui> for Split<'a, Tui> {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         Ok(Some(self.render_areas(to)?.0))
     }
 }
 
 // TODO
 impl<'a> Split<'a, Tui> {
-    pub fn render_areas (&self, to: &mut Tui) -> Usually<(Rect, Vec<Option<Rect>>)> {
+    pub fn render_areas (&self, to: &mut Tui) -> Usually<([u16;4], Vec<Option<[u16;4]>>)> {
         let area = to.area();
         let mut w = 0u16;
         let mut h = 0u16;
@@ -31,12 +31,12 @@ impl<'a> Split<'a, Tui> {
                     }
                     let result = Offset::Y(h, component).render(to)?;
                     areas.push(result);
-                    if let Some(Rect { width, height, .. }) = result {
+                    if let Some([_, _, width, height]) = result {
                         h += height;
                         w = w.max(width)
                     }
                 }
-                Rect { x: area.x(), y: area.y(), width: w, height: h }
+                [area.x(), area.y(), w, h]
             },
             Direction::Right => {
                 for component in self.items.0.iter() {
@@ -45,12 +45,12 @@ impl<'a> Split<'a, Tui> {
                     }
                     let result = Offset::X(w, component).render(to)?;
                     areas.push(result);
-                    if let Some(Rect { width, height, .. }) = result {
+                    if let Some([_, _, width, height]) = result {
                         w += width;
                         h = h.max(height)
                     }
                 }
-                Rect { x: area.x(), y: area.y(), width: w, height: h }
+                [area.x(), area.y(), w, h]
             },
             _ => todo!()
         }, areas))
