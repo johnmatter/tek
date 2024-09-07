@@ -74,7 +74,7 @@ impl<E: Engine> ArrangerStandalone<E> {
 }
 
 impl Render<Tui> for ArrangerStandalone<Tui> {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
         let sequencer = self.arranger.sequencer();
         let result = Split::down()

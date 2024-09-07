@@ -32,7 +32,7 @@ impl ArrangerRenameModal {
     }
 }
 impl Render<Tui> for ArrangerRenameModal {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
         let y = area.y + area.height / 2;
         let bg_area = Rect {

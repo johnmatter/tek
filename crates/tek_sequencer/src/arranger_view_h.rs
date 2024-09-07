@@ -1,6 +1,6 @@
 use crate::*;
 
-pub fn draw (state: &Arranger<Tui>, to: &mut Tui) -> Perhaps<Rect> {
+pub fn draw (state: &Arranger<Tui>, to: &mut Tui) -> Perhaps<[u16;4]> {
     let mut area = to.area();
     area.height = area.height.min((2 + state.tracks.len() * 2) as u16);
     let tracks = state.tracks.as_slice();
@@ -20,7 +20,7 @@ pub fn draw (state: &Arranger<Tui>, to: &mut Tui) -> Perhaps<Rect> {
 struct TrackNameColumn<'a>(&'a [Sequencer], ArrangerFocus);
 
 impl<'a> Render<Tui> for TrackNameColumn<'a> {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let Self(tracks, selected) = self;
         let mut area = to.area();
         let yellow = Some(Style::default().yellow().bold().not_dim());
@@ -47,7 +47,7 @@ impl<'a> Render<Tui> for TrackNameColumn<'a> {
 struct TrackMonitorColumn<'a>(&'a [Sequencer]);
 
 impl<'a> Render<Tui> for TrackMonitorColumn<'a> {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let Self(tracks) = self;
         let mut area = to.area();
         let on  = Some(Style::default().not_dim().green().bold());
@@ -75,7 +75,7 @@ impl<'a> Render<Tui> for TrackMonitorColumn<'a> {
 struct TrackRecordColumn<'a>(&'a [Sequencer]);
 
 impl<'a> Render<Tui> for TrackRecordColumn<'a> {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let Self(tracks) = self;
         let mut area = to.area();
         let on  = Some(Style::default().not_dim().red().bold());
@@ -103,7 +103,7 @@ impl<'a> Render<Tui> for TrackRecordColumn<'a> {
 struct TrackOverdubColumn<'a>(&'a [Sequencer]);
 
 impl<'a> Render<Tui> for TrackOverdubColumn<'a> {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let Self(tracks) = self;
         let mut area = to.area();
         let on  = Some(Style::default().not_dim().yellow().bold());
@@ -134,7 +134,7 @@ impl<'a> Render<Tui> for TrackOverdubColumn<'a> {
 struct TrackEraseColumn<'a>(&'a [Sequencer]);
 
 impl<'a> Render<Tui> for TrackEraseColumn<'a> {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let Self(tracks) = self;
         let mut area = to.area();
         let off = Some(Style::default().dim());
@@ -160,7 +160,7 @@ impl<'a> Render<Tui> for TrackEraseColumn<'a> {
 struct TrackGainColumn<'a>(&'a [Sequencer]);
 
 impl<'a> Render<Tui> for TrackGainColumn<'a> {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let Self(tracks) = self;
         let mut area = to.area();
         let off = Some(Style::default().dim());
@@ -186,11 +186,11 @@ impl<'a> Render<Tui> for TrackGainColumn<'a> {
 struct TrackScenesColumn<'a>(&'a [Sequencer], &'a [Scene], ArrangerFocus);
 
 impl<'a> Render<Tui> for TrackScenesColumn<'a> {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let Self(tracks, scenes, selected) = self;
         let area = to.area();
         let mut x2 = 0;
-        let Rect { x, y, height, .. } = area;
+        let [x, y, _, height] = area;
         for (scene_index, scene) in scenes.iter().enumerate() {
             let active_scene = selected.scene() == Some(scene_index);
             let sep = Some(if active_scene {
@@ -222,6 +222,6 @@ impl<'a> Render<Tui> for TrackScenesColumn<'a> {
             }
             x2 = x2 + x3 + 1;
         }
-        Ok(Some(Rect { x, y, height, width: x2 }))
+        Ok(Some([x, y, x2, height]))
     }
 }

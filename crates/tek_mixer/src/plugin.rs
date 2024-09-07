@@ -16,9 +16,9 @@ impl Handle<Tui> for Plugin {
 }
 process!(Plugin = Plugin::process);
 impl Render<Tui> for Plugin {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
-        let Rect { x, y, height, .. } = area;
+        let [x, y, _, height] = area;
         let mut width = 20u16;
         match &self.plugin {
             Some(PluginKind::LV2(LV2Plugin { port_list, instance, .. })) => {
@@ -48,8 +48,8 @@ impl Render<Tui> for Plugin {
             },
             _ => {}
         };
-        draw_header(self, to, area.x, area.y, width)?;
-        Ok(Some(Rect { width, ..to.area() }))
+        draw_header(self, to, x, y, width)?;
+        Ok(Some([x, y, width, height]))
     }
 }
 

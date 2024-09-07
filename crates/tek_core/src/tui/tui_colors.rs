@@ -4,7 +4,7 @@ pub struct FillBg(pub Color);
 
 impl Render<Tui> for FillBg {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
-        to.fill_bg(to.area(), self.0);
+        to.fill_bg(to.area, self.0);
         Ok(Some(to.area))
     }
 }

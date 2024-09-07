@@ -23,7 +23,7 @@ pub struct AddSampleModal {
 exit!(AddSampleModal);
 
 impl Render<Tui> for AddSampleModal {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
         to.make_dim();
         let area = center_box(

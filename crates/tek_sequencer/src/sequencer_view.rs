@@ -1,7 +1,7 @@
 use crate::*;
 
 impl<'a> Render<Tui> for Sequencer {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         self.horizontal_draw(to)?;
         if self.focused && self.entered {
             Corners(Style::default().green().not_dim()).draw(to)?;

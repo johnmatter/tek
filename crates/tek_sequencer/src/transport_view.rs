@@ -3,7 +3,7 @@ use crate::*;
 const CORNERS: Corners = Corners(NOT_DIM_GREEN);
 
 impl Render<Tui> for TransportToolbar {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let mut area = to.area();
         area.height = 2;
         let area = Split::right()
@@ -22,9 +22,9 @@ impl Render<Tui> for TransportToolbar {
 }
 
 impl Render<Tui> for TransportPlayPauseButton {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
-        let Rect { x, y, .. } = area;
+        let [x, y, ..] = area;
         let Self { value, focused } = &self;
         let style = Some(match value {
             Some(TransportState::Stopped)  => GRAY_DIM.bold(),
@@ -51,9 +51,9 @@ impl Render<Tui> for TransportPlayPauseButton {
 }
 
 impl Render<Tui> for TransportBPM {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
-        let Rect { x, y, .. } = area;
+        let [x, y, ..] = area;
         let Self { value, focused } = self;
         to.blit(&"BPM", x, y, Some(NOT_DIM))?;
         let bpm = format!("{}.{:03}", value, (value * 1000.0) % 1000.0);
@@ -70,8 +70,8 @@ impl Render<Tui> for TransportBPM {
 }
 
 impl Render<Tui> for TransportQuantize {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
-        let Rect { x, y, .. } = to.area();
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
+        let [x, y, ..] = to.area();
         let Self { value, focused } = self;
         to.blit(&"QUANT", x, y, Some(NOT_DIM))?;
         let name = ppq_to_name(*value as usize);
@@ -88,8 +88,8 @@ impl Render<Tui> for TransportQuantize {
 }
 
 impl Render<Tui> for TransportSync {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
-        let Rect { x, y, .. } = to.area();
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
+        let [x, y, ..] = to.area();
         let Self { value, focused } = self;
         to.blit(&"SYNC", x, y, Some(NOT_DIM))?;
         let name = ppq_to_name(*value as usize);
@@ -106,8 +106,8 @@ impl Render<Tui> for TransportSync {
 }
 
 impl Render<Tui> for TransportClock {
-    fn render (&self, to: &mut Tui) -> Perhaps<Rect> {
-        let Rect { x, y, width, .. } = to.area();
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
+        let [x, y, width, _] = to.area();
         let Self { frame: _frame, pulse, ppq, usecs, focused } = self;
         let (beats, pulses)    = if *ppq > 0 { (pulse / ppq, pulse % ppq) } else { (0, 0) };
         let (bars, beats)      = ((beats / 4) + 1, (beats % 4) + 1);
