@@ -27,6 +27,16 @@ impl<'a, E: Engine> Render<E> for Box<dyn Render<E> + 'a> {
         (**self).render(to)
     }
 }
+impl<'a, E: Engine> Render<E> for Box<dyn Layout<E> + 'a> {
+    fn render (&self, to: &mut E) -> Perhaps<E::Rendered> {
+        (**self).render(to)
+    }
+}
+impl<'a, E: Engine> Render<E> for Box<dyn Component<E> + 'a> {
+    fn render (&self, to: &mut E) -> Perhaps<E::Rendered> {
+        (**self).render(to)
+    }
+}
 
 /// Immutable references can be rendered.
 impl<R, E: Engine> Render<E> for &R where R: Render<E> {

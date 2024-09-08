@@ -4,4 +4,5 @@ members = [
   "crates/tek_core",
   "crates/tek_mixer",
   "crates/tek_sequencer",
+  "crates/tek_test",
 ]

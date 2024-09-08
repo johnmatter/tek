@@ -13,7 +13,7 @@ pub trait Engine: Sized {
 
     /// Unit of distance.
     type Unit: Number;
-    type Area: Area<Self::Unit> + From<[Self::Unit;4]>;
+    type Area: Area<Self::Unit> + From<[Self::Unit;4]> + Debug;
 
     type HandleInput;
     type Handled;

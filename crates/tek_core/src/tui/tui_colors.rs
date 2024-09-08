@@ -33,9 +33,14 @@ impl Render<Tui> for Styled<&str> {
 
 pub struct FillBg(pub Color);
 
+impl Layout<Tui> for FillBg {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        Ok(Some(area))
+    }
+}
 impl Render<Tui> for FillBg {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
-        to.fill_bg(to.area, self.0);
+        to.fill_bg(to.area(), self.0);
         Ok(Some(to.area))
     }
 }

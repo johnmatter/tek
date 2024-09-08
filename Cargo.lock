@@ -2547,6 +2547,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "tek_test"
+version = "0.1.0"
+dependencies = [
+ "tek_core",
+ "tek_mixer",
+ "tek_sequencer",
+]
+
+[[package]]
 name = "thiserror"
 version = "1.0.61"
 source = "registry+https://github.com/rust-lang/crates.io-index"

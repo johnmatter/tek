@@ -79,7 +79,7 @@ impl Tui {
         let _input_thread = {
             let engine = engine.clone();
             let state  = state.clone();
-            let poll   = Duration::from_millis(100);
+            let poll   = Duration::from_millis(20);
             spawn(move || loop {
                 if ::crossterm::event::poll(poll).is_ok() {
                     let event = TuiEvent::Input(::crossterm::event::read().unwrap());

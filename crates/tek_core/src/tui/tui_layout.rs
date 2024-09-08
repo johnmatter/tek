@@ -1,12 +1,29 @@
 use crate::*;
 
+impl<'a> Layout<Tui> for Layers<'a, Tui> {
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        let [x, y, ..] = area;
+        let mut w = 0;
+        let mut h = 0;
+        for layer in self.0.iter() {
+            if let Some(layer_area) = layer.layout(area)? {
+                w = w.max(layer_area.w());
+                h = h.max(layer_area.h());
+            }
+        }
+        Ok(Some([x, y, w, h]))
+    }
+}
 impl<'a> Render<Tui> for Layers<'a, Tui> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
-        let area = to.area();
-        for layer in self.0.iter() {
-            layer.render(to)?;
-        }
-        Ok(Some(area))
+        self.layout(to.area())?
+            .map(|area| {
+                for layer in self.0.iter() {
+                    layer.render(to.with_rect(area))?;
+                }
+                Ok(area)
+            })
+            .transpose()
     }
 }
 
@@ -20,18 +37,16 @@ impl<'a> Render<Tui> for Layered<'a, Tui> {
     }
 }
 
-impl<'a> Render<Tui> for Split<'a, Tui> {
-    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
-        Ok(Some(self.render_areas(to)?.0))
-    }
-}
-
 impl<'a> Layout<Tui> for Split<'a, Tui> {
     fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
         todo!()
     }
 }
-
+impl<'a> Render<Tui> for Split<'a, Tui> {
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
+        Ok(Some(self.render_areas(to)?.0))
+    }
+}
 // TODO
 impl<'a> Split<'a, Tui> {
     pub fn render_areas (&self, to: &mut Tui) -> Usually<([u16;4], Vec<Option<[u16;4]>>)> {
@@ -73,7 +88,7 @@ impl<'a> Split<'a, Tui> {
     }
 }
 
-impl<L: Layout<Tui>> Layout<Tui> for Align<L> where Self: Render<Tui> {
+impl<T: Render<Tui> + Layout<Tui>> Layout<Tui> for Align<T> {
     fn layout (&self, outer_area: [u16;4]) -> Perhaps<[u16;4]> {
         Ok(match self {
             Self::Center(inner) => inner,
@@ -106,7 +121,7 @@ impl<L: Layout<Tui>> Layout<Tui> for Align<L> where Self: Render<Tui> {
     }
 }
 
-impl<R: Render<Tui> + Layout<Tui>> Render<Tui> for Align<R> {
+impl<T: Render<Tui> + Layout<Tui>> Render<Tui> for Align<T> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         self.layout(to.area())?
             .map(|area|to.with_area(area.x(), area.y(), area.w(), area.h()))

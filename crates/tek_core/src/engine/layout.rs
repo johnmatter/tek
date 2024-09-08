@@ -14,9 +14,24 @@ pub fn center_box (area: [u16;4], w: u16, h: u16) -> [u16;4] {
 pub trait Layout<E: Engine>: Render<E> {
     fn layout (&self, area: E::Area) -> Perhaps<E::Area>;
 }
+impl<'a, E: Engine> Layout<E> for Box<dyn Layout<E> + 'a> {
+    fn layout (&self, area: E::Area) -> Perhaps<E::Area> {
+        (**self).layout(area)
+    }
+}
+impl<'a, E: Engine> Layout<E> for Box<dyn Component<E> + 'a> {
+    fn layout (&self, area: E::Area) -> Perhaps<E::Area> {
+        (**self).layout(area)
+    }
+}
 impl<E: Engine, T: Layout<E>> Layout<E> for &T {
     fn layout (&self, area: E::Area) -> Perhaps<E::Area> {
         (*self).layout(area)
+    }
+}
+impl<E: Engine, T: Layout<E>> Layout<E> for &mut T {
+    fn layout (&self, area: E::Area) -> Perhaps<E::Area> {
+        (**self).layout(area)
     }
 }
 impl<E: Engine, T: Layout<E>> Layout<E> for Option<T> {
@@ -127,6 +142,7 @@ impl<E: Engine, L: Layout<E>> Layout<E> for Offset<E::Unit, L> {
 
 impl<E: Engine, R: Render<E> + Layout<E>> Render<E> for Min<E::Unit, R> {
     fn render (&self, to: &mut E) -> Perhaps<E::Rendered> {
+        // 🡘  🡙 ←🡙→
         self.layout(to.area())?
             .map(|area|to.with_area(area.x(), area.y(), area.w(), area.h()))
             .map(|to|match self {
