@@ -13,7 +13,7 @@ impl<'a, E: Engine> Widget for Collected<'a, E> {
             Self::Ref(inner) => (*inner).layout(area),
         }
     }
-    fn render (&self, to: &mut E) -> Perhaps<E::Rendered> {
+    fn render (&self, to: &mut E) -> Perhaps<E::Area> {
         match self {
             Self::Box(inner) => (*inner).render(to),
             Self::Ref(inner) => (*inner).render(to),

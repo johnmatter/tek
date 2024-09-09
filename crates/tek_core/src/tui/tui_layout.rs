@@ -14,8 +14,8 @@ impl<'a> Widget for Split<'a, Tui> {
 impl<'a> Split<'a, Tui> {
     pub fn render_areas (&self, to: &mut Tui) -> Usually<([u16;4], Vec<Option<[u16;4]>>)> {
         let area = to.area();
-        let mut w = 0u16;
-        let mut h = 0u16;
+        let mut w = 0;
+        let mut h = 0;
         let mut areas = vec![];
         Ok((match self.direction {
             Direction::Down => {
