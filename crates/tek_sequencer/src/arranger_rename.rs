@@ -13,16 +13,18 @@ impl Arranger<Tui> {
     }
 }
 /// Appears on first run (i.e. if state dir is missing).
-pub struct ArrangerRenameModal {
+pub struct ArrangerRenameModal<E: Engine> {
+    _engine: std::marker::PhantomData<E>,
     done:   bool,
     target: ArrangerFocus,
     value:  String,
     result: Arc<RwLock<String>>,
     cursor: usize
 }
-impl ArrangerRenameModal {
+impl<E: Engine> ArrangerRenameModal<E> {
     pub fn new (target: ArrangerFocus, value: &Arc<RwLock<String>>) -> Self {
         Self {
+            _engine: Default::default(),
             done: false,
             target,
             value:  value.read().unwrap().clone(),
@@ -31,7 +33,11 @@ impl ArrangerRenameModal {
         }
     }
 }
-impl Render<Tui> for ArrangerRenameModal {
+impl Widget for ArrangerRenameModal<Tui> {
+    type Engine = Tui;
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        todo!()
+    }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
         let y = area.y() + area.h() / 2;
@@ -53,7 +59,7 @@ impl Render<Tui> for ArrangerRenameModal {
         Ok(Some(area))
     }
 }
-impl Handle<Tui> for ArrangerRenameModal {
+impl Handle<Tui> for ArrangerRenameModal<Tui> {
     fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
         match from.event() {
             TuiEvent::Input(Event::Key(k)) => {
@@ -91,16 +97,11 @@ impl Handle<Tui> for ArrangerRenameModal {
         }
     }
 }
-impl Exit for ArrangerRenameModal {
+impl<E: Engine + Send> Exit for ArrangerRenameModal<E> {
     fn exited (&self) -> bool {
         self.done
     }
     fn exit (&mut self) {
         self.done = true
-    }
-}
-impl Layout<Tui> for ArrangerRenameModal {
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
-        todo!()
     }
 }

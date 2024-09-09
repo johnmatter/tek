@@ -30,12 +30,13 @@ impl<E: Engine> Process for Mixer<E> {
         Control::Continue
     }
 }
-impl Render<Tui> for Mixer<Tui> {
-    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
+impl Content for Mixer<Tui> {
+    type Engine = Tui;
+    fn content (&self) -> impl Widget<Engine = Tui> {
         let mut tracks = Split::right();
         for channel in self.tracks.iter() {
             tracks = tracks.add_ref(channel)
         }
-        tracks.render(to)
+        tracks
     }
 }

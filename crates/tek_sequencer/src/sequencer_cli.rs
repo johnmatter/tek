@@ -14,7 +14,7 @@ pub struct SequencerCli {
     #[arg(short, long)] transport: Option<bool>
 }
 
-impl Sequencer {
+impl Sequencer<Tui> {
     pub fn from_args () -> Self {
         let args = SequencerCli::parse();
         let mut seq = Self::new("");

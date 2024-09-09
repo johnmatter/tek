@@ -17,15 +17,13 @@ pub fn draw (state: &Arranger<Tui>, to: &mut Tui) -> Perhaps<[u16;4]> {
     ]).render(to.with_rect(area))
 }
 
-struct TrackNameColumn<'a>(&'a [Sequencer], ArrangerFocus);
+struct TrackNameColumn<'a>(&'a [Sequencer<Tui>], ArrangerFocus);
 
-impl<'a> Layout<Tui> for TrackNameColumn<'a> {
+impl<'a> Widget for TrackNameColumn<'a> {
+    type Engine = Tui;
     fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
         todo!()
     }
-}
-
-impl<'a> Render<Tui> for TrackNameColumn<'a> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         todo!();
         //let Self(tracks, selected) = self;
@@ -51,15 +49,13 @@ impl<'a> Render<Tui> for TrackNameColumn<'a> {
     }
 }
 
-struct TrackMonitorColumn<'a>(&'a [Sequencer]);
+struct TrackMonitorColumn<'a>(&'a [Sequencer<Tui>]);
 
-impl<'a> Layout<Tui> for TrackMonitorColumn<'a> {
+impl<'a> Widget for TrackMonitorColumn<'a> {
+    type Engine = Tui;
     fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
         todo!()
     }
-}
-
-impl<'a> Render<Tui> for TrackMonitorColumn<'a> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         todo!();
         //let Self(tracks) = self;
@@ -86,15 +82,13 @@ impl<'a> Render<Tui> for TrackMonitorColumn<'a> {
     }
 }
 
-struct TrackRecordColumn<'a>(&'a [Sequencer]);
+struct TrackRecordColumn<'a>(&'a [Sequencer<Tui>]);
 
-impl<'a> Layout<Tui> for TrackRecordColumn<'a> {
+impl<'a> Widget for TrackRecordColumn<'a> {
+    type Engine = Tui;
     fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
         todo!()
     }
-}
-
-impl<'a> Render<Tui> for TrackRecordColumn<'a> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         todo!();
         //let Self(tracks) = self;
@@ -121,15 +115,13 @@ impl<'a> Render<Tui> for TrackRecordColumn<'a> {
     }
 }
 
-struct TrackOverdubColumn<'a>(&'a [Sequencer]);
+struct TrackOverdubColumn<'a>(&'a [Sequencer<Tui>]);
 
-impl<'a> Layout<Tui> for TrackOverdubColumn<'a> {
+impl<'a> Widget for TrackOverdubColumn<'a> {
+    type Engine = Tui;
     fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
         todo!()
     }
-}
-
-impl<'a> Render<Tui> for TrackOverdubColumn<'a> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         todo!();
         //let Self(tracks) = self;
@@ -159,15 +151,13 @@ impl<'a> Render<Tui> for TrackOverdubColumn<'a> {
     }
 }
 
-struct TrackEraseColumn<'a>(&'a [Sequencer]);
+struct TrackEraseColumn<'a>(&'a [Sequencer<Tui>]);
 
-impl<'a> Layout<Tui> for TrackEraseColumn<'a> {
+impl<'a> Widget for TrackEraseColumn<'a> {
+    type Engine = Tui;
     fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
         todo!()
     }
-}
-
-impl<'a> Render<Tui> for TrackEraseColumn<'a> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         todo!();
         //let Self(tracks) = self;
@@ -192,15 +182,13 @@ impl<'a> Render<Tui> for TrackEraseColumn<'a> {
     }
 }
 
-struct TrackGainColumn<'a>(&'a [Sequencer]);
+struct TrackGainColumn<'a>(&'a [Sequencer<Tui>]);
 
-impl<'a> Layout<Tui> for TrackGainColumn<'a> {
+impl<'a> Widget for TrackGainColumn<'a> {
+    type Engine = Tui;
     fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
         todo!()
     }
-}
-
-impl<'a> Render<Tui> for TrackGainColumn<'a> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         todo!();
         //let Self(tracks) = self;
@@ -225,15 +213,13 @@ impl<'a> Render<Tui> for TrackGainColumn<'a> {
     }
 }
 
-struct TrackScenesColumn<'a>(&'a [Sequencer], &'a [Scene], ArrangerFocus);
+struct TrackScenesColumn<'a>(&'a [Sequencer<Tui>], &'a [Scene], ArrangerFocus);
 
-impl<'a> Layout<Tui> for TrackScenesColumn<'a> {
+impl<'a> Widget for TrackScenesColumn<'a> {
+    type Engine = Tui;
     fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
         todo!()
     }
-}
-
-impl<'a> Render<Tui> for TrackScenesColumn<'a> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let Self(tracks, scenes, selected) = self;
         let area = to.area();

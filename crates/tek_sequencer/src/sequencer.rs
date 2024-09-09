@@ -2,14 +2,14 @@ use crate::*;
 use tek_core::Direction;
 
 /// Phrase editor.
-pub struct Sequencer {
+pub struct Sequencer<E: Engine> {
     pub name:      Arc<RwLock<String>>,
     pub mode:      bool,
     pub focused:   bool,
     pub entered:   bool,
 
     pub phrase:    Option<Arc<RwLock<Phrase>>>,
-    pub transport: Option<Arc<RwLock<TransportToolbar>>>,
+    pub transport: Option<Arc<RwLock<TransportToolbar<E>>>>,
     pub buffer:    BigBuffer,
     pub keys:      Buffer,
     /// Highlight input keys
@@ -43,7 +43,7 @@ pub struct Sequencer {
     pub notes_out:  [bool;128],
 }
 
-impl Sequencer {
+impl<E: Engine> Sequencer<E> {
     pub fn new (name: &str) -> Self {
         Self {
             name:         Arc::new(RwLock::new(name.into())),

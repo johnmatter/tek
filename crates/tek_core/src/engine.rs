@@ -6,7 +6,7 @@ pub trait App<T: Engine> {
 }
 
 /// Platform backend.
-pub trait Engine: Sized {
+pub trait Engine: Send + Sync + Sized {
     fn setup (&mut self) -> Usually<()> { Ok(()) }
     fn exited (&self) -> bool;
     fn teardown (&mut self) -> Usually<()> { Ok(()) }

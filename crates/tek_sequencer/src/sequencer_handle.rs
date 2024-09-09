@@ -1,6 +1,6 @@
 use crate::*;
 
-impl Handle<Tui> for Sequencer {
+impl Handle<Tui> for Sequencer<Tui> {
     fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
         match from.event() {
             // NONE, "seq_cursor_up",    "move cursor up", |sequencer: &mut Sequencer| {

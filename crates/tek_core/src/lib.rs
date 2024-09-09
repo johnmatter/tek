@@ -9,6 +9,7 @@ pub use once_cell::sync::Lazy;
 pub use std::sync::atomic::{Ordering, AtomicBool};
 pub use std::rc::Rc;
 pub use std::cell::RefCell;
+pub use std::marker::PhantomData;
 pub(crate) use std::error::Error;
 pub(crate) use std::io::{stdout};
 pub(crate) use std::thread::{spawn, JoinHandle};

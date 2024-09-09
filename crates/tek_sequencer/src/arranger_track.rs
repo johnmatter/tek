@@ -4,10 +4,10 @@ use super::Arranger;
 
 /// Track management methods
 impl<E: Engine> Arranger<E> {
-    pub fn track (&self) -> Option<&Sequencer> {
+    pub fn track (&self) -> Option<&Sequencer<E>> {
         self.selected.track().map(|t|self.tracks.get(t)).flatten()
     }
-    pub fn track_mut (&mut self) -> Option<&mut Sequencer> {
+    pub fn track_mut (&mut self) -> Option<&mut Sequencer<E>> {
         self.selected.track().map(|t|self.tracks.get_mut(t)).flatten()
     }
     pub fn track_next (&mut self) {
@@ -16,7 +16,7 @@ impl<E: Engine> Arranger<E> {
     pub fn track_prev (&mut self) {
         self.selected.track_prev()
     }
-    pub fn track_add (&mut self, name: Option<&str>) -> Usually<&mut Sequencer> {
+    pub fn track_add (&mut self, name: Option<&str>) -> Usually<&mut Sequencer<E>> {
         self.tracks.push(name.map_or_else(
             || Sequencer::new(&self.track_default_name()),
             |name| Sequencer::new(name),
@@ -32,13 +32,13 @@ impl<E: Engine> Arranger<E> {
     }
 }
 
-pub fn track_name_max_len (tracks: &[Sequencer]) -> usize {
+pub fn track_name_max_len <E: Engine> (tracks: &[Sequencer<E>]) -> usize {
     tracks.iter()
         .map(|s|s.name.read().unwrap().len())
         .fold(0, usize::max)
 }
 
-pub fn track_clip_name_lengths (tracks: &[Sequencer]) -> Vec<(usize, usize)> {
+pub fn track_clip_name_lengths <E: Engine> (tracks: &[Sequencer<E>]) -> Vec<(usize, usize)> {
     let mut total = 0;
     let mut lengths: Vec<(usize, usize)> = tracks.iter().map(|track|{
         let len = 4 + track.phrases

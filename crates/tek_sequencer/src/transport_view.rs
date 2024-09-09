@@ -2,34 +2,26 @@ use crate::*;
 
 const CORNERS: Corners = Corners(NOT_DIM_GREEN);
 
-impl Layout<Tui> for TransportToolbar {
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
-        Ok(Some([area.x(), area.y(), area.w(), 2]))
-    }
-}
-
-impl Render<Tui> for TransportToolbar {
-    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
+impl Content for TransportToolbar<Tui> {
+    type Engine = Tui;
+    fn content (&self) -> impl Widget<Engine = Tui> {
         Split::right()
             .add_ref(&self.playing)
             .add_ref(&self.bpm)
             .add_ref(&self.quant)
             .add_ref(&self.sync)
             .add_ref(&self.clock)
-            .render(to.with_rect(self.layout(to.area())?.unwrap()))
     }
 }
 
-impl Layout<Tui> for TransportPlayPauseButton {
+impl Widget for TransportPlayPauseButton<Tui> {
+    type Engine = Tui;
     fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
         area.expect_min(10, 1)?;
         Ok(Some([area.x(), area.y(), 10, 1]))
     }
-}
-
-impl Render<Tui> for TransportPlayPauseButton {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
-        let Self { value, focused } = &self;
+        let Self { value, focused, .. } = &self;
         Layers(&[
             &focused.then_some(CORNERS),
             &Inset::W(1, Styled(match value {
@@ -70,18 +62,16 @@ impl Render<Tui> for TransportPlayPauseButton {
     }
 }
 
-impl Layout<Tui> for TransportBPM {
+impl Widget for TransportBPM<Tui> {
+    type Engine = Tui;
     fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
         area.expect_min(10, 1)?;
         Ok(Some([area.x(), area.y(), 10, 1]))
     }
-}
-
-impl Render<Tui> for TransportBPM {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
         let [x, y, ..] = area;
-        let Self { value, focused } = self;
+        let Self { value, focused, .. } = self;
         to.blit(&"BPM", x, y, Some(NOT_DIM))?;
         let bpm = format!("{}.{:03}", value, (value * 1000.0) % 1000.0);
         to.blit(&bpm, x, y + 1, Some(NOT_DIM_BOLD))?;
@@ -96,17 +86,15 @@ impl Render<Tui> for TransportBPM {
     }
 }
 
-impl Layout<Tui> for TransportQuantize {
+impl Widget for TransportQuantize<Tui> {
+    type Engine = Tui;
     fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
         area.expect_min(10, 1)?;
         Ok(Some([area.x(), area.y(), 10, 1]))
     }
-}
-
-impl Render<Tui> for TransportQuantize {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let [x, y, ..] = to.area();
-        let Self { value, focused } = self;
+        let Self { value, focused, .. } = self;
         to.blit(&"QUANT", x, y, Some(NOT_DIM))?;
         let name = ppq_to_name(*value as usize);
         let width = name.len() as u16;
@@ -121,17 +109,15 @@ impl Render<Tui> for TransportQuantize {
     }
 }
 
-impl Layout<Tui> for TransportSync {
+impl Widget for TransportSync<Tui> {
+    type Engine = Tui;
     fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
         area.expect_min(10, 1)?;
         Ok(Some([area.x(), area.y(), 10, 1]))
     }
-}
-
-impl Render<Tui> for TransportSync {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let [x, y, ..] = to.area();
-        let Self { value, focused } = self;
+        let Self { value, focused, .. } = self;
         to.blit(&"SYNC", x, y, Some(NOT_DIM))?;
         let name = ppq_to_name(*value as usize);
         let width = name.len() as u16;
@@ -146,17 +132,15 @@ impl Render<Tui> for TransportSync {
     }
 }
 
-impl Layout<Tui> for TransportClock {
+impl Widget for TransportClock<Tui> {
+    type Engine = Tui;
     fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
         area.expect_min(10, 1)?;
         Ok(Some([area.x(), area.y(), 20, 1]))
     }
-}
-
-impl Render<Tui> for TransportClock {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let [x, y, width, _] = to.area();
-        let Self { frame: _frame, pulse, ppq, usecs, focused } = self;
+        let Self { frame: _frame, pulse, ppq, usecs, focused, .. } = self;
         let (beats, pulses)    = if *ppq > 0 { (pulse / ppq, pulse % ppq) } else { (0, 0) };
         let (bars, beats)      = ((beats / 4) + 1, (beats % 4) + 1);
         let (seconds, msecs)   = (usecs / 1000000, usecs / 1000 % 1000);

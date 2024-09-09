@@ -1,11 +1,10 @@
 use crate::*;
 
-impl Layout<Tui> for Sequencer {
+impl Widget for Sequencer<Tui> {
+    type Engine = Tui;
     fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
         todo!()
     }
-}
-impl<'a> Render<Tui> for Sequencer {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         self.horizontal_draw(to)?;
         if self.focused && self.entered {
@@ -15,7 +14,7 @@ impl<'a> Render<Tui> for Sequencer {
     }
 }
 
-impl Sequencer {
+impl<E: Engine> Sequencer<E> {
     /// Select which pattern to display. This pre-renders it to the buffer at full resolution.
     pub fn show (&mut self, phrase: Option<&Arc<RwLock<Phrase>>>) -> Usually<()> {
         self.phrase = phrase.map(Clone::clone);
