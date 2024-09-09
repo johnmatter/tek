@@ -98,12 +98,11 @@ macro_rules! border {
             const SE: &'static str = $se;
             $($x)*
         }
-        impl Layout<Tui> for $T {
+        impl Widget for $T {
+            type Engine = Tui;
             fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
                 Ok(Some(area))
             }
-        }
-        impl Render<Tui> for $T {
             fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
                 self.draw(to)
             }

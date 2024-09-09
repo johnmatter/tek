@@ -1,7 +1,7 @@
 use crate::*;
 
 /// A component that may contain [Focusable] components.
-pub trait Focus <const N: usize, E: Engine>: Render<E> + Handle<E> {
+pub trait Focus <const N: usize, E: Engine>: Widget<Engine = E> + Handle<E> {
     fn focus (&self) -> usize;
     fn focus_mut (&mut self) -> &mut usize;
     fn focusable (&self) -> [&dyn Focusable<E>;N];
@@ -33,13 +33,13 @@ pub trait Focus <const N: usize, E: Engine>: Render<E> + Handle<E> {
 }
 
 /// A component that may be focused.
-pub trait Focusable<E: Engine>: Render<E> + Handle<E> {
+pub trait Focusable<E: Engine>: Widget<Engine = E> + Handle<E> {
     fn is_focused (&self) -> bool;
     fn set_focused (&mut self, focused: bool);
 }
 
 impl<F: Focusable<E>, E: Engine> Focusable<E> for Option<F>
-    where Option<F>: Render<E>
+    where Option<F>: Widget<Engine = E>
 {
     fn is_focused (&self) -> bool {
         match self {

@@ -1,14 +1,12 @@
 use crate::*;
 
-impl Layout<Tui> for &str {
+impl Widget for &str {
+    type Engine = Tui;
     fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
         let [x, y, ..] = area;
         // TODO: line breaks
         Ok(Some([x, y, self.len() as u16, 1]))
     }
-}
-
-impl Render<Tui> for &str {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = self.layout(to.area())?.unwrap();
         to.blit(&self, area.x(), area.y(), None)?;
@@ -16,15 +14,13 @@ impl Render<Tui> for &str {
     }
 }
 
-pub struct Styled<T: Layout<Tui>>(pub Option<Style>, pub T);
+pub struct Styled<T: Widget<Engine = Tui>>(pub Option<Style>, pub T);
 
-impl Layout<Tui> for Styled<&str> {
+impl Widget for Styled<&str> {
+    type Engine = Tui;
     fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
         Ok(Some([area.x(), area.y(), self.1.len() as u16, 1]))
     }
-}
-
-impl Render<Tui> for Styled<&str> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = self.layout(to.area())?.unwrap();
         Ok(Some([area.x(), area.y(), self.1.len() as u16, 1]))
@@ -33,12 +29,11 @@ impl Render<Tui> for Styled<&str> {
 
 pub struct FillBg(pub Color);
 
-impl Layout<Tui> for FillBg {
+impl Widget for FillBg {
+    type Engine = Tui;
     fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
         Ok(Some(area))
     }
-}
-impl Render<Tui> for FillBg {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         to.fill_bg(to.area(), self.0);
         Ok(Some(to.area))

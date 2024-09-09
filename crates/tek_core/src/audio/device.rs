@@ -16,7 +16,7 @@ impl<E: Engine> std::fmt::Debug for JackDevice<E> {
         f.debug_struct("JackDevice").field("ports", &self.ports).finish()
     }
 }
-impl<E: Engine> Render<E> for JackDevice<E> {
+impl<E: Engine> Widget for JackDevice<E> {
     fn render (&self, to: &mut E) -> Perhaps<E::Rendered> {
         self.state.read().unwrap().render(to)
     }
