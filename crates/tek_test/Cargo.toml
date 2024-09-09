@@ -5,5 +5,5 @@ version = "0.1.0"
 
 [dependencies]
 tek_core = { path = "../tek_core" }
-tek_mixer = { path = "../tek_mixer" }
+#tek_mixer = { path = "../tek_mixer" }
 tek_sequencer = { path = "../tek_sequencer" }

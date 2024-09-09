@@ -23,7 +23,7 @@ pub struct TransportToolbar<E: Engine> {
     pub clock:     TransportClock<E>,
 }
 impl<E: Engine> TransportToolbar<E> {
-    pub fn standalone () -> Usually<Arc<RwLock<Self>>> {
+    pub fn standalone () -> Usually<Arc<RwLock<Self>>> where Self: 'static {
         let mut transport = Self::new(None);
         transport.focused = true;
         let jack = JackClient::Inactive(

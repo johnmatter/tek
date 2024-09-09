@@ -53,7 +53,7 @@ impl<'a> Split<'a, Tui> {
     }
 }
 
-impl<'a> Widget for Layers<'a, Tui> {
+impl<'a, const N: usize> Widget for Layers<'a, Tui, N> {
     type Engine = Tui;
     fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
         let [x, y, ..] = area;

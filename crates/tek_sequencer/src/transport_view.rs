@@ -22,7 +22,7 @@ impl Widget for TransportPlayPauseButton<Tui> {
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let Self { value, focused, .. } = &self;
-        Layers(&[
+        Layers([
             &focused.then_some(CORNERS),
             &Inset::W(1, Styled(match value {
                 Some(TransportState::Stopped)  => Some(GRAY_DIM.bold()),

@@ -4,7 +4,7 @@ pub fn draw (state: &Arranger<Tui>, to: &mut Tui) -> Perhaps<[u16;4]> {
     let area = to.area();
     let area = [area.x(), area.y(), area.w(), area.h().min((2 + state.tracks.len() * 2) as u16)];
     let tracks = state.tracks.as_slice();
-    Layers(&[
+    Layers([
         &state.focused.then_some(FillBg(COLOR_BG0)),
         &Split::right()
             .add(TrackNameColumn(tracks, state.selected))

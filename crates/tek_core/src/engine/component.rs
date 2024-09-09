@@ -1,6 +1,6 @@
 use crate::*;
 
-pub trait Widget {
+pub trait Widget: Send + Sync {
     type Engine: Engine;
     fn layout (&self, to: <<Self as Widget>::Engine as Engine>::Area) ->
         Perhaps<<<Self as Widget>::Engine as Engine>::Area>;
@@ -71,7 +71,7 @@ impl<E: Engine, W: Widget<Engine = E>> Widget for Option<W> {
     }
 }
 
-pub trait Content {
+pub trait Content: Send + Sync {
     type Engine: Engine;
     fn content (&self) -> impl Widget<Engine = <Self as Content>::Engine>;
 }
