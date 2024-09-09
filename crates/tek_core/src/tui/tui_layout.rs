@@ -23,7 +23,8 @@ impl<'a> Split<'a, Tui> {
                     if h >= area.h() {
                         break
                     }
-                    let result = Offset::Y(h, component).render(to)?;
+                    let offset = Offset::Y(h, component as &dyn Widget<Engine = Tui>);
+                    let result = offset.render(to)?;
                     areas.push(result);
                     if let Some([_, _, width, height]) = result {
                         h += height;
@@ -37,7 +38,8 @@ impl<'a> Split<'a, Tui> {
                     if w >= area.x() {
                         break
                     }
-                    let result = Offset::X(w, component).render(to)?;
+                    let offset = Offset::X(w, component as &dyn Widget<Engine = Tui>);
+                    let result = offset.render(to)?;
                     areas.push(result);
                     if let Some([_, _, width, height]) = result {
                         w += width;

@@ -80,7 +80,7 @@ pub trait Content {
         //()
     //}
 //}
-impl<E: Engine, W> Widget for W where W: Content<Engine = E> {
+impl<E: Engine, W: Content<Engine = E>> Widget for W {
     type Engine = E;
     fn layout (&self, to: E::Area) -> Perhaps<E::Area> {
         self.content().layout(to)
