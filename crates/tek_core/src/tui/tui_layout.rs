@@ -1,32 +1,5 @@
 use crate::*;
 
-impl<'a> Layout<Tui> for Layers<'a, Tui> {
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
-        let [x, y, ..] = area;
-        let mut w = 0;
-        let mut h = 0;
-        for layer in self.0.iter() {
-            if let Some(layer_area) = layer.layout(area)? {
-                w = w.max(layer_area.w());
-                h = h.max(layer_area.h());
-            }
-        }
-        Ok(Some([x, y, w, h]))
-    }
-}
-impl<'a> Render<Tui> for Layers<'a, Tui> {
-    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
-        self.layout(to.area())?
-            .map(|area| {
-                for layer in self.0.iter() {
-                    layer.render(to.with_rect(area))?;
-                }
-                Ok(area)
-            })
-            .transpose()
-    }
-}
-
 impl<'a> Render<Tui> for Layered<'a, Tui> {
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
@@ -88,54 +61,56 @@ impl<'a> Split<'a, Tui> {
     }
 }
 
-impl<T: Render<Tui> + Layout<Tui>> Layout<Tui> for Align<T> {
-    fn layout (&self, outer_area: [u16;4]) -> Perhaps<[u16;4]> {
-        Ok(match self {
-            Self::Center(inner) => inner,
-            Self::NW(inner) => inner,
-            Self::N(inner)  => inner,
-            Self::NE(inner) => inner,
-            Self::W(inner)  => inner,
-            Self::E(inner)  => inner,
-            Self::SW(inner) => inner,
-            Self::S(inner)  => inner,
-            Self::SE(inner) => inner,
+impl<'a> Widget for Layers<'a, Tui> {
+    type Engine = Tui;
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        let [x, y, ..] = area;
+        let mut w = 0;
+        let mut h = 0;
+        for layer in self.0.iter() {
+            if let Some(layer_area) = layer.layout(area)? {
+                w = w.max(layer_area.w());
+                h = h.max(layer_area.h());
+            }
         }
-            .layout(outer_area)?
-            .map(|inner_area|match self {
-                Self::Center(_) => {
-                    let [_, _, w, h] = inner_area.xywh();
-                    let offset_x = (outer_area.w() - w) / 2;
-                    let offset_y = (outer_area.h() - h) / 2;
-                    [outer_area.x() + offset_x, outer_area.y() + offset_y, w, h]
-                },
-                Self::NW(_) => { todo!() },
-                Self::N(_)  => { todo!() },
-                Self::NE(_) => { todo!() },
-                Self::W(_)  => { todo!() },
-                Self::E(_)  => { todo!() },
-                Self::SW(_) => { todo!() },
-                Self::S(_)  => { todo!() },
-                Self::SE(_) => { todo!() },
-            }))
+        Ok(Some([x, y, w, h]))
+    }
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
+        self.layout(to.area())?
+            .map(|area| {
+                for layer in self.0.iter() {
+                    layer.render(to.with_rect(area))?;
+                }
+                Ok(area)
+            })
+            .transpose()
     }
 }
 
-impl<T: Render<Tui> + Layout<Tui>> Render<Tui> for Align<T> {
+impl<T: Widget<Engine = Tui>> Widget for Align<T> {
+    type Engine = Tui;
+    fn layout (&self, outer_area: [u16;4]) -> Perhaps<[u16;4]> {
+        Ok(self.inner().layout(outer_area)?.map(|inner_area|match self {
+            Self::Center(_) => {
+                let [_, _, w, h] = inner_area.xywh();
+                let offset_x = (outer_area.w() - w) / 2;
+                let offset_y = (outer_area.h() - h) / 2;
+                [outer_area.x() + offset_x, outer_area.y() + offset_y, w, h]
+            },
+            Self::NW(_) => { todo!() },
+            Self::N(_)  => { todo!() },
+            Self::NE(_) => { todo!() },
+            Self::W(_)  => { todo!() },
+            Self::E(_)  => { todo!() },
+            Self::SW(_) => { todo!() },
+            Self::S(_)  => { todo!() },
+            Self::SE(_) => { todo!() },
+        }))
+    }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         self.layout(to.area())?
             .map(|area|to.with_area(area.x(), area.y(), area.w(), area.h()))
-            .map(|to|match self {
-                Self::Center(inner) => inner,
-                Self::NW(inner) => inner,
-                Self::N(inner)  => inner,
-                Self::NE(inner) => inner,
-                Self::W(inner)  => inner,
-                Self::E(inner)  => inner,
-                Self::SW(inner) => inner,
-                Self::S(inner)  => inner,
-                Self::SE(inner) => inner,
-            }.render(to))
+            .map(|to|self.inner().render(to))
             .transpose()
             .map(|x|x.flatten())
     }

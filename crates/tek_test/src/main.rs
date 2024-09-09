@@ -24,7 +24,11 @@ impl Demo<Tui> {
         }));
         Self { index: 0, items }
     }
-    fn content <'a> (&'a self) -> impl Layout<Tui> + 'a {
+}
+
+impl<E: Engine> Content for Demo<E> {
+    type Engine = E;
+    fn content (&self) -> impl Widget<Engine = E> {
         Align::Center(Layers(&[
             &Outset::WH(2, 1, FillBg(Color::Rgb(0,128,128))),
             &Layers(&[
@@ -32,18 +36,6 @@ impl Demo<Tui> {
                 &Align::Center("...")
             ])
         ]))
-    }
-}
-
-impl Layout<Tui> for Demo<Tui> {
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
-        self.content().layout(area)
-    }
-}
-
-impl Render<Tui> for Demo<Tui> {
-    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
-        self.content().render(to)
     }
 }
 
@@ -62,7 +54,7 @@ impl Handle<Tui> for Demo<Tui> {
                 };
                 Ok(Some(true))
             },
-            _ =>  Ok(None)
+            _ => Ok(None)
         }
     }
 }
