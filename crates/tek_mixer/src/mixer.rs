@@ -33,10 +33,11 @@ impl<E: Engine> Audio for Mixer<E> {
 impl Content for Mixer<Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
-        let mut tracks = Split::right();
-        for channel in self.tracks.iter() {
-            tracks = tracks.add_ref(channel)
-        }
-        tracks
+        Split::right(|add| {
+            for channel in self.tracks.iter() {
+                add(channel)?;
+            }
+            Ok(())
+        })
     }
 }

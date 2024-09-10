@@ -1,55 +1,82 @@
 use crate::*;
 
-impl<'a> Widget for Split<'a, Tui> {
+impl<F> Widget for Split<Tui, F>
+where
+    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Widget<Engine = Tui>)->Usually<()>)->Usually<()>
+{
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
-        todo!()
-    }
-    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
-        Ok(Some(self.render_areas(to)?.0))
-    }
-}
-
-// TODO
-impl<'a> Split<'a, Tui> {
-    pub fn render_areas (&self, to: &mut Tui) -> Usually<([u16;4], Vec<Option<[u16;4]>>)> {
-        let area = to.area();
+    fn layout (&self, to: [u16;4]) -> Perhaps<[u16;4]> {
         let mut w = 0;
         let mut h = 0;
-        let mut areas = vec![];
-        Ok((match self.direction {
+        match self.1 {
             Direction::Down => {
-                for component in self.items.0.iter() {
-                    if h >= area.h() {
-                        break
+                (self.0)(&mut |component| {
+                    if h >= to.h() {
+                        return Ok(())
                     }
-                    let offset = Offset::Y(h, component as &dyn Widget<Engine = Tui>);
-                    let result = offset.render(to)?;
-                    areas.push(result);
-                    if let Some([_, _, width, height]) = result {
+                    if let Some([_, _, width, height]) = Offset::Y(
+                        h, component as &dyn Widget<Engine = Tui>
+                    ).layout(to)? {
                         h += height;
                         w = w.max(width)
                     }
-                }
-                [area.x(), area.y(), w, h]
+                    Ok(())
+                })?;
             },
             Direction::Right => {
-                for component in self.items.0.iter() {
-                    if w >= area.x() {
-                        break
+                (self.0)(&mut |component| {
+                    if w >= to.w() {
+                        return Ok(())
                     }
-                    let offset = Offset::X(w, component as &dyn Widget<Engine = Tui>);
-                    let result = offset.render(to)?;
-                    areas.push(result);
-                    if let Some([_, _, width, height]) = result {
+                    if let Some([_, _, width, height]) = Offset::X(
+                        w, component as &dyn Widget<Engine = Tui>
+                    ).layout(to)? {
                         w += width;
                         h = h.max(height)
                     }
-                }
-                [area.x(), area.y(), w, h]
+                    Ok(())
+                })?;
             },
             _ => todo!()
-        }, areas))
+        };
+        Ok(Some([to.x(), to.y(), w, h]))
+    }
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
+        let area = to.area();
+        let mut w = 0;
+        let mut h = 0;
+        match self.1 {
+            Direction::Down => {
+                (self.0)(&mut |component| {
+                    if h >= area.h() {
+                        return Ok(())
+                    }
+                    if let Some([_, _, width, height]) = Offset::Y(
+                        h, component as &dyn Widget<Engine = Tui>
+                    ).render(to)? {
+                        h += height;
+                        w = w.max(width)
+                    };
+                    Ok(())
+                })?;
+            },
+            Direction::Right => {
+                (self.0)(&mut |component| {
+                    if w >= area.w() {
+                        return Ok(())
+                    }
+                    if let Some([_, _, width, height]) = Offset::X(
+                        w, component as &dyn Widget<Engine = Tui>
+                    ).render(to)? {
+                        w += width;
+                        h = h.max(height)
+                    };
+                    Ok(())
+                })?;
+            },
+            _ => todo!()
+        };
+        Ok(Some([area.x(), area.y(), w, h]))
     }
 }
 

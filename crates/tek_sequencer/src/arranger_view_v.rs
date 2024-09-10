@@ -43,9 +43,10 @@ pub fn draw <'a, 'b> (
         add(&ColumnSeparators(offset, cols))?;
         add(&RowSeparators(rows))?;
         add(&CursorFocus(state.selected, offset, cols, rows))?;
-        add(&Split::down()
-            .add_ref(&TracksHeader(offset, cols, tracks))
-            .add_ref(&SceneRows(offset, cols, rows, tracks, scenes)))
+        add(&Split::right(|add|{
+            add(&TracksHeader(offset, cols, tracks))?;
+            add(&SceneRows(offset, cols, rows, tracks, scenes))
+        }))
     }).render(to.with_rect(area))
 }
 

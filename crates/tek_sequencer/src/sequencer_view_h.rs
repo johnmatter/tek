@@ -6,12 +6,13 @@ impl Sequencer<Tui> {
 
     pub(crate) fn horizontal_draw <'a> (&self, to: &mut Tui) -> Usually<()> {
         let area = to.area();
-        Split::down()
-            .add_ref(&SequenceName(&self))
-            .add_ref(&SequenceRange)
-            .add_ref(&SequenceLoopRange)
-            .add_ref(&SequenceNoteRange)
-            .render(to.with_area(area.x(), area.y(), 10, area.h()))?;
+        Split::down(|add|{
+            add(&SequenceName(&self))?;
+            add(&SequenceRange)?;
+            add(&SequenceLoopRange)?;
+            add(&SequenceNoteRange)?;
+            Ok(())
+        }).render(to.with_area(area.x(), area.y(), 10, area.h()))?;
         let area = [area.x() + 10, area.y(), area.w().saturating_sub(10), area.h().min(66)];
         Lozenge(Style::default().fg(Nord::BG2)).draw(to.with_rect(area))?;
         let area = [area.x() + 1, area.y(), area.w().saturating_sub(1), area.h()];

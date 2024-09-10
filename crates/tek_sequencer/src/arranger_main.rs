@@ -82,10 +82,12 @@ impl Widget for ArrangerStandalone<Tui> {
         let area = to.area();
         let sequencer = self.arranger.sequencer()
             .map(|t|t as &dyn Widget<Engine = Tui>);
-        let result = Split::down()
-            .add_ref(&self.transport)
-            .add_ref(&self.arranger)
-            .add_ref(&sequencer)
+        let result = Split::down(|add|{
+            add(&self.transport)?;
+            add(&self.arranger)?;
+            add(&sequencer)?;
+            Ok(())
+        })
             //.focus(Some(self.focus))
             .render(to)?;
         if let Some(ref modal) = self.arranger.modal {

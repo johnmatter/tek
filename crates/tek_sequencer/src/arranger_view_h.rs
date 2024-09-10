@@ -6,14 +6,16 @@ pub fn draw (state: &Arranger<Tui>, to: &mut Tui) -> Perhaps<[u16;4]> {
     let tracks = state.tracks.as_slice();
     Layers::new(|add|{
         add(&state.focused.then_some(FillBg(COLOR_BG0)))?;
-        add(&Split::right()
-            .add(TrackNameColumn(tracks, state.selected))
-            .add(TrackMonitorColumn(tracks))
-            .add(TrackRecordColumn(tracks))
-            .add(TrackOverdubColumn(tracks))
-            .add(TrackEraseColumn(tracks))
-            .add(TrackGainColumn(tracks))
-            .add(TrackScenesColumn(tracks, state.scenes.as_slice(), state.selected)))
+        add(&Split::right(|add|{
+            add(&TrackNameColumn(tracks, state.selected))?;
+            add(&TrackMonitorColumn(tracks))?;
+            add(&TrackRecordColumn(tracks))?;
+            add(&TrackOverdubColumn(tracks))?;
+            add(&TrackEraseColumn(tracks))?;
+            add(&TrackGainColumn(tracks))?;
+            add(&TrackScenesColumn(tracks, state.scenes.as_slice(), state.selected))?;
+            Ok(())
+        }))
     }).render(to.with_rect(area))
 }
 

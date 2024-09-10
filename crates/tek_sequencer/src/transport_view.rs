@@ -5,12 +5,14 @@ const CORNERS: Corners = Corners(NOT_DIM_GREEN);
 impl Content for TransportToolbar<Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
-        Split::right()
-            .add_ref(&self.playing)
-            .add_ref(&self.bpm)
-            .add_ref(&self.quant)
-            .add_ref(&self.sync)
-            .add_ref(&self.clock)
+        Split::right(|add|{
+            add(&self.playing)?;
+            add(&self.bpm)?;
+            add(&self.quant)?;
+            add(&self.sync)?;
+            add(&self.clock)?;
+            Ok(())
+        })
     }
 }
 
