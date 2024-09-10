@@ -38,9 +38,9 @@ interoperable; the intended project format is an
 looking for an excuse to embed a
 [Forth](https://en.wikipedia.org/wiki/Forth_(programming_language)) 😏)
 
-You can follow my progress, as well as, as well as my comical struggles with maintaining
-mental health as a rogue knowledge worker in a cyberpunk dystopia, and various other
-trials'n'tribulations, on [Mastodon](https://mastodon.social/@unspeaker).
+You can follow my progress, my tragicomical struggles with maintaining
+mental health as a rogue knowledge worker in a cyberpunk dystopia, and various
+other trials'n'tribulations, on [Mastodon](https://mastodon.social/@unspeaker).
 
 ---
 
