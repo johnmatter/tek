@@ -59,12 +59,8 @@ where
 {
     type Engine = Tui;
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
-        let area = to.area();
-        to.blit(&format!("L1 {area:?}"), 10, 10, None)?;
-        let area = self.layout(to.area())?;
-        to.blit(&format!("L2 {area:?}"), 10, 11, None)?;
-        area.map(|area|(self.0)(&mut |layer| {
-            to.blit(&format!("L3 {area:?}"), 10, 12, None)?;
+        self.layout(to.area())?
+            .map(|area|(self.0)(&mut |layer| {
             to.render_in(area, &layer)?;
             Ok(())
         }).map(|_|area))

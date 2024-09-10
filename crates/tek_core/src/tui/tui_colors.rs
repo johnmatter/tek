@@ -31,9 +31,6 @@ pub struct FillBg(pub Color);
 
 impl Widget for FillBg {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
-        Ok(Some(area))
-    }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         to.fill_bg(to.area(), self.0);
         Ok(Some(to.area))

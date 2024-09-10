@@ -21,10 +21,10 @@ impl<E: Engine> Track<E> {
             device:  0,
         })
     }
-    fn get_device_mut (&self, i: usize) -> Option<RwLockWriteGuard<Box<dyn Device<E>>>> {
+    fn get_device_mut (&self, i: usize) -> Option<RwLockWriteGuard<Box<dyn AudioComponent<E>>>> {
         self.devices.get(i).map(|d|d.state.write().unwrap())
     }
-    pub fn device_mut (&self) -> Option<RwLockWriteGuard<Box<dyn Device<E>>>> {
+    pub fn device_mut (&self) -> Option<RwLockWriteGuard<Box<dyn AudioComponent<E>>>> {
         self.get_device_mut(self.device)
     }
     /// Add a device to the end of the chain.
