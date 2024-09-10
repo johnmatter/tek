@@ -10,7 +10,7 @@
 > Your moral support means a lot to me.
 > Feel free to [contact me on Mastodon](https://mastodon.social/@unspeaker)!
 >
-> (Especially if you know how to host LV2 plugin UIs in `winit`!)
+> (Especially if you know how to host LV2 plugin UIs in `winit` 😁)
 >
 > - the author ❤️ 
 
