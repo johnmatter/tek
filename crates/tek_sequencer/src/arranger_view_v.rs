@@ -38,24 +38,21 @@ pub fn draw <'a, 'b> (
     let offset = 3 + scene_name_max_len(state.scenes.as_ref()) as u16;
     let tracks = state.tracks.as_ref();
     let scenes = state.scenes.as_ref();
-    Layers([
+    Layers::new(|add|{
         //.add_ref(&FillBg(Color::Rgb(30, 33, 36)))//COLOR_BG1))//bg_lo(state.focused, state.entered)))
-        &ColumnSeparators(offset, cols),
-        &RowSeparators(rows),
-        &CursorFocus(state.selected, offset, cols, rows),
-        &Split::down()
+        add(&ColumnSeparators(offset, cols))?;
+        add(&RowSeparators(rows))?;
+        add(&CursorFocus(state.selected, offset, cols, rows))?;
+        add(&Split::down()
             .add_ref(&TracksHeader(offset, cols, tracks))
-            .add_ref(&SceneRows(offset, cols, rows, tracks, scenes))
-    ]).render(to.with_rect(area))
+            .add_ref(&SceneRows(offset, cols, rows, tracks, scenes)))
+    }).render(to.with_rect(area))
 }
 
 struct ColumnSeparators<'a>(u16, &'a [(usize, usize)]);
 
 impl<'a> Widget for ColumnSeparators<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
-        todo!()
-    }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
         let Self(offset, cols) = self;
@@ -74,9 +71,6 @@ struct RowSeparators<'a>(&'a [(usize, usize)]);
 
 impl<'a> Widget for RowSeparators<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
-        todo!()
-    }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
         let Self(rows) = self;
@@ -101,9 +95,6 @@ struct CursorFocus<'a>(
 
 impl<'a> Widget for CursorFocus<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
-        todo!()
-    }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
         let Self(selected, offset, cols, rows) = *self;
@@ -171,9 +162,6 @@ struct TracksHeader<'a>(u16, &'a[(usize, usize)], &'a [Sequencer<Tui>]);
 
 impl<'a> Widget for TracksHeader<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
-        todo!()
-    }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
         let Self(offset, track_cols, tracks) = *self;
@@ -195,9 +183,6 @@ struct SceneRows<'a>(u16, &'a[(usize, usize)], &'a[(usize, usize)], &'a[Sequence
 
 impl<'a> Widget for SceneRows<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
-        todo!()
-    }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
         let Self(offset, track_cols, scene_rows, tracks, scenes) = *self;
@@ -228,9 +213,6 @@ struct SceneRow<'a>(&'a[Sequencer<Tui>], &'a Scene, &'a[(usize, usize)], u16);
 
 impl<'a> Widget for SceneRow<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
-        todo!()
-    }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
         let Self(tracks, scene, track_cols, offset) = self;
@@ -258,9 +240,6 @@ struct SceneClip<'a>(&'a Sequencer<Tui>, usize);
 
 impl<'a> Widget for SceneClip<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
-        todo!()
-    }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
         let Self(track, clip) = self;

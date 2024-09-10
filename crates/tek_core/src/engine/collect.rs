@@ -52,9 +52,7 @@ impl<'a, E: Engine> Collect<'a, E> for Collection<'a, E> {
     }
 }
 
-pub struct Layers<'a, E: Engine, const N: usize>(pub [&'a dyn Widget<Engine = E>;N]);
-
-pub struct Layers2<
+pub struct Layers<
     E: Engine,
     F: Send + Sync + Fn(&mut dyn FnMut(&dyn Widget<Engine = E>)->Usually<()>)->Usually<()>
 >(pub F, PhantomData<E>);
@@ -62,7 +60,7 @@ pub struct Layers2<
 impl<
     E: Engine,
     F: Send + Sync + Fn(&mut dyn FnMut(&dyn Widget<Engine = E>)->Usually<()>)->Usually<()>
-> Layers2<E, F> {
+> Layers<E, F> {
     pub fn new (build: F) -> Self {
         Self(build, Default::default())
     }
@@ -72,25 +70,6 @@ impl<
 //pub struct Layers<'a, E: Engine + 'a, I: std::iter::IntoIterator<Item = &'a dyn Render<E>>>(
     //pub &'a I
 //);
-
-pub struct Layered<'a, E: Engine>(pub Collection<'a, E>);
-
-impl<'a, E: Engine> Layered<'a, E> {
-    pub fn new () -> Self {
-        Self(Collection::new())
-    }
-}
-
-impl<'a, E: Engine> Collect<'a, E> for Layered<'a, E> {
-    fn add_box (mut self, item: Box<dyn Widget<Engine = E> + 'a>) -> Self {
-        self.0 = self.0.add_box(item);
-        self
-    }
-    fn add_ref (mut self, item: &'a dyn Widget<Engine = E>) -> Self {
-        self.0 = self.0.add_ref(item);
-        self
-    }
-}
 
 #[derive(Copy, Clone)]
 pub enum Direction { Up, Down, Left, Right }

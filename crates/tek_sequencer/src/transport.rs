@@ -181,7 +181,7 @@ impl Focusable<Tui> for TransportToolbar<Tui> {
         self.focused = focused
     }
 }
-impl<E: Engine> Process for TransportToolbar<E> {
+impl<E: Engine> Audio for TransportToolbar<E> {
     fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
         self.update(&scope);
         Control::Continue

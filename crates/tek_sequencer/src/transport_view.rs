@@ -17,7 +17,7 @@ impl Content for TransportToolbar<Tui> {
 impl Content for TransportPlayPauseButton<Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
-        Layers2::new(|add|{
+        Layers::new(|add|{
             //add(&self.focused.then_some(CORNERS))?;
             add(&Styled(match self.value {
                 Some(TransportState::Stopped)  => Some(GRAY_DIM.bold()),

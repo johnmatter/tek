@@ -22,7 +22,11 @@ pub struct AddSampleModal {
 
 exit!(AddSampleModal);
 
-impl Render<Tui> for AddSampleModal {
+impl Widget for AddSampleModal {
+    type Engine = Tui;
+    fn layout (&self, to: [u16;4]) -> Perhaps<[u16;4]> {
+        todo!()
+    }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         let area = to.area();
         to.make_dim();

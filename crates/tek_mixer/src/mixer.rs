@@ -25,7 +25,7 @@ impl<E: Engine> Mixer<E> {
         self.tracks.get(self.selected_track)
     }
 }
-impl<E: Engine> Process for Mixer<E> {
+impl<E: Engine> Audio for Mixer<E> {
     fn process (&mut self, _: &Client, _: &ProcessScope) -> Control {
         Control::Continue
     }

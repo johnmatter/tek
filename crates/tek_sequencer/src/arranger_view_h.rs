@@ -4,17 +4,17 @@ pub fn draw (state: &Arranger<Tui>, to: &mut Tui) -> Perhaps<[u16;4]> {
     let area = to.area();
     let area = [area.x(), area.y(), area.w(), area.h().min((2 + state.tracks.len() * 2) as u16)];
     let tracks = state.tracks.as_slice();
-    Layers([
-        &state.focused.then_some(FillBg(COLOR_BG0)),
-        &Split::right()
+    Layers::new(|add|{
+        add(&state.focused.then_some(FillBg(COLOR_BG0)))?;
+        add(&Split::right()
             .add(TrackNameColumn(tracks, state.selected))
             .add(TrackMonitorColumn(tracks))
             .add(TrackRecordColumn(tracks))
             .add(TrackOverdubColumn(tracks))
             .add(TrackEraseColumn(tracks))
             .add(TrackGainColumn(tracks))
-            .add(TrackScenesColumn(tracks, state.scenes.as_slice(), state.selected))
-    ]).render(to.with_rect(area))
+            .add(TrackScenesColumn(tracks, state.scenes.as_slice(), state.selected)))
+    }).render(to.with_rect(area))
 }
 
 struct TrackNameColumn<'a>(&'a [Sequencer<Tui>], ArrangerFocus);

@@ -1,6 +1,10 @@
 use crate::*;
 
-impl Render<Tui> for Sampler {
+impl Widget for Sampler {
+    type Engine = Tui;
+    fn layout (&self, to: [u16;4]) -> Perhaps<[u16;4]> {
+        todo!()
+    }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         tui_render_sampler(self, to)
     }

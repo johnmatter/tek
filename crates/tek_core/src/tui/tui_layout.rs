@@ -53,56 +53,21 @@ impl<'a> Split<'a, Tui> {
     }
 }
 
-impl<'a, const N: usize> Widget for Layers<'a, Tui, N> {
-    type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
-        let [x, y, ..] = area;
-        let mut w = 0;
-        let mut h = 0;
-        for layer in self.0.iter() {
-            if let Some(layer_area) = layer.layout(area)? {
-                w = w.max(layer_area.w());
-                h = h.max(layer_area.h());
-            }
-        }
-        Ok(Some([x, y, w, h]))
-    }
-    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
-        self.layout(to.area())?
-            .map(|area| {
-                for layer in self.0.iter() {
-                    layer.render(to.with_rect(area))?;
-                }
-                Ok(area)
-            })
-            .transpose()
-    }
-}
-
-impl<F> Widget for Layers2<Tui, F>
+impl<F> Widget for Layers<Tui, F>
 where
     F: Send + Sync + Fn(&mut dyn FnMut(&dyn Widget<Engine = Tui>)->Usually<()>)->Usually<()>
 {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
-        let [x, y, ..] = area;
-        let mut w = 0;
-        let mut h = 0;
-        (self.0)(&mut |layer| {
-            if let Some(layer_area) = layer.layout(area)? {
-                w = w.max(layer_area.w());
-                h = h.max(layer_area.h());
-            }
-            Ok(())
-        })?;
-        Ok(Some([x, y, w, h]))
-    }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
-        self.layout(to.area())?
-            .map(|area|(self.0)(&mut |layer| {
-                layer.render(to.with_rect(area))?;
-                Ok(())
-            }).map(|_|area))
+        let area = to.area();
+        to.blit(&format!("L1 {area:?}"), 10, 10, None)?;
+        let area = self.layout(to.area())?;
+        to.blit(&format!("L2 {area:?}"), 10, 11, None)?;
+        area.map(|area|(self.0)(&mut |layer| {
+            to.blit(&format!("L3 {area:?}"), 10, 12, None)?;
+            to.render_in(area, &layer)?;
+            Ok(())
+        }).map(|_|area))
             .transpose()
     }
 }
@@ -129,8 +94,7 @@ impl<T: Widget<Engine = Tui>> Widget for Align<T> {
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         self.layout(to.area())?
-            .map(|area|to.with_area(area.x(), area.y(), area.w(), area.h()))
-            .map(|to|self.inner().render(to))
+            .map(|area|to.render_in(area, self.inner()))
             .transpose()
             .map(|x|x.flatten())
     }

@@ -58,6 +58,16 @@ impl Engine for Tui {
         self.with_rect([x, y, w, h]);
         self
     }
+    #[inline]
+    fn render_in (
+        &mut self, area: [u16;4], widget: &impl Widget<Engine = Self>
+    ) -> Perhaps<[u16;4]> {
+        let last = self.area;
+        self.area = area;
+        let next = widget.render(self)?;
+        self.area = last;
+        Ok(next)
+    }
 }
 impl Tui {
     /// Run the main loop.
