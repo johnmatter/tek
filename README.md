@@ -5,10 +5,12 @@
 >
 > I reached the limit of how much of the UI I can write imperatively,
 > and started refactoring it in a more declarative style. I'm quite
-> excited about the design of the internal TUI logic, 
+> excited about how the interface logic is turning out!
 >
 > Your moral support means a lot to me.
 > Feel free to [contact me on Mastodon](https://mastodon.social/@unspeaker)!
+>
+> (Especially if you know how to host LV2 plugin UIs in `winit`!)
 >
 > - the author ❤️ 
 
