@@ -24,15 +24,23 @@ My goal is to have a pop-up scratchpad for musical ideas that doesn't get in the
 of building upon them. Kind of like [Ableton](https://www.ableton.com/) — but for free systems,
 and without all the bloat!
 
-A secondary goal is to make it extensible and programmable; the intended project format is
-an [S-expression](https://en.wikipedia.org/wiki/S-expression)-based notation
+Besides Ableton, I'm also inspired by the workflow of trackers and various old-school hardware
+sequencers (of which I've broken several). I've found that every existing music-making tool
+takes me about 80% of the way to the music I want to make. And so, after a decade of fucking
+around, I've decided it's finally time to make good on my old dream to build the instrument
+that will take me 100% there.
+
+A secondary goal is to make my music making environment extensible, programmable, and
+interoperable; the intended project format is an
+[S-expression](https://en.wikipedia.org/wiki/S-expression)-based notation
 ([EDN](https://en.wikipedia.org/wiki/Clojure#Extensible_Data_Notation),
 [Steel](https://github.com/mattwparas/steel), or similar... though I've also been
-looking for an excuse to embed a [Forth](https://en.wikipedia.org/wiki/Forth_(programming_language))?)
+looking for an excuse to embed a
+[Forth](https://en.wikipedia.org/wiki/Forth_(programming_language)) 😏)
 
-You can watch my trials and tribulations, as well as my comical struggles with maintaining
-mental health as a rogue knowledge worker in a cyberpunk dystopia, on
-[Mastodon](https://mastodon.social/@unspeaker).
+You can follow my progress, as well as, as well as my comical struggles with maintaining
+mental health as a rogue knowledge worker in a cyberpunk dystopia, and various other
+trials'n'tribulations, on [Mastodon](https://mastodon.social/@unspeaker).
 
 ---
 
