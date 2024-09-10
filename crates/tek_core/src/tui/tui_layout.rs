@@ -58,6 +58,19 @@ where
     F: Send + Sync + Fn(&mut dyn FnMut(&dyn Widget<Engine = Tui>)->Usually<()>)->Usually<()>
 {
     type Engine = Tui;
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        let [x, y, ..] = area;
+        let mut w = 0;
+        let mut h = 0;
+        (self.0)(&mut |layer| {
+            if let Some(layer_area) = layer.layout(area)? {
+                w = w.max(layer_area.w());
+                h = h.max(layer_area.h());
+            }
+            Ok(())
+        })?;
+        Ok(Some([x, y, w, h]))
+    }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
         self.layout(to.area())?
             .map(|area|(self.0)(&mut |layer| {
@@ -74,9 +87,10 @@ impl<T: Widget<Engine = Tui>> Widget for Align<T> {
         Ok(self.inner().layout(outer_area)?.map(|inner_area|match self {
             Self::Center(_) => {
                 let [_, _, w, h] = inner_area.xywh();
-                let offset_x = (outer_area.w() - w) / 2;
-                let offset_y = (outer_area.h() - h) / 2;
-                [outer_area.x() + offset_x, outer_area.y() + offset_y, w, h]
+                let offset_x = (outer_area.w() / 2).saturating_sub(w / 2);
+                let offset_y = (outer_area.h() / 2).saturating_sub(h / 2);
+                let result = [outer_area.x() + offset_x, outer_area.y() + offset_y, w, h];
+                result
             },
             Self::NW(_) => { todo!() },
             Self::N(_)  => { todo!() },

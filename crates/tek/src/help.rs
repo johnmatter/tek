@@ -13,7 +13,15 @@ impl HelpModal {
         Self { cursor: 0, search: None, exited: false }
     }
 }
-exit!(HelpModal);
+
+impl Exit for HelpModal {
+    fn exited (&self) -> bool {
+        self.exited
+    }
+    fn exit (&mut self) {
+        self.exited = true
+    }
+}
 
 render!(HelpModal |self, buf, area|{
     make_dim(buf);
