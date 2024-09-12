@@ -452,6 +452,31 @@ pub const NOT_DIM_BOLD: Style = Style {
     sub_modifier:    Modifier::DIM,
 };
 
+impl<T: Widget<Engine = Tui>> Widget for Fixed<u16, T> {
+    type Engine = Tui;
+    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+        Ok(match self {
+            Self::W(w, item) => if area.w() < *w { None } else {
+                item.layout(area)?.map(|[x, y, _, h]|[x, y, *w, h])
+            },
+            Self::H(h, item) => if area.w() < *h { None } else {
+                item.layout(area)?.map(|[x, y, w, _]|[x, y, w, *h])
+            },
+            Self::WH(w, h, item) => if area.w() < *w || area.h() < *h { None } else {
+                item.layout(area)?.map(|[x, y, _, _]|[x, y, *w, *h])
+            }
+        })
+    }
+    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
+        // 🡘  🡙 ←🡙→
+        if let Some(area) = self.layout(to.area())? {
+            to.render_in(area, self.inner())
+        } else {
+            Ok(None)
+        }
+    }
+}
+
 impl<F> Widget for Split<Tui, F>
 where
     F: Send + Sync + Fn(&mut dyn FnMut(&dyn Widget<Engine = Tui>)->Usually<()>)->Usually<()>

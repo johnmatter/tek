@@ -44,11 +44,12 @@ impl Content for Demo<Tui> {
                     add(&Align::Center("12345"))?;
                     add(&Align::Center("FOO"))
                 }))?;
-                add(&Layers::new(|add|{
+                add(&Fixed::H(10, Layers::new(|add|{
                     add(&FillBg(Color::Rgb(0,0,128)))?;
                     add(&Align::Center("1234567"))?;
                     add(&Align::Center("BAR"))
-                }))
+                })))?;
+                Ok(())
             }))
         }))
     }
