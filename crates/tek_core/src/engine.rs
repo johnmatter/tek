@@ -316,6 +316,20 @@ impl<
     }
 }
 
+//pub fn collect <'a, E: Engine, const N: usize> (
+    //items: &'a [&'a dyn Widget<Engine = E>;N]
+//) -> impl Send + Sync + Fn(&'a mut dyn FnMut(&'a dyn Widget<Engine = E>)->Usually<()>)->Usually<()> + '_ {
+    //|add: &'a mut dyn FnMut(&'a dyn Widget<Engine = E>)->Usually<()>| {
+        //for item in items.iter() {
+            //add(item)?;
+        //}
+        //Ok(())
+    //}
+//}
+
+//`Layers<_,   impl (Fn(&mut dyn FnMut(&dyn Widget<Engine = _>)   -> Result<(), Box<...>>)                               -> ...                                               ) + Send + Sync>`
+//`Layers<Tui, impl (Fn(&mut dyn FnMut(&dyn Widget<Engine = Tui>) -> Result<(), Box<(dyn std::error::Error + 'static)>>) -> Result<(), Box<(dyn std::error::Error + 'static)>>) + Send + Sync + '_>`
+
 #[derive(Copy, Clone)]
 pub enum Direction {
     Up,

@@ -582,10 +582,11 @@ impl<T: Widget<Engine = Tui>> Widget for Align<T> {
         })
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
-        self.layout(to.area())?
-            .map(|area|to.render_in(area, self.inner()))
-            .transpose()
-            .map(|x|x.flatten())
+        if let Some(area) = self.layout(to.area())? {
+            to.render_in(area, self.inner())
+        } else {
+            Ok(None)
+        }
     }
 }
 
