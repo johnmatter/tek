@@ -36,32 +36,20 @@ impl Demo<Tui> {
 impl Content for Demo<Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
-        //Align::Center("FOO")
-        //Layers2::new(|_|Ok(()))
-        //Layers2::new(|add|add(&Align::Center("FOO")))
-        //Align::Center(&self.items[self.index] as &dyn Widget<Engine = Tui>)
         Align::Center(Layers::new(|add|{
-            add(&FillBg(Color::Rgb(0,128,128)))?;
+            add(&FillBg(Color::Rgb(128,0,0)))?;
             add(&Split::down(|add|{
                 add(&Layers::new(|add|{
-                    //add(&Outset::WH(1, 1, FillBg(Color::Rgb(0,128,0))))?;
-                    add(&Align::Center("55555"))?;
-                    add(&Align::Center("FOO"))?;
                     add(&FillBg(Color::Rgb(0,128,0)))?;
-                    //add(&FillBg(Color::Rgb(0,128,0)))?;
-                    Ok(())
+                    add(&Align::Center("55555"))?;
+                    add(&Align::Center("FOO"))
                 }))?;
                 add(&Layers::new(|add|{
-                    add(&Align::Center("7777777"))?;
-                    add(&Align::Center("BAR"))?;
                     add(&FillBg(Color::Rgb(0,0,128)))?;
-                    //add(&Outset::WH(1, 1, FillBg(Color::Rgb(0,0,128))))?;
-                    //add(&FillBg(Color::Rgb(0,0,128)))?;
-                    //add(&FillBg(Color::Rgb(0,0,128)))?;
-                    Ok(())
+                    add(&Align::Center("7777777"))?;
+                    add(&Align::Center("BAR"))
                 }))
             }))
-            //add(&Outset::WH(1, 1, FillBg(Color::Rgb(0,128,128))))
         }))
     }
 }
