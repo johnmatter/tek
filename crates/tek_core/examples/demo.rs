@@ -36,22 +36,22 @@ impl Demo<Tui> {
 impl Content for Demo<Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
-        Align::Center(Fixed::XY(10, 10, Layers::new(|add|{
+        Align::Center(Layers::new(|add|{
             add(&FillBg(Color::Rgb(128,0,0)))?;
-            add(&Split::down(|add|{
+            add(&Outset::XY(2, 2, Align::Center(Split::down(|add|{
                 add(&Layers::new(|add|{
                     add(&FillBg(Color::Rgb(0,128,0)))?;
-                    add(&Align::Center("12345"))?;
+                    add(&Outset::XY(2, 2, Align::Center("12345")))?;
                     add(&Align::Center("FOO"))
                 }))?;
                 add(&Layers::new(|add|{
-                    add(&FillBg(Color::Rgb(0,0,128)))?;
-                    add(&Align::Center("1234567"))?;
-                    add(&Align::Center("BAR"))
+                    add(&Outset::XY(2, 2, Align::Center("1234567")))?;
+                    add(&Align::Center("BAR"))?;
+                    add(&FillBg(Color::Rgb(0,0,128)))
                 }))?;
                 Ok(())
-            }))
-        })))
+            }))))
+        }))
     }
 }
 
