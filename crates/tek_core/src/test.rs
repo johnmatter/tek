@@ -137,17 +137,17 @@ fn test_0 () -> Usually<()> {
         //Some([46, 48, 5, 6]));
     //assert_eq!(Align::Center(Split::down(|add|{
         //add(&Layers::new(|add|{
-            ////add(&Outset::XY(1, 1, FillBg(Color::Rgb(0,128,0))))?;
+            ////add(&Outset::XY(1, 1, Background(Color::Rgb(0,128,0))))?;
             //add(&Outset::XY(1, 1, "1"))?;
             //add(&Outset::XY(1, 1, "333"))?;
-            ////add(&FillBg(Color::Rgb(0,128,0)))?;
+            ////add(&Background(Color::Rgb(0,128,0)))?;
             //Ok(())
         //}))?;
         //add(&Layers::new(|add|{
-            ////add(&Outset::XY(1, 1, FillBg(Color::Rgb(0,0,128))))?;
+            ////add(&Outset::XY(1, 1, Background(Color::Rgb(0,0,128))))?;
             //add(&Outset::XY(1, 1, "555"))?;
             //add(&Outset::XY(1, 1, "777777"))?;
-            ////add(&FillBg(Color::Rgb(0,0,128)))?;
+            ////add(&Background(Color::Rgb(0,0,128)))?;
             //Ok(())
         //}))
     //})).layout(area)?,

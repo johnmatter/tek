@@ -375,7 +375,7 @@ impl<'a, 'b> Content for ArrangerViewVertical<'a, 'b, Tui> {
         let scenes = state.scenes.as_ref();
         let offset = 3 + scene_name_max_len(scenes) as u16;
         Layers::new(move |add|{
-            //.add_ref(&FillBg(Color::Rgb(30, 33, 36)))//COLOR_BG1))//bg_lo(state.focused, state.entered)))
+            //.add_ref(&Background(Color::Rgb(30, 33, 36)))//COLOR_BG1))//bg_lo(state.focused, state.entered)))
             add(&ColumnSeparators(offset, cols))?;
             add(&RowSeparators(rows))?;
             add(&CursorFocus(state.selected, offset, cols, rows))?;
@@ -507,7 +507,7 @@ impl<'a> Content for TracksHeader<'a> {
         Split::right(move |add|{
             for (track, (w, _)) in tracks.iter().zip(columns) {
                 add(&Min::X(*w as u16, Layers::new(|add|{
-                    add(&FillBg(COLOR_BG1))?;
+                    add(&Background(COLOR_BG1))?;
                     add(&track.name.read().unwrap().as_str())
                 })))?;
             }
@@ -550,7 +550,7 @@ impl<'a> Content for SceneRow<'a> {
                     add(&if playing { "▶" } else { " " })?;
                     add(&scene.name.read().unwrap().as_str())
                 }))?;
-                add(&FillBg(COLOR_BG1))
+                add(&Background(COLOR_BG1))
             }))?;
             for (track, (_w, _x)) in columns.iter().enumerate() {
                 add(&SceneClip(tracks.get(track), scene.clips.get(track)))?;
@@ -577,7 +577,7 @@ impl<'a> Content for SceneClip<'a> {
                     color = if track.sequence == Some(*clip) { Nord::PLAYING } else { COLOR_BG1 };
                 }
             }
-            add(&FillBg(color))
+            add(&Background(color))
         })
     }
 }
@@ -594,7 +594,7 @@ impl<'a> Content for ArrangerViewHorizontal<'a, Tui> {
         let Arranger { tracks, focused, selected, scenes, .. } = self.0;
         let tracks = tracks.as_slice();
         Layers::new(|add|{
-            add(&focused.then_some(FillBg(COLOR_BG0)))?;
+            add(&focused.then_some(Background(COLOR_BG0)))?;
             add(&Split::right(|add|{
                 add(&TrackNameColumn(tracks, *selected))?;
                 add(&TrackMonitorColumn(tracks))?;

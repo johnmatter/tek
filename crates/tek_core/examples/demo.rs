@@ -38,24 +38,24 @@ impl Content for Demo<Tui> {
     fn content (&self) -> impl Widget<Engine = Tui> {
         Align::Center(Layers::new(|add|{
 
-            add(&FillBg(Color::Rgb(0,128,128)))?;
+            add(&Background(Color::Rgb(0,128,128)))?;
 
             add(&Outset::XY(1, 1, Split::down(|add|{
 
                 add(&Layers::new(|add|{
-                    add(&FillBg(Color::Rgb(255,255,0)))?;
+                    add(&Background(Color::Rgb(255,255,0)))?;
                     add(&Outset::XY(2, 1, "..."))?;
                     Ok(())
                 }))?;
 
                 add(&Layers::new(|add|{
-                    add(&FillBg(Color::Rgb(255,128,0)))?;
+                    add(&Background(Color::Rgb(255,128,0)))?;
                     add(&Outset::XY(4, 2, "---"))?;
                     Ok(())
                 }))?;
 
                 add(&Layers::new(|add|{
-                    add(&FillBg(Color::Rgb(128,128,0)))?;
+                    add(&Background(Color::Rgb(128,128,0)))?;
                     add(&Outset::XY(6, 3, "~~~"))?;
                     Ok(())
                 }))?;
@@ -67,33 +67,33 @@ impl Content for Demo<Tui> {
 
         }))
         //Align::Center(Outset::X(1, Layers::new(|add|{
-            //add(&FillBg(Color::Rgb(128,0,0)))?;
+            //add(&Background(Color::Rgb(128,0,0)))?;
             //add(&Split::down(|add|{
                 //add(&Outset::Y(1, Layers::new(|add|{
-                    //add(&FillBg(Color::Rgb(0,128,0)))?;
+                    //add(&Background(Color::Rgb(0,128,0)))?;
                     //add(&Align::Center("12345"))?;
                     //add(&Align::Center("FOO"))
                 //})))?;
                 //add(&Outset::XY(1, 1, Layers::new(|add|{
                     //add(&Align::Center("1234567"))?;
                     //add(&Align::Center("BAR"))?;
-                    //add(&FillBg(Color::Rgb(0,0,128)))
+                    //add(&Background(Color::Rgb(0,0,128)))
                 //})))
             //}))
         //})))
 
         //Align::Y(Layers::new(|add|{
-            //add(&FillBg(Color::Rgb(128,0,0)))?;
+            //add(&Background(Color::Rgb(128,0,0)))?;
             //add(&Outset::X(1, Align::Center(Split::down(|add|{
                 //add(&Align::X(Outset::Y(1, Layers::new(|add|{
-                    //add(&FillBg(Color::Rgb(0,128,0)))?;
+                    //add(&Background(Color::Rgb(0,128,0)))?;
                     //add(&Align::Center("12345"))?;
                     //add(&Align::Center("FOO"))
                 //})))?;
                 //add(&Outset::XY(1, 1, Layers::new(|add|{
                     //add(&Align::Center("1234567"))?;
                     //add(&Align::Center("BAR"))?;
-                    //add(&FillBg(Color::Rgb(0,0,128)))
+                    //add(&Background(Color::Rgb(0,0,128)))
                 //})))?;
                 //Ok(())
             //})))))

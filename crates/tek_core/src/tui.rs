@@ -290,9 +290,9 @@ impl Widget for Styled<&str> {
     }
 }
 
-pub struct FillBg(pub Color);
+pub struct Background(pub Color);
 
-impl Widget for FillBg {
+impl Widget for Background {
     type Engine = Tui;
     fn layout (&self, [x,y,_,_]: [u16;4]) -> Perhaps<[u16;4]> {
         Ok(Some([x,y,0,0]))
