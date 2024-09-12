@@ -17,14 +17,16 @@ impl Demo<Tui> {
             index: 0,
             items: vec![
                 Box::new(tek_sequencer::TransportPlayPauseButton {
-                    _engine: Default::default(),
-                    value:   Some(TransportState::Stopped),
-                    focused: true
+                    _engine:   Default::default(),
+                    transport: None,
+                    value:     Some(TransportState::Stopped),
+                    focused:   true
                 }),
                 Box::new(tek_sequencer::TransportPlayPauseButton {
-                    _engine: Default::default(),
-                    value:   Some(TransportState::Rolling),
-                    focused: false
+                    _engine:   Default::default(),
+                    transport: None,
+                    value:     Some(TransportState::Rolling),
+                    focused:   false
                 }),
             ]
         }
