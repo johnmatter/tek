@@ -8,25 +8,9 @@ pub(crate) use std::sync::{Arc, RwLock};
 
 submod! {
     arranger
-    arranger_focus
-    arranger_handle
-    arranger_track
-    arranger_rename
     midi
     phrase
     scene
     sequencer
-    sequencer_cli
-    sequencer_handle
-    sequencer_view
     transport
-    transport_handle
-    transport_view
-}
-
-pubmod! {
-    arranger_view_h
-    arranger_view_v
-    sequencer_view_h
-    sequencer_view_v
 }
