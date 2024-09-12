@@ -25,8 +25,6 @@ impl Engine for Tui {
     type Area        = [Self::Unit;4];
     type HandleInput = Self;
     type Handled     = bool;
-    type RenderInput = Self;
-    type Rendered    = Self::Area;
     fn exited (&self) -> bool {
         self.exited.fetch_and(true, Ordering::Relaxed)
     }

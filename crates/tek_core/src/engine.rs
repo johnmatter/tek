@@ -24,8 +24,6 @@ pub trait Engine: Send + Sync + Sized {
 
     type HandleInput;
     type Handled;
-    type RenderInput;
-    type Rendered;
 
     // FIXME
     fn area (&self) -> Self::Area;
