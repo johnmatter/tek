@@ -16,7 +16,7 @@ pub(crate) use std::thread::{spawn, JoinHandle};
 pub(crate) use std::time::Duration;
 pub(crate) use atomic_float::*;
 use better_panic::{Settings, Verbosity};
-use std::ops::{Add, Sub, Div};
+use std::ops::{Add, Sub, Mul, Div};
 use std::cmp::{Ord, Eq, PartialEq};
 use std::fmt::{Debug, Display};
 
@@ -49,6 +49,7 @@ pub type Perhaps<T> = Result<Option<T>, Box<dyn Error>>;
 pub trait Number: Send + Sync + Copy
     + Add<Self, Output=Self>
     + Sub<Self, Output=Self>
+    + Mul<Self, Output=Self>
     + Div<Self, Output=Self>
     + Ord + PartialEq + Eq
     + Debug + Display {}
@@ -57,6 +58,7 @@ impl<T> Number for T where
     T: Send + Sync + Copy
         + Add<Self, Output=Self>
         + Sub<Self, Output=Self>
+        + Mul<Self, Output=Self>
         + Div<Self, Output=Self>
         + Ord + PartialEq + Eq
         + Debug + Display
