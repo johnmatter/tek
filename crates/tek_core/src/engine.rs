@@ -351,6 +351,10 @@ impl Direction {
 pub enum Align<L> {
     /// Draw at center of container
     Center(L),
+    /// Draw at center of X axis
+    X(L),
+    /// Draw at center of Y axis
+    Y(L),
     /// Draw at upper left corner of contaier
     NW(L),
     /// Draw at center of upper edge of container
@@ -373,6 +377,8 @@ impl<T> Align<T> {
     pub fn inner (&self) -> &T {
         match self {
             Self::Center(inner) => inner,
+            Self::X(inner) => inner,
+            Self::Y(inner) => inner,
             Self::NW(inner) => inner,
             Self::N(inner)  => inner,
             Self::NE(inner) => inner,
@@ -394,6 +400,18 @@ impl<E: Engine, T: Widget<Engine = E>> Widget for Align<T> {
                 let offset_x = (outer_area.w() / 2.into()) - (w / 2.into());
                 let offset_y = (outer_area.h() / 2.into()) - (h / 2.into());
                 let result = [outer_area.x() + offset_x, outer_area.y() + offset_y, w, h];
+                result.into()
+            }),
+            Self::X(_) => self.inner().layout(outer_area)?.map(|inner_area|{
+                let [_, y, w, h] = inner_area.xywh();
+                let offset_x = (outer_area.w() - w) / 2.into();
+                let result = [outer_area.x() + offset_x, y, w, h];
+                result.into()
+            }),
+            Self::Y(_) => self.inner().layout(outer_area)?.map(|inner_area|{
+                let [x, _, w, h] = inner_area.xywh();
+                let offset_y = (outer_area.h() / 2.into()) - (h / 2.into());
+                let result = [x, outer_area.y() + offset_y, w, h];
                 result.into()
             }),
             Self::NW(_) => { todo!() },
@@ -583,7 +601,7 @@ impl<N: Number, T: Widget> Outset<N, T> {
 }
 
 /// Move origin point of drawing area
-pub enum Offset<N: Number, T: Widget> {
+pub enum Plus<N: Number, T: Widget> {
     /// Move origin to the right
     X(N, T),
     /// Move origin downwards
@@ -592,7 +610,7 @@ pub enum Offset<N: Number, T: Widget> {
     XY(N, N, T),
 }
 
-impl<N: Number, T: Widget> Offset<N, T> {
+impl<N: Number, T: Widget> Plus<N, T> {
     fn inner (&self) -> &T {
         match self { Self::X(_, i) => i, Self::Y(_, i) => i, Self::XY(_, _, i) => i, }
     }
@@ -604,13 +622,49 @@ impl<N: Number, T: Widget> Offset<N, T> {
     }
 }
 
-impl<E: Engine, T: Widget<Engine = E>> Widget for Offset<E::Unit, T> {
+impl<E: Engine, T: Widget<Engine = E>> Widget for Plus<E::Unit, T> {
     type Engine = E;
     fn layout (&self, to: E::Area) -> Perhaps<E::Area> {
         Ok(self.inner().layout(to)?.map(|to|match *self {
             Self::X(x, _)     => [to.x() + x, to.y(), to.w(), to.h()],
             Self::Y(y, _)     => [to.x(), to.y() + y, to.w(), to.h()],
             Self::XY(x, y, _) => [to.x() + x, to.y() + y, to.w(), to.h()]
+        }.into()))
+    }
+    fn render (&self, to: &mut E) -> Perhaps<E::Area> {
+        Ok(self.layout(to.area())?.map(|a|to.render_in(a, self.inner())).transpose()?.flatten())
+    }
+}
+
+/// Move origin point of drawing area
+pub enum Minus<N: Number, T: Widget> {
+    /// Move origin to the right
+    X(N, T),
+    /// Move origin downwards
+    Y(N, T),
+    /// Move origin to the right and downwards
+    XY(N, N, T),
+}
+
+impl<N: Number, T: Widget> Minus<N, T> {
+    fn inner (&self) -> &T {
+        match self { Self::X(_, i) => i, Self::Y(_, i) => i, Self::XY(_, _, i) => i, }
+    }
+    fn x (&self) -> N {
+        match self { Self::X(x, _) => *x, Self::Y(_, _) => N::default(), Self::XY(x, _, _) => *x }
+    }
+    fn y (&self) -> N {
+        match self { Self::X(_, _) => N::default(), Self::Y(y, _) => *y, Self::XY(_, y, _) => *y }
+    }
+}
+
+impl<E: Engine, T: Widget<Engine = E>> Widget for Minus<E::Unit, T> {
+    type Engine = E;
+    fn layout (&self, to: E::Area) -> Perhaps<E::Area> {
+        Ok(self.inner().layout(to)?.map(|to|match *self {
+            Self::X(x, _)     => [to.x().minus(x), to.y(), to.w(), to.h()],
+            Self::Y(y, _)     => [to.x(), to.y().minus(y), to.w(), to.h()],
+            Self::XY(x, y, _) => [to.x().minus(x), to.y().minus(y), to.w(), to.h()]
         }.into()))
     }
     fn render (&self, to: &mut E) -> Perhaps<E::Area> {

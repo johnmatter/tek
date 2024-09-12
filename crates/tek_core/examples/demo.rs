@@ -36,22 +36,27 @@ impl Demo<Tui> {
 impl Content for Demo<Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
-        Align::Center(Layers::new(|add|{
+        Layers::new(|add|{
             add(&FillBg(Color::Rgb(128,0,0)))?;
-            add(&Outset::XY(2, 2, Align::Center(Split::down(|add|{
-                add(&Layers::new(|add|{
-                    add(&FillBg(Color::Rgb(0,128,0)))?;
-                    add(&Outset::XY(2, 2, Align::Center("12345")))?;
-                    add(&Align::Center("FOO"))
-                }))?;
-                add(&Layers::new(|add|{
-                    add(&Outset::XY(2, 2, Align::Center("1234567")))?;
-                    add(&Align::Center("BAR"))?;
-                    add(&FillBg(Color::Rgb(0,0,128)))
-                }))?;
-                Ok(())
-            }))))
-        }))
+            add(&Outset::X(1, "foo"))?;
+            Ok(())
+        })
+        //Align::Y(Layers::new(|add|{
+            //add(&FillBg(Color::Rgb(128,0,0)))?;
+            //add(&Outset::X(1, Align::Center(Split::down(|add|{
+                //add(&Align::X(Layers::new(|add|{
+                    //add(&FillBg(Color::Rgb(0,128,0)))?;
+                    //add(&Outset::Y(1, Align::Center("12345")))?;
+                    //add(&Align::Center("FOO"))
+                //})))?;
+                //add(&Layers::new(|add|{
+                    //add(&Outset::XY(1, 1, Align::Center("1234567")))?;
+                    //add(&Align::Center("BAR"))?;
+                    //add(&FillBg(Color::Rgb(0,0,128)))
+                //}))?;
+                //Ok(())
+            //}))))
+        //}))
     }
 }
 
