@@ -61,7 +61,8 @@ pub trait Number: Send + Sync + Copy
     + Mul<Self, Output=Self>
     + Div<Self, Output=Self>
     + Ord + PartialEq + Eq
-    + Debug + Display + Default {}
+    + Debug + Display + Default
+    + From<u16> {}
 
 impl<T> Number for T where
     T: Send + Sync + Copy
@@ -71,4 +72,5 @@ impl<T> Number for T where
         + Div<Self, Output=Self>
         + Ord + PartialEq + Eq
         + Debug + Display + Default
+        + From<u16>
 {}
