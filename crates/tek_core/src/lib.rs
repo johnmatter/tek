@@ -25,9 +25,14 @@ use std::fmt::{Debug, Display};
     ($($name:ident)*) => { $(mod $name; pub use self::$name::*;)* };
 }
 
-/// Define and reexport public modules.
+/// Define public modules.
 #[macro_export] macro_rules! pubmod {
     ($($name:ident)*) => { $(pub mod $name;)* };
+}
+
+/// Define test modules.
+#[macro_export] macro_rules! testmod {
+    ($($name:ident)*) => { $(#[cfg(test)] mod $name;)* };
 }
 
 submod! {
@@ -37,6 +42,10 @@ submod! {
     space
     time
     tui
+}
+
+testmod! {
+    test
 }
 
 /// Standard result type.
@@ -52,7 +61,7 @@ pub trait Number: Send + Sync + Copy
     + Mul<Self, Output=Self>
     + Div<Self, Output=Self>
     + Ord + PartialEq + Eq
-    + Debug + Display {}
+    + Debug + Display + Default {}
 
 impl<T> Number for T where
     T: Send + Sync + Copy
@@ -61,5 +70,5 @@ impl<T> Number for T where
         + Mul<Self, Output=Self>
         + Div<Self, Output=Self>
         + Ord + PartialEq + Eq
-        + Debug + Display
+        + Debug + Display + Default
 {}

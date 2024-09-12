@@ -526,7 +526,7 @@ impl<'a> Content for SceneRows<'a> {
         let Self(offset, columns, rows, tracks, scenes) = *self;
         Split::down(move |add| {
             for (scene, (pulses, _)) in scenes.iter().zip(rows) {
-                add(&Fixed::H(1.max((pulses / 96) as u16), SceneRow(
+                add(&Fixed::X(1.max((pulses / 96) as u16), SceneRow(
                     tracks, scene, columns, offset
                 )))?;
             }
