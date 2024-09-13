@@ -22,8 +22,8 @@ pub trait Area<N: Number>: Copy {
     fn y (&self) -> N;
     fn w (&self) -> N;
     fn h (&self) -> N;
-    fn x2 (&self) -> N { self.x() + self.w() }
-    fn y2 (&self) -> N { self.y() + self.h() }
+    fn x2 (&self) -> N { self.x() + self.w() - 1.into() }
+    fn y2 (&self) -> N { self.y() + self.h() - 1.into() }
     fn xywh (&self) -> [N;4] {
         [self.x(), self.y(), self.w(), self.h()]
     }

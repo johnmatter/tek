@@ -73,29 +73,22 @@ impl ArrangerStandalone<Tui> {
     }
 }
 
-impl Widget for ArrangerStandalone<Tui> {
+impl Content for ArrangerStandalone<Tui> {
     type Engine = Tui;
-    fn layout (&self, to: [u16;4]) -> Perhaps<[u16;4]> {
-        Ok(Some(to))
-    }
-    fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
-        let area = to.area();
-        let sequencer = self.arranger.sequencer()
-            .map(|t|t as &dyn Widget<Engine = Tui>);
-        let result = Split::down(|add|{
+    fn content (&self) -> impl Widget<Engine = Tui> {
+        Split::down(|add|{
             add(&self.transport)?;
             add(&self.arranger)?;
-            add(&sequencer)?;
+            if let Some(sequencer) = self.arranger.sequencer() {
+                add(sequencer)?;
+            }
             Ok(())
         })
-            //.focus(Some(self.focus))
-            .render(to)?;
-        if let Some(ref modal) = self.arranger.modal {
-            to.fill_bg(area, Nord::bg_lo(false, false));
-            to.fill_fg(area, Nord::bg_hi(false, false));
-            modal.render(to)?;
-        }
-        Ok(result)
+        //if let Some(ref modal) = self.arranger.modal {
+            //to.fill_bg(area, Nord::bg_lo(false, false));
+            //to.fill_fg(area, Nord::bg_hi(false, false));
+            //modal.render(to)?;
+        //}
     }
 }
 
