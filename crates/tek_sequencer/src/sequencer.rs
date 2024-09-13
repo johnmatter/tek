@@ -412,7 +412,7 @@ impl Sequencer<Tui> {
             add(&SequenceLoopRange)?;
             add(&SequenceNoteRange)?;
             Ok(())
-        }).render(to.with_area(area.x(), area.y(), 10, area.h()))?;
+        }).render(to.with_rect([area.x(), area.y(), 10, area.h()]))?;
         let area = [area.x() + 10, area.y(), area.w().saturating_sub(10), area.h().min(66)];
         Lozenge(Style::default().fg(Nord::BG2)).draw(to.with_rect(area))?;
         let area = [area.x() + 1, area.y(), area.w().saturating_sub(1), area.h()];

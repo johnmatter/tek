@@ -407,9 +407,11 @@ impl<'a> Widget for RowSeparators<'a> {
                 break
             }
             for x in area.x()..area.x2().saturating_sub(2) {
-                let cell = to.buffer().get_mut(x, y);
-                cell.modifier = Modifier::UNDERLINED;
-                cell.underline_color = Nord::SEPARATOR;
+                if x < to.buffer().area.x && y < to.buffer().area.y {
+                    let cell = to.buffer().get_mut(x, y);
+                    cell.modifier = Modifier::UNDERLINED;
+                    cell.underline_color = Nord::SEPARATOR;
+                }
             }
         }
         Ok(Some(area))
