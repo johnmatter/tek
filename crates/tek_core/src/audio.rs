@@ -307,7 +307,7 @@ impl<E: Engine> std::fmt::Debug for JackDevice<E> {
 
 impl<E: Engine> Widget for JackDevice<E> {
     type Engine = E;
-    fn layout (&self, to: E::Area) -> Perhaps<E::Area> {
+    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
         self.state.read().unwrap().layout(to)
     }
     fn render (&self, to: &mut E) -> Perhaps<E::Area> {

@@ -34,8 +34,8 @@ pub trait Engine: Send + Sync + Sized {
 
 pub trait Widget: Send + Sync {
     type Engine: Engine;
-    fn layout (&self, to: <<Self as Widget>::Engine as Engine>::Area) ->
-        Perhaps<<<Self as Widget>::Engine as Engine>::Area>
+    fn layout (&self, to: <<Self as Widget>::Engine as Engine>::Size) ->
+        Perhaps<<<Self as Widget>::Engine as Engine>::Size>
     {
         Ok(Some(to))
     }
@@ -44,7 +44,7 @@ pub trait Widget: Send + Sync {
 }
 impl<'a, E: Engine> Widget for Box<dyn Widget<Engine = E> + 'a> {
     type Engine = E;
-    fn layout (&self, to: E::Area) -> Perhaps<E::Area> {
+    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
         (**self).layout(to)
     }
     fn render (&self, to: &mut E) -> Perhaps<E::Area> {
@@ -53,7 +53,7 @@ impl<'a, E: Engine> Widget for Box<dyn Widget<Engine = E> + 'a> {
 }
 impl<E: Engine> Widget for &dyn Widget<Engine = E> {
     type Engine = E;
-    fn layout (&self, to: E::Area)  -> Perhaps<E::Area> {
+    fn layout (&self, to: E::Size)  -> Perhaps<E::Size> {
         (*self).layout(to)
     }
     fn render (&self, to: &mut E) -> Perhaps<E::Area> {
@@ -62,7 +62,7 @@ impl<E: Engine> Widget for &dyn Widget<Engine = E> {
 }
 impl<E: Engine> Widget for &mut dyn Widget<Engine = E> {
     type Engine = E;
-    fn layout (&self, to: E::Area) -> Perhaps<E::Area> {
+    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
         (**self).layout(to)
     }
     fn render (&self, to: &mut E) -> Perhaps<E::Area> {
@@ -71,7 +71,7 @@ impl<E: Engine> Widget for &mut dyn Widget<Engine = E> {
 }
 impl<E: Engine, W: Widget<Engine = E>> Widget for Arc<W> {
     type Engine = E;
-    fn layout (&self, to: E::Area) -> Perhaps<E::Area> {
+    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
         self.as_ref().layout(to)
     }
     fn render (&self, to: &mut E) -> Perhaps<E::Area> {
@@ -80,7 +80,7 @@ impl<E: Engine, W: Widget<Engine = E>> Widget for Arc<W> {
 }
 impl<E: Engine, W: Widget<Engine = E>> Widget for Mutex<W> {
     type Engine = E;
-    fn layout (&self, to: E::Area) -> Perhaps<E::Area> {
+    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
         self.lock().unwrap().layout(to)
     }
     fn render (&self, to: &mut E) -> Perhaps<E::Area> {
@@ -89,7 +89,7 @@ impl<E: Engine, W: Widget<Engine = E>> Widget for Mutex<W> {
 }
 impl<E: Engine, W: Widget<Engine = E>> Widget for RwLock<W> {
     type Engine = E;
-    fn layout (&self, to: E::Area) -> Perhaps<E::Area> {
+    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
         self.read().unwrap().layout(to)
     }
     fn render (&self, to: &mut E) -> Perhaps<E::Area> {
@@ -98,7 +98,7 @@ impl<E: Engine, W: Widget<Engine = E>> Widget for RwLock<W> {
 }
 impl<E: Engine, W: Widget<Engine = E>> Widget for Option<W> {
     type Engine = E;
-    fn layout (&self, to: E::Area) -> Perhaps<E::Area> {
+    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
         Ok(self.as_ref().map(|widget|widget.layout(to)).transpose()?.flatten())
     }
     fn render (&self, to: &mut E) -> Perhaps<E::Area> {
@@ -117,12 +117,12 @@ pub trait Content: Send + Sync {
 //}
 impl<E: Engine, W: Content<Engine = E>> Widget for W {
     type Engine = E;
-    fn layout (&self, to: E::Area) -> Perhaps<E::Area> {
+    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
         self.content().layout(to)
     }
     fn render (&self, to: &mut E) -> Perhaps<E::Area> {
-        match self.layout(to.area())? {
-            Some(area) => to.render_in(area, &self.content()),
+        match self.layout(to.area().wh().into())? {
+            Some(wh) => to.render_in(to.area().clip(wh).into(), &self.content()),
             None => Ok(None)
         }
     }
@@ -394,45 +394,74 @@ impl<T> Align<T> {
     }
 }
 
-impl<E: Engine, T: Widget<Engine = E>> Widget for Align<T> {
-    type Engine = E;
-    fn layout (&self, outer_area: E::Area) -> Perhaps<E::Area> {
-        Ok(match self {
-            Self::Center(_) => self.inner().layout(outer_area)?.map(|inner_area|{
-                let [_, _, w, h] = inner_area.xywh();
-                let offset_x = (outer_area.w() / 2.into()) - (w / 2.into());
-                let offset_y = (outer_area.h() / 2.into()) - (h / 2.into());
-                let result = [outer_area.x() + offset_x, outer_area.y() + offset_y, w, h];
-                result.into()
-            }),
-            Self::X(_) => self.inner().layout(outer_area)?.map(|inner_area|{
-                let [_, y, w, h] = inner_area.xywh();
-                let offset_x = (outer_area.w() - w) / 2.into();
-                let result = [outer_area.x() + offset_x, y, w, h];
-                result.into()
-            }),
-            Self::Y(_) => self.inner().layout(outer_area)?.map(|inner_area|{
-                let [x, _, w, h] = inner_area.xywh();
-                let offset_y = (outer_area.h() / 2.into()) - (h / 2.into());
-                let result = [x, outer_area.y() + offset_y, w, h];
-                result.into()
-            }),
-            Self::NW(_) => { todo!() },
-            Self::N(_)  => { todo!() },
-            Self::NE(_) => { todo!() },
-            Self::W(_)  => { todo!() },
-            Self::E(_)  => { todo!() },
-            Self::SW(_) => { todo!() },
-            Self::S(_)  => { todo!() },
-            Self::SE(_) => { todo!() },
+fn align<T, N: Number, R: Area<N> + From<[N;4]>> (align: &Align<T>, outer: R, inner: R) -> Option<R> {
+    if outer.w() < inner.w() || outer.h() < inner.h() {
+        None
+    } else {
+        let [ox, oy, ow, oh] = outer.xywh();
+        let [ix, iy, iw, ih] = inner.xywh();
+        Some(match align {
+            Align::Center(_) => [ox + (ow - iw) / 2.into(), oy + (oh - ih) / 2.into(), iw, ih,].into(),
+            Align::X(_)  => [ox + (ow - iw) / 2.into(), iy, iw, ih,].into(),
+            Align::Y(_)  => [ix, oy + (oh - ih) / 2.into(), iw, ih,].into(),
+            Align::NW(_) => [ox, oy, iw, ih,].into(),
+            Align::N(_)  => [ox + (ow - iw) / 2.into(), oy, iw, ih,].into(),
+            Align::NE(_) => [ox + ow - iw, oy, iw, ih,].into(),
+            Align::W(_)  => [ox, oy + (oh - ih) / 2.into(), iw, ih,].into(),
+            Align::E(_)  => [ox + ow - iw, oy + (oh - ih) / 2.into(), iw, ih,].into(),
+            Align::SW(_) => [ox, oy + oh - ih, iw, ih,].into(),
+            Align::S(_)  => [ox + (ow - iw) / 2.into(), oy + oh - ih, iw, ih,].into(),
+            Align::SE(_) => [ox + ow - iw, oy + oh - ih, iw, ih,].into(),
         })
     }
+}
+
+impl<E: Engine, T: Widget<Engine = E>> Widget for Align<T> {
+    type Engine = E;
+    fn layout (&self, outer_area: E::Size) -> Perhaps<E::Size> {
+        self.inner().layout(outer_area)
+        //Ok(match self {
+            //Self::Center(_) => self.inner().layout(outer_area)?.map(|inner_area|{
+                //let [_, _, w, h] = inner_area.xywh();
+                //let offset_x = (outer_area.w() / 2.into()) - (w / 2.into());
+                //let offset_y = (outer_area.h() / 2.into()) - (h / 2.into());
+                //let result = [outer_area.x() + offset_x, outer_area.y() + offset_y, w, h];
+                //result.into()
+            //}),
+            //Self::X(_) => self.inner().layout(outer_area)?.map(|inner_area|{
+                //let [_, y, w, h] = inner_area.xywh();
+                //let offset_x = (outer_area.w() - w) / 2.into();
+                //let result = [outer_area.x() + offset_x, y, w, h];
+                //result.into(
+            //}),
+            //Self::Y(_) => self.inner().layout(outer_area)?.map(|inner_area|{
+                //let [x, _, w, h] = inner_area.xywh();
+                //let offset_y = (outer_area.h() / 2.into()) - (h / 2.into());
+                //let result = [x, outer_area.y() + offset_y, w, h];
+                //result.into()
+            //}),
+            //Self::NW(_) => { todo!() },
+            //Self::N(_)  => { todo!() },
+            //Self::NE(_) => { todo!() },
+            //Self::W(_)  => { todo!() },
+            //Self::E(_)  => { todo!() },
+            //Self::SW(_) => { todo!() },
+            //Self::S(_)  => { todo!() },
+            //Self::SE(_) => { todo!() },
+        //})
+    }
     fn render (&self, to: &mut E) -> Perhaps<E::Area> {
-        if let Some(area) = self.layout(to.area())? {
-            to.render_in(area, self.inner())
+        let outer_area = to.area();
+        Ok(if let Some(inner_size) = self.layout(outer_area.wh().into())? {
+            let inner_area = outer_area.clip(inner_size);
+            if let Some(aligned) = align(&self, outer_area.into(), inner_area.into()) {
+                to.render_in(aligned, self.inner())?
+            } else {
+                None
+            }
         } else {
-            Ok(None)
-        }
+            None
+        })
     }
 }
 
@@ -468,16 +497,18 @@ impl<N: Number, T> Min<N, T> {
 }
 impl<E: Engine, T: Widget<Engine = E>> Widget for Min<E::Unit, T> {
     type Engine = E;
-    fn layout (&self, to: E::Area) -> Perhaps<E::Area> {
+    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
         Ok(self.inner().layout(to)?.map(|to|match *self {
-            Self::X(w, _)     => [to.x(), to.y(), to.w().max(w), to.h()],
-            Self::Y(h, _)     => [to.x(), to.y(), to.w(), to.h().max(h)],
-            Self::XY(w, h, _) => [to.x(), to.y(), to.w().max(w), to.h().max(h)],
+            Self::X(w, _)     => [to.w().max(w), to.h()],
+            Self::Y(h, _)     => [to.w(), to.h().max(h)],
+            Self::XY(w, h, _) => [to.w().max(w), to.h().max(h)],
         }.into()))
     }
     // TODO: 🡘  🡙 ←🡙→
     fn render (&self, to: &mut E) -> Perhaps<E::Area> {
-        Ok(self.layout(to.area())?.map(|a|to.render_in(a, self.inner())).transpose()?.flatten())
+        Ok(self.layout(to.area().wh().into())?
+            .map(|size|to.render_in(to.area().clip(size).into(), self.inner()))
+            .transpose()?.flatten())
     }
 }
 
@@ -499,15 +530,17 @@ impl<N: Number, T> Max<N, T> {
 
 impl<E: Engine, T: Widget<Engine = E>> Widget for Max<E:: Unit, T> {
     type Engine = E;
-    fn layout (&self, to: E::Area) -> Perhaps<E::Area> {
+    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
         Ok(self.inner().layout(to)?.map(|to|match *self {
-            Self::X(w, _)     => [to.x(), to.y(), to.w().min(w), to.h()],
-            Self::Y(h, _)     => [to.x(), to.y(), to.w(), to.h().min(h)],
-            Self::XY(w, h, _) => [to.x(), to.y(), to.w().min(w), to.h().min(h)],
+            Self::X(w, _)     => [to.w().min(w), to.h()],
+            Self::Y(h, _)     => [to.w(), to.h().min(h)],
+            Self::XY(w, h, _) => [to.w().min(w), to.h().min(h)],
         }.into()))
     }
     fn render (&self, to: &mut E) -> Perhaps<E::Area> {
-        Ok(self.layout(to.area())?.map(|a|to.render_in(a, self.inner())).transpose()?.flatten())
+        Ok(self.layout(to.area().wh().into())?
+            .map(|size|to.render_in(to.area().clip(size).into(), self.inner()))
+            .transpose()?.flatten())
     }
 }
 
@@ -529,15 +562,17 @@ impl<N: Number, T> Grow<N, T> {
 
 impl<E: Engine, T: Widget<Engine = E>> Widget for Grow<E::Unit, T> {
     type Engine = E;
-    fn layout (&self, to: E::Area) -> Perhaps<E::Area> {
+    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
         Ok(self.inner().layout(to)?.map(|to|match *self {
-            Self::X(w, _)     => [to.x(), to.y(), to.w() + w, to.h()],
-            Self::Y(h, _)     => [to.x(), to.y(), to.w(), to.h() + h],
-            Self::XY(w, h, _) => [to.x(), to.y(), to.w() + w, to.h() + h],
+            Self::X(w, _)     => [to.w() + w, to.h()],
+            Self::Y(h, _)     => [to.w(), to.h() + h],
+            Self::XY(w, h, _) => [to.w() + w, to.h() + h],
         }.into()))
     }
     fn render (&self, to: &mut E) -> Perhaps<E::Area> {
-        Ok(self.layout(to.area())?.map(|a|to.render_in(a, self.inner())).transpose()?.flatten())
+        Ok(self.layout(to.area().wh().into())?
+            .map(|size|to.render_in(to.area().clip(size).into(), self.inner()))
+            .transpose()?.flatten())
     }
 }
 
@@ -559,15 +594,17 @@ impl<N: Number, T: Widget> Shrink<N, T> {
 
 impl<E: Engine, T: Widget<Engine = E>> Widget for Shrink<E::Unit, T> {
     type Engine = E;
-    fn layout (&self, to: E::Area) -> Perhaps<E::Area> {
+    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
         Ok(self.inner().layout(to)?.map(|to|match *self {
-            Self::X(w, _)     => [to.x(), to.y(), to.w() - w, to.h()],
-            Self::Y(h, _)     => [to.x(), to.y(), to.w(), to.h() - h],
-            Self::XY(w, h, _) => [to.x(), to.y(), to.w() - w, to.h() - h]
+            Self::X(w, _)     => [to.w() - w, to.h()],
+            Self::Y(h, _)     => [to.w(), to.h() - h],
+            Self::XY(w, h, _) => [to.w() - w, to.h() - h]
         }.into()))
     }
     fn render (&self, to: &mut E) -> Perhaps<E::Area> {
-        Ok(self.layout(to.area())?.map(|a|to.render_in(a, self.inner())).transpose()?.flatten())
+        Ok(self.layout(to.area().wh().into())?
+            .map(|size|to.render_in(to.area().clip(size).into(), self.inner()))
+            .transpose()?.flatten())
     }
 }
 
@@ -605,7 +642,7 @@ impl<N: Number, T: Widget> Outset<N, T> {
 
 impl<E: Engine, T: Widget<Engine = E>> Widget for Inset<E::Unit, T> {
     type Engine = E;
-    fn layout (&self, to: E::Area) -> Perhaps<E::Area> {
+    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
         match *self {
             Self::X(x, ref inner)     => Shrink::X(x + x, inner as &dyn Widget<Engine = E>),
             Self::Y(y, ref inner)     => Shrink::Y(y + y, inner as &dyn Widget<Engine = E>),
@@ -623,7 +660,7 @@ impl<E: Engine, T: Widget<Engine = E>> Widget for Inset<E::Unit, T> {
 
 impl<E: Engine, T: Widget<Engine = E>> Widget for Outset<E::Unit, T> {
     type Engine = E;
-    fn layout (&self, to: E::Area) -> Perhaps<E::Area> {
+    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
         match *self {
             Self::X(x, ref inner)     => Grow::X(x + x, inner as &dyn Widget<Engine = E>),
             Self::Y(y, ref inner)     => Grow::Y(y + y, inner as &dyn Widget<Engine = E>),
@@ -663,15 +700,17 @@ impl<N: Number, T: Widget> Plus<N, T> {
 
 impl<E: Engine, T: Widget<Engine = E>> Widget for Plus<E::Unit, T> {
     type Engine = E;
-    fn layout (&self, to: E::Area) -> Perhaps<E::Area> {
-        Ok(self.inner().layout(to)?.map(|to|match *self {
-            Self::X(x, _)     => [to.x() + x, to.y(), to.w(), to.h()],
-            Self::Y(y, _)     => [to.x(), to.y() + y, to.w(), to.h()],
-            Self::XY(x, y, _) => [to.x() + x, to.y() + y, to.w(), to.h()]
-        }.into()))
+    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
+        self.inner().layout(to)
     }
     fn render (&self, to: &mut E) -> Perhaps<E::Area> {
-        Ok(self.layout(to.area())?.map(|a|to.render_in(a, self.inner())).transpose()?.flatten())
+        let area = to.area();
+        Ok(self.layout(area.wh().into())?
+            .map(|size|to.render_in(match *self {
+                Self::X(x, _)     => [area.x() + x, area.y(),     size.w(), size.h()],
+                Self::Y(y, _)     => [area.x(),     area.y() + y, size.w(), size.h()],
+                Self::XY(x, y, _) => [area.x() + x, area.y() + y, size.w(), size.h()],
+            }.into(), self.inner())).transpose()?.flatten())
     }
 }
 
@@ -699,15 +738,17 @@ impl<N: Number, T: Widget> Minus<N, T> {
 
 impl<E: Engine, T: Widget<Engine = E>> Widget for Minus<E::Unit, T> {
     type Engine = E;
-    fn layout (&self, to: E::Area) -> Perhaps<E::Area> {
-        Ok(self.inner().layout(to)?.map(|to|match *self {
-            Self::X(x, _)     => [to.x().minus(x), to.y(), to.w(), to.h()],
-            Self::Y(y, _)     => [to.x(), to.y().minus(y), to.w(), to.h()],
-            Self::XY(x, y, _) => [to.x().minus(x), to.y().minus(y), to.w(), to.h()]
-        }.into()))
+    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
+        self.inner().layout(to)
     }
     fn render (&self, to: &mut E) -> Perhaps<E::Area> {
-        Ok(self.layout(to.area())?.map(|a|to.render_in(a, self.inner())).transpose()?.flatten())
+        let area = to.area();
+        Ok(self.layout(area.wh().into())?
+            .map(|size|to.render_in(match *self {
+                Self::X(x, _)     => [area.x().minus(x), area.y(),          size.w(), size.h()],
+                Self::Y(y, _)     => [area.x(),     area.y().minus(y),      size.w(), size.h()],
+                Self::XY(x, y, _) => [area.x().minus(x), area.y().minus(y), size.w(), size.h()],
+            }.into(), self.inner())).transpose()?.flatten())
     }
 }
 

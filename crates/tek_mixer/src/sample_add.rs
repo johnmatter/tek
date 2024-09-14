@@ -31,7 +31,7 @@ impl Exit for AddSampleModal {
 
 impl Widget for AddSampleModal {
     type Engine = Tui;
-    fn layout (&self, to: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
         //Align::Center(()).layout(to)
     }

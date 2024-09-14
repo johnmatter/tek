@@ -123,3 +123,22 @@ impl Handle<Tui> for Demo<Tui> {
         Ok(Some(true))
     }
 }
+
+//lisp!(CONTENT Demo (LET
+  //(BORDER-STYLE (STYLE (FG (RGB 0 0 0))))
+  //(BG-COLOR-0   (RGB 0 128 128))
+  //(BG-COLOR-1   (RGB 128 96 0))
+  //(BG-COLOR-2   (RGB 128 64 0))
+  //(BG-COLOR-3   (RGB 96 64 0))
+  //(CENTER (LAYERS
+    //(BACKGROUND BG-COLOR-0)
+      //(OUTSET-XY 1 1 (SPLIT-DOWN
+        //(LAYERS (BACKGROUND BG-COLOR-1)
+                //(BORDER SQUARE BORDER-STYLE)
+                //(OUTSET-XY 2 1 "..."))
+        //(LAYERS (BACKGROUND BG-COLOR-2)
+                //(BORDER LOZENGE BORDER-STYLE)
+                //(OUTSET-XY 4 2 "---"))
+        //(LAYERS (BACKGROUND BG-COLOR-3)
+                //(BORDER SQUARE-BOLD BORDER-STYLE)
+                //(OUTSET-XY 2 1 "~~~"))))))))

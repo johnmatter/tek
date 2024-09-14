@@ -200,7 +200,7 @@ impl<E: Engine> Sequencer<E> {
 
 impl Widget for Sequencer<Tui> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
@@ -448,7 +448,7 @@ struct SequenceName<'a>(&'a Sequencer<Tui>);
 
 impl<'a> Widget for SequenceName<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
@@ -465,7 +465,7 @@ struct SequenceRange;
 
 impl Widget for SequenceRange {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
@@ -484,7 +484,7 @@ struct SequenceLoopRange;
 
 impl Widget for SequenceLoopRange {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
@@ -504,7 +504,7 @@ struct SequenceNoteRange;
 
 impl Widget for SequenceNoteRange {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
@@ -526,7 +526,7 @@ struct SequenceKeys<'a>(&'a Sequencer<Tui>);
 
 impl<'a> Widget for SequenceKeys<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
@@ -549,7 +549,7 @@ struct SequenceNotes<'a>(&'a Sequencer<Tui>);
 
 impl<'a> Widget for SequenceNotes<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
@@ -582,7 +582,7 @@ struct SequenceCursor<'a>(&'a Sequencer<Tui>);
 
 impl<'a> Widget for SequenceCursor<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
@@ -602,7 +602,7 @@ struct SequenceZoom<'a>(&'a Sequencer<Tui>);
 
 impl<'a> Widget for SequenceZoom<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
@@ -618,7 +618,7 @@ struct SequenceTimer<'a>(&'a Sequencer<Tui>, Arc<RwLock<Phrase>>);
 
 impl<'a> Widget for SequenceTimer<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {

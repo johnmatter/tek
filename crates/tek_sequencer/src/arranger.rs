@@ -603,7 +603,7 @@ struct TrackNameColumn<'a>(&'a [Sequencer<Tui>], ArrangerFocus);
 
 impl<'a> Widget for TrackNameColumn<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
@@ -635,7 +635,7 @@ struct TrackMonitorColumn<'a>(&'a [Sequencer<Tui>]);
 
 impl<'a> Widget for TrackMonitorColumn<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
@@ -668,7 +668,7 @@ struct TrackRecordColumn<'a>(&'a [Sequencer<Tui>]);
 
 impl<'a> Widget for TrackRecordColumn<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
@@ -701,7 +701,7 @@ struct TrackOverdubColumn<'a>(&'a [Sequencer<Tui>]);
 
 impl<'a> Widget for TrackOverdubColumn<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
@@ -737,7 +737,7 @@ struct TrackEraseColumn<'a>(&'a [Sequencer<Tui>]);
 
 impl<'a> Widget for TrackEraseColumn<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
@@ -768,7 +768,7 @@ struct TrackGainColumn<'a>(&'a [Sequencer<Tui>]);
 
 impl<'a> Widget for TrackGainColumn<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
@@ -799,7 +799,7 @@ struct TrackScenesColumn<'a>(&'a [Sequencer<Tui>], &'a [Scene], ArrangerFocus);
 
 impl<'a> Widget for TrackScenesColumn<'a> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
@@ -867,7 +867,7 @@ impl<E: Engine> ArrangerRenameModal<E> {
 
 impl Widget for ArrangerRenameModal<Tui> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {

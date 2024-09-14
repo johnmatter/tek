@@ -2,7 +2,7 @@ use crate::*;
 
 impl Widget for Plugin<Tui> {
     type Engine = Tui;
-    fn layout (&self, to: [u16;4]) -> Perhaps<[u16;4]> {
+    fn layout (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         Ok(Some(to))
     }
     fn render (&self, to: &mut Tui) -> Perhaps<[u16;4]> {
