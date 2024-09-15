@@ -55,10 +55,9 @@ impl RenderTarget<Tui> for Tui {
     #[inline] fn area_mut (&mut self) -> &mut <Self as Engine>::Area {
         &mut self.area
     }
-    #[inline] fn render_in (
-        &mut self,
+    #[inline] fn render_in (&mut self,
         area:   <Self as Engine>::Area,
-        widget: &impl Widget<Engine = Self>
+        widget: &dyn Widget<Engine = Self>
     ) -> Perhaps<<Self as Engine>::Area> {
         let last = self.area();
         *self.area_mut() = area;

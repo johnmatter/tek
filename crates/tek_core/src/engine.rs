@@ -26,7 +26,7 @@ pub trait RenderTarget<E: Engine> {
         -> E::Area;
     fn area_mut (&mut self)
         -> &mut E::Area;
-    fn render_in (&mut self, area: E::Area, widget: &impl Widget<Engine = E>)
+    fn render_in (&mut self, area: E::Area, widget: &dyn Widget<Engine = E>)
         -> Perhaps<E::Area>;
 }
 
