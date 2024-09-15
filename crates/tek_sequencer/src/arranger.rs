@@ -119,6 +119,121 @@ impl Arranger<Tui> {
         )));
     }
 }
+impl Handle<Tui> for Arranger<Tui> {
+    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
+        if let Some(modal) = self.modal.as_mut() {
+            let result = modal.handle(from)?;
+            if modal.exited() {
+                self.modal = None;
+            }
+            return Ok(result)
+        }
+        match from.event() {
+            // mode_switch: switch the display mode
+            key!(KeyCode::Char('`')) => {
+                self.mode.to_next()
+            },
+            // cursor_up: move cursor up
+            key!(KeyCode::Up) => {
+                match self.mode {
+                    ArrangerViewMode::Horizontal => self.track_prev(),
+                    _ => self.scene_prev(),
+                };
+                self.show_phrase()?;
+            },
+            // cursor_down
+            key!(KeyCode::Down) => {
+                match self.mode {
+                    ArrangerViewMode::Horizontal => self.track_next(),
+                    _ => self.scene_next(),
+                };
+                self.show_phrase()?;
+            },
+            // cursor left
+            key!(KeyCode::Left) => {
+                match self.mode {
+                    ArrangerViewMode::Horizontal => self.scene_prev(),
+                    _ => self.track_prev(),
+                };
+                self.show_phrase()?;
+            },
+            // cursor right
+            key!(KeyCode::Right) => {
+                match self.mode {
+                    ArrangerViewMode::Horizontal => self.scene_next(),
+                    _ => self.track_next(),
+                };
+                self.show_phrase()?;
+            },
+            // increment: use next clip here
+            key!(KeyCode::Char('.')) => {
+                self.phrase_next();
+            },
+            // decrement: use previous next clip here
+            key!(KeyCode::Char(',')) => {
+                self.phrase_prev();
+            },
+            // decrement: use previous clip here
+            key!(KeyCode::Enter) => {
+                self.activate();
+            },
+            // scene_add: add a new scene
+            key!(Ctrl-KeyCode::Char('a')) => {
+                self.scene_add(None)?;
+            },
+            // track_add: add a new scene
+            key!(Ctrl-KeyCode::Char('t')) => {
+                self.track_add(None)?;
+            },
+            // rename: add a new scene
+            key!(KeyCode::Char('n')) => {
+                self.rename_selected();
+            },
+            // length: add a new scene
+            key!(KeyCode::Char('l')) => {
+                todo!();
+            },
+            // color: set color of item at cursor
+            key!(KeyCode::Char('c')) => {
+                todo!();
+            },
+            _ => return Ok(None)
+        }
+        Ok(Some(true))
+    }
+}
+impl Content for Arranger<Tui> {
+    type Engine = Tui;
+    fn content (&self) -> impl Widget<Engine = Tui> {
+        Layers::new(move |add|{
+            //Lozenge(Style::default().fg(Nord::BG2))
+                //.draw(&mut to.alter_area(|[x, y, w, h]|[
+                    //x.saturating_sub(1),
+                    //y.saturating_sub(1),
+                    //w + 2,
+                    //h + 2,
+                //]))
+            match self.mode {
+                ArrangerViewMode::Horizontal => add(&ArrangerViewHorizontal(&self)),
+                ArrangerViewMode::VerticalCompact1 => add(&ArrangerViewVertical(
+                    &self,
+                    track_clip_name_lengths(self.tracks.as_slice()).as_slice(),
+                    (0..=self.scenes.len()).map(|i|(96, 96*i)).collect::<Vec<_>>().as_slice(),
+                )),
+                ArrangerViewMode::VerticalCompact2 => add(&ArrangerViewVertical(
+                    &self,
+                    track_clip_name_lengths(self.tracks.as_slice()).as_slice(),
+                    (0..=self.scenes.len()).map(|i|(192, 192*i)).collect::<Vec<_>>().as_slice()
+                )),
+                ArrangerViewMode::VerticalExpanded => add(&ArrangerViewVertical(
+                    &self,
+                    track_clip_name_lengths(self.tracks.as_slice()).as_slice(),
+                    scene_ppqs(self.tracks.as_slice(), self.scenes.as_slice()).as_slice(),
+                )),
+            }
+        })
+    }
+}
 impl Focusable<Tui> for Arranger<Tui> {
     fn is_focused (&self) -> bool {
         self.focused
@@ -218,122 +333,6 @@ impl ArrangerFocus {
         }
     }
 }
-impl Handle<Tui> for Arranger<Tui> {
-    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        if let Some(modal) = self.modal.as_mut() {
-            let result = modal.handle(from)?;
-            if modal.exited() {
-                self.modal = None;
-            }
-            return Ok(result)
-        }
-        match from.event() {
-            // mode_switch: switch the display mode
-            key!(KeyCode::Char('`')) => {
-                self.mode.to_next()
-            },
-            // cursor_up: move cursor up
-            key!(KeyCode::Up) => {
-                match self.mode {
-                    ArrangerViewMode::Horizontal => self.track_prev(),
-                    _ => self.scene_prev(),
-                };
-                self.show_phrase()?;
-            },
-            // cursor_down
-            key!(KeyCode::Down) => {
-                match self.mode {
-                    ArrangerViewMode::Horizontal => self.track_next(),
-                    _ => self.scene_next(),
-                };
-                self.show_phrase()?;
-            },
-            // cursor left
-            key!(KeyCode::Left) => {
-                match self.mode {
-                    ArrangerViewMode::Horizontal => self.scene_prev(),
-                    _ => self.track_prev(),
-                };
-                self.show_phrase()?;
-            },
-            // cursor right
-            key!(KeyCode::Right) => {
-                match self.mode {
-                    ArrangerViewMode::Horizontal => self.scene_next(),
-                    _ => self.track_next(),
-                };
-                self.show_phrase()?;
-            },
-            // increment: use next clip here
-            key!(KeyCode::Char('.')) => {
-                self.phrase_next();
-            },
-            // decrement: use previous next clip here
-            key!(KeyCode::Char(',')) => {
-                self.phrase_prev();
-            },
-            // decrement: use previous clip here
-            key!(KeyCode::Enter) => {
-                self.activate();
-            },
-            // scene_add: add a new scene
-            key!(Ctrl-KeyCode::Char('a')) => {
-                self.scene_add(None)?;
-            },
-            // track_add: add a new scene
-            key!(Ctrl-KeyCode::Char('t')) => {
-                self.track_add(None)?;
-            },
-            // rename: add a new scene
-            key!(KeyCode::Char('n')) => {
-                self.rename_selected();
-            },
-            // length: add a new scene
-            key!(KeyCode::Char('l')) => {
-                todo!();
-            },
-            // color: set color of item at cursor
-            key!(KeyCode::Char('c')) => {
-                todo!();
-            },
-            _ => return Ok(None)
-        }
-        Ok(Some(true))
-    }
-}
-
-impl Content for Arranger<Tui> {
-    type Engine = Tui;
-    fn content (&self) -> impl Widget<Engine = Tui> {
-        Layers::new(move |add|{
-            //Lozenge(Style::default().fg(Nord::BG2))
-                //.draw(&mut to.alter_area(|[x, y, w, h]|[
-                    //x.saturating_sub(1),
-                    //y.saturating_sub(1),
-                    //w + 2,
-                    //h + 2,
-                //]))
-            match self.mode {
-                ArrangerViewMode::Horizontal => add(&ArrangerViewHorizontal(&self)),
-                ArrangerViewMode::VerticalCompact1 => add(&ArrangerViewVertical(
-                    &self,
-                    track_clip_name_lengths(self.tracks.as_slice()).as_slice(),
-                    (0..=self.scenes.len()).map(|i|(96, 96*i)).collect::<Vec<_>>().as_slice(),
-                )),
-                ArrangerViewMode::VerticalCompact2 => add(&ArrangerViewVertical(
-                    &self,
-                    track_clip_name_lengths(self.tracks.as_slice()).as_slice(),
-                    (0..=self.scenes.len()).map(|i|(192, 192*i)).collect::<Vec<_>>().as_slice()
-                )),
-                ArrangerViewMode::VerticalExpanded => add(&ArrangerViewVertical(
-                    &self,
-                    track_clip_name_lengths(self.tracks.as_slice()).as_slice(),
-                    scene_ppqs(self.tracks.as_slice(), self.scenes.as_slice()).as_slice(),
-                )),
-            }
-        })
-    }
-}
 /// Display mode of arranger
 #[derive(PartialEq)]
 pub enum ArrangerViewMode { VerticalExpanded, VerticalCompact1, VerticalCompact2, Horizontal }
@@ -358,8 +357,6 @@ impl<'a, 'b> Content for ArrangerViewVertical<'a, 'b, Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
         let Self(state, cols, rows) = self;
-        //let area = to.area();
-        //let area = [area.x(), area.y(), area.w(), 2 + (rows[rows.len() - 1].1 / 96) as u16];
         let tracks = state.tracks.as_ref();
         let scenes = state.scenes.as_ref();
         let offset = 3 + scene_name_max_len(scenes) as u16;
