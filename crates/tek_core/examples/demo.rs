@@ -106,7 +106,7 @@ impl Content for Demo<Tui> {
 }
 
 impl Handle<Tui> for Demo<Tui> {
-    fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
+    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
         match from.event() {
             key!(KeyCode::PageUp) => {
                 self.index = (self.index + 1) % self.items.len();
