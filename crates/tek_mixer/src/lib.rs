@@ -11,23 +11,12 @@ pub(crate) use std::fs::read_dir;
 
 submod! {
     mixer
-    mixer_cli
-    mixer_handle
     plugin
-    plugin_handle
     plugin_lv2
     plugin_lv2_gui
-    plugin_view
     plugin_vst2
     plugin_vst3
-    sample
-    sample_add
     sampler
-    sampler_edn
-    sampler_handle
-    sampler_view
     track
-    track_handle
-    track_view
     voice
 }
