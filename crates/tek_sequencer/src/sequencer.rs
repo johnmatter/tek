@@ -641,7 +641,7 @@ impl<'a> Widget for SequenceTimer<'a> {
 }
 
 impl Handle<Tui> for Sequencer<Tui> {
-    fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
+    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
         match from.event() {
             // NONE, "seq_cursor_up",    "move cursor up", |sequencer: &mut Sequencer| {
             key!(KeyCode::Up) => {

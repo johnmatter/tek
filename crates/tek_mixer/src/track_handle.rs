@@ -1,7 +1,7 @@
 use crate::*;
 
 impl Handle<Tui> for Track<Tui> {
-    fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
+    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
         match from.event() {
             //,    NONE, "chain_cursor_up",   "move cursor up", || {
             key!(KeyCode::Up) => {

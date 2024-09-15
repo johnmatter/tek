@@ -1,7 +1,7 @@
 use crate::*;
 
 impl Handle<Tui> for Plugin<Tui> {
-    fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
+    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
         match from.event() {
             key!(KeyCode::Up) => {
                 self.selected = self.selected.saturating_sub(1);

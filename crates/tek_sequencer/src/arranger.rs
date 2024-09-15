@@ -219,7 +219,7 @@ impl ArrangerFocus {
     }
 }
 impl Handle<Tui> for Arranger<Tui> {
-    fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
+    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
         if let Some(modal) = self.modal.as_mut() {
             let result = modal.handle(from)?;
             if modal.exited() {
@@ -893,7 +893,7 @@ impl Widget for ArrangerRenameModal<Tui> {
 }
 
 impl Handle<Tui> for ArrangerRenameModal<Tui> {
-    fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
+    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
         match from.event() {
             TuiEvent::Input(Event::Key(k)) => {
                 match k.code {

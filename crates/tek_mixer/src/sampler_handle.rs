@@ -1,6 +1,6 @@
 use crate::*;
 impl Handle<Tui> for Sampler {
-    fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
+    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
         match from.event() {
             key!(KeyCode::Up) => {
                 self.cursor.0 = if self.cursor.0 == 0 {

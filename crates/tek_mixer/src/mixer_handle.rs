@@ -1,7 +1,7 @@
 use crate::*;
 
 impl Handle<Tui> for Mixer<Tui> {
-    fn handle (&mut self, engine: &Tui) -> Perhaps<bool> {
+    fn handle (&mut self, engine: &TuiInput) -> Perhaps<bool> {
         if let TuiEvent::Input(crossterm::event::Event::Key(event)) = engine.event() {
 
             match event.code {

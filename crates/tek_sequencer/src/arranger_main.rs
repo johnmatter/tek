@@ -93,7 +93,7 @@ impl Content for ArrangerStandalone<Tui> {
 }
 
 impl Handle<Tui> for ArrangerStandalone<Tui> {
-    fn handle (&mut self, from: &Tui) -> Perhaps<bool> {
+    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
         match from.event() {
             key!(KeyCode::Char(' ')) => {
                 if let Some(ref mut transport) = self.transport {
