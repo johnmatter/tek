@@ -46,6 +46,7 @@ pub trait Size<N: Number> {
     fn y (&self) -> N;
     #[inline] fn w (&self) -> N { self.x() }
     #[inline] fn h (&self) -> N { self.y() }
+    #[inline] fn wh (&self) -> [N;2] { [self.x(), self.y()] }
     #[inline] fn expect_min (&self, w: N, h: N) -> Usually<&Self> {
         if self.w() < w || self.h() < h {
             Err(format!("min {w}x{h}").into())
@@ -572,5 +573,94 @@ impl<E: Engine, T: Widget<Engine = E>> Widget for Minus<E::Unit, T> {
                 Self::Y(y, _)     => [area.x(),     area.y().minus(y),      size.w(), size.h()],
                 Self::XY(x, y, _) => [area.x().minus(x), area.y().minus(y), size.w(), size.h()],
             }.into(), self.inner())).transpose()?.unwrap_or(()))
+    }
+}
+
+impl<E: Engine, F> Widget for Split<E, F>
+where
+    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Widget<Engine = E>)->Usually<()>)->Usually<()>
+{
+    type Engine = E;
+    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
+        let mut w = 0.into();
+        let mut h = 0.into();
+        match self.1 {
+            Direction::Down => {
+                (self.0)(&mut |component| {
+                    if h >= to.h() {
+                        return Ok(())
+                    }
+                    let size = Plus::Y(h, component as &dyn Widget<Engine = E>)
+                        .layout(to)?;
+                    if let Some([width, height]) = size.map(|size|size.wh()) {
+                        h = h + height.into();
+                        if width > w {
+                            w = width;
+                        }
+                    }
+                    Ok(())
+                })?;
+            },
+            Direction::Right => {
+                (self.0)(&mut |component| {
+                    if w >= to.w() {
+                        return Ok(())
+                    }
+                    let size = Plus::X(w, component as &dyn Widget<Engine = E>)
+                        .layout(to)?;
+                    if let Some([width, height]) = size.map(|size|size.wh()) {
+                        w = w + width.into();
+                        if height > h {
+                            h = height
+                        }
+                    }
+                    Ok(())
+                })?;
+            },
+            _ => todo!()
+        };
+        Ok(Some([w, h].into()))
+    }
+    fn render (&self, to: &mut E::Output) -> Usually<()> {
+        let area = to.area();
+        let mut w = 0.into();
+        let mut h = 0.into();
+        match self.1 {
+            Direction::Down => {
+                (self.0)(&mut |component| {
+                    if h >= area.h() {
+                        return Ok(())
+                    }
+                    // FIXME -> ???
+                    let size = Plus::Y(h, component as &dyn Widget<Engine = E>)
+                        .layout(area.wh().into())?;
+                    if let Some([width, height]) = size.map(|size|size.wh()) {
+                        Plus::Y(h, component as &dyn Widget<Engine = E>).render(to)?;
+                        h = h + height;
+                        if width > w {
+                            w = width
+                        }
+                    };
+                    Ok(())
+                })?;
+            },
+            Direction::Right => {
+                (self.0)(&mut |component| {
+                    if w >= area.w() {
+                        return Ok(())
+                    }
+                    let size = Plus::X(w, component as &dyn Widget<Engine = E>)
+                        .layout(area.wh().into())?;
+                    if let Some([width, height]) = size.map(|size|size.wh()) {
+                        Plus::X(w, component as &dyn Widget<Engine = E>).render(to)?;
+                        w = width + w;
+                        h = h.max(height)
+                    };
+                    Ok(())
+                })?;
+            },
+            _ => todo!()
+        };
+        Ok(())
     }
 }
