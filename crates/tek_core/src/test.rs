@@ -3,11 +3,11 @@ use crate::*;
 struct TestEngine([u16;4], Vec<Vec<char>>);
 
 impl Engine for TestEngine {
-    type Unit        = u16;
-    type Size        = [Self::Unit;2];
-    type Area        = [Self::Unit;4];
-    type HandleInput = Self;
-    type Handled     = bool;
+    type Unit    = u16;
+    type Size    = [Self::Unit;2];
+    type Area    = [Self::Unit;4];
+    type Input   = Self;
+    type Handled = bool;
     fn exited (&self) -> bool {
         true
     }

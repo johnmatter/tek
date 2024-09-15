@@ -310,13 +310,13 @@ impl<E: Engine> Widget for JackDevice<E> {
     fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
         self.state.read().unwrap().layout(to)
     }
-    fn render (&self, to: &mut E) -> Perhaps<E::Area> {
+    fn render (&self, to: &mut E::Output) -> Perhaps<E::Area> {
         self.state.read().unwrap().render(to)
     }
 }
 
 impl<E: Engine> Handle<E> for JackDevice<E> {
-    fn handle (&mut self, from: &E::HandleInput) -> Perhaps<E::Handled> {
+    fn handle (&mut self, from: &E::Input) -> Perhaps<E::Handled> {
         self.state.write().unwrap().handle(from)
     }
 }
