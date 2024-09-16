@@ -282,7 +282,7 @@ impl Widget for &str {
     type Engine = Tui;
     fn layout (&self, _: [u16;2]) -> Perhaps<[u16;2]> {
         // TODO: line breaks
-        Ok(Some([self.len() as u16, 1]))
+        Ok(Some([self.chars().count() as u16, 1]))
     }
     fn render (&self, to: &mut TuiOutput) -> Usually<()> {
         let [x, y, ..] = to.area();
@@ -296,7 +296,7 @@ pub struct Styled<T: Widget<Engine = Tui>>(pub Option<Style>, pub T);
 impl Widget for Styled<&str> {
     type Engine = Tui;
     fn layout (&self, _: [u16;2]) -> Perhaps<[u16;2]> {
-        Ok(Some([self.1.len() as u16, 1]))
+        Ok(Some([self.1.chars().count() as u16, 1]))
     }
     fn render (&self, to: &mut TuiOutput) -> Usually<()> {
         // FIXME
@@ -315,25 +315,6 @@ impl Widget for Background {
     }
     fn render (&self, to: &mut TuiOutput) -> Usually<()> {
         Ok(to.fill_bg(to.area(), self.0))
-    }
-}
-
-impl<T: Widget<Engine = Tui>> Widget for Fixed<u16, T> {
-    type Engine = Tui;
-    fn layout (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
-        Ok(match self {
-            Self::X(w, _) => (to.w() < *w).then(||[to.w() - *w, to.h()]),
-            Self::Y(h, _) => (to.h() < *h).then(||[to.w(), to.h() - *h]),
-            Self::XY(w, h, _) => (to.w() < *w && to.h() < *h).then(||[to.w() - *w, to.h() - *h])
-        }.map(|offset_area|self.inner().layout(offset_area.into())).transpose()?.flatten())
-    }
-    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
-        // 🡘  🡙 ←🡙→
-        if let Some(size) = self.layout(to.area().wh())? {
-            to.render_in(to.area().clip(size), self.inner())
-        } else {
-            Ok(())
-        }
     }
 }
 
