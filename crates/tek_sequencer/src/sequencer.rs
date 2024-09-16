@@ -1,5 +1,4 @@
 use crate::*;
-use tek_core::Direction;
 
 /// Phrase editor.
 pub struct Sequencer<E: Engine> {
