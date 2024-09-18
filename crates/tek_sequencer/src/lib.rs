@@ -7,10 +7,5 @@ pub(crate) use tek_core::jack::*;
 pub(crate) use std::sync::{Arc, RwLock};
 
 submod! {
-    arranger
-    midi
-    phrase
-    scene
     sequencer
-    transport
 }

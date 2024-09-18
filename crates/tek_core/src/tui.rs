@@ -106,6 +106,9 @@ impl Tui {
             }
             let size = engine.read().unwrap().backend.size().expect("get size failed");
             if let Ok(state) = state.try_read() {
+                if buffer.area != size {
+                    buffer.resize(size);
+                }
                 let mut output = TuiOutput { buffer, area: size.xywh() };
                 state.render(&mut output).expect("render failed");
                 buffer = engine.write().unwrap().flip(output.buffer, size);
@@ -114,9 +117,6 @@ impl Tui {
         })
     }
     fn flip (&mut self, mut buffer: Buffer, size: ratatui::prelude::Rect) -> Buffer {
-        if buffer.area != size {
-            buffer.resize(size);
-        }
         if self.buffer.area != size {
             self.buffer.resize(size);
         }
