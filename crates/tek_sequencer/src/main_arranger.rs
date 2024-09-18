@@ -80,8 +80,8 @@ impl Content for ArrangerStandalone<Tui> {
             add(&self.transport)?;
             if let Some(direction) = self.show_sequencer {
                 add(&Split::new(direction, |add|{
-                    add(&self.arranger)?;
-                    add(&Min::Y(10, self.arranger.sequencer().map(
+                    add(&Shrink::Y(20, &self.arranger as &dyn Widget<Engine = Tui>))?;
+                    add(&Min::Y(20, self.arranger.sequencer().map(
                         |x|x as &dyn Widget<Engine = Tui>
                     )))?;
                     Ok(())
