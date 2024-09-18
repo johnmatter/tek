@@ -504,7 +504,7 @@ impl<'a, 'b> Content for ArrangerViewVertical<'a, 'b, Tui> {
             add(&RowSeparators(rows))?;
             add(&CursorFocus(state.focused, state.selected, offset, cols, rows))?;
             add(&Split::down(|add|{
-                add(&Plus::X(offset, Split::right(move |add|{
+                add(&Push::X(offset, Split::right(move |add|{
                     for (track, (w, _)) in tracks.iter().zip(*cols) {
                         add(&Min::XY(*w as u16, 2, Layers::new(|add|{
                             add(&Background(COLOR_BG1))?;
@@ -530,7 +530,7 @@ impl<'a, 'b> Content for ArrangerViewVertical<'a, 'b, Tui> {
                                         scene.clips.get(track),
                                     ) {
                                         if let Some(phrase) = track.phrases.get(*clip) {
-                                            add(&Plus::X(1, format!(
+                                            add(&Push::X(1, format!(
                                                 "{clip:02} {}",
                                                 phrase.read().unwrap().name.read().unwrap()
                                             ).as_str()))?;
@@ -2246,7 +2246,7 @@ impl Content for TransportPlayPauseButton<Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
         Layers::new(|add|{
-            add(&Plus::X(1, Min::XY(11, 2, Styled(match self.value {
+            add(&Push::X(1, Min::XY(11, 2, Styled(match self.value {
                 Some(TransportState::Stopped)  => Some(GRAY_DIM.bold()),
                 Some(TransportState::Starting) => Some(GRAY_NOT_DIM_BOLD),
                 Some(TransportState::Rolling)  => Some(WHITE_NOT_DIM_BOLD),
