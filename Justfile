@@ -10,3 +10,5 @@ push:
 fpush:
   git push -fu codeberg main
   git push -fu origin main
+arranger:
+  cargo run --bin tek_arranger
