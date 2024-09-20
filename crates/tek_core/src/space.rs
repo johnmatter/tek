@@ -440,9 +440,18 @@ impl<E: Engine, T: Widget<Engine = E>> Widget for Shrink<E::Unit, T> {
     type Engine = E;
     fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
         Ok(self.inner().layout(to)?.map(|to|match *self {
-            Self::X(w, _)     => [to.w() - w, to.h()],
-            Self::Y(h, _)     => [to.w(), to.h() - h],
-            Self::XY(w, h, _) => [to.w() - w, to.h() - h]
+            Self::X(w, _)     => [
+                if to.w() > w { to.w() - w } else { 0.into() },
+                to.h()
+            ],
+            Self::Y(h, _)     => [
+                to.w(),
+                if to.h() > h { to.h() - h } else { 0.into() }
+            ],
+            Self::XY(w, h, _) => [
+                if to.w() > w { to.w() - w } else { 0.into() },
+                if to.h() > h { to.h() - h } else { 0.into() }
+            ]
         }.into()))
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
