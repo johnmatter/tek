@@ -1,25 +1,25 @@
-use jack::*;
 use crate::*;
+use jack::*;
 
 /// Trait for things that have a JACK process callback.
 pub trait Audio {
-    fn process (&mut self, _: &Client, _: &ProcessScope) -> Control {
+    fn process(&mut self, _: &Client, _: &ProcessScope) -> Control {
         Control::Continue
     }
 }
 
 /// Trait for things that may expose JACK ports.
 pub trait Ports {
-    fn audio_ins (&self) -> Usually<Vec<&Port<Unowned>>> {
+    fn audio_ins(&self) -> Usually<Vec<&Port<Unowned>>> {
         Ok(vec![])
     }
-    fn audio_outs (&self) -> Usually<Vec<&Port<Unowned>>> {
+    fn audio_outs(&self) -> Usually<Vec<&Port<Unowned>>> {
         Ok(vec![])
     }
-    fn midi_ins (&self) -> Usually<Vec<&Port<Unowned>>> {
+    fn midi_ins(&self) -> Usually<Vec<&Port<Unowned>>> {
         Ok(vec![])
     }
-    fn midi_outs (&self) -> Usually<Vec<&Port<Unowned>>> {
+    fn midi_outs(&self) -> Usually<Vec<&Port<Unowned>>> {
         Ok(vec![])
     }
 }
@@ -27,7 +27,10 @@ pub trait Ports {
 /// A UI component that may be associated with a JACK client by the `Jack` factory.
 pub trait AudioComponent<E: Engine>: Component<E> + Audio {
     /// Perform type erasure for collecting heterogeneous devices.
-    fn boxed (self) -> Box<dyn AudioComponent<E>> where Self: Sized + 'static {
+    fn boxed(self) -> Box<dyn AudioComponent<E>>
+    where
+        Self: Sized + 'static,
+    {
         Box::new(self)
     }
 }
@@ -42,177 +45,185 @@ pub enum JackClient {
 }
 
 impl JackClient {
-    pub fn client (&self) -> &Client {
+    pub fn client(&self) -> &Client {
         match self {
-            Self::Inactive(ref client) =>
-                client,
-            Self::Active(ref client) =>
-                client.as_client(),
+            Self::Inactive(ref client) => client,
+            Self::Active(ref client) => client.as_client(),
         }
     }
-    pub fn transport (&self) -> Transport {
+    pub fn transport(&self) -> Transport {
         self.client().transport()
     }
-    pub fn port_by_name (&self, name: &str) -> Option<Port<Unowned>> {
+    pub fn port_by_name(&self, name: &str) -> Option<Port<Unowned>> {
         self.client().port_by_name(name)
     }
-    pub fn register_port <PS: PortSpec> (&self, name: &str, spec: PS) -> Usually<Port<PS>> {
+    pub fn register_port<PS: PortSpec>(&self, name: &str, spec: PS) -> Usually<Port<PS>> {
         Ok(self.client().register_port(name, spec)?)
     }
-    pub fn activate <T: Send + Sync + 'static> (
+    pub fn activate<T: Send + Sync + 'static>(
         self,
         state: &Arc<RwLock<T>>,
-        mut process: impl FnMut(&Arc<RwLock<T>>, &Client, &ProcessScope)->Control + Send + 'static
+        mut process: impl FnMut(&Arc<RwLock<T>>, &Client, &ProcessScope) -> Control + Send + 'static,
     ) -> Usually<Self> {
         Ok(match self {
             Self::Active(_) => self,
             Self::Inactive(client) => Self::Active(client.activate_async(
-                Notifications(Box::new(move|_|{/*TODO*/})
-                    as Box<dyn Fn(JackEvent) + Send + Sync>),
-                ClosureProcessHandler::new(Box::new({
+                Notifications(
+                    Box::new(move |_| { /*TODO*/ }) as Box<dyn Fn(JackEvent) + Send + Sync>
+                ),
+                contrib::ClosureProcessHandler::new(Box::new({
                     let state = state.clone();
-                    move|c: &Client, s: &ProcessScope|process(&state, c, s)
-                }) as BoxedAudioHandler)
-            )?)
+                    move |c: &Client, s: &ProcessScope| process(&state, c, s)
+                }) as BoxedAudioHandler),
+            )?),
         })
     }
 }
 
-pub type DynamicAsyncClient =
-    AsyncClient<DynamicNotifications, DynamicAudioHandler>;
+pub type DynamicAsyncClient = AsyncClient<DynamicNotifications, DynamicAudioHandler>;
 
-type DynamicAudioHandler =
-    ClosureProcessHandler<BoxedAudioHandler>;
+type DynamicAudioHandler = contrib::ClosureProcessHandler<(), BoxedAudioHandler>;
 
-pub type BoxedAudioHandler =
-    Box<dyn FnMut(&Client, &ProcessScope)-> Control + Send>;
+pub type BoxedAudioHandler = Box<dyn FnMut(&Client, &ProcessScope) -> Control + Send>;
 
 /// Just run thing with JACK. Returns the activated client.
-pub fn jack_run <T, E: Engine> (name: &str, app: &Arc<RwLock<T>>) -> Usually<DynamicAsyncClient>
-    where T: Handle<E> + Audio + Send + Sync + 'static
+pub fn jack_run<T, E: Engine>(name: &str, app: &Arc<RwLock<T>>) -> Usually<DynamicAsyncClient>
+where
+    T: Handle<E> + Audio + Send + Sync + 'static,
 {
     let options = ClientOptions::NO_START_SERVER;
     let (client, _status) = Client::new(name, options)?;
     Ok(client.activate_async(
         Notifications(Box::new({
             let _app = app.clone();
-            move|_event|{
+            move |_event| {
                 // FIXME: this deadlocks
                 //app.lock().unwrap().handle(&event).unwrap();
             }
         }) as Box<dyn Fn(JackEvent) + Send + Sync>),
-        ClosureProcessHandler::new(Box::new({
+        contrib::ClosureProcessHandler::new(Box::new({
             let app = app.clone();
-            move|c: &Client, s: &ProcessScope|{
+            move |c: &Client, s: &ProcessScope| {
                 app.write().unwrap().process(c, s)
                 //Control::Continue
             }
-        }) as BoxedAudioHandler)
+        }) as BoxedAudioHandler),
     )?)
 }
 
 /// `JackDevice` factory. Creates JACK `Client`s, performs port registration
 /// and activation, and encapsulates a `AudioComponent` into a `JackDevice`.
 pub struct Jack {
-    pub client:     Client,
-    pub midi_ins:   Vec<String>,
-    pub audio_ins:  Vec<String>,
-    pub midi_outs:  Vec<String>,
+    pub client: Client,
+    pub midi_ins: Vec<String>,
+    pub audio_ins: Vec<String>,
+    pub midi_outs: Vec<String>,
     pub audio_outs: Vec<String>,
 }
 
 impl Jack {
-    pub fn new (name: &str) -> Usually<Self> {
+    pub fn new(name: &str) -> Usually<Self> {
         Ok(Self {
-            midi_ins:   vec![],
-            audio_ins:  vec![],
-            midi_outs:  vec![],
+            midi_ins: vec![],
+            audio_ins: vec![],
+            midi_outs: vec![],
             audio_outs: vec![],
-            client:     Client::new(
-                name,
-                ClientOptions::NO_START_SERVER
-            )?.0,
+            client: Client::new(name, ClientOptions::NO_START_SERVER)?.0,
         })
     }
-    pub fn run <'a: 'static, D, E> (
-        self, state: impl FnOnce(JackPorts)->Box<D>
+    pub fn run<'a: 'static, D, E>(
+        self,
+        state: impl FnOnce(JackPorts) -> Box<D>,
     ) -> Usually<JackDevice<E>>
-        where D: AudioComponent<E> + Sized + 'static,
-              E: Engine + 'static,
+    where
+        D: AudioComponent<E> + Sized + 'static,
+        E: Engine + 'static,
     {
         let owned_ports = JackPorts {
-            audio_ins:  register_ports(&self.client, self.audio_ins,  AudioIn)?,
-            audio_outs: register_ports(&self.client, self.audio_outs, AudioOut)?,
-            midi_ins:   register_ports(&self.client, self.midi_ins,   MidiIn)?,
-            midi_outs:  register_ports(&self.client, self.midi_outs,  MidiOut)?,
+            audio_ins: register_ports(&self.client, self.audio_ins, AudioIn::default())?,
+            audio_outs: register_ports(&self.client, self.audio_outs, AudioOut::default())?,
+            midi_ins: register_ports(&self.client, self.midi_ins, MidiIn::default())?,
+            midi_outs: register_ports(&self.client, self.midi_outs, MidiOut::default())?,
         };
-        let midi_outs = owned_ports.midi_outs.values()
-            .map(|p|Ok(p.name()?)).collect::<Usually<Vec<_>>>()?;
-        let midi_ins = owned_ports.midi_ins.values()
-            .map(|p|Ok(p.name()?)).collect::<Usually<Vec<_>>>()?;
-        let audio_outs = owned_ports.audio_outs.values()
-            .map(|p|Ok(p.name()?)).collect::<Usually<Vec<_>>>()?;
-        let audio_ins = owned_ports.audio_ins.values()
-            .map(|p|Ok(p.name()?)).collect::<Usually<Vec<_>>>()?;
+        let midi_outs = owned_ports
+            .midi_outs
+            .values()
+            .map(|p| Ok(p.name()?))
+            .collect::<Usually<Vec<_>>>()?;
+        let midi_ins = owned_ports
+            .midi_ins
+            .values()
+            .map(|p| Ok(p.name()?))
+            .collect::<Usually<Vec<_>>>()?;
+        let audio_outs = owned_ports
+            .audio_outs
+            .values()
+            .map(|p| Ok(p.name()?))
+            .collect::<Usually<Vec<_>>>()?;
+        let audio_ins = owned_ports
+            .audio_ins
+            .values()
+            .map(|p| Ok(p.name()?))
+            .collect::<Usually<Vec<_>>>()?;
         let state = Arc::new(RwLock::new(state(owned_ports) as Box<dyn AudioComponent<E>>));
         let client = self.client.activate_async(
             Notifications(Box::new({
                 let _state = state.clone();
-                move|_event|{
+                move |_event| {
                     // FIXME: this deadlocks
                     //state.lock().unwrap().handle(&event).unwrap();
                 }
             }) as Box<dyn Fn(JackEvent) + Send + Sync>),
-            ClosureProcessHandler::new(Box::new({
+            contrib::ClosureProcessHandler::new(Box::new({
                 let state = state.clone();
-                move|c: &Client, s: &ProcessScope|{
-                    state.write().unwrap().process(c, s)
-                }
-            }) as BoxedAudioHandler)
+                move |c: &Client, s: &ProcessScope| state.write().unwrap().process(c, s)
+            }) as BoxedAudioHandler),
         )?;
         Ok(JackDevice {
             ports: UnownedJackPorts {
-                audio_ins:  query_ports(&client.as_client(), audio_ins),
+                audio_ins: query_ports(&client.as_client(), audio_ins),
                 audio_outs: query_ports(&client.as_client(), audio_outs),
-                midi_ins:   query_ports(&client.as_client(), midi_ins),
-                midi_outs:  query_ports(&client.as_client(), midi_outs),
+                midi_ins: query_ports(&client.as_client(), midi_ins),
+                midi_outs: query_ports(&client.as_client(), midi_outs),
             },
             client,
             state,
         })
     }
-    pub fn audio_in (mut self, name: &str) -> Self {
+    pub fn audio_in(mut self, name: &str) -> Self {
         self.audio_ins.push(name.to_string());
         self
     }
-    pub fn audio_out (mut self, name: &str) -> Self {
+    pub fn audio_out(mut self, name: &str) -> Self {
         self.audio_outs.push(name.to_string());
         self
     }
-    pub fn midi_in (mut self, name: &str) -> Self {
+    pub fn midi_in(mut self, name: &str) -> Self {
         self.midi_ins.push(name.to_string());
         self
     }
-    pub fn midi_out (mut self, name: &str) -> Self {
+    pub fn midi_out(mut self, name: &str) -> Self {
         self.midi_outs.push(name.to_string());
         self
     }
 }
 
-fn register_ports <T: PortSpec + Copy> (
-    client: &Client, names: Vec<String>, spec: T
+fn register_ports<T: PortSpec + Copy>(
+    client: &Client,
+    names: Vec<String>,
+    spec: T,
 ) -> Usually<BTreeMap<String, Port<T>>> {
-    names.into_iter().try_fold(BTreeMap::new(), |mut ports, name|{
-        let port = client.register_port(&name, spec)?;
-        ports.insert(name, port);
-        Ok(ports)
-    })
+    names
+        .into_iter()
+        .try_fold(BTreeMap::new(), |mut ports, name| {
+            let port = client.register_port(&name, spec)?;
+            ports.insert(name, port);
+            Ok(ports)
+        })
 }
 
-fn query_ports (
-    client: &Client, names: Vec<String>
-) -> BTreeMap<String, Port<Unowned>> {
-    names.into_iter().fold(BTreeMap::new(), |mut ports, name|{
+fn query_ports(client: &Client, names: Vec<String>) -> BTreeMap<String, Port<Unowned>> {
+    names.into_iter().fold(BTreeMap::new(), |mut ports, name| {
         let port = client.port_by_name(&name).unwrap();
         ports.insert(name, port);
         ports
@@ -221,8 +232,7 @@ fn query_ports (
 
 /// Notification handler used by the [Jack] factory
 /// when constructing [JackDevice]s.
-pub type DynamicNotifications =
-    Notifications<Box<dyn Fn(JackEvent) + Send + Sync>>;
+pub type DynamicNotifications = Notifications<Box<dyn Fn(JackEvent) + Send + Sync>>;
 
 #[derive(Debug)]
 /// Event enum for JACK events.
@@ -243,46 +253,46 @@ pub enum JackEvent {
 pub struct Notifications<T: Fn(JackEvent) + Send>(pub T);
 
 impl<T: Fn(JackEvent) + Send> NotificationHandler for Notifications<T> {
-    fn thread_init (&self, _: &Client) {
+    fn thread_init(&self, _: &Client) {
         self.0(JackEvent::ThreadInit);
     }
 
-    fn shutdown (&mut self, status: ClientStatus, reason: &str) {
+    unsafe fn shutdown(&mut self, status: ClientStatus, reason: &str) {
         self.0(JackEvent::Shutdown(status, reason.into()));
     }
 
-    fn freewheel (&mut self, _: &Client, enabled: bool) {
+    fn freewheel(&mut self, _: &Client, enabled: bool) {
         self.0(JackEvent::Freewheel(enabled));
     }
 
-    fn sample_rate (&mut self, _: &Client, frames: Frames) -> Control {
+    fn sample_rate(&mut self, _: &Client, frames: Frames) -> Control {
         self.0(JackEvent::SampleRate(frames));
         Control::Quit
     }
 
-    fn client_registration (&mut self, _: &Client, name: &str, reg: bool) {
+    fn client_registration(&mut self, _: &Client, name: &str, reg: bool) {
         self.0(JackEvent::ClientRegistration(name.into(), reg));
     }
 
-    fn port_registration (&mut self, _: &Client, id: PortId, reg: bool) {
+    fn port_registration(&mut self, _: &Client, id: PortId, reg: bool) {
         self.0(JackEvent::PortRegistration(id, reg));
     }
 
-    fn port_rename (&mut self, _: &Client, id: PortId, old: &str, new: &str) -> Control {
+    fn port_rename(&mut self, _: &Client, id: PortId, old: &str, new: &str) -> Control {
         self.0(JackEvent::PortRename(id, old.into(), new.into()));
         Control::Continue
     }
 
-    fn ports_connected (&mut self, _: &Client, a: PortId, b: PortId, are: bool) {
+    fn ports_connected(&mut self, _: &Client, a: PortId, b: PortId, are: bool) {
         self.0(JackEvent::PortsConnected(a, b, are));
     }
 
-    fn graph_reorder (&mut self, _: &Client) -> Control {
+    fn graph_reorder(&mut self, _: &Client) -> Control {
         self.0(JackEvent::GraphReorder);
         Control::Continue
     }
 
-    fn xrun (&mut self, _: &Client) -> Control {
+    fn xrun(&mut self, _: &Client) -> Control {
         self.0(JackEvent::XRun);
         Control::Continue
     }
@@ -293,92 +303,106 @@ pub struct JackDevice<E: Engine> {
     /// The active JACK client of this device.
     pub client: DynamicAsyncClient,
     /// The device state, encapsulated for sharing between threads.
-    pub state:  Arc<RwLock<Box<dyn AudioComponent<E>>>>,
+    pub state: Arc<RwLock<Box<dyn AudioComponent<E>>>>,
     /// Unowned copies of the device's JACK ports, for connecting to the device.
     /// The "real" readable/writable `Port`s are owned by the `state`.
-    pub ports:  UnownedJackPorts,
+    pub ports: UnownedJackPorts,
 }
 
 impl<E: Engine> std::fmt::Debug for JackDevice<E> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("JackDevice").field("ports", &self.ports).finish()
+        f.debug_struct("JackDevice")
+            .field("ports", &self.ports)
+            .finish()
     }
 }
 
 impl<E: Engine> Widget for JackDevice<E> {
     type Engine = E;
-    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
+    fn layout(&self, to: E::Size) -> Perhaps<E::Size> {
         self.state.read().unwrap().layout(to)
     }
-    fn render (&self, to: &mut E::Output) -> Usually<()> {
+    fn render(&self, to: &mut E::Output) -> Usually<()> {
         self.state.read().unwrap().render(to)
     }
 }
 
 impl<E: Engine> Handle<E> for JackDevice<E> {
-    fn handle (&mut self, from: &E::Input) -> Perhaps<E::Handled> {
+    fn handle(&mut self, from: &E::Input) -> Perhaps<E::Handled> {
         self.state.write().unwrap().handle(from)
     }
 }
 
 impl<E: Engine> Ports for JackDevice<E> {
-    fn audio_ins (&self) -> Usually<Vec<&Port<Unowned>>> {
+    fn audio_ins(&self) -> Usually<Vec<&Port<Unowned>>> {
         Ok(self.ports.audio_ins.values().collect())
     }
-    fn audio_outs (&self) -> Usually<Vec<&Port<Unowned>>> {
+    fn audio_outs(&self) -> Usually<Vec<&Port<Unowned>>> {
         Ok(self.ports.audio_outs.values().collect())
     }
-    fn midi_ins (&self) -> Usually<Vec<&Port<Unowned>>> {
+    fn midi_ins(&self) -> Usually<Vec<&Port<Unowned>>> {
         Ok(self.ports.midi_ins.values().collect())
     }
-    fn midi_outs (&self) -> Usually<Vec<&Port<Unowned>>> {
+    fn midi_outs(&self) -> Usually<Vec<&Port<Unowned>>> {
         Ok(self.ports.midi_outs.values().collect())
     }
 }
 
 impl<E: Engine> JackDevice<E> {
     /// Returns a locked mutex of the state's contents.
-    pub fn state (&self) -> LockResult<RwLockReadGuard<Box<dyn AudioComponent<E>>>> {
+    pub fn state(&self) -> LockResult<RwLockReadGuard<Box<dyn AudioComponent<E>>>> {
         self.state.read()
     }
     /// Returns a locked mutex of the state's contents.
-    pub fn state_mut (&self) -> LockResult<RwLockWriteGuard<Box<dyn AudioComponent<E>>>> {
+    pub fn state_mut(&self) -> LockResult<RwLockWriteGuard<Box<dyn AudioComponent<E>>>> {
         self.state.write()
     }
-    pub fn connect_midi_in (&self, index: usize, port: &Port<Unowned>) -> Usually<()> {
-        Ok(self.client.as_client().connect_ports(port, self.midi_ins()?[index])?)
+    pub fn connect_midi_in(&self, index: usize, port: &Port<Unowned>) -> Usually<()> {
+        Ok(self
+            .client
+            .as_client()
+            .connect_ports(port, self.midi_ins()?[index])?)
     }
-    pub fn connect_midi_out (&self, index: usize, port: &Port<Unowned>) -> Usually<()> {
-        Ok(self.client.as_client().connect_ports(self.midi_outs()?[index], port)?)
+    pub fn connect_midi_out(&self, index: usize, port: &Port<Unowned>) -> Usually<()> {
+        Ok(self
+            .client
+            .as_client()
+            .connect_ports(self.midi_outs()?[index], port)?)
     }
-    pub fn connect_audio_in (&self, index: usize, port: &Port<Unowned>) -> Usually<()> {
-        Ok(self.client.as_client().connect_ports(port, self.audio_ins()?[index])?)
+    pub fn connect_audio_in(&self, index: usize, port: &Port<Unowned>) -> Usually<()> {
+        Ok(self
+            .client
+            .as_client()
+            .connect_ports(port, self.audio_ins()?[index])?)
     }
-    pub fn connect_audio_out (&self, index: usize, port: &Port<Unowned>) -> Usually<()> {
-        Ok(self.client.as_client().connect_ports(self.audio_outs()?[index], port)?)
+    pub fn connect_audio_out(&self, index: usize, port: &Port<Unowned>) -> Usually<()> {
+        Ok(self
+            .client
+            .as_client()
+            .connect_ports(self.audio_outs()?[index], port)?)
     }
 }
 
 /// Collection of JACK ports as [AudioIn]/[AudioOut]/[MidiIn]/[MidiOut].
 #[derive(Default, Debug)]
 pub struct JackPorts {
-    pub audio_ins:  BTreeMap<String, Port<AudioIn>>,
-    pub midi_ins:   BTreeMap<String, Port<MidiIn>>,
+    pub audio_ins: BTreeMap<String, Port<AudioIn>>,
+    pub midi_ins: BTreeMap<String, Port<MidiIn>>,
     pub audio_outs: BTreeMap<String, Port<AudioOut>>,
-    pub midi_outs:  BTreeMap<String, Port<MidiOut>>,
+    pub midi_outs: BTreeMap<String, Port<MidiOut>>,
 }
 
 /// Collection of JACK ports as [Unowned].
 #[derive(Default, Debug)]
 pub struct UnownedJackPorts {
-    pub audio_ins:  BTreeMap<String, Port<Unowned>>,
-    pub midi_ins:   BTreeMap<String, Port<Unowned>>,
+    pub audio_ins: BTreeMap<String, Port<Unowned>>,
+    pub midi_ins: BTreeMap<String, Port<Unowned>>,
     pub audio_outs: BTreeMap<String, Port<Unowned>>,
-    pub midi_outs:  BTreeMap<String, Port<Unowned>>,
+    pub midi_outs: BTreeMap<String, Port<Unowned>>,
 }
 
 impl JackPorts {
-    pub fn clone_unowned (&self) -> UnownedJackPorts {
+    pub fn clone_unowned(&self) -> UnownedJackPorts {
         let mut unowned = UnownedJackPorts::default();
         for (name, port) in self.midi_ins.iter() {
             unowned.midi_ins.insert(name.clone(), port.clone_unowned());
@@ -390,14 +414,17 @@ impl JackPorts {
             unowned.audio_ins.insert(name.clone(), port.clone_unowned());
         }
         for (name, port) in self.audio_outs.iter() {
-            unowned.audio_outs.insert(name.clone(), port.clone_unowned());
+            unowned
+                .audio_outs
+                .insert(name.clone(), port.clone_unowned());
         }
         unowned
     }
 }
 
 /// Implement the `Ports` trait.
-#[macro_export] macro_rules! ports {
+#[macro_export]
+macro_rules! ports {
     ($T:ty $({ $(audio: {
         $(ins:  |$ai_arg:ident|$ai_impl:expr,)?
         $(outs: |$ao_arg:ident|$ao_impl:expr,)?
