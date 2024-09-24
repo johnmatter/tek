@@ -12,7 +12,7 @@
 >
 > (Especially if you know how to host LV2 plugin UIs in `winit` 😁)
 >
-> - the author ❤️ 
+> - the author
 
 # tek
 
