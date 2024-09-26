@@ -34,7 +34,7 @@ pub struct Arranger<E: Engine> {
     /// Display mode of arranger
     pub mode:     ArrangerViewMode,
     /// Slot for modal dialog displayed on top of app.
-    pub modal:    Option<Box<dyn ExitableComponent<E>>>,
+    pub modal:    Option<Box<dyn ContentComponent<E>>>,
     /// Whether the arranger is currently focused
     pub focused:  bool
 }
@@ -223,7 +223,7 @@ impl Handle<Tui> for Arranger<Tui> {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
         if let Some(modal) = self.modal.as_mut() {
             let result = modal.handle(from)?;
-            if modal.exited() {
+            if from.is_done() {
                 self.modal = None;
             }
             return Ok(result)
@@ -974,31 +974,30 @@ impl<E: Engine> ArrangerRenameModal<E> {
     }
 }
 
-impl Widget for ArrangerRenameModal<Tui> {
+impl Content for ArrangerRenameModal<Tui> {
     type Engine = Tui;
-    fn layout (&self, _to: [u16;2]) -> Perhaps<[u16;2]> {
-        todo!()
-    }
-    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
-        let area = to.area();
-        let y = area.y() + area.h() / 2;
-        let bg_area = [1, y - 1, area.w() - 2, 3];
-        to.fill_bg(bg_area, COLOR_BG1);
-        Lozenge(Style::default().bold().white().dim()).draw(to.with_rect(bg_area));
-        let label = match self.target {
-            ArrangerFocus::Mix => "Rename project:",
-            ArrangerFocus::Track(_) => "Rename track:",
-            ArrangerFocus::Scene(_) => "Rename scene:",
-            ArrangerFocus::Clip(_, _) => "Rename clip:",
-        };
-        let style = Some(Style::default().not_bold().white().not_dim());
-        to.blit(&label, area.x() + 3, y, style);
-        let style = Some(Style::default().bold().white().not_dim());
-        to.blit(&self.value, area.x() + 3 + label.len() as u16 + 1, y, style);
-        let style = Some(Style::default().bold().white().not_dim().reversed());
-        to.blit(&"▂", area.x() + 3 + label.len() as u16 + 1 + self.cursor as u16, y, style);
+    fn content (&self) -> impl Widget<Engine = Tui> {
+        todo!();
+        Layers::new(|add|{Ok(())})
+        //let area = to.area();
+        //let y = area.y() + area.h() / 2;
+        //let bg_area = [1, y - 1, area.w() - 2, 3];
+        //to.fill_bg(bg_area, COLOR_BG1);
+        //Lozenge(Style::default().bold().white().dim()).draw(to.with_rect(bg_area));
+        //let label = match self.target {
+            //ArrangerFocus::Mix => "Rename project:",
+            //ArrangerFocus::Track(_) => "Rename track:",
+            //ArrangerFocus::Scene(_) => "Rename scene:",
+            //ArrangerFocus::Clip(_, _) => "Rename clip:",
+        //};
+        //let style = Some(Style::default().not_bold().white().not_dim());
+        //to.blit(&label, area.x() + 3, y, style);
+        //let style = Some(Style::default().bold().white().not_dim());
+        //to.blit(&self.value, area.x() + 3 + label.len() as u16 + 1, y, style);
+        //let style = Some(Style::default().bold().white().not_dim().reversed());
+        //to.blit(&"▂", area.x() + 3 + label.len() as u16 + 1 + self.cursor as u16, y, style);
         //Ok(Some(area))
-        Ok(())
+        //Ok(())
     }
 }
 

@@ -72,27 +72,33 @@ struct ArrangerStandalone<E: Engine> {
 impl Content for ArrangerStandalone<Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
-        let show  = self.arranger.modal.is_some();
-        let modal = self.arranger.modal.as_ref().map(|x|x as &dyn Content<Engine = Tui>);
-        ModalHost(show, modal, Split::down(move|add|{
-            add(&(&self.transport as &dyn Widget<Engine = Tui>).debug())?;
-            if let (Some(direction), Some(sequencer)) = (
-                self.show_sequencer,
-                self.arranger.sequencer(),
-            ) {
-                add(&Split::new(direction, move|add|{
-                    add(&(&self.arranger as &dyn Widget<Engine = Tui>)
-                        .shrink_y(30)
-                        .debug())?;
-                    add(&(sequencer as &dyn Widget<Engine = Tui>)
-                        .min_y(20)
-                        .debug())?;
-                    Ok(())
-                }))
-            } else {
-                add(&self.arranger)
+        Layers::new(|add|{
+            add(&Split::down(move|add|{
+                add(&(&self.transport as &dyn Widget<Engine = Tui>).debug())?;
+                if let (Some(direction), Some(sequencer)) = (
+                    self.show_sequencer,
+                    self.arranger.sequencer(),
+                ) {
+                    add(&Split::new(direction, move|add|{
+                        add(&(&self.arranger as &dyn Widget<Engine = Tui>)
+                            .shrink_y(30)
+                            .debug())?;
+                        add(&(sequencer as &dyn Widget<Engine = Tui>)
+                            .min_y(20)
+                            .debug())?;
+                        Ok(())
+                    }))
+                } else {
+                    add(&self.arranger)
+                }
+            }));
+            if let Some(ref modal) = self.arranger.modal {
+                add(&Background(COLOR_BG1))?;
+                add(&Foreground(COLOR_BG2))?;
+                add(&modal as &dyn Widget<Engine = Tui>)?;
             }
-        }))
+            Ok(())
+        })
     }
 }
 

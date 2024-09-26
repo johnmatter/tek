@@ -217,15 +217,7 @@ impl<E: Engine, W: Widget<Engine = E>> Layout<E> for W {}
 
 pub struct DebugOverlay<E: Engine, W: Widget<Engine = E>>(pub W);
 
-pub struct ModalHost<E: Engine, M: Widget<Engine = E>, W: Widget<Engine = E>>(
-    pub bool, pub M, pub W
-);
-
-pub enum Fill<E: Engine, W: Widget<Engine = E>> {
-    X(W),
-    Y(W),
-    XY(W)
-}
+pub enum Fill<E: Engine, W: Widget<Engine = E>> { X(W), Y(W), XY(W) }
 
 impl<E: Engine, W: Widget<Engine = E>> Fill<E, W> {
     fn inner (&self) -> &W {
