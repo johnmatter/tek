@@ -188,7 +188,7 @@ impl<'a> Widget for TrackView<'a, Tui> {
                 //_ => { unimplemented!() },
             //}
             //to.fill_bg(to.area(), Nord::bg_lo(self.focused, self.entered));
-            //let mut split = Split::new(self.direction);
+            //let mut split = Stack::new(self.direction);
             //for device in chain.devices.as_slice().iter() {
                 //split = split.add_ref(device);
             //}

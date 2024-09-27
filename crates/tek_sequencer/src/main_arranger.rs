@@ -73,13 +73,13 @@ impl Content for ArrangerStandalone<Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
         Layers::new(|add|{
-            add(&Split::down(move|add|{
+            add(&Stack::down(move|add|{
                 add(&(&self.transport as &dyn Widget<Engine = Tui>).debug())?;
                 if let (Some(direction), Some(sequencer)) = (
                     self.show_sequencer,
                     self.arranger.sequencer(),
                 ) {
-                    add(&Split::new(direction, move|add|{
+                    add(&Stack::new(direction, move|add|{
                         add(&(&self.arranger as &dyn Widget<Engine = Tui>)
                             .shrink_y(30)
                             .debug())?;

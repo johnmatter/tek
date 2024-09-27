@@ -711,7 +711,7 @@ impl<E: Engine, T: Widget<Engine = E>> Widget for Pull<E::Unit, T> {
     }
 }
 
-pub struct Split<
+pub struct Stack<
     E: Engine,
     F: Send + Sync + Fn(&mut dyn FnMut(&dyn Widget<Engine = E>)->Usually<()>)->Usually<()>
 >(pub F, pub Direction, PhantomData<E>);
@@ -719,7 +719,7 @@ pub struct Split<
 impl<
     E: Engine,
     F: Send + Sync + Fn(&mut dyn FnMut(&dyn Widget<Engine = E>)->Usually<()>)->Usually<()>
-> Split<E, F> {
+> Stack<E, F> {
     #[inline] pub fn new (direction: Direction, build: F) -> Self {
         Self(build, direction, Default::default())
     }
@@ -731,7 +731,7 @@ impl<
     }
 }
 
-impl<E: Engine, F> Widget for Split<E, F>
+impl<E: Engine, F> Widget for Stack<E, F>
 where
     F: Send + Sync + Fn(&mut dyn FnMut(&dyn Widget<Engine = E>)->Usually<()>)->Usually<()>
 {
@@ -824,8 +824,8 @@ where
     ($($expr:expr),* $(,)?) => { Layers::new(move|add|{ $(add(&$expr)?;)* Ok(()) }) }
 }
 #[macro_export] macro_rules! col {
-    ($($expr:expr),* $(,)?) => { Split::down(move|add|{ $(add(&$expr)?;)* Ok(()) }) }
+    ($($expr:expr),* $(,)?) => { Stack::down(move|add|{ $(add(&$expr)?;)* Ok(()) }) }
 }
 #[macro_export] macro_rules! row {
-    ($($expr:expr),* $(,)?) => { Split::right(move|add|{ $(add(&$expr)?;)* Ok(()) }) }
+    ($($expr:expr),* $(,)?) => { Stack::right(move|add|{ $(add(&$expr)?;)* Ok(()) }) }
 }

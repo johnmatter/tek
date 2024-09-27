@@ -33,7 +33,7 @@ impl<E: Engine> Audio for Mixer<E> {
 impl Content for Mixer<Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
-        Split::right(|add| {
+        Stack::right(|add| {
             for channel in self.tracks.iter() {
                 add(channel)?;
             }

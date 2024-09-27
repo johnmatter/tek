@@ -100,12 +100,12 @@ render!(
     App | self,
     buf,
     area | {
-        Split::down()
+        Stack::down()
             .add_ref(&self.transport)
             .add_ref(&self.arranger)
             .add(If(
                 self.arranger.selected.is_clip(),
-                &Split::right()
+                &Stack::right()
                     .add(tek_mixer::TrackView {
                         direction: Direction::Down,
                         entered: self.entered,
