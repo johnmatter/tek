@@ -1340,16 +1340,16 @@ impl Content for Sequencer<Tui> {
             SequenceNoteRange,
         );
         let content = lay!(
-            SequenceKeys(&self),
-            self.phrase.as_ref().map(|phrase|SequenceTimer(&self, phrase.clone())),
-            SequenceNotes(&self),
+            SequenceKeys(&self).fill_y(),
+            self.phrase.as_ref().map(|phrase|SequenceTimer(&self, phrase.clone()).fill_x()),
+            SequenceNotes(&self).fill_x(),
             SequenceCursor(&self),
             SequenceZoom(&self),
         );
         row!(toolbar, content)
-            .min_y(10)
-            .inset_x(1)
-            .background(Color::Red)
+            .fill_x()
+            //.inset_x(1)
+            .background(Color::Rgb(50,40,30))
     }
 }
 
@@ -1605,7 +1605,7 @@ impl<'a> Widget for SequenceKeys<'a> {
         if area.h() < 2 {
             return Ok(())
         }
-        let area = [area.x(), area.y() + 1, 5, area.h() - 2];
+        let area = [area.x(), area.y(), 5, area.h() - 2];
         to.buffer_update(area, &|cell, x, y|{
             let y = y + self.0.note_axis.start as u16;
             if x < self.0.keys.area.width && y < self.0.keys.area.height {
