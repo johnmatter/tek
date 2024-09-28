@@ -62,7 +62,8 @@ pub trait Number: Send + Sync + Copy
     + Div<Self, Output=Self>
     + Ord + PartialEq + Eq
     + Debug + Display + Default
-    + From<u16>
+    + From<u16> + Into<u16>
+    + Into<f64>
 {
     fn minus (self, other: Self) -> Self {
         if self >= other {
@@ -81,5 +82,6 @@ impl<T> Number for T where
         + Div<Self, Output=Self>
         + Ord + PartialEq + Eq
         + Debug + Display + Default
-        + From<u16>
+        + From<u16> + Into<u16>
+        + Into<f64>
 {}

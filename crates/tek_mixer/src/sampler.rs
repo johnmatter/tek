@@ -393,7 +393,7 @@ impl Widget for AddSampleModal {
 
 impl Handle<Tui> for AddSampleModal {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        if handle_keymap(self, &from.event(), KEYMAP_ADD_SAMPLE)? {
+        if from.handle_keymap(self, KEYMAP_ADD_SAMPLE)? {
             return Ok(Some(true))
         }
         Ok(Some(true))
