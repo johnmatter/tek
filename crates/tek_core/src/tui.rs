@@ -466,8 +466,9 @@ impl<S: BorderStyle, W: Widget<Engine = Tui>> Content for Bordered<S, W> {
     fn content (&self) -> impl Widget<Engine = Tui> {
         let style = self.0;
         Layers::new(move|add|{
+            add(&Inset::XY(1, 1, &self.1 as &dyn Widget<Engine = Tui>))?;
             add(&Border(style))?;
-            add(&Inset::XY(1, 1, &self.1 as &dyn Widget<Engine = Tui>))
+            Ok(())
         }).fill_xy()
     }
 }
