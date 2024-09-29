@@ -1431,7 +1431,10 @@ impl Content for Sequencer<Tui> {
         row!(toolbar, content)
             .fill_x()
             //.inset_x(1)
-            .background(Color::Rgb(50,40,30))
+            .background(Color::Rgb(40,50,30))
+            .border(Lozenge(Style::default()
+                .bg(Color::Rgb(40,50,30))
+                .fg(Color::Rgb(70,80,50))))
     }
 }
 
