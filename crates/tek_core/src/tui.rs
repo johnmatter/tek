@@ -402,10 +402,10 @@ impl Widget for Styled<&str> {
     }
 }
 pub trait TuiStyle: Widget<Engine = Tui> + Sized {
-    fn foreground (self, color: Color) -> impl Widget<Engine = Tui> {
+    fn fg (self, color: Color) -> impl Widget<Engine = Tui> {
         Layers::new(move |add|{ add(&Foreground(color))?; add(&self) })
     }
-    fn background (self, color: Color) -> impl Widget<Engine = Tui> {
+    fn bg (self, color: Color) -> impl Widget<Engine = Tui> {
         Layers::new(move |add|{ add(&Background(color))?; add(&self) })
     }
     fn border (self, style: impl BorderStyle) -> impl Widget<Engine = Tui> {
