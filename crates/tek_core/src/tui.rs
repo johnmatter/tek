@@ -464,12 +464,8 @@ pub struct Bordered<S: BorderStyle, W: Widget<Engine = Tui>>(pub S, pub W);
 impl<S: BorderStyle, W: Widget<Engine = Tui>> Content for Bordered<S, W> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
-        let style = self.0;
-        Layers::new(move|add|{
-            add(&Inset::XY(1, 1, &self.1 as &dyn Widget<Engine = Tui>))?;
-            add(&Border(style))?;
-            Ok(())
-        }).fill_xy()
+        let content: &dyn Widget<Engine = Tui> = &self.1;
+        lay! { content.inset_xy(1, 1), Border(self.0) }.fill_xy()
     }
 }
 

@@ -81,7 +81,7 @@ impl Content for ArrangerStandalone<Tui> {
                 ) {
                     let arranger  = &self.arranger as &dyn Widget<Engine = Tui>;
                     let sequencer = sequencer as &dyn Widget<Engine = Tui>;
-                    add(&Split::new(direction, 40, arranger, sequencer.min_y(20)))
+                    add(&Split::new(direction, 20, arranger, sequencer.min_y(20)))
                 } else {
                     add(&self.arranger)
                 }
