@@ -639,9 +639,12 @@ impl<E: Engine, T: Widget<Engine = E>> Widget for Outset<E::Unit, T> {
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
         match *self {
-            Self::X(x, ref inner)     => Push::X(x, inner as &dyn Widget<Engine = E>),
-            Self::Y(y, ref inner)     => Push::Y(y, inner as &dyn Widget<Engine = E>),
-            Self::XY(x, y, ref inner) => Push::XY(x, y, inner as &dyn Widget<Engine = E>),
+            Self::X(x, ref inner) =>
+                Push::X(x, inner as &dyn Widget<Engine = E>),
+            Self::Y(y, ref inner) =>
+                Push::Y(y, inner as &dyn Widget<Engine = E>),
+            Self::XY(x, y, ref inner) =>
+                Push::XY(x, y, inner as &dyn Widget<Engine = E>),
         }.render(to)
     }
 }
