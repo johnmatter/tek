@@ -39,6 +39,7 @@ submod! {
     audio
     edn
     engine
+    focus
     space
     time
     tui

@@ -107,6 +107,8 @@ pub trait Area<N: Number>: Copy {
     #[inline] fn shrink_y (&self, y: N) -> [N;4] { [self.x(), self.y(), self.w(), self.h() - y] }
     #[inline] fn set_w    (&self, w: N) -> [N;4] { [self.x(), self.y(), w, self.h()] }
     #[inline] fn set_h    (&self, h: N) -> [N;4] { [self.x(), self.y(), self.w(), h] }
+    #[inline] fn clip_h   (&self, h: N) -> [N;4] { [self.x(), self.y(), self.w(), self.h().min(h)] }
+    #[inline] fn clip_w   (&self, w: N) -> [N;4] { [self.x(), self.y(), self.w().min(w), self.h()] }
 }
 
 impl<N: Number> Area<N> for (N, N, N, N) {

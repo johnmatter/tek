@@ -683,8 +683,10 @@ impl<'a> Widget for VerticalArrangerCursor<'a> {
                 to.render_in(clip_area, &CORNERS)?;
                 to.fill_bg(clip_area, Color::Rgb(40, 50, 30));
             } else if let Some(track_area) = track_area {
+                to.render_in(track_area.clip_h(2), &CORNERS)?;
                 to.fill_bg(track_area, Color::Rgb(40, 50, 30));
             } else if let Some(scene_area) = scene_area {
+                to.render_in(scene_area.clip_w(offset-1), &CORNERS)?;
                 to.fill_bg(scene_area, Color::Rgb(40, 50, 30));
             }
         }
@@ -2000,22 +2002,10 @@ impl Focus<5, Tui> for TransportToolbar<Tui> {
         &mut self.focus
     }
     fn focusable (&self) -> [&dyn Focusable<Tui>;5] {
-        [
-            &self.playing as &dyn Focusable<Tui>,
-            &self.bpm     as &dyn Focusable<Tui>,
-            &self.quant   as &dyn Focusable<Tui>,
-            &self.sync    as &dyn Focusable<Tui>,
-            &self.clock   as &dyn Focusable<Tui>,
-        ]
+        focusables!(self.playing, self.bpm, self.quant, self.sync, self.clock)
     }
     fn focusable_mut (&mut self) -> [&mut dyn Focusable<Tui>;5] {
-        [
-            &mut self.playing as &mut dyn Focusable<Tui>,
-            &mut self.bpm     as &mut dyn Focusable<Tui>,
-            &mut self.quant   as &mut dyn Focusable<Tui>,
-            &mut self.sync    as &mut dyn Focusable<Tui>,
-            &mut self.clock   as &mut dyn Focusable<Tui>,
-        ]
+        focusables_mut!(self.playing, self.bpm, self.quant, self.sync, self.clock)
     }
 }
 
