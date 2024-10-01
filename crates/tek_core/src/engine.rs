@@ -118,24 +118,6 @@ impl<E: Engine, W: Widget<Engine = E>> Widget for Option<W> {
         self.as_ref().map(|widget|widget.render(to)).unwrap_or(Ok(()))
     }
 }
-/// A [Widget] that contains other [Widget]s
-pub trait Content: Send + Sync {
-    type Engine: Engine;
-    fn content (&self) -> impl Widget<Engine = <Self as Content>::Engine>;
-}
-/// Every struct that has [Content] is a renderable [Widget].
-impl<E: Engine, W: Content<Engine = E>> Widget for W {
-    type Engine = E;
-    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
-        self.content().layout(to)
-    }
-    fn render (&self, to: &mut E::Output) -> Usually<()> {
-        match self.layout(to.area().wh().into())? {
-            Some(wh) => to.render_in(to.area().clip(wh).into(), &self.content()),
-            None => Ok(())
-        }
-    }
-}
 /// A custom [Widget] defined by passing layout and render closures in place.
 pub struct CustomWidget<
     E: Engine,
@@ -162,6 +144,24 @@ impl<
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
         self.1(to)
+    }
+}
+/// A [Widget] that contains other [Widget]s
+pub trait Content: Send + Sync {
+    type Engine: Engine;
+    fn content (&self) -> impl Widget<Engine = <Self as Content>::Engine>;
+}
+/// Every struct that has [Content] is a renderable [Widget].
+impl<E: Engine, W: Content<Engine = E>> Widget for W {
+    type Engine = E;
+    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
+        self.content().layout(to)
+    }
+    fn render (&self, to: &mut E::Output) -> Usually<()> {
+        match self.layout(to.area().wh().into())? {
+            Some(wh) => to.render_in(to.area().clip(wh).into(), &self.content()),
+            None => Ok(())
+        }
     }
 }
 /// Handle input
