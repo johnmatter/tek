@@ -150,16 +150,13 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
     fn content (&self) -> impl Widget<Engine = Tui> {
         let Self(state, factor) = self;
         let ppq = 96;
-        let (cols, rows) = match factor {
-            0 => (
-                track_clip_name_lengths(state.tracks.as_slice()),
-                scene_ppqs(state.tracks.as_slice(), state.scenes.as_slice()),
-            ),
-            factor => (
-                track_clip_name_lengths(state.tracks.as_slice()),
-                (0..=state.scenes.len()).map(|i|(factor*ppq, factor*ppq*i)).collect::<Vec<_>>(),
-            ),
-        };
+        let (cols, rows) = if *factor == 0 {(
+            track_clip_name_lengths(state.tracks.as_slice()),
+            scene_ppqs(state.tracks.as_slice(), state.scenes.as_slice()),
+        )} else {(
+            track_clip_name_lengths(state.tracks.as_slice()),
+            (0..=state.scenes.len()).map(|i|(factor*ppq, factor*ppq*i)).collect::<Vec<_>>(),
+        )};
         //let height = rows.last().map(|(w,y)|(y+w)/ppq).unwrap_or(16);
         let tracks: &[Sequencer<Tui>] = state.tracks.as_ref();
         let scenes: &[Scene] = state.scenes.as_ref();

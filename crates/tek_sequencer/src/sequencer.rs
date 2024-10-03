@@ -869,22 +869,22 @@ impl<E: Engine> TransportToolbar<E> {
     pub fn new (transport: Option<Transport>) -> Self {
         let timebase = Arc::new(Timebase::default());
         Self {
-            _engine: Default::default(),
-            focused: false,
-            focus:   TransportToolbarFocus::PlayPause,
-            playing: Some(TransportState::Stopped),
-            bpm:     timebase.bpm(),
-            quant:   24,
-            sync:    timebase.ppq() as usize * 4,
-            frame:   0,
-            pulse:   0,
-            ppq:     0,
-            usecs:   0,
-            transport,
-            timebase,
+            _engine:   Default::default(),
+            focused:   false,
+            focus:     TransportToolbarFocus::PlayPause,
+            playing:   Some(TransportState::Stopped),
+            bpm:       timebase.bpm(),
+            quant:     24,
+            sync:      timebase.ppq() as usize * 4,
+            frame:     0,
+            pulse:     0,
+            ppq:       0,
+            usecs:     0,
             metronome: false,
             started:   None,
             jack:      None,
+            transport,
+            timebase,
         }
     }
     pub fn toggle_play (&mut self) -> Usually<()> {
