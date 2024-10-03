@@ -885,6 +885,14 @@ impl Content for Sequencer<Tui> {
                 .fg(Color::Rgb(70, 80, 50))))
     }
 }
+impl Focusable<Tui> for Sequencer<Tui> {
+    fn is_focused (&self) -> bool {
+        self.focused
+    }
+    fn set_focused (&mut self, focused: bool) {
+        self.focused = focused
+    }
+}
 
 /// Colors of piano keys
 const KEY_COLORS: [(Color, Color);6] = [
