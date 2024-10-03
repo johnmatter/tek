@@ -57,11 +57,15 @@ impl<E: Engine> Arranger<E> {
             .map(|track|self.tracks.get_mut(track))
             .flatten()
     }
-    pub fn show_phrase (&mut self) -> Usually<()> {
-        //unimplemented!()
-        //let phrase = self.phrase();
-        //self.sequencer.show(phrase)
-        Ok(())
+    pub fn show_phrase (&mut self) {
+        let (scene, track) = (self.selected.scene(), self.selected.track());
+        if let (Some(scene_index), Some(track_index)) = (scene, track) {
+            let scene = self.scenes.get(scene_index);
+            let track = self.tracks.get_mut(track_index);
+            if let (Some(scene), Some(track)) = (scene, track) {
+                track.viewing_phrase = scene.clips[track_index]
+            }
+        }
     }
     pub fn is_first_row (&self) -> bool {
         let selected = self.selected;

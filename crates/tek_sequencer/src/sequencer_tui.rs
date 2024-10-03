@@ -64,7 +64,7 @@ impl Handle<Tui> for Arranger<Tui> {
                     ArrangerViewMode::Horizontal => self.track_prev(),
                     _ => self.scene_prev(),
                 };
-                self.show_phrase()?;
+                self.show_phrase();
             },
             // cursor_down
             key!(KeyCode::Down) => {
@@ -72,7 +72,7 @@ impl Handle<Tui> for Arranger<Tui> {
                     ArrangerViewMode::Horizontal => self.track_next(),
                     _ => self.scene_next(),
                 };
-                self.show_phrase()?;
+                self.show_phrase();
             },
             // cursor left
             key!(KeyCode::Left) => {
@@ -80,7 +80,7 @@ impl Handle<Tui> for Arranger<Tui> {
                     ArrangerViewMode::Horizontal => self.scene_prev(),
                     _ => self.track_prev(),
                 };
-                self.show_phrase()?;
+                self.show_phrase();
             },
             // cursor right
             key!(KeyCode::Right) => {
@@ -88,7 +88,7 @@ impl Handle<Tui> for Arranger<Tui> {
                     ArrangerViewMode::Horizontal => self.scene_next(),
                     _ => self.track_next(),
                 };
-                self.show_phrase()?;
+                self.show_phrase();
             },
             // increment: use next clip here
             key!(KeyCode::Char('.')) => {
