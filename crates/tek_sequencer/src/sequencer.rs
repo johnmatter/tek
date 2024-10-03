@@ -346,27 +346,6 @@ pub struct VerticalArrangerCursor<'a>(
 pub struct HorizontalArranger<'a, E: Engine>(
     pub &'a Arranger<E>
 );
-pub struct TrackNameColumn<'a, E: Engine>(
-    pub &'a [Sequencer<E>], pub ArrangerFocus
-);
-pub struct TrackMonitorColumn<'a, E: Engine>(
-    pub &'a [Sequencer<E>]
-);
-pub struct TrackRecordColumn<'a, E: Engine>(
-    pub &'a [Sequencer<E>]
-);
-pub struct TrackOverdubColumn<'a, E: Engine>(
-    pub &'a [Sequencer<E>]
-);
-pub struct TrackEraseColumn<'a, E: Engine>(
-    pub &'a [Sequencer<E>]
-);
-pub struct TrackGainColumn<'a, E: Engine>(
-    pub &'a [Sequencer<E>]
-);
-pub struct TrackScenesColumn<'a, E: Engine>(
-    pub &'a [Sequencer<E>], pub &'a [Scene], pub ArrangerFocus
-);
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
