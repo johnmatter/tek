@@ -7,19 +7,19 @@ pub fn main () -> Usually<()> { ArrangerCli::parse().run() }
 pub struct ArrangerCli {
     /// Name of JACK client
     #[arg(short, long)]
-    name: Option<String>,
+    name:      Option<String>,
     /// Pulses per quarter note (arruencer resolution; default: 96)
     #[arg(short, long)]
-    ppq: Option<usize>,
+    ppq:       Option<usize>,
     /// Whether to include a transport toolbar (default: true)
     #[arg(short, long, default_value_t = true)]
     transport: bool,
     /// Number of tracks
     #[arg(short = 'x', long, default_value_t = 8)]
-    tracks: usize,
+    tracks:    usize,
     /// Number of scenes
     #[arg(short, long, default_value_t = 8)]
-    scenes: usize,
+    scenes:    usize,
 }
 impl ArrangerCli {
     /// Run the arranger TUI from CLI arguments.
@@ -183,10 +183,6 @@ impl Content for SequencerProxy<Tui> {
     fn content (&self) -> impl Widget<Engine = Tui> { "" }
 }
 impl Focusable<Tui> for SequencerProxy<Tui> {
-    fn is_focused (&self) -> bool {
-        self.1
-    }
-    fn set_focused (&mut self, focus: bool) {
-        self.1 = focus
-    }
+    fn is_focused (&self) -> bool { self.1 }
+    fn set_focused (&mut self, focus: bool) { self.1 = focus }
 }
