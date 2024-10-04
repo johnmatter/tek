@@ -90,6 +90,11 @@ impl Handle<Tui> for Arranger<Tui> {
                 };
                 self.show_phrase();
             },
+            // increment: remove clip
+            key!(KeyCode::Delete) => {
+                self.phrase_del();
+                self.show_phrase();
+            },
             // increment: use next clip here
             key!(KeyCode::Char('.')) => {
                 self.phrase_next();
