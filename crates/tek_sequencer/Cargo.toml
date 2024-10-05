@@ -11,12 +11,12 @@ path = "src/lib.rs"
 
 [[bin]]
 name = "tek_sequencer"
-path = "src/main_sequencer.rs"
+path = "src/sequencer_cli.rs"
 
 [[bin]]
 name = "tek_arranger"
-path = "src/main_arranger.rs"
+path = "src/arranger_cli.rs"
 
 [[bin]]
 name = "tek_transport"
-path = "src/main_transport.rs"
+path = "src/transport_cli.rs"

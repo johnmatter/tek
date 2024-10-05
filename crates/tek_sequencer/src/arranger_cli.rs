@@ -1,6 +1,8 @@
 include!("lib.rs");
 use tek_core::clap::{self, Parser};
+
 pub fn main () -> Usually<()> { ArrangerCli::parse().run() }
+
 /// Parses CLI arguments to the `tek_arranger` invocation.
 #[derive(Debug, Parser)]
 #[command(version, about, long_about = None)]
@@ -21,6 +23,7 @@ pub struct ArrangerCli {
     #[arg(short, long, default_value_t = 8)]
     scenes:    usize,
 }
+
 impl ArrangerCli {
     /// Run the arranger TUI from CLI arguments.
     fn run (&self) -> Usually<()> {

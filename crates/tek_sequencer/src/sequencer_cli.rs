@@ -1,8 +1,6 @@
 //! Phrase editor.
 include!("lib.rs");
-pub fn main () -> Usually<()> {
-    Tui::run(Arc::new(RwLock::new(crate::Sequencer::from_args()))).map(|_|())
-}
+pub fn main () -> Usually<()> { SequencerCli::parse().run() }
 
 use tek_core::clap::{self, Parser};
 
@@ -19,25 +17,24 @@ pub struct SequencerCli {
     #[arg(short, long)] transport: Option<bool>
 }
 
-impl Sequencer<Tui> {
-    pub fn from_args () -> Self {
-        let args = SequencerCli::parse();
-        let mut seq = Self::new("");
-        if let Some(name) = args.name {
+impl SequencerCli {
+    fn run (&self) -> Usually<()> {
+        let mut seq = Sequencer::new("");
+        if let Some(name) = self.name.as_ref() {
             seq.name = Arc::new(RwLock::new(name.clone()));
         }
-        if let Some(ppq) = args.ppq {
+        if let Some(ppq) = self.ppq {
             seq.ppq = ppq;
         }
-        if let Some(length) = args.length {
+        if let Some(length) = self.length {
             // TODO FIXME WTF
             //if let Some(phrase) = seq.phrase.as_mut() {
                 //phrase.write().unwrap().length = length;
             //}
         }
-        if args.transport == Some(true) {
+        if self.transport == Some(true) {
             seq.transport = Some(Arc::new(RwLock::new(TransportToolbar::new(None))));
         }
-        seq
+        Tui::run(Arc::new(RwLock::new(seq))).map(|_|())
     }
 }
