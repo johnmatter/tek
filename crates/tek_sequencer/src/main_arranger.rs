@@ -24,8 +24,13 @@ pub struct ArrangerCli {
 impl ArrangerCli {
     /// Run the arranger TUI from CLI arguments.
     fn run (&self) -> Usually<()> {
+        let jack = JackClient::Inactive(
+            Client::new("tek_arranger", ClientOptions::NO_START_SERVER)?.0
+        );
         let mut arranger = Arranger::new("");
-        let mut transport = self.transport.then_some(TransportToolbar::new(None));
+        let mut transport = self.transport.then_some(
+            TransportToolbar::new(Some(jack.transport()))
+        );
         if let Some(name) = self.name.as_ref() {
             *arranger.name.write().unwrap() = name.clone();
         }

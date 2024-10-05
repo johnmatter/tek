@@ -27,23 +27,6 @@ pub struct TransportToolbar<E: Engine> {
 }
 
 impl<E: Engine> TransportToolbar<E> {
-    pub fn standalone () -> Usually<Arc<RwLock<Self>>> where Self: 'static {
-        let jack = JackClient::Inactive(
-            Client::new("tek_transport", ClientOptions::NO_START_SERVER)?.0
-        );
-        let mut transport = Self::new(Some(jack.transport()));
-        transport.focused = true;
-        let transport = Arc::new(RwLock::new(transport));
-        transport.write().unwrap().jack = Some(
-            jack.activate(
-                &transport.clone(),
-                |state: &Arc<RwLock<TransportToolbar<E>>>, client, scope| {
-                    state.write().unwrap().process(client, scope)
-                }
-            )?
-        );
-        Ok(transport)
-    }
     pub fn new (transport: Option<Transport>) -> Self {
         let timebase = Arc::new(Timebase::default());
         Self {
