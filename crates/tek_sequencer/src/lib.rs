@@ -12,6 +12,8 @@ submod! {
     transport transport_tui
 }
 
+pub const PPQ: usize = 96;
+
 pub const CORNERS: CornersTall = CornersTall(NOT_DIM_GREEN);
 
 tui_style!(GRAY_DIM           =

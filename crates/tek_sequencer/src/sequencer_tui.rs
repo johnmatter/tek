@@ -130,7 +130,7 @@ impl Content for Sequencer<Tui> {
                 .flatten()
             {
                 let phrase     = phrase.read().unwrap();
-                let length     = format!("{}q{}p", phrase.length / 96, phrase.length % 96);
+                let length     = format!("{}q{}p", phrase.length / PPQ, phrase.length % PPQ);
                 let length     = format!("{:>9}", &length);
                 let loop_on    = format!("{:>9}", if phrase.loop_on { "on" } else { "off" });
                 let loop_start = format!("{:>9}", phrase.loop_start);
