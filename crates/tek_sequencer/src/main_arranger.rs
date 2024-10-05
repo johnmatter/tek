@@ -67,22 +67,6 @@ struct ArrangerStandalone<E: Engine> {
     /// Focus target that passes events down to sequencer
     sequencer_proxy: SequencerProxy<E>,
 }
-impl<E: Engine> ArrangerStandalone<E> {
-    fn sequencer (&self) -> Option<&Sequencer<E>> {
-        if self.show_sequencer.is_some() {
-            self.arranger.sequencer()
-        } else {
-            None
-        }
-    }
-    fn sequencer_mut (&mut self) -> Option<&mut Sequencer<E>> {
-        if self.show_sequencer.is_some() {
-            self.arranger.sequencer_mut()
-        } else {
-            None
-        }
-    }
-}
 /// The standalone arranger consists of transport, clip grid, and sequencer.
 impl Content for ArrangerStandalone<Tui> {
     type Engine = Tui;
