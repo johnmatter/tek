@@ -1,8 +1,7 @@
 //! Phrase editor.
 include!("lib.rs");
-pub fn main () -> Usually<()> { SequencerCli::parse().run() }
-
 use tek_core::clap::{self, Parser};
+pub fn main () -> Usually<()> { SequencerCli::parse().run() }
 
 #[derive(Debug, Parser)]
 #[command(version, about, long_about = None)]
