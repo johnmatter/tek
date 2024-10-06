@@ -16,10 +16,9 @@ impl Content for Arranger<Tui> {
                     add(&arrangement.split(
                         direction,
                         20,
-                        self.phrases.clone()
-                            .split(direction.ccw(), 20, sequencer)
-                            .min_y(20)
-                    ))
+                        self.phrases.clone().debug()
+                            .split(direction.ccw(), 20, sequencer.debug())
+                            .min_y(20)).debug())
                 } else {
                     add(&self.arrangement)
                 }
@@ -30,7 +29,7 @@ impl Content for Arranger<Tui> {
                 //add(modal as &dyn Widget<Engine = Tui>)?;
             }
             Ok(())
-        })
+        }).debug()
     }
 }
 
