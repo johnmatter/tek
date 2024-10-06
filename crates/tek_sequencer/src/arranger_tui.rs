@@ -7,13 +7,19 @@ impl Content for Arranger<Tui> {
         Layers::new(move|add|{
             add(&Stack::down(move|add|{
                 add(&self.transport)?;
+                let arrangement = &self.arrangement as &dyn Widget<Engine = Tui>;
                 if let (Some(direction), Some(sequencer)) = (
                     self.show_sequencer,
                     self.arrangement.sequencer(),
                 ) {
-                    let arrangement  = &self.arrangement as &dyn Widget<Engine = Tui>;
                     let sequencer = sequencer as &dyn Widget<Engine = Tui>;
-                    add(&Split::new(direction, 20, arrangement, sequencer.min_y(20)))
+                    add(&arrangement.split(
+                        direction,
+                        20,
+                        self.phrases.clone()
+                            .split(direction.ccw(), 20, sequencer)
+                            .min_y(20)
+                    ))
                 } else {
                     add(&self.arrangement)
                 }
@@ -720,5 +726,19 @@ impl Handle<Tui> for ArrangerRenameModal<Tui> {
             },
             _ => Ok(None),
         }
+    }
+}
+
+impl Content for PhrasePool<Tui> {
+    type Engine = Tui;
+    fn content (&self) -> impl Widget<Engine = Tui> {
+        col!(
+            "Phrases:",
+            col!((i, phrase) in self.phrases.iter().enumerate() => format!("{i}"))
+        )
+            .bg(Color::Rgb(28, 35, 25))
+            .border(Lozenge(Style::default()
+                .bg(Color::Rgb(40, 50, 30))
+                .fg(Color::Rgb(70, 80, 50))))
     }
 }

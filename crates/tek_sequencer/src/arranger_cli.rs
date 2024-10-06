@@ -26,9 +26,12 @@ impl ArrangerCli {
         let jack = JackClient::Inactive(
             Client::new("tek_arranger", ClientOptions::NO_START_SERVER)?.0
         );
-        let mut arrangement = Arrangement::new("");
         let jack_transport = jack.transport();
         let mut transport = TransportToolbar::new(Some(jack_transport));
+        transport.set_focused(true);
+        let transport = Arc::new(RwLock::new(transport));
+        let phrases = Arc::new(RwLock::new(PhrasePool::new()));
+        let mut arrangement = Arrangement::new("", &phrases);
         if let Some(name) = self.name.as_ref() {
             *arrangement.name.write().unwrap() = name.clone();
         }
@@ -46,8 +49,6 @@ impl ArrangerCli {
                 //scene.clips[i] = Some(i);
             //}
         }
-        transport.set_focused(true);
-        let transport = Arc::new(RwLock::new(transport));
         transport.write().unwrap().jack = Some(
             jack.activate(
                 &transport.clone(),
@@ -57,12 +58,14 @@ impl ArrangerCli {
             )?
         );
         Tui::run(Arc::new(RwLock::new(Arranger {
-            transport: self.transport.then_some(transport),
-            show_sequencer: Some(tek_core::Direction::Down),
-            arrangement,
-            focus: 0,
+            transport:       self.transport.then_some(transport),
+            show_sequencer:  Some(tek_core::Direction::Down),
+            focus:           0,
             sequencer_proxy: SequencerProxy(Default::default(), false),
-            modal: None
+            modal:           None,
+            editor:          PhraseEditor::new(),
+            arrangement,
+            phrases,
         })))?;
         Ok(())
     }
