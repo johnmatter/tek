@@ -727,17 +727,3 @@ impl Handle<Tui> for ArrangerRenameModal<Tui> {
         }
     }
 }
-
-impl Content for PhrasePool<Tui> {
-    type Engine = Tui;
-    fn content (&self) -> impl Widget<Engine = Tui> {
-        col!(
-            "Phrases:",
-            col!((i, phrase) in self.phrases.iter().enumerate() => format!("{i}"))
-        )
-            .bg(Color::Rgb(28, 35, 25))
-            .border(Lozenge(Style::default()
-                .bg(Color::Rgb(40, 50, 30))
-                .fg(Color::Rgb(70, 80, 50))))
-    }
-}
