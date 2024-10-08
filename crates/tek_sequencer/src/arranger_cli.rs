@@ -36,12 +36,12 @@ impl ArrangerCli {
             *arrangement.name.write().unwrap() = name.clone();
         }
         for _ in 0..self.tracks {
-            let track = arrangement.track_add(None)?;
-            for _ in 0..self.scenes {
-                track.phrases.push(
-                    Arc::new(RwLock::new(Phrase::new("", true, PPQ * 4, None)))
-                );
-            }
+            //let track = arrangement.track_add(None)?;
+            //for _ in 0..self.scenes {
+                //track.phrases.push(
+                    //Arc::new(RwLock::new(Phrase::new("", true, PPQ * 4, None)))
+                //);
+            //}
         }
         for _ in 0..self.scenes {
             let _scene = arrangement.scene_add(None)?;

@@ -25,6 +25,21 @@ impl Content for Arranger<Tui> {
         })
     }
 }
+/// Focusable items in standalone arranger.
+impl Focus<3, Tui> for Arranger<Tui> {
+    fn focus (&self) -> usize {
+        self.focus
+    }
+    fn focus_mut (&mut self) -> &mut usize {
+        &mut self.focus
+    }
+    fn focusable (&self) -> [&dyn Focusable<Tui>;3] {
+        focusables!(self.transport, self.arrangement, self.editor)
+    }
+    fn focusable_mut (&mut self) -> [&mut dyn Focusable<Tui>;3] {
+        focusables_mut!(self.transport, self.arrangement, self.editor)
+    }
+}
 /// Handle top-level events in standalone arranger.
 impl Handle<Tui> for Arranger<Tui> {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
@@ -71,21 +86,6 @@ impl Handle<Tui> for Arranger<Tui> {
             _ => return self.focused_mut().handle(from)
         }
         Ok(Some(true))
-    }
-}
-/// Focusable items in standalone arranger.
-impl Focus<3, Tui> for Arranger<Tui> {
-    fn focus (&self) -> usize {
-        self.focus
-    }
-    fn focus_mut (&mut self) -> &mut usize {
-        &mut self.focus
-    }
-    fn focusable (&self) -> [&dyn Focusable<Tui>;3] {
-        focusables!(self.transport, self.arrangement, self.editor)
-    }
-    fn focusable_mut (&mut self) -> [&mut dyn Focusable<Tui>;3] {
-        focusables_mut!(self.transport, self.arrangement, self.editor)
     }
 }
 impl Arranger<Tui> {

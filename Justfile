@@ -12,3 +12,5 @@ fpush:
   git push -fu origin main
 arranger:
   cargo run --bin tek_arranger
+sequencer:
+  cargo run --bin tek_sequencer

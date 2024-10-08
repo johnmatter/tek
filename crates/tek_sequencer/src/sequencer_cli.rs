@@ -19,8 +19,12 @@ pub struct SequencerCli {
 impl SequencerCli {
     fn run (&self) -> Usually<()> {
         let seq = Sequencer {
-            transport: self.transport.unwrap_or(false)
-                .then_some(Arc::new(RwLock::new(TransportToolbar::new(None)))),
+            focus:     0,
+            editor:    PhraseEditor::new(),
+            phrases:   Arc::new(RwLock::new(PhrasePool::new())),
+            transport: self.transport.unwrap_or(false).then_some(
+               Arc::new(RwLock::new(TransportToolbar::new(None)))
+            ),
         };
         if let Some(name) = self.name.as_ref() {
             // TODO
