@@ -18,21 +18,23 @@ pub struct SequencerCli {
 
 impl SequencerCli {
     fn run (&self) -> Usually<()> {
-        let mut seq = Sequencer::new("");
+        let seq = Sequencer {
+            transport: self.transport.unwrap_or(false)
+                .then_some(Arc::new(RwLock::new(TransportToolbar::new(None)))),
+        };
         if let Some(name) = self.name.as_ref() {
-            seq.name = Arc::new(RwLock::new(name.clone()));
+            // TODO
+            //seq.name = Arc::new(RwLock::new(name.clone()));
         }
         if let Some(ppq) = self.ppq {
-            seq.ppq = ppq;
+            // TODO
+            //seq.ppq = ppq;
         }
         if let Some(length) = self.length {
-            // TODO FIXME WTF
+            // TODO
             //if let Some(phrase) = seq.phrase.as_mut() {
                 //phrase.write().unwrap().length = length;
             //}
-        }
-        if self.transport == Some(true) {
-            seq.transport = Some(Arc::new(RwLock::new(TransportToolbar::new(None))));
         }
         Tui::run(Arc::new(RwLock::new(seq))).map(|_|())
     }
