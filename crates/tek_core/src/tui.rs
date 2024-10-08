@@ -12,10 +12,10 @@ use crossterm::terminal::{
 };
 
 pub struct Tui {
-    exited:  Arc<AtomicBool>,
-    buffer:  Buffer,
-    backend: CrosstermBackend<Stdout>,
-    area:    [u16;4], // FIXME auto resize
+    pub exited:  Arc<AtomicBool>,
+    pub buffer:  Buffer,
+    pub backend: CrosstermBackend<Stdout>,
+    pub area:    [u16;4], // FIXME auto resize
 }
 impl Engine for Tui {
     type Unit    = u16;

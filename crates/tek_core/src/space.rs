@@ -695,13 +695,13 @@ pub enum Push<N: Number, T: Widget> {
 }
 
 impl<N: Number, T: Widget> Push<N, T> {
-    fn inner (&self) -> &T {
+    pub fn inner (&self) -> &T {
         match self { Self::X(_, i) => i, Self::Y(_, i) => i, Self::XY(_, _, i) => i, }
     }
-    fn x (&self) -> N {
+    pub fn x (&self) -> N {
         match self { Self::X(x, _) => *x, Self::Y(_, _) => N::default(), Self::XY(x, _, _) => *x }
     }
-    fn y (&self) -> N {
+    pub fn y (&self) -> N {
         match self { Self::X(_, _) => N::default(), Self::Y(y, _) => *y, Self::XY(_, y, _) => *y }
     }
 }
@@ -733,13 +733,13 @@ pub enum Pull<N: Number, T: Widget> {
 }
 
 impl<N: Number, T: Widget> Pull<N, T> {
-    fn inner (&self) -> &T {
+    pub fn inner (&self) -> &T {
         match self { Self::X(_, i) => i, Self::Y(_, i) => i, Self::XY(_, _, i) => i, }
     }
-    fn x (&self) -> N {
+    pub fn x (&self) -> N {
         match self { Self::X(x, _) => *x, Self::Y(_, _) => N::default(), Self::XY(x, _, _) => *x }
     }
-    fn y (&self) -> N {
+    pub fn y (&self) -> N {
         match self { Self::X(_, _) => N::default(), Self::Y(y, _) => *y, Self::XY(_, y, _) => *y }
     }
 }
