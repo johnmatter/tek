@@ -36,7 +36,7 @@ impl ArrangerCli {
             *arrangement.name.write().unwrap() = name.clone();
         }
         for _ in 0..self.tracks {
-            //let track = arrangement.track_add(None)?;
+            let track = arrangement.track_add(None)?;
             //for _ in 0..self.scenes {
                 //track.phrases.push(
                     //Arc::new(RwLock::new(Phrase::new("", true, PPQ * 4, None)))
@@ -61,7 +61,6 @@ impl ArrangerCli {
             focus_cursor:   (0, 1),
             transport:      self.transport.then_some(transport),
             show_sequencer: Some(tek_core::Direction::Down),
-            focus:          ArrangerFocus::Arrangement,
             modal:          None,
             editor:         PhraseEditor::new(),
             arrangement,
