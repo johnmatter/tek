@@ -25,66 +25,34 @@ impl Content for Arranger<Tui> {
         })
     }
 }
-/// Focusable items in standalone arranger.
-impl Focus<3, Tui> for Arranger<Tui> {
-    fn focus (&self) -> usize {
-        self.focus
-    }
-    fn focus_mut (&mut self) -> &mut usize {
-        &mut self.focus
-    }
-    fn focusable (&self) -> [&dyn Focusable<Tui>;3] {
-        focusables!(self.transport, self.arrangement, self.editor)
-    }
-    fn focusable_mut (&mut self) -> [&mut dyn Focusable<Tui>;3] {
-        focusables_mut!(self.transport, self.arrangement, self.editor)
-    }
-}
 /// Handle top-level events in standalone arranger.
 impl Handle<Tui> for Arranger<Tui> {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        if let Some(modal) = self.modal.as_mut() {
-            let result = modal.handle(from)?;
-            if from.is_done() {
-                self.modal = None;
+        if !match self.focused() {
+            ArrangerFocus::Transport    => self.transport.handle(from)?,
+            ArrangerFocus::Arrangement  => self.arrangement.handle(from)?,
+            ArrangerFocus::PhrasePool   => self.phrases.handle(from)?,
+            ArrangerFocus::PhraseEditor => self.editor.handle(from)?
+        }.unwrap_or(false) {
+            match from.event() {
+                // Tab navigation
+                key!(KeyCode::Tab)           => { self.focus_next();  },
+                key!(Shift-KeyCode::Tab)     => { self.focus_prev();  },
+                key!(KeyCode::BackTab)       => { self.focus_prev();  },
+                key!(Shift-KeyCode::BackTab) => { self.focus_prev();  },
+                // Directional navigation
+                key!(KeyCode::Up)            => { self.focus_up();    },
+                key!(KeyCode::Down)          => { self.focus_down();  },
+                key!(KeyCode::Left)          => { self.focus_left();  },
+                key!(KeyCode::Right)         => { self.focus_right(); },
+                // Global play/pause binding
+                key!(KeyCode::Char(' ')) => match self.transport {
+                    Some(ref mut transport) => { transport.write().unwrap().toggle_play()?; },
+                    None => { return Ok(None) }
+                },
+                _ => {}
             }
-            return Ok(result)
-        }
-        let focus        = self.focus;
-        let is_first_row = self.arrangement.is_first_row();
-        let is_last_row  = self.arrangement.is_last_row();
-        match from.event() {
-            key!(KeyCode::Char(' ')) => {
-                if let Some(ref mut transport) = self.transport {
-                    transport.write().unwrap().toggle_play()?;
-                } else {
-                    return Ok(None)
-                }
-            },
-            key!(KeyCode::Tab) => {
-                self.focus_next();
-            },
-            key!(KeyCode::BackTab) => {
-                self.focus_prev();
-            },
-            key!(KeyCode::Down) => {
-                if focus == 0 {
-                    self.focus_next();
-                } else if focus == 1 && is_last_row {
-                    self.focus_next();
-                } else {
-                    return self.focused_mut().handle(from)
-                }
-            },
-            key!(KeyCode::Up) => {
-                if focus == 1 && is_first_row {
-                    self.focus_prev();
-                } else {
-                    return self.focused_mut().handle(from)
-                }
-            },
-            _ => return self.focused_mut().handle(from)
-        }
+        };
         Ok(Some(true))
     }
 }

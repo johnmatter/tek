@@ -219,6 +219,14 @@ pub type KeyMap<T> = [KeyBinding<T>];
             kind:      crossterm::event::KeyEventKind::Press,
             state:     crossterm::event::KeyEventState::NONE
         }))
+    };
+    (Shift-$code:pat) => {
+        TuiEvent::Input(crossterm::event::Event::Key(crossterm::event::KeyEvent {
+            code:      $code,
+            modifiers: crossterm::event::KeyModifiers::SHIFT,
+            kind:      crossterm::event::KeyEventKind::Press,
+            state:     crossterm::event::KeyEventState::NONE
+        }))
     }
 }
 pub struct TuiOutput {
