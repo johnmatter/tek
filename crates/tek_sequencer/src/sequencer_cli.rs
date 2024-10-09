@@ -22,7 +22,7 @@ impl SequencerCli {
             focus:     0,
             editor:    PhraseEditor::new(),
             phrases:   Arc::new(RwLock::new(PhrasePool::new())),
-            transport: self.transport.unwrap_or(false).then_some(
+            transport: self.transport.unwrap_or(true).then_some(
                Arc::new(RwLock::new(TransportToolbar::new(None)))
             ),
         };

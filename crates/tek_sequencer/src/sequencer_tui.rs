@@ -6,8 +6,7 @@ impl Content for Sequencer<Tui> {
             add(&self.transport)?;
             add(&self.phrases.clone()
                 .split(Direction::Right, 20, &self.editor as &dyn Widget<Engine = Tui>)
-                .min_y(20)
-                .fill_y())
+                .min_y(20))
         })
     }
 }
