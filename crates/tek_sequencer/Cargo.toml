@@ -6,6 +6,8 @@ version = "0.1.0"
 [dependencies]
 tek_core = { path = "../tek_core" }
 uuid = { version = "1.10.0", features = [ "v4" ] }
+palette = "0.7.6"
+rand = "0.8.5"
 
 [lib]
 path = "src/lib.rs"
