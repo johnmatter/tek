@@ -347,6 +347,11 @@ impl<E: Engine> Arrangement<E> {
                     //})
             //});
     }
+    pub fn phrase_put (&mut self) {
+        if let ArrangementFocus::Clip(track, scene) = self.selected {
+            self.scenes[scene].clips[track] = Some(self.phrases.read().unwrap().phrase().clone());
+        }
+    }
 }
 impl<E: Engine> ArrangementTrack<E> {
     pub fn new (name: &str) -> Self {

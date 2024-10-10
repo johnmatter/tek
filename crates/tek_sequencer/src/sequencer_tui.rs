@@ -76,10 +76,10 @@ impl Handle<Tui> for PhrasePool<Tui> {
                 self.phrase = (self.phrase + 1) % self.phrases.len()
             },
             key!(KeyCode::Char('i')) => {
-                self.phrases.insert(self.phrase, Arc::new(RwLock::new(Some(Phrase::default()))))
+                self.phrases.insert(self.phrase, Arc::new(RwLock::new(Phrase::default())))
             },
             key!(KeyCode::Char('a')) => {
-                self.phrases.push(Arc::new(RwLock::new(Some(Phrase::default()))))
+                self.phrases.push(Arc::new(RwLock::new(Phrase::default())))
             },
             _ => return Ok(None),
         }

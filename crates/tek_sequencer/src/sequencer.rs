@@ -27,7 +27,7 @@ pub struct PhrasePool<E: Engine> {
     /// Highlighted phrase
     pub phrase:  usize,
     /// Phrases in the pool
-    pub phrases: Vec<Arc<RwLock<Option<Phrase>>>>,
+    pub phrases: Vec<Arc<RwLock<Phrase>>>,
     /// Whether this widget is focused
     pub focused: bool,
 }
@@ -126,9 +126,12 @@ impl<E: Engine> PhrasePool<E> {
             _engine: Default::default(),
             scroll:  0,
             phrase:  0,
-            phrases: vec![Arc::new(RwLock::new(Some(Phrase::default())))],
+            phrases: vec![Arc::new(RwLock::new(Phrase::default()))],
             focused: false
         }
+    }
+    pub fn phrase (&self) -> &Arc<RwLock<Phrase>> {
+        &self.phrases[self.phrase]
     }
 }
 impl<E: Engine> PhraseEditor<E> {
