@@ -45,8 +45,13 @@ impl Content for PhrasePool<Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
         col!(
-            "Phrases:",
-            col!((i, phrase) in self.phrases.iter().enumerate() => format!("{i}"))
+            "Phrases:".fill_x().fixed_y(2),
+            col!((i, phrase) in self.phrases.iter().enumerate() =>
+                format!("{i}").fixed_y(2).bg(if i == self.phrase {
+                    Color::Rgb(40, 50, 30)
+                } else {
+                    Color::Rgb(28, 35, 25)
+                }))
         )
             .fill_xy()
             .bg(Color::Rgb(28, 35, 25))
@@ -62,8 +67,20 @@ impl Content for PhrasePool<Tui> {
 impl Handle<Tui> for PhrasePool<Tui> {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
         match from.event() {
-            key!(KeyCode::Up) => todo!(),
-            key!(KeyCode::Down) => todo!(),
+            key!(KeyCode::Up) => self.phrase = if self.phrase > 0 {
+                self.phrase - 1
+            } else {
+                self.phrases.len() - 1
+            },
+            key!(KeyCode::Down) => {
+                self.phrase = (self.phrase + 1) % self.phrases.len()
+            },
+            key!(KeyCode::Char('i')) => {
+                self.phrases.insert(self.phrase, Arc::new(RwLock::new(Some(Phrase::default()))))
+            },
+            key!(KeyCode::Char('a')) => {
+                self.phrases.push(Arc::new(RwLock::new(Some(Phrase::default()))))
+            },
             _ => return Ok(None),
         }
         return Ok(Some(true))
