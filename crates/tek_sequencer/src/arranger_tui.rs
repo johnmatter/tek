@@ -210,7 +210,11 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
             .bg(Color::Rgb(28, 35, 25))
             .border(Lozenge(Style::default()
                 .bg(Color::Rgb(40, 50, 30))
-                .fg(Color::Rgb(70, 80, 50))))
+                .fg(if self.0.focused {
+                    Color::Rgb(100, 110, 40)
+                } else {
+                    Color::Rgb(70, 80, 50)
+                })))
     }
 }
 impl<'a> Widget for VerticalArrangerGrid<'a> {

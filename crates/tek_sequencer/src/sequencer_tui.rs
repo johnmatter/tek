@@ -52,7 +52,11 @@ impl Content for PhrasePool<Tui> {
             .bg(Color::Rgb(28, 35, 25))
             .border(Lozenge(Style::default()
                 .bg(Color::Rgb(40, 50, 30))
-                .fg(Color::Rgb(70, 80, 50))))
+                .fg(if self.focused {
+                    Color::Rgb(100, 110, 40)
+                } else {
+                    Color::Rgb(70, 80, 50)
+                })))
     }
 }
 impl Handle<Tui> for PhrasePool<Tui> {
@@ -159,7 +163,11 @@ impl Content for PhraseEditor<Tui> {
             .bg(Color::Rgb(40, 50, 30))
             .border(Lozenge(Style::default()
                 .bg(Color::Rgb(40, 50, 30))
-                .fg(Color::Rgb(70, 80, 50))))
+                .fg(if self.focused {
+                    Color::Rgb(100, 110, 40)
+                } else {
+                    Color::Rgb(70, 80, 50)
+                })))
     }
 }
 impl Handle<Tui> for PhraseEditor<Tui> {
