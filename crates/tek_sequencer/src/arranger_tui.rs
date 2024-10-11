@@ -30,9 +30,21 @@ impl Handle<Tui> for Arranger<Tui> {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
         if !match self.focused() {
             ArrangerFocus::Transport    => self.transport.handle(from)?,
-            ArrangerFocus::Arrangement  => self.arrangement.handle(from)?,
             ArrangerFocus::PhrasePool   => self.phrases.handle(from)?,
-            ArrangerFocus::PhraseEditor => self.editor.handle(from)?
+            ArrangerFocus::PhraseEditor => self.editor.handle(from)?,
+            ArrangerFocus::Arrangement  => {
+                let mut handle_phrase = ||{
+                    let result = self.phrases.handle(from);
+                    self.arrangement.phrase_put();
+                    result
+                };
+                match from.event() {
+                    key!(KeyCode::Char('a')) => handle_phrase()?,
+                    key!(KeyCode::Char('i')) => handle_phrase()?,
+                    key!(KeyCode::Char('d')) => handle_phrase()?,
+                    _ => self.arrangement.handle(from)?
+                }
+            },
         }.unwrap_or(false) {
             match from.event() {
                 // Tab navigation
@@ -46,7 +58,7 @@ impl Handle<Tui> for Arranger<Tui> {
                 key!(KeyCode::Left)          => { self.focus_left();  },
                 key!(KeyCode::Right)         => { self.focus_right(); },
                 // Put selected phrase at position
-                key!(KeyCode::Char('s'))     => { self.arrangement.phrase_put();  },
+                key!(KeyCode::Char('s'))     => { self.arrangement.phrase_put(); },
                 // Global play/pause binding
                 key!(KeyCode::Char(' ')) => match self.transport {
                     Some(ref mut transport) => { transport.write().unwrap().toggle_play()?; },

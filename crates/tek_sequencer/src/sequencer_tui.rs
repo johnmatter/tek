@@ -124,12 +124,12 @@ impl Handle<Tui> for PhrasePool<Tui> {
                     let mut phrase = Phrase::default();
                     phrase.name  = Arc::new(RwLock::new("(no name)".to_string()));
                     phrase.color = random_color();
-                    self.phrases.insert(self.phrase, Arc::new(RwLock::new(phrase)));
+                    self.phrases.insert(self.phrase + 1, Arc::new(RwLock::new(phrase)));
                     self.phrase += 1;
                 },
                 key!(KeyCode::Char('d')) => { // insert duplicate
                     let phrase = (*self.phrases[self.phrase].read().unwrap()).clone();
-                    self.phrases.insert(self.phrase, Arc::new(RwLock::new(phrase)));
+                    self.phrases.insert(self.phrase + 1, Arc::new(RwLock::new(phrase)));
                     self.phrase += 1;
                 },
                 key!(KeyCode::Char('c')) => { // change color
