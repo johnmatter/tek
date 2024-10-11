@@ -27,19 +27,21 @@ impl ArrangerCli {
         if let Some(name) = self.name.as_ref() {
             *arrangement.name.write().unwrap() = name.clone();
         }
-        for _ in 0..self.tracks {
-            let track = arrangement.track_add(None)?;
-            //for _ in 0..self.scenes {
-                //track.phrases.push(
-                    //Arc::new(RwLock::new(Phrase::new("", true, PPQ * 4, None)))
-                //);
-            //}
+        let track_color_1 = random_okhsl();
+        let track_color_2 = random_okhsl();
+        for i in 0..self.tracks {
+            let _track = arrangement.track_add(
+                None,
+                Some(okhsl_to_rgb(track_color_1.mix(track_color_2, i as f32 / self.tracks as f32)))
+            )?;
         }
-        for _ in 0..self.scenes {
-            let _scene = arrangement.scene_add(None)?;
-            //for i in 0..self.tracks {
-                //scene.clips[i] = Some(i);
-            //}
+        let scene_color_1 = random_okhsl();
+        let scene_color_2 = random_okhsl();
+        for i in 0..self.scenes {
+            let _scene = arrangement.scene_add(
+                None,
+                Some(okhsl_to_rgb(scene_color_1.mix(scene_color_2, i as f32 / self.scenes as f32)))
+            )?;
         }
         transport.write().unwrap().jack = Some(
             jack.activate(

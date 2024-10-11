@@ -95,15 +95,15 @@ impl Arranger<Tui> {
 impl Handle<Tui> for Arrangement<Tui> {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
         match from.event() {
-            key!(KeyCode::Char('`'))      => { self.mode.to_next();       },
-            key!(KeyCode::Delete)         => { self.delete();             },
-            key!(KeyCode::Char('.'))      => { self.increment();          },
-            key!(KeyCode::Char(','))      => { self.decrement();          },
+            key!(KeyCode::Char('`'))      => { self.mode.to_next();         },
+            key!(KeyCode::Delete)         => { self.delete();               },
+            key!(KeyCode::Char('.'))      => { self.increment();            },
+            key!(KeyCode::Char(','))      => { self.decrement();            },
             // TODO: next/prev scene
-            key!(KeyCode::Enter)          => { self.activate();           },
-            key!(Ctrl-KeyCode::Char('a')) => { self.scene_add(None)?;     },
-            key!(Ctrl-KeyCode::Char('t')) => { self.track_add(None)?;     },
-            key!(KeyCode::Char('n'))      => { todo!("rename selected");  },
+            key!(KeyCode::Enter)          => { self.activate();             },
+            key!(Ctrl-KeyCode::Char('a')) => { self.scene_add(None, None)?; },
+            key!(Ctrl-KeyCode::Char('t')) => { self.track_add(None, None)?; },
+            key!(KeyCode::Char('n'))      => { todo!("rename selected");    },
             key!(KeyCode::Char('l'))      => if let Some(phrase) = self.phrase() {
                 phrase.write().unwrap().toggle_loop()
             },
