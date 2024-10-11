@@ -52,7 +52,18 @@ impl Content for PhrasePool<Tui> {
                 } else {
                     color //Color::Rgb(28, 35, 25)
                 }))?;
-                if self.focused && i == self.phrase { add(&CORNERS)?; }
+                match self.mode {
+                    None => {
+                        if self.focused && i == self.phrase { add(&CORNERS)?; }
+                    },
+                    Some(PhrasePoolMode::Rename(phrase)) => {
+                        if self.focused && i == phrase {
+                            add(&CORNERS)?;
+                            add(&"Rename")?;
+                        }
+                    }
+                }
+                
                 Ok(())
             })
         )
@@ -103,6 +114,9 @@ impl Handle<Tui> for PhrasePool<Tui> {
             key!(KeyCode::Char('c')) => { // change color
                 let mut phrase = self.phrases[self.phrase].write().unwrap();
                 phrase.color = random_color();
+            },
+            key!(KeyCode::Char('n')) => { // change name
+                self.mode = Some(PhrasePoolMode::Rename(self.phrase));
             },
             _ => return Ok(None),
         }

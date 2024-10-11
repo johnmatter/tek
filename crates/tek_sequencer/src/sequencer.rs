@@ -30,7 +30,11 @@ pub struct PhrasePool<E: Engine> {
     pub phrases: Vec<Arc<RwLock<Phrase>>>,
     /// Whether this widget is focused
     pub focused: bool,
+    /// Mode switch
+    pub mode:    Option<PhrasePoolMode>,
 }
+/// Modes for phrase pool
+pub enum PhrasePoolMode { Rename(usize) }
 /// A MIDI sequence.
 #[derive(Debug, Clone)]
 pub struct Phrase {
@@ -129,7 +133,8 @@ impl<E: Engine> PhrasePool<E> {
             scroll:  0,
             phrase:  0,
             phrases: vec![Arc::new(RwLock::new(Phrase::default()))],
-            focused: false
+            focused: false,
+            mode:    None,
         }
     }
     pub fn phrase (&self) -> &Arc<RwLock<Phrase>> {
