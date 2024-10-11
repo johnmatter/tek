@@ -34,7 +34,7 @@ pub struct PhrasePool<E: Engine> {
     pub mode:    Option<PhrasePoolMode>,
 }
 /// Modes for phrase pool
-pub enum PhrasePoolMode { Rename(usize) }
+pub enum PhrasePoolMode { Rename(usize, String) }
 /// A MIDI sequence.
 #[derive(Debug, Clone)]
 pub struct Phrase {
