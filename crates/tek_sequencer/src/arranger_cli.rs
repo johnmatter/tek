@@ -53,7 +53,6 @@ impl ArrangerCli {
             focus_cursor:   (0, 1),
             transport:      self.transport.then_some(transport),
             show_sequencer: Some(tek_core::Direction::Down),
-            modal:          None,
             editor:         PhraseEditor::new(),
             arrangement,
             phrases,
