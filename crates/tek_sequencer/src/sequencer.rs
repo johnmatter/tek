@@ -248,7 +248,7 @@ impl Phrase {
     }
 }
 impl Default for Phrase {
-    fn default () -> Self { Self::new("", false, 0, None, Some(Color::Rgb(0, 0, 0))) }
+    fn default () -> Self { Self::new("(empty)", false, 0, None, Some(Color::Rgb(0, 0, 0))) }
 }
 impl std::cmp::PartialEq for Phrase {
     fn eq (&self, other: &Self) -> bool {
