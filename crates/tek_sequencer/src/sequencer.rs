@@ -162,8 +162,8 @@ pub fn random_color () -> Color {
     let mut rng = thread_rng();
     let color: Okhsl<f32> = Okhsl::new(
         rng.gen::<f32>() * 360f32 - 180f32,
-        rng.gen::<f32>() * 0.5 + 0.25,
-        rng.gen::<f32>() * 0.5 + 0.25,
+        rng.gen::<f32>() * 0.5 + 0.4,
+        rng.gen::<f32>() * 0.5 + 0.15,
     );
     let color: Srgb<f32> = Srgb::from_color_unclamped(color);
     Color::Rgb(
