@@ -178,12 +178,12 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                         let name = &(phrase as &Arc<RwLock<Phrase>>).read().unwrap().name;
                         let name = format!("{}", name.read().unwrap());
                         add(&name.as_str().push_x(1).fixed_x(w))?;
-                        color = COLOR_BG1;
-                        if let Some(playing_phrase) = &track.player.phrase {
-                            if *playing_phrase.read().unwrap() == *phrase.read().unwrap() {
-                                color = COLOR_PLAYING
-                            }
-                        }
+                        color = (phrase as &Arc<RwLock<Phrase>>).read().unwrap().color;
+                        //if let Some(playing_phrase) = &track.player.phrase {
+                            //if *playing_phrase.read().unwrap() == *phrase.read().unwrap() {
+                                //color = COLOR_PLAYING
+                            //}
+                        //}
                     },
                     _ => {}
                 };
