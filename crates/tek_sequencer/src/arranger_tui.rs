@@ -175,10 +175,10 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
             let cols: &[(usize, usize)] = cols.as_ref();
 
             let track_titles = row!((track, (w, _)) in tracks.iter().zip(cols) =>
-                (&track.name.read().unwrap().as_str() as &dyn Widget<Engine = Tui>)
+                (&format!(" {}", &track.name.read().unwrap()).as_str() as &dyn Widget<Engine = Tui>)
                     .min_xy(*w as u16, 2)
                     .bg(track.color)
-                    .push_x(offset));
+                    .push_x(offset - 1));
 
             let scene_name = |scene, playing: bool, height|row!(
                 if playing { "▶ " } else { "  " },
