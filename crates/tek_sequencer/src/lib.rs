@@ -7,6 +7,7 @@ pub(crate) use tek_core::jack::*;
 pub(crate) use std::sync::{Arc, RwLock};
 pub(crate) use rand::{thread_rng, prelude::*};
 pub(crate) use palette::{*, convert::*, okhsl::*};
+use rand::distributions::uniform::UniformSampler;
 
 submod! {
     arranger  arranger_tui 
@@ -37,11 +38,10 @@ tui_style!(STYLE_VALUE        =
 
 pub fn random_okhsl () -> Okhsl<f32> {
     let mut rng = thread_rng();
-    Okhsl::new(
-        rng.gen::<f32>() * 360f32 - 180f32,
-        rng.gen::<f32>(),
-        rng.gen::<f32>() * 0.5,
-    )
+    UniformOkhsl::new(
+        Okhsl::new(-180.0, 0.05, 0.1),
+        Okhsl::new( 180.0, 0.9,  0.5),
+    ).sample(&mut rng)
 }
 
 pub fn okhsl_to_rgb (color: Okhsl<f32>) -> Color {
@@ -62,12 +62,9 @@ pub fn random_color_near (color: Color, distance: f32) -> Color {
     if distance > 1.0 {
         panic!("random_color_near requires distance between 0.0 and 1.0");
     }
-    let old: Okhsl<f32> = Okhsl::from([
+    okhsl_to_rgb(Okhsl::from_color(Srgb::new(
         r as f32 / 255.0,
         g as f32 / 255.0,
         b as f32 / 255.0,
-    ]);
-    let new: Okhsl<f32> = random_okhsl();
-    let mixed = new.mix(old, 0.5);
-    okhsl_to_rgb(mixed)
+    )).mix(random_okhsl(), distance))
 }
