@@ -293,8 +293,18 @@ impl<E: Engine> Arrangement<E> {
                     .map(|scene|scene.clips[track_index] = None);
             });
     }
+    pub fn phrase_put (&mut self) {
+        if let ArrangementFocus::Clip(track, scene) = self.selected {
+            self.scenes[scene].clips[track] = Some(self.phrases.read().unwrap().phrase().clone());
+        }
+    }
+    pub fn phrase_get (&mut self) {
+        if let ArrangementFocus::Clip(track, scene) = self.selected {
+            todo!("phrase_get")
+        }
+    }
     pub fn phrase_next (&mut self) {
-        todo!();
+        todo!("phrase_next");
         //let track_index = self.selected.track();
         //let scene_index = self.selected.scene();
         //track_index
@@ -318,7 +328,7 @@ impl<E: Engine> Arrangement<E> {
             //});
     }
     pub fn phrase_prev (&mut self) {
-        todo!();
+        todo!("phrase_prev");
         //let track_index = self.selected.track();
         //let scene_index = self.selected.scene();
         //track_index
@@ -340,11 +350,6 @@ impl<E: Engine> Arrangement<E> {
                         //Some(())
                     //})
             //});
-    }
-    pub fn phrase_put (&mut self) {
-        if let ArrangementFocus::Clip(track, scene) = self.selected {
-            self.scenes[scene].clips[track] = Some(self.phrases.read().unwrap().phrase().clone());
-        }
     }
 }
 impl<E: Engine> ArrangementTrack<E> {

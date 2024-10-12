@@ -34,6 +34,8 @@ impl Handle<Tui> for Arranger<Tui> {
                 key!(KeyCode::Right)         => { self.focus_right(); },
                 // Put selected phrase at position
                 key!(KeyCode::Char('s'))     => { self.arrangement.phrase_put(); },
+                // Select phrase at current position
+                key!(KeyCode::Char('g'))     => { self.arrangement.phrase_get(); },
                 // Global play/pause binding
                 key!(KeyCode::Char(' ')) => match self.transport {
                     Some(ref mut transport) => { transport.write().unwrap().toggle_play()?; },

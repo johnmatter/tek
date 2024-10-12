@@ -39,8 +39,8 @@ tui_style!(STYLE_VALUE        =
 pub fn random_okhsl () -> Okhsl<f32> {
     let mut rng = thread_rng();
     UniformOkhsl::new(
-        Okhsl::new(-180.0, 0.01, 0.05),
-        Okhsl::new( 180.0, 0.9,   0.5),
+        Okhsl::new(-180.0, 0.01, 0.1),
+        Okhsl::new( 180.0, 0.9,  0.5),
     ).sample(&mut rng)
 }
 
