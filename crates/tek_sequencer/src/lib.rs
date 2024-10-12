@@ -11,8 +11,8 @@ use rand::distributions::uniform::UniformSampler;
 
 submod! {
     arranger  arranger_cmd  arranger_tui 
-    sequencer sequencer_cmd sequencer_tui
-    transport transport_cmd transport_tui
+    sequencer sequencer_cmd sequencer_tui sequencer_snd
+    transport transport_cmd transport_tui transport_snd
 }
 
 pub const PPQ: usize = 96;
