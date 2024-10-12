@@ -140,6 +140,14 @@ impl<E: Engine> PhrasePool<E> {
     pub fn phrase (&self) -> &Arc<RwLock<Phrase>> {
         &self.phrases[self.phrase]
     }
+    pub fn index_of (&self, phrase: &Phrase) -> Option<usize> {
+        for i in 0..self.phrases.len() {
+            if *self.phrases[i].read().unwrap() == *phrase {
+                return Some(i)
+            }
+        }
+        return None
+    }
 }
 impl<E: Engine> PhraseEditor<E> {
     pub fn new () -> Self {
@@ -178,6 +186,11 @@ impl Phrase {
             percussive:  true,
             color:       color.unwrap_or_else(random_color)
         }
+    }
+    pub fn duplicate (&self) -> Self {
+        let mut clone = self.clone();
+        clone.uuid = uuid::Uuid::new_v4();
+        clone
     }
     pub fn toggle_loop (&mut self) {
         self.loop_on = !self.loop_on;
