@@ -191,6 +191,18 @@ impl<E: Engine> PhrasePool<E> {
         let phrase = self.phrases[self.phrase].read().unwrap();
         self.mode = Some(PhrasePoolMode::Rename(self.phrase, phrase.name.clone()));
     }
+    pub fn move_up (&mut self) {
+        if self.phrase > 1 {
+            self.phrases.swap(self.phrase - 1, self.phrase);
+            self.phrase -= 1;
+        }
+    }
+    pub fn move_down (&mut self) {
+        if self.phrase < self.phrases.len().saturating_sub(1) {
+            self.phrases.swap(self.phrase + 1, self.phrase);
+            self.phrase += 1;
+        }
+    }
 }
 impl<E: Engine> PhraseEditor<E> {
     pub fn new () -> Self {

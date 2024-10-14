@@ -51,6 +51,8 @@ impl Handle<Tui> for PhrasePool<Tui> {
                 key!(KeyCode::Char('d')) => { self.insert_dup() },
                 key!(KeyCode::Char('c')) => { self.randomize_color() },
                 key!(KeyCode::Char('n')) => { self.begin_rename() },
+                key!(KeyCode::Char(',')) => { self.move_up() },
+                key!(KeyCode::Char('.')) => { self.move_down() },
                 _ => return Ok(None),
             }
         }
