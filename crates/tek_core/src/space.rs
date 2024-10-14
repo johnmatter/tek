@@ -133,6 +133,12 @@ pub trait Layout<E: Engine>: Widget<Engine = E> + Sized {
     fn align_center (self) -> Align<Self> {
         Align::Center(self)
     }
+    fn align_w (self) -> Align<Self> {
+        Align::W(self)
+    }
+    fn align_e (self) -> Align<Self> {
+        Align::E(self)
+    }
     fn align_x (self) -> Align<Self> {
         Align::X(self)
     }
