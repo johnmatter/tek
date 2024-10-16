@@ -168,15 +168,17 @@ impl<E: Engine> PhrasePool<E> {
     }
     pub fn append_new (&mut self, name: Option<&str>, color: Option<Color>) {
         let mut phrase = Phrase::default();
-        phrase.name  = String::from(name.unwrap_or("(no name)"));
-        phrase.color = color.unwrap_or_else(random_color);
+        phrase.name   = String::from(name.unwrap_or("(no name)"));
+        phrase.color  = color.unwrap_or_else(random_color);
+        phrase.length = 4 * PPQ;
         self.phrases.push(Arc::new(RwLock::new(phrase)));
         self.phrase = self.phrases.len() - 1;
     }
     pub fn insert_new (&mut self, name: Option<&str>, color: Option<Color>) {
         let mut phrase = Phrase::default();
-        phrase.name  = String::from(name.unwrap_or("(no name)"));
-        phrase.color = color.unwrap_or_else(random_color);
+        phrase.name   = String::from(name.unwrap_or("(no name)"));
+        phrase.color  = color.unwrap_or_else(random_color);
+        phrase.length = 4 * PPQ;
         self.phrases.insert(self.phrase + 1, Arc::new(RwLock::new(phrase)));
         self.phrase += 1;
     }
