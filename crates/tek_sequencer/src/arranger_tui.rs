@@ -54,10 +54,8 @@ impl Content for Arrangement<Tui> {
                 ArrangementViewMode::Horizontal       => add(&HorizontalArranger(&self)),
                 ArrangementViewMode::Vertical(factor) => add(&VerticalArranger(&self, factor))
             }?;
-            add(&Align::SE(self.selected.description(
-                &self.tracks,
-                &self.scenes,
-            ).as_str()))
+            let description = self.selected.description(&self.tracks, &self.scenes);
+            add(&Align::SE(description.as_str()))
         })
     }
 }

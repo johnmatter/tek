@@ -34,7 +34,7 @@ impl Handle<Tui> for Arranger<Tui> {
                 key!(KeyCode::Right)         => { self.focus_right(); },
                 key!(KeyCode::Char('e'))     => {
                     self.editor.phrase = self.arrangement.phrase().clone();
-                    self.focus_cursor = (1, 2);
+                    self.focus(ArrangerFocus::PhraseEditor);
                 }
                 // Global play/pause binding
                 key!(KeyCode::Char(' ')) => match self.transport {

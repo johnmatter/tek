@@ -9,6 +9,11 @@ pub trait FocusGrid<T: Copy + PartialEq> {
         let (x, y) = self.cursor();
         &self.layout()[y][x]
     }
+    fn focus (&mut self, target: T) {
+        while self.focused() != &target {
+            self.focus_next()
+        }
+    }
     fn focus_up (&mut self) {
         let layout = self.layout();
         let (x, y) = self.cursor();
