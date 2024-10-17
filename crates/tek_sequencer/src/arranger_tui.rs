@@ -54,8 +54,12 @@ impl Content for Arrangement<Tui> {
                 ArrangementViewMode::Horizontal       => add(&HorizontalArranger(&self)),
                 ArrangementViewMode::Vertical(factor) => add(&VerticalArranger(&self, factor))
             }?;
+            let commands    = "[G]et  [S]et  [A]dd  [I]nsert  [D]uplicate  [C]olor";
+            let lower_left  = Align::SW(commands);
+            add(&lower_left)?;
             let description = self.selected.description(&self.tracks, &self.scenes);
-            add(&Align::SE(description.as_str()))
+            let lower_right = Align::SE(description.as_str());
+            add(&lower_right)
         })
     }
 }
