@@ -39,7 +39,8 @@ pub enum ArrangerStatusBar {
     ArrangementScene,
     ArrangementClip,
     PhrasePool,
-    PhraseEditor,
+    PhraseView,
+    PhraseEdit,
 }
 /// Represents the tracks and scenes of the composition.
 pub struct Arrangement<E: Engine> {
@@ -161,15 +162,18 @@ impl<E: Engine> Arranger<E> {
     /// Update status bar
     pub fn update_status (&mut self) {
         self.status = match self.focused() {
-            ArrangerFocus::Transport    => ArrangerStatusBar::Transport,
-            ArrangerFocus::Arrangement  => match self.arrangement.selected {
-                ArrangementFocus::Mix => ArrangerStatusBar::ArrangementMix,
-                ArrangementFocus::Track(_) => ArrangerStatusBar::ArrangementTrack,
-                ArrangementFocus::Scene(_) => ArrangerStatusBar::ArrangementScene,
+            ArrangerFocus::Transport         => ArrangerStatusBar::Transport,
+            ArrangerFocus::Arrangement       => match self.arrangement.selected {
+                ArrangementFocus::Mix        => ArrangerStatusBar::ArrangementMix,
+                ArrangementFocus::Track(_)   => ArrangerStatusBar::ArrangementTrack,
+                ArrangementFocus::Scene(_)   => ArrangerStatusBar::ArrangementScene,
                 ArrangementFocus::Clip(_, _) => ArrangerStatusBar::ArrangementClip,
             },
-            ArrangerFocus::PhrasePool   => ArrangerStatusBar::PhrasePool,
-            ArrangerFocus::PhraseEditor => ArrangerStatusBar::PhraseEditor,
+            ArrangerFocus::PhrasePool        => ArrangerStatusBar::PhrasePool,
+            ArrangerFocus::PhraseEditor      => match self.editor.entered {
+                true  => ArrangerStatusBar::PhraseEdit,
+                false => ArrangerStatusBar::PhraseView,
+            },
         }
     }
 }
