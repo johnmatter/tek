@@ -98,24 +98,22 @@ impl<E: Engine> Arranger<E> {
         Ok(Some(true))
     }
     pub fn rename_selected (&mut self) {
-        let Arrangement { selected, ref name, ref tracks, ref scenes, .. } = self.arrangement;
-        todo!("rename selected");
-        //self.modal = match selected {
-            //ArrangementFocus::Mix => {
-                //Some(Box::new(ArrangerRenameModal::new(selected, &*name.read().unwrap())))
-            //},
-            //ArrangementFocus::Track(t) => {
-                //Some(Box::new(ArrangerRenameModal::new(selected, &*tracks[t].name.read().unwrap())))
-            //},
-            //ArrangementFocus::Scene(s) => {
-                //Some(Box::new(ArrangerRenameModal::new(selected, &*scenes[s].name.read().unwrap())))
-            //},
-            //ArrangementFocus::Clip(t, s) => if let Some(ref clip) = scenes[s].clips[t] {
-                //Some(Box::new(ArrangerRenameModal::new(selected, &clip.read().unwrap().name)))
-            //} else {
-                //None
-            //}
-        //};
+        let Self { phrases, arrangement, .. } = self;
+        let Arrangement { selected, ref name, ref tracks, ref scenes, .. } = arrangement;
+        match selected {
+            ArrangementFocus::Track(t)   => { todo!("rename track"); },
+            ArrangementFocus::Scene(s)   => { todo!("rename scene"); },
+            ArrangementFocus::Clip(t, s) =>
+                if let Some(ref phrase) = scenes[*s].clips[*t] {
+                    let index = self.phrases.read().unwrap().index_of(&*phrase.read().unwrap());
+                    if let Some(index) = index {
+                        self.focus(ArrangerFocus::PhrasePool);
+                        self.phrases.write().unwrap().phrase = index;
+                        self.phrases.write().unwrap().begin_rename();
+                    }
+                },
+            _ => {}
+        }
     }
 }
 /// Focus layout of arranger app
@@ -246,14 +244,6 @@ impl<E: Engine> Arrangement<E> {
     }
     pub fn move_forward (&mut self) {
         todo!("arrangement: move forward")
-    }
-    pub fn rename_selected (&mut self) {
-        match self.selected {
-            ArrangementFocus::Track(t)   => { todo!("rename track"); },
-            ArrangementFocus::Scene(s)   => { todo!("rename scene"); },
-            ArrangementFocus::Clip(t, s) => { todo!("rename clip"); },
-            _ => {}
-        }
     }
 }
 /// Methods for tracks in arrangement

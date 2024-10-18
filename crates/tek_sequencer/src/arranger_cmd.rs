@@ -14,6 +14,7 @@ impl Handle<Tui> for Arranger<Tui> {
                 key!(KeyCode::Right)         => { self.focus_right(); },
                 key!(KeyCode::Char('e'))     => { self.edit_phrase(); },
                 key!(KeyCode::Char(' '))     => { self.toggle_play(); },
+                key!(KeyCode::Char('n'))     => { self.rename_selected(); },
                 _ => return Ok(None)
             }
         };
@@ -61,7 +62,6 @@ impl Handle<Tui> for Arrangement<Tui> {
             key!(KeyCode::Char('g'))      => { self.phrase_get(); },
             key!(Ctrl-KeyCode::Char('a')) => { self.scene_add(None, None)?; },
             key!(Ctrl-KeyCode::Char('t')) => { self.track_add(None, None)?; },
-            key!(KeyCode::Char('n'))      => { self.rename_selected(); },
             key!(KeyCode::Char('l'))      => { self.toggle_loop() },
             key!(KeyCode::Up)             => { self.go_up() },
             key!(KeyCode::Down)           => { self.go_down() },
