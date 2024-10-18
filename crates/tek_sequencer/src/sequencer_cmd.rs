@@ -125,9 +125,22 @@ impl Handle<Tui> for PhraseEditor<Tui> {
                     let vel: u7 = 100.into();
                     phrase.notes[time].push(MidiMessage::NoteOn { key, vel });
                     phrase.notes[time + self.note_len].push(MidiMessage::NoteOff { key, vel });
+                    self.time_axis.point = Some(time + self.note_len);
                 }
             },
-            key!(KeyCode::Char('s')) => if self.entered {},
+            key!(KeyCode::Char('s')) => if self.entered {
+                if let (Some(phrase), Some(time), Some(note)) = (
+                    &self.phrase,
+                    self.time_axis.point,
+                    self.note_axis.point,
+                ) {
+                    let mut phrase = phrase.write().unwrap();
+                    let key: u7 = u7::from((127 - note) as u8);
+                    let vel: u7 = 100.into();
+                    phrase.notes[time].push(MidiMessage::NoteOn { key, vel });
+                    phrase.notes[time + self.note_len].push(MidiMessage::NoteOff { key, vel });
+                }
+            },
 
             _ => { return Ok(None) }
         }
