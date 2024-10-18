@@ -1,23 +1,23 @@
 #!/usr/bin/env nix-shell
 {pkgs?import<nixpkgs>{}}:let
 
-  suil = pkgs.enableDebugging (pkgs.suil.overrideAttrs (a: b: {
-    dontStrip = true; separateDebugInfo = true;
-  }));
+  #suil = pkgs.enableDebugging (pkgs.suil.overrideAttrs (a: b: {
+    #dontStrip = true; separateDebugInfo = true;
+  #}));
 
 in pkgs.mkShell {
   nativeBuildInputs = with pkgs; [
     pkg-config
     freetype
     libclang
-    bear
+    #bear
   ];
   buildInputs = with pkgs; [
     jack2
     lilv
     serd
     libclang
-    suil
+    #suil
     glib
     gtk3
   ];
@@ -33,7 +33,7 @@ in pkgs.mkShell {
     xorg.libXcursor
     xorg.libXi
     libxkbcommon
-    suil
+    #suil
     # for Helm:
     alsa-lib
     curl
