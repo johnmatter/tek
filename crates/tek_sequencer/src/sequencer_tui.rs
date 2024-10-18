@@ -76,7 +76,7 @@ impl Content for PhraseEditor<Tui> {
             Ok(())
         }).fill_y();
         let playhead = CustomWidget::new(|_|Ok(Some([32u16,2u16])), move|to: &mut TuiOutput|{
-            if let Some(phrase) = phrase {
+            if let Some(_) = phrase {
                 let time_0 = time_axis.start;
                 let time_z = time_axis.scale;
                 let now    = 0; // TODO FIXME: self.now % phrase.read().unwrap().length;

@@ -35,17 +35,14 @@ impl SequencerCli {
             editor:       PhraseEditor::new(),
             phrases:      Arc::new(RwLock::new(PhrasePool::new())),
         };
-        if let Some(name) = self.name.as_ref() {
-            // TODO
-            //seq.name = Arc::new(RwLock::new(name.clone()));
+        if let Some(_) = self.name.as_ref() {
+            // TODO: seq.name = Arc::new(RwLock::new(name.clone()));
         }
-        if let Some(ppq) = self.ppq {
-            // TODO
-            //seq.ppq = ppq;
+        if let Some(_) = self.ppq {
+            // TODO: seq.ppq = ppq;
         }
-        if let Some(length) = self.length {
-            // TODO
-            //if let Some(phrase) = seq.phrase.as_mut() {
+        if let Some(_) = self.length {
+            // TODO: if let Some(phrase) = seq.phrase.as_mut() {
                 //phrase.write().unwrap().length = length;
             //}
         }

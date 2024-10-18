@@ -5,7 +5,7 @@ pub(crate) use tek_core::crossterm::event::KeyCode;
 pub(crate) use tek_core::midly::{num::u7, live::LiveEvent, MidiMessage};
 pub(crate) use tek_core::jack::*;
 pub(crate) use std::sync::{Arc, RwLock};
-pub(crate) use rand::{thread_rng, prelude::*};
+pub(crate) use rand::thread_rng;
 pub(crate) use palette::{*, convert::*, okhsl::*};
 use rand::distributions::uniform::UniformSampler;
 

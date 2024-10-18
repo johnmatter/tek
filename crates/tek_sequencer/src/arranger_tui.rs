@@ -45,7 +45,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
     fn content (&self) -> impl Widget<Engine = Tui> {
         let Self(state, factor) = self;
         let (cols, rows) = if *factor == 0 {(
-            state.track_widths(), Scene::ppqs(state.tracks.as_slice(), state.scenes.as_slice()),
+            state.track_widths(), Scene::ppqs(state.scenes.as_slice()),
         )} else {(
             state.track_widths(),
             (0..=state.scenes.len()).map(|i|(factor*PPQ, factor*PPQ*i)).collect::<Vec<_>>(),
@@ -77,8 +77,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
 
             // row separators
             add(&CustomWidget::new(|_|Ok(Some([0,0])), move|to: &mut TuiOutput|{
-                let area  = to.area();
-                let style = Some(Style::default().fg(COLOR_SEPARATOR));
+                let area = to.area();
                 for y in rows.iter().map(|row|row.1) {
                     let y = area.y() + (y / PPQ) as u16 + 1;
                     if y >= to.buffer.area.height { break }
@@ -201,7 +200,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
 impl<'a> Content for HorizontalArranger<'a, Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
-        let Arrangement { tracks, focused, selected, scenes, .. } = self.0;
+        let Arrangement { tracks, focused, .. } = self.0;
         let _tracks = tracks.as_slice();
         lay!(
             focused.then_some(Background(Color::Rgb(40, 50, 30))),
@@ -370,7 +369,7 @@ impl<'a> Content for HorizontalArranger<'a, Tui> {
                 CustomWidget::new(|_|{
                     todo!()
                 }, |to: &mut TuiOutput|{
-                    let Arrangement { tracks, scenes, selected, .. } = self.0;
+                    let Arrangement { scenes, selected, .. } = self.0;
                     let area = to.area();
                     let mut x2 = 0;
                     let [x, y, _, height] = area;

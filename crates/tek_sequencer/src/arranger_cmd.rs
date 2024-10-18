@@ -13,7 +13,7 @@ impl Handle<Tui> for Arranger<Tui> {
                 key!(KeyCode::Left)          => { self.focus_left();  },
                 key!(KeyCode::Right)         => { self.focus_right(); },
                 key!(KeyCode::Char('e'))     => { self.edit_phrase(); },
-                key!(KeyCode::Char(' '))     => { self.toggle_play(); },
+                key!(KeyCode::Char(' '))     => { self.toggle_play()?; },
                 key!(KeyCode::Char('n'))     => { self.rename_selected(); },
                 _ => return Ok(None)
             }
