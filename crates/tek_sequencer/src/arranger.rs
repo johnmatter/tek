@@ -248,7 +248,12 @@ impl<E: Engine> Arrangement<E> {
         todo!("arrangement: move forward")
     }
     pub fn rename_selected (&mut self) {
-        todo!("arrangement: rename selected")
+        match self.selected {
+            ArrangementFocus::Track(t)   => { todo!("rename track"); },
+            ArrangementFocus::Scene(s)   => { todo!("rename scene"); },
+            ArrangementFocus::Clip(t, s) => { todo!("rename clip"); },
+            _ => {}
+        }
     }
 }
 /// Methods for tracks in arrangement
