@@ -27,7 +27,7 @@ impl Content for Arrangement<Tui> {
                 ArrangementViewMode::Vertical(factor) => add(&VerticalArranger(&self, factor))
             }?;
             if self.focused {
-                let commands    = "[G]et  [S]et  [A]dd  [I]nsert  [D]uplicate  [C]olor";
+                let commands    = "[G]et  [S]et  [A]dd  [I]nsert  [D]uplicate  [E]dit  [C]olor";
                 let lower_left  = Align::SW(commands.push_x(1));
                 add(&lower_left)?;
             }
