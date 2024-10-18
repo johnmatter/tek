@@ -7,10 +7,10 @@ impl Content for Arranger<Tui> {
             add(&self.transport)?;
             let arrangement = &self.arrangement as &dyn Widget<Engine = Tui>;
             if let Some(direction) = self.show_sequencer {
-                add(&arrangement.split(direction, 20,
-                    self.phrases.clone().split(direction.ccw(), 20,
+                add(&arrangement.split(direction, self.arrangement_split,
+                    self.phrases.clone().split(direction.ccw(), self.phrases_split,
                         &self.editor as &dyn Widget<Engine = Tui>
-                    ).min_y(20)
+                    ).min_y(self.arrangement_split)
                 ).fill_y())
             } else {
                 add(&self.arrangement)

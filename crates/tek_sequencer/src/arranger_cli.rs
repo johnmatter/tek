@@ -51,16 +51,11 @@ impl ArrangerCli {
                 }
             )?
         );
-        let mut app = Arranger {
-            focus_cursor:   (0, 1),
-            transport:      self.transport.then_some(transport),
-            show_sequencer: Some(tek_core::Direction::Down),
-            editor:         PhraseEditor::new(),
+        Tui::run(Arc::new(RwLock::new(Arranger::new(
+            self.transport.then_some(transport),
             arrangement,
             phrases,
-        };
-        app.update_focus();
-        Tui::run(Arc::new(RwLock::new(app)))?;
+        ))))?;
         Ok(())
     }
 }
