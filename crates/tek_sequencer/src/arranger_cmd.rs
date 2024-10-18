@@ -40,7 +40,6 @@ impl Arranger<Tui> {
         };
         match from.event() {
             key!(KeyCode::Char('a')) => handle_phrase(),
-            key!(KeyCode::Char('c')) => handle_phrase(),
             key!(KeyCode::Char('i')) => handle_phrase(),
             key!(KeyCode::Char('d')) => handle_phrase(),
             _ => self.arrangement.handle(from)
@@ -58,6 +57,7 @@ impl Handle<Tui> for Arrangement<Tui> {
             key!(KeyCode::Char(','))      => { self.decrement(); },
             key!(KeyCode::Char('<'))      => { self.move_back(); },
             key!(KeyCode::Char('>'))      => { self.move_forward(); },
+            key!(KeyCode::Char('c'))      => { self.randomize_color(); },
             key!(KeyCode::Char('s'))      => { self.phrase_put(); },
             key!(KeyCode::Char('g'))      => { self.phrase_get(); },
             key!(Ctrl-KeyCode::Char('a')) => { self.scene_add(None, None)?; },

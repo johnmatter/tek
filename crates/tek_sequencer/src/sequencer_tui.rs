@@ -99,8 +99,10 @@ impl Content for PhraseEditor<Tui> {
                     let src_x = ((x as usize + time_axis.start) * time_axis.scale) as usize;
                     let src_y = (y as usize + note_axis.start) as usize;
                     if src_x < buffer.width && src_y < buffer.height - 1 {
-                        let src = buffer.get(src_x, buffer.height - src_y);
-                        src.map(|src|{ cell.set_symbol(src.symbol()); cell.set_fg(src.fg); });
+                        buffer.get(src_x, buffer.height - src_y).map(|src|{
+                            cell.set_symbol(src.symbol());
+                            cell.set_fg(src.fg);
+                        });
                     }
                 });
             }
