@@ -123,7 +123,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
             // track titles
             let track_titles = row!((track, w) in tracks.iter().zip(cols.iter().map(|col|col.0))=>{
                 let name = track.name.read().unwrap();
-                let max_w = w.saturating_sub(1).min(name.len());
+                let max_w = w.saturating_sub(1).min(name.len()).max(2);
                 (&format!("▎{}", &name[0..max_w]).as_str())
                     .min_xy(w as u16, 2)
                     .bg(track.color)

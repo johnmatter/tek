@@ -524,7 +524,7 @@ impl<E: Engine> ArrangementTrack<E> {
         self.width += 1;
     }
     pub fn width_dec (&mut self) {
-        if self.width > 1 {
+        if self.width > 3 {
             self.width -= 1;
         }
     }
