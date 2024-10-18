@@ -34,7 +34,9 @@ impl Content for ArrangerStatusBar {
             Self::PhrasePool        => "Phrases",
             Self::PhraseEditor      => "Sequencer",
         };
-        TuiStyle::bg(format!(" {label} "), Color::Rgb(150, 160, 90)).fg(Color::Rgb(0, 0, 0))
+        TuiStyle::bg(format!(" {label} "), Color::Rgb(150, 160, 90))
+            .fg(Color::Rgb(0, 0, 0))
+            .bold(true)
     }
 }
 impl Content for Arrangement<Tui> {
