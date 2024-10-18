@@ -53,7 +53,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
         let tracks: &[ArrangementTrack<Tui>] = state.tracks.as_ref();
         let scenes: &[Scene] = state.scenes.as_ref();
         let offset = 3 + Scene::longest_name(scenes) as u16; // x of 1st track
-        let bg = Color::Rgb(28, 35, 25);
+        let bg = state.color;
         let clip_bg = Color::Rgb(40, 50, 30);
         let border_bg = Color::Rgb(40, 50, 30);
         let border_hi = Color::Rgb(100, 110, 40);

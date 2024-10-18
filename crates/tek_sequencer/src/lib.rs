@@ -36,8 +36,16 @@ tui_style!(WHITE_NOT_DIM_BOLD =
 pub fn random_okhsl () -> Okhsl<f32> {
     let mut rng = thread_rng();
     UniformOkhsl::new(
-        Okhsl::new(-180.0, 0.01, 0.1),
+        Okhsl::new(-180.0, 0.01, 0.2),
         Okhsl::new( 180.0, 0.9,  0.5),
+    ).sample(&mut rng)
+}
+
+pub fn random_okhsl_dark () -> Okhsl<f32> {
+    let mut rng = thread_rng();
+    UniformOkhsl::new(
+        Okhsl::new(-180.0, 0.01, 0.05),
+        Okhsl::new( 180.0, 0.5,  0.2),
     ).sample(&mut rng)
 }
 
@@ -48,6 +56,10 @@ pub fn okhsl_to_rgb (color: Okhsl<f32>) -> Color {
 
 pub fn random_color () -> Color {
     okhsl_to_rgb(random_okhsl())
+}
+
+pub fn random_color_dark () -> Color {
+    okhsl_to_rgb(random_okhsl_dark())
 }
 
 pub fn random_color_near (color: Color, distance: f32) -> Color {
