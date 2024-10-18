@@ -118,7 +118,7 @@ impl<E: Engine> Arranger<E> {
         let mut app = Self {
             focus_cursor:   (0, 1),
             editor:         PhraseEditor::new(),
-            status:         ArrangerStatusBar::Transport,
+            status:         ArrangerStatusBar::ArrangementClip,
             transport,
             arrangement,
             phrases,
@@ -180,6 +180,12 @@ impl<E: Engine> FocusGrid<ArrangerFocus> for Arranger<E> {
             focused == ArrangerFocus::PhrasePool;
         self.editor.focused =
             focused == ArrangerFocus::PhraseEditor;
+        self.status = match focused {
+            ArrangerFocus::Transport    => ArrangerStatusBar::Transport,
+            ArrangerFocus::Arrangement  => ArrangerStatusBar::ArrangementMix,
+            ArrangerFocus::PhrasePool   => ArrangerStatusBar::PhrasePool,
+            ArrangerFocus::PhraseEditor => ArrangerStatusBar::PhraseEditor,
+        }
     }
 }
 /// General methods for arrangement

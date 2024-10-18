@@ -25,7 +25,16 @@ impl Content for Arranger<Tui> {
 impl Content for ArrangerStatusBar {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
-        "status bar"
+        let label = match self {
+            Self::Transport         => "Transport",
+            Self::ArrangementMix    => "Arrangement",
+            Self::ArrangementTrack  => "Track",
+            Self::ArrangementScene  => "Scene",
+            Self::ArrangementClip   => "Clip",
+            Self::PhrasePool        => "Phrases",
+            Self::PhraseEditor      => "Sequencer",
+        };
+        TuiStyle::bg(format!(" {label} "), Color::Rgb(150, 160, 90)).fg(Color::Rgb(0, 0, 0))
     }
 }
 impl Content for Arrangement<Tui> {
