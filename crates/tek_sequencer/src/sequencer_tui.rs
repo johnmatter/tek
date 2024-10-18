@@ -238,7 +238,7 @@ impl PhraseEditor<Tui> {
                         }
                     }
                 }
-                for y in 0..buf.height/2 {
+                for y in 0..buf.height {
                     if y >= 64 {
                         break
                     }
