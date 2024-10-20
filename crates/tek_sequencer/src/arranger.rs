@@ -143,6 +143,10 @@ impl<E: Engine> Arranger<E> {
     }
     /// Focus the editor with the current phrase
     pub fn edit_phrase (&mut self) {
+        if self.arrangement.phrase().is_none() {
+            self.phrases.write().unwrap().append_new(None, None);
+            self.arrangement.phrase_put();
+        }
         self.show_phrase();
         self.focus(ArrangerFocus::PhraseEditor);
     }

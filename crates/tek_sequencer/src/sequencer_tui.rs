@@ -138,10 +138,10 @@ impl Content for PhraseEditor<Tui> {
         }
         if *focused {
             if *entered {
-                lower_left  = "[Esc] Exit edit mode  [A]ppend  [S]et".to_string();
-                lower_right = format!("[,.] Note: {}  {lower_right}", ppq_to_name(*note_len));
+                //lower_left  = "[Esc] Exit edit mode  [A]ppend  [S]et".to_string();
+                lower_right = format!("[,.] Note: {}  [<>] {lower_right}", ppq_to_name(*note_len));
             } else {
-                lower_left  = "[Enter] Edit notes".to_string();
+                //lower_left  = "[Enter] Edit notes".to_string();
                 lower_right = format!("[,.] {lower_right}");
             }
         }
