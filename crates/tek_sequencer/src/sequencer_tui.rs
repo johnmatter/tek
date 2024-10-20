@@ -153,7 +153,7 @@ impl Content for PhraseEditor<Tui> {
         )
     }
 }
-impl PhraseEditor<Tui> {
+impl<E: Engine> PhraseEditor<E> {
     const H_KEYS_OFFSET: usize = 5;
     pub fn put (&mut self) {
         if let (Some(phrase), Some(time), Some(note)) = (

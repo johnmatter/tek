@@ -68,6 +68,7 @@ impl Arranger<Tui> {
             },
             _ => return self.arrangement.handle(from)
         }
+        self.show_phrase();
         Ok(Some(true))
     }
 }
