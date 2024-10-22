@@ -135,14 +135,14 @@ impl<N: Number> Area<N> for [N;4] {
 
 pub trait Layout<E: Engine>: Widget<Engine = E> + Sized {
     fn align_center (self) -> Align<Self> { Align::Center(self) }
-    fn align_nw  (self) -> Align<Self> { Align::NW(self) }
-    fn align_w   (self) -> Align<Self> { Align::W(self) }
-    fn align_sw  (self) -> Align<Self> { Align::SW(self) }
-    fn align_ne  (self) -> Align<Self> { Align::NE(self) }
-    fn align_e   (self) -> Align<Self> { Align::E(self) }
-    fn align_se  (self) -> Align<Self> { Align::SE(self) }
     fn align_n   (self) -> Align<Self> { Align::N(self) }
     fn align_s   (self) -> Align<Self> { Align::S(self) }
+    fn align_e   (self) -> Align<Self> { Align::E(self) }
+    fn align_w   (self) -> Align<Self> { Align::W(self) }
+    fn align_nw  (self) -> Align<Self> { Align::NW(self) }
+    fn align_sw  (self) -> Align<Self> { Align::SW(self) }
+    fn align_ne  (self) -> Align<Self> { Align::NE(self) }
+    fn align_se  (self) -> Align<Self> { Align::SE(self) }
     fn align_x   (self) -> Align<Self> { Align::X(self) }
     fn align_y   (self) -> Align<Self> { Align::Y(self) }
     fn fixed_x   (self, x: E::Unit) -> Fixed<E::Unit, Self> { Fixed::X(x, self) }
