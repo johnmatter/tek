@@ -101,6 +101,8 @@ pub struct PhraseEditor<E: Engine> {
     pub notes_in:  Arc<RwLock<[bool; 128]>>,
     /// Notes currently held at output
     pub notes_out: Arc<RwLock<[bool; 128]>>,
+    /// Current position of global playhead
+    pub now:       Arc<AtomicUsize>,
 }
 /// Phrase player.
 pub struct PhrasePlayer<E: Engine> {
@@ -112,7 +114,7 @@ pub struct PhrasePlayer<E: Engine> {
     /// Notes currently held at output
     pub notes_out:      Arc<RwLock<[bool; 128]>>,
     /// Current point in playing phrase
-    pub now:            usize,
+    pub now:            Arc<AtomicUsize>,
     /// Play input through output.
     pub monitoring:     bool,
     /// Write input to sequence.
@@ -234,6 +236,7 @@ impl<E: Engine> PhraseEditor<E> {
             focused:   false,
             entered:   false,
             mode:      false,
+            now:       Arc::new(0.into()),
         }
     }
 }
@@ -310,7 +313,7 @@ impl<E: Engine> PhrasePlayer<E> {
             midi_out:     None,
             midi_out_buf: vec![Vec::with_capacity(16);16384],
             reset:        true,
-            now:          0,
+            now:          Arc::new(0.into()),
         }
     }
     pub fn toggle_monitor (&mut self) { self.monitoring = !self.monitoring; }
