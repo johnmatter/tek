@@ -682,18 +682,15 @@ impl Scene {
     pub fn ppqs (scenes: &[Self], factor: usize) -> Vec<(usize, usize)> {
         let mut total = 0;
         if factor == 0 {
-            let mut scenes: Vec<(usize, usize)> = scenes.iter().map(|scene|{
+            scenes.iter().map(|scene|{
                 let pulses = scene.pulses().max(PPQ);
                 total = total + pulses;
                 (pulses, total - pulses)
-            }).collect();
-            scenes.push((0, total));
-            scenes
+            }).collect()
         } else {
-            let scenes: Vec<(usize, usize)> = (0..=scenes.len()).map(|i|{
+            (0..=scenes.len()).map(|i|{
                 (factor*PPQ, factor*PPQ*i)
-            }).collect::<Vec<_>>();
-            scenes
+            }).collect()
         }
     }
     pub fn longest_name (scenes: &[Self]) -> usize {

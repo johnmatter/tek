@@ -40,6 +40,7 @@ impl Content for ArrangerStatusBar {
             .bold(true);
         let commands = match self {
             Self::ArrangementMix => command(&[
+                ["", "c",  "olor"],
                 ["", ",.", "scale rows"],
                 ["", "<>", "resize view"],
             ]),
@@ -271,7 +272,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
             }))?;
 
             Ok(())
-        }).bg(bg).border(border)
+        }).bg(bg).grow_y(1).border(border)
     }
 }
 impl<'a> Content for HorizontalArranger<'a, Tui> {
