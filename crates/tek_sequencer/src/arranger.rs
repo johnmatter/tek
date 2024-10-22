@@ -123,7 +123,7 @@ impl<E: Engine> Arranger<E> {
             transport,
             arrangement,
             phrases,
-            phrases_split:      20,
+            phrases_split:     20,
             arrangement_split: 20,
         };
         app.update_focus();

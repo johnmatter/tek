@@ -47,6 +47,8 @@ pub trait Size<N: Number> {
     #[inline] fn w (&self) -> N { self.x() }
     #[inline] fn h (&self) -> N { self.y() }
     #[inline] fn wh (&self) -> [N;2] { [self.x(), self.y()] }
+    #[inline] fn clip_w (&self, w: N) -> [N;2] { [self.w().min(w.into()), self.h()] }
+    #[inline] fn clip_h (&self, h: N) -> [N;2] { [self.w(), self.h().min(h.into())] }
     #[inline] fn expect_min (&self, w: N, h: N) -> Usually<&Self> {
         if self.w() < w || self.h() < h {
             Err(format!("min {w}x{h}").into())
@@ -67,20 +69,29 @@ impl<N: Number> Size<N> for [N;2] {
 }
 
 pub trait Area<N: Number>: Copy {
-    fn x (&self) -> N;
-    fn y (&self) -> N;
-    fn w (&self) -> N;
-    fn h (&self) -> N;
+    fn x  (&self) -> N;
+    fn y  (&self) -> N;
+    fn w  (&self) -> N;
+    fn h  (&self) -> N;
     fn x2 (&self) -> N { self.x() + self.w() }
     fn y2 (&self) -> N { self.y() + self.h() }
-    #[inline] fn wh (&self) -> [N;2] {
-        [self.w(), self.h()]
+    #[inline] fn wh       (&self) -> [N;2] { [self.w(), self.h()] }
+    #[inline] fn xywh     (&self) -> [N;4] { [self.x(), self.y(), self.w(), self.h()] }
+    #[inline] fn lrtb     (&self) -> [N;4] { [self.x(), self.x2(), self.y(), self.y2()] }
+    #[inline] fn push_x   (&self, x: N) -> [N;4] { [self.x() + x, self.y(), self.w(), self.h()] }
+    #[inline] fn push_y   (&self, y: N) -> [N;4] { [self.x(), self.y() + y, self.w(), self.h()] }
+    #[inline] fn shrink_x (&self, x: N) -> [N;4] { [self.x(), self.y(), self.w() - x, self.h()] }
+    #[inline] fn shrink_y (&self, y: N) -> [N;4] { [self.x(), self.y(), self.w(), self.h() - y] }
+    #[inline] fn set_w    (&self, w: N) -> [N;4] { [self.x(), self.y(), w, self.h()] }
+    #[inline] fn set_h    (&self, h: N) -> [N;4] { [self.x(), self.y(), self.w(), h] }
+    #[inline] fn clip_h   (&self, h: N) -> [N;4] {
+        [self.x(), self.y(), self.w(), self.h().min(h.into())]
     }
-    #[inline] fn xywh (&self) -> [N;4] {
-        [self.x(), self.y(), self.w(), self.h()]
+    #[inline] fn clip_w   (&self, w: N) -> [N;4] {
+        [self.x(), self.y(), self.w().min(w.into()), self.h()]
     }
-    #[inline] fn lrtb (&self) -> [N;4] {
-        [self.x(), self.x2(), self.y(), self.y2()]
+    #[inline] fn clip     (&self, wh: impl Size<N>) -> [N;4] {
+        [self.x(), self.y(), wh.w(), wh.h()]
     }
     #[inline] fn expect_min (&self, w: N, h: N) -> Usually<&Self> {
         if self.w() < w || self.h() < h {
@@ -88,9 +99,6 @@ pub trait Area<N: Number>: Copy {
         } else {
             Ok(self)
         }
-    }
-    #[inline] fn clip (&self, wh: impl Size<N>) -> [N;4] {
-        [self.x(), self.y(), wh.w(), wh.h()]
     }
     #[inline] fn split_fixed (&self, direction: Direction, a: N) -> ([N;4],[N;4]) {
         match direction {
@@ -109,14 +117,6 @@ pub trait Area<N: Number>: Copy {
             _ => todo!(),
         }
     }
-    #[inline] fn push_x   (&self, x: N) -> [N;4] { [self.x() + x, self.y(), self.w(), self.h()] }
-    #[inline] fn push_y   (&self, y: N) -> [N;4] { [self.x(), self.y() + y, self.w(), self.h()] }
-    #[inline] fn shrink_x (&self, x: N) -> [N;4] { [self.x(), self.y(), self.w() - x, self.h()] }
-    #[inline] fn shrink_y (&self, y: N) -> [N;4] { [self.x(), self.y(), self.w(), self.h() - y] }
-    #[inline] fn set_w    (&self, w: N) -> [N;4] { [self.x(), self.y(), w, self.h()] }
-    #[inline] fn set_h    (&self, h: N) -> [N;4] { [self.x(), self.y(), self.w(), h] }
-    #[inline] fn clip_h   (&self, h: N) -> [N;4] { [self.x(), self.y(), self.w(), self.h().min(h)] }
-    #[inline] fn clip_w   (&self, w: N) -> [N;4] { [self.x(), self.y(), self.w().min(w), self.h()] }
 }
 
 impl<N: Number> Area<N> for (N, N, N, N) {
