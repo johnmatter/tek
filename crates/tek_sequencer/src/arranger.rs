@@ -251,9 +251,7 @@ impl<E: Engine> Arrangement<E> {
             ArrangementFocus::Track(_)   => self.track_width_inc(),
             ArrangementFocus::Scene(_)   => self.scene_next(),
             ArrangementFocus::Clip(_, _) => self.phrase_next(),
-            ArrangementFocus::Mix        => if let ArrangementViewMode::Vertical(factor) = self.mode {
-                self.mode = ArrangementViewMode::Vertical(factor + 1)
-            }
+            ArrangementFocus::Mix        => self.zoom_in(),
         }
     }
     pub fn decrement (&mut self) {
@@ -261,16 +259,18 @@ impl<E: Engine> Arrangement<E> {
             ArrangementFocus::Track(_)   => self.track_width_dec(),
             ArrangementFocus::Scene(_)   => self.scene_prev(),
             ArrangementFocus::Clip(_, _) => self.phrase_prev(),
-            ArrangementFocus::Mix        => if let ArrangementViewMode::Vertical(factor) = self.mode {
-                self.mode = ArrangementViewMode::Vertical(factor.saturating_sub(1))
-            }
+            ArrangementFocus::Mix        => self.zoom_out(),
         }
     }
     pub fn zoom_in (&mut self) {
-        todo!("zoom in")
+        if let ArrangementViewMode::Vertical(factor) = self.mode {
+            self.mode = ArrangementViewMode::Vertical(factor + 1)
+        }
     }
     pub fn zoom_out (&mut self) {
-        todo!("zoom in")
+        if let ArrangementViewMode::Vertical(factor) = self.mode {
+            self.mode = ArrangementViewMode::Vertical(factor.saturating_sub(1))
+        }
     }
     pub fn is_first_row (&self) -> bool {
         let selected = self.selected;
@@ -380,7 +380,9 @@ impl<E: Engine> Arrangement<E> {
     pub fn track_prev (&mut self) {
         self.selected.track_prev()
     }
-    pub fn track_add (&mut self, name: Option<&str>, color: Option<Color>) -> Usually<&mut ArrangementTrack<E>> {
+    pub fn track_add (
+        &mut self, name: Option<&str>, color: Option<Color>
+    ) -> Usually<&mut ArrangementTrack<E>> {
         self.tracks.push(name.map_or_else(
             || ArrangementTrack::new(&self.track_default_name(), color),
             |name| ArrangementTrack::new(name, color),
