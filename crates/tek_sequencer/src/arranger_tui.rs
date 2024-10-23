@@ -42,7 +42,7 @@ impl Content for ArrangerStatusBar {
             Self::ArrangementMix => command(&[
                 ["", "c",  "olor"],
                 ["", ",.", "scale rows"],
-                ["", "<>", "resize view"],
+                ["", "+-", "resize view"],
             ]),
             Self::ArrangementClip => command(&[
                 ["",   "g",  "et"],
@@ -71,19 +71,19 @@ impl Content for ArrangerStatusBar {
                 ["re",   "n",  "ame"],
                 ["leng", "t",  "h"],
                 ["",     ",.", "move"],
-                ["",     "<>", "resize view"],
+                ["",     "+-", "resize view"],
             ]),
             Self::PhraseView => command(&[
                 ["", "enter",            " edit"],
                 ["", "arrows/pgup/pgdn", " scroll"],
-                ["", ",.",               "zoom"],
+                ["", "+=",               "zoom"],
             ]),
             Self::PhraseEdit => command(&[
                 ["", "esc", " exit"],
                 ["", "a",   "ppend"],
                 ["", "s",   "et"],
-                ["", ",.",  "length"],
-                ["", "<>",  "zoom"],
+                ["", "][",  "length"],
+                ["", "+-",  "zoom"],
             ]),
             _ => command(&[])
         };
@@ -259,13 +259,13 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                         to.render_in(clip_area, &CORNERS)?;
                         //to.fill_bg(clip_area, Color::Rgb(40, 50, 30));
                     } else if let Some(track_area) = track_area {
-                        to.render_in(track_area.clip_h(2u16), &CORNERS)?;
+                        to.render_in(track_area.clip_h(2), &CORNERS)?;
                         //to.fill_bg(track_area, Color::Rgb(40, 50, 30));
                     } else if let Some(scene_area) = scene_area {
                         to.render_in(scene_area.clip_w(offset-1), &CORNERS)?;
                         //to.fill_bg(scene_area, Color::Rgb(40, 50, 30));
                     } else {
-                        to.render_in(area.clip_w(offset-1).clip_h(2u16), &CORNERS)?;
+                        to.render_in(area.clip_w(offset-1).clip_h(2), &CORNERS)?;
                     }
                 }
                 Ok(())

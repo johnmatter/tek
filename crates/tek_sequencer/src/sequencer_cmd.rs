@@ -107,19 +107,23 @@ impl Handle<Tui> for PhraseEditor<Tui> {
                 true  => { self.time_axis.point_inc(self.time_axis.scale); },
                 false => { self.time_axis.start_inc(self.time_axis.scale); },
             },
-            key!(KeyCode::Char('>')) => {
-                self.time_axis.scale = prev_note_length(self.time_axis.scale)
-            },
-            key!(KeyCode::Char('<')) => {
+            key!(KeyCode::Char('-')) => {
                 self.time_axis.scale = next_note_length(self.time_axis.scale)
             },
-            key!(KeyCode::Char(',')) => match self.entered {
-                true  => { self.note_len = prev_note_length(self.note_len) },
-                false => { self.time_axis.scale = next_note_length(self.time_axis.scale) },
+            key!(KeyCode::Char('_')) => {
+                self.time_axis.scale = next_note_length(self.time_axis.scale)
             },
-            key!(KeyCode::Char('.')) => match self.entered {
-                true  => { self.note_len = next_note_length(self.note_len) },
-                false => { self.time_axis.scale = prev_note_length(self.time_axis.scale) },
+            key!(KeyCode::Char('=')) => {
+                self.time_axis.scale = prev_note_length(self.time_axis.scale)
+            },
+            key!(KeyCode::Char('+')) => {
+                self.time_axis.scale = prev_note_length(self.time_axis.scale)
+            },
+            key!(KeyCode::Char('[')) => if self.entered {
+                self.note_len = prev_note_length(self.note_len)
+            },
+            key!(KeyCode::Char(']')) => if self.entered {
+                self.note_len = next_note_length(self.note_len)
             },
             key!(KeyCode::Char('a')) => if self.entered {
                 self.put();

@@ -266,6 +266,12 @@ impl<E: Engine> Arrangement<E> {
             }
         }
     }
+    pub fn zoom_in (&mut self) {
+        todo!("zoom in")
+    }
+    pub fn zoom_out (&mut self) {
+        todo!("zoom in")
+    }
     pub fn is_first_row (&self) -> bool {
         let selected = self.selected;
         selected.is_mix() || selected.is_track()
