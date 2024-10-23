@@ -165,8 +165,10 @@ impl<E: Engine> PhraseEditor<E> {
             let mut phrase = phrase.write().unwrap();
             let key: u7 = u7::from((127 - note) as u8);
             let vel: u7 = 100.into();
+            let start = time;
+            let end   = (start + self.note_len) % phrase.length;
             phrase.notes[time].push(MidiMessage::NoteOn { key, vel });
-            phrase.notes[time + self.note_len].push(MidiMessage::NoteOff { key, vel });
+            phrase.notes[end].push(MidiMessage::NoteOff { key, vel });
             self.buffer = Self::redraw(&phrase);
         }
     }

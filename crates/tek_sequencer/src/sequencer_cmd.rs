@@ -127,7 +127,8 @@ impl Handle<Tui> for PhraseEditor<Tui> {
             },
             key!(KeyCode::Char('a')) => if self.entered {
                 self.put();
-                self.time_axis.point = self.time_axis.point.map(|time|{time + self.note_len});
+                self.time_axis.point = self.time_axis.point.map(|time|(time + self.note_len)
+                    % self.phrase.as_ref().map(|p|p.read().unwrap().length).unwrap_or(1));
             },
             key!(KeyCode::Char('s')) => if self.entered {
                 self.put();
