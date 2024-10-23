@@ -67,6 +67,8 @@ impl Content for PhraseEditor<Tui> {
         }).fill_y();
         let notes_bg_null = Color::Rgb(28, 35, 25);
         let notes = CustomWidget::new(|to|Ok(Some(to)), move|to: &mut TuiOutput|{
+            self.width.store(to.area.w() as usize, Ordering::Relaxed);
+            self.height.store(to.area.h() as usize, Ordering::Relaxed);
             if to.area().h() >= 2 {
                 let area = to.area();
                 to.buffer_update(area, &move |cell, x, y|{
