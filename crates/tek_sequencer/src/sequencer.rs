@@ -181,6 +181,12 @@ impl<E: Engine> PhrasePool<E> {
             String::from(name.unwrap_or("(new)")), true, 4 * PPQ, None, color
         )))
     }
+    pub fn delete_selected (&mut self) {
+        if self.phrase > 0 {
+            self.phrases.remove(self.phrase);
+            self.phrase = self.phrase.min(self.phrases.len().saturating_sub(1));
+        }
+    }
     pub fn append_new (&mut self, name: Option<&str>, color: Option<Color>) {
         self.phrases.push(Self::new_phrase(name, color));
         self.phrase = self.phrases.len() - 1;

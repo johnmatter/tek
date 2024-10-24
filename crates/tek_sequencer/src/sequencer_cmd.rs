@@ -68,6 +68,7 @@ impl Handle<Tui> for PhrasePool<Tui> {
             None => match from.event() {
                 key!(KeyCode::Up)        => { self.select_prev() },
                 key!(KeyCode::Down)      => { self.select_next() },
+                key!(KeyCode::Delete)    => { self.delete_selected() },
                 key!(KeyCode::Char('a')) => { self.append_new(None, None) },
                 key!(KeyCode::Char('i')) => { self.insert_new(None, None) },
                 key!(KeyCode::Char('d')) => { self.insert_dup() },
