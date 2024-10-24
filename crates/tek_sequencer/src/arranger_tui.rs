@@ -175,7 +175,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
 
             // scene titles
             let scene_name = |scene, playing: bool, height|row!(
-                if playing { " ▶" } else { "  " },
+                if playing { "▶ " } else { "  " },
                 (scene as &Scene).name.read().unwrap().as_str(),
             ).fixed_xy(offset.saturating_sub(1), height);
 
