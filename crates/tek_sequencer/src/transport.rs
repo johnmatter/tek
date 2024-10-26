@@ -51,6 +51,11 @@ impl PulsesPerQuaver<f64> for TransportTime {
     #[inline] fn ppq (&self) -> f64 { self.timebase.ppq() }
     #[inline] fn set_ppq (&self, ppq: f64) { self.timebase.set_ppq(ppq); }
 }
+impl PulsesPerQuaver<usize> for TransportTime {
+    const DEFAULT_PPQ: usize = Timebase::DEFAULT_PPQ as usize;
+    #[inline] fn ppq (&self) -> usize { self.timebase.ppq() as usize }
+    #[inline] fn set_ppq (&self, ppq: usize) { self.timebase.set_ppq(ppq as f64); }
+}
 impl FramePosition<usize> for TransportTime {
     #[inline] fn sample (&self) -> usize { self.sample.load(Ordering::Relaxed) }
     #[inline] fn set_sample (&self, sample: usize) { self.sample.store(sample, Ordering::Relaxed); }
@@ -100,12 +105,6 @@ impl<E: Engine> TransportToolbar<E> {
             }
         }
     }
-    pub fn bpm   (&self) -> usize { self.clock.bpm() as usize }
-    pub fn ppq   (&self) -> usize { self.clock.ppq() as usize }
-    pub fn pulse (&self) -> usize { self.clock.samples_to_pulse(self.clock.sample()as f64) as usize }
-    pub fn usecs (&self) -> usize { self.clock.samples_to_usec(self.clock.sample() as f64) as usize }
-    pub fn quant (&self) -> usize { self.clock.quant() }
-    pub fn sync  (&self)  -> usize { self.clock.sync() }
     pub fn toggle_play (&mut self) -> Usually<()> {
         let transport = self.transport.as_ref().unwrap();
         let playing = self.clock.playing.read().unwrap().expect("1st sample has not been processed yet");

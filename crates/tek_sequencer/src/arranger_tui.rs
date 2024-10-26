@@ -165,18 +165,20 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
 
             // track titles
             let track_titles = row!((track, w) in tracks.iter().zip(cols.iter().map(|col|col.0))=>{
-                let name  = track.name.read().unwrap();
-                let max_w = w.saturating_sub(1).min(name.len()).max(2);
-                let name  = format!("▎{}", &name[0..max_w]);
-                let time1 = track.player.phrase.as_ref()
-                    .map(|_|track.player.frames_since_start())
+                let name   = track.name.read().unwrap();
+                let max_w  = w.saturating_sub(1).min(name.len()).max(2);
+                let name   = format!("▎{}", &name[0..max_w]);
+                let player = &track.player;
+                let clock  = &player.clock;
+                let time1  = player.phrase.as_ref()
+                    .map(|_|player.frames_since_start())
                     .flatten()
                     .map(|t|format!("▎{t:>}"))
                     .unwrap_or(String::from("▎"));
-                let time2 = track.player.next_phrase.as_ref()
-                    .map(|(t, _)|format!("▎{:>}",
-                        track.player.clock.samples_to_pulse(t.load(Ordering::Relaxed) as f64)
-                    ))
+                let time2 = player.next_phrase.as_ref()
+                    .map(|(t, _)|format!("▎{:>}", clock.format_beats(
+                        clock.samples_to_pulse(t.load(Ordering::Relaxed) as f64) as usize
+                    )))
                     .unwrap_or(String::from("▎"));
                 col!(name, time1, time2)
                     .min_xy(w as u16, title_h)
