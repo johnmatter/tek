@@ -352,7 +352,7 @@ impl<E: Engine> PhrasePlayer<E> {
     pub fn frames_since_start (&self) -> Option<usize> {
         self.phrase.as_ref()
             .map(|(started,_)|started.load(Ordering::Relaxed))
-            .map(|started|started - self.clock.frame())
+            .map(|started|started - self.clock.sample())
     }
 }
 /// Displays and edits phrase length

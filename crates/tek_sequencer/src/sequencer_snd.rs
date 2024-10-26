@@ -9,7 +9,7 @@ impl Phrase {
         (frame0, frames, _): (usize, usize, f64),
     ) {
         let mut buf = Vec::with_capacity(8);
-        for (time, tick) in Ticks(timebase.pulses_per_sample()).between_frames(
+        for (time, tick) in Ticks(timebase.pulses_per_sample()).between_samples(
             frame0, frame0 + frames
         ) {
             let tick = tick % self.length;

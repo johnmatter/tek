@@ -11,7 +11,7 @@ impl<E: Engine> TransportToolbar<E> {
         let CycleTimes { current_frames, current_usecs, next_usecs, period_usecs } = times;
         let chunk_size = scope.n_frames() as usize;
         let transport  = self.transport.as_ref().unwrap().query().unwrap();
-        self.clock.set_frame(transport.pos.frame() as usize);
+        self.clock.set_sample(transport.pos.frame() as usize);
         let mut reset  = false;
         if *self.clock.playing.read().unwrap() != Some(transport.state) {
             match transport.state {

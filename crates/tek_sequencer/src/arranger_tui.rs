@@ -174,7 +174,9 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                     .map(|t|format!("▎{t:>}"))
                     .unwrap_or(String::from("▎"));
                 let time2 = track.player.next_phrase.as_ref()
-                    .map(|(t, _)|format!("▎{:>}", t.load(Ordering::Relaxed)))
+                    .map(|(t, _)|format!("▎{:>}",
+                        track.player.clock.samples_to_pulse(t.load(Ordering::Relaxed) as f64)
+                    ))
                     .unwrap_or(String::from("▎"));
                 col!(name, time1, time2)
                     .min_xy(w as u16, title_h)

@@ -5,8 +5,8 @@ pub struct TransportTime {
     pub timebase: Timebase,
     /// Playback state
     pub playing:  RwLock<Option<TransportState>>,
-    /// Current time in frames
-    pub frame:    AtomicUsize,
+    /// Current time in samples
+    pub sample:   AtomicUsize,
     /// Current time in pulses
     pub pulse:    AtomicUsize,
     /// Current time in microseconds
@@ -27,7 +27,7 @@ pub struct TransportToolbar<E: Engine> {
     pub jack:      Option<JackClient>,
     /// JACK transport handle.
     pub transport: Option<Transport>,
-    /// Global frame and usec at which playback started
+    /// Global sample and usec at which playback started
     pub started:   Option<(usize, usize)>,
     /// Whether the toolbar is focused
     pub focused:   bool,
@@ -52,8 +52,8 @@ impl PulsesPerQuaver<f64> for TransportTime {
     #[inline] fn set_ppq (&self, ppq: f64) { self.timebase.set_ppq(ppq); }
 }
 impl FramePosition<usize> for TransportTime {
-    #[inline] fn frame (&self) -> usize { self.frame.load(Ordering::Relaxed) }
-    #[inline] fn set_frame (&self, frame: usize) { self.frame.store(frame, Ordering::Relaxed); }
+    #[inline] fn sample (&self) -> usize { self.sample.load(Ordering::Relaxed) }
+    #[inline] fn set_sample (&self, sample: usize) { self.sample.store(sample, Ordering::Relaxed); }
 }
 impl UsecPosition<usize> for TransportTime {
     #[inline] fn usec (&self) -> usize { self.usecs.load(Ordering::Relaxed) }
@@ -92,7 +92,7 @@ impl<E: Engine> TransportToolbar<E> {
                     playing: Some(TransportState::Stopped).into(),
                     quant:   24.into(),
                     sync:    (timebase.ppq() as usize * 4).into(),
-                    frame:   0.into(),
+                    sample:  0.into(),
                     pulse:   0.into(),
                     usecs:   0.into(),
                     timebase,
@@ -102,13 +102,13 @@ impl<E: Engine> TransportToolbar<E> {
     }
     pub fn bpm   (&self) -> usize { self.clock.bpm() as usize }
     pub fn ppq   (&self) -> usize { self.clock.ppq() as usize }
-    pub fn pulse (&self) -> usize { self.clock.samples_to_pulse(self.clock.frame()as f64) as usize }
-    pub fn usecs (&self) -> usize { self.clock.samples_to_usec(self.clock.frame() as f64) as usize }
+    pub fn pulse (&self) -> usize { self.clock.samples_to_pulse(self.clock.sample()as f64) as usize }
+    pub fn usecs (&self) -> usize { self.clock.samples_to_usec(self.clock.sample() as f64) as usize }
     pub fn quant (&self) -> usize { self.clock.quant() }
     pub fn sync  (&self)  -> usize { self.clock.sync() }
     pub fn toggle_play (&mut self) -> Usually<()> {
         let transport = self.transport.as_ref().unwrap();
-        let playing = self.clock.playing.read().unwrap().expect("1st frame has not been processed yet");
+        let playing = self.clock.playing.read().unwrap().expect("1st sample has not been processed yet");
         let playing = match playing {
             TransportState::Stopped => {
                 transport.start()?;
