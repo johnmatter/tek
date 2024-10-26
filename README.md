@@ -62,7 +62,7 @@ looking for an excuse to embed a
 
 * Linux
 * JACK or Pipewire
-* a terminal (I use `kitty`)
+* a terminal supporting 24-bit colors (I use `kitty`)
 
 ### recommended
 
