@@ -237,13 +237,11 @@ impl<E: Engine> Arrangement<E> {
         match self.selected {
             ArrangementFocus::Scene(s) => {
                 for (t, track) in self.tracks.iter_mut().enumerate() {
-                    let start = self.clock.next_launch_sample();
-                    track.player.enqueue_next(start, self.scenes[s].clips[t].as_ref());
+                    track.player.enqueue_next(self.scenes[s].clips[t].as_ref());
                 }
             },
             ArrangementFocus::Clip(t, s) => {
-                let start = self.clock.next_launch_sample();
-                self.tracks[t].player.enqueue_next(start, self.scenes[s].clips[t].as_ref());
+                self.tracks[t].player.enqueue_next(self.scenes[s].clips[t].as_ref());
             },
             _ => {}
         }
