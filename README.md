@@ -75,7 +75,7 @@ looking for an excuse to embed a
 > [!WARNING]
 >
 > Binaries are currently unavailable. Right now your only option is to build from source.
-> In the future I plan to integrate Codeberg Actions.
+> In the future I plan to integrate Forgejo Actions / Codeberg CI.
 
 ### building from source
 
