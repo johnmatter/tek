@@ -10,7 +10,7 @@ pub(crate) use palette::{*, convert::*, okhsl::*};
 use rand::distributions::uniform::UniformSampler;
 
 submod! {
-    arranger  arranger_cmd  arranger_tui 
+    arranger  arranger_cmd  arranger_tui  arranger_snd
     sequencer sequencer_cmd sequencer_tui sequencer_snd
     transport transport_cmd transport_tui transport_snd
 }

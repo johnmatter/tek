@@ -44,19 +44,26 @@ impl ArrangerCli {
                 Some(okhsl_to_rgb(scene_color_1.mix(scene_color_2, i as f32 / self.scenes as f32)))
             )?;
         }
-        transport.write().unwrap().jack = Some(
-            jack.activate(
-                &transport.clone(),
-                |state: &Arc<RwLock<TransportToolbar<Tui>>>, client, scope| {
-                    state.write().unwrap().process(client, scope)
-                }
-            )?.into()
-        );
-        Tui::run(Arc::new(RwLock::new(Arranger::new(
+        let arranger = Arc::new(RwLock::new(Arranger::new(
             self.transport.then_some(transport),
             arrangement,
             phrases,
-        ))))?;
+        )));
+        let jack = jack.activate(&arranger.clone(), arranger_jack_callback)?;
+        let jack = Some(jack.into());
+        if let Some(ref transport) = arranger.read().unwrap().transport {
+            transport.write().unwrap().jack = jack.clone();
+        }
+        arranger.write().unwrap().jack = jack.clone();
+        Tui::run(arranger)?;
         Ok(())
     }
+}
+
+fn arranger_jack_callback (
+    state:  &Arc<RwLock<Arranger<Tui>>>,
+    client: &Client,
+    scope:  &ProcessScope,
+) -> Control {
+    state.write().unwrap().process(client, scope)
 }

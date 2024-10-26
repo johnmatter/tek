@@ -7,6 +7,8 @@ pub type PhraseMessage = Vec<u8>;
 pub type PhraseChunk   = [Vec<PhraseMessage>];
 /// Root level object for standalone `tek_sequencer`
 pub struct Sequencer<E: Engine> {
+    /// JACK client handle (needs to not be dropped for standalone mode to work).
+    pub jack:         Option<Arc<JackClient>>,
     /// Which view is focused
     pub focus_cursor: (usize, usize),
     /// Controls the JACK transport.
