@@ -49,9 +49,7 @@ impl Content for PhrasePool<Tui> {
 impl Content for PhraseEditor<Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
-        let Self {
-            focused, entered, time_axis, note_axis, keys, phrase, buffer, note_len, ..
-        } = self;
+        let Self { focused, entered, keys, phrase, buffer, note_len, .. } = self;
         let FixedAxis {
             start: note_start, point: note_point, clamp: note_clamp
         } = *self.note_axis.read().unwrap();

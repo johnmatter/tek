@@ -29,7 +29,7 @@ impl Engine for Tui {
     }
     fn setup (&mut self) -> Usually<()> {
         let better_panic_handler = Settings::auto().verbosity(Verbosity::Full).create_panic_handler();
-        std::panic::set_hook(Box::new(move |info: &std::panic::PanicInfo|{
+        std::panic::set_hook(Box::new(move |info: &std::panic::PanicHookInfo|{
             stdout().execute(LeaveAlternateScreen).unwrap();
             CrosstermBackend::new(stdout()).show_cursor().unwrap();
             disable_raw_mode().unwrap();
