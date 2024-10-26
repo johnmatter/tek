@@ -346,7 +346,7 @@ impl<E: Engine> PhrasePlayer<E> {
     pub fn toggle_record  (&mut self) { self.recording  = !self.recording;  }
     pub fn toggle_overdub (&mut self) { self.overdub    = !self.overdub;    }
     pub fn enqueue_next (&mut self, phrase: Option<&Arc<RwLock<Phrase>>>) {
-        let start = self.clock.next_launch_sample();
+        let start = self.clock.next_launch_pulse();
         self.next_phrase = Some((start.into(), phrase.map(|p|p.clone())));
         self.reset = true;
     }
