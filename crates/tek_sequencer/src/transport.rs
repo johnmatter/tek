@@ -87,10 +87,10 @@ impl<E: Engine> TransportToolbar<E> {
         self.timebase.ppq() as usize
     }
     pub fn pulse (&self) -> usize {
-        self.timebase.frame_to_pulse(self.frame as f64) as usize
+        self.timebase.samples_to_pulse(self.frame as f64) as usize
     }
     pub fn usecs (&self) -> usize {
-        self.timebase.frame_to_usec(self.frame as f64) as usize
+        self.timebase.samples_to_usec(self.frame as f64) as usize
     }
     pub fn quant (&self) -> usize {
         self.quant
