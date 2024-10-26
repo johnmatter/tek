@@ -24,7 +24,7 @@ pub struct TransportToolbar<E: Engine> {
     /// Enable metronome?
     pub metronome: bool,
     /// JACK client handle (needs to not be dropped for standalone mode to work).
-    pub jack:      Option<JackClient>,
+    pub jack:      Option<Arc<JackClient>>,
     /// JACK transport handle.
     pub transport: Option<Transport>,
     /// Global sample and usec at which playback started

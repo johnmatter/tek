@@ -27,7 +27,7 @@ impl SequencerCli {
                 |state: &Arc<RwLock<TransportToolbar<Tui>>>, client, scope| {
                     state.write().unwrap().process(client, scope)
                 }
-            )?
+            )?.into()
         );
         let focus_cursor = (1, 1);
         let clock        = transport.read().unwrap().clock.clone();

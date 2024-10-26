@@ -13,7 +13,7 @@ pub fn main () -> Usually<()> {
             |state: &Arc<RwLock<TransportToolbar<Tui>>>, client, scope| {
                 state.write().unwrap().process(client, scope)
             }
-        )?
+        )?.into()
     );
     Tui::run(transport)?;
     Ok(())

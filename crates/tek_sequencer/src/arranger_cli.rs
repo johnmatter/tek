@@ -50,7 +50,7 @@ impl ArrangerCli {
                 |state: &Arc<RwLock<TransportToolbar<Tui>>>, client, scope| {
                     state.write().unwrap().process(client, scope)
                 }
-            )?
+            )?.into()
         );
         Tui::run(Arc::new(RwLock::new(Arranger::new(
             self.transport.then_some(transport),
