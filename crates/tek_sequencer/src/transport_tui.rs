@@ -4,13 +4,13 @@ impl Content for TransportToolbar<Tui> {
     fn content (&self) -> impl Widget<Engine = Tui> {
         lay!(
             self.focus.wrap(self.focused, TransportToolbarFocus::PlayPause, &Styled(
-                match self.playing {
+                match *self.clock.playing.read().unwrap() {
                     Some(TransportState::Stopped)  => Some(GRAY_DIM.bold()),
                     Some(TransportState::Starting) => Some(GRAY_NOT_DIM_BOLD),
                     Some(TransportState::Rolling)  => Some(WHITE_NOT_DIM_BOLD),
                     _ => unreachable!(),
                 },
-                match self.playing {
+                match *self.clock.playing.read().unwrap() {
                     Some(TransportState::Rolling)  => "▶ PLAYING",
                     Some(TransportState::Starting) => "READY ...",
                     Some(TransportState::Stopped)  => "⏹ STOPPED",
@@ -20,19 +20,24 @@ impl Content for TransportToolbar<Tui> {
 
             row!(
                 self.focus.wrap(self.focused, TransportToolbarFocus::Bpm, &Outset::X(1u16, row! {
-                    "BPM ",   format!("{}.{:03}", self.bpm as usize, (self.bpm * 1000.0) % 1000.0)
+                    "BPM ", format!("{}.{:03}",
+                        self.clock.bpm() as usize,
+                        (self.clock.bpm() * 1000.0) % 1000.0
+                    )
                 })),
-                //self.focus.wrap(self.focused, TransportToolbarFocus::Quant, &Outset::X(1u16, row! {
+                //let quant = self.focus.wrap(self.focused, TransportToolbarFocus::Quant, &Outset::X(1u16, row! {
                     //"QUANT ", ppq_to_name(self.quant as usize)
                 //})),
                 self.focus.wrap(self.focused, TransportToolbarFocus::Sync, &Outset::X(1u16, row! {
-                    "SYNC ",  ppq_to_name(self.sync as usize)
-                })),
+                    "SYNC ",  pulses_to_name(self.sync() as usize)
+                }))
             ).align_w().fill_x(),
 
             self.focus.wrap(self.focused, TransportToolbarFocus::Clock, &{
-                let Self { frame: _frame, pulse, ppq, usecs, .. } = self;
-                let (beats, pulses)    = if *ppq > 0 { (pulse / ppq, pulse % ppq) } else { (0, 0) };
+                let pulse              = self.clock.pulse();
+                let ppq                = self.clock.ppq() as usize;
+                let usecs              = self.clock.usec();
+                let (beats, pulses)    = if ppq > 0 { (pulse / ppq, pulse % ppq) } else { (0, 0) };
                 let (bars, beats)      = ((beats / 4) + 1, (beats % 4) + 1);
                 let (seconds, msecs)   = (usecs / 1000000, usecs / 1000 % 1000);
                 let (minutes, seconds) = (seconds / 60, seconds % 60);
