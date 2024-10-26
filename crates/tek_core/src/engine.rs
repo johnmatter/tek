@@ -10,7 +10,7 @@ pub trait Engine: Send + Sync + Sized {
     /// Render target
     type Output: Output<Self>;
     /// Unit of length
-    type Unit: Number;
+    type Unit: Coordinate;
     /// Rectangle without offset
     type Size: Size<Self::Unit> + From<[Self::Unit;2]> + Debug + Copy;
     /// Rectangle with offset
