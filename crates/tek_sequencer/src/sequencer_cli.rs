@@ -20,7 +20,7 @@ impl SequencerCli {
     fn run (&self) -> Usually<()> {
         let jack      = Client::new("tek_arranger", ClientOptions::NO_START_SERVER)?.0;
         let jack      = JackClient::Inactive(jack);
-        let transport = Arc::new(RwLock::new(TransportToolbar::new(Some(jack.transport()))));
+        let transport = Arc::new(RwLock::new(TransportToolbar::new(None, Some(jack.transport()))));
         transport.write().unwrap().jack = Some(
             jack.activate(
                 &transport.clone(),
@@ -29,12 +29,12 @@ impl SequencerCli {
                 }
             )?
         );
-        let seq = Sequencer {
-            focus_cursor: (1, 1),
-            transport:    self.transport.then_some(transport),
-            editor:       PhraseEditor::new(),
-            phrases:      Arc::new(RwLock::new(PhrasePool::new())),
-        };
+        let focus_cursor = (1, 1);
+        let clock        = transport.read().unwrap().clock.clone();
+        let transport    = self.transport.then_some(transport);
+        let editor       = PhraseEditor::new();
+        let phrases      = Arc::new(RwLock::new(PhrasePool::new()));
+        let seq          = Sequencer { focus_cursor, clock, transport, editor, phrases };
         if let Some(_) = self.name.as_ref() {
             // TODO: seq.name = Arc::new(RwLock::new(name.clone()));
         }

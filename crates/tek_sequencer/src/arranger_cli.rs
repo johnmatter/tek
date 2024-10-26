@@ -21,7 +21,7 @@ impl ArrangerCli {
     fn run (&self) -> Usually<()> {
         let jack      = Client::new("tek_arranger", ClientOptions::NO_START_SERVER)?.0;
         let jack      = JackClient::Inactive(jack);
-        let transport = Arc::new(RwLock::new(TransportToolbar::new(Some(jack.transport()))));
+        let transport = Arc::new(RwLock::new(TransportToolbar::new(None, Some(jack.transport()))));
         let phrases   = Arc::new(RwLock::new(PhrasePool::new()));
         let mut arrangement = Arrangement::new("", &phrases);
         if let Some(name) = self.name.as_ref() {

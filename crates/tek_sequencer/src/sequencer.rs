@@ -11,6 +11,8 @@ pub struct Sequencer<E: Engine> {
     pub focus_cursor: (usize, usize),
     /// Controls the JACK transport.
     pub transport:    Option<Arc<RwLock<TransportToolbar<E>>>>,
+    /// Global timebase
+    pub clock:        Arc<TransportTime>,
     /// Pool of all phrases available to the sequencer
     pub phrases:      Arc<RwLock<PhrasePool<E>>>,
     /// Phrase editor view

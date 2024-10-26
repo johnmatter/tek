@@ -1,5 +1,5 @@
 use crate::*;
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct TransportTime {
     /// Current sample sr, tempo, and PPQ.
     pub timebase: Timebase,
@@ -72,7 +72,10 @@ impl LaunchSync<usize> for TransportTime {
     #[inline] fn set_sync (&self, sync: usize) { self.sync.store(sync, Ordering::Relaxed); }
 }
 impl<E: Engine> TransportToolbar<E> {
-    pub fn new (transport: Option<Transport>) -> Self {
+    pub fn new (
+        clock:     Option<&Arc<TransportTime>>,
+        transport: Option<Transport>,
+    ) -> Self {
         let timebase = Timebase::default();
         Self {
             _engine:   Default::default(),
@@ -82,15 +85,19 @@ impl<E: Engine> TransportToolbar<E> {
             started:   None,
             jack:      None,
             transport,
-            clock: Arc::new(TransportTime {
-                playing: Some(TransportState::Stopped).into(),
-                quant:   24.into(),
-                sync:    (timebase.ppq() as usize * 4).into(),
-                frame:   0.into(),
-                pulse:   0.into(),
-                usecs:   0.into(),
-                timebase,
-            })
+            clock: if let Some(clock) = clock {
+                clock.clone()
+            } else {
+                Arc::new(TransportTime {
+                    playing: Some(TransportState::Stopped).into(),
+                    quant:   24.into(),
+                    sync:    (timebase.ppq() as usize * 4).into(),
+                    frame:   0.into(),
+                    pulse:   0.into(),
+                    usecs:   0.into(),
+                    timebase,
+                })
+            }
         }
     }
     pub fn bpm   (&self) -> usize { self.clock.bpm() as usize }
