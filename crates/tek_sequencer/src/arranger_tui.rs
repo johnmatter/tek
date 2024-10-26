@@ -173,8 +173,8 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                     .flatten()
                     .map(|t|format!("▎{t:>}"))
                     .unwrap_or(String::from("▎"));
-                let time2 = track.player.switch_at.as_ref()
-                    .map(|t|format!("▎{:>}", t.load(Ordering::Relaxed)))
+                let time2 = track.player.next_phrase.as_ref()
+                    .map(|(t, _)|format!("▎{:>}", t.load(Ordering::Relaxed)))
                     .unwrap_or(String::from("▎"));
                 col!(name, time1, time2)
                     .min_xy(w as u16, title_h)
