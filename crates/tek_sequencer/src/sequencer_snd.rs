@@ -58,7 +58,7 @@ impl<E: Engine> PhrasePlayer<E> {
         if let (
             Some(TransportState::Rolling),
             Some((start_frame, _)),
-            Some(ref phrase)
+            Some((_started, Some(ref phrase)))
         ) = (playing, started, &self.phrase) {
             phrase.read().map(|phrase|{
                 if self.midi_out.is_some() {

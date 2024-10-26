@@ -106,6 +106,9 @@ pub trait UsecPosition<T> {
 pub trait LaunchSync<T> {
     fn sync (&self) -> T;
     fn set_sync (&self, sync: T);
+    #[inline] fn next_launch (&self) -> T where Self: FramePosition<T> {
+        todo!("next_launch")
+    }
 }
 
 pub trait Quantize<T> {

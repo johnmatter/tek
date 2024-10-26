@@ -169,7 +169,9 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                 let max_w = w.saturating_sub(1).min(name.len()).max(2);
                 let name  = format!("▎{}", &name[0..max_w]);
                 let time1 = track.player.phrase.as_ref()
-                    .map(|_|format!("▎{:>}", track.player.now.load(Ordering::Relaxed)))
+                    .map(|_|track.player.frames_since_start())
+                    .flatten()
+                    .map(|t|format!("▎{t:>}"))
                     .unwrap_or(String::from("▎"));
                 let time2 = track.player.switch_at.as_ref()
                     .map(|t|format!("▎{:>}", t.load(Ordering::Relaxed)))
