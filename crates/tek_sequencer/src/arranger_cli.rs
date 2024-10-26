@@ -19,11 +19,12 @@ pub struct ArrangerCli {
 impl ArrangerCli {
     /// Run the arranger TUI from CLI arguments.
     fn run (&self) -> Usually<()> {
-        let jack      = Client::new("tek_arranger", ClientOptions::NO_START_SERVER)?.0;
-        let jack      = JackClient::Inactive(jack);
-        let transport = Arc::new(RwLock::new(TransportToolbar::new(None, Some(jack.transport()))));
-        let phrases   = Arc::new(RwLock::new(PhrasePool::new()));
-        let mut arrangement = Arrangement::new("", &phrases);
+        let jack            = Client::new("tek_arranger", ClientOptions::NO_START_SERVER)?.0;
+        let jack            = JackClient::Inactive(jack);
+        let transport       = TransportToolbar::new(None, Some(jack.transport()));
+        let phrases         = Arc::new(RwLock::new(PhrasePool::new()));
+        let mut arrangement = Arrangement::new(&transport.clock, "", &phrases);
+        let transport       = Arc::new(RwLock::new(transport));
         if let Some(name) = self.name.as_ref() {
             *arrangement.name.write().unwrap() = name.clone();
         }

@@ -122,7 +122,6 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
         let rows      = Scene::ppqs(state.scenes.as_slice(), *factor);
         let tracks    = state.tracks.as_ref() as &[ArrangementTrack<Tui>];
         let scenes    = state.scenes.as_ref();
-        //panic!("{scenes:#?} {rows:#?}");
         let offset    = 3 + Scene::longest_name(scenes) as u16; // x of 1st track
         let bg        = state.color;
         let clip_bg   = Color::Rgb(40, 50, 30);
@@ -131,6 +130,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
         let border_lo = Color::Rgb(70, 80, 50);
         let border_fg = if self.0.focused { border_hi } else { border_lo };
         let border    = Lozenge(Style::default().bg(border_bg).fg(border_fg));
+        let title_h   = 3u16;
         Layers::new(move |add|{
             let rows: &[(usize, usize)] = rows.as_ref();
             let cols: &[(usize, usize)] = cols.as_ref();
@@ -165,10 +165,17 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
 
             // track titles
             let track_titles = row!((track, w) in tracks.iter().zip(cols.iter().map(|col|col.0))=>{
-                let name = track.name.read().unwrap();
+                let name  = track.name.read().unwrap();
                 let max_w = w.saturating_sub(1).min(name.len()).max(2);
-                (&format!("▎{}", &name[0..max_w]).as_str())
-                    .min_xy(w as u16, 2)
+                let name  = format!("▎{}", &name[0..max_w]);
+                let time1 = track.player.phrase.as_ref()
+                    .map(|_|format!("▎{:>}", track.player.now.load(Ordering::Relaxed)))
+                    .unwrap_or(String::from("▎"));
+                let time2 = track.player.switch_at.as_ref()
+                    .map(|t|format!("▎{:>}", t.load(Ordering::Relaxed)))
+                    .unwrap_or(String::from("▎"));
+                col!(name, time1, time2)
+                    .min_xy(w as u16, title_h)
                     .bg(track.color)
                     .push_x(offset - 1)
             });
@@ -218,16 +225,22 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                 let focused  = state.focused;
                 let selected = state.selected;
                 let get_track_area = |t: usize| [
-                    offset + area.x() + cols[t].1 as u16 - 1, area.y(),
-                    cols[t].0 as u16, area.h(),
+                    offset + area.x() + cols[t].1 as u16 - 1,
+                    area.y(),
+                    cols[t].0 as u16,
+                    area.h(),
                 ];
                 let get_scene_area = |s: usize| [
-                    area.x(), 2 + area.y() + (rows[s].1 / PPQ) as u16,
-                    area.w(), (rows[s].0 / PPQ) as u16
+                    area.x(),
+                    title_h + area.y() + (rows[s].1 / PPQ) as u16,
+                    area.w(),
+                    (rows[s].0 / PPQ) as u16
                 ];
                 let get_clip_area = |t: usize, s: usize| [
-                    offset+area.x()+cols[t].1 as u16 - 1, 2+area.y()+(rows[s].1/PPQ) as u16,
-                    cols[t].0 as u16, (rows[s].0 / PPQ) as u16
+                    offset+area.x()+cols[t].1 as u16 - 1,
+                    title_h + area.y() + (rows[s].1/PPQ) as u16,
+                    cols[t].0 as u16,
+                    (rows[s].0 / PPQ) as u16
                 ];
                 let mut track_area: Option<[u16;4]> = None;
                 let mut scene_area: Option<[u16;4]> = None;

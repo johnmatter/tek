@@ -76,7 +76,6 @@ impl<E: Engine> TransportToolbar<E> {
         clock:     Option<&Arc<TransportTime>>,
         transport: Option<Transport>,
     ) -> Self {
-        let timebase = Timebase::default();
         Self {
             _engine:   Default::default(),
             focused:   false,
@@ -88,6 +87,7 @@ impl<E: Engine> TransportToolbar<E> {
             clock: if let Some(clock) = clock {
                 clock.clone()
             } else {
+                let timebase = Timebase::default();
                 Arc::new(TransportTime {
                     playing: Some(TransportState::Stopped).into(),
                     quant:   24.into(),
