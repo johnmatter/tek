@@ -6,9 +6,9 @@ a music making program for your terminal
 
 > [!WARNING]
 >
-> As of 2024-10-25, I'm on track to releasing `tek 0.2.0` sometime in December 2024.
-> I plan to tag the working prototype (as seen in the demos published in the
-> [tek channel at basspistol's peertube](https://v.basspistol.org/c/tek/videos) as `0.1.0`—
+> As of 2024-10-25, I'm on track to release `tek 0.2.0` sometime in December 2024.
+> I plan to tag the previous working prototype (as seen in the demos published in the
+> [tek channel at basspistol's peertube](https://v.basspistol.org/c/tek/videos)) as `0.1.0`—
 > once I've identified the appropriate commit!
 >
 > I've been dreaming of this project for a decade, and finally had the experience and peace of mind
