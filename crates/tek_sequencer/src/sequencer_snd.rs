@@ -7,7 +7,6 @@ impl<E: Engine> Audio for Sequencer<E> {
         Control::Continue
     }
 }
-
 impl Phrase {
     /// Write a chunk of MIDI events to an output port.
     pub fn process_out (
