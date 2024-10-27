@@ -6,6 +6,11 @@ pub trait Audio {
     fn process(&mut self, _: &Client, _: &ProcessScope) -> Control {
         Control::Continue
     }
+    fn callback(
+        state: &Arc<RwLock<Self>>, client: &Client, scope: &ProcessScope
+    ) -> Control where Self: Sized {
+        state.write().unwrap().process(client, scope)
+    }
 }
 
 /// Trait for things that may expose JACK ports.

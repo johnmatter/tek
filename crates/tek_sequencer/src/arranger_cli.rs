@@ -49,7 +49,7 @@ impl ArrangerCli {
             arrangement,
             phrases,
         )));
-        let jack = jack.activate(&arranger.clone(), arranger_jack_callback)?;
+        let jack = jack.activate(&arranger.clone(), Arranger::callback)?;
         let jack = Some(jack.into());
         if let Some(ref transport) = arranger.read().unwrap().transport {
             transport.write().unwrap().jack = jack.clone();
@@ -58,12 +58,4 @@ impl ArrangerCli {
         Tui::run(arranger)?;
         Ok(())
     }
-}
-
-fn arranger_jack_callback (
-    state:  &Arc<RwLock<Arranger<Tui>>>,
-    client: &Client,
-    scope:  &ProcessScope,
-) -> Control {
-    state.write().unwrap().process(client, scope)
 }

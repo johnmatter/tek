@@ -39,7 +39,7 @@ impl SequencerCli {
             //}
         }
         let sequencer = Arc::new(RwLock::new(sequencer));
-        let jack = jack.activate(&sequencer.clone(), sequencer_jack_callback)?;
+        let jack = jack.activate(&sequencer.clone(), Sequencer::callback)?;
         let jack = Some(jack.into());
         if let Some(ref transport) = sequencer.read().unwrap().transport {
             transport.write().unwrap().jack = jack.clone();
@@ -47,12 +47,4 @@ impl SequencerCli {
         sequencer.write().unwrap().jack = jack.clone();
         Tui::run(sequencer).map(|_|())
     }
-}
-
-fn sequencer_jack_callback (
-    state:  &Arc<RwLock<Sequencer<Tui>>>,
-    client: &Client,
-    scope:  &ProcessScope,
-) -> Control {
-    state.write().unwrap().process(client, scope)
 }
