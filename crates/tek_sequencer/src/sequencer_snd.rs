@@ -4,7 +4,7 @@ impl<E: Engine> Audio for Sequencer<E> {
         if let Some(ref transport) = self.transport {
             transport.write().unwrap().process(client, scope);
         }
-        todo!("sequencer process")
+        Control::Continue
     }
 }
 

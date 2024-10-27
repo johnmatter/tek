@@ -4,6 +4,6 @@ impl<E: Engine> Audio for Arranger<E> {
         if let Some(ref transport) = self.transport {
             transport.write().unwrap().process(client, scope);
         }
-        todo!("arranger process")
+        Control::Continue
     }
 }
