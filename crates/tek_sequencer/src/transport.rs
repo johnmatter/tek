@@ -85,17 +85,18 @@ impl<E: Engine> TransportToolbar<E> {
             started:   None,
             jack:      None,
             transport,
-            clock: if let Some(clock) = clock {
-                clock.clone()
-            } else {
-                let timebase = Timebase::default();
-                Arc::new(TransportTime {
-                    playing: Some(TransportState::Stopped).into(),
-                    quant:   24.into(),
-                    sync:    (timebase.ppq() as usize * 4).into(),
-                    instant: Instant::default(),
-                    timebase,
-                })
+            clock: match clock {
+                Some(clock) => clock.clone(),
+                None => {
+                    let timebase = Timebase::default();
+                    Arc::new(TransportTime {
+                        playing: Some(TransportState::Stopped).into(),
+                        quant:   24.into(),
+                        sync:    (timebase.ppq() as usize * 4).into(),
+                        instant: Instant::default(),
+                        timebase,
+                    })
+                }
             }
         }
     }
