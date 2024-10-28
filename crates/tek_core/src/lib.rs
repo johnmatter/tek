@@ -6,7 +6,7 @@ pub use clap;
 pub use std::sync::{Arc, Mutex, LockResult, RwLock, RwLockReadGuard, RwLockWriteGuard};
 pub use std::collections::BTreeMap;
 pub use once_cell::sync::Lazy;
-pub use std::sync::atomic::{Ordering, AtomicBool, AtomicUsize};
+pub use std::sync::atomic::{Ordering, AtomicBool, AtomicUsize, AtomicU16};
 pub use std::rc::Rc;
 pub use std::cell::RefCell;
 pub use std::marker::PhantomData;
