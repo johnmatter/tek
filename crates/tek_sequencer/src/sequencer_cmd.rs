@@ -90,87 +90,28 @@ impl Handle<Tui> for PhraseEditor<Tui> {
             key!(KeyCode::Char('`')) => { self.mode = !self.mode; },
             key!(KeyCode::Enter)     => { self.entered = true;    },
             key!(KeyCode::Esc)       => { self.entered = false;   },
-            key!(KeyCode::PageUp)    => {
-                let mut axis = self.note_axis.write().unwrap();
-                axis.start_dec(3);
-                axis.point_dec(3);
-            },
-            key!(KeyCode::PageDown)  => {
-                let mut axis = self.note_axis.write().unwrap();
-                axis.start_inc(3);
-                axis.point_inc(3);
-            },
+            key!(KeyCode::Char('[')) => if self.entered { self.note_length_dec() },
+            key!(KeyCode::Char(']')) => if self.entered { self.note_length_inc() },
+            key!(KeyCode::Char('a')) => if self.entered { self.put(); self.time_cursor_advance() },
+            key!(KeyCode::Char('s')) => if self.entered { self.put() },
+            key!(KeyCode::Char('-')) => self.time_zoom_out(),
+            key!(KeyCode::Char('_')) => self.time_zoom_out(),
+            key!(KeyCode::Char('=')) => self.time_zoom_in(),
+            key!(KeyCode::Char('+')) => self.time_zoom_in(),
+            key!(KeyCode::PageUp)    => self.note_page_up(),
+            key!(KeyCode::PageDown)  => self.note_page_down(),
             key!(KeyCode::Up) => match self.entered {
-                true  => {
-                    let mut axis = self.note_axis.write().unwrap();
-                    axis.point_dec(1);
-                    if let Some(point) = axis.point {
-                        if point < axis.start {
-                            axis.start = point;
-                        }
-                    }
-                },
-                false => { self.note_axis.write().unwrap().start_dec(1); },
+                true => self.note_cursor_inc(), false => self.note_scroll_inc(),
             },
             key!(KeyCode::Down) => match self.entered {
-                true  => {
-                    let mut axis = self.note_axis.write().unwrap();
-                    axis.point_inc(1);
-                    if let Some(point) = axis.point {
-                        if point > 73 {
-                            axis.point = Some(73);
-                        }
-                    }
-                },
-                false => { self.note_axis.write().unwrap().start_inc(1); },
+                true => self.note_cursor_dec(), false => self.note_scroll_dec(),
             },
-            key!(KeyCode::Left) => {
-                let scale = self.time_axis.read().unwrap().scale;
-                match self.entered {
-                    true  => { self.time_axis.write().unwrap().point_dec(scale); },
-                    false => { self.time_axis.write().unwrap().start_dec(scale); },
-                };
+            key!(KeyCode::Left) => match self.entered {
+                true => self.time_cursor_dec(), false => self.time_scroll_dec(),
             },
-            key!(KeyCode::Right) => {
-                let scale = self.time_axis.read().unwrap().scale;
-                match self.entered {
-                    true  => { self.time_axis.write().unwrap().point_inc(scale); },
-                    false => { self.time_axis.write().unwrap().start_inc(scale); },
-                }
+            key!(KeyCode::Right) => match self.entered {
+                true => self.time_cursor_inc(), false => self.time_scroll_inc(),
             },
-            key!(KeyCode::Char('-')) => {
-                let scale = self.time_axis.read().unwrap().scale;
-                self.time_axis.write().unwrap().scale = next_note_length(scale)
-            },
-            key!(KeyCode::Char('_')) => {
-                let scale = self.time_axis.read().unwrap().scale;
-                self.time_axis.write().unwrap().scale = next_note_length(scale)
-            },
-            key!(KeyCode::Char('=')) => {
-                let scale = self.time_axis.read().unwrap().scale;
-                self.time_axis.write().unwrap().scale = prev_note_length(scale)
-            },
-            key!(KeyCode::Char('+')) => {
-                let scale = self.time_axis.read().unwrap().scale;
-                self.time_axis.write().unwrap().scale = prev_note_length(scale)
-            },
-            key!(KeyCode::Char('[')) => if self.entered {
-                self.note_len = prev_note_length(self.note_len)
-            },
-            key!(KeyCode::Char(']')) => if self.entered {
-                self.note_len = next_note_length(self.note_len)
-            },
-            key!(KeyCode::Char('a')) => if self.entered {
-                self.put();
-                let point   = self.time_axis.read().unwrap().point;
-                let length  = self.phrase.as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
-                let forward = |time|(time + self.note_len) % length;
-                self.time_axis.write().unwrap().point = point.map(forward);
-            },
-            key!(KeyCode::Char('s')) => if self.entered {
-                self.put();
-            },
-
             _ => { return Ok(None) }
         }
         return Ok(Some(true))
