@@ -204,7 +204,7 @@ impl<E: Engine> PhraseEditor<E> {
         }
     }
     fn redraw (phrase: &Phrase) -> BigBuffer {
-        let mut buf = BigBuffer::new(usize::MAX.min(phrase.length), 64);
+        let mut buf = BigBuffer::new(usize::MAX.min(phrase.length), 65);
         Self::fill_seq_bg(&mut buf, phrase.length, phrase.ppq);
         Self::fill_seq_fg(&mut buf, &phrase);
         buf
@@ -285,12 +285,12 @@ impl<E: Engine> PhraseEditor<E> {
 }
 /// Colors of piano keys
 const KEY_COLORS: [(Color, Color);6] = [
-    (Color::Rgb(255, 255, 255), Color::Rgb(0, 0, 0)),
-    (Color::Rgb(255, 255, 255), Color::Rgb(0, 0, 0)),
     (Color::Rgb(255, 255, 255), Color::Rgb(255, 255, 255)),
     (Color::Rgb(0, 0, 0),       Color::Rgb(255, 255, 255)),
     (Color::Rgb(0, 0, 0),       Color::Rgb(255, 255, 255)),
     (Color::Rgb(0, 0, 0),       Color::Rgb(255, 255, 255)),
+    (Color::Rgb(255, 255, 255), Color::Rgb(0, 0, 0)),
+    (Color::Rgb(255, 255, 255), Color::Rgb(0, 0, 0)),
 ];
 pub(crate) fn keys_vert () -> Buffer {
     let area = [0, 0, 5, 64];
