@@ -275,7 +275,7 @@ impl<E: Engine> PhraseEditor<E> {
         axis.point_dec(1);
         if let Some(point) = axis.point {
             if point < axis.start {
-                axis.start = point;
+                axis.start = (point / 2) * 2;
             }
         }
     }
