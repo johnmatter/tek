@@ -17,15 +17,10 @@ impl<E: Engine> Audio for TransportToolbar<E> {
         if *self.clock.playing.read().unwrap() == Some(TransportState::Stopped) {
             self.started = None;
         }
-        match self.started {
-            Some((_, usecs)) => {
-                let usec = current_usecs as usize - usecs;
-                let pulse = self.clock.usecs_to_pulse(usec as f64);
-                self.clock.set_usec(usec);
-                self.clock.set_pulse(pulse as usize);
-            },
-            None => { self.clock.set_usec(0); }
-        };
+        self.clock.instant.update_from_usec(match self.started {
+            Some((_, usecs)) => current_usecs as usize - usecs,
+            None => 0
+        });
         Control::Continue
     }
 }

@@ -103,7 +103,7 @@ pub trait PulsesPerQuaver<U: TimeUnit> {
     #[inline] fn usecs_to_pulse (&self, usec: U) -> U
         where U: TimeFloat, Self: BeatsPerMinute<U>
     {
-        usec / self.pulse_per_usec()
+        usec * self.pulse_per_usec()
     }
     /// Convert a number of pulses to a sample number (SR- and BPM-dependent)
     #[inline] fn pulses_to_usec (&self, pulse: U) -> U
