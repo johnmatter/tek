@@ -40,10 +40,10 @@ impl Content for ArrangerStatusBar {
             .bold(true);
         let commands = match self {
             Self::ArrangementMix => command(&[
-                ["", "c",      "olor"],
-                ["", ",.",     "scale rows"],
-                ["", "+-",     "resize view"],
-                ["", "Enter",  " stop all"],
+                ["", "c",     "olor"],
+                ["", ",.",    "resize"],
+                ["", "+-",    "zoom"],
+                ["", "Enter", " stop all"],
             ]),
             Self::ArrangementClip => command(&[
                 ["",   "g",    "et"],
@@ -142,12 +142,21 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
         let border        = Lozenge(Style::default().bg(border_bg).fg(border_fg));
         let track_title_h = 3u16;
         let scene_title_w = 3 + Scene::longest_name(scenes) as u16; // x of 1st track
-        Layers::new(move |add|{
+        let content       = Layers::new(move |add|{
             let rows: &[(usize, usize)] = rows.as_ref();
             let cols: &[(usize, usize)] = cols.as_ref();
+            let any_size = |_|Ok(Some([0,0]));
+
+            // store render area
+            add(&CustomWidget::new(any_size, move|to: &mut TuiOutput|{
+                let [x, y, w, h] = to.area();
+                self.0.width.store(w as usize, Ordering::Relaxed);
+                self.0.height.store(h as usize, Ordering::Relaxed);
+                Ok(())
+            }))?;
 
             // column separators
-            add(&CustomWidget::new(|_|Ok(Some([0,0])), move|to: &mut TuiOutput|{
+            add(&CustomWidget::new(any_size, move|to: &mut TuiOutput|{
                 let area  = to.area();
                 let style = Some(Style::default().fg(COLOR_SEPARATOR));
                 for x in cols.iter().map(|col|col.1) {
@@ -158,7 +167,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
             }))?;
 
             // row separators
-            add(&CustomWidget::new(|_|Ok(Some([0,0])), move|to: &mut TuiOutput|{
+            add(&CustomWidget::new(any_size, move|to: &mut TuiOutput|{
                 let area = to.area();
                 for y in rows.iter().map(|row|row.1) {
                     let y = area.y() + (y / PPQ) as u16 + 1;
@@ -175,7 +184,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
             }))?;
 
             // track titles
-            let track_titles = row!((track, w) in tracks.iter().zip(cols.iter().map(|col|col.0))=>{
+            let header = row!((track, w) in tracks.iter().zip(cols.iter().map(|col|col.0))=>{
                 let name   = track.name.read().unwrap();
                 let max_w  = w.saturating_sub(1).min(name.len()).max(2);
                 let name   = format!("▎{}", &name[0..max_w]);
@@ -188,9 +197,16 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                     .map(|t|format!("▎{t:>}"))
                     .unwrap_or(String::from("▎"));
                 let until_next = player.next_phrase.as_ref()
-                    .map(|(t, _)|format!("▎{:>}", clock.format_beats(t.load(Ordering::Relaxed))))
+                    .map(|(t, _)|format!("▎-{:>}", clock.format_beats(t.load(Ordering::Relaxed))))
                     .unwrap_or(String::from("▎"));
-                col!(name, elapsed, until_next)
+                col!(
+                    name,
+                    "▎> 12345",
+                    "▎< 12345",
+                    "▎m s r o",
+                    elapsed,
+                    until_next
+                )
                     .min_xy(w as u16, track_title_h)
                     .bg(track.color)
                     .push_x(scene_title_w)
@@ -218,25 +234,28 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                 add(&Background(color))
             }).fixed_xy(w, h);
 
-            add(&col!(track_titles, col!(
-                // scenes:
-                (scene, pulses) in scenes.iter().zip(rows.iter().map(|row|row.0)) => {
-                    let height = 1.max((pulses / PPQ) as u16);
-                    let playing = scene.is_playing(tracks);
-                    Stack::right(move |add| {
-                        // scene title:
-                        add(&scene_name(scene, playing, height).bg(scene.color))?;
-                        // clip per track:
-                        for (track, w) in cols.iter().map(|col|col.0).enumerate() {
-                            add(&scene_clip(scene, track, w as u16, height))?;
-                        }
-                        Ok(())
-                    }).fixed_y(height)
-                }
-            )))?;
+            add(&col!(
+                header,
+                col!(
+                    // scenes:
+                    (scene, pulses) in scenes.iter().zip(rows.iter().map(|row|row.0)) => {
+                        let height = 1.max((pulses / PPQ) as u16);
+                        let playing = scene.is_playing(tracks);
+                        Stack::right(move |add| {
+                            // scene title:
+                            add(&scene_name(scene, playing, height).bg(scene.color))?;
+                            // clip per track:
+                            for (track, w) in cols.iter().map(|col|col.0).enumerate() {
+                                add(&scene_clip(scene, track, w as u16, height))?;
+                            }
+                            Ok(())
+                        }).fixed_y(height)
+                    }
+                ),
+            ))?;
 
             // cursor
-            add(&CustomWidget::new(|_|Ok(Some([0,0])), move|to: &mut TuiOutput|{
+            add(&CustomWidget::new(any_size, move|to: &mut TuiOutput|{
                 let area     = to.area();
                 let focused  = state.focused;
                 let selected = state.selected;
@@ -301,7 +320,18 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
             }))?;
 
             Ok(())
-        }).bg(bg).grow_y(1).border(border)
+        }).bg(bg).grow_y(1).border(border);
+
+        let title_color = if self.0.focused {
+            Color::Rgb(150, 160, 90)
+        } else {
+            Color::Rgb(120, 130, 100)
+        };
+        let w = self.0.width.load(Ordering::Relaxed);
+        let h = self.0.height.load(Ordering::Relaxed);
+        let lower_right = TuiStyle::fg(format!("{w}x{h}"), title_color)
+            .pull_x(1).align_se().fill_xy();
+        lay!(content, lower_right)
     }
 }
 impl<'a> Content for HorizontalArranger<'a, Tui> {
