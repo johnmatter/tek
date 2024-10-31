@@ -129,7 +129,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
         let Self(state, factor) = self;
         let cols          = state.track_widths();
         let rows          = Scene::ppqs(state.scenes.as_slice(), *factor);
-        let tracks        = state.tracks.as_ref() as &[ArrangementTrack<Tui>];
+        let tracks        = state.tracks.as_ref() as &[ArrangementTrack];
         let scenes        = state.scenes.as_ref();
         let bg            = state.color;
         let clip_bg       = Color::Rgb(40, 50, 30);

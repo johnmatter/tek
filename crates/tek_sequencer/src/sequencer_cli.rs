@@ -18,15 +18,19 @@ pub struct SequencerCli {
 
 impl SequencerCli {
     fn run (&self) -> Usually<()> {
-        let jack = Client::new("tek_arranger", ClientOptions::NO_START_SERVER)?.0;
-        let jack = JackClient::Inactive(jack);
+        let jack      = Client::new("tek_arranger", ClientOptions::NO_START_SERVER)?.0;
+        let jack      = JackClient::Inactive(jack);
         let transport = Arc::new(RwLock::new(TransportToolbar::new(None, Some(jack.transport()))));
-        let focus_cursor = (1, 1);
-        let clock        = transport.read().unwrap().clock.clone();
-        let transport    = self.transport.then_some(transport);
-        let editor       = PhraseEditor::new();
-        let phrases      = Arc::new(RwLock::new(PhrasePool::new()));
-        let sequencer    = Sequencer { jack: None, focus_cursor, clock, transport, editor, phrases };
+        let clock     = transport.read().unwrap().clock.clone();
+        let sequencer = Sequencer {
+            jack:         None,
+            focus_cursor: (1, 1),
+            phrases:      Arc::new(RwLock::new(PhrasePool::new())),
+            editor:       PhraseEditor::new(),
+            player:       PhrasePlayer::new(&clock),
+            transport:    self.transport.then_some(transport),
+            clock,
+        };
         if let Some(_) = self.name.as_ref() {
             // TODO: sequencer.name = Arc::new(RwLock::new(name.clone()));
         }

@@ -4,10 +4,11 @@ impl<E: Engine> Audio for Sequencer<E> {
         if let Some(ref transport) = self.transport {
             transport.write().unwrap().process(client, scope);
         }
+        self.player.process(client, scope);
         Control::Continue
     }
 }
-impl<E: Engine> Audio for PhrasePlayer<E> {
+impl Audio for PhrasePlayer {
     fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
         let frame0 = scope.last_frame_time() as usize;
         let frames = scope.n_frames() as usize;
@@ -94,7 +95,7 @@ impl<E: Engine> Audio for PhrasePlayer<E> {
         Control::Continue
     }
 }
-impl<E: Engine> PhrasePlayer<E> {
+impl PhrasePlayer {
     pub fn has_midi_inputs  (&self) -> bool { self.midi_inputs.len()  > 0 }
     pub fn has_midi_outputs (&self) -> bool { self.midi_outputs.len() > 0 }
     /// Clear the section of the output buffer that we will be using
@@ -103,10 +104,7 @@ impl<E: Engine> PhrasePlayer<E> {
     }
     /// Emit "all notes off" at start of buffer if requested
     pub fn reset_midi_out_buf (&mut self, force_reset: bool) {
-        if self.reset || force_reset {
-            all_notes_off(&mut self.midi_out_buf);
-            self.reset = false;
-        }
+        if self.reset || force_reset { all_notes_off(&mut self.midi_out_buf); self.reset = false; }
     }
 }
 /// Add "all notes off" to the start of a buffer.
