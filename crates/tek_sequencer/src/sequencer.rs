@@ -423,7 +423,7 @@ impl<E: Engine> PhrasePlayer<E> {
     pub fn toggle_monitor (&mut self) { self.monitoring = !self.monitoring; }
     pub fn toggle_record  (&mut self) { self.recording  = !self.recording;  }
     pub fn toggle_overdub (&mut self) { self.overdub    = !self.overdub;    }
-    pub fn enqueue_next (&mut self, phrase: Option<&Arc<RwLock<Phrase>>>) {
+    pub fn enqueue_next   (&mut self, phrase: Option<&Arc<RwLock<Phrase>>>) {
         let start = self.clock.next_launch_pulse();
         self.next_phrase = Some((start.into(), phrase.map(|p|p.clone())));
         self.reset = true;
@@ -432,6 +432,21 @@ impl<E: Engine> PhrasePlayer<E> {
         self.phrase.as_ref()
             .map(|(started,_)|started.load(Ordering::Relaxed))
             .map(|started|started - self.clock.sample())
+    }
+    pub fn playing_phrase (&self) -> Option<(usize, Arc<RwLock<Phrase>>)> {
+        if let (
+            Some(TransportState::Rolling),
+            Some((start_frame, _)),
+            Some((_started, Some(ref phrase)))
+        ) = (
+            *self.clock.playing.read().unwrap(),
+            self.started,
+            &self.phrase
+        ) {
+            Some((start_frame, phrase.clone()))
+        } else {
+            None
+        }
     }
 }
 /// Displays and edits phrase length

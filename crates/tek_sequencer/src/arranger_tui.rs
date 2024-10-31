@@ -179,7 +179,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                     .map(|port|port.short_name())
                     .transpose()?
                     .unwrap_or("(none)".into());
-                let input  = format!("▎i {}", input_name);
+                let input  = format!("▎>{}", input_name);
                 col!(name, input)
                     .min_xy(w as u16, track_title_h)
                     .bg(track.color)
@@ -201,7 +201,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                     .map(|port|port.short_name())
                     .transpose()?
                     .unwrap_or("(none)".into());
-                let output = format!("▎o {}", output_name);
+                let output = format!("▎<{}", output_name);
                 col!(until_next, elapsed, output)
                     .min_xy(w as u16, tracks_footer)
                     .bg(track.color)
