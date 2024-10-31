@@ -201,9 +201,9 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                     .unwrap_or(String::from("▎"));
                 col!(
                     name,
-                    "▎> 12345",
-                    "▎< 12345",
-                    "▎m s r o",
+                    //"▎> 12345",
+                    //"▎< 12345",
+                    //"▎m s r o",
                     elapsed,
                     until_next
                 )
