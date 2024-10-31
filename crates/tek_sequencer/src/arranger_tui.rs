@@ -102,14 +102,11 @@ impl Content for ArrangerStatusBar {
         row!(mode, commands)
     }
 }
-fn command (
-    commands: &[[impl Widget<Engine = Tui>;3]]
-) -> impl Widget<Engine = Tui> + '_ {
+fn command (commands: &[[impl Widget<Engine = Tui>;3]]) -> impl Widget<Engine = Tui> + '_ {
     Stack::right(|add|{
-        for [a, b, c] in commands.iter() {
+        Ok(for [a, b, c] in commands.iter() {
             add(&row!(" ", widget(a), widget(b).bold(true).fg(Color::Rgb(255,255,0)), widget(c)))?;
-        }
-        Ok(())
+        })
     })
 }
 impl Content for Arrangement<Tui> {
@@ -263,10 +260,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                 let mut scene_area: Option<[u16;4]> = None;
                 let mut clip_area:  Option<[u16;4]> = None;
                 let area = match selected {
-                    ArrangementFocus::Mix => {
-                        //if focused { to.fill_bg(area, Color::Rgb(40, 50, 30)); }
-                        area
-                    },
+                    ArrangementFocus::Mix => area,
                     ArrangementFocus::Track(t) => { track_area = Some(get_track_area(t)); area },
                     ArrangementFocus::Scene(s) => { scene_area = Some(get_scene_area(s)); area },
                     ArrangementFocus::Clip(t, s) => {
@@ -284,21 +278,12 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                     to.fill_ul([area.x(), y - 1, area.w(), 1], Color::Rgb(70, 80, 50));
                     to.fill_ul([area.x(), y + height - 1, area.w(), 1], Color::Rgb(70, 80, 50));
                 }
-                if focused {
-                    if let Some(clip_area) = clip_area {
-                        to.render_in(clip_area, &CORNERS)?;
-                        //to.fill_bg(clip_area, Color::Rgb(40, 50, 30));
-                    } else if let Some(track_area) = track_area {
-                        to.render_in(track_area.clip_h(track_title_h), &CORNERS)?;
-                        //to.fill_bg(track_area, Color::Rgb(40, 50, 30));
-                    } else if let Some(scene_area) = scene_area {
-                        to.render_in(scene_area.clip_w(scene_title_w), &CORNERS)?;
-                        //to.fill_bg(scene_area, Color::Rgb(40, 50, 30));
-                    } else {
-                        to.render_in(area.clip_w(scene_title_w).clip_h(track_title_h), &CORNERS)?;
-                    }
-                }
-                Ok(())
+                Ok(if focused {
+                    to.render_in(if let Some(clip_area) = clip_area { clip_area }
+                    else if let Some(track_area) = track_area { track_area.clip_h(track_title_h) }
+                    else if let Some(scene_area) = scene_area { scene_area.clip_w(scene_title_w) }
+                    else { area.clip_w(scene_title_w).clip_h(track_title_h) }, &CORNERS)?
+                })
             }))
         }).bg(bg).grow_y(1).border(border);
         let title_color = if self.0.focused {
@@ -488,7 +473,7 @@ impl<'a> Content for HorizontalArranger<'a, Tui> {
                     let area = to.area();
                     let mut x2 = 0;
                     let [x, y, _, height] = area;
-                    for (scene_index, scene) in scenes.iter().enumerate() {
+                    Ok(for (scene_index, scene) in scenes.iter().enumerate() {
                         let active_scene = selected.scene() == Some(scene_index);
                         let sep = Some(if active_scene {
                             Style::default().yellow().not_dim()
@@ -515,9 +500,7 @@ impl<'a> Content for HorizontalArranger<'a, Tui> {
                             }
                         }
                         x2 = x2 + x3 + 1;
-                    }
-                    //Ok(Some([x, y, x2, height]))
-                    Ok(())
+                    })
                 }),
             )
         )
