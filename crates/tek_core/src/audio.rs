@@ -9,7 +9,11 @@ pub trait Audio {
     fn callback(
         state: &Arc<RwLock<Self>>, client: &Client, scope: &ProcessScope
     ) -> Control where Self: Sized {
-        state.write().unwrap().process(client, scope)
+        if let Ok(mut state) = state.write() {
+            state.process(client, scope)
+        } else {
+            Control::Quit
+        }
     }
 }
 
