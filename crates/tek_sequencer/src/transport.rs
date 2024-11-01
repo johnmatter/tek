@@ -1,14 +1,16 @@
 use crate::*;
-#[derive(Debug, Default)]
-pub struct TransportTime {
+/// A timer with starting point, current time, and quantization
+#[derive(Debug, Default)] pub struct TransportTime {
+    /// Playback state
+    pub playing: RwLock<Option<TransportState>>,
+    /// Global sample and usec at which playback started
+    pub started: RwLock<Option<(usize, usize)>>,
     /// Current moment in time
     pub current: Instant,
     /// Note quantization factor
     pub quant:   Quantize,
     /// Launch quantization factor
     pub sync:    LaunchSync,
-    /// Playback state
-    pub playing: RwLock<Option<TransportState>>,
 }
 impl TransportTime {
     #[inline] pub fn timebase (&self) -> &Arc<Timebase> { &self.current.timebase }
@@ -32,8 +34,6 @@ pub struct TransportToolbar<E: Engine> {
     pub jack:      Option<Arc<JackClient>>,
     /// JACK transport handle.
     pub transport: Option<Transport>,
-    /// Global sample and usec at which playback started
-    pub started:   Option<(usize, usize)>,
     /// Whether the toolbar is focused
     pub focused:   bool,
     /// Which part of the toolbar is focused
@@ -52,7 +52,6 @@ impl<E: Engine> TransportToolbar<E> {
             focused:   false,
             focus:     TransportToolbarFocus::PlayPause,
             metronome: false,
-            started:   None,
             jack:      None,
             transport,
             clock: match clock {
@@ -60,10 +59,11 @@ impl<E: Engine> TransportToolbar<E> {
                 None => {
                     let timebase = Arc::new(Timebase::default());
                     Arc::new(TransportTime {
-                        playing:  Some(TransportState::Stopped).into(),
-                        quant:    24.into(),
-                        sync:     (timebase.ppq.get() * 4.).into(),
-                        current:  Instant::default(),
+                        playing: Some(TransportState::Stopped).into(),
+                        quant:   24.into(),
+                        sync:    (timebase.ppq.get() * 4.).into(),
+                        current: Instant::default(),
+                        started: None.into(),
                     })
                 }
             }

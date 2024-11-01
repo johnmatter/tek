@@ -6,18 +6,24 @@ impl<E: Engine> Audio for TransportToolbar<E> {
         let _chunk_size = scope.n_frames() as usize;
         let transport  = self.transport.as_ref().unwrap().query().unwrap();
         self.clock.current.sample.set(transport.pos.frame() as f64);
-        if *self.clock.playing.read().unwrap() != Some(transport.state) {
-            self.started = match transport.state {
-                TransportState::Rolling => Some((current_frames as usize, current_usecs as usize)),
-                TransportState::Stopped => None,
-                _ => self.started
+        let mut playing = self.clock.playing.write().unwrap();
+        let mut started = self.clock.started.write().unwrap();
+        if *playing != Some(transport.state) {
+            match transport.state {
+                TransportState::Rolling => {
+                    *started = Some((current_frames as usize, current_usecs as usize))
+                },
+                TransportState::Stopped => {
+                    *started = None
+                },
+                _ => {}
             }
         };
-        *self.clock.playing.write().unwrap() = Some(transport.state);
-        if *self.clock.playing.read().unwrap() == Some(TransportState::Stopped) {
-            self.started = None;
+        *playing = Some(transport.state);
+        if *playing == Some(TransportState::Stopped) {
+            *started = None;
         }
-        self.clock.current.update_from_usec(match self.started {
+        self.clock.current.update_from_usec(match *started {
             Some((_, usecs)) => current_usecs as f64 - usecs as f64,
             None => 0.
         });

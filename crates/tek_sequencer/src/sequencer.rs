@@ -1,11 +1,11 @@
 use crate::*;
 use std::cmp::PartialEq;
 /// MIDI message structural
-pub type PhraseData   = Vec<Vec<MidiMessage>>;
+pub type PhraseData = Vec<Vec<MidiMessage>>;
 /// MIDI message serialized
 pub type PhraseMessage = Vec<u8>;
 /// Collection of serialized MIDI messages
-pub type PhraseChunk   = [Vec<PhraseMessage>];
+pub type PhraseChunk = [Vec<PhraseMessage>];
 /// Root level object for standalone `tek_sequencer`
 pub struct Sequencer<E: Engine> {
     /// JACK client handle (needs to not be dropped for standalone mode to work).
