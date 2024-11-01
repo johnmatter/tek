@@ -207,14 +207,9 @@ impl<E: Engine> PhraseEditor<E> {
     }
     fn fill_seq_bg (buf: &mut BigBuffer, length: usize, ppq: usize) {
         for x in 0..buf.width {
-            if x as usize >= length {
-                break
-            }
-            let style = Style::default();
-            buf.get_mut(x, 0).map(|cell|{
-                cell.set_char('-');
-                cell.set_style(style);
-            });
+            // Only fill as far as phrase length
+            if x as usize >= length { break }
+            // Fill each row with background characters
             for y in 0 .. buf.height {
                 buf.get_mut(x, y).map(|cell|{
                     cell.set_char(if ppq == 0 {

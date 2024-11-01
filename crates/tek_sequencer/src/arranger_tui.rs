@@ -133,10 +133,10 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
         let scenes        = state.scenes.as_ref();
         let bg            = state.color;
         let clip_bg       = Color::Rgb(40, 50, 30);
-        let border_bg     = Color::Rgb(40, 50, 30);
         let border_hi     = Color::Rgb(100, 110, 40);
         let border_lo     = Color::Rgb(70, 80, 50);
-        let border_fg     = if self.0.focused { border_hi } else { border_lo };
+        //let border_bg     = Color::Rgb(40, 50, 30);
+        //let border_fg     = if self.0.focused { border_hi } else { border_lo };
         //let border        = Lozenge(Style::default().bg(border_bg).fg(border_fg));
         let track_title_h = 2u16;
         let tracks_footer = 3u16;
@@ -187,15 +187,17 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
             // track controls
             let footer = row!((track, w) in tracks.iter().zip(cols.iter().map(|col|col.0))=>{
                 let player = &track.player;
-                let elapsed = player.phrase.as_ref()
-                    .map(|_|player.samples_since_start())
-                    .flatten()
-                    .map(|t|format!("▎{t:>}"))
-                    .unwrap_or(String::from("▎"));
+                let elapsed = if let Some((_, Some(_))) = player.phrase.as_ref() {
+                    let elapsed = player.pulses_since_start().unwrap();
+                    let elapsed = clock.timebase().format_beats_1(elapsed);
+                    format!("▎+{elapsed:>}")
+                } else {
+                    String::from("▎")
+                };
                 let until_next = player.next_phrase.as_ref()
                     .map(|(t, _)|{
-                        let target    = t.pulse().get();
-                        let current   = clock.instant.pulse().get();
+                        let target  = t.pulse().get();
+                        let current = clock.instant.pulse().get();
                         if target > current {
                             let remaining = clock.timebase().format_beats_0(target - current);
                             format!("▎-{remaining:>}")

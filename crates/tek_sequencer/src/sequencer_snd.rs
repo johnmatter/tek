@@ -14,12 +14,12 @@ impl Audio for PhrasePlayer {
     fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
         let has_midi_outputs = self.has_midi_outputs();
         let has_midi_inputs = self.has_midi_inputs();
-        if has_midi_outputs {
+        //if has_midi_outputs {
             // Clear output buffer(s)
             self.clear(scope, false);
             // Write chunk of phrase to output
             self.play(scope);
-        }
+        //}
         if has_midi_inputs {
             if self.recording || self.monitoring {
                 // Record and/or monitor input
@@ -140,11 +140,10 @@ impl PhrasePlayer {
                         }
                         if self.recording {
                             phrase.record_event({
-                                let pulse = self.clock.timebase().samples_to_pulse(
-                                    (sample0 + sample - start) as f64
-                                );
+                                let sample    = (sample0 + sample - start) as f64;
+                                let pulse     = self.clock.timebase().samples_to_pulse(sample);
                                 let quantized = (pulse / quant).round() * quant;
-                                let looped = quantized as usize % length;
+                                let looped    = quantized as usize % length;
                                 looped
                             }, message);
                         }
