@@ -118,7 +118,7 @@ impl Content for Arrangement<Tui> {
                 ArrangementViewMode::Vertical(factor) => add(&VerticalArranger(&self, factor)),
             }?;
             let color = if self.focused{Color::Rgb(150, 160, 90)}else{Color::Rgb(120, 130, 100)};
-            add(&TuiStyle::fg("Session", color).push_x(1))?;
+            add(&TuiStyle::fg("Session", color).push_x(2))?;
             add(&self.size)
         })
     }
@@ -137,7 +137,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
         let border_hi     = Color::Rgb(100, 110, 40);
         let border_lo     = Color::Rgb(70, 80, 50);
         let border_fg     = if self.0.focused { border_hi } else { border_lo };
-        let border        = Lozenge(Style::default().bg(border_bg).fg(border_fg));
+        //let border        = Lozenge(Style::default().bg(border_bg).fg(border_fg));
         let track_title_h = 2u16;
         let tracks_footer = 3u16;
         let scene_title_w = 3 + Scene::longest_name(scenes) as u16; // x of 1st track
