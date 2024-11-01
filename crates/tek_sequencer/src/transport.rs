@@ -2,13 +2,13 @@ use crate::*;
 #[derive(Debug, Default)]
 pub struct TransportTime {
     /// Current moment in time
-    pub instant:  Instant,
+    pub instant: Instant,
     /// Note quantization factor
-    pub quant:    TimeUnit,
+    pub quant:   TimeUnit,
     /// Launch quantization factor
-    pub sync:     TimeUnit,
+    pub sync:    TimeUnit,
     /// Playback state
-    pub playing:  RwLock<Option<TransportState>>,
+    pub playing: RwLock<Option<TransportState>>,
 }
 impl TransportTime {
     pub fn timebase (&self) -> &Arc<Timebase> { &self.instant.timebase }
