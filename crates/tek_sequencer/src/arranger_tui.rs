@@ -202,8 +202,8 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                 // beats until switchover
                 let until_next = player.next_phrase.as_ref()
                     .map(|(t, _)|{
-                        let target  = t.pulse().get();
-                        let current = clock.current.pulse().get();
+                        let target  = t.pulse.get();
+                        let current = clock.current.pulse.get();
                         if target > current {
                             let remaining = target - current;
                             format!("▎-{:>}", clock.timebase().format_beats_0_short(remaining))

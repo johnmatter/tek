@@ -106,7 +106,7 @@ impl PhrasePlayer {
             // If it's time for the next enqueued phrase, handle it here:
             if next {
                 if let Some((start_at, phrase)) = &self.next_phrase {
-                    let start = start_at.sample().get() as usize;
+                    let start = start_at.sample.get() as usize;
                     // If it's time to switch to the next phrase:
                     if start <= sample0 {
                         // Samples elapsed since phrase was supposed to start
@@ -127,7 +127,7 @@ impl PhrasePlayer {
         let sample0 = scope.last_frame_time() as usize;
         if let (true, Some((started, phrase))) = (self.is_rolling(), &self.phrase) {
             let start = started.sample.get() as usize;
-            let quant = self.clock.quant().get();
+            let quant = self.clock.quant.get();
             // For highlighting keys and note repeat
             let mut notes_in = self.notes_in.write().unwrap();
             // Record from each input

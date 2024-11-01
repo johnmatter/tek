@@ -4,23 +4,22 @@ pub struct TransportTime {
     /// Current moment in time
     pub current: Instant,
     /// Note quantization factor
-    pub quant:   TimeUnit,
+    pub quant:   Quantize,
     /// Launch quantization factor
-    pub sync:    TimeUnit,
+    pub sync:    LaunchSync,
     /// Playback state
     pub playing: RwLock<Option<TransportState>>,
 }
 impl TransportTime {
-    pub fn timebase (&self) -> &Arc<Timebase> { &self.current.timebase }
-}
-impl PulsePosition for TransportTime {
-    #[inline] fn pulse (&self) -> &TimeUnit { self.current.pulse() }
-}
-impl Quantize for TransportTime {
-    #[inline] fn quant (&self) -> &TimeUnit { &self.quant }
-}
-impl LaunchSync for TransportTime {
-    #[inline] fn sync (&self)  -> &TimeUnit { &self.sync }
+    #[inline] pub fn timebase (&self) -> &Arc<Timebase> { &self.current.timebase }
+    #[inline] pub fn pulse (&self) -> f64 { self.current.pulse.get() }
+    #[inline] pub fn quant (&self) -> f64 { self.quant.get() }
+    #[inline] pub fn sync (&self)  -> f64 { self.sync.get() }
+    #[inline] pub fn next_launch_pulse (&self) -> usize {
+        let sync  = self.sync.get()  as usize;
+        let pulse = self.current.pulse.get() as usize;
+        if pulse % sync == 0 { pulse } else { (pulse / sync + 1) * sync }
+    }
 }
 /// Stores and displays time-related state.
 pub struct TransportToolbar<E: Engine> {
@@ -63,7 +62,7 @@ impl<E: Engine> TransportToolbar<E> {
                     Arc::new(TransportTime {
                         playing:  Some(TransportState::Stopped).into(),
                         quant:    24.into(),
-                        sync:     (timebase.ppq().get() * 4.).into(),
+                        sync:     (timebase.ppq.get() * 4.).into(),
                         current:  Instant::default(),
                     })
                 }
