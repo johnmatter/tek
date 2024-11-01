@@ -418,7 +418,7 @@ impl PhrasePlayer {
     }
     pub fn pulses_since_start (&self) -> Option<f64> {
         if let Some((started, Some(_))) = self.phrase.as_ref() {
-            Some(self.clock.instant.pulse().get() - started.pulse().get())
+            Some(self.clock.current.pulse().get() - started.pulse().get())
         } else {
             None
         }

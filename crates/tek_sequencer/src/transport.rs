@@ -2,7 +2,7 @@ use crate::*;
 #[derive(Debug, Default)]
 pub struct TransportTime {
     /// Current moment in time
-    pub instant: Instant,
+    pub current: Instant,
     /// Note quantization factor
     pub quant:   TimeUnit,
     /// Launch quantization factor
@@ -11,10 +11,10 @@ pub struct TransportTime {
     pub playing: RwLock<Option<TransportState>>,
 }
 impl TransportTime {
-    pub fn timebase (&self) -> &Arc<Timebase> { &self.instant.timebase }
+    pub fn timebase (&self) -> &Arc<Timebase> { &self.current.timebase }
 }
 impl PulsePosition for TransportTime {
-    #[inline] fn pulse (&self) -> &TimeUnit { self.instant.pulse() }
+    #[inline] fn pulse (&self) -> &TimeUnit { self.current.pulse() }
 }
 impl Quantize for TransportTime {
     #[inline] fn quant (&self) -> &TimeUnit { &self.quant }
@@ -64,7 +64,7 @@ impl<E: Engine> TransportToolbar<E> {
                         playing:  Some(TransportState::Stopped).into(),
                         quant:    24.into(),
                         sync:     (timebase.ppq().get() * 4.).into(),
-                        instant:  Instant::default(),
+                        current:  Instant::default(),
                     })
                 }
             }

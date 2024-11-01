@@ -27,8 +27,8 @@ impl Content for TransportToolbar<Tui> {
             ).align_w().fill_x(),
 
             self.focus.wrap(self.focused, TransportToolbarFocus::Clock, &{
-                let time1 = self.clock.instant.format_beat();
-                let time2 = self.clock.instant.format_current_usec();
+                let time1 = self.clock.current.format_beat();
+                let time2 = self.clock.current.format_current_usec();
                 row!("B" ,time1.as_str(), " T", time2.as_str()).outset_x(1)
             }).align_e().fill_x(),
 
