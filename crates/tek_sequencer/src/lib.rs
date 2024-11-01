@@ -15,6 +15,7 @@ submod! {
     transport transport_cmd transport_tui transport_snd
 }
 
+/// FIXME: use PPQ value from global timebase
 pub const PPQ: usize = 96;
 
 pub const CORNERS: CornersTall = CornersTall(CORNERS_STYLE);

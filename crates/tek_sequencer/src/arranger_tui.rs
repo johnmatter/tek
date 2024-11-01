@@ -141,6 +141,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
         let track_title_h = 2u16;
         let tracks_footer = 3u16;
         let scene_title_w = 3 + Scene::longest_name(scenes) as u16; // x of 1st track
+        let clock         = &self.0.clock;
         let arrangement   = Layers::new(move |add|{
             let rows: &[(usize, usize)] = rows.as_ref();
             let cols: &[(usize, usize)] = cols.as_ref();
@@ -187,15 +188,19 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
             });
             // track controls
             let footer = row!((track, w) in tracks.iter().zip(cols.iter().map(|col|col.0))=>{
-                let player  = &track.player;
-                let clock   = &player.clock;
+                let player = &track.player;
                 let elapsed = player.phrase.as_ref()
                     .map(|_|player.samples_since_start())
                     .flatten()
                     .map(|t|format!("▎{t:>}"))
                     .unwrap_or(String::from("▎"));
                 let until_next = player.next_phrase.as_ref()
-                    .map(|(t, _)|format!("▎-{:>}", t.format_beat()))
+                    .map(|(t, _)|{
+                        let target    = t.pulse().get();
+                        let current   = clock.instant.pulse().get();
+                        let remaining = clock.timebase().format_beats(target - current);
+                        format!("▎{remaining:>}")
+                    })
                     .unwrap_or(String::from("▎"));
                 let output_name = track.player.midi_outputs.get(0)
                     .map(|port|port.short_name())
