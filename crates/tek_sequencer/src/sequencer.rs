@@ -401,7 +401,7 @@ impl PhrasePlayer {
     pub fn samples_since_start (&self) -> Option<usize> {
         self.phrase.as_ref()
             .map(|(started,_)|started.sample())
-            .map(|started|started - self.clock.sample())
+            .map(|started|started - self.clock.instant.sample())
     }
     pub fn playing_phrase (&self) -> Option<(usize, Arc<RwLock<Phrase>>)> {
         if let (

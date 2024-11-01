@@ -19,11 +19,9 @@ impl Content for TransportToolbar<Tui> {
             ).min_xy(11, 2).push_x(1)).align_x().fill_x(),
 
             row!(
-                self.focus.wrap(self.focused, TransportToolbarFocus::Bpm, &Outset::X(1u16, row! {
-                    "BPM ", format!("{}.{:03}",
-                        self.clock.bpm() as usize,
-                        (self.clock.bpm() * 1000.0) % 1000.0
-                    )
+                self.focus.wrap(self.focused, TransportToolbarFocus::Bpm, &Outset::X(1u16, {
+                    let bpm = self.clock.timebase.bpm();
+                    row! { "BPM ", format!("{}.{:03}", bpm as usize, (bpm * 1000.0) % 1000.0) }
                 })),
                 //let quant = self.focus.wrap(self.focused, TransportToolbarFocus::Quant, &Outset::X(1u16, row! {
                     //"QUANT ", ppq_to_name(self.quant as usize)
@@ -34,8 +32,8 @@ impl Content for TransportToolbar<Tui> {
             ).align_w().fill_x(),
 
             self.focus.wrap(self.focused, TransportToolbarFocus::Clock, &{
-                let time1 = self.clock.format_beat();
-                let time2 = self.clock.format_current_usec();
+                let time1 = self.clock.instant.format_beat();
+                let time2 = self.clock.instant.format_current_usec();
                 row!("B" ,time1.as_str(), " T", time2.as_str()).outset_x(1)
             }).align_e().fill_x(),
 

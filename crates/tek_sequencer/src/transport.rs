@@ -12,32 +12,6 @@ pub struct TransportTime {
     /// Launch quantization factor
     pub sync:     AtomicUsize,
 }
-impl SampleRate<f64> for TransportTime {
-    #[inline] fn sr (&self) -> f64 { self.timebase.sr() }
-    #[inline] fn set_sr (&self, sr: f64) { self.timebase.set_sr(sr); }
-}
-impl BeatsPerMinute<f64> for TransportTime {
-    #[inline] fn bpm (&self) -> f64 { self.timebase.bpm() }
-    #[inline] fn set_bpm (&self, bpm: f64) { self.timebase.set_bpm(bpm); }
-}
-impl PulsesPerQuaver<f64> for TransportTime {
-    const DEFAULT_PPQ: f64 = Timebase::DEFAULT_PPQ;
-    #[inline] fn ppq (&self) -> f64 { self.timebase.ppq() }
-    #[inline] fn set_ppq (&self, ppq: f64) { self.timebase.set_ppq(ppq); }
-}
-impl PulsesPerQuaver<usize> for TransportTime {
-    const DEFAULT_PPQ: usize = Timebase::DEFAULT_PPQ as usize;
-    #[inline] fn ppq (&self) -> usize { self.timebase.ppq() as usize }
-    #[inline] fn set_ppq (&self, ppq: usize) { self.timebase.set_ppq(ppq as f64); }
-}
-impl SamplePosition<usize> for TransportTime {
-    #[inline] fn sample (&self) -> usize { self.instant.sample() }
-    #[inline] fn set_sample (&self, sample: usize) { self.instant.set_sample(sample) }
-}
-impl UsecPosition<usize> for TransportTime {
-    #[inline] fn usec (&self) -> usize { self.instant.usec() }
-    #[inline] fn set_usec (&self, usec: usize) { self.instant.set_usec(usec) }
-}
 impl PulsePosition<usize> for TransportTime {
     #[inline] fn pulse (&self) -> usize { self.instant.pulse() }
     #[inline] fn set_pulse (&self, usec: usize) { self.instant.set_pulse(usec); }
