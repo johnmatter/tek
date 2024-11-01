@@ -2,7 +2,7 @@ use crate::*;
 #[derive(Debug, Default)]
 pub struct TransportTime {
     /// Current sample sr, tempo, and PPQ.
-    pub timebase: Timebase,
+    pub timebase: Arc<Timebase>,
     /// Current moment in time
     pub instant:  Instant,
     /// Playback state
@@ -71,7 +71,6 @@ pub struct TransportToolbar<E: Engine> {
 /// Which item of the transport toolbar is focused
 #[derive(Clone, Copy, PartialEq)]
 pub enum TransportToolbarFocus { Bpm, Sync, PlayPause, Clock, Quant, }
-
 impl<E: Engine> TransportToolbar<E> {
     pub fn new (
         clock:     Option<&Arc<TransportTime>>,
@@ -90,11 +89,11 @@ impl<E: Engine> TransportToolbar<E> {
                 None => {
                     let timebase = Timebase::default();
                     Arc::new(TransportTime {
-                        playing: Some(TransportState::Stopped).into(),
-                        quant:   24.into(),
-                        sync:    (timebase.ppq() as usize * 4).into(),
-                        instant: Instant::default(),
-                        timebase,
+                        playing:  Some(TransportState::Stopped).into(),
+                        quant:    24.into(),
+                        sync:     (timebase.ppq() as usize * 4).into(),
+                        instant:  Instant::default(),
+                        timebase: timebase.into(),
                     })
                 }
             }

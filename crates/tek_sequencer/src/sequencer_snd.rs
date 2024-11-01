@@ -26,16 +26,17 @@ impl Audio for PhrasePlayer {
                     let output   = &mut self.midi_out_buf;
                     let notes_on = &mut self.notes_out.write().unwrap();
                     let frame0   = frame0.saturating_sub(start_frame);
+                    let frameN   = frame0 + frames;
+                    let ticks    = self.clock.timebase.pulses_between_samples(frame0, frameN);
                     let mut buf  = Vec::with_capacity(8);
-                    let ticks    = Ticks(self.clock.timebase.pulses_per_sample());
-                    for (time, tick) in ticks.between_samples(frame0, frame0 + frames) {
+                    for (sample, tick) in ticks {
                         let tick = tick % phrase.length;
                         for message in phrase.notes[tick].iter() {
                             buf.clear();
                             let channel = 0.into();
                             let message = *message;
                             LiveEvent::Midi { channel, message }.write(&mut buf).unwrap();
-                            output[time as usize].push(buf.clone());
+                            output[sample].push(buf.clone());
                             update_keys(notes_on, &message);
                         }
                     }

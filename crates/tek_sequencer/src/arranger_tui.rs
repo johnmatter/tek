@@ -171,11 +171,11 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
             }))?;
             // track titles
             let header = row!((track, w) in tracks.iter().zip(cols.iter().map(|col|col.0))=>{
-                let name    = track.name.read().unwrap();
-                let max_w   = w.saturating_sub(1).min(name.len()).max(2);
-                let name    = format!("▎{}", &name[0..max_w]);
-                let name    = TuiStyle::bold(name, true);
-                let input_name = track.inputs.get(0)
+                let name  = track.name.read().unwrap();
+                let max_w = w.saturating_sub(1).min(name.len()).max(2);
+                let name  = format!("▎{}", &name[0..max_w]);
+                let name  = TuiStyle::bold(name, true);
+                let input_name = track.player.midi_inputs.get(0)
                     .map(|port|port.short_name())
                     .transpose()?
                     .unwrap_or("(none)".into());
@@ -190,14 +190,14 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                 let player  = &track.player;
                 let clock   = &player.clock;
                 let elapsed = player.phrase.as_ref()
-                    .map(|_|player.frames_since_start())
+                    .map(|_|player.samples_since_start())
                     .flatten()
                     .map(|t|format!("▎{t:>}"))
                     .unwrap_or(String::from("▎"));
                 let until_next = player.next_phrase.as_ref()
-                    .map(|(t, _)|format!("▎-{:>}", clock.format_beats(t.load(Ordering::Relaxed))))
+                    .map(|(t, _)|format!("▎-{:>}", t.format_beat()))
                     .unwrap_or(String::from("▎"));
-                let output_name = track.outputs.get(0)
+                let output_name = track.player.midi_outputs.get(0)
                     .map(|port|port.short_name())
                     .transpose()?
                     .unwrap_or("(none)".into());
@@ -279,11 +279,11 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                     },
                 };
                 if let Some([x, y, width, height]) = track_area {
-                    to.fill_fg([x, y, 1, height], Color::Rgb(70, 80, 50));
+                    to.fill_fg([x,         y, 1, height], Color::Rgb(70, 80, 50));
                     to.fill_fg([x + width, y, 1, height], Color::Rgb(70, 80, 50));
                 }
                 if let Some([_, y, _, height]) = scene_area {
-                    to.fill_ul([area.x(), y - 1, area.w(), 1], Color::Rgb(70, 80, 50));
+                    to.fill_ul([area.x(), y - 1,          area.w(), 1], Color::Rgb(70, 80, 50));
                     to.fill_ul([area.x(), y + height - 1, area.w(), 1], Color::Rgb(70, 80, 50));
                 }
                 Ok(if focused {
@@ -295,7 +295,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
             }))
         }).bg(bg).grow_y(1).border(border);
         let color = if self.0.focused {Color::Rgb(150, 160, 90)} else {Color::Rgb(120, 130, 100)};
-        let size = format!("{}x{}", self.0.size.w(), self.0.size.h());
+        let size  = format!("{}x{}", self.0.size.w(), self.0.size.h());
         let lower_right = TuiStyle::fg(size, color).pull_x(1).align_se().fill_xy();
         lay!(arrangement, lower_right)
     }
