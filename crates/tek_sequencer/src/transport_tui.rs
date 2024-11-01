@@ -4,12 +4,7 @@ impl Content for TransportToolbar<Tui> {
     fn content (&self) -> impl Widget<Engine = Tui> {
         lay!(
             self.focus.wrap(self.focused, TransportToolbarFocus::PlayPause, &Styled(
-                match *self.clock.playing.read().unwrap() {
-                    Some(TransportState::Stopped)  => Some(GRAY_DIM.bold()),
-                    Some(TransportState::Starting) => Some(GRAY_NOT_DIM_BOLD),
-                    Some(TransportState::Rolling)  => Some(WHITE_NOT_DIM_BOLD),
-                    _ => unreachable!(),
-                },
+                None,
                 match *self.clock.playing.read().unwrap() {
                     Some(TransportState::Rolling)  => "▶ PLAYING",
                     Some(TransportState::Starting) => "READY ...",

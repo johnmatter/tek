@@ -26,10 +26,6 @@ pub const NTH_OCTAVE: [&'static str;11] = [
     "-1", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"
 ];
 
-tui_style!(GRAY_DIM           = Some(Color::Gray),  None, None, Modifier::DIM,  Modifier::empty());
-tui_style!(GRAY_NOT_DIM_BOLD  = Some(Color::Gray),  None, None, Modifier::BOLD, Modifier::DIM);
-tui_style!(WHITE_NOT_DIM_BOLD = Some(Color::White), None, None, Modifier::BOLD, Modifier::DIM);
-
 pub fn random_okhsl () -> Okhsl<f32> {
     let mut rng = thread_rng();
     UniformOkhsl::new(
