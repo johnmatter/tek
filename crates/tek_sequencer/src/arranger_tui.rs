@@ -187,9 +187,12 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
             // track controls
             let footer = row!((track, w) in tracks.iter().zip(cols.iter().map(|col|col.0))=>{
                 let player = &track.player;
-                let elapsed = if let Some((_, Some(_))) = player.phrase.as_ref() {
+                let elapsed = if let Some((_, Some(phrase))) = player.phrase.as_ref() {
+                    let length  = phrase.read().unwrap().length;
                     let elapsed = player.pulses_since_start().unwrap();
-                    let elapsed = clock.timebase().format_beats_1_short(elapsed);
+                    let elapsed = clock.timebase().format_beats_1_short(
+                        (elapsed as usize % length) as f64
+                    );
                     format!("▎+{elapsed:>}")
                 } else {
                     String::from("▎")

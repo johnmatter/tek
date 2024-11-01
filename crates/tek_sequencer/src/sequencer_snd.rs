@@ -60,8 +60,8 @@ impl PhrasePlayer {
         }
     }
     /// Return next phrase with starting point
-    fn enqueued (&self) -> Option<(usize, Arc<RwLock<Phrase>>)> {
-        if let (true, Some((start_at, Some(ref phrase)))) = (self.is_rolling(), &self.next_phrase) {
+    fn enqueued (&self) -> Option<(usize, Option<Arc<RwLock<Phrase>>>)> {
+        if let (true, Some((start_at, phrase))) = (self.is_rolling(), &self.next_phrase) {
             Some((start_at.sample().get() as usize, phrase.clone()))
         } else {
             None
@@ -115,7 +115,7 @@ impl PhrasePlayer {
                 let skipped = sample0 - start;
                 // Switch over to enqueued phrase
                 let started = Instant::from_sample(&self.clock.timebase(), start as f64);
-                self.phrase = Some((started, Some(phrase)));
+                self.phrase = Some((started, phrase));
                 // Unset enqueuement (TODO: where to implement looping?)
                 self.next_phrase = None
             }
