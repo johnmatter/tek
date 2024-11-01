@@ -1,4 +1,5 @@
 use crate::*;
+/// JACK process callback for sequencer app
 impl<E: Engine> Audio for Sequencer<E> {
     fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
         if let Some(ref transport) = self.transport {
@@ -8,6 +9,7 @@ impl<E: Engine> Audio for Sequencer<E> {
         Control::Continue
     }
 }
+/// JACK process callback for a sequencer's phrase player/recorder.
 impl Audio for PhrasePlayer {
     fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
         let has_midi_outputs = self.has_midi_outputs();
@@ -32,6 +34,7 @@ impl Audio for PhrasePlayer {
         Control::Continue
     }
 }
+/// Methods used primarily by the process callback
 impl PhrasePlayer {
     fn has_midi_inputs  (&self) -> bool { self.midi_inputs.len()  > 0 }
     fn has_midi_outputs (&self) -> bool { self.midi_outputs.len() > 0 }
@@ -67,32 +70,57 @@ impl PhrasePlayer {
     fn play (&mut self, scope: &ProcessScope) {
         let sample0 = scope.last_frame_time() as usize;
         let samples = scope.n_frames() as usize;
+        // Write MIDI events from currently playing phrase (if any) to MIDI output buffer
         if let Some((start, ref phrase)) = self.playing() {
+            // First sample to populate. Greater than 0 means that the first
+            // pulse of the phrase falls somewhere in the middle of the chunk.
             let sample = sample0.saturating_sub(start);
-            let ticks = self.clock.timebase().pulses_between_samples(sample, sample + samples);
-            phrase.read().map(|phrase|{
-                let output   = &mut self.midi_out_buf;
-                let notes_on = &mut self.notes_out.write().unwrap();
-                let mut buf  = Vec::with_capacity(8);
-                for (sample, tick) in ticks {
-                    // If a next phrase is enqueued, and we're past the end of the current one,
-                    // break the loop here (FIXME count tick correctly)
-                    if self.next_phrase.is_some() && tick >= phrase.length { break }
-                    // Output events from phrase at appropriate frames of output buffer
-                    let tick = tick % phrase.length;
-                    for message in phrase.notes[tick].iter() {
-                        buf.clear();
-                        let channel = 0.into();
-                        let message = *message;
-                        LiveEvent::Midi { channel, message }.write(&mut buf).unwrap();
-                        output[sample].push(buf.clone());
-                        update_keys(notes_on, &message);
-                    }
+            // Iterator that emits sample (index into output buffer at which to write MIDI event)
+            // paired with pulse (index into phrase from which to take the MIDI event) for each
+            // sample of the output buffer that corresponds to a MIDI pulse.
+            let pulses = self.clock.timebase().pulses_between_samples(sample, sample + samples);
+            // MIDI output buffer that will be copied to the JACK MIDI output ports.
+            let output = &mut self.midi_out_buf;
+            // Buffer for bytes of a MIDI event.
+            let mut mm = Vec::with_capacity(8);
+            // Source phrase from which the MIDI events will be taken.
+            let phrase = phrase.read().unwrap();
+            // Notes active during current chunk.
+            let notes  = &mut self.notes_out.write().unwrap();
+            for (sample, pulse) in pulses {
+                // If a next phrase is enqueued, and we're past the end of the current one,
+                // break the loop here (FIXME count pulse correctly)
+                if self.next_phrase.is_some() && pulse >= phrase.length { break }
+                let pulse = pulse % phrase.length;
+                // Output each MIDI event from phrase at appropriate frames of output buffer:
+                for message in phrase.notes[pulse].iter() {
+                    // Clear output buffer for this MIDI event.
+                    mm.clear();
+                    // TODO: support MIDI channels other than CH1.
+                    let channel = 0.into();
+                    // Serialize MIDI event into message buffer.
+                    LiveEvent::Midi { channel, message: *message }.write(&mut mm).unwrap();
+                    // Append serialized message to output buffer.
+                    output[sample].push(mm.clone());
+                    // Update the list of currently held notes.
+                    update_keys(notes, &message);
                 }
-            }).unwrap()
+            }
         }
-        if let Some((start, ref phrase)) = self.enqueued() {
-            // TODO switch to next phrase and fill in remaining ticks from it
+        // Handle next enqueued phrase, if any:
+        if let Some((start, phrase)) = self.enqueued() {
+            // If it's time to switch to the next phrase:
+            if start <= sample0 {
+                // Samples elapsed since phrase was supposed to start
+                let skipped = sample0 - start;
+                // Switch over to enqueued phrase
+                let started = Instant::from_sample(&self.clock.timebase(), start as f64);
+                self.phrase = Some((started, Some(phrase)));
+                // Unset enqueuement (TODO: where to implement looping?)
+                self.next_phrase = None
+            }
+            // TODO fill in remaining ticks of chunk from next phrase. 
+            // ?? just call self.play(scope) again, since enqueuement is off ???
         }
     }
     fn record (&mut self, scope: &ProcessScope) {
