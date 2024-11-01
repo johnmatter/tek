@@ -189,7 +189,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                 let player = &track.player;
                 let elapsed = if let Some((_, Some(_))) = player.phrase.as_ref() {
                     let elapsed = player.pulses_since_start().unwrap();
-                    let elapsed = clock.timebase().format_beats_1(elapsed);
+                    let elapsed = clock.timebase().format_beats_1_short(elapsed);
                     format!("▎+{elapsed:>}")
                 } else {
                     String::from("▎")
@@ -199,7 +199,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                         let target  = t.pulse().get();
                         let current = clock.instant.pulse().get();
                         if target > current {
-                            let remaining = clock.timebase().format_beats_0(target - current);
+                            let remaining = clock.timebase().format_beats_0_short(target - current);
                             format!("▎-{remaining:>}")
                         } else {
                             String::new()
