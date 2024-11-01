@@ -52,72 +52,74 @@ impl PhrasePlayer {
     fn play (&mut self, scope: &ProcessScope) {
         let sample0 = scope.last_frame_time() as usize;
         let samples = scope.n_frames() as usize;
-        // If no phrase is playing, prepare for switchover immediately
-        let mut next = self.phrase.is_none();
         // Write MIDI events from currently playing phrase (if any) to MIDI output buffer
-        if let (true, Some((started, phrase))) = (self.is_rolling(), &self.phrase) {
-            // First sample to populate. Greater than 0 means that the first
-            // pulse of the phrase falls somewhere in the middle of the chunk.
-            let sample = sample0.saturating_sub(started.sample.get() as usize);
-            // Iterator that emits sample (index into output buffer at which to write MIDI event)
-            // paired with pulse (index into phrase from which to take the MIDI event) for each
-            // sample of the output buffer that corresponds to a MIDI pulse.
-            let pulses = self.clock.timebase().pulses_between_samples(sample, sample + samples);
-            // MIDI output buffer that will be copied to the JACK MIDI output ports.
-            let output = &mut self.midi_out_buf;
-            // Buffer for bytes of a MIDI event.
-            let mut mm = Vec::with_capacity(8);
-            // Notes active during current chunk.
-            let notes  = &mut self.notes_out.write().unwrap();
-            for (sample, pulse) in pulses {
-                // If a next phrase is enqueued, and we're past the end of the current one,
-                // break the loop here (FIXME count pulse correctly)
-                next = self.next_phrase.is_some() && if let Some(ref phrase) = phrase {
-                    pulse >= phrase.read().unwrap().length
-                } else {
-                    true
-                };
-                if next {
-                    break
-                }
-                // If there's a currently playing phrase, output notes from it to buffer:
-                if let Some(ref phrase) = phrase {
-                    // Source phrase from which the MIDI events will be taken.
-                    let phrase = phrase.read().unwrap();
-                    // Current pulse index in source phrase
-                    let pulse  = pulse % phrase.length;
-                    // Output each MIDI event from phrase at appropriate frames of output buffer:
-                    for message in phrase.notes[pulse].iter() {
-                        // Clear output buffer for this MIDI event.
-                        mm.clear();
-                        // TODO: support MIDI channels other than CH1.
-                        let channel = 0.into();
-                        // Serialize MIDI event into message buffer.
-                        LiveEvent::Midi { channel, message: *message }.write(&mut mm).unwrap();
-                        // Append serialized message to output buffer.
-                        output[sample].push(mm.clone());
-                        // Update the list of currently held notes.
-                        update_keys(notes, &message);
+        if self.is_rolling() {
+            // If no phrase is playing, prepare for switchover immediately
+            let mut next = self.phrase.is_none();
+            if let Some((started, phrase)) = &self.phrase {
+                // First sample to populate. Greater than 0 means that the first
+                // pulse of the phrase falls somewhere in the middle of the chunk.
+                let sample = sample0.saturating_sub(started.sample.get() as usize);
+                // Iterator that emits sample (index into output buffer at which to write MIDI event)
+                // paired with pulse (index into phrase from which to take the MIDI event) for each
+                // sample of the output buffer that corresponds to a MIDI pulse.
+                let pulses = self.clock.timebase().pulses_between_samples(sample, sample + samples);
+                // MIDI output buffer that will be copied to the JACK MIDI output ports.
+                let output = &mut self.midi_out_buf;
+                // Buffer for bytes of a MIDI event.
+                let mut mm = Vec::with_capacity(8);
+                // Notes active during current chunk.
+                let notes  = &mut self.notes_out.write().unwrap();
+                for (sample, pulse) in pulses {
+                    // If a next phrase is enqueued, and we're past the end of the current one,
+                    // break the loop here (FIXME count pulse correctly)
+                    next = self.next_phrase.is_some() && if let Some(ref phrase) = phrase {
+                        pulse >= phrase.read().unwrap().length
+                    } else {
+                        true
+                    };
+                    if next {
+                        break
+                    }
+                    // If there's a currently playing phrase, output notes from it to buffer:
+                    if let Some(ref phrase) = phrase {
+                        // Source phrase from which the MIDI events will be taken.
+                        let phrase = phrase.read().unwrap();
+                        // Current pulse index in source phrase
+                        let pulse  = pulse % phrase.length;
+                        // Output each MIDI event from phrase at appropriate frames of output buffer:
+                        for message in phrase.notes[pulse].iter() {
+                            // Clear output buffer for this MIDI event.
+                            mm.clear();
+                            // TODO: support MIDI channels other than CH1.
+                            let channel = 0.into();
+                            // Serialize MIDI event into message buffer.
+                            LiveEvent::Midi { channel, message: *message }.write(&mut mm).unwrap();
+                            // Append serialized message to output buffer.
+                            output[sample].push(mm.clone());
+                            // Update the list of currently held notes.
+                            update_keys(notes, &message);
+                        }
                     }
                 }
             }
-        }
-        // If it's time for the next enqueued phrase, handle it here:
-        if next {
-            if let (true, Some((start_at, phrase))) = (self.is_rolling(), &self.next_phrase) {
-                let start = start_at.sample().get() as usize;
-                // If it's time to switch to the next phrase:
-                if start <= sample0 {
-                    // Samples elapsed since phrase was supposed to start
-                    let skipped = sample0 - start;
-                    // Switch over to enqueued phrase
-                    let started = Instant::from_sample(&self.clock.timebase(), start as f64);
-                    self.phrase = Some((started, phrase.clone()));
-                    // Unset enqueuement (TODO: where to implement looping?)
-                    self.next_phrase = None
+            // If it's time for the next enqueued phrase, handle it here:
+            if next {
+                if let Some((start_at, phrase)) = &self.next_phrase {
+                    let start = start_at.sample().get() as usize;
+                    // If it's time to switch to the next phrase:
+                    if start <= sample0 {
+                        // Samples elapsed since phrase was supposed to start
+                        let skipped = sample0 - start;
+                        // Switch over to enqueued phrase
+                        let started = Instant::from_sample(&self.clock.timebase(), start as f64);
+                        self.phrase = Some((started, phrase.clone()));
+                        // Unset enqueuement (TODO: where to implement looping?)
+                        self.next_phrase = None
+                    }
+                    // TODO fill in remaining ticks of chunk from next phrase.
+                    // ?? just call self.play(scope) again, since enqueuement is off ???
                 }
-                // TODO fill in remaining ticks of chunk from next phrase. 
-                // ?? just call self.play(scope) again, since enqueuement is off ???
             }
         }
     }

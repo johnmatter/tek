@@ -170,15 +170,16 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
             }))?;
             // track titles
             let header = row!((track, w) in tracks.iter().zip(cols.iter().map(|col|col.0))=>{
+                // name and width of track
                 let name  = track.name.read().unwrap();
                 let max_w = w.saturating_sub(1).min(name.len()).max(2);
                 let name  = format!("▎{}", &name[0..max_w]);
                 let name  = TuiStyle::bold(name, true);
-                let input_name = track.player.midi_inputs.get(0)
+                // name of active MIDI input
+                let input = format!("▎>{}", track.player.midi_inputs.get(0)
                     .map(|port|port.short_name())
                     .transpose()?
-                    .unwrap_or("(none)".into());
-                let input = format!("▎>{}", input_name);
+                    .unwrap_or("(none)".into()));
                 col!(name, input)
                     .min_xy(w as u16, track_title_h)
                     .bg(track.color)
@@ -187,6 +188,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
             // track controls
             let footer = row!((track, w) in tracks.iter().zip(cols.iter().map(|col|col.0))=>{
                 let player = &track.player;
+                // beats elapsed
                 let elapsed = if let Some((_, Some(phrase))) = player.phrase.as_ref() {
                     let length  = phrase.read().unwrap().length;
                     let elapsed = player.pulses_since_start().unwrap();
@@ -197,23 +199,24 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                 } else {
                     String::from("▎")
                 };
+                // beats until switchover
                 let until_next = player.next_phrase.as_ref()
                     .map(|(t, _)|{
                         let target  = t.pulse().get();
                         let current = clock.instant.pulse().get();
                         if target > current {
-                            let remaining = clock.timebase().format_beats_0_short(target - current);
-                            format!("▎-{remaining:>}")
+                            let remaining = target - current;
+                            format!("▎-{:>}", clock.timebase().format_beats_0_short(remaining))
                         } else {
                             String::new()
                         }
                     })
                     .unwrap_or(String::from("▎"));
-                let output_name = track.player.midi_outputs.get(0)
+                // name of active MIDI output
+                let output = format!("▎<{}", track.player.midi_outputs.get(0)
                     .map(|port|port.short_name())
                     .transpose()?
-                    .unwrap_or("(none)".into());
-                let output = format!("▎<{}", output_name);
+                    .unwrap_or("(none)".into()));
                 col!(until_next, elapsed, output)
                     .min_xy(w as u16, tracks_footer)
                     .bg(track.color)
