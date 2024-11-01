@@ -5,24 +5,21 @@ pub struct TransportTime {
     pub timebase: Arc<Timebase>,
     /// Current moment in time
     pub instant:  Instant,
+    /// Note quantization factor
+    pub quant:    TimeUnit,
+    /// Launch quantization factor
+    pub sync:     TimeUnit,
     /// Playback state
     pub playing:  RwLock<Option<TransportState>>,
-    /// Note quantization factor
-    pub quant:    AtomicUsize,
-    /// Launch quantization factor
-    pub sync:     AtomicUsize,
 }
-impl PulsePosition<usize> for TransportTime {
-    #[inline] fn pulse (&self) -> usize { self.instant.pulse() }
-    #[inline] fn set_pulse (&self, usec: usize) { self.instant.set_pulse(usec); }
+impl PulsePosition for TransportTime {
+    #[inline] fn pulse (&self) -> &TimeUnit { self.instant.pulse() }
 }
-impl Quantize<usize> for TransportTime {
-    #[inline] fn quant (&self) -> usize { self.quant.load(Ordering::Relaxed) }
-    #[inline] fn set_quant (&self, quant: usize) { self.quant.store(quant, Ordering::Relaxed); }
+impl Quantize for TransportTime {
+    #[inline] fn quant (&self) -> &TimeUnit { &self.quant }
 }
-impl LaunchSync<usize> for TransportTime {
-    #[inline] fn sync (&self) -> usize { self.sync.load(Ordering::Relaxed) }
-    #[inline] fn set_sync (&self, sync: usize) { self.sync.store(sync, Ordering::Relaxed); }
+impl LaunchSync for TransportTime {
+    #[inline] fn sync (&self)  -> &TimeUnit { &self.sync }
 }
 /// Stores and displays time-related state.
 pub struct TransportToolbar<E: Engine> {
@@ -65,7 +62,7 @@ impl<E: Engine> TransportToolbar<E> {
                     Arc::new(TransportTime {
                         playing:  Some(TransportState::Stopped).into(),
                         quant:    24.into(),
-                        sync:     (timebase.ppq() as usize * 4).into(),
+                        sync:     (timebase.ppq().get() * 4.).into(),
                         instant:  Instant::default(),
                         timebase: timebase.into(),
                     })

@@ -20,14 +20,14 @@ impl Content for TransportToolbar<Tui> {
 
             row!(
                 self.focus.wrap(self.focused, TransportToolbarFocus::Bpm, &Outset::X(1u16, {
-                    let bpm = self.clock.timebase.bpm();
+                    let bpm = self.clock.timebase.bpm().get();
                     row! { "BPM ", format!("{}.{:03}", bpm as usize, (bpm * 1000.0) % 1000.0) }
                 })),
                 //let quant = self.focus.wrap(self.focused, TransportToolbarFocus::Quant, &Outset::X(1u16, row! {
                     //"QUANT ", ppq_to_name(self.quant as usize)
                 //})),
                 self.focus.wrap(self.focused, TransportToolbarFocus::Sync, &Outset::X(1u16, row! {
-                    "SYNC ",  pulses_to_name(self.clock.sync() as usize)
+                    "SYNC ",  pulses_to_name(self.clock.sync().get() as usize)
                 }))
             ).align_w().fill_x(),
 

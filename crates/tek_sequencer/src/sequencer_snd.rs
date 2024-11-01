@@ -18,7 +18,7 @@ impl Audio for PhrasePlayer {
             self.reset_midi_out_buf(false /* FIXME where did force-reset come from? */);
         }
         let has_midi_inputs = self.has_midi_inputs();
-        let quant = self.clock.quant();
+        let quant = self.clock.quant().get();
         if let Some((start_frame, phrase)) = self.playing_phrase() {
             // Write chunk of phrase to output
             phrase.read().map(|phrase|{
@@ -58,10 +58,8 @@ impl Audio for PhrasePlayer {
                                     let pulse = self.clock.timebase.samples_to_pulse(
                                         (frame0 + frame - start_frame) as f64
                                     );
-                                    let quantized = (
-                                        pulse / quant as f64
-                                    ).round() as usize * quant;
-                                    let looped = quantized % length;
+                                    let quantized = (pulse / quant).round() * quant;
+                                    let looped = quantized as usize % length;
                                     looped
                                 }, message);
                             }
