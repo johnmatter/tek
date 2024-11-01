@@ -198,8 +198,12 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                     .map(|(t, _)|{
                         let target    = t.pulse().get();
                         let current   = clock.instant.pulse().get();
-                        let remaining = clock.timebase().format_beats(target - current);
-                        format!("▎{remaining:>}")
+                        if target > current {
+                            let remaining = clock.timebase().format_beats_0(target - current);
+                            format!("▎-{remaining:>}")
+                        } else {
+                            String::new()
+                        }
                     })
                     .unwrap_or(String::from("▎"));
                 let output_name = track.player.midi_outputs.get(0)
