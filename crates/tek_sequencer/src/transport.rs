@@ -1,8 +1,6 @@
 use crate::*;
 #[derive(Debug, Default)]
 pub struct TransportTime {
-    /// Current sample sr, tempo, and PPQ.
-    pub timebase: Arc<Timebase>,
     /// Current moment in time
     pub instant:  Instant,
     /// Note quantization factor
@@ -11,6 +9,9 @@ pub struct TransportTime {
     pub sync:     TimeUnit,
     /// Playback state
     pub playing:  RwLock<Option<TransportState>>,
+}
+impl TransportTime {
+    pub fn timebase (&self) -> &Arc<Timebase> { &self.instant.timebase }
 }
 impl PulsePosition for TransportTime {
     #[inline] fn pulse (&self) -> &TimeUnit { self.instant.pulse() }
@@ -58,13 +59,12 @@ impl<E: Engine> TransportToolbar<E> {
             clock: match clock {
                 Some(clock) => clock.clone(),
                 None => {
-                    let timebase = Timebase::default();
+                    let timebase = Arc::new(Timebase::default());
                     Arc::new(TransportTime {
                         playing:  Some(TransportState::Stopped).into(),
                         quant:    24.into(),
                         sync:     (timebase.ppq().get() * 4.).into(),
                         instant:  Instant::default(),
-                        timebase: timebase.into(),
                     })
                 }
             }

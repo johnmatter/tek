@@ -393,7 +393,7 @@ impl PhrasePlayer {
     pub fn enqueue_next   (&mut self, phrase: Option<&Arc<RwLock<Phrase>>>) {
         let start = self.clock.next_launch_pulse();
         self.next_phrase = Some((
-            Instant::from_pulse(&self.clock.timebase, start as f64),
+            Instant::from_pulse(&self.clock.timebase(), start as f64),
             phrase.map(|p|p.clone())
         ));
         self.reset = true;

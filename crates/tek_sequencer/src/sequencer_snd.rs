@@ -26,8 +26,8 @@ impl Audio for PhrasePlayer {
                     let output   = &mut self.midi_out_buf;
                     let notes_on = &mut self.notes_out.write().unwrap();
                     let frame0   = frame0.saturating_sub(start_frame);
-                    let frameN   = frame0 + frames;
-                    let ticks    = self.clock.timebase.pulses_between_samples(frame0, frameN);
+                    let frame_n  = frame0 + frames;
+                    let ticks    = self.clock.timebase().pulses_between_samples(frame0, frame_n);
                     let mut buf  = Vec::with_capacity(8);
                     for (sample, tick) in ticks {
                         let tick = tick % phrase.length;
@@ -55,7 +55,7 @@ impl Audio for PhrasePlayer {
                             if self.monitoring { self.midi_out_buf[frame].push(bytes.to_vec()) }
                             if self.recording {
                                 phrase.record_event({
-                                    let pulse = self.clock.timebase.samples_to_pulse(
+                                    let pulse = self.clock.timebase().samples_to_pulse(
                                         (frame0 + frame - start_frame) as f64
                                     );
                                     let quantized = (pulse / quant).round() * quant;

@@ -24,12 +24,12 @@ impl TransportToolbar<Tui> {
         Ok(Some(true))
     }
     fn handle_bpm (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        let bpm = self.clock.timebase.bpm().get();
+        let bpm = self.clock.timebase().bpm().get();
         match from.event() {
-            key!(KeyCode::Char(',')) => { self.clock.timebase.bpm.set(bpm - 1.0);   },
-            key!(KeyCode::Char('.')) => { self.clock.timebase.bpm.set(bpm + 1.0);   },
-            key!(KeyCode::Char('<')) => { self.clock.timebase.bpm.set(bpm - 0.001); },
-            key!(KeyCode::Char('>')) => { self.clock.timebase.bpm.set(bpm + 0.001); },
+            key!(KeyCode::Char(',')) => { self.clock.timebase().bpm.set(bpm - 1.0);   },
+            key!(KeyCode::Char('.')) => { self.clock.timebase().bpm.set(bpm + 1.0);   },
+            key!(KeyCode::Char('<')) => { self.clock.timebase().bpm.set(bpm - 0.001); },
+            key!(KeyCode::Char('>')) => { self.clock.timebase().bpm.set(bpm + 0.001); },
             _ => return Ok(None)
         }
         Ok(Some(true))
