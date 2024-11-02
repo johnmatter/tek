@@ -2670,6 +2670,8 @@ dependencies = [
  "jack",
  "midly",
  "once_cell",
+ "palette",
+ "rand",
  "ratatui",
  "tek_mixer",
  "tek_sequencer",
@@ -2693,8 +2695,6 @@ dependencies = [
 name = "tek_sequencer"
 version = "0.1.0"
 dependencies = [
- "palette",
- "rand",
  "tek_core",
  "uuid",
 ]
