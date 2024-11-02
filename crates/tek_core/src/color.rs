@@ -36,8 +36,8 @@ impl ItemColor {
         let hi = Okhsl::new( 180.0, 0.5,  0.2);
         UniformOkhsl::new(lo, hi).sample(&mut rng).into()
     }
-    pub fn random_near (base: Self, distance: f32) -> Self {
-        base.mix(Self::random(), distance)
+    pub fn random_near (color: Self, distance: f32) -> Self {
+        color.mix(Self::random(), distance)
     }
     pub fn mix (&self, other: Self, distance: f32) -> Self {
         if distance > 1.0 { panic!("color mixing takes distance between 0.0 and 1.0"); }
@@ -53,6 +53,14 @@ impl From<ItemColor> for ItemColorTriplet {
         dark.saturation  = (dark.saturation * 1.1).min(Okhsl::<f32>::max_saturation());
         dark.lightness   = (dark.lightness  * 0.9).max(Okhsl::<f32>::min_saturation());
         Self { base, light: light.into(), dark: dark.into() }
+    }
+}
+impl ItemColorTriplet {
+    pub fn random () -> Self {
+        ItemColor::random().into()
+    }
+    pub fn random_near (color: Self, distance: f32) -> Self {
+        color.base.mix(ItemColor::random(), distance).into()
     }
 }
 pub fn okhsl_to_rgb (color: Okhsl<f32>) -> Color {

@@ -378,7 +378,7 @@ impl<E: Engine> Arrangement<E> {
             ArrangementFocus::Track(t)   => { self.tracks[t].color = ItemColor::random() },
             ArrangementFocus::Scene(s)   => { self.scenes[s].color = ItemColor::random() },
             ArrangementFocus::Clip(t, s) => if let Some(phrase) = &self.scenes[s].clips[t] {
-                phrase.write().unwrap().color = ItemColor::random();
+                phrase.write().unwrap().color = ItemColorTriplet::random();
             }
         }
     }

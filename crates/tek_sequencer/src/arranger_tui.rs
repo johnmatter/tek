@@ -236,7 +236,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                         let name = format!("{}", name);
                         let max_w = name.len().min((w as usize).saturating_sub(2));
                         add(&name.as_str()[0..max_w].push_x(1).fixed_x(w))?;
-                        color = (phrase as &Arc<RwLock<Phrase>>).read().unwrap().color.rgb;
+                        color = (phrase as &Arc<RwLock<Phrase>>).read().unwrap().color.base.rgb;
                     },
                     _ => {}
                 };
