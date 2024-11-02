@@ -107,7 +107,7 @@ pub struct PhraseEditor<E: Engine> {
     /// Notes currently held at output
     pub notes_out: Arc<RwLock<[bool; 128]>>,
     /// Current position of global playhead
-    pub now:       Arc<AtomicUsize>,
+    pub now:       Arc<Pulse>,
     /// Width of notes area at last render
     pub width:     AtomicUsize,
     /// Height of notes area at last render
