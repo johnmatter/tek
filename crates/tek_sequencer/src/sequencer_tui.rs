@@ -32,8 +32,7 @@ impl Content for PhrasePool<Tui> {
                     if *focused && i == *phrase { row2 = format!("{row2}▄"); }
                 };
                 let row2 = TuiStyle::bold(row2, true);
-                let bg   = if i == self.phrase { color.base } else { color.light };
-                add(&col!(row1, row2).fill_x().bg(bg.rgb))?;
+                add(&col!(row1, row2).fill_x().bg(color.base.rgb))?;
                 Ok(if *focused && i == self.phrase { add(&CORNERS)?; })
             })
         );
