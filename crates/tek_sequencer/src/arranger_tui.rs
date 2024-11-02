@@ -41,8 +41,9 @@ impl Content for ArrangerStatusBar {
         let commands = match self {
             Self::ArrangementMix => command(&[
                 ["", "c",     "olor"],
-                ["", ",.",    "resize"],
+                ["", "<>",    "resize"],
                 ["", "+-",    "zoom"],
+                ["", "n",     "ame/number"],
                 ["", "Enter", " stop all"],
             ]),
             Self::ArrangementClip => command(&[
