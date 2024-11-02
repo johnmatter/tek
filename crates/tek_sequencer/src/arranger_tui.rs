@@ -149,7 +149,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
             let any_size = |_|Ok(Some([0,0]));
             // column separators
             add(&CustomWidget::new(any_size, move|to: &mut TuiOutput|{
-                let style = Some(Style::default().fg(COLOR_SEPARATOR));
+                let style = Some(Style::default().fg(Color::Rgb(0, 0, 0)));
                 Ok(for x in cols.iter().map(|col|col.1) {
                     let x = scene_title_w + to.area().x() + x as u16;
                     for y in to.area().y()..to.area().y2() { to.blit(&"▎", x, y, style); }
@@ -164,7 +164,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                         if x < to.buffer.area.x && y < to.buffer.area.y {
                             let cell = to.buffer.get_mut(x, y);
                             cell.modifier = Modifier::UNDERLINED;
-                            cell.underline_color = COLOR_SEPARATOR;
+                            cell.underline_color = Color::Rgb(0, 0, 0);
                         }
                     }
                 })

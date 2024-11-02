@@ -2,6 +2,8 @@ use crate::*;
 use std::iter::Iterator;
 
 pub const DEFAULT_PPQ: f64 = 96.0;
+/// FIXME: remove this and use PPQ from timebase everywhere:
+pub const PPQ: usize = 96;
 
 /// A unit of time, represented as an atomic 64-bit float.
 ///
