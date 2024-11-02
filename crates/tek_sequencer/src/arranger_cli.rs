@@ -33,7 +33,7 @@ impl ArrangerCli {
         for i in 0..self.tracks {
             let _track = arrangement.track_add(
                 None,
-                Some(okhsl_to_rgb(track_color_1.mix(track_color_2, i as f32 / self.tracks as f32)))
+                Some(track_color_1.mix(track_color_2, i as f32 / self.tracks as f32).into())
             )?;
         }
         let scene_color_1 = random_okhsl();
@@ -41,7 +41,7 @@ impl ArrangerCli {
         for i in 0..self.scenes {
             let _scene = arrangement.scene_add(
                 None,
-                Some(okhsl_to_rgb(scene_color_1.mix(scene_color_2, i as f32 / self.scenes as f32)))
+                Some(scene_color_1.mix(scene_color_2, i as f32 / self.scenes as f32).into())
             )?;
         }
         let arranger = Arc::new(RwLock::new(Arranger::new(

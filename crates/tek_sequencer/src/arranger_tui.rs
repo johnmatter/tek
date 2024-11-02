@@ -182,7 +182,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                     .unwrap_or("(none)".into()));
                 col!(name, input)
                     .min_xy(w as u16, track_title_h)
-                    .bg(track.color)
+                    .bg(track.color.rgb)
                     .push_x(scene_title_w)
             });
             // track controls
@@ -219,7 +219,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                     .unwrap_or("(none)".into()));
                 col!(until_next, elapsed, output)
                     .min_xy(w as u16, tracks_footer)
-                    .bg(track.color)
+                    .bg(track.color.rgb)
                     .push_x(scene_title_w)
             });
             // scene titles
@@ -236,7 +236,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                         let name = format!("{}", name);
                         let max_w = name.len().min((w as usize).saturating_sub(2));
                         add(&name.as_str()[0..max_w].push_x(1).fixed_x(w))?;
-                        color = (phrase as &Arc<RwLock<Phrase>>).read().unwrap().color;
+                        color = (phrase as &Arc<RwLock<Phrase>>).read().unwrap().color.rgb;
                     },
                     _ => {}
                 };
@@ -250,7 +250,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                     let playing = scene.is_playing(tracks);
                     Stack::right(move |add| {
                         // scene title:
-                        add(&scene_name(scene, playing, height).bg(scene.color))?;
+                        add(&scene_name(scene, playing, height).bg(scene.color.rgb))?;
                         // clip per track:
                         Ok(for (track, w) in cols.iter().map(|col|col.0).enumerate() {
                             add(&scene_clip(scene, track, w as u16, height))?;
@@ -308,7 +308,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                     else { area.clip_w(scene_title_w).clip_h(track_title_h) }, &CORNERS)?
                 })
             }))
-        }).bg(bg);//.grow_y(1);//.border(border);
+        }).bg(bg.rgb);//.grow_y(1);//.border(border);
         let color = if self.0.focused {Color::Rgb(150, 160, 90)} else {Color::Rgb(120, 130, 100)};
         let size  = format!("{}x{}", self.0.size.w(), self.0.size.h());
         let lower_right = TuiStyle::fg(size, color).pull_x(1).align_se().fill_xy();
