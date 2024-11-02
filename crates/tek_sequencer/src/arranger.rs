@@ -160,6 +160,7 @@ impl<E: Engine> Arranger<E> {
         }
         self.show_phrase();
         self.focus(ArrangerFocus::PhraseEditor);
+        self.editor.entered = true;
     }
     /// Rename the selected track, scene, or clip
     pub fn rename_selected (&mut self) {

@@ -134,8 +134,8 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
         let scenes        = state.scenes.as_ref();
         let bg            = state.color;
         let clip_bg       = Color::Rgb(40, 50, 30);
-        let border_hi     = Color::Rgb(100, 110, 40);
-        let border_lo     = Color::Rgb(70, 80, 50);
+        //let border_hi     = Color::Rgb(100, 110, 40);
+        //let border_lo     = Color::Rgb(70, 80, 50);
         //let border_bg     = Color::Rgb(40, 50, 30);
         //let border_fg     = if self.0.focused { border_hi } else { border_lo };
         //let border        = Lozenge(Style::default().bg(border_bg).fg(border_fg));
@@ -334,9 +334,7 @@ impl<'a> Content for HorizontalArranger<'a, Tui> {
             focused.then_some(Background(Color::Rgb(40, 50, 30))),
             row!(
                 // name
-                CustomWidget::new(|_|{
-                    todo!()
-                }, |_: &mut TuiOutput|{
+                CustomWidget::new(|_|{todo!()}, |_: &mut TuiOutput|{
                     todo!()
                     //let Self(tracks, selected) = self;
                     //let yellow = Some(Style::default().yellow().bold().not_dim());
@@ -360,9 +358,7 @@ impl<'a> Content for HorizontalArranger<'a, Tui> {
                     //Ok(Some(area))
                 }),
                 // monitor
-                CustomWidget::new(|_|{
-                    todo!()
-                }, |_: &mut TuiOutput|{
+                CustomWidget::new(|_|{todo!()}, |_: &mut TuiOutput|{
                     todo!()
                     //let Self(tracks) = self;
                     //let mut area = to.area();
@@ -387,9 +383,7 @@ impl<'a> Content for HorizontalArranger<'a, Tui> {
                     //Ok(Some(area))
                 }),
                 // record
-                CustomWidget::new(|_|{
-                    todo!()
-                }, |_: &mut TuiOutput|{
+                CustomWidget::new(|_|{todo!()}, |_: &mut TuiOutput|{
                     todo!()
                     //let Self(tracks) = self;
                     //let mut area = to.area();
@@ -414,9 +408,7 @@ impl<'a> Content for HorizontalArranger<'a, Tui> {
                     //Ok(Some(area))
                 }),
                 // overdub
-                CustomWidget::new(|_|{
-                    todo!()
-                }, |_: &mut TuiOutput|{
+                CustomWidget::new(|_|{todo!()}, |_: &mut TuiOutput|{
                     todo!()
                     //let Self(tracks) = self;
                     //let mut area = to.area();
@@ -444,9 +436,7 @@ impl<'a> Content for HorizontalArranger<'a, Tui> {
                     //Ok(Some(area))
                 }),
                 // erase
-                CustomWidget::new(|_|{
-                    todo!()
-                }, |_: &mut TuiOutput|{
+                CustomWidget::new(|_|{todo!()}, |_: &mut TuiOutput|{
                     todo!()
                     //let Self(tracks) = self;
                     //let mut area = to.area();
@@ -469,9 +459,7 @@ impl<'a> Content for HorizontalArranger<'a, Tui> {
                     //Ok(Some(area))
                 }),
                 // gain
-                CustomWidget::new(|_|{
-                    todo!()
-                }, |_: &mut TuiOutput|{
+                CustomWidget::new(|_|{todo!()}, |_: &mut TuiOutput|{
                     todo!()
                     //let Self(tracks) = self;
                     //let mut area = to.area();
@@ -494,9 +482,7 @@ impl<'a> Content for HorizontalArranger<'a, Tui> {
                     //Ok(Some(area))
                 }),
                 // scenes
-                CustomWidget::new(|_|{
-                    todo!()
-                }, |to: &mut TuiOutput|{
+                CustomWidget::new(|_|{todo!()}, |to: &mut TuiOutput|{
                     let Arrangement { scenes, selected, .. } = self.0;
                     let area = to.area();
                     let mut x2 = 0;
