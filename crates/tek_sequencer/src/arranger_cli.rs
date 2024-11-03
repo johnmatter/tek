@@ -19,43 +19,37 @@ pub struct ArrangerCli {
 impl ArrangerCli {
     /// Run the arranger TUI from CLI arguments.
     fn run (&self) -> Usually<()> {
-        let jack            = Client::new("tek_arranger", ClientOptions::NO_START_SERVER)?.0;
-        let jack            = JackClient::Inactive(jack);
-        let transport       = TransportToolbar::new(None, Some(jack.transport()));
-        let phrases         = Arc::new(RwLock::new(PhrasePool::new()));
-        let mut arrangement = Arrangement::new(&jack, &transport.clock, "", &phrases);
-        let transport       = Arc::new(RwLock::new(transport));
-        if let Some(name) = self.name.as_ref() {
-            *arrangement.name.write().unwrap() = name.clone();
-        }
-        let track_color_1 = ItemColor::random();
-        let track_color_2 = ItemColor::random();
-        for i in 0..self.tracks {
-            let _track = arrangement.track_add(
-                None,
-                Some(track_color_1.mix(track_color_2, i as f32 / self.tracks as f32))
-            )?;
-        }
-        let scene_color_1 = ItemColor::random();
-        let scene_color_2 = ItemColor::random();
-        for i in 0..self.scenes {
-            let _scene = arrangement.scene_add(
-                None,
-                Some(scene_color_1.mix(scene_color_2, i as f32 / self.scenes as f32))
-            )?;
-        }
-        let arranger = Arc::new(RwLock::new(Arranger::new(
-            self.transport.then_some(transport),
-            arrangement,
-            phrases,
-        )));
-        let jack = jack.activate(&arranger.clone(), Arranger::callback)?;
-        let jack = Some(jack.into());
-        if let Some(ref transport) = arranger.read().unwrap().transport {
-            transport.write().unwrap().jack = jack.clone();
-        }
-        arranger.write().unwrap().jack = jack.clone();
-        Tui::run(arranger)?;
+        Tui::run(JackClient::new("tek_arranger")?.activate_with(|jack|{
+            let transport       = TransportToolbar::new(jack, None);
+            let phrases         = Arc::new(RwLock::new(PhrasePool::new()));
+            let mut arrangement = Arrangement::new(&jack, &transport.clock, "", &phrases);
+            let transport       = Arc::new(RwLock::new(transport));
+            if let Some(name) = self.name.as_ref() {
+                *arrangement.name.write().unwrap() = name.clone();
+            }
+            let track_color_1 = ItemColor::random();
+            let track_color_2 = ItemColor::random();
+            for i in 0..self.tracks {
+                let _track = arrangement.track_add(
+                    None,
+                    Some(track_color_1.mix(track_color_2, i as f32 / self.tracks as f32))
+                )?;
+            }
+            let scene_color_1 = ItemColor::random();
+            let scene_color_2 = ItemColor::random();
+            for i in 0..self.scenes {
+                let _scene = arrangement.scene_add(
+                    None,
+                    Some(scene_color_1.mix(scene_color_2, i as f32 / self.scenes as f32))
+                )?;
+            }
+            Ok(Arranger::new(
+                jack,
+                self.transport.then_some(transport),
+                arrangement,
+                phrases,
+            ))
+        })?)?;
         Ok(())
     }
 }

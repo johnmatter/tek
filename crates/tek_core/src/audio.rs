@@ -36,12 +36,12 @@ impl JackClient {
     }
     pub fn activate_with <T: Audio + 'static> (
         self,
-        init: impl FnOnce(&Arc<RwLock<JackClient>>)->T
+        init: impl FnOnce(&Arc<RwLock<JackClient>>)->Usually<T>
     )
         -> Usually<Arc<RwLock<T>>>
     {
         let client = Arc::new(RwLock::new(self));
-        let target = Arc::new(RwLock::new(init(&client)));
+        let target = Arc::new(RwLock::new(init(&client)?));
         let event  = Box::new(move|_|{/*TODO*/}) as Box<dyn Fn(JackEvent) + Send + Sync>;
         let events = Notifications(event);
         let frame  = Box::new({
