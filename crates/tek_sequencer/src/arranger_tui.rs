@@ -100,7 +100,7 @@ impl Content for ArrangerStatusBar {
             _ => command(&[])
         };
         //let commands = commands.iter().reduce(String::new(), |s, (a, b, c)| format!("{s} {a}{b}{c}"));
-        row!(mode, commands)
+        row!(mode, commands).fill_x().bg(Color::Rgb(28, 35, 25))
     }
 }
 fn command (commands: &[[impl Widget<Engine = Tui>;3]]) -> impl Widget<Engine = Tui> + '_ {
