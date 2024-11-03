@@ -155,9 +155,9 @@ impl<E: Engine> Arranger<E> {
     }
     pub fn next_color (&self) -> ItemColor {
         if let ArrangementFocus::Clip(track, scene) = self.arrangement.selected {
-            let track_color  = self.arrangement.tracks[track].color;
-            let scene_color  = self.arrangement.scenes[scene].color;
-            track_color.mix(scene_color, 0.5).mix(ItemColor::random(), 0.25)
+            let track_color = self.arrangement.tracks[track].color;
+            let scene_color = self.arrangement.scenes[scene].color;
+            track_color.mix(scene_color, 0.5).mix(ItemColor::random(), 0.5)
         } else {
             panic!("could not compute next color")
         }

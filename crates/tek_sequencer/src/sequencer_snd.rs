@@ -48,11 +48,11 @@ impl PhrasePlayer {
     /// Clear the section of the output buffer that we will be using,
     /// emitting "all notes off" at start of buffer if requested.
     fn clear (&mut self, scope: &ProcessScope, force_reset: bool) {
-        for frame in &mut self.midi_out_buf[0..scope.n_frames() as usize] {
+        for frame in &mut self.midi_chunk[0..scope.n_frames() as usize] {
             frame.clear();
         }
         if self.reset || force_reset {
-            all_notes_off(&mut self.midi_out_buf); self.reset = false;
+            all_notes_off(&mut self.midi_chunk); self.reset = false;
         }
     }
     fn play (&mut self, scope: &ProcessScope) -> bool {
@@ -74,9 +74,7 @@ impl PhrasePlayer {
                 // sample of the output buffer that corresponds to a MIDI pulse.
                 let pulses = self.clock.timebase().pulses_between_samples(sample, sample + samples);
                 // MIDI output buffer that will be copied to the JACK MIDI output ports.
-                let output = &mut self.midi_out_buf;
-                // Buffer for bytes of a MIDI event.
-                let mut mm = Vec::with_capacity(8);
+                let output = &mut self.midi_chunk;
                 // Notes active during current chunk.
                 let notes  = &mut self.notes_out.write().unwrap();
                 for (sample, pulse) in pulses {
@@ -99,13 +97,13 @@ impl PhrasePlayer {
                         // Output each MIDI event from phrase at appropriate frames of output buffer:
                         for message in phrase.notes[pulse].iter() {
                             // Clear output buffer for this MIDI event.
-                            mm.clear();
+                            self.midi_note.clear();
                             // TODO: support MIDI channels other than CH1.
                             let channel = 0.into();
                             // Serialize MIDI event into message buffer.
-                            LiveEvent::Midi { channel, message: *message }.write(&mut mm).unwrap();
+                            LiveEvent::Midi { channel, message: *message }.write(&mut self.midi_note).unwrap();
                             // Append serialized message to output buffer.
-                            output[sample].push(mm.clone());
+                            output[sample].push(self.midi_note.clone());
                             // Update the list of currently held notes.
                             update_keys(notes, &message);
                         }
@@ -135,6 +133,9 @@ impl PhrasePlayer {
                 }
                 // TODO fill in remaining ticks of chunk from next phrase.
                 // ?? just call self.play(scope) again, since enqueuement is off ???
+                self.play(scope);
+                // ?? or must it be with modified scope ??
+                // likely not because start time etc
             }
         }
     }
@@ -150,7 +151,7 @@ impl PhrasePlayer {
                 for (sample, event, bytes) in parse_midi_input(input.iter(scope)) {
                     if let LiveEvent::Midi { message, .. } = event {
                         if self.monitoring {
-                            self.midi_out_buf[sample].push(bytes.to_vec())
+                            self.midi_chunk[sample].push(bytes.to_vec())
                         }
                         if self.recording {
                             if let Some(phrase) = phrase {
@@ -179,7 +180,7 @@ impl PhrasePlayer {
         for input in self.midi_inputs.iter() {
             for (sample, event, bytes) in parse_midi_input(input.iter(scope)) {
                 if let LiveEvent::Midi { message, .. } = event {
-                    self.midi_out_buf[sample].push(bytes.to_vec());
+                    self.midi_chunk[sample].push(bytes.to_vec());
                     update_keys(&mut notes_in, &message);
                 }
             }
@@ -189,7 +190,7 @@ impl PhrasePlayer {
         let samples = scope.n_frames() as usize;
         for port in self.midi_outputs.iter_mut() {
             let writer = &mut port.writer(scope);
-            let output = &self.midi_out_buf;
+            let output = &self.midi_chunk;
             for time in 0..samples {
                 for event in output[time].iter() {
                     writer.write(&RawMidi { time: time as u32, bytes: &event })
