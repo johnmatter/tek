@@ -42,7 +42,7 @@ impl Plugin<Tui> {
     }
 }
 
-impl<E> Audio for Plugin<E> {
+impl<E: Send + Sync> Audio for Plugin<E> {
     fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
         match self.plugin.as_mut() {
             Some(PluginKind::LV2(LV2Plugin {

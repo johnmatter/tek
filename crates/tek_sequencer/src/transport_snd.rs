@@ -1,10 +1,10 @@
 use crate::*;
 impl<E: Engine> Audio for TransportToolbar<E> {
     fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
-        let times      = scope.cycle_times().unwrap();
+        let times       = scope.cycle_times().unwrap();
         let CycleTimes { current_frames, current_usecs, next_usecs: _, period_usecs: _ } = times;
         let _chunk_size = scope.n_frames() as usize;
-        let transport  = self.transport.as_ref().unwrap().query().unwrap();
+        let transport   = self.transport.query().unwrap();
         self.clock.current.sample.set(transport.pos.frame() as f64);
         let mut playing = self.clock.playing.write().unwrap();
         let mut started = self.clock.started.write().unwrap();

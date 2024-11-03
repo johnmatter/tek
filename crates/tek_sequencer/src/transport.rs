@@ -26,14 +26,14 @@ impl TransportTime {
 /// Stores and displays time-related state.
 pub struct TransportToolbar<E: Engine> {
     _engine: PhantomData<E>,
+    /// JACK client handle (needs to not be dropped for standalone mode to work).
+    pub jack:      Arc<RwLock<JackClient>>,
+    /// JACK transport handle.
+    pub transport: Transport,
     /// Current sample rate, tempo, and PPQ.
     pub clock:     Arc<TransportTime>,
     /// Enable metronome?
     pub metronome: bool,
-    /// JACK client handle (needs to not be dropped for standalone mode to work).
-    pub jack:      Option<Arc<JackClient>>,
-    /// JACK transport handle.
-    pub transport: Option<Transport>,
     /// Whether the toolbar is focused
     pub focused:   bool,
     /// Which part of the toolbar is focused
@@ -43,17 +43,14 @@ pub struct TransportToolbar<E: Engine> {
 #[derive(Clone, Copy, PartialEq)]
 pub enum TransportToolbarFocus { Bpm, Sync, PlayPause, Clock, Quant, }
 impl<E: Engine> TransportToolbar<E> {
-    pub fn new (
-        clock:     Option<&Arc<TransportTime>>,
-        transport: Option<Transport>,
-    ) -> Self {
+    pub fn new (jack: &Arc<RwLock<JackClient>>, clock: Option<&Arc<TransportTime>>) -> Self {
         Self {
             _engine:   Default::default(),
             focused:   false,
             focus:     TransportToolbarFocus::PlayPause,
             metronome: false,
-            jack:      None,
-            transport,
+            transport: jack.read().unwrap().transport(),
+            jack:      jack.clone(),
             clock: match clock {
                 Some(clock) => clock.clone(),
                 None => {
@@ -70,16 +67,15 @@ impl<E: Engine> TransportToolbar<E> {
         }
     }
     pub fn toggle_play (&mut self) -> Usually<()> {
-        let transport = self.transport.as_ref().unwrap();
         let playing = self.clock.playing.read().unwrap().expect("1st sample has not been processed yet");
         let playing = match playing {
             TransportState::Stopped => {
-                transport.start()?;
+                self.transport.start()?;
                 Some(TransportState::Starting)
             },
             _ => {
-                transport.stop()?;
-                transport.locate(0)?;
+                self.transport.stop()?;
+                self.transport.locate(0)?;
                 Some(TransportState::Stopped)
             },
         };
