@@ -23,7 +23,7 @@ impl ArrangerCli {
         let jack            = JackClient::Inactive(jack);
         let transport       = TransportToolbar::new(None, Some(jack.transport()));
         let phrases         = Arc::new(RwLock::new(PhrasePool::new()));
-        let mut arrangement = Arrangement::new(&transport.clock, "", &phrases);
+        let mut arrangement = Arrangement::new(&jack, &transport.clock, "", &phrases);
         let transport       = Arc::new(RwLock::new(transport));
         if let Some(name) = self.name.as_ref() {
             *arrangement.name.write().unwrap() = name.clone();

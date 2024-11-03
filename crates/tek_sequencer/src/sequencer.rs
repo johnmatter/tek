@@ -391,7 +391,10 @@ impl Default for Phrase {
 impl PartialEq for Phrase { fn eq (&self, other: &Self) -> bool { self.uuid == other.uuid } }
 impl Eq for Phrase {}
 impl PhrasePlayer {
-    pub fn new (clock: &Arc<TransportTime>) -> Self {
+    pub fn new (
+        jack:  &Arc<JackClient>,
+        clock: &Arc<TransportTime>
+    ) -> Self {
         Self {
             clock:        clock.clone(),
             phrase:       None,
