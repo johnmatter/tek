@@ -128,21 +128,16 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
         let Self(state, factor) = self;
-        let cols          = state.track_widths();
-        let rows          = Scene::ppqs(state.scenes.as_slice(), *factor);
-        let tracks        = state.tracks.as_ref() as &[ArrangementTrack];
-        let scenes        = state.scenes.as_ref();
-        let bg            = state.color;
-        let clip_bg       = Color::Rgb(40, 50, 30);
-        //let border_hi     = Color::Rgb(100, 110, 40);
-        //let border_lo     = Color::Rgb(70, 80, 50);
-        //let border_bg     = Color::Rgb(40, 50, 30);
-        //let border_fg     = if self.0.focused { border_hi } else { border_lo };
-        //let border        = Lozenge(Style::default().bg(border_bg).fg(border_fg));
-        let track_title_h = 3u16;//5u16;
-        let scene_title_w = 3 + Scene::longest_name(scenes) as u16; // x of 1st track
-        let clock         = &self.0.clock;
-        let arrangement   = Layers::new(move |add|{
+        let tracks   = state.tracks.as_ref() as &[ArrangementTrack];
+        let scenes   = state.scenes.as_ref();
+        let cols     = state.track_widths();
+        let rows     = Scene::ppqs(scenes, *factor);
+        let bg       = state.color;
+        let clip_bg  = Color::Rgb(40, 50, 30);
+        let header_h = 3u16;//5u16;
+        let scenes_w = 3 + Scene::longest_name(scenes) as u16; // x of 1st track
+        let clock    = &self.0.clock;
+        let arrangement = Layers::new(move |add|{
             let rows: &[(usize, usize)] = rows.as_ref();
             let cols: &[(usize, usize)] = cols.as_ref();
             let any_size = |_|Ok(Some([0,0]));
@@ -150,7 +145,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
             add(&CustomWidget::new(any_size, move|to: &mut TuiOutput|{
                 let style = Some(Style::default().fg(Color::Rgb(0, 0, 0)));
                 Ok(for x in cols.iter().map(|col|col.1) {
-                    let x = scene_title_w + to.area().x() + x as u16;
+                    let x = scenes_w + to.area().x() + x as u16;
                     for y in to.area().y()..to.area().y2() { to.blit(&"▎", x, y, style); }
                 })
             }))?;
@@ -176,11 +171,6 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                 let max_w  = w.saturating_sub(1).min(name.len()).max(2);
                 let name   = format!("▎{}", &name[0..max_w]);
                 let name   = TuiStyle::bold(name, true);
-                // name of active MIDI input
-                let input = format!("▎>{}", track.player.midi_inputs.get(0)
-                    .map(|port|port.short_name())
-                    .transpose()?
-                    .unwrap_or("(none)".into()));
                 // beats elapsed
                 let elapsed = if let Some((_, Some(phrase))) = player.phrase.as_ref() {
                     let length  = phrase.read().unwrap().length;
@@ -193,33 +183,36 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                     String::from("▎")
                 };
                 // beats until switchover
-                let until_next = player.next_phrase.as_ref()
-                    .map(|(t, _)|{
-                        let target  = t.pulse.get();
-                        let current = clock.current.pulse.get();
-                        if target > current {
-                            let remaining = target - current;
-                            format!("▎-{:>}", clock.timebase().format_beats_0_short(remaining))
-                        } else {
-                            String::new()
-                        }
-                    })
-                    .unwrap_or(String::from("▎"));
+                let until_next = player.next_phrase.as_ref().map(|(t, _)|{
+                    let target  = t.pulse.get();
+                    let current = clock.current.pulse.get();
+                    if target > current {
+                        let remaining = target - current;
+                        format!("▎-{:>}", clock.timebase().format_beats_0_short(remaining))
+                    } else {
+                        String::new()
+                    }
+                }).unwrap_or(String::from("▎"));
+                // name of active MIDI input
+                let input = format!("▎>{}", track.player.midi_inputs.get(0)
+                    .map(|port|port.short_name())
+                    .transpose()?
+                    .unwrap_or("(none)".into()));
                 // name of active MIDI output
                 let output = format!("▎<{}", track.player.midi_outputs.get(0)
                     .map(|port|port.short_name())
                     .transpose()?
                     .unwrap_or("(none)".into()));
                 col!(name, /*input, output,*/ until_next, elapsed)
-                    .min_xy(w as u16, track_title_h)
+                    .min_xy(w as u16, header_h)
                     .bg(track.color.rgb)
-                    .push_x(scene_title_w)
+                    .push_x(scenes_w)
             });
             // scene titles
             let scene_name = |scene, playing: bool, height|row!(
                 if playing { "▶ " } else { "  " },
                 TuiStyle::bold((scene as &Scene).name.read().unwrap().as_str(), true),
-            ).fixed_xy(scene_title_w, height);
+            ).fixed_xy(scenes_w, height);
             // scene clips
             let scene_clip = |scene, track: usize, w: u16, h: u16|Layers::new(move |add|{
                 let mut bg = clip_bg;
@@ -256,7 +249,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                         })
                     }).fixed_y(height)
                 }
-            ).fixed_y((self.0.size.h() as u16).saturating_sub(track_title_h));
+            ).fixed_y((self.0.size.h() as u16).saturating_sub(header_h));
             // full grid with header and footer
             add(&col!(header, content))?;
             // cursor
@@ -265,16 +258,16 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                 let focused  = state.focused;
                 let selected = state.selected;
                 let get_track_area = |t: usize| [
-                    scene_title_w + area.x() + cols[t].1 as u16, area.y(),
+                    scenes_w + area.x() + cols[t].1 as u16, area.y(),
                     cols[t].0 as u16, area.h(),
                 ];
                 let get_scene_area = |s: usize| [
-                    area.x(), track_title_h + area.y() + (rows[s].1 / PPQ) as u16,
+                    area.x(), header_h + area.y() + (rows[s].1 / PPQ) as u16,
                     area.w(), (rows[s].0 / PPQ) as u16
                 ];
                 let get_clip_area = |t: usize, s: usize| [
-                    scene_title_w + area.x() + cols[t].1 as u16,
-                    track_title_h + area.y() + (rows[s].1/PPQ) as u16,
+                    scenes_w + area.x() + cols[t].1 as u16,
+                    header_h + area.y() + (rows[s].1/PPQ) as u16,
                     cols[t].0 as u16,
                     (rows[s].0 / PPQ) as u16
                 ];
@@ -302,9 +295,9 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                 }
                 Ok(if focused {
                     to.render_in(if let Some(clip_area) = clip_area { clip_area }
-                    else if let Some(track_area) = track_area { track_area.clip_h(track_title_h) }
-                    else if let Some(scene_area) = scene_area { scene_area.clip_w(scene_title_w) }
-                    else { area.clip_w(scene_title_w).clip_h(track_title_h) }, &CORNERS)?
+                    else if let Some(track_area) = track_area { track_area.clip_h(header_h) }
+                    else if let Some(scene_area) = scene_area { scene_area.clip_w(scenes_w) }
+                    else { area.clip_w(scenes_w).clip_h(header_h) }, &CORNERS)?
                 })
             }))
         }).bg(bg.rgb);//.grow_y(1);//.border(border);

@@ -10,7 +10,17 @@ push:
 fpush:
   git push -fu codeberg main
   git push -fu origin main
+transport:
+  cargo run --bin tek_transport
 arranger:
   cargo run --bin tek_arranger
 sequencer:
   cargo run --bin tek_sequencer
+mixer:
+  cargo run --bin tek_mixer
+track:
+  cargo run --bin tek_track
+sampler:
+  cargo run --bin tek_sampler
+plugin:
+  cargo run --bin tek_plugin

@@ -19,16 +19,16 @@ path = "src/lib.rs"
 
 [[bin]]
 name = "tek_mixer"
-path = "src/mixer_main.rs"
+path = "src/mixer_cli.rs"
 
 [[bin]]
 name = "tek_track"
-path = "src/track_main.rs"
+path = "src/track_cli.rs"
 
 [[bin]]
 name = "tek_sampler"
-path = "src/sampler_main.rs"
+path = "src/sampler_cli.rs"
 
 [[bin]]
 name = "tek_plugin"
-path = "src/plugin_main.rs"
+path = "src/plugin_cli.rs"
