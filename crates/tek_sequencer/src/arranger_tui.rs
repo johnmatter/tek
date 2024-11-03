@@ -139,7 +139,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
         //let border_bg     = Color::Rgb(40, 50, 30);
         //let border_fg     = if self.0.focused { border_hi } else { border_lo };
         //let border        = Lozenge(Style::default().bg(border_bg).fg(border_fg));
-        let track_title_h = 5u16;
+        let track_title_h = 3u16;//5u16;
         let scene_title_w = 3 + Scene::longest_name(scenes) as u16; // x of 1st track
         let clock         = &self.0.clock;
         let arrangement   = Layers::new(move |add|{
@@ -210,7 +210,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                     .map(|port|port.short_name())
                     .transpose()?
                     .unwrap_or("(none)".into()));
-                col!(name, input, output, until_next, elapsed)
+                col!(name, /*input, output,*/ until_next, elapsed)
                     .min_xy(w as u16, track_title_h)
                     .bg(track.color.rgb)
                     .push_x(scene_title_w)
@@ -230,14 +230,11 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                         let max_w = name.len().min((w as usize).saturating_sub(2));
                         let color = phrase.read().unwrap().color;
                         add(&name.as_str()[0..max_w].push_x(1).fixed_x(w))?;
-                        bg = if let Some((_, Some(ref playing))) = track.player.phrase {
+                        bg = color.dark.rgb;
+                        if let Some((_, Some(ref playing))) = track.player.phrase {
                             if *playing.read().unwrap() == *phrase.read().unwrap() {
-                                color.light.rgb
-                            } else {
-                                color.dark.rgb
+                                bg = color.light.rgb
                             }
-                        } else {
-                            color.dark.rgb
                         };
                     },
                     _ => {}

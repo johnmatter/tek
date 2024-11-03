@@ -26,7 +26,7 @@ impl SequencerCli {
                 phrases:      Arc::new(RwLock::new(PhrasePool::new())),
                 editor:       PhraseEditor::new(),
                 clock:        transport.clock.clone(),
-                player:       PhrasePlayer::new(jack, &transport.clock),
+                player:       PhrasePlayer::new(jack, &transport.clock, "tek_sequencer")?,
                 transport:    self.transport.then_some(Arc::new(RwLock::new(transport))),
             };
             if let Some(_) = self.name.as_ref() {

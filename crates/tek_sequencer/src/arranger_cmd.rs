@@ -4,16 +4,16 @@ impl Handle<Tui> for Arranger<Tui> {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
         if !self.handle_focused(from)?.unwrap_or(false) {
             match from.event() {
-                key!(KeyCode::Tab)           => { self.focus_next();      },
-                key!(Shift-KeyCode::Tab)     => { self.focus_prev();      },
-                key!(KeyCode::BackTab)       => { self.focus_prev();      },
-                key!(Shift-KeyCode::BackTab) => { self.focus_prev();      },
-                key!(KeyCode::Up)            => { self.focus_up();        },
-                key!(KeyCode::Down)          => { self.focus_down();      },
-                key!(KeyCode::Left)          => { self.focus_left();      },
-                key!(KeyCode::Right)         => { self.focus_right();     },
-                key!(KeyCode::Char('e'))     => { self.edit_phrase();     },
-                key!(KeyCode::Char(' '))     => { self.toggle_play()?;    },
+                key!(KeyCode::Tab)           => { self.focus_next(); },
+                key!(Shift-KeyCode::Tab)     => { self.focus_prev(); },
+                key!(KeyCode::BackTab)       => { self.focus_prev(); },
+                key!(Shift-KeyCode::BackTab) => { self.focus_prev(); },
+                key!(KeyCode::Up)            => { self.focus_up(); },
+                key!(KeyCode::Down)          => { self.focus_down(); },
+                key!(KeyCode::Left)          => { self.focus_left(); },
+                key!(KeyCode::Right)         => { self.focus_right(); },
+                key!(KeyCode::Char('e'))     => { self.edit_phrase(); },
+                key!(KeyCode::Char(' '))     => { self.toggle_play()?; },
                 key!(KeyCode::Char('n'))     => { self.rename_selected(); },
                 _ => return Ok(None)
             }
