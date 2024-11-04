@@ -1,15 +1,17 @@
 use crate::*;
 
 pub struct Mixer<E: Engine> {
+    /// JACK client handle (needs to not be dropped for standalone mode to work).
+    pub jack:            Arc<RwLock<JackClient>>,
     pub name:            String,
     pub tracks:          Vec<Track<E>>,
     pub selected_track:  usize,
     pub selected_column: usize,
 }
 impl<E: Engine> Mixer<E> {
-    pub fn new (name: &str) -> Usually<Self> {
-        let (client, _status) = Client::new(name, ClientOptions::NO_START_SERVER)?;
+    pub fn new (jack: &Arc<RwLock<JackClient>>, name: &str) -> Usually<Self> {
         Ok(Self {
+            jack: jack.clone(),
             name: name.into(),
             selected_column: 0,
             selected_track:  1,
