@@ -27,7 +27,7 @@ impl<E: Engine> Sampler<E> {
             },
             _ => panic!("unexpected in sampler {name}: {edn:?}")
         });
-        Self::new(&name, Some(samples))
+        Self::new(jack, &name, Some(samples))
     }
 }
 
