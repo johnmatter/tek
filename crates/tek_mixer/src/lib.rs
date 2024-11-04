@@ -10,8 +10,8 @@ pub(crate) use std::ffi::OsString;
 pub(crate) use std::fs::read_dir;
 
 submod! {
-    mixer   mixer_snd
-    track   track_edn
-    plugin  plugin_snd  plugin_edn plugin_lv2 plugin_lv2_gui plugin_vst2 plugin_vst3
-    sampler sampler_snd sampler_edn
+    mixer   mixer_snd   mixer_edn   mixer_cmd   mixer_tui
+    sampler sampler_snd sampler_edn sampler_cmd
+    plugin  plugin_snd  plugin_edn  plugin_cmd  plugin_tui
+    plugin_lv2 plugin_lv2_gui plugin_vst2 plugin_vst3
 }
