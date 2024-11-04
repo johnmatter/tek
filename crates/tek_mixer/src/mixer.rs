@@ -27,11 +27,6 @@ impl<E: Engine> Mixer<E> {
         self.tracks.get(self.selected_track)
     }
 }
-impl<E: Engine> Audio for Mixer<E> {
-    fn process (&mut self, _: &Client, _: &ProcessScope) -> Control {
-        Control::Continue
-    }
-}
 impl Content for Mixer<Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {

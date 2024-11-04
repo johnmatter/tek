@@ -14,6 +14,7 @@ impl SamplerCli {
             let mut plugin = Sampler::new(
                 jack,
                 self.name.as_ref().map(|x|x.as_str()).unwrap_or("mixer"),
+                None,
             )?;
             Ok(plugin)
         })?)?;
