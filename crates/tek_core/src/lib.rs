@@ -38,6 +38,7 @@ use std::fmt::{Debug, Display};
 submod! {
     audio
     color
+    command
     edn
     engine
     focus
