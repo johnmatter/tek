@@ -26,7 +26,7 @@ pub trait Command<T>: Sized {
 }
 
 pub trait HandleKey<C: Command<Self> + 'static>: Sized {
-    const HANDLE_KEY_MAP: &'static [(KeyEvent, C)];
+    const HANDLE_KEY_MAP: &'static [(KeyEvent, C)]; // FIXME: needs to be method
     fn match_key (key: &KeyEvent) -> Option<&'static C> {
         for (binding, command) in Self::HANDLE_KEY_MAP.iter() {
             if key == binding {

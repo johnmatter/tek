@@ -11,7 +11,6 @@ enum SequencerCommand {
     Transport(TransportCommand),
     Phrase(PhrasePoolCommand),
     Editor(PhraseEditorCommand),
-    // TODO: 1-8 seek markers that by default start every 8th of the phrase
 }
 #[derive(Clone, PartialEq)]
 pub enum PhrasePoolCommand {
@@ -50,6 +49,7 @@ pub enum PhraseLengthCommand {
 }
 #[derive(Clone, PartialEq)]
 pub enum PhraseEditorCommand {
+    // TODO: 1-9 seek markers that by default start every 8th of the phrase
     ToggleDirection,
     EnterEditMode,
     ExitEditMode,

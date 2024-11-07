@@ -1,4 +1,42 @@
 use crate::*;
+
+#[derive(Clone, PartialEq)]
+enum ArrangerCommand {
+    FocusNext,
+    FocusPrev,
+    FocusUp,
+    FocusDown,
+    FocusLeft,
+    FocusRight,
+    Transport(TransportCommand),
+    Phrase(PhrasePoolCommand),
+    Editor(PhraseEditorCommand),
+    Arrangement(ArrangementCommand),
+}
+
+#[derive(Clone, PartialEq)]
+enum ArrangementCommand {
+    ToggleViewMode,
+    Delete,
+    Activate,
+    Increment,
+    Decrement,
+    ZoomIn,
+    ZoomOut,
+    MoveBack,
+    MoveForward,
+    RandomColor,
+    Put,
+    Get,
+    AddScene,
+    AddTrack,
+    ToggleLoop,
+    GoUp,
+    GoDown,
+    GoLeft,
+    GoRight,
+}
+
 /// Handle top-level events in standalone arranger.
 impl Handle<Tui> for Arranger<Tui> {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
