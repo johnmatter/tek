@@ -10,7 +10,7 @@ impl Handle<Tui> for TransportToolbar<Tui> {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq)]
 pub enum TransportCommand {
     FocusNext,
     FocusPrev,
