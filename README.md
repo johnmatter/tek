@@ -1,5 +1,7 @@
 # tek
 
+[![Please don't upload to GitHub](https://nogithub.codeberg.page/badge.svg)](https://nogithub.codeberg.page)
+
 a music making program for your terminal
 
 ## project status

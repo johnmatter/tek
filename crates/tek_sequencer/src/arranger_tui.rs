@@ -5,17 +5,23 @@ impl Content for Arranger<Tui> {
     fn content (&self) -> impl Widget<Engine = Tui> {
         Split::down(
             1,
-            widget(&self.transport),
+            row!(menu in self.menu.menus.iter() => {
+                row!(" ", menu.title.as_str(), " ")
+            }),
             Split::up(
                 1,
                 widget(&self.status),
-                Split::down(
-                    self.arrangement_split,
-                    widget(&self.arrangement),
-                    Split::right(
-                        self.phrases_split,
-                        self.phrases.clone(),
-                        widget(&self.editor),
+                Split::up(
+                    1,
+                    widget(&self.transport),
+                    Split::down(
+                        self.arrangement_split,
+                        widget(&self.arrangement),
+                        Split::right(
+                            self.phrases_split,
+                            self.phrases.clone(),
+                            widget(&self.editor),
+                        )
                     )
                 )
             )

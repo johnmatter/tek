@@ -131,7 +131,7 @@ impl<E: Engine> Arranger<E> {
             jack:              jack.clone(),
             focus_cursor:      (0, 1),
             phrases_split:     20,
-            arrangement_split: 21,
+            arrangement_split: 15,
             editor:            PhraseEditor::new(),
             status:            ArrangerStatusBar::ArrangementClip,
             transport:         transport.clone(),

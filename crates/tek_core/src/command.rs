@@ -20,14 +20,14 @@ impl<E: Engine, S, C: Command<S>> MenuBar<E, S, C> {
 pub struct Menu<E: Engine, S, C: Command<S>> {
     pub title: String,
     pub items: Vec<MenuItem<E, S, C>>,
-    pub index: usize,
+    pub index: Option<usize>,
 }
 impl<E: Engine, S, C: Command<S>> Menu<E, S, C> {
     pub fn new (title: impl AsRef<str>) -> Self {
         Self {
             title: title.as_ref().to_string(),
             items: vec![],
-            index: 0
+            index: None,
         }
     }
     pub fn add (mut self, item: MenuItem<E, S, C>) -> Self {
