@@ -1,15 +1,4 @@
 use crate::*;
-
-impl Handle<Tui> for TransportToolbar<Tui> {
-    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        if let TuiEvent::Input(crossterm::event::Event::Key(event)) = from.event() {
-            let _undo = self.handle_key(event)?;
-            return Ok(Some(true))
-        }
-        Ok(None)
-    }
-}
-
 #[derive(Clone, PartialEq)]
 pub enum TransportCommand {
     FocusNext,
@@ -27,20 +16,6 @@ pub enum TransportCommand {
     SetQuant(f64),
     SetSync(f64),
 }
-
-impl HandleKey<TransportCommand> for TransportToolbar<Tui> {
-    const HANDLE_KEY_MAP: &'static [(KeyEvent, TransportCommand)] = &[
-        (      key(KeyCode::Char(' ')),  TransportCommand::FocusPrev),
-        (shift(key(KeyCode::Char(' '))), TransportCommand::FocusPrev),
-        (      key(KeyCode::Left),       TransportCommand::FocusPrev),
-        (      key(KeyCode::Right),      TransportCommand::FocusNext),
-        (      key(KeyCode::Char('.')),  TransportCommand::Increment),
-        (      key(KeyCode::Char(',')),  TransportCommand::Decrement),
-        (      key(KeyCode::Char('>')),  TransportCommand::FineIncrement),
-        (      key(KeyCode::Char('<')),  TransportCommand::FineDecrement),
-    ];
-}
-
 impl<E: Engine> Command<TransportToolbar<E>> for TransportCommand {
     fn run (&self, state: &mut TransportToolbar<E>) -> Perhaps<Self> {
         match self {

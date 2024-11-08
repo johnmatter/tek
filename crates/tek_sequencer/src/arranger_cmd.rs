@@ -1,7 +1,7 @@
 use crate::*;
 
 #[derive(Clone, PartialEq)]
-enum ArrangerCommand {
+pub enum ArrangerCommand {
     FocusNext,
     FocusPrev,
     FocusUp,
@@ -9,13 +9,12 @@ enum ArrangerCommand {
     FocusLeft,
     FocusRight,
     Transport(TransportCommand),
-    Phrase(PhrasePoolCommand),
+    Phrases(PhrasePoolCommand),
     Editor(PhraseEditorCommand),
     Arrangement(ArrangementCommand),
 }
-
 #[derive(Clone, PartialEq)]
-enum ArrangementCommand {
+pub enum ArrangementCommand {
     ToggleViewMode,
     Delete,
     Activate,
@@ -36,108 +35,58 @@ enum ArrangementCommand {
     GoLeft,
     GoRight,
 }
-
-/// Handle top-level events in standalone arranger.
-impl Handle<Tui> for Arranger<Tui> {
-    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        if !self.handle_focused(from)?.unwrap_or(false) {
-            match from.event() {
-                key!(KeyCode::Tab)           => { self.focus_next(); },
-                key!(Shift-KeyCode::Tab)     => { self.focus_prev(); },
-                key!(KeyCode::BackTab)       => { self.focus_prev(); },
-                key!(Shift-KeyCode::BackTab) => { self.focus_prev(); },
-                key!(KeyCode::Up)            => { self.focus_up(); },
-                key!(KeyCode::Down)          => { self.focus_down(); },
-                key!(KeyCode::Left)          => { self.focus_left(); },
-                key!(KeyCode::Right)         => { self.focus_right(); },
-                key!(KeyCode::Char('e'))     => { self.edit_phrase(); },
-                key!(KeyCode::Char(' '))     => { self.toggle_play()?; },
-                key!(KeyCode::Char('n'))     => { self.rename_selected(); },
-                _ => return Ok(None)
-            }
-        };
-        self.update_status();
-        Ok(Some(true))
+impl <E: Engine> Command<Arranger<E>> for ArrangerCommand {
+    fn run (&self, state: &mut Arranger<E>) -> Perhaps<Self> {
+        use ArrangerCommand::*;
+        match self {
+            FocusNext  => { state.focus_next(); },
+            FocusPrev  => { state.focus_prev(); },
+            FocusUp    => { state.focus_up(); },
+            FocusDown  => { state.focus_down(); },
+            FocusLeft  => { state.focus_left(); },
+            FocusRight => { state.focus_right(); },
+            Transport(command) => if let Some(ref transport) = state.transport {
+                return command.run(&mut*transport.write().unwrap()).map(|x|x.map(Transport))
+            },
+            Phrases(command) => {
+                return command.run(&mut*state.phrases.write().unwrap()).map(|x|x.map(Phrases))
+            },
+            Editor(command) => {
+                return command.run(&mut state.editor).map(|x|x.map(Editor))
+            },
+            Arrangement(command) => {
+                return command.run(&mut state.arrangement).map(|x|x.map(Arrangement))
+            },
+        }
+        state.show_phrase();
+        state.update_status();
+        Ok(None)
     }
 }
-impl Arranger<Tui> {
-    /// Helper for event passthru to focused component
-    fn handle_focused (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        match self.focused() {
-            ArrangerFocus::Transport    => self.transport.handle(from),
-            ArrangerFocus::PhrasePool   => self.handle_pool(from),
-            ArrangerFocus::PhraseEditor => self.editor.handle(from),
-            ArrangerFocus::Arrangement  => self.handle_arrangement(from)
-                .and_then(|result|{self.show_phrase();Ok(result)}),
-        }
-    }
-    /// Helper for phrase event passthru when phrase pool is focused
-    fn handle_pool (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        match from.event() {
-            key!(KeyCode::Char('<')) => {
-                self.phrases_split = self.phrases_split.saturating_sub(1).max(12);
-            },
-            key!(KeyCode::Char('>')) => {
-                self.phrases_split = self.phrases_split + 1;
-            },
-            _ => return self.phrases.handle(from)
-        }
-        Ok(Some(true))
-    }
-    /// Helper for phrase event passthru when arrangement is focused
-    fn handle_arrangement (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        let mut handle_phrase = ||{
-            let result = self.phrases.handle(from);
-            self.arrangement.phrase_put();
-            result
+impl <E: Engine> Command<Arrangement<E>> for ArrangementCommand {
+    fn run (&self, state: &mut Arrangement<E>) -> Perhaps<Self> {
+        use ArrangementCommand::*;
+        match self {
+            ToggleViewMode => { state.mode.to_next(); },
+            Delete         => { state.delete(); },
+            Activate       => { state.activate(); },
+            Increment      => { state.increment(); },
+            Decrement      => { state.decrement(); },
+            ZoomIn         => { state.zoom_in(); },
+            ZoomOut        => { state.zoom_out(); },
+            MoveBack       => { state.move_back(); },
+            MoveForward    => { state.move_forward(); },
+            RandomColor    => { state.randomize_color(); },
+            Put            => { state.phrase_put(); },
+            Get            => { state.phrase_get(); },
+            AddScene       => { state.scene_add(None, None)?; },
+            AddTrack       => { state.track_add(None, None)?; },
+            ToggleLoop     => { state.toggle_loop() },
+            GoUp           => { state.go_up() },
+            GoDown         => { state.go_down() },
+            GoLeft         => { state.go_left() },
+            GoRight        => { state.go_right() },
         };
-        match from.event() {
-            key!(KeyCode::Char('a')) => return handle_phrase(),
-            key!(KeyCode::Char('i')) => return handle_phrase(),
-            key!(KeyCode::Char('d')) => return handle_phrase(),
-            key!(KeyCode::Char('<')) => if self.arrangement.selected == ArrangementFocus::Mix {
-                self.arrangement_split = self.arrangement_split.saturating_sub(1).max(12);
-            } else {
-                return self.arrangement.handle(from)
-            },
-            key!(KeyCode::Char('>')) => if self.arrangement.selected == ArrangementFocus::Mix {
-                self.arrangement_split = self.arrangement_split + 1;
-            } else {
-                return self.arrangement.handle(from)
-            },
-            _ => return self.arrangement.handle(from)
-        }
-        self.show_phrase();
-        Ok(Some(true))
-    }
-}
-/// Handle events for arrangement.
-impl Handle<Tui> for Arrangement<Tui> {
-    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        match from.event() {
-            key!(KeyCode::Char('`'))      => { self.mode.to_next(); },
-            key!(KeyCode::Delete)         => { self.delete(); },
-            key!(KeyCode::Enter)          => { self.activate(); },
-            key!(KeyCode::Char('.'))      => { self.increment(); },
-            key!(KeyCode::Char(','))      => { self.decrement(); },
-            key!(KeyCode::Char('+'))      => { self.zoom_in(); },
-            key!(KeyCode::Char('='))      => { self.zoom_in(); },
-            key!(KeyCode::Char('_'))      => { self.zoom_out(); },
-            key!(KeyCode::Char('-'))      => { self.zoom_out(); },
-            key!(KeyCode::Char('<'))      => { self.move_back(); },
-            key!(KeyCode::Char('>'))      => { self.move_forward(); },
-            key!(KeyCode::Char('c'))      => { self.randomize_color(); },
-            key!(KeyCode::Char('s'))      => { self.phrase_put(); },
-            key!(KeyCode::Char('g'))      => { self.phrase_get(); },
-            key!(Ctrl-KeyCode::Char('a')) => { self.scene_add(None, None)?; },
-            key!(Ctrl-KeyCode::Char('t')) => { self.track_add(None, None)?; },
-            key!(KeyCode::Char('l'))      => { self.toggle_loop() },
-            key!(KeyCode::Up)             => { self.go_up() },
-            key!(KeyCode::Down)           => { self.go_down() },
-            key!(KeyCode::Left)           => { self.go_left() },
-            key!(KeyCode::Right)          => { self.go_right() },
-            _ => return Ok(None)
-        }
-        Ok(Some(true))
+        Ok(None)
     }
 }

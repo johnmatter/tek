@@ -502,3 +502,132 @@ impl<'a> Content for HorizontalArranger<'a, Tui> {
         )
     }
 }
+/// Handle top-level events in standalone arranger.
+impl Handle<Tui> for Arranger<Tui> {
+    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
+        if let Some(command) = ArrangerCommand::match_input(self, from) {
+            let _undo = command.run(self)?;
+            return Ok(Some(true))
+        }
+        Ok(None)
+    }
+}
+/// Handle events for arrangement.
+impl Handle<Tui> for Arrangement<Tui> {
+    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
+        if let Some(command) = ArrangementCommand::match_input(self, from) {
+            let _undo = command.run(self)?;
+            return Ok(Some(true))
+        }
+        Ok(None)
+    }
+}
+impl MatchInput<Tui, Arranger<Tui>> for ArrangerCommand {
+    fn match_input (state: &Arranger<Tui>, input: &TuiInput) -> Option<Self> {
+        match input.event() {
+            key!(KeyCode::Tab)           => Some(Self::FocusNext),
+            key!(Shift-KeyCode::Tab)     => Some(Self::FocusPrev),
+            key!(KeyCode::BackTab)       => Some(Self::FocusPrev),
+            key!(Shift-KeyCode::BackTab) => Some(Self::FocusPrev),
+            key!(KeyCode::Up)            => Some(Self::FocusUp),
+            key!(KeyCode::Down)          => Some(Self::FocusDown),
+            key!(KeyCode::Left)          => Some(Self::FocusLeft),
+            key!(KeyCode::Right)         => Some(Self::FocusRight),
+            key!(KeyCode::Char(' '))     => Some(Self::Transport(TransportCommand::TogglePlay)),
+            _ => match state.focused() {
+                ArrangerFocus::Transport => state.transport.as_ref()
+                    .map(|t|TransportCommand::match_input(&*t.read().unwrap(), input)
+                        .map(Self::Transport))
+                    .flatten(),
+                ArrangerFocus::PhrasePool =>
+                    PhrasePoolCommand::match_input(&*state.phrases.read().unwrap(), input)
+                        .map(Self::Phrases),
+                ArrangerFocus::PhraseEditor =>
+                    PhraseEditorCommand::match_input(&state.editor, input)
+                        .map(Self::Editor),
+                ArrangerFocus::Arrangement =>
+                    ArrangementCommand::match_input(&state.arrangement, &input)
+                        .map(Self::Arrangement)
+            }
+        }
+    }
+}
+impl MatchInput<Tui, Arrangement<Tui>> for ArrangementCommand {
+    fn match_input (_: &Arrangement<Tui>, input: &TuiInput) -> Option<Self> {
+        match input.event() {
+            key!(KeyCode::Char('`'))      => Some(Self::ToggleViewMode),
+            key!(KeyCode::Delete)         => Some(Self::Delete),
+            key!(KeyCode::Enter)          => Some(Self::Activate),
+            key!(KeyCode::Char('.'))      => Some(Self::Increment),
+            key!(KeyCode::Char(','))      => Some(Self::Decrement),
+            key!(KeyCode::Char('+'))      => Some(Self::ZoomIn),
+            key!(KeyCode::Char('='))      => Some(Self::ZoomOut),
+            key!(KeyCode::Char('_'))      => Some(Self::ZoomOut),
+            key!(KeyCode::Char('-'))      => Some(Self::ZoomOut),
+            key!(KeyCode::Char('<'))      => Some(Self::MoveBack),
+            key!(KeyCode::Char('>'))      => Some(Self::MoveForward),
+            key!(KeyCode::Char('c'))      => Some(Self::RandomColor),
+            key!(KeyCode::Char('s'))      => Some(Self::Put),
+            key!(KeyCode::Char('g'))      => Some(Self::Get),
+            key!(Ctrl-KeyCode::Char('a')) => Some(Self::AddScene),
+            key!(Ctrl-KeyCode::Char('t')) => Some(Self::AddTrack),
+            key!(KeyCode::Char('l'))      => Some(Self::ToggleLoop),
+            key!(KeyCode::Up)             => Some(Self::GoUp),
+            key!(KeyCode::Down)           => Some(Self::GoDown),
+            key!(KeyCode::Left)           => Some(Self::GoLeft),
+            key!(KeyCode::Right)          => Some(Self::GoRight),
+            _ => None
+        }
+    }
+}
+//impl Arranger<Tui> {
+    ///// Helper for event passthru to focused component
+    //fn handle_focused (&mut self, from: &TuiInput) -> Perhaps<bool> {
+        //match self.focused() {
+            //ArrangerFocus::Transport    => self.transport.handle(from),
+            //ArrangerFocus::PhrasePool   => self.handle_pool(from),
+            //ArrangerFocus::PhraseEditor => self.editor.handle(from),
+            //ArrangerFocus::Arrangement  => self.handle_arrangement(from)
+                //.and_then(|result|{self.show_phrase();Ok(result)}),
+        //}
+    //}
+    ///// Helper for phrase event passthru when phrase pool is focused
+    //fn handle_pool (&mut self, from: &TuiInput) -> Perhaps<bool> {
+        //match from.event() {
+            //key!(KeyCode::Char('<')) => {
+                //self.phrases_split = self.phrases_split.saturating_sub(1).max(12);
+            //},
+            //key!(KeyCode::Char('>')) => {
+                //self.phrases_split = self.phrases_split + 1;
+            //},
+            //_ => return self.phrases.handle(from)
+        //}
+        //Ok(Some(true))
+    //}
+    ///// Helper for phrase event passthru when arrangement is focused
+    //fn handle_arrangement (&mut self, from: &TuiInput) -> Perhaps<bool> {
+        //let mut handle_phrase = ||{
+            //let result = self.phrases.handle(from);
+            //self.arrangement.phrase_put();
+            //result
+        //};
+        //match from.event() {
+            //key!(KeyCode::Char('a')) => return handle_phrase(),
+            //key!(KeyCode::Char('i')) => return handle_phrase(),
+            //key!(KeyCode::Char('d')) => return handle_phrase(),
+            //key!(KeyCode::Char('<')) => if self.arrangement.selected == ArrangementFocus::Mix {
+                //self.arrangement_split = self.arrangement_split.saturating_sub(1).max(12);
+            //} else {
+                //return self.arrangement.handle(from)
+            //},
+            //key!(KeyCode::Char('>')) => if self.arrangement.selected == ArrangementFocus::Mix {
+                //self.arrangement_split = self.arrangement_split + 1;
+            //} else {
+                //return self.arrangement.handle(from)
+            //},
+            //_ => return self.arrangement.handle(from)
+        //}
+        //self.show_phrase();
+        //Ok(Some(true))
+    //}
+//}
