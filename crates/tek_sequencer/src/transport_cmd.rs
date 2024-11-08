@@ -3,8 +3,10 @@ use crate::*;
 pub enum TransportCommand {
     FocusNext,
     FocusPrev,
+    Play,
+    Pause,
+    PlayToggle,
     PlayFromStart,
-    TogglePlay,
     Increment,
     Decrement,
     FineIncrement,
@@ -25,7 +27,7 @@ impl<E: Engine> Command<TransportToolbar<E>> for TransportCommand {
             Self::FocusPrev => {
                 state.focus.prev();
             },
-            Self::TogglePlay => {
+            Self::PlayToggle => {
                 state.toggle_play()?;
             },
             Self::Increment => {

@@ -15,6 +15,9 @@ pub enum ArrangerCommand {
 }
 #[derive(Clone, PartialEq)]
 pub enum ArrangementCommand {
+    New,
+    Load,
+    Save,
     ToggleViewMode,
     Delete,
     Activate,
@@ -67,6 +70,9 @@ impl <E: Engine> Command<Arrangement<E>> for ArrangementCommand {
     fn run (&self, state: &mut Arrangement<E>) -> Perhaps<Self> {
         use ArrangementCommand::*;
         match self {
+            New  => todo!(),
+            Load => todo!(),
+            Save => todo!(),
             ToggleViewMode => { state.mode.to_next(); },
             Delete         => { state.delete(); },
             Activate       => { state.activate(); },

@@ -533,7 +533,7 @@ impl MatchInput<Tui, Arranger<Tui>> for ArrangerCommand {
             key!(KeyCode::Down)          => Some(Self::FocusDown),
             key!(KeyCode::Left)          => Some(Self::FocusLeft),
             key!(KeyCode::Right)         => Some(Self::FocusRight),
-            key!(KeyCode::Char(' '))     => Some(Self::Transport(TransportCommand::TogglePlay)),
+            key!(KeyCode::Char(' '))     => Some(Self::Transport(TransportCommand::PlayToggle)),
             _ => match state.focused() {
                 ArrangerFocus::Transport => state.transport.as_ref()
                     .map(|t|TransportCommand::match_input(&*t.read().unwrap(), input)
