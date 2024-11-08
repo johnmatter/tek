@@ -1,7 +1,8 @@
 use crate::*;
 
 pub trait Command<S>: Sized {
-    fn run (&self, state: &mut S) -> Perhaps<Self>;
+    fn translate (self, _: &S) -> Self { self }
+    fn execute (self, state: &mut S) -> Perhaps<Self>;
 }
 pub trait MatchInput<E: Engine, S>: Sized {
     fn match_input (state: &S, input: &E::Input) -> Option<Self>;

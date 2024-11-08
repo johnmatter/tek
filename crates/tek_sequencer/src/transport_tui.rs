@@ -48,7 +48,7 @@ impl TransportToolbarFocus {
 impl Handle<Tui> for TransportToolbar<Tui> {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
         if let Some(command) = TransportCommand::match_input(self, from) {
-            let _undo = command.run(self)?;
+            let _undo = command.execute(self)?;
             return Ok(Some(true))
         }
         Ok(None)

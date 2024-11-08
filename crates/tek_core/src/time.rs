@@ -12,8 +12,10 @@ pub const PPQ: usize = 96;
 /// This should mean that, even at 192kHz sampling rate, over 1 year of audio
 /// can be clocked in microseconds with f64 without losing precision.
 pub trait TimeUnit {
-    fn get (&self) -> f64;// { self.0.load(Ordering::Relaxed) }
-    fn set (&self, value: f64);// { self.0.store(value, Ordering::Relaxed) }
+    /// Returns current value
+    fn get (&self) -> f64;
+    /// Sets new value, returns old
+    fn set (&self, value: f64) -> f64;
 }
 /// Implement arithmetic for a unit of time
 macro_rules! impl_op {
@@ -40,7 +42,11 @@ macro_rules! impl_time_unit {
     ($T:ident) => {
         impl TimeUnit for $T {
             fn get (&self) -> f64 { self.0.load(Ordering::Relaxed) }
-            fn set (&self, value: f64) { self.0.store(value, Ordering::Relaxed) }
+            fn set (&self, value: f64) -> f64 {
+                let old = self.get();
+                self.0.store(value, Ordering::Relaxed);
+                old
+            }
         }
         impl_op!($T, Add, add, |a, b|{a + b});
         impl_op!($T, Sub, sub, |a, b|{a - b});

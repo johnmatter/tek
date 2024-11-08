@@ -125,7 +125,7 @@ impl Content for Arrangement<Tui> {
                 ArrangementViewMode::Vertical(factor) => add(&VerticalArranger(&self, factor)),
             }?;
             let color = if self.focused{Color::Rgb(150, 160, 90)}else{Color::Rgb(120, 130, 100)};
-            add(&TuiStyle::fg("Session", color).push_x(2))?;
+            add(&TuiStyle::fg("Project", color).push_x(2))?;
             add(&self.size)
         })
     }
@@ -511,21 +511,23 @@ impl<'a> Content for HorizontalArranger<'a, Tui> {
 /// Handle top-level events in standalone arranger.
 impl Handle<Tui> for Arranger<Tui> {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        if let Some(command) = ArrangerCommand::match_input(self, from) {
-            let _undo = command.run(self)?;
-            return Ok(Some(true))
-        }
-        Ok(None)
+        Ok(if let Some(command) = ArrangerCommand::match_input(self, from) {
+            let _undo = command.execute(self)?;
+            Some(true)
+        } else {
+            None
+        })
     }
 }
 /// Handle events for arrangement.
 impl Handle<Tui> for Arrangement<Tui> {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        if let Some(command) = ArrangementCommand::match_input(self, from) {
-            let _undo = command.run(self)?;
-            return Ok(Some(true))
-        }
-        Ok(None)
+        Ok(if let Some(command) = ArrangementCommand::match_input(self, from) {
+            let _undo = command.execute(self)?;
+            Some(true)
+        } else {
+            None
+        })
     }
 }
 impl MatchInput<Tui, Arranger<Tui>> for ArrangerCommand {
