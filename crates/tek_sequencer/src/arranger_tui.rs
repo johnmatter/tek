@@ -3,6 +3,10 @@ use crate::*;
 impl Content for Arranger<Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
+        let focused      = self.arrangement.focused;
+        let border_color = if focused{Color::Rgb(100, 110, 40)}else{Color::Rgb(70,   80,  50)};
+        let title_color  = if focused{Color::Rgb(150, 160, 90)}else{Color::Rgb(120, 130, 100)};
+        let border = Lozenge(Style::default().bg(Color::Rgb(40, 50, 30)).fg(border_color));
         Split::down(
             1,
             row!(menu in self.menu.menus.iter() => {
@@ -16,7 +20,11 @@ impl Content for Arranger<Tui> {
                     widget(&self.transport),
                     Split::down(
                         self.arrangement_split,
-                        widget(&self.arrangement),
+                        lay!(
+                            widget(&self.arrangement).grow_y(1).border(border),
+                            widget(&self.arrangement.size),
+                            widget(&"[ ] Arrangement").fg(title_color).push_x(1),
+                        ),
                         Split::right(
                             self.phrases_split,
                             self.phrases.clone(),
@@ -121,11 +129,15 @@ impl Content for Arrangement<Tui> {
     fn content (&self) -> impl Widget<Engine = Tui> {
         Layers::new(move |add|{
             match self.mode {
-                ArrangementViewMode::Horizontal       => add(&HorizontalArranger(&self)),
-                ArrangementViewMode::Vertical(factor) => add(&VerticalArranger(&self, factor)),
+                ArrangementViewMode::Horizontal       => {
+                    add(&HorizontalArranger(&self))
+                },
+                ArrangementViewMode::Vertical(factor) => {
+                    add(&VerticalArranger(&self, factor))
+                },
             }?;
             let color = if self.focused{Color::Rgb(150, 160, 90)}else{Color::Rgb(120, 130, 100)};
-            add(&TuiStyle::fg("Project", color).push_x(2))?;
+            //add(&TuiStyle::fg("Project", color).push_x(2))?;
             add(&self.size)
         })
     }
@@ -306,7 +318,7 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                     else { area.clip_w(scenes_w).clip_h(header_h) }, &CORNERS)?
                 })
             }))
-        }).bg(bg.rgb);//.grow_y(1);//.border(border);
+        }).bg(bg.rgb);
         let color = if self.0.focused {Color::Rgb(150, 160, 90)} else {Color::Rgb(120, 130, 100)};
         let size  = format!("{}x{}", self.0.size.w(), self.0.size.h());
         let lower_right = TuiStyle::fg(size, color).pull_x(1).align_se().fill_xy();
