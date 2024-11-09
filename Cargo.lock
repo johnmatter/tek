@@ -2666,6 +2666,7 @@ dependencies = [
  "tek_core",
  "uuid",
  "vst",
+ "wavers",
 ]
 
 [[package]]

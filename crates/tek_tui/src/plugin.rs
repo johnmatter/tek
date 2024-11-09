@@ -31,32 +31,3 @@ impl<E> Plugin<E> {
         })
     }
 }
-
-impl<E: Engine> Plugin<E> {
-    pub fn new_lv2 (
-        jack: &Arc<RwLock<JackClient>>,
-        name: &str,
-        path: &str,
-    ) -> Usually<JackDevice<E>> {
-        let plugin = LV2Plugin::new(path)?;
-        jack_from_lv2(name, &plugin.plugin)?.run(|ports|Box::new(Self {
-            _engine:    Default::default(),
-            jack:       jack.clone(),
-            name:       name.into(),
-            path:       Some(String::from(path)),
-            plugin:     Some(PluginKind::LV2(plugin)),
-            selected:   0,
-            mapping:    false,
-            ports
-        }))
-    }
-}
-
-/// Supported plugin formats.
-pub enum PluginKind {
-    LV2(LV2Plugin),
-    VST2 {
-        instance: ::vst::host::PluginInstance
-    },
-    VST3,
-}
