@@ -7,9 +7,23 @@ pub(crate) use tek_core::jack::*;
 pub(crate) use std::sync::{Arc, RwLock};
 
 submod! {
-    arranger  arranger_cmd  arranger_tui  arranger_snd
-    sequencer sequencer_cmd sequencer_tui sequencer_snd
-    transport transport_cmd transport_tui transport_snd
+    arranger
+    arranger_cmd
+    arranger_snd
+    arranger_tui
+    arranger_tui_bar
+    arranger_tui_cmd
+    arranger_tui_col
+    arranger_tui_hor
+    arranger_tui_ver
+    sequencer
+    sequencer_cmd
+    sequencer_snd
+    sequencer_tui
+    transport
+    transport_cmd
+    transport_snd
+    transport_tui
 }
 
 /// Octave number (from -1 to 9)
