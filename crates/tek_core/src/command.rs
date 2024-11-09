@@ -4,6 +4,14 @@ pub trait Command<S>: Sized {
     fn translate (self, _: &S) -> Self { self }
     fn execute (self, state: &mut S) -> Perhaps<Self>;
 }
+pub fn delegate <B, C: Command<S>, S> (
+    wrap:  impl Fn(C)->B,
+    state: &mut S,
+    cmd:   C
+) -> Perhaps<B> {
+    Ok(cmd.execute(state)?.map(|x|wrap(x)))
+}
+
 pub trait MatchInput<E: Engine, S>: Sized {
     fn match_input (state: &S, input: &E::Input) -> Option<Self>;
 }

@@ -267,7 +267,8 @@ impl<E: Engine> Arranger<E> {
     }
 }
 /// Focus layout of arranger app
-impl<E: Engine> FocusGrid<ArrangerFocus> for Arranger<E> {
+impl<E: Engine> FocusGrid for Arranger<E> {
+    type Item = ArrangerFocus;
     fn cursor (&self) -> (usize, usize) { self.focus_cursor }
     fn cursor_mut (&mut self) -> &mut (usize, usize) { &mut self.focus_cursor }
     fn layout (&self) -> &[&[ArrangerFocus]] { &[

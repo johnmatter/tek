@@ -73,27 +73,18 @@ pub enum PhraseEditorCommand {
 }
 impl<E: Engine> Command<Sequencer<E>> for SequencerCommand {
     fn execute (self, state: &mut Sequencer<E>) -> Perhaps<Self> {
-        use FocusCommand::*;
-        use SequencerCommand::*;
         match self {
-            Focus(command) => match command {
-                Next  => { state.focus_next();  },
-                Prev  => { state.focus_prev();  },
-                Up    => { state.focus_up();    },
-                Down  => { state.focus_down();  },
-                Left  => { state.focus_left();  },
-                Right => { state.focus_right(); },
-                Enter => { unimplemented!()     },
-                Exit  => { unimplemented!()     }
+            Self::Focus(cmd) => {
+                return delegate(Self::Focus, state, cmd)
             },
-            Transport(command) => if let Some(ref transport) = state.transport {
-                return command.execute(&mut*transport.write().unwrap()).map(|x|x.map(Transport))
+            Self::Transport(cmd) => if let Some(ref transport) = state.transport {
+                return delegate(Self::Transport, &mut*transport.write().unwrap(), cmd)
             },
-            Phrases(command)   => {
-                return command.execute(&mut*state.phrases.write().unwrap()).map(|x|x.map(Phrases))
+            Self::Phrases(cmd) => {
+                return delegate(Self::Phrases, &mut*state.phrases.write().unwrap(), cmd)
             },
-            Editor(command)    => {
-                return command.execute(&mut state.editor).map(|x|x.map(Editor))
+            Self::Editor(cmd) => {
+                return delegate(Self::Editor, &mut state.editor, cmd)
             },
         }
         Ok(None)

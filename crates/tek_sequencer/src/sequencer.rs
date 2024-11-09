@@ -164,7 +164,8 @@ pub struct PhraseLength<E: Engine> {
     Tick,
 }
 /// Focus layout of sequencer app
-impl<E: Engine> FocusGrid<SequencerFocus> for Sequencer<E> {
+impl<E: Engine> FocusGrid for Sequencer<E> {
+    type Item = SequencerFocus;
     fn cursor (&self) -> (usize, usize) { self.focus_cursor }
     fn cursor_mut (&mut self) -> &mut (usize, usize) { &mut self.focus_cursor }
     fn layout (&self) -> &[&[SequencerFocus]] { &[
