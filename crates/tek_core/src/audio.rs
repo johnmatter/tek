@@ -36,6 +36,7 @@ pub trait AudioEngine {
     }
 }
 /// Wraps [Client] or [DynamicAsyncClient] in place.
+#[derive(Debug)]
 pub enum JackClient {
     /// Before activation.
     Inactive(Client),

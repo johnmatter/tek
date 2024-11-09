@@ -22,8 +22,11 @@ impl Scene {
             },
             _ => panic!("unexpected in scene '{name:?}': {edn:?}")
         });
-        let scene = Self::new(name.unwrap_or(""), clips);
-        Ok(scene)
+        Ok(Scene {
+            name:  Arc::new(name.unwrap_or("").to_string().into()),
+            color: ItemColor::random(),
+            clips,
+        })
     }
 }
 
@@ -35,9 +38,13 @@ impl MixerTrack {
     const SYM_LV2:     &'static str = "lv2";
     pub fn from_edn <'a, 'e> (jack: &Arc<RwLock<JackClient>>, args: &[Edn<'e>]) -> Usually<Self> {
         let mut _gain = 0.0f64;
-        let mut track = Self::new("")?;
+        let mut track = MixerTrack {
+            name:    String::new(),
+            ports:   JackPorts::default(),
+            devices: vec![],
+        };
         #[allow(unused_mut)]
-        let mut devices: Vec<JackDevice> = vec![];
+        let mut devices: Vec<JackClient> = vec![];
         edn!(edn in args {
             Edn::Map(map) => {
                 if let Some(Edn::Str(n)) = map.get(&Edn::Key(Self::SYM_NAME)) {
@@ -81,7 +88,7 @@ impl MixerTrack {
 }
 
 impl LV2Plugin {
-    pub fn from_edn <'e> (jack: &Arc<RwLock<JackClient>>, args: &[Edn<'e>]) -> Usually<JackDevice> {
+    pub fn from_edn <'e> (jack: &Arc<RwLock<JackClient>>, args: &[Edn<'e>]) -> Usually<JackClient> {
         let mut name = String::new();
         let mut path = String::new();
         edn!(edn in args {
@@ -100,7 +107,7 @@ impl LV2Plugin {
 }
 
 impl Sampler {
-    pub fn from_edn <'e> (jack: &Arc<RwLock<JackClient>>, args: &[Edn<'e>]) -> Usually<JackDevice> {
+    pub fn from_edn <'e> (jack: &Arc<RwLock<JackClient>>, args: &[Edn<'e>]) -> Usually<Sampler> {
         let mut name = String::new();
         let mut dir  = String::new();
         let mut samples = BTreeMap::new();
@@ -126,7 +133,16 @@ impl Sampler {
             },
             _ => panic!("unexpected in sampler {name}: {edn:?}")
         });
-        Self::new(jack, &name, Some(samples))
+        Ok(Sampler {
+            jack:     jack.clone(),
+            name:     name.into(),
+            mapped:   samples,
+            unmapped: Default::default(),
+            voices:   Default::default(),
+            ports:    Default::default(),
+            buffer:   Default::default(),
+            output_gain: 0.
+        })
     }
 }
 
