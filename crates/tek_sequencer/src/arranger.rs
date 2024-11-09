@@ -274,10 +274,32 @@ impl<E: Engine> FocusGrid for Arranger<E> {
     type Item = ArrangerFocus;
     fn cursor (&self) -> (usize, usize) { self.focus_cursor }
     fn cursor_mut (&mut self) -> &mut (usize, usize) { &mut self.focus_cursor }
-    fn focus_enter (&mut self) { self.entered = true }
-    fn focus_exit (&mut self) { self.entered = false }
+    fn focus_enter (&mut self) {
+        let focused = self.focused();
+        if !self.entered {
+            self.entered = true;
+            use ArrangerFocus::*;
+            if let Some(transport) = self.transport.as_ref() {
+                //transport.write().unwrap().entered = focused == Transport
+            }
+            self.arrangement.entered = focused == Arrangement;
+            //self.phrases.write().unwrap().entered = focused == PhrasePool;
+            self.editor.entered = focused == PhraseEditor;
+        }
+    }
+    fn focus_exit (&mut self) {
+        if self.entered {
+            self.entered = false;
+            self.arrangement.entered = false;
+            self.editor.entered = false;
+        }
+    }
     fn entered (&self) -> Option<ArrangerFocus> {
-        if self.entered { Some(self.focused()) } else { None }
+        if self.entered {
+            Some(self.focused())
+        } else {
+            None
+        }
     }
     fn layout (&self) -> &[&[ArrangerFocus]] {
         use ArrangerFocus::*;
@@ -288,17 +310,14 @@ impl<E: Engine> FocusGrid for Arranger<E> {
         ]
     }
     fn update_focus (&mut self) {
+        use ArrangerFocus::*;
         let focused = self.focused();
         if let Some(transport) = self.transport.as_ref() {
-            transport.write().unwrap().focused =
-                focused == ArrangerFocus::Transport
+            transport.write().unwrap().focused = focused == Transport
         }
-        self.arrangement.focused =
-            focused == ArrangerFocus::Arrangement;
-        self.phrases.write().unwrap().focused =
-            focused == ArrangerFocus::PhrasePool;
-        self.editor.focused =
-            focused == ArrangerFocus::PhraseEditor;
+        self.arrangement.focused = focused == Arrangement;
+        self.phrases.write().unwrap().focused = focused == PhrasePool;
+        self.editor.focused = focused == PhraseEditor;
         self.update_status();
     }
 }

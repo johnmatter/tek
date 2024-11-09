@@ -526,8 +526,19 @@ impl<'a> Content for HorizontalArranger<'a, Tui> {
 }
 /// Handle top-level events in standalone arranger.
 impl Handle<Tui> for Arranger<Tui> {
-    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        Ok(if let Some(command) = ArrangerCommand::match_input(self, from) {
+    fn handle (&mut self, i: &TuiInput) -> Perhaps<bool> {
+        if let Some(entered) = self.entered() {
+            use ArrangerFocus::*;
+            if let Some(true) = match entered {
+                Transport    => self.transport.as_mut().map(|t|t.handle(i)).transpose()?.flatten(),
+                Arrangement  => self.arrangement.handle(i)?,
+                PhrasePool   => self.phrases.write().unwrap().handle(i)?,
+                PhraseEditor => self.editor.handle(i)?,
+            } {
+                return Ok(Some(true))
+            }
+        }
+        Ok(if let Some(command) = ArrangerCommand::match_input(self, i) {
             let _undo = command.execute(self)?;
             Some(true)
         } else {
