@@ -28,6 +28,8 @@ pub struct Arranger<E: Engine> {
     pub size:              Measure<E>,
     /// Menu bar
     pub menu:              MenuBar<E, Self, ArrangerCommand>,
+    /// Command history
+    pub history:           Vec<ArrangerCommand>,
 }
 /// Sections in the arranger app that may be focused
 #[derive(Copy, Clone, PartialEq, Eq)]
@@ -142,6 +144,7 @@ impl<E: Engine> Arranger<E> {
             transport:         transport.clone(),
             arrangement,
             phrases,
+            history: vec![],
             size: Measure::new(),
             clock: if let Some(ref transport) = transport {
                 transport.read().unwrap().clock.clone()

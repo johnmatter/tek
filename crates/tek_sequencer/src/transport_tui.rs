@@ -47,15 +47,15 @@ impl TransportToolbarFocus {
 }
 impl Handle<Tui> for TransportToolbar<Tui> {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        if let Some(command) = TransportCommand::match_input(self, from) {
+        if let Some(command) = TransportCommand::input_to_command(self, from) {
             let _undo = command.execute(self)?;
             return Ok(Some(true))
         }
         Ok(None)
     }
 }
-impl MatchInput<Tui, TransportToolbar<Tui>> for TransportCommand {
-    fn match_input (_: &TransportToolbar<Tui>, input: &TuiInput) -> Option<Self> {
+impl InputToCommand<Tui, TransportToolbar<Tui>> for TransportCommand {
+    fn input_to_command (_: &TransportToolbar<Tui>, input: &TuiInput) -> Option<Self> {
         match input.event() {
             key!(KeyCode::Char(' '))       => Some(Self::FocusPrev),
             key!(Shift-KeyCode::Char(' ')) => Some(Self::FocusPrev),

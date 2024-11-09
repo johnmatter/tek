@@ -7,6 +7,7 @@ pub enum ArrangerCommand {
     Phrases(PhrasePoolCommand),
     Editor(PhraseEditorCommand),
     Arrangement(ArrangementCommand),
+    EditPhrase,
 }
 #[derive(Clone, PartialEq)]
 pub enum ArrangementCommand {
@@ -32,6 +33,7 @@ pub enum ArrangementCommand {
     GoDown,
     GoLeft,
     GoRight,
+    Edit,
 }
 
 impl<E: Engine> Command<Arranger<E>> for ArrangerCommand {
@@ -54,6 +56,14 @@ impl<E: Engine> Command<Arranger<E>> for ArrangerCommand {
             } else {
                 Ok(None)
             },
+            Self::EditPhrase => if let Some(phrase) = state.arrangement.phrase() {
+                state.editor.phrase = Some(phrase.clone());
+                state.focus(ArrangerFocus::PhraseEditor);
+                state.focus_enter();
+                Ok(None)
+            } else {
+                Ok(None)
+            }
         }?;
         state.show_phrase();
         state.update_status();
@@ -67,6 +77,7 @@ impl<E: Engine> Command<Arrangement<E>> for ArrangementCommand {
             New  => todo!(),
             Load => todo!(),
             Save => todo!(),
+            Edit => todo!(),
             ToggleViewMode => { state.mode.to_next(); },
             Delete         => { state.delete(); },
             Activate       => { state.activate(); },
