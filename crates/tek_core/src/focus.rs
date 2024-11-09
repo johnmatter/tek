@@ -64,6 +64,7 @@ pub trait FocusGrid {
         if self.focused() == current { // FIXME: prevent infinite loop
             self.focus_next()
         }
+        self.focus_exit();
         self.update_focus();
     }
     fn focus_prev (&mut self) {
@@ -80,6 +81,7 @@ pub trait FocusGrid {
         if self.focused() == current { // FIXME: prevent infinite loop
             self.focus_prev()
         }
+        self.focus_exit();
         self.update_focus();
     }
 }

@@ -5,9 +5,9 @@ pub trait Command<S>: Sized {
     fn execute (self, state: &mut S) -> Perhaps<Self>;
 }
 pub fn delegate <B, C: Command<S>, S> (
+    cmd:   C,
     wrap:  impl Fn(C)->B,
     state: &mut S,
-    cmd:   C
 ) -> Perhaps<B> {
     Ok(cmd.execute(state)?.map(|x|wrap(x)))
 }

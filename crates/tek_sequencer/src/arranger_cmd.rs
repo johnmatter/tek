@@ -38,21 +38,21 @@ impl<E: Engine> Command<Arranger<E>> for ArrangerCommand {
     fn execute (self, state: &mut Arranger<E>) -> Perhaps<Self> {
         let undo = match self {
             Self::Focus(cmd) => {
-                delegate(Self::Focus, state, cmd)
-            },
-            Self::Transport(cmd) => if let Some(ref transport) = state.transport {
-                delegate(Self::Transport, &mut*transport.write().unwrap(), cmd)
-            } else {
-                Ok(None)
+                delegate(cmd, Self::Focus,       state)
             },
             Self::Phrases(cmd) => {
-                delegate(Self::Phrases, &mut*state.phrases.write().unwrap(), cmd)
+                delegate(cmd, Self::Phrases,     &mut*state.phrases.write().unwrap())
             },
             Self::Editor(cmd) => {
-                delegate(Self::Editor, &mut state.editor, cmd)
+                delegate(cmd, Self::Editor,      &mut state.editor)
             },
             Self::Arrangement(cmd) => {
-                delegate(Self::Arrangement, &mut state.arrangement, cmd)
+                delegate(cmd, Self::Arrangement, &mut state.arrangement)
+            },
+            Self::Transport(cmd) => if let Some(ref transport) = state.transport {
+                delegate(cmd, Self::Transport,   &mut*transport.write().unwrap())
+            } else {
+                Ok(None)
             },
         }?;
         state.show_phrase();

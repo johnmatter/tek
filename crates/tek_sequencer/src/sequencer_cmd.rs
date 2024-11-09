@@ -75,16 +75,16 @@ impl<E: Engine> Command<Sequencer<E>> for SequencerCommand {
     fn execute (self, state: &mut Sequencer<E>) -> Perhaps<Self> {
         match self {
             Self::Focus(cmd) => {
-                return delegate(Self::Focus, state, cmd)
-            },
-            Self::Transport(cmd) => if let Some(ref transport) = state.transport {
-                return delegate(Self::Transport, &mut*transport.write().unwrap(), cmd)
+                return delegate(cmd, Self::Focus,     state)
             },
             Self::Phrases(cmd) => {
-                return delegate(Self::Phrases, &mut*state.phrases.write().unwrap(), cmd)
+                return delegate(cmd, Self::Phrases,   &mut*state.phrases.write().unwrap())
             },
             Self::Editor(cmd) => {
-                return delegate(Self::Editor, &mut state.editor, cmd)
+                return delegate(cmd, Self::Editor,    &mut state.editor)
+            },
+            Self::Transport(cmd) => if let Some(ref transport) = state.transport {
+                return delegate(cmd, Self::Transport, &mut*transport.write().unwrap())
             },
         }
         Ok(None)
