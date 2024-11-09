@@ -1,13 +1,13 @@
 use crate::*;
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone)]
 pub enum ArrangerCommand {
     Focus(FocusCommand),
     Transport(TransportCommand),
     Phrases(PhrasePoolCommand),
     Editor(PhraseEditorCommand),
     Arrangement(ArrangementCommand),
-    EditPhrase,
+    EditPhrase(Option<Arc<RwLock<Phrase>>>),
 }
 #[derive(Clone, PartialEq)]
 pub enum ArrangementCommand {
@@ -56,12 +56,10 @@ impl<E: Engine> Command<Arranger<E>> for ArrangerCommand {
             } else {
                 Ok(None)
             },
-            Self::EditPhrase => if let Some(phrase) = state.arrangement.phrase() {
-                state.editor.phrase = Some(phrase.clone());
+            Self::EditPhrase(phrase) => {
+                state.editor.phrase = phrase.clone();
                 state.focus(ArrangerFocus::PhraseEditor);
                 state.focus_enter();
-                Ok(None)
-            } else {
                 Ok(None)
             }
         }?;

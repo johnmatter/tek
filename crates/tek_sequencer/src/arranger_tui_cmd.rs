@@ -23,18 +23,6 @@ impl Handle<Tui> for Arranger<Tui> {
     }
 }
 
-/// Handle events for arrangement.
-impl Handle<Tui> for Arrangement<Tui> {
-    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        Ok(if let Some(command) = ArrangementCommand::input_to_command(self, from) {
-            let _undo = command.execute(self)?;
-            Some(true)
-        } else {
-            None
-        })
-    }
-}
-
 impl InputToCommand<Tui, Arranger<Tui>> for ArrangerCommand {
     fn input_to_command (state: &Arranger<Tui>, input: &TuiInput) -> Option<Self> {
         use FocusCommand::*;
@@ -56,14 +44,19 @@ impl InputToCommand<Tui, Arranger<Tui>> for ArrangerCommand {
                     .map(|t|TransportCommand::input_to_command(&*t.read().unwrap(), input)
                         .map(Transport))
                     .flatten(),
-                ArrangerFocus::PhrasePool =>
-                    PhrasePoolCommand::input_to_command(&*state.phrases.read().unwrap(), input)
-                        .map(Phrases),
+                ArrangerFocus::PhrasePool => {
+                    let phrases = state.phrases.read().unwrap();
+                    match input.event() {
+                        key!(KeyCode::Char('e')) => Some(EditPhrase(Some(phrases.phrase().clone()))),
+                        _ => PhrasePoolCommand::input_to_command(&*phrases, input)
+                            .map(Phrases)
+                    }
+                },
                 ArrangerFocus::PhraseEditor =>
                     PhraseEditorCommand::input_to_command(&state.editor, input)
                         .map(Editor),
                 ArrangerFocus::Arrangement => match input.event() {
-                    key!(KeyCode::Char('e')) => Some(EditPhrase),
+                    key!(KeyCode::Char('e')) => Some(EditPhrase(state.arrangement.phrase())),
                     _ => ArrangementCommand::input_to_command(&state.arrangement, &input)
                         .map(Arrangement)
                 }
@@ -71,6 +64,19 @@ impl InputToCommand<Tui, Arranger<Tui>> for ArrangerCommand {
         }
     }
 }
+
+/// Handle events for arrangement.
+impl Handle<Tui> for Arrangement<Tui> {
+    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
+        Ok(if let Some(command) = ArrangementCommand::input_to_command(self, from) {
+            let _undo = command.execute(self)?;
+            Some(true)
+        } else {
+            None
+        })
+    }
+}
+
 impl InputToCommand<Tui, Arrangement<Tui>> for ArrangementCommand {
     fn input_to_command (_: &Arrangement<Tui>, input: &TuiInput) -> Option<Self> {
         use ArrangementCommand::*;
@@ -101,6 +107,7 @@ impl InputToCommand<Tui, Arrangement<Tui>> for ArrangementCommand {
         }
     }
 }
+
 //impl Arranger<Tui> {
     ///// Helper for event passthru to focused component
     //fn handle_focused (&mut self, from: &TuiInput) -> Perhaps<bool> {
