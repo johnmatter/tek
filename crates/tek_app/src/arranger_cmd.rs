@@ -9,7 +9,7 @@ pub enum ArrangerCommand {
     Arrangement(ArrangementCommand),
     EditPhrase(Option<Arc<RwLock<Phrase>>>),
 }
-#[derive(Clone, PartialEq)]
+#[derive(Clone)]
 pub enum ArrangementCommand {
     New,
     Load,
@@ -33,7 +33,7 @@ pub enum ArrangementCommand {
     GoDown,
     GoLeft,
     GoRight,
-    Edit,
+    Edit(Option<Arc<RwLock<Phrase>>>),
 }
 
 impl<E: Engine> Command<Arranger<E>> for ArrangerCommand {
@@ -75,7 +75,7 @@ impl<E: Engine> Command<Arrangement<E>> for ArrangementCommand {
             New  => todo!(),
             Load => todo!(),
             Save => todo!(),
-            Edit => todo!(),
+            Edit(phrase)   => { state.phrase = phrase.clone() },
             ToggleViewMode => { state.mode.to_next(); },
             Delete         => { state.delete(); },
             Activate       => { state.activate(); },

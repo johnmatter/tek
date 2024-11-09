@@ -78,7 +78,7 @@ impl Handle<Tui> for Arrangement<Tui> {
 }
 
 impl InputToCommand<Tui, Arrangement<Tui>> for ArrangementCommand {
-    fn input_to_command (_: &Arrangement<Tui>, input: &TuiInput) -> Option<Self> {
+    fn input_to_command (state: &Arrangement<Tui>, input: &TuiInput) -> Option<Self> {
         use ArrangementCommand::*;
         match input.event() {
             key!(KeyCode::Char('`'))      => Some(ToggleViewMode),
@@ -95,7 +95,7 @@ impl InputToCommand<Tui, Arrangement<Tui>> for ArrangementCommand {
             key!(KeyCode::Char('c'))      => Some(RandomColor),
             key!(KeyCode::Char('s'))      => Some(Put),
             key!(KeyCode::Char('g'))      => Some(Get),
-            key!(KeyCode::Char('e'))      => Some(Edit),
+            key!(KeyCode::Char('e'))      => Some(Edit(state.phrase())),
             key!(Ctrl-KeyCode::Char('a')) => Some(AddScene),
             key!(Ctrl-KeyCode::Char('t')) => Some(AddTrack),
             key!(KeyCode::Char('l'))      => Some(ToggleLoop),

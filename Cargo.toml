@@ -2,6 +2,6 @@
 resolver = "2"
 members = [
   "crates/tek_core",
-  "crates/tek_mixer",
-  "crates/tek_sequencer"
+  "crates/tek_api",
+  "crates/tek_app"
 ]

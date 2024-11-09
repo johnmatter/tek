@@ -1,10 +1,11 @@
 [package]
-name = "tek_mixer"
+name = "tek_app"
 edition = "2021"
 version = "0.1.0"
 
 [dependencies]
 tek_core = { path = "../tek_core" }
+tek_api = { path = "../tek_api" }
 
 livi = "0.7.4"
 suil-rs = { path = "../suil" }
@@ -32,3 +33,15 @@ path = "src/sampler_cli.rs"
 [[bin]]
 name = "tek_plugin"
 path = "src/plugin_cli.rs"
+
+[[bin]]
+name = "tek_sequencer"
+path = "src/sequencer_cli.rs"
+
+[[bin]]
+name = "tek_arranger"
+path = "src/arranger_cli.rs"
+
+[[bin]]
+name = "tek_transport"
+path = "src/transport_cli.rs"
