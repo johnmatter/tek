@@ -1,5 +1,6 @@
 use crate::*;
-impl<E: Engine> Audio for Plugin<E> {
+
+impl Audio for Plugin {
     fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
         match self.plugin.as_mut() {
             Some(PluginKind::LV2(LV2Plugin {

@@ -1,5 +1,6 @@
 use crate::*;
-impl<E: Engine> Audio for Mixer<E> {
+
+impl Audio for Mixer {
     fn process (&mut self, _: &Client, _: &ProcessScope) -> Control {
         Control::Continue
     }

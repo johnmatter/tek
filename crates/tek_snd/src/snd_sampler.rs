@@ -1,5 +1,6 @@
 use crate::*;
-impl<E: Engine> Audio for Sampler<E> {
+
+impl Audio for Sampler {
     fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
         self.process_midi_in(scope);
         self.clear_output_buffer();

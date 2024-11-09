@@ -1,6 +1,7 @@
 use crate::*;
+
 /// JACK process callback for sequencer app
-impl<E: Engine> Audio for Sequencer<E> {
+impl Audio for Sequencer {
     fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
         if let Some(ref transport) = self.transport {
             transport.write().unwrap().process(client, scope);
@@ -9,6 +10,7 @@ impl<E: Engine> Audio for Sequencer<E> {
         Control::Continue
     }
 }
+
 /// JACK process callback for a sequencer's phrase player/recorder.
 impl Audio for PhrasePlayer {
     fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
@@ -34,6 +36,7 @@ impl Audio for PhrasePlayer {
         Control::Continue
     }
 }
+
 /// Methods used primarily by the process callback
 impl PhrasePlayer {
     fn is_rolling (&self) -> bool {
@@ -199,6 +202,7 @@ impl PhrasePlayer {
         }
     }
 }
+
 /// Add "all notes off" to the start of a buffer.
 pub fn all_notes_off (output: &mut PhraseChunk) {
     let mut buf = vec![];
@@ -207,6 +211,7 @@ pub fn all_notes_off (output: &mut PhraseChunk) {
     evt.write(&mut buf).unwrap();
     output[0].push(buf);
 }
+
 /// Return boxed iterator of MIDI events
 pub fn parse_midi_input (input: MidiIter) -> Box<dyn Iterator<Item=(usize, LiveEvent, &[u8])> + '_> {
     Box::new(input.map(|RawMidi { time, bytes }|(
@@ -215,6 +220,7 @@ pub fn parse_midi_input (input: MidiIter) -> Box<dyn Iterator<Item=(usize, LiveE
         bytes
     )))
 }
+
 /// Update notes_in array
 pub fn update_keys (keys: &mut[bool;128], message: &MidiMessage) {
     match message {

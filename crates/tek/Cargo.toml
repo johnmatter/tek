@@ -8,8 +8,8 @@ clojure-reader = "0.1.0"
 microxdg = "0.1.2"
 
 tek_core = { path = "../tek_core" }
-tek_sequencer = { path = "../tek_sequencer" }
-tek_mixer = { path = "../tek_mixer" }
+#tek_sequencer = { path = "../tek_sequencer" }
+#tek_mixer = { path = "../tek_mixer" }
 #jack = "0.10"
 #crossterm = "0.27"
 #ratatui = { version = "0.26.3", features = [ "unstable-widget-ref", "underline-color" ] }

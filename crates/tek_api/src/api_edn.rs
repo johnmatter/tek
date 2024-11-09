@@ -1,4 +1,5 @@
 use crate::*;
+use crate::midly::num::u7;
 
 impl Scene {
     pub fn from_edn <'a, 'e> (args: &[Edn<'e>]) -> Usually<Self> {
@@ -26,29 +27,29 @@ impl Scene {
     }
 }
 
-const SYM_NAME:    &'static str = ":name";
-const SYM_GAIN:    &'static str = ":gain";
-const SYM_SAMPLER: &'static str = "sampler";
-const SYM_LV2:     &'static str = "lv2";
 
-impl<E: Engine> Track<E> {
+impl MixerTrack {
+    const SYM_NAME:    &'static str = ":name";
+    const SYM_GAIN:    &'static str = ":gain";
+    const SYM_SAMPLER: &'static str = "sampler";
+    const SYM_LV2:     &'static str = "lv2";
     pub fn from_edn <'a, 'e> (jack: &Arc<RwLock<JackClient>>, args: &[Edn<'e>]) -> Usually<Self> {
         let mut _gain = 0.0f64;
         let mut track = Self::new("")?;
         #[allow(unused_mut)]
-        let mut devices: Vec<JackDevice<E>> = vec![];
+        let mut devices: Vec<JackDevice> = vec![];
         edn!(edn in args {
             Edn::Map(map) => {
-                if let Some(Edn::Str(n)) = map.get(&Edn::Key(SYM_NAME)) {
+                if let Some(Edn::Str(n)) = map.get(&Edn::Key(Self::SYM_NAME)) {
                     track.name = n.to_string();
                 }
-                if let Some(Edn::Double(g)) = map.get(&Edn::Key(SYM_GAIN)) {
+                if let Some(Edn::Double(g)) = map.get(&Edn::Key(Self::SYM_GAIN)) {
                     _gain = f64::from(*g);
                 }
             },
             Edn::List(args) => match args.get(0) {
                 // Add a sampler device to the track
-                Some(Edn::Symbol(SYM_SAMPLER)) => {
+                Some(Edn::Symbol(Self::SYM_SAMPLER)) => {
                     devices.push(Sampler::from_edn(jack, &args[1..])?);
                     panic!(
                         "unsupported in track {}: {:?}; tek_mixer not compiled with feature \"sampler\"",
@@ -57,7 +58,7 @@ impl<E: Engine> Track<E> {
                     )
                 },
                 // Add a LV2 plugin to the track.
-                Some(Edn::Symbol(SYM_LV2)) => {
+                Some(Edn::Symbol(Self::SYM_LV2)) => {
                     devices.push(LV2Plugin::from_edn(jack, &args[1..])?);
                     panic!(
                         "unsupported in track {}: {:?}; tek_mixer not compiled with feature \"plugin\"",
@@ -80,7 +81,7 @@ impl<E: Engine> Track<E> {
 }
 
 impl LV2Plugin {
-    pub fn from_edn <'e, E: Engine> (jack: &Arc<RwLock<JackClient>>, args: &[Edn<'e>]) -> Usually<JackDevice<E>> {
+    pub fn from_edn <'e> (jack: &Arc<RwLock<JackClient>>, args: &[Edn<'e>]) -> Usually<JackDevice> {
         let mut name = String::new();
         let mut path = String::new();
         edn!(edn in args {
@@ -98,8 +99,8 @@ impl LV2Plugin {
     }
 }
 
-impl<E: Engine> Sampler<E> {
-    pub fn from_edn <'e> (jack: &Arc<RwLock<JackClient>>, args: &[Edn<'e>]) -> Usually<JackDevice<E>> {
+impl Sampler {
+    pub fn from_edn <'e> (jack: &Arc<RwLock<JackClient>>, args: &[Edn<'e>]) -> Usually<JackDevice> {
         let mut name = String::new();
         let mut dir  = String::new();
         let mut samples = BTreeMap::new();

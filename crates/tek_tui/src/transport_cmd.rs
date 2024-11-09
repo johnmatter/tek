@@ -18,10 +18,10 @@ pub enum TransportCommand {
     SetQuant(f64),
     SetSync(f64),
 }
-impl<E: Engine> Command<TransportToolbar<E>> for TransportCommand {
-    fn translate (self, state: &TransportToolbar<E>) -> Self {
+impl<E: Engine> Command<TransportView<E>> for TransportCommand {
+    fn translate (self, state: &TransportView<E>) -> Self {
         use TransportCommand::*;
-        use TransportToolbarFocus::*;
+        use TransportViewFocus::*;
         match self {
             Increment => match state.focus {
                 Bpm =>
@@ -75,7 +75,7 @@ impl<E: Engine> Command<TransportToolbar<E>> for TransportCommand {
         };
         return self
     }
-    fn execute (self, state: &mut TransportToolbar<E>) -> Perhaps<Self> {
+    fn execute (self, state: &mut TransportView<E>) -> Perhaps<Self> {
         use TransportCommand::*;
         match self.translate(&state) {
             FocusNext          =>

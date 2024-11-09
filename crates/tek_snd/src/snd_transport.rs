@@ -1,5 +1,5 @@
 use crate::*;
-impl<E: Engine> Audio for TransportToolbar<E> {
+impl Audio for TransportToolbar {
     fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
         let times       = scope.cycle_times().unwrap();
         let CycleTimes { current_frames, current_usecs, next_usecs: _, period_usecs: _ } = times;
