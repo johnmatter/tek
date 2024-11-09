@@ -74,6 +74,8 @@ pub struct Arrangement<E: Engine> {
     pub color:    ItemColor,
     /// Width and height of arrangement area at last render
     pub size:     Measure<E>,
+    /// Whether this is currently in edit mode
+    pub entered:  bool,
 }
 /// Represents a track in the arrangement
 pub struct ArrangementTrack {
@@ -308,6 +310,7 @@ impl<E: Engine> Arrangement<E> {
             focused:  false,
             color:    Color::Rgb(28, 35, 25).into(),
             size:     Measure::new(),
+            entered:  false,
         }
     }
     fn is_stopped (&self) -> bool {

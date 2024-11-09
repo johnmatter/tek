@@ -8,6 +8,8 @@ pub enum FocusCommand {
     Down,
     Left,
     Right,
+    Enter,
+    Exit
 }
 
 pub trait FocusGrid<T: Copy + PartialEq> {

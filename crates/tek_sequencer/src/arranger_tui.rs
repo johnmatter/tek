@@ -23,7 +23,11 @@ impl Content for Arranger<Tui> {
                         lay!(
                             widget(&self.arrangement).grow_y(1).border(border),
                             widget(&self.arrangement.size),
-                            widget(&"[ ] Arrangement").fg(title_color).push_x(1),
+                            widget(&format!("[{}] Arrangement", if self.arrangement.entered {
+                                "■"
+                            } else {
+                                " "
+                            })).fg(title_color).push_x(1),
                         ),
                         Split::right(
                             self.phrases_split,
@@ -544,30 +548,34 @@ impl Handle<Tui> for Arrangement<Tui> {
 }
 impl MatchInput<Tui, Arranger<Tui>> for ArrangerCommand {
     fn match_input (state: &Arranger<Tui>, input: &TuiInput) -> Option<Self> {
+        use FocusCommand::*;
+        use ArrangerCommand::*;
         match input.event() {
-            key!(KeyCode::Tab)           => Some(Self::FocusNext),
-            key!(Shift-KeyCode::Tab)     => Some(Self::FocusPrev),
-            key!(KeyCode::BackTab)       => Some(Self::FocusPrev),
-            key!(Shift-KeyCode::BackTab) => Some(Self::FocusPrev),
-            key!(KeyCode::Up)            => Some(Self::FocusUp),
-            key!(KeyCode::Down)          => Some(Self::FocusDown),
-            key!(KeyCode::Left)          => Some(Self::FocusLeft),
-            key!(KeyCode::Right)         => Some(Self::FocusRight),
-            key!(KeyCode::Char(' '))     => Some(Self::Transport(TransportCommand::PlayToggle)),
+            key!(KeyCode::Tab)           => Some(Focus(Next)),
+            key!(Shift-KeyCode::Tab)     => Some(Focus(Prev)),
+            key!(KeyCode::BackTab)       => Some(Focus(Prev)),
+            key!(Shift-KeyCode::BackTab) => Some(Focus(Prev)),
+            key!(KeyCode::Up)            => Some(Focus(Up)),
+            key!(KeyCode::Down)          => Some(Focus(Down)),
+            key!(KeyCode::Left)          => Some(Focus(Left)),
+            key!(KeyCode::Right)         => Some(Focus(Right)),
+            key!(KeyCode::Enter)         => Some(Focus(Enter)),
+            key!(KeyCode::Esc)           => Some(Focus(Exit)),
+            key!(KeyCode::Char(' '))     => Some(Transport(TransportCommand::PlayToggle)),
             _ => match state.focused() {
                 ArrangerFocus::Transport => state.transport.as_ref()
                     .map(|t|TransportCommand::match_input(&*t.read().unwrap(), input)
-                        .map(Self::Transport))
+                        .map(Transport))
                     .flatten(),
                 ArrangerFocus::PhrasePool =>
                     PhrasePoolCommand::match_input(&*state.phrases.read().unwrap(), input)
-                        .map(Self::Phrases),
+                        .map(Phrases),
                 ArrangerFocus::PhraseEditor =>
                     PhraseEditorCommand::match_input(&state.editor, input)
-                        .map(Self::Editor),
+                        .map(Editor),
                 ArrangerFocus::Arrangement =>
                     ArrangementCommand::match_input(&state.arrangement, &input)
-                        .map(Self::Arrangement)
+                        .map(Arrangement)
             }
         }
     }

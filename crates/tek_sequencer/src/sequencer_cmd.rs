@@ -83,6 +83,8 @@ impl<E: Engine> Command<Sequencer<E>> for SequencerCommand {
                 Down  => { state.focus_down();  },
                 Left  => { state.focus_left();  },
                 Right => { state.focus_right(); },
+                Enter => { unimplemented!()     },
+                Exit  => { unimplemented!()     }
             },
             Transport(command) => if let Some(ref transport) = state.transport {
                 return command.execute(&mut*transport.write().unwrap()).map(|x|x.map(Transport))
