@@ -283,7 +283,7 @@ impl<E: Engine> FocusGrid for Arranger<E> {
                 //transport.write().unwrap().entered = focused == Transport
             }
             self.arrangement.entered = focused == Arrangement;
-            //self.phrases.write().unwrap().entered = focused == PhrasePool;
+            self.phrases.write().unwrap().entered = focused == PhrasePool;
             self.editor.entered = focused == PhraseEditor;
         }
     }
@@ -292,6 +292,7 @@ impl<E: Engine> FocusGrid for Arranger<E> {
             self.entered = false;
             self.arrangement.entered = false;
             self.editor.entered = false;
+            self.phrases.write().unwrap().entered = false;
         }
     }
     fn entered (&self) -> Option<ArrangerFocus> {

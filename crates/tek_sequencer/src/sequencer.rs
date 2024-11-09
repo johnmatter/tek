@@ -49,10 +49,12 @@ pub struct PhrasePool<E: Engine> {
     pub phrase:  usize,
     /// Phrases in the pool
     pub phrases: Vec<Arc<RwLock<Phrase>>>,
-    /// Whether this widget is focused
-    pub focused: bool,
     /// Mode switch
     pub mode:    Option<PhrasePoolMode>,
+    /// Whether this widget is focused
+    pub focused: bool,
+    /// Whether this widget is entered
+    pub entered: bool,
 }
 /// Modes for phrase pool
 pub enum PhrasePoolMode {
@@ -195,8 +197,9 @@ impl<E: Engine> PhrasePool<E> {
             scroll:  0,
             phrase:  0,
             phrases: vec![Arc::new(RwLock::new(Phrase::default()))],
-            focused: false,
             mode:    None,
+            focused: false,
+            entered: false,
         }
     }
     pub fn len (&self) -> usize { self.phrases.len() }
