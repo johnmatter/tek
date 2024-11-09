@@ -9,3 +9,4 @@ uuid = { version = "1.10.0", features = [ "v4" ] }
 vst = "0.4.0"
 livi = "0.7.4"
 symphonia = { version = "0.5.4", features = [ "all" ] }
+wavers = "1.4.3"

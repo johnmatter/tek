@@ -169,7 +169,29 @@ impl Sample {
             },
             _ => panic!("unexpected in sample {name}"),
         });
-        let (end, data) = read_sample_data(&format!("{dir}/{file}"))?;
-        Ok((midi, Arc::new(RwLock::new(Self::new(&name, start, end, data)))))
+        let (end, data) = Sample::read_data(&format!("{dir}/{file}"))?;
+        Ok((midi, Arc::new(RwLock::new(Self {
+            name: name.into(),
+            start,
+            end,
+            channels: data,
+            rate: None
+        }))))
+    }
+
+    /// Read WAV from file
+    pub fn read_data (src: &str) -> Usually<(usize, Vec<Vec<f32>>)> {
+        let mut channels: Vec<wavers::Samples<f32>> = vec![];
+        for channel in wavers::Wav::from_path(src)?.channels() {
+            channels.push(channel);
+        }
+        let mut end = 0;
+        let mut data: Vec<Vec<f32>> = vec![];
+        for samples in channels.iter() {
+            let channel = Vec::from(samples.as_ref());
+            end = end.max(channel.len());
+            data.push(channel);
+        }
+        Ok((end, data))
     }
 }

@@ -214,14 +214,22 @@ pub struct Plugin {
 }
 
 /// Supported plugin formats.
-#[derive(Default, Debug)]
+#[derive(Default)]
 pub enum PluginKind {
     #[default] None,
     LV2(LV2Plugin),
-    VST2 {
-        instance: ::vst::host::PluginInstance
-    },
+    VST2 { instance: ::vst::host::PluginInstance },
     VST3,
+}
+impl std::fmt::Debug for PluginKind {
+    fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(f, "{}", match self {
+            Self::None     => "(none)",
+            Self::LV2(_)   => "LV2",
+            Self::VST2{..} => "VST2",
+            Self::VST3     => "VST3",
+        })
+    }
 }
 
 /// A LV2 plugin.
@@ -229,7 +237,7 @@ pub enum PluginKind {
 pub struct LV2Plugin {
     pub world:        livi::World,
     pub instance:     livi::Instance,
-    pub plugin:       livi::LiviPlugin,
+    pub plugin:       livi::Plugin,
     pub features:     Arc<livi::Features>,
     pub port_list:    Vec<livi::Port>,
     pub input_buffer: Vec<livi::event::LV2AtomSequence>,
