@@ -1,5 +1,11 @@
 use crate::*;
 
+#[derive(Clone)]
+pub enum NextPrev {
+    Next,
+    Prev,
+}
+
 pub trait Command<S>: Sized {
     fn translate (self, _: &S) -> Self { self }
     fn execute (self, state: &mut S) -> Perhaps<Self>;

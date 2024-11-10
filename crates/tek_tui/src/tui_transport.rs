@@ -8,6 +8,7 @@ pub struct TransportView<E: Engine> {
     state:   Transport,
     focus:   TransportViewFocus,
     focused: bool,
+    size:    Measure<E>,
 }
 
 /// JACK process callback for transport app

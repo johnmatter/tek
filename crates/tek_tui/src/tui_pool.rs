@@ -3,6 +3,8 @@ use crate::*;
 pub struct PhrasePoolView<E: Engine> {
     _engine:     PhantomData<E>,
     state:       PhrasePool,
+    /// Selected phrase
+    pub phrase:  usize,
     /// Scroll offset
     pub scroll:  usize,
     /// Mode switch
@@ -21,68 +23,16 @@ pub enum PhrasePoolMode {
     Length(usize, usize, PhraseLengthFocus),
 }
 
-/// Displays and edits phrase length.
-pub struct PhraseLength<E: Engine> {
-    _engine: PhantomData<E>,
-    /// Pulses per beat (quaver)
-    pub ppq:    usize,
-    /// Beats per bar
-    pub bpb:    usize,
-    /// Length of phrase in pulses
-    pub pulses: usize,
-    /// Selected subdivision
-    pub focus:  Option<PhraseLengthFocus>,
-}
-
-impl<E: Engine> PhraseLength<E> {
-    pub fn new (pulses: usize, focus: Option<PhraseLengthFocus>) -> Self {
-        Self { _engine: Default::default(), ppq: PPQ, bpb: 4, pulses, focus }
-    }
-    pub fn bars  (&self) -> usize { self.pulses / (self.bpb * self.ppq) }
-    pub fn beats (&self) -> usize { (self.pulses % (self.bpb * self.ppq)) / self.ppq }
-    pub fn ticks (&self) -> usize { self.pulses % self.ppq }
-    pub fn bars_string  (&self) -> String { format!("{}", self.bars()) }
-    pub fn beats_string (&self) -> String { format!("{}", self.beats()) }
-    pub fn ticks_string (&self) -> String { format!("{:>02}", self.ticks()) }
-}
-
-/// Focused field of `PhraseLength`
-#[derive(Copy, Clone)] pub enum PhraseLengthFocus {
-    /// Editing the number of bars
-    Bar,
-    /// Editing the number of beats
-    Beat,
-    /// Editing the number of ticks
-    Tick,
-}
-
-impl PhraseLengthFocus {
-    pub fn next (&mut self) {
-        *self = match self {
-            Self::Bar  => Self::Beat,
-            Self::Beat => Self::Tick,
-            Self::Tick => Self::Bar,
-        }
-    }
-    pub fn prev (&mut self) {
-        *self = match self {
-            Self::Bar  => Self::Tick,
-            Self::Beat => Self::Bar,
-            Self::Tick => Self::Beat,
-        }
-    }
-}
-
 impl<E: Engine> PhrasePool<E> {
-    pub fn new () -> Self {
+    pub fn new (phrases: PhrasePool) -> Self {
         Self {
             _engine: Default::default(),
             scroll:  0,
             phrase:  0,
-            phrases: vec![Arc::new(RwLock::new(Phrase::default()))],
             mode:    None,
             focused: false,
             entered: false,
+            phrases,
         }
     }
     pub fn len (&self) -> usize { self.phrases.len() }
@@ -194,39 +144,5 @@ impl Content for PhrasePool<Tui> {
             TuiStyle::fg(upper_left.to_string(),  title_color).push_x(1).align_nw().fill_xy(),
             TuiStyle::fg(upper_right.to_string(), title_color).pull_x(1).align_ne().fill_xy(),
         )
-    }
-}
-
-impl Content for PhraseLength<Tui> {
-    type Engine = Tui;
-    fn content (&self) -> impl Widget<Engine = Tui> {
-        Layers::new(move|add|{
-            match self.focus {
-                None => add(&row!(
-                    " ", self.bars_string(),
-                    ".", self.beats_string(),
-                    ".", self.ticks_string(),
-                    " "
-                )),
-                Some(PhraseLengthFocus::Bar) => add(&row!(
-                    "[", self.bars_string(),
-                    "]", self.beats_string(),
-                    ".", self.ticks_string(),
-                    " "
-                )),
-                Some(PhraseLengthFocus::Beat) => add(&row!(
-                    " ", self.bars_string(),
-                    "[", self.beats_string(),
-                    "]", self.ticks_string(),
-                    " "
-                )),
-                Some(PhraseLengthFocus::Tick) => add(&row!(
-                    " ", self.bars_string(),
-                    ".", self.beats_string(),
-                    "[", self.ticks_string(),
-                    "]"
-                )),
-            }
-        })
     }
 }

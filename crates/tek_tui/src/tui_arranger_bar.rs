@@ -11,6 +11,13 @@ pub enum ArrangerStatusBar {
     PhraseView,
     PhraseEdit,
 }
+
+impl StatusBar<Tui> for ArrangerStatusBar {
+    fn hotkey_fg () -> Color {
+        TuiTheme::hotkey_fg()
+    }
+}
+
 impl Content for ArrangerStatusBar {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
@@ -24,19 +31,19 @@ impl Content for ArrangerStatusBar {
             Self::PhraseView       => "VIEW SEQ",
             Self::PhraseEdit       => "EDIT SEQ",
         };
-        let status_bar_bg = Arranger::<Tui>::status_bar_bg();
-        let mode_bg = Arranger::<Tui>::mode_bg();
-        let mode_fg = Arranger::<Tui>::mode_fg();
+        let status_bar_bg = TuiTheme::status_bar_bg();
+        let mode_bg = TuiTheme::mode_bg();
+        let mode_fg = TuiTheme::mode_fg();
         let mode    = TuiStyle::bold(format!(" {label} "), true).bg(mode_bg).fg(mode_fg);
         let commands = match self {
-            Self::ArrangementMix => command(&[
+            Self::ArrangementMix => Self::command(&[
                 ["", "c",     "olor"],
                 ["", "<>",    "resize"],
                 ["", "+-",    "zoom"],
                 ["", "n",     "ame/number"],
                 ["", "Enter", " stop all"],
             ]),
-            Self::ArrangementClip => command(&[
+            Self::ArrangementClip => Self::command(&[
                 ["",   "g",    "et"],
                 ["",   "s",    "et"],
                 ["",   "a",    "dd"],
@@ -48,7 +55,7 @@ impl Content for ArrangerStatusBar {
                 ["",   ",.",   "select"],
                 ["", "Enter",  " launch"],
             ]),
-            Self::ArrangementTrack => command(&[
+            Self::ArrangementTrack => Self::command(&[
                 ["re", "n",     "ame"],
                 ["",   ",.",    "resize"],
                 ["",   "<>",    "move"],
@@ -59,12 +66,12 @@ impl Content for ArrangerStatusBar {
                 ["",   "Del",   "ete"],
                 ["",   "Enter", " stop"],
             ]),
-            Self::ArrangementScene => command(&[
+            Self::ArrangementScene => Self::command(&[
                 ["re", "n",     "ame"],
                 ["",   "Del",   "ete"],
                 ["",   "Enter", " launch"],
             ]),
-            Self::PhrasePool => command(&[
+            Self::PhrasePool => Self::command(&[
                 ["",     "a",   "ppend"],
                 ["",     "i",   "nsert"],
                 ["",     "d",   "uplicate"],
@@ -75,34 +82,81 @@ impl Content for ArrangerStatusBar {
                 ["",     ",.",  "move"],
                 ["",     "+-",  "resize view"],
             ]),
-            Self::PhraseView => command(&[
+            Self::PhraseView => Self::command(&[
                 ["", "enter",            " edit"],
                 ["", "arrows/pgup/pgdn", " scroll"],
                 ["", "+=",               "zoom"],
             ]),
-            Self::PhraseEdit => command(&[
+            Self::PhraseEdit => Self::command(&[
                 ["", "esc", " exit"],
                 ["", "a",   "ppend"],
                 ["", "s",   "et"],
                 ["", "][",  "length"],
                 ["", "+-",  "zoom"],
             ]),
-            _ => command(&[])
+            _ => Self::command(&[])
         };
         //let commands = commands.iter().reduce(String::new(), |s, (a, b, c)| format!("{s} {a}{b}{c}"));
         row!(mode, commands).fill_x().bg(status_bar_bg)
     }
 }
 
-fn command (commands: &[[impl Widget<Engine = Tui>;3]]) -> impl Widget<Engine = Tui> + '_ {
-    Stack::right(|add|{
-        Ok(for [a, b, c] in commands.iter() {
-            add(&row!(
-                " ",
-                widget(a),
-                widget(b).bold(true).fg(Arranger::<Tui>::hotkey_fg()),
-                widget(c),
-            ))?;
-        })
-    })
-}
+//pub fn arranger_menu_bar () -> MenuBar {
+    //use ArrangementEditorCommand as Cmd;
+    //use ArrangementCommand       as Edit;
+    //use ArrangementEditorFocus   as Focus;
+    //use ArrangementTrackCommand  as Track;
+    //use ArrangementClipCommand   as Clip;
+    //use ArrangementSceneCommand  as Scene;
+    //use TransportCommand         as Transport;
+    //MenuBar::new()
+        //.add({
+            //use ArrangementCommand::*;
+            //Menu::new("File")
+                //.cmd("n", "New project",       ArrangerViewCommand::Arrangement(New))
+                //.cmd("l", "Load project",      ArrangerViewCommand::Arrangement(Load))
+                //.cmd("s", "Save project",      ArrangerViewCommand::Arrangement(Save))
+        //})
+        //.add({
+            //use TransportViewCommand::*;
+            //Menu::new("Transport")
+                //.cmd("p", "Play",              TransportCommand::Transport(Play(None)))
+                //.cmd("P", "Play from start",   TransportCommand::Transport(Play(Some(0))))
+                //.cmd("s", "Pause",             TransportCommand::Transport(Stop(None)))
+                //.cmd("S", "Stop and rewind",   TransportCommand::Transport(Stop(Some(0))))
+        //})
+        //.add({
+            //use ArrangementCommand::*;
+            //Menu::new("Track")
+                //.cmd("a", "Append new",        ArrangerViewCommand::Arrangement(AddTrack))
+                //.cmd("i", "Insert new",        ArrangerViewCommand::Arrangement(AddTrack))
+                //.cmd("n", "Rename",            ArrangerViewCommand::Arrangement(AddTrack))
+                //.cmd("d", "Delete",            ArrangerViewCommand::Arrangement(AddTrack))
+                //.cmd(">", "Move up",           ArrangerViewCommand::Arrangement(AddTrack))
+                //.cmd("<", "Move down",         ArrangerViewCommand::Arrangement(AddTrack))
+        //})
+        //.add({
+            //use ArrangementCommand::*;
+            //Menu::new("Scene")
+                //.cmd("a", "Append new",        ArrangerViewCommand::Arrangement(AddScene))
+                //.cmd("i", "Insert new",        ArrangerViewCommand::Arrangement(AddTrack))
+                //.cmd("n", "Rename",            ArrangerViewCommand::Arrangement(AddTrack))
+                //.cmd("d", "Delete",            ArrangerViewCommand::Arrangement(AddTrack))
+                //.cmd(">", "Move up",           ArrangerViewCommand::Arrangement(AddTrack))
+                //.cmd("<", "Move down",         ArrangerViewCommand::Arrangement(AddTrack))
+        //})
+        //.add({
+            //use PhraseRenameCommand as Rename;
+            //use PhraseLengthCommand as Length;
+            //Menu::new("Phrase")
+                //.cmd("a", "Append new",        PhrasePoolCommand::Phrases(Append))
+                //.cmd("i", "Insert new",        PhrasePoolCommand::Phrases(Insert))
+                //.cmd("n", "Rename",            PhrasePoolCommand::Phrases(Rename(Rename::Begin)))
+                //.cmd("t", "Set length",        PhrasePoolCommand::Phrases(Length(Length::Begin)))
+                //.cmd("d", "Delete",            PhrasePoolCommand::Phrases(Delete))
+                //.cmd("l", "Load from MIDI...", PhrasePoolCommand::Phrases(Import))
+                //.cmd("s", "Save to MIDI...",   PhrasePoolCommand::Phrases(Export))
+                //.cmd(">", "Move up",           PhrasePoolCommand::Phrases(MoveUp))
+                //.cmd("<", "Move down",         PhrasePoolCommand::Phrases(MoveDown))
+        //})
+//}

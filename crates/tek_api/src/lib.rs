@@ -10,21 +10,31 @@ pub(crate) use tek_core::jack::{
 
 submod! {
     api_jack
+
     arrange
+    arrange_cmd
+
     clock
+
     mixer
+    mixer_track
+
     phrase
+
     plugin
     plugin_kind
     plugin_lv2
+
     pool
-    sample
+
     sampler
-    scene
-    scene_cmd
+    sampler_sample
+    sampler_voice
+
     sequencer
-    track
+
+    status
+
     transport
     transport_cmd
-    voice
 }

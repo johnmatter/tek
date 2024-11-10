@@ -14,16 +14,6 @@ pub struct MixerTrack {
     pub devices: Vec<Box<dyn MixerTrackDevice>>,
 }
 
-pub trait MixerTrackDevice: Audio + Debug {
-    fn boxed (self) -> Box<dyn MixerTrackDevice> where Self: Sized + 'static {
-        Box::new(self)
-    }
-}
-
-impl MixerTrackDevice for Sampler {}
-
-impl MixerTrackDevice for Plugin {}
-
 //impl MixerTrackDevice for LV2Plugin {}
 
 impl MixerTrack {
@@ -81,3 +71,13 @@ impl MixerTrack {
         Ok(track)
     }
 }
+
+pub trait MixerTrackDevice: Audio + Debug {
+    fn boxed (self) -> Box<dyn MixerTrackDevice> where Self: Sized + 'static {
+        Box::new(self)
+    }
+}
+
+impl MixerTrackDevice for Sampler {}
+
+impl MixerTrackDevice for Plugin {}

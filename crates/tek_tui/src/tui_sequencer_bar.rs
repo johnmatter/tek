@@ -6,3 +6,17 @@ pub enum SequencerStatusBar {
     PhrasePool,
     PhraseEditor,
 }
+
+impl StatusBar<Tui> for SequencerStatusBar {
+    fn hotkey_fg () -> Color {
+        TuiTheme::hotkey_fg()
+    }
+}
+
+impl Content for SequencerStatusBar {
+    type Engine = Tui;
+    fn content (&self) -> impl Widget<Engine = Tui> {
+        todo!();
+        ""
+    }
+}

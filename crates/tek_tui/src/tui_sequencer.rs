@@ -13,10 +13,6 @@ pub struct SequencerView<E: Engine> {
     pub editor:    PhraseEditor<E>,
     /// Phrase player
     pub player:    MIDIPlayer,
-    /// Which view is focused
-    pub cursor:    (usize, usize),
-    /// Whether the currently focused item is entered
-    pub entered:   bool,
 }
 
 /// JACK process callback for sequencer app
