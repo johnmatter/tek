@@ -30,7 +30,7 @@ impl<F: FocusGrid> Command<F> for FocusCommand {
 }
 
 pub trait FocusGrid {
-    type Item: Copy + PartialEq;
+    type Item: Copy + PartialEq + Debug;
     fn layout (&self) -> &[&[Self::Item]];
     fn cursor (&self) -> (usize, usize);
     fn cursor_mut (&mut self) -> &mut (usize, usize);

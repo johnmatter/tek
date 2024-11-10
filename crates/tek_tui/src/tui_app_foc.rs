@@ -6,8 +6,8 @@ pub enum AppContainerCommand<T: std::fmt::Debug + Copy + Clone> {
     App(T)
 }
 
-#[derive(Debug, Copy, Clone)]
-pub enum AppContainerFocus<F: std::fmt::Debug + Copy + Clone> {
+#[derive(Debug, Copy, Clone, PartialEq)]
+pub enum AppContainerFocus<F: std::fmt::Debug + Copy + Clone + PartialEq> {
     Menu,
     Content(F),
 }
@@ -50,7 +50,7 @@ where
     fn layout (&self) -> &[&[Self::Item]] {
         &[
             &[AppContainerFocus::Menu],
-            &[AppContainerFocus::Content],
+            &[AppContainerFocus::Content(())],
         ]
     }
     fn update_focus (&mut self) {
