@@ -1,14 +1,17 @@
 use crate::*;
+
 #[derive(Copy, Clone, PartialEq)]
 pub enum TransportViewCommand {
     Focus(FocusCommand),
     Transport(TransportCommand),
 }
+
 impl Handle<Tui> for TransportView<Tui> {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
         TransportViewCommand::execute_with_state(self, from)
     }
 }
+
 impl InputToCommand<Tui, TransportView<Tui>> for TransportViewCommand {
     fn input_to_command (state: &TransportView<Tui>, input: &TuiInput) -> Option<Self> {
         use TransportViewFocus as Focus;
@@ -19,7 +22,7 @@ impl InputToCommand<Tui, TransportView<Tui>> for TransportViewCommand {
             key!(KeyCode::Left)  => Self::Focus(FocusCmd::Prev),
             key!(KeyCode::Right) => Self::Focus(FocusCmd::Next),
 
-            key!(KeyCode::Char('.'))       => Self::Transport(match state.focus {
+            key!(KeyCode::Char('.')) => Self::Transport(match state.focus {
                 Focus::Bpm       => Cmd::SetBpm(state.state.clock.timebase().bpm.get() + 1.0),
                 Focus::Quant     => Cmd::SetQuant(next_note_length(state.state.clock.quant.get()as usize)as f64),
                 Focus::Sync      => Cmd::SetSync(next_note_length(state.state.clock.sync.get()as usize)as f64+1.),
@@ -55,15 +58,16 @@ impl InputToCommand<Tui, TransportView<Tui>> for TransportViewCommand {
 
 impl<E: Engine> Command<TransportView<E>> for TransportViewCommand {
     fn execute (self, state: &mut TransportView<E>) -> Perhaps<Self> {
-        Ok(match self {
-            Self::Focus(command) => {
+        Ok(Some(match self {
+            Self::Focus(command) => Self::Focus({
                 use FocusCommand::*;
                 match command {
                     Next => { todo!() },
                     Prev => { todo!() },
+                    _ => { todo!() }
                 }
-            },
-            Self::Transport(command) => {
+            }),
+            Self::Transport(command) => Self::Transport({
                 use TransportCommand::*;
                 match command {
                     SetBpm(bpm)     => SetBpm(state.state.clock.timebase().bpm.set(bpm)),
@@ -71,7 +75,7 @@ impl<E: Engine> Command<TransportView<E>> for TransportViewCommand {
                     SetSync(sync)   => SetSync(state.state.clock.sync.set(sync)),
                     _ => { todo!() }
                 }
-            },
-        })
+            }),
+        }))
     }
 }

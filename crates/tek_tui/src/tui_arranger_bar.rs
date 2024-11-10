@@ -118,7 +118,6 @@ impl Content for ArrangerStatusBar {
                 //.cmd("s", "Save project",      ArrangerViewCommand::Arrangement(Save))
         //})
         //.add({
-            //use TransportViewCommand::*;
             //Menu::new("Transport")
                 //.cmd("p", "Play",              TransportCommand::Transport(Play(None)))
                 //.cmd("P", "Play from start",   TransportCommand::Transport(Play(Some(0))))

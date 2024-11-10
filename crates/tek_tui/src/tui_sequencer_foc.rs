@@ -11,7 +11,7 @@ use crate::*;
 }
 
 /// Focus layout of sequencer app
-impl<E: Engine> FocusGrid for Sequencer<E> {
+impl<E: Engine> FocusGrid for SequencerView<E> {
     type Item = SequencerFocus;
     fn cursor (&self) -> (usize, usize) {
         self.focus_cursor

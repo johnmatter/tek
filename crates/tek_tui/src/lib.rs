@@ -41,8 +41,8 @@ submod! {
     tui_pool_length
     tui_pool_rename
 
-    tui_sampler
-    tui_sampler_cmd
+    //tui_sampler    // TODO
+    //tui_sampler_cmd
 
     tui_sequencer
     tui_sequencer_bar
