@@ -86,7 +86,7 @@ pub trait FocusGrid {
     }
 }
 
-#[derive(Clone, PartialEq)]
+#[derive(Copy, Clone, PartialEq)]
 pub enum FocusCommand {
     Next,
     Prev,

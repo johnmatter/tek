@@ -18,18 +18,24 @@ submod! {
     tui_arranger_foc
     tui_arranger_hor
     tui_arranger_ver
-    tui_sequencer
-    tui_sequencer_cmd
-    tui_transport
-    tui_transport_cmd
     tui_mixer
     tui_mixer_cmd
-    tui_sampler
-    tui_sampler_cmd
+    tui_phrase
+    tui_phrase_cmd
     tui_plugin
     tui_plugin_cmd
     tui_plugin_lv2
     tui_plugin_lv2_gui
     tui_plugin_vst2
     tui_plugin_vst3
+    tui_pool
+    tui_pool_cmd
+    tui_sampler
+    tui_sampler_cmd
+    tui_sequencer
+    tui_sequencer_bar
+    tui_sequencer_cmd
+    tui_sequencer_foc
+    tui_transport
+    tui_transport_cmd
 }

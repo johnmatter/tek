@@ -48,9 +48,9 @@ impl<E: Engine> Command<SequencerApp<E>> for SequencerAppCommand {
     }
 }
 
-impl InputToCommand<Tui, SequencerApp<Tui>> for SequencerCommand {
+impl InputToCommand<Tui, SequencerApp<Tui>> for SequencerAppCommand {
     fn input_to_command (state: &SequencerApp<Tui>, input: &TuiInput) -> Option<Self> {
-        use SequencerCommand::*;
+        use SequencerAppCommand::*;
         use FocusCommand::*;
         match input.event() {
             key!(KeyCode::Tab)           => Some(Focus(Next)),
@@ -61,10 +61,10 @@ impl InputToCommand<Tui, SequencerApp<Tui>> for SequencerCommand {
             key!(KeyCode::Down)          => Some(Focus(Down)),
             key!(KeyCode::Left)          => Some(Focus(Left)),
             key!(KeyCode::Right)         => Some(Focus(Right)),
-            key!(KeyCode::Char(' '))     => Some(Transport(TransportCommand::PlayToggle)),
+            key!(KeyCode::Char(' '))     => Some(Transport(TransportAppCommand::PlayToggle)),
             _ => match state.focused() {
                 SequencerFocus::Transport => if let Some(t) = state.transport.as_ref() {
-                    TransportCommand::input_to_command(&*t.read().unwrap(), input).map(Transport)
+                    TransportAppCommand::input_to_command(&*t.read().unwrap(), input).map(Transport)
                 } else {
                     None
                 },
