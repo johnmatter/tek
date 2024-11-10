@@ -1,5 +1,19 @@
 use crate::*;
 
+pub struct SequencerAudio {
+    transport: Arc<RwLock<Transport>>,
+    player:    Arc<RwLock<MIDIPlayer>>,
+}
+
+/// JACK process callback for sequencer app
+impl Audio for SequencerAudio {
+    fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
+        self.transport.write().unwrap().process(client, scope);
+        self.player.write().unwrap().process(client, scope);
+        Control::Continue
+    }
+}
+
 pub struct MIDIPlayerAudio {
     model: Arc<RwLock<MIDIPlayer>>
 }

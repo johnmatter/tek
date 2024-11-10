@@ -872,6 +872,7 @@ impl<E: Engine, A: Widget<Engine = E>, B: Widget<Engine = E>> Widget for Split<E
 }
 
 /// A widget that tracks its render width and height
+#[derive(Debug)]
 pub struct Measure<E: Engine>(PhantomData<E>, AtomicUsize, AtomicUsize);
 
 impl<E: Engine> Measure<E> {

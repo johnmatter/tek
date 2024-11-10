@@ -99,9 +99,11 @@ impl ArrangementScene {
             }).collect()
         }
     }
+
     pub fn longest_name (scenes: &[Self]) -> usize {
         scenes.iter().map(|s|s.name.read().unwrap().len()).fold(0, usize::max)
     }
+
     /// Returns the pulse length of the longest phrase in the scene
     pub fn pulses (&self) -> usize {
         self.clips.iter().fold(0, |a, p|{

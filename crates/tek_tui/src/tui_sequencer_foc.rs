@@ -14,10 +14,10 @@ use crate::*;
 impl<E: Engine> FocusGrid for SequencerView<E> {
     type Item = SequencerFocus;
     fn cursor (&self) -> (usize, usize) {
-        self.focus_cursor
+        self.cursor
     }
     fn cursor_mut (&mut self) -> &mut (usize, usize) {
-        &mut self.focus_cursor
+        &mut self.cursor
     }
     fn layout (&self) -> &[&[SequencerFocus]] { &[
         &[SequencerFocus::Transport],
@@ -34,10 +34,8 @@ impl<E: Engine> FocusGrid for SequencerView<E> {
     }
     fn update_focus (&mut self) {
         let focused = self.focused();
-        if let Some(transport) = self.transport.as_ref() {
-            transport.write().unwrap().focused = focused == SequencerFocus::Transport
-        }
-        self.phrases.write().unwrap().focused = focused == SequencerFocus::PhrasePool;
-        self.editor.focused = focused == SequencerFocus::PhraseEditor;
+        self.transport.focused = focused == SequencerFocus::Transport;
+        self.phrases.focused   = focused == SequencerFocus::PhrasePool;
+        self.editor.focused    = focused == SequencerFocus::PhraseEditor;
     }
 }

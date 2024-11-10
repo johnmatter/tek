@@ -15,15 +15,6 @@ pub struct SequencerView<E: Engine> {
     pub player:    MIDIPlayer,
 }
 
-/// JACK process callback for sequencer app
-impl<E: Engine> Audio for SequencerView<E> {
-    fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
-        self.transport.process(client, scope);
-        self.player.process(client, scope);
-        Control::Continue
-    }
-}
-
 impl Content for SequencerView<Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
