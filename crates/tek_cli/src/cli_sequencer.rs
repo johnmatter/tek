@@ -19,7 +19,7 @@ pub struct SequencerCli {
 impl SequencerCli {
     fn run (&self) -> Usually<()> {
         Tui::run(JackClient::new("tek_sequencer")?.activate_with(|jack|{
-            let transport = TransportToolbar::new(jack, None);
+            let transport = TransportView::new(jack, None);
             if let Some(_) = self.name.as_ref() {
                 // TODO: sequencer.name = Arc::new(RwLock::new(name.clone()));
             }
@@ -31,7 +31,7 @@ impl SequencerCli {
                     //phrase.write().unwrap().length = length;
                 //}
             }
-            Ok(SequencerApp {
+            Ok(SequencerView {
                 jack:         jack.clone(),
                 focus_cursor: (1, 1),
                 entered:      false,

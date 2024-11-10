@@ -4,7 +4,7 @@ pub struct ArrangementEditor<E: Engine> {
     /// Global JACK client
     pub jack:     Arc<RwLock<JackClient>>,
     /// Global timebase
-    pub clock:    Arc<TransportTime>,
+    pub clock:    Arc<Clock>,
     /// Name of arranger
     pub name:     Arc<RwLock<String>>,
     /// Collection of phrases.

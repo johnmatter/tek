@@ -1,15 +1,15 @@
 use crate::*;
 #[derive(Copy, Clone, PartialEq)]
-pub enum TransportAppCommand {
+pub enum TransportViewCommand {
     Focus(FocusCommand),
     Transport(TransportCommand),
 }
 impl Handle<Tui> for TransportView<Tui> {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        TransportAppCommand::execute_with_state(self, from)
+        TransportViewCommand::execute_with_state(self, from)
     }
 }
-impl InputToCommand<Tui, TransportView<Tui>> for TransportAppCommand {
+impl InputToCommand<Tui, TransportView<Tui>> for TransportViewCommand {
     fn input_to_command (_: &TransportView<Tui>, input: &TuiInput) -> Option<Self> {
         match input.event() {
             key!(KeyCode::Char(' '))       => Some(Self::FocusPrev),

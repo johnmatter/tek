@@ -1,4 +1,4 @@
-use scene::*;
+use crate::*;
 
 pub struct Arrangement {
     /// JACK client handle (needs to not be dropped for standalone mode to work).
@@ -56,8 +56,8 @@ pub enum ArrangementCommand {
     Go(Direction),
     Edit(Option<Arc<RwLock<Phrase>>>),
     Scene(SceneCommand),
-    Track(TrackCommand),
-    Clip(ClipCommand),
+    Track(ArrangementTrackCommand),
+    Clip(ArrangementClipCommand),
 }
 
 #[derive(Clone)]

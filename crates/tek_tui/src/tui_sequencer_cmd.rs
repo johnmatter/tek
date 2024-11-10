@@ -1,14 +1,14 @@
 use crate::*;
 
 #[derive(Clone, PartialEq)]
-pub enum SequencerAppCommand {
+pub enum SequencerViewCommand {
     Focus(FocusCommand),
     Transport(TransportCommand),
     Phrases(PhrasePoolCommand),
     Editor(PhraseEditorCommand),
 }
 
-impl Handle<Tui> for SequencerApp<Tui> {
+impl Handle<Tui> for SequencerView<Tui> {
     fn handle (&mut self, i: &TuiInput) -> Perhaps<bool> {
         if let Some(entered) = self.entered() {
             use SequencerFocus::*;
@@ -28,8 +28,8 @@ impl Handle<Tui> for SequencerApp<Tui> {
     }
 }
 
-impl<E: Engine> Command<SequencerApp<E>> for SequencerAppCommand {
-    fn execute (self, state: &mut SequencerApp<E>) -> Perhaps<Self> {
+impl<E: Engine> Command<SequencerView<E>> for SequencerViewCommand {
+    fn execute (self, state: &mut SequencerView<E>) -> Perhaps<Self> {
         match self {
             Self::Focus(cmd) => {
                 return delegate(cmd, Self::Focus,     state)
@@ -48,9 +48,9 @@ impl<E: Engine> Command<SequencerApp<E>> for SequencerAppCommand {
     }
 }
 
-impl InputToCommand<Tui, SequencerApp<Tui>> for SequencerAppCommand {
-    fn input_to_command (state: &SequencerApp<Tui>, input: &TuiInput) -> Option<Self> {
-        use SequencerAppCommand::*;
+impl InputToCommand<Tui, SequencerView<Tui>> for SequencerViewCommand {
+    fn input_to_command (state: &SequencerView<Tui>, input: &TuiInput) -> Option<Self> {
+        use SequencerViewCommand::*;
         use FocusCommand::*;
         match input.event() {
             key!(KeyCode::Tab)           => Some(Focus(Next)),
@@ -61,10 +61,10 @@ impl InputToCommand<Tui, SequencerApp<Tui>> for SequencerAppCommand {
             key!(KeyCode::Down)          => Some(Focus(Down)),
             key!(KeyCode::Left)          => Some(Focus(Left)),
             key!(KeyCode::Right)         => Some(Focus(Right)),
-            key!(KeyCode::Char(' '))     => Some(Transport(TransportAppCommand::PlayToggle)),
+            key!(KeyCode::Char(' '))     => Some(Transport(TransportViewCommand::PlayToggle)),
             _ => match state.focused() {
                 SequencerFocus::Transport => if let Some(t) = state.transport.as_ref() {
-                    TransportAppCommand::input_to_command(&*t.read().unwrap(), input).map(Transport)
+                    TransportViewCommand::input_to_command(&*t.read().unwrap(), input).map(Transport)
                 } else {
                     None
                 },
