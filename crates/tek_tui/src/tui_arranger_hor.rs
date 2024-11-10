@@ -1,5 +1,8 @@
 use crate::*;
 
+/// Arrangement, rendered horizontally (arrangement/track mode).
+pub struct HorizontalArranger<'a, E: Engine>(pub &'a Arrangement<E>);
+
 impl<'a> Content for HorizontalArranger<'a, Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {

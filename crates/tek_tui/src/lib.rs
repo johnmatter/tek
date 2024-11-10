@@ -10,10 +10,12 @@ pub(crate) use std::ffi::OsString;
 pub(crate) use std::fs::read_dir;
 
 submod! {
+    tui_arrangement
     tui_arranger
     tui_arranger_bar
     tui_arranger_cmd
     tui_arranger_col
+    tui_arranger_foc
     tui_arranger_hor
     tui_arranger_ver
     tui_sequencer

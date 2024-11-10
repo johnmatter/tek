@@ -1,5 +1,5 @@
 use crate::*;
-use tek_core::jack::*;
+use tek_core::jack::{*, Transport as JackTransport};
 
 /// Trait for things that have a JACK process callback.
 pub trait Audio: Send + Sync {
@@ -38,7 +38,7 @@ pub trait AudioEngine {
         process: impl FnMut(&Arc<RwLock<Self>>, &Client, &ProcessScope) -> Control + Send + 'static
     ) -> Usually<Arc<RwLock<Self>>> where Self: Send + Sync + 'static;
     fn client (&self) -> &Client;
-    fn transport (&self) -> Transport {
+    fn transport (&self) -> JackTransport {
         self.client().transport()
     }
     fn port_by_name (&self, name: &str) -> Option<Port<Unowned>> {

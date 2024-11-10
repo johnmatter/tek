@@ -10,9 +10,20 @@ pub struct Arrangement {
     /// Collection of phrases.
     pub phrases: Arc<RwLock<Vec<Phrase>>>,
     /// Collection of tracks.
-    pub tracks:  Vec<SequencerTrack>,
+    pub tracks:  Vec<ArrangementTrack>,
     /// Collection of scenes.
     pub scenes:  Vec<Scene>,
+}
+
+pub struct ArrangementTrack {
+    /// Name of track
+    pub name:   Arc<RwLock<String>>,
+    /// Preferred width of track column
+    pub width:  usize,
+    /// Identifying color of track
+    pub color:  ItemColor,
+    /// The MIDI player for the track
+    pub player: MIDIPlayer
 }
 
 impl Audio for Arrangement {
@@ -21,6 +32,12 @@ impl Audio for Arrangement {
             track.player.process(client, scope);
         }
         Control::Continue
+    }
+}
+
+impl Arrangement {
+    fn is_stopped (&self) -> bool {
+        *self.clock.playing.read().unwrap() == Some(TransportState::Stopped)
     }
 }
 
@@ -58,8 +75,8 @@ pub enum ArrangementTrackCommand {
 
 #[derive(Clone)]
 pub enum ArrangementClipCommand {
-    SetLoop(bool),
     Get(usize, usize),
     Put(usize, usize, Option<Arc<RwLock<Phrase>>>),
     Edit(Option<Arc<RwLock<Phrase>>>),
+    SetLoop(bool),
 }

@@ -31,7 +31,7 @@ impl SequencerCli {
                     //phrase.write().unwrap().length = length;
                 //}
             }
-            Ok(SequencerView {
+            Ok(SequencerApp {
                 jack:         jack.clone(),
                 focus_cursor: (1, 1),
                 entered:      false,
@@ -43,16 +43,5 @@ impl SequencerCli {
             })
         })?)?;
         Ok(())
-    }
-}
-
-/// JACK process callback for sequencer app
-impl Audio for SequencerView {
-    fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
-        if let Some(ref transport) = self.transport {
-            transport.write().unwrap().process(client, scope);
-        }
-        self.player.process(client, scope);
-        Control::Continue
     }
 }

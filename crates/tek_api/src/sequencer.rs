@@ -1,38 +1,10 @@
 use crate::*;
 
-#[derive(Clone, PartialEq)]
-pub enum SequencerCommand {
-    Focus(FocusCommand),
-    Transport(TransportCommand),
-    Phrases(PhrasePoolCommand),
-    Editor(PhraseEditorCommand),
-}
-
-#[derive(Clone, PartialEq)]
-pub enum PhraseEditorCommand {
-    // TODO: 1-9 seek markers that by default start every 8th of the phrase
-    ToggleDirection,
-    EnterEditMode,
-    ExitEditMode,
-    NoteAppend,
-    NoteSet,
-    NoteCursorSet(usize),
-    NoteLengthSet(usize),
-    NoteScrollSet(usize),
-    TimeCursorSet(usize),
-    TimeScrollSet(usize),
-    TimeZoomSet(usize),
-    Go(Direction),
-}
+/// MIDI message structural
+pub type PhraseData = Vec<Vec<MidiMessage>>;
 
 #[derive(Debug)]
-pub struct SequencerTrack {
-    /// Name of track
-    pub name:         Arc<RwLock<String>>,
-    /// Preferred width of track column
-    pub width:        usize,
-    /// Identifying color of track
-    pub color:        ItemColor,
+pub struct MIDIPlayer {
     /// Global timebase
     pub clock:        Arc<Clock>,
     /// Start time and phrase being played
@@ -62,7 +34,7 @@ pub struct SequencerTrack {
 }
 
 /// JACK process callback for a sequencer's phrase player/recorder.
-impl Audio for SequencerTrack {
+impl Audio for MIDIPlayer {
     fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
         let has_midi_outputs = self.has_midi_outputs();
         let has_midi_inputs = self.has_midi_inputs();
@@ -88,7 +60,33 @@ impl Audio for SequencerTrack {
 }
 
 /// Methods used primarily by the process callback
-impl SequencerTrack {
+impl MIDIPlayer {
+    pub fn new (
+        jack:  &Arc<RwLock<JackClient>>,
+        clock: &Arc<Clock>,
+        name:  &str
+    ) -> Usually<Self> {
+        let jack = jack.read().unwrap();
+        Ok(Self {
+            clock:        clock.clone(),
+            phrase:       None,
+            next_phrase:  None,
+            notes_in:     Arc::new(RwLock::new([false;128])),
+            notes_out:    Arc::new(RwLock::new([false;128])),
+            monitoring:   false,
+            recording:    false,
+            overdub:      true,
+            reset:        true,
+            midi_note:    Vec::with_capacity(8),
+            midi_chunk:   vec![Vec::with_capacity(16);16384],
+            midi_outputs: vec![
+                jack.client().register_port(format!("{name}_out0").as_str(), MidiOut::default())?
+            ],
+            midi_inputs:  vec![
+                jack.client().register_port(format!("{name}_in0").as_str(), MidiIn::default())?
+            ],
+        })
+    }
     fn is_rolling (&self) -> bool {
         *self.clock.playing.read().unwrap() == Some(TransportState::Rolling)
     }
@@ -251,10 +249,28 @@ impl SequencerTrack {
             }
         }
     }
+    pub fn toggle_monitor (&mut self) { self.monitoring = !self.monitoring; }
+    pub fn toggle_record  (&mut self) { self.recording  = !self.recording;  }
+    pub fn toggle_overdub (&mut self) { self.overdub    = !self.overdub;    }
+    pub fn enqueue_next   (&mut self, phrase: Option<&Arc<RwLock<Phrase>>>) {
+        let start = self.clock.next_launch_pulse();
+        self.next_phrase = Some((
+            Instant::from_pulse(&self.clock.timebase(), start as f64),
+            phrase.map(|p|p.clone())
+        ));
+        self.reset = true;
+    }
+    pub fn pulses_since_start (&self) -> Option<f64> {
+        if let Some((started, Some(_))) = self.phrase.as_ref() {
+            Some(self.clock.current.pulse.get() - started.pulse.get())
+        } else {
+            None
+        }
+    }
 }
 
 /// Add "all notes off" to the start of a buffer.
-pub fn all_notes_off (output: &mut PhraseChunk) {
+pub fn all_notes_off (output: &mut [Vec<Vec<u8>>]) {
     let mut buf = vec![];
     let msg = MidiMessage::Controller { controller: 123.into(), value: 0.into() };
     let evt = LiveEvent::Midi { channel: 0.into(), message: msg };

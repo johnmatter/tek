@@ -1,5 +1,8 @@
 use crate::*;
 
+/// Arrangement, rendered vertically (session/grid mode).
+pub struct VerticalArranger<'a, E: Engine>(pub &'a Arrangement<E>, pub usize);
+
 impl<'a> Content for VerticalArranger<'a, Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {

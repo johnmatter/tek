@@ -18,7 +18,7 @@ submod! {
     pool
     sampler
     sample
-    scene
+    scene     scene_cmd
     sequencer
     track
     transport transport_cmd

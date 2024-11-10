@@ -42,7 +42,7 @@ impl LV2Plugin {
 }
 
 impl LV2Plugin {
-    pub fn from_edn <'e> (jack: &Arc<RwLock<JackClient>>, args: &[Edn<'e>]) -> Usually<Self> {
+    pub fn from_edn <'e> (jack: &Arc<RwLock<JackClient>>, args: &[Edn<'e>]) -> Usually<Plugin> {
         let mut name = String::new();
         let mut path = String::new();
         edn!(edn in args {

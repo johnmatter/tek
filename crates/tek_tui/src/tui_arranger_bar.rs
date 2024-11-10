@@ -1,5 +1,16 @@
 use crate::*;
 
+/// Status bar for arranger ap
+pub enum ArrangerStatusBar {
+    Transport,
+    ArrangementMix,
+    ArrangementTrack,
+    ArrangementScene,
+    ArrangementClip,
+    PhrasePool,
+    PhraseView,
+    PhraseEdit,
+}
 impl Content for ArrangerStatusBar {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {

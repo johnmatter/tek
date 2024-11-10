@@ -4,12 +4,16 @@ use crate::*;
 #[derive(Debug)]
 pub struct Plugin {
     /// JACK client handle (needs to not be dropped for standalone mode to work).
-    pub jack:     Arc<RwLock<JackClient>>,
-    pub name:     String,
-    pub path:     Option<String>,
-    pub plugin:   Option<PluginKind>,
-    pub selected: usize,
-    pub mapping:  bool,
+    pub jack:       Arc<RwLock<JackClient>>,
+    pub name:       String,
+    pub path:       Option<String>,
+    pub plugin:     Option<PluginKind>,
+    pub selected:   usize,
+    pub mapping:    bool,
+    pub midi_ins:   Vec<Port<MidiIn>>,
+    pub midi_outs:  Vec<Port<MidiOut>>,
+    pub audio_ins:  Vec<Port<AudioIn>>,
+    pub audio_outs: Vec<Port<AudioOut>>,
 }
 impl Plugin {
     pub fn new_lv2 (
@@ -24,6 +28,10 @@ impl Plugin {
             plugin:     Some(PluginKind::LV2(LV2Plugin::new(path)?)),
             selected:   0,
             mapping:    false,
+            midi_ins:   vec![],
+            midi_outs:  vec![],
+            audio_ins:  vec![],
+            audio_outs: vec![],
         })
     }
 
@@ -57,7 +65,7 @@ impl Audio for Plugin {
             })) => {
                 let urid = features.midi_urid();
                 input_buffer.clear();
-                for port in self.ports.midi_ins.values() {
+                for port in self.midi_ins.iter() {
                     let mut atom = ::livi::event::LV2AtomSequence::new(
                         &features,
                         scope.n_frames() as usize
@@ -75,24 +83,20 @@ impl Audio for Plugin {
                     input_buffer.push(atom);
                 }
                 let mut outputs = vec![];
-                for _ in self.ports.midi_outs.iter() {
+                for _ in self.midi_outs.iter() {
                     outputs.push(::livi::event::LV2AtomSequence::new(
                         &features,
                         scope.n_frames() as usize
                     ));
                 }
                 let ports = ::livi::EmptyPortConnections::new()
-                    .with_atom_sequence_inputs(
-                        input_buffer.iter()
-                    )
-                    .with_atom_sequence_outputs(
-                        outputs.iter_mut()
-                    )
+                    .with_atom_sequence_inputs(input_buffer.iter())
+                    .with_atom_sequence_outputs(outputs.iter_mut())
                     .with_audio_inputs(
-                        self.ports.audio_ins.values().map(|o|o.as_slice(scope))
+                        self.audio_ins.iter().map(|o|o.as_slice(scope))
                     )
                     .with_audio_outputs(
-                        self.ports.audio_outs.values_mut().map(|o|o.as_mut_slice(scope))
+                        self.audio_outs.iter_mut().map(|o|o.as_mut_slice(scope))
                     );
                 unsafe {
                     instance.run(scope.n_frames() as usize, ports).unwrap()
