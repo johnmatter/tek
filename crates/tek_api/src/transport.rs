@@ -1,19 +1,5 @@
 use crate::*;
 
-#[derive(Copy, Clone, PartialEq)]
-pub enum TransportCommand {
-    FocusNext,
-    FocusPrev,
-    Play(Option<usize>),
-    Pause(Option<usize>),
-    SeekUsec(f64),
-    SeekSample(f64),
-    SeekPulse(f64),
-    SetBpm(f64),
-    SetQuant(f64),
-    SetSync(f64),
-}
-
 pub struct Transport {
     pub jack:      Arc<RwLock<JackClient>>,
     /// JACK transport handle.

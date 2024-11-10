@@ -1,7 +1,7 @@
 use crate::*;
 
 /// A MIDI sequence.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct Phrase {
     pub uuid:        uuid::Uuid,
     /// Name of phrase
@@ -74,5 +74,11 @@ impl Default for Phrase {
         Self::new("(empty)", false, 0, None, Some(ItemColor::from(Color::Rgb(0, 0, 0)).into()))
     }
 }
-impl PartialEq for Phrase { fn eq (&self, other: &Self) -> bool { self.uuid == other.uuid } }
+
+impl PartialEq for Phrase {
+    fn eq (&self, other: &Self) -> bool {
+        self.uuid == other.uuid
+    }
+}
+
 impl Eq for Phrase {}

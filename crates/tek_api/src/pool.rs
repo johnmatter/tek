@@ -2,16 +2,48 @@ use crate::*;
 
 /// Contains all phrases in a project
 pub struct PhrasePool {
-    /// Scroll offset
-    pub scroll:  usize,
-    /// Highlighted phrase
-    pub phrase:  usize,
     /// Phrases in the pool
     pub phrases: Vec<Arc<RwLock<Phrase>>>,
-    /// Mode switch
-    pub mode:    Option<PhrasePoolMode>,
-    /// Whether this widget is focused
-    pub focused: bool,
-    /// Whether this widget is entered
-    pub entered: bool,
+    /// Highlighted phrase
+    pub phrase:  usize,
+}
+
+#[derive(Clone, PartialEq)]
+pub enum PhrasePoolCommand {
+    Prev,
+    Next,
+    MoveUp,
+    MoveDown,
+    Delete,
+    Append,
+    Insert,
+    Duplicate,
+    RandomColor,
+    Edit,
+    Import,
+    Export,
+    Rename(PhraseRenameCommand),
+    Length(PhraseLengthCommand),
+}
+
+#[derive(Clone, PartialEq)]
+pub enum PhraseRenameCommand {
+    Begin,
+    Backspace,
+    Append(char),
+    Set(String),
+    Confirm,
+    Cancel,
+}
+
+#[derive(Clone, PartialEq)]
+pub enum PhraseLengthCommand {
+    Begin,
+    Next,
+    Prev,
+    Inc,
+    Dec,
+    Set(usize),
+    Confirm,
+    Cancel,
 }

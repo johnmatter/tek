@@ -24,12 +24,7 @@ impl Handle<Tui> for Arranger<Tui> {
                 return Ok(Some(true))
             }
         }
-        Ok(if let Some(command) = ArrangerCommand::input_to_command(self, i) {
-            let _undo = command.execute(self)?;
-            Some(true)
-        } else {
-            None
-        })
+        ArrangerCommand::execute_with_state(self, i)
     }
 }
 
@@ -78,12 +73,7 @@ impl InputToCommand<Tui, Arranger<Tui>> for ArrangerCommand {
 /// Handle events for arrangement.
 impl Handle<Tui> for Arrangement<Tui> {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        Ok(if let Some(command) = ArrangementCommand::input_to_command(self, from) {
-            let _undo = command.execute(self)?;
-            Some(true)
-        } else {
-            None
-        })
+        ArrangementCommand::execute_with_state(self, from)
     }
 }
 
