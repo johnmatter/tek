@@ -6,7 +6,7 @@ pub enum NextPrev {
     Prev,
 }
 
-pub trait Command<S>: Sized {
+pub trait Command<S>: Send + Sync + Sized {
     fn translate (self, _: &S) -> Self { self }
     fn execute (self, state: &mut S) -> Perhaps<Self>;
 }

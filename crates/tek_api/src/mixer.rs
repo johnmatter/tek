@@ -9,9 +9,3 @@ pub struct Mixer {
     pub selected_track:  usize,
     pub selected_column: usize,
 }
-
-impl Audio for Mixer {
-    fn process (&mut self, _: &Client, _: &ProcessScope) -> Control {
-        Control::Continue
-    }
-}

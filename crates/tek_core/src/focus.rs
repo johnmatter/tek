@@ -1,5 +1,34 @@
 use crate::*;
 
+#[derive(Copy, Clone, PartialEq, Debug)]
+pub enum FocusCommand {
+    Next,
+    Prev,
+    Up,
+    Down,
+    Left,
+    Right,
+    Enter,
+    Exit
+}
+
+impl<F: FocusGrid> Command<F> for FocusCommand {
+    fn execute (self, state: &mut F) -> Perhaps<FocusCommand> {
+        use FocusCommand::*;
+        match self {
+            Next  => { state.focus_next();  },
+            Prev  => { state.focus_prev();  },
+            Up    => { state.focus_up();    },
+            Down  => { state.focus_down();  },
+            Left  => { state.focus_left();  },
+            Right => { state.focus_right(); },
+            Enter => { state.focus_enter(); },
+            Exit  => { state.focus_exit();  },
+        }
+        Ok(None)
+    }
+}
+
 pub trait FocusGrid {
     type Item: Copy + PartialEq;
     fn layout (&self) -> &[&[Self::Item]];
@@ -83,34 +112,5 @@ pub trait FocusGrid {
         }
         self.focus_exit();
         self.update_focus();
-    }
-}
-
-#[derive(Copy, Clone, PartialEq)]
-pub enum FocusCommand {
-    Next,
-    Prev,
-    Up,
-    Down,
-    Left,
-    Right,
-    Enter,
-    Exit
-}
-
-impl<F: FocusGrid> Command<F> for FocusCommand {
-    fn execute (self, state: &mut F) -> Perhaps<FocusCommand> {
-        use FocusCommand::*;
-        match self {
-            Next  => { state.focus_next();  },
-            Prev  => { state.focus_prev();  },
-            Up    => { state.focus_up();    },
-            Down  => { state.focus_down();  },
-            Left  => { state.focus_left();  },
-            Right => { state.focus_right(); },
-            Enter => { state.focus_enter(); },
-            Exit  => { state.focus_exit();  },
-        }
-        Ok(None)
     }
 }

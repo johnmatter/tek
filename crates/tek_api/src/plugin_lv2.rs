@@ -59,9 +59,3 @@ impl LV2Plugin {
         Plugin::new_lv2(jack, &name, &path)
     }
 }
-
-impl Audio for LV2Plugin {
-    fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
-        Control::Continue
-    }
-}

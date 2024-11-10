@@ -9,7 +9,7 @@ pub(crate) use tek_core::jack::{
 };
 
 submod! {
-    api_jack
+    //api_jack
 
     arrange
     arrange_cmd

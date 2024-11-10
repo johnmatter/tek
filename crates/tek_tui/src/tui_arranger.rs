@@ -27,7 +27,7 @@ impl<E: Engine> Audio for ArrangerView<E> {
                     if let Some((ref started_at, Some(ref playing))) = track.player.phrase {
                         let phrase = phrase.read().unwrap();
                         if *playing.read().unwrap() == *phrase {
-                            let pulse = self.clock.current.pulse.get();
+                            let pulse = self.sequencer.transport.state.clock.current.pulse.get();
                             let start = started_at.pulse.get();
                             let now   = (pulse - start) % phrase.length as f64;
                             self.sequencer.editor.now.set(now);
@@ -38,7 +38,7 @@ impl<E: Engine> Audio for ArrangerView<E> {
             }
         }
         self.sequencer.editor.now.set(0.);
-        self.state.process(client, scope)
+        return Control::Continue
     }
 }
 

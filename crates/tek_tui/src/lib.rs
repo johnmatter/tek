@@ -11,6 +11,7 @@ pub(crate) use std::fs::read_dir;
 
 submod! {
     tui_app
+    tui_app_foc
 
     tui_arrangement
     tui_arrangement_cmd

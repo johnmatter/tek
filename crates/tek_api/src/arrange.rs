@@ -38,23 +38,6 @@ pub struct ArrangementScene {
     pub color: ItemColor,
 }
 
-impl Audio for Arrangement {
-    #[inline] fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
-        for track in self.tracks.iter_mut() {
-            if track.process(client, scope) == Control::Quit {
-                return Control::Quit
-            }
-        }
-        Control::Continue
-    }
-}
-
-impl Audio for ArrangementTrack {
-    #[inline] fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
-        self.player.process(client, scope)
-    }
-}
-
 impl Arrangement {
     pub fn is_stopped (&self) -> bool {
         *self.clock.playing.read().unwrap() == Some(TransportState::Stopped)

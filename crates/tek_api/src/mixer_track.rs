@@ -72,7 +72,7 @@ impl MixerTrack {
     }
 }
 
-pub trait MixerTrackDevice: Audio + Debug {
+pub trait MixerTrackDevice: Debug + Send + Sync {
     fn boxed (self) -> Box<dyn MixerTrackDevice> where Self: Sized + 'static {
         Box::new(self)
     }

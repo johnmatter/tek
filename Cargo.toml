@@ -3,6 +3,7 @@ resolver = "2"
 members = [
   "crates/tek_core",
   "crates/tek_api",
-  "crates/tek_cli",
-  "crates/tek_tui"
+  "crates/tek_snd",
+  "crates/tek_tui",
+  "crates/tek_cli"
 ]
