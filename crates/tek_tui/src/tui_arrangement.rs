@@ -45,9 +45,9 @@ impl Content for ArrangementEditor<Tui> {
         Layers::new(move |add|{
             match self.mode {
                 ArrangementEditorMode::Horizontal =>
-                    add(&HorizontalArranger(&self))?,
+                    add(&arranger_content_horizontal(self))?,
                 ArrangementEditorMode::Vertical(factor) =>
-                    add(&VerticalArranger(&self, factor))?
+                    add(&arranger_content_vertical(self, factor))?
             };
             add(&self.size)
         })

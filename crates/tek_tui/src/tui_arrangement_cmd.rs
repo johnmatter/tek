@@ -94,7 +94,7 @@ impl InputToCommand<Tui, ArrangementEditor<Tui>> for ArrangementEditorCommand {
             key!(KeyCode::Enter) => match state.selected {
                 ArrangementEditorFocus::Mix        => return None,
                 ArrangementEditorFocus::Track(t)   => return None,
-                ArrangementEditorFocus::Scene(s)   => return None,
+                ArrangementEditorFocus::Scene(s)   => Cmd::Edit(Edit::Scene(Scene::Play(s))),
                 ArrangementEditorFocus::Clip(t, s) => return None,
             },
 
@@ -129,16 +129,16 @@ impl InputToCommand<Tui, ArrangementEditor<Tui>> for ArrangementEditorCommand {
 }
 
 impl<E: Engine> Command<ArrangementEditor<E>> for ArrangementEditorCommand {
-    fn execute (self, state: &mut ArrangementEditor<E>) -> Perhaps<Self> {
+    fn execute (self, view: &mut ArrangementEditor<E>) -> Perhaps<Self> {
         match self {
             Self::Zoom(zoom) => {
                 todo!();
             },
             Self::Select(selected) => {
-                state.selected = selected;
+                view.selected = selected;
             },
             Self::Edit(command) => {
-                return command.execute(state.state).map(Self::Edit)
+                return Ok(command.execute(&mut view.model)?.map(Self::Edit))
             },
         }
         Ok(None)

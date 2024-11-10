@@ -88,12 +88,8 @@ impl<E: Engine> ArrangerView<E> {
     }
 
     /// Toggle global play/pause
-    pub fn toggle_play (&mut self) -> Perhaps<bool> {
-        match self.transport {
-            Some(ref mut transport) => { transport.write().unwrap().toggle_play()?; },
-            None => { return Ok(None) }
-        }
-        Ok(Some(true))
+    pub fn toggle_play (&mut self) -> Usually<()> {
+        self.sequencer.transport.model.toggle_play()
     }
     pub fn next_color (&self) -> ItemColor {
         if let ArrangementEditorFocus::Clip(track, scene) = self.arrangement.selected {
@@ -224,30 +220,6 @@ impl<E: Engine> ArrangerView<E> {
         if let Some(phrase) = self.phrase() {
             phrase.write().unwrap().toggle_loop()
         }
-    }
-    pub fn go_up (&mut self) {
-        match self.mode {
-            ArrangementEditorMode::Horizontal => self.track_prev(),
-            _ => self.scene_prev(),
-        };
-    }
-    pub fn go_down (&mut self) {
-        match self.mode {
-            ArrangementEditorMode::Horizontal => self.track_next(),
-            _ => self.scene_next(),
-        };
-    }
-    pub fn go_left (&mut self) {
-        match self.mode {
-            ArrangementEditorMode::Horizontal => self.scene_prev(),
-            _ => self.track_prev(),
-        };
-    }
-    pub fn go_right (&mut self) {
-        match self.mode {
-            ArrangementEditorMode::Horizontal => self.scene_next(),
-            _ => self.track_next(),
-        };
     }
     pub fn move_back (&mut self) {
         match self.selected {

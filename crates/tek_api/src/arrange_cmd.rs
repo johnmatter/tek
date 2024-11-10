@@ -14,9 +14,9 @@ pub enum ArrangementCommand {
 #[derive(Clone)]
 pub enum ArrangementSceneCommand {
     Add,
-    Delete,
+    Delete(usize),
     RandomColor,
-    Play,
+    Play(usize),
     Swap(usize),
     SetSize(usize),
     SetZoom(usize),
@@ -25,7 +25,7 @@ pub enum ArrangementSceneCommand {
 #[derive(Clone)]
 pub enum ArrangementTrackCommand {
     Add,
-    Delete,
+    Delete(usize),
     RandomColor,
     Stop,
     Swap(usize),
