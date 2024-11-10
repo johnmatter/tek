@@ -48,12 +48,8 @@ impl Audio for PluginAudio {
                 let ports = ::livi::EmptyPortConnections::new()
                     .with_atom_sequence_inputs(input_buffer.iter())
                     .with_atom_sequence_outputs(outputs.iter_mut())
-                    .with_audio_inputs(
-                        self.audio_ins.iter().map(|o|o.as_slice(scope))
-                    )
-                    .with_audio_outputs(
-                        self.audio_outs.iter_mut().map(|o|o.as_mut_slice(scope))
-                    );
+                    .with_audio_inputs(self.audio_ins.iter().map(|o|o.as_slice(scope)))
+                    .with_audio_outputs(self.audio_outs.iter_mut().map(|o|o.as_mut_slice(scope)));
                 unsafe {
                     instance.run(scope.n_frames() as usize, ports).unwrap()
                 };

@@ -13,10 +13,6 @@ submod! {
     tui_app
     tui_app_foc
 
-    tui_arrangement
-    tui_arrangement_cmd
-    tui_arrangement_foc
-
     tui_arranger
     tui_arranger_bar
     tui_arranger_cmd

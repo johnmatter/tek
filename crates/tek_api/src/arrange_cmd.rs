@@ -17,7 +17,7 @@ pub enum ArrangementSceneCommand {
     Delete(usize),
     RandomColor,
     Play(usize),
-    Swap(usize),
+    Swap(usize, usize),
     SetSize(usize),
     SetZoom(usize),
 }
@@ -28,7 +28,7 @@ pub enum ArrangementTrackCommand {
     Delete(usize),
     RandomColor,
     Stop,
-    Swap(usize),
+    Swap(usize, usize),
     SetSize(usize),
     SetZoom(usize),
 }
@@ -46,33 +46,39 @@ pub enum ArrangementClipCommand {
 impl Command<Arrangement> for ArrangementCommand {
     fn execute (self, state: &mut Arrangement) -> Perhaps<Self> {
         match self {
-            Self::Clear   => todo!(),
-            Self::Export  => todo!(),
-            Self::Import  => todo!(),
-            Self::StopAll => todo!(),
             Self::Scene(command) => { return Ok(command.execute(state)?.map(Self::Scene)) },
             Self::Track(command) => { return Ok(command.execute(state)?.map(Self::Track)) },
             Self::Clip(command)  => { return Ok(command.execute(state)?.map(Self::Clip)) },
+            _ => todo!()
         }
-        return Ok(None)
+        Ok(None)
     }
 }
 
 impl Command<Arrangement> for ArrangementSceneCommand {
     fn execute (self, state: &mut Arrangement) -> Perhaps<Self> {
-        todo!()
+        match self {
+            _ => todo!()
+        }
+        Ok(None)
     }
 }
 
 impl Command<Arrangement> for ArrangementTrackCommand {
     fn execute (self, state: &mut Arrangement) -> Perhaps<Self> {
-        todo!()
+        match self {
+            _ => todo!()
+        }
+        Ok(None)
     }
 }
 
 impl Command<Arrangement> for ArrangementClipCommand {
     fn execute (self, state: &mut Arrangement) -> Perhaps<Self> {
-        todo!()
+        match self {
+            _ => todo!()
+        }
+        Ok(None)
     }
 }
 
@@ -92,3 +98,49 @@ impl Command<Arrangement> for ArrangementClipCommand {
             //AddScene       => { state.state.scene_add(None, None)?; },
             //AddTrack       => { state.state.track_add(None, None)?; },
             //ToggleLoop     => { state.state.toggle_loop() },
+    //pub fn zoom_in (&mut self) {
+        //if let ArrangementEditorMode::Vertical(factor) = self.mode {
+            //self.mode = ArrangementEditorMode::Vertical(factor + 1)
+        //}
+    //}
+    //pub fn zoom_out (&mut self) {
+        //if let ArrangementEditorMode::Vertical(factor) = self.mode {
+            //self.mode = ArrangementEditorMode::Vertical(factor.saturating_sub(1))
+        //}
+    //}
+    //pub fn move_back (&mut self) {
+        //match self.selected {
+            //ArrangementEditorFocus::Scene(s) => {
+                //if s > 0 {
+                    //self.scenes.swap(s, s - 1);
+                    //self.selected = ArrangementEditorFocus::Scene(s - 1);
+                //}
+            //},
+            //ArrangementEditorFocus::Track(t) => {
+                //if t > 0 {
+                    //self.tracks.swap(t, t - 1);
+                    //self.selected = ArrangementEditorFocus::Track(t - 1);
+                    //// FIXME: also swap clip order in scenes
+                //}
+            //},
+            //_ => todo!("arrangement: move forward")
+        //}
+    //}
+    //pub fn move_forward (&mut self) {
+        //match self.selected {
+            //ArrangementEditorFocus::Scene(s) => {
+                //if s < self.scenes.len().saturating_sub(1) {
+                    //self.scenes.swap(s, s + 1);
+                    //self.selected = ArrangementEditorFocus::Scene(s + 1);
+                //}
+            //},
+            //ArrangementEditorFocus::Track(t) => {
+                //if t < self.tracks.len().saturating_sub(1) {
+                    //self.tracks.swap(t, t + 1);
+                    //self.selected = ArrangementEditorFocus::Track(t + 1);
+                    //// FIXME: also swap clip order in scenes
+                //}
+            //},
+            //_ => todo!("arrangement: move forward")
+        //}
+    //}
