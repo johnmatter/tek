@@ -89,14 +89,14 @@ impl<'a> Content for VerticalArranger<'a, Tui> {
                     .push_x(scenes_w)
             });
             // scene titles
-            let scene_name = |scene, playing: bool, height|row!(
+            let scene_name = |scene: &ArrangementScene, playing: bool, height|row!(
                 if playing { "▶ " } else { "  " },
-                TuiStyle::bold((scene as &Scene).name.read().unwrap().as_str(), true),
+                TuiStyle::bold(scene.name.read().unwrap().as_str(), true),
             ).fixed_xy(scenes_w, height);
             // scene clips
-            let scene_clip = |scene, track: usize, w: u16, h: u16|Layers::new(move |add|{
+            let scene_clip = |scene: &ArrangementScene, track: usize, w: u16, h: u16|Layers::new(move |add|{
                 let mut bg = clip_bg;
-                match (tracks.get(track), (scene as &Scene).clips.get(track)) {
+                match (tracks.get(track), scene.clips.get(track)) {
                     (Some(track), Some(Some(phrase))) => {
                         let name = &(phrase as &Arc<RwLock<Phrase>>).read().unwrap().name;
                         let name = format!("{}", name);

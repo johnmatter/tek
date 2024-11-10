@@ -43,7 +43,7 @@ impl InputToCommand<Tui, ArrangerView<Tui>> for ArrangerViewCommand {
             key!(KeyCode::Right)         => Some(Focus(Right)),
             key!(KeyCode::Enter)         => Some(Focus(Enter)),
             key!(KeyCode::Esc)           => Some(Focus(Exit)),
-            key!(KeyCode::Char(' '))     => Some(Transport(TransportCommand::PlayToggle)),
+            //key!(KeyCode::Char(' '))     => Some(Transport(TransportCommand::PlayToggle)),
             _ => match state.focused() {
                 ArrangerViewFocus::Transport => state.transport.as_ref()
                     .map(|t|TransportCommand::input_to_command(&*t.read().unwrap(), input)

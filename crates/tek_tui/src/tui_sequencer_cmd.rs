@@ -61,7 +61,7 @@ impl InputToCommand<Tui, SequencerView<Tui>> for SequencerViewCommand {
             key!(KeyCode::Down)          => Some(Focus(Down)),
             key!(KeyCode::Left)          => Some(Focus(Left)),
             key!(KeyCode::Right)         => Some(Focus(Right)),
-            key!(KeyCode::Char(' '))     => Some(Transport(TransportViewCommand::PlayToggle)),
+            //key!(KeyCode::Char(' '))     => Some(Transport(TransportViewCommand::PlayToggle)),
             _ => match state.focused() {
                 SequencerFocus::Transport => if let Some(t) = state.transport.as_ref() {
                     TransportViewCommand::input_to_command(&*t.read().unwrap(), input).map(Transport)

@@ -5,10 +5,10 @@ use tek_api::Transport;
 #[derive(Debug)]
 pub struct TransportView<E: Engine> {
     _engine: PhantomData<E>,
-    state:   Transport,
-    focus:   TransportViewFocus,
-    focused: bool,
-    size:    Measure<E>,
+    pub state:   Transport,
+    pub focus:   TransportViewFocus,
+    pub focused: bool,
+    pub size:    Measure<E>,
 }
 
 /// JACK process callback for transport app

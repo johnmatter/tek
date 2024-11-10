@@ -131,9 +131,16 @@ impl InputToCommand<Tui, ArrangementEditor<Tui>> for ArrangementEditorCommand {
 impl<E: Engine> Command<ArrangementEditor<E>> for ArrangementEditorCommand {
     fn execute (self, state: &mut ArrangementEditor<E>) -> Perhaps<Self> {
         match self {
-            Self::Zoom(zoom) => { todo!(); },
-            Self::Select(selected) => { state.selected = selected; },
-            Self::Edit(command) => return command.execute(state.state).map(Self::Edit),
+            Self::Zoom(zoom) => {
+                todo!();
+            },
+            Self::Select(selected) => {
+                state.selected = selected;
+            },
+            Self::Edit(command) => {
+                return command.execute(state.state).map(Self::Edit)
+            },
         }
+        Ok(None)
     }
 }
