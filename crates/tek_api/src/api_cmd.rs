@@ -1,68 +1,5 @@
 use crate::*;
 
-#[derive(Clone)]
-pub enum ArrangerCommand {
-    Focus(FocusCommand),
-    Transport(TransportCommand),
-    Phrases(PhrasePoolCommand),
-    Editor(PhraseEditorCommand),
-    Arrangement(ArrangementCommand),
-    EditPhrase(Option<Arc<RwLock<Phrase>>>),
-}
-
-#[derive(Clone)]
-pub enum ArrangementCommand {
-    New,
-    Load,
-    Save,
-    ToggleViewMode,
-    Delete,
-    Activate,
-    Increment,
-    Decrement,
-    ZoomIn,
-    ZoomOut,
-    Go(Direction),
-    Edit(Option<Arc<RwLock<Phrase>>>),
-    Scene(SceneCommand),
-    Track(TrackCommand),
-    Clip(ClipCommand),
-}
-
-#[derive(Clone)]
-pub enum SceneCommand {
-    Next,
-    Prev,
-    Add,
-    Delete,
-    MoveForward,
-    MoveBack,
-    RandomColor,
-    SetSize(usize),
-    SetZoom(usize),
-}
-
-#[derive(Clone)]
-pub enum TrackCommand {
-    Next,
-    Prev,
-    Add,
-    Delete,
-    MoveForward,
-    MoveBack,
-    RandomColor,
-    SetSize(usize),
-    SetZoom(usize),
-}
-
-#[derive(Clone)]
-pub enum ClipCommand {
-    SetLoop(bool),
-    Get(usize, usize),
-    Put(usize, usize, Option<Arc<RwLock<Phrase>>>),
-    Edit(Option<Arc<RwLock<Phrase>>>),
-}
-
 #[derive(Clone, PartialEq)]
 pub enum SequencerCommand {
     Focus(FocusCommand),
@@ -126,18 +63,4 @@ pub enum PhraseEditorCommand {
     TimeScrollSet(usize),
     TimeZoomSet(usize),
     Go(Direction),
-}
-
-#[derive(Copy, Clone, PartialEq)]
-pub enum TransportCommand {
-    FocusNext,
-    FocusPrev,
-    Play(Option<usize>),
-    Pause(Option<usize>),
-    SeekUsec(f64),
-    SeekSample(f64),
-    SeekPulse(f64),
-    SetBpm(f64),
-    SetQuant(f64),
-    SetSync(f64),
 }

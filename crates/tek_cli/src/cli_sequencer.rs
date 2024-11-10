@@ -20,16 +20,6 @@ impl SequencerCli {
     fn run (&self) -> Usually<()> {
         Tui::run(JackClient::new("tek_sequencer")?.activate_with(|jack|{
             let transport = TransportToolbar::new(jack, None);
-            let sequencer = Sequencer {
-                jack:         jack.clone(),
-                focus_cursor: (1, 1),
-                entered:      false,
-                phrases:      Arc::new(RwLock::new(PhrasePool::new())),
-                editor:       PhraseEditor::new(),
-                clock:        transport.clock.clone(),
-                player:       PhrasePlayer::new(jack, &transport.clock, "tek_sequencer")?,
-                transport:    self.transport.then_some(Arc::new(RwLock::new(transport))),
-            };
             if let Some(_) = self.name.as_ref() {
                 // TODO: sequencer.name = Arc::new(RwLock::new(name.clone()));
             }
@@ -41,8 +31,28 @@ impl SequencerCli {
                     //phrase.write().unwrap().length = length;
                 //}
             }
-            Ok(sequencer)
+            Ok(SequencerView {
+                jack:         jack.clone(),
+                focus_cursor: (1, 1),
+                entered:      false,
+                phrases:      Arc::new(RwLock::new(PhrasePool::new())),
+                editor:       PhraseEditor::new(),
+                clock:        transport.clock.clone(),
+                player:       PhrasePlayer::new(jack, &transport.clock, "tek_sequencer")?,
+                transport:    self.transport.then_some(Arc::new(RwLock::new(transport))),
+            })
         })?)?;
         Ok(())
+    }
+}
+
+/// JACK process callback for sequencer app
+impl Audio for SequencerView {
+    fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
+        if let Some(ref transport) = self.transport {
+            transport.write().unwrap().process(client, scope);
+        }
+        self.player.process(client, scope);
+        Control::Continue
     }
 }

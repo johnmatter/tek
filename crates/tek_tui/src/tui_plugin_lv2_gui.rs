@@ -56,21 +56,3 @@ impl ApplicationHandler for LV2PluginUI {
 fn lv2_ui_instantiate (kind: &str) {
     //let host = Suil
 }
-
-pub fn jack_from_lv2 (name: &str, plugin: &::livi::Plugin) -> Usually<Jack> {
-    let counts = plugin.port_counts();
-    let mut jack = Jack::new(name)?;
-    for i in 0..counts.atom_sequence_inputs {
-        jack = jack.midi_in(&format!("midi-in-{i}"))
-    }
-    for i in 0..counts.atom_sequence_outputs {
-        jack = jack.midi_out(&format!("midi-out-{i}"));
-    }
-    for i in 0..counts.audio_inputs {
-        jack = jack.audio_in(&format!("audio-in-{i}"));
-    }
-    for i in 0..counts.audio_outputs {
-        jack = jack.audio_out(&format!("audio-out-{i}"));
-    }
-    Ok(jack)
-}

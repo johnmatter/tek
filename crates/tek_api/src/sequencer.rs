@@ -1,18 +1,45 @@
 use crate::*;
 
-/// JACK process callback for sequencer app
-impl Audio for Sequencer {
-    fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
-        if let Some(ref transport) = self.transport {
-            transport.write().unwrap().process(client, scope);
-        }
-        self.player.process(client, scope);
-        Control::Continue
-    }
+pub enum SequencerCommand {}
+
+#[derive(Debug)]
+pub struct SequencerTrack {
+    /// Name of track
+    pub name:         Arc<RwLock<String>>,
+    /// Preferred width of track column
+    pub width:        usize,
+    /// Identifying color of track
+    pub color:        ItemColor,
+    /// Global timebase
+    pub clock:        Arc<Clock>,
+    /// Start time and phrase being played
+    pub phrase:       Option<(Instant, Option<Arc<RwLock<Phrase>>>)>,
+    /// Start time and next phrase
+    pub next_phrase:  Option<(Instant, Option<Arc<RwLock<Phrase>>>)>,
+    /// Play input through output.
+    pub monitoring:   bool,
+    /// Write input to sequence.
+    pub recording:    bool,
+    /// Overdub input to sequence.
+    pub overdub:      bool,
+    /// Send all notes off
+    pub reset:        bool, // TODO?: after Some(nframes)
+    /// Record from MIDI ports to current sequence.
+    pub midi_inputs:  Vec<Port<MidiIn>>,
+    /// Play from current sequence to MIDI ports
+    pub midi_outputs: Vec<Port<MidiOut>>,
+    /// MIDI output buffer
+    pub midi_note:    Vec<u8>,
+    /// MIDI output buffer
+    pub midi_chunk:   Vec<Vec<Vec<u8>>>,
+    /// Notes currently held at input
+    pub notes_in:     Arc<RwLock<[bool; 128]>>,
+    /// Notes currently held at output
+    pub notes_out:    Arc<RwLock<[bool; 128]>>,
 }
 
 /// JACK process callback for a sequencer's phrase player/recorder.
-impl Audio for PhrasePlayer {
+impl Audio for SequencerTrack {
     fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
         let has_midi_outputs = self.has_midi_outputs();
         let has_midi_inputs = self.has_midi_inputs();
@@ -38,7 +65,7 @@ impl Audio for PhrasePlayer {
 }
 
 /// Methods used primarily by the process callback
-impl PhrasePlayer {
+impl SequencerTrack {
     fn is_rolling (&self) -> bool {
         *self.clock.playing.read().unwrap() == Some(TransportState::Rolling)
     }
