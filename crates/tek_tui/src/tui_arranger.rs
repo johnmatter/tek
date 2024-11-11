@@ -152,23 +152,6 @@ impl<E: Engine> ArrangerView<E> {
             },
         }
     }
-    /// Update status bar
-    pub fn update_status (&mut self) {
-        self.status = match self.focused() {
-            ArrangerViewFocus::Transport         => ArrangerStatusBar::Transport,
-            ArrangerViewFocus::Arrangement       => match self.arrangement.selected {
-                ArrangementEditorFocus::Mix        => ArrangerStatusBar::ArrangementMix,
-                ArrangementEditorFocus::Track(_)   => ArrangerStatusBar::ArrangementTrack,
-                ArrangementEditorFocus::Scene(_)   => ArrangerStatusBar::ArrangementScene,
-                ArrangementEditorFocus::Clip(_, _) => ArrangerStatusBar::ArrangementClip,
-            },
-            ArrangerViewFocus::PhrasePool        => ArrangerStatusBar::PhrasePool,
-            ArrangerViewFocus::PhraseEditor      => match self.editor.entered {
-                true  => ArrangerStatusBar::PhraseEdit,
-                false => ArrangerStatusBar::PhraseView,
-            },
-        }
-    }
     pub fn activate (&mut self) {
         match self.arrangement.selected {
             ArrangementEditorFocus::Scene(s) => {

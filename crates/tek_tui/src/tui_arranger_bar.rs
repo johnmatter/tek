@@ -18,6 +18,25 @@ impl StatusBar<Tui> for ArrangerStatusBar {
     }
 }
 
+impl ArrangerStatusBar {
+    fn update <E: Engine> (&mut self, state: &ArrangerView<E>) {
+        *self = match state.focused() {
+            ArrangerViewFocus::Transport         => ArrangerStatusBar::Transport,
+            ArrangerViewFocus::Arrangement       => match state.arrangement.selected {
+                ArrangementEditorFocus::Mix        => ArrangerStatusBar::ArrangementMix,
+                ArrangementEditorFocus::Track(_)   => ArrangerStatusBar::ArrangementTrack,
+                ArrangementEditorFocus::Scene(_)   => ArrangerStatusBar::ArrangementScene,
+                ArrangementEditorFocus::Clip(_, _) => ArrangerStatusBar::ArrangementClip,
+            },
+            ArrangerViewFocus::PhrasePool        => ArrangerStatusBar::PhrasePool,
+            ArrangerViewFocus::PhraseEditor      => match state.sequencer.editor.entered {
+                true  => ArrangerStatusBar::PhraseEdit,
+                false => ArrangerStatusBar::PhraseView,
+            },
+        }
+    }
+}
+
 impl Content for ArrangerStatusBar {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {

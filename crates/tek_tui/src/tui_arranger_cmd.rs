@@ -154,29 +154,29 @@ impl InputToCommand<Tui, ArrangementEditor<Tui>> for ArrangementEditorCommand {
 
             key!(KeyCode::Char(',')) => match state.selected {
                 ArrangementEditorFocus::Mix        => Cmd::Zoom(0),
-                ArrangementEditorFocus::Track(t)   => Cmd::Edit(Edit::Track(Track::Swap(0))),
-                ArrangementEditorFocus::Scene(s)   => Cmd::Edit(Edit::Scene(Scene::Swap(0))),
+                ArrangementEditorFocus::Track(t)   => Cmd::Edit(Edit::Track(Track::Swap(0, 0))),
+                ArrangementEditorFocus::Scene(s)   => Cmd::Edit(Edit::Scene(Scene::Swap(0, 0))),
                 ArrangementEditorFocus::Clip(t, s) => Cmd::Edit(Edit::Clip(Clip::Set(t, s, None))),
             },
 
             key!(KeyCode::Char('.')) => match state.selected {
                 ArrangementEditorFocus::Mix        => Cmd::Zoom(0),
-                ArrangementEditorFocus::Track(t)   => Cmd::Edit(Edit::Track(Track::Swap(0))),
-                ArrangementEditorFocus::Scene(s)   => Cmd::Edit(Edit::Scene(Scene::Swap(0))),
+                ArrangementEditorFocus::Track(t)   => Cmd::Edit(Edit::Track(Track::Swap(0, 0))),
+                ArrangementEditorFocus::Scene(s)   => Cmd::Edit(Edit::Scene(Scene::Swap(0, 0))),
                 ArrangementEditorFocus::Clip(t, s) => Cmd::Edit(Edit::Clip(Clip::Set(t, s, None))),
             },
 
             key!(KeyCode::Char('<')) => match state.selected {
                 ArrangementEditorFocus::Mix        => Cmd::Zoom(0),
-                ArrangementEditorFocus::Track(t)   => Cmd::Edit(Edit::Track(Track::Swap(0))),
-                ArrangementEditorFocus::Scene(s)   => Cmd::Edit(Edit::Scene(Scene::Swap(0))),
+                ArrangementEditorFocus::Track(t)   => Cmd::Edit(Edit::Track(Track::Swap(0, 0))),
+                ArrangementEditorFocus::Scene(s)   => Cmd::Edit(Edit::Scene(Scene::Swap(0, 0))),
                 ArrangementEditorFocus::Clip(t, s) => Cmd::Edit(Edit::Clip(Clip::Set(t, s, None))),
             },
 
             key!(KeyCode::Char('>')) => match state.selected {
                 ArrangementEditorFocus::Mix        => Cmd::Zoom(0),
-                ArrangementEditorFocus::Track(t)   => Cmd::Edit(Edit::Track(Track::Swap(0))),
-                ArrangementEditorFocus::Scene(s)   => Cmd::Edit(Edit::Scene(Scene::Swap(0))),
+                ArrangementEditorFocus::Track(t)   => Cmd::Edit(Edit::Track(Track::Swap(0, 0))),
+                ArrangementEditorFocus::Scene(s)   => Cmd::Edit(Edit::Scene(Scene::Swap(0, 0))),
                 ArrangementEditorFocus::Clip(t, s) => Cmd::Edit(Edit::Clip(Clip::Set(t, s, None))),
             },
 

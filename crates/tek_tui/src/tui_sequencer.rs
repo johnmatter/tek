@@ -18,11 +18,9 @@ pub struct SequencerView<E: Engine> {
 impl Content for SequencerView<Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
-        Stack::down(move|add|{
-            add(&self.transport)?;
-            add(&self.phrases
-                .split(Direction::Right, 20, &self.editor as &dyn Widget<Engine = Tui>)
-                .min_y(20))
-        })
+        col!(
+            self.transport,
+            Split::right(20, widget(&self.phrases), widget(&self.editor)).min_y(20)
+        )
     }
 }

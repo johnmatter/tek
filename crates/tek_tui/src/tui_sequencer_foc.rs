@@ -1,7 +1,8 @@
 use crate::*;
 
 /// Sections in the sequencer app that may be focused
-#[derive(Copy, Clone, PartialEq, Eq)] pub enum SequencerFocus {
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+pub enum SequencerFocus {
     /// The transport (toolbar) is focused
     Transport,
     /// The phrase list (pool) is focused
