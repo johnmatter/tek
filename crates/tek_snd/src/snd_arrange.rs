@@ -13,7 +13,7 @@ impl From<&Arc<RwLock<Arrangement>>> for ArrangementAudio {
 impl Audio for ArrangementAudio {
     #[inline] fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
         for track in self.model.write().unwrap().tracks.iter_mut() {
-            if track.player.process(client, scope) == Control::Quit {
+            if MIDIPlayerAudio::from(&mut track.player).process(client, scope) == Control::Quit {
                 return Control::Quit
             }
         }

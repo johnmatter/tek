@@ -1,7 +1,8 @@
 use crate::*;
 use std::cmp::PartialEq;
 
-/// Root level object for standalone `tek_sequencer`
+/// Root level object for standalone `tek_sequencer`.
+/// Also embeddable, in which case the `player` is used for preview.
 pub struct SequencerView<E: Engine> {
     /// Controls the JACK transport.
     pub transport: TransportView<E>,

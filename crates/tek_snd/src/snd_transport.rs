@@ -1,24 +1,23 @@
 use crate::*;
 
-pub struct TransportAudio {
-    model: Transport
-}
+pub struct TransportAudio<'a>(&'a mut Transport);
 
-impl From<&Arc<RwLock<Transport>>> for TransportAudio {
-    fn from (model: &Arc<RwLock<Transport>>) -> Self {
-        Self { model: model.clone() }
+impl<'a> From<&'a mut Transport> for TransportAudio<'a> {
+    fn from (model: &'a mut Transport) -> Self {
+        Self(model)
     }
 }
 
-impl Audio for Transport {
+impl<'a> Audio for TransportAudio<'a> {
     fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
-        let times       = scope.cycle_times().unwrap();
+        let state = &mut self.0;
+        let times = scope.cycle_times().unwrap();
         let CycleTimes { current_frames, current_usecs, next_usecs: _, period_usecs: _ } = times;
         let _chunk_size = scope.n_frames() as usize;
-        let transport   = self.transport.query().unwrap();
-        self.clock.current.sample.set(transport.pos.frame() as f64);
-        let mut playing = self.clock.playing.write().unwrap();
-        let mut started = self.clock.started.write().unwrap();
+        let transport = state.transport.query().unwrap();
+        state.clock.current.sample.set(transport.pos.frame() as f64);
+        let mut playing = state.clock.playing.write().unwrap();
+        let mut started = state.clock.started.write().unwrap();
         if *playing != Some(transport.state) {
             match transport.state {
                 TransportState::Rolling => {
@@ -34,7 +33,7 @@ impl Audio for Transport {
         if *playing == Some(TransportState::Stopped) {
             *started = None;
         }
-        self.clock.current.update_from_usec(match *started {
+        state.clock.current.update_from_usec(match *started {
             Some((_, usecs)) => current_usecs as f64 - usecs as f64,
             None => 0.
         });

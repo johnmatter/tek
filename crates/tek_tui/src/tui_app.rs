@@ -55,15 +55,19 @@ where
 {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
+        let menus = self.menu_bar.as_ref().map_or_else(
+            ||&[] as &[Menu<_, _, _>],
+            |m|m.menus.as_slice()
+        );
         Split::down(
             if self.menu_bar.is_some() { 1 } else { 0 },
-            row!(menu in self.menu_bar.menus.iter() => {
+            row!(menu in menus.iter() => {
                 row!(" ", menu.title.as_str(), " ")
             }),
             Split::up(
                 if self.status_bar.is_some() { 1 } else { 0 },
                 widget(&self.status_bar),
-                self.ui
+                widget(&self.ui)
             )
         )
     }
