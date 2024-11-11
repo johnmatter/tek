@@ -16,27 +16,29 @@ pub enum ArrangerViewFocus {
 /// Focus layout of arranger app
 impl<E: Engine> FocusGrid for ArrangerView<E> {
     type Item = ArrangerViewFocus;
-    fn cursor (&self) -> (usize, usize) { self.focus_cursor }
-    fn cursor_mut (&mut self) -> &mut (usize, usize) { &mut self.focus_cursor }
+    fn cursor (&self) -> (usize, usize) {
+        self.focus_cursor
+    }
+    fn cursor_mut (&mut self) -> &mut (usize, usize) {
+        &mut self.focus_cursor
+    }
     fn focus_enter (&mut self) {
         let focused = self.focused();
         if !self.entered {
             self.entered = true;
             use ArrangerViewFocus::*;
-            if let Some(transport) = self.transport.as_ref() {
-                //transport.write().unwrap().entered = focused == Transport
-            }
             self.arrangement.entered = focused == Arrangement;
-            self.phrases.write().unwrap().entered = focused == PhrasePool;
-            self.editor.entered = focused == PhraseEditor;
+            //self.sequencer.transport.entered = focused == Transport;
+            self.sequencer.editor.entered = focused == PhraseEditor;
+            self.sequencer.phrases.entered = focused == PhrasePool;
         }
     }
     fn focus_exit (&mut self) {
         if self.entered {
             self.entered = false;
             self.arrangement.entered = false;
-            self.editor.entered = false;
-            self.phrases.write().unwrap().entered = false;
+            self.sequencer.editor.entered = false;
+            self.sequencer.phrases.entered = false;
         }
     }
     fn entered (&self) -> Option<ArrangerViewFocus> {

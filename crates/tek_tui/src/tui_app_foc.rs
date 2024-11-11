@@ -50,7 +50,8 @@ where
     fn layout (&self) -> &[&[Self::Item]] {
         &[
             &[AppContainerFocus::Menu],
-            &[AppContainerFocus::Content(())],
+            FocusGrid::layout(&self.ui)
+            //&[AppContainerFocus::Content(())],
         ]
     }
     fn update_focus (&mut self) {

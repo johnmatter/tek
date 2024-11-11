@@ -54,13 +54,13 @@ impl<E: Engine> Command<PhrasePoolView<E>> for PhrasePoolViewCommand {
                 view.phrase = phrase
             },
             Self::Edit(command) => {
-                return Ok(command.execute(&mut view.state)?.map(Self::Edit))
+                return Ok(command.execute(&mut view.model)?.map(Self::Edit))
             }
             Self::Rename(command) => match command {
                 Rename::Begin => {
                     view.mode = Some(PhrasePoolMode::Rename(
                         view.phrase,
-                        view.state.phrases[view.phrase].read().unwrap().name.clone()
+                        view.model.phrases[view.phrase].read().unwrap().name.clone()
                     ))
                 },
                 _ => {
@@ -71,7 +71,7 @@ impl<E: Engine> Command<PhrasePoolView<E>> for PhrasePoolViewCommand {
                 Length::Begin => {
                     view.mode = Some(PhrasePoolMode::Length(
                         view.phrase,
-                        view.state.phrases[view.phrase].read().unwrap().length,
+                        view.model.phrases[view.phrase].read().unwrap().length,
                         PhraseLengthFocus::Bar
                     ))
                 },
