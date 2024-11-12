@@ -10,6 +10,13 @@ pub enum ArrangerViewCommand {
     EditPhrase(Option<Arc<RwLock<Phrase>>>),
 }
 
+#[derive(Clone)]
+pub enum ArrangementEditorCommand {
+    Edit(ArrangementCommand),
+    Select(ArrangementEditorFocus),
+    Zoom(usize),
+}
+
 /// Handle top-level events in standalone arranger.
 impl Handle<Tui> for ArrangerView<Tui> {
     fn handle (&mut self, i: &TuiInput) -> Perhaps<bool> {
@@ -52,10 +59,10 @@ impl InputToCommand<Tui, ArrangerView<Tui>> for ArrangerViewCommand {
                 },
                 ArrangerViewFocus::Arrangement => match input.event() {
                     key!(KeyCode::Char('e')) => EditPhrase(
-                        view.arrangement.phrase()
+                        view.selected_phrase()
                     ),
                     _ => Arrangement(
-                        ArrangementEditorCommand::input_to_command(&view.arrangement, &input)?
+                        ArrangementEditorCommand::input_to_command(&view, &input)?
                     )
                 }
             }
@@ -75,7 +82,7 @@ impl<E: Engine> Command<ArrangerView<E>> for ArrangerViewCommand {
             Self::Transport(cmd) =>
                 delegate(cmd, Self::Transport,   &mut view.sequencer.transport),
             Self::Arrangement(cmd) =>
-                delegate(cmd, Self::Arrangement, &mut view.arrangement),
+                delegate(cmd, Self::Arrangement, &mut view),
             Self::EditPhrase(phrase) => {
                 view.sequencer.editor.phrase = phrase.clone();
                 view.focus(ArrangerViewFocus::PhraseEditor);
@@ -89,22 +96,8 @@ impl<E: Engine> Command<ArrangerView<E>> for ArrangerViewCommand {
     }
 }
 
-#[derive(Clone)]
-pub enum ArrangementEditorCommand {
-    Edit(ArrangementCommand),
-    Select(ArrangementEditorFocus),
-    Zoom(usize),
-}
-
-/// Handle events for arrangement.
-impl Handle<Tui> for ArrangementEditor<Tui> {
-    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        ArrangementEditorCommand::execute_with_state(self, from)
-    }
-}
-
-impl InputToCommand<Tui, ArrangementEditor<Tui>> for ArrangementEditorCommand {
-    fn input_to_command (state: &ArrangementEditor<Tui>, input: &TuiInput) -> Option<Self> {
+impl InputToCommand<Tui, ArrangerView<Tui>> for ArrangementEditorCommand {
+    fn input_to_command (state: &ArrangerView<Tui>, input: &TuiInput) -> Option<Self> {
         use ArrangementEditorCommand as Cmd;
         use ArrangementCommand       as Edit;
         use ArrangementEditorFocus   as Focus;
@@ -217,8 +210,8 @@ impl InputToCommand<Tui, ArrangementEditor<Tui>> for ArrangementEditorCommand {
     }
 }
 
-impl<E: Engine> Command<ArrangementEditor<E>> for ArrangementEditorCommand {
-    fn execute (self, view: &mut ArrangementEditor<E>) -> Perhaps<Self> {
+impl<E: Engine> Command<ArrangerView<E>> for ArrangementEditorCommand {
+    fn execute (self, view: &mut ArrangerView<E>) -> Perhaps<Self> {
         match self {
             Self::Zoom(zoom) => {
                 todo!();
@@ -233,3 +226,85 @@ impl<E: Engine> Command<ArrangementEditor<E>> for ArrangementEditorCommand {
         Ok(None)
     }
 }
+
+    //pub fn phrase_next (&mut self) {
+        //if let ArrangementEditorFocus::Clip(track, scene) = self.selected {
+            //if let Some(ref mut phrase) = self.model.scenes[scene].clips[track] {
+                //let phrases = self.model.phrases.read().unwrap();
+                //let index = phrases.index_of(&*phrase.read().unwrap());
+                //if let Some(index) = index {
+                    //if index < phrases.len().saturating_sub(1) {
+                        //*phrase = phrases[index + 1].clone();
+                    //}
+                //}
+            //}
+        //}
+    //}
+    //pub fn phrase_prev (&mut self) {
+        //if let ArrangementEditorFocus::Clip(track, scene) = self.selected {
+            //if let Some(ref mut phrase) = self.model.scenes[scene].clips[track] {
+                //let phrases = self.model.phrases.read().unwrap();
+                //let index = phrases.index_of(&*phrase.read().unwrap());
+                //if let Some(index) = index {
+                    //if index > 0 {
+                        //*phrase = phrases[index - 1].clone();
+                    //}
+                //}
+            //}
+        //}
+    //}
+    
+    //pub fn phrase_get (&mut self) {
+        //if let ArrangementEditorFocus::Clip(track, scene) = self.selected {
+            //if let Some(phrase) = &self.model.scenes[scene].clips[track] {
+                //let mut phrases = self.model.phrases.write().unwrap();
+                //if let Some(index) = &*phrases.index_of(&*phrase.read().unwrap()) {
+                    //self.model.phrase = index;
+                //}
+            //}
+        //}
+    //}
+
+    ///// Focus the editor with the current phrase
+    //pub fn edit_phrase (&mut self) {
+        //if self.arrangement.selected.is_clip() && self.arrangement.phrase().is_none() {
+            //self.sequencer.phrases.append_new(None, Some(self.next_color().into()));
+            //self.arrangement.phrase_put();
+        //}
+        //self.show_phrase();
+        //self.focus(ArrangerViewFocus::PhraseEditor);
+        //self.sequencer.editor.entered = true;
+    //}
+
+    //pub fn next_color (&self) -> ItemColor {
+        //if let ArrangementEditorFocus::Clip(track, scene) = self.arrangement.selected {
+            //let track_color = self.arrangement.model.tracks[track].color;
+            //let scene_color = self.arrangement.model.scenes[scene].color;
+            //track_color.mix(scene_color, 0.5).mix(ItemColor::random(), 0.25)
+        //} else {
+            //panic!("could not compute next color")
+        //}
+    //}
+    //pub fn phrase_del (&mut self) {
+        //let track_index = self.selected.track();
+        //let scene_index = self.selected.scene();
+        //track_index
+            //.and_then(|index|self.model.tracks.get_mut(index).map(|track|(index, track)))
+            //.map(|(track_index, _)|scene_index
+                //.and_then(|index|self.model.scenes.get_mut(index))
+                //.map(|scene|scene.clips[track_index] = None));
+    //}
+    //pub fn phrase_put (&mut self) {
+        //if let ArrangementEditorFocus::Clip(track, scene) = self.selected {
+            //self.model.scenes[scene].clips[track] = self.selected_phrase().clone();
+        //}
+    //}
+    //pub fn selected_scene (&self) -> Option<&ArrangementScene> {
+        //self.selected.scene().map(|s|self.model.scenes.get(s)).flatten()
+    //}
+    //pub fn selected_scene_mut (&mut self) -> Option<&mut ArrangementScene> {
+        //self.selected.scene().map(|s|self.model.scenes.get_mut(s)).flatten()
+    //}
+    //pub fn selected_phrase (&self) -> Option<Arc<RwLock<Phrase>>> {
+        //self.selected_scene()?.clips.get(self.selected.track()?)?.clone()
+    //}

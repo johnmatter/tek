@@ -1,16 +1,20 @@
 use crate::*;
 
-pub struct TransportAudio<'a>(&'a mut Transport);
+pub struct TransportAudio(pub Arc<RwLock<Transport>>);
 
-impl<'a> From<&'a mut Transport> for TransportAudio<'a> {
-    fn from (model: &'a mut Transport) -> Self {
-        Self(model)
+impl Audio for TransportAudio {
+    fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
+        TransportRefAudio(
+            &mut*self.0.write().unwrap()
+        ).process(client, scope)
     }
 }
 
-impl<'a> Audio for TransportAudio<'a> {
+pub struct TransportRefAudio<'a>(pub &'a mut Transport);
+
+impl<'a> Audio for TransportRefAudio<'a> {
     fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
-        let state = &mut self.0;
+        let ref state = self.0;
         let times = scope.cycle_times().unwrap();
         let CycleTimes { current_frames, current_usecs, next_usecs: _, period_usecs: _ } = times;
         let _chunk_size = scope.n_frames() as usize;

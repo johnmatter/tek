@@ -17,36 +17,37 @@ impl InputToCommand<Tui, TransportView<Tui>> for TransportViewCommand {
         use TransportViewFocus as Focus;
         use FocusCommand as FocusCmd;
         use TransportCommand as Cmd;
+        let model = view.model.read().unwrap();
         Some(match input.event() {
 
             key!(KeyCode::Left)  => Self::Focus(FocusCmd::Prev),
             key!(KeyCode::Right) => Self::Focus(FocusCmd::Next),
 
             key!(KeyCode::Char('.')) => Self::Transport(match view.focus {
-                Focus::Bpm       => Cmd::SetBpm(view.model.clock.timebase().bpm.get() + 1.0),
-                Focus::Quant     => Cmd::SetQuant(next_note_length(view.model.clock.quant.get()as usize)as f64),
-                Focus::Sync      => Cmd::SetSync(next_note_length(view.model.clock.sync.get()as usize)as f64+1.),
+                Focus::Bpm       => Cmd::SetBpm(model.clock.timebase().bpm.get() + 1.0),
+                Focus::Quant     => Cmd::SetQuant(next_note_length(model.clock.quant.get()as usize)as f64),
+                Focus::Sync      => Cmd::SetSync(next_note_length(model.clock.sync.get()as usize)as f64+1.),
                 Focus::PlayPause => {todo!()},
                 Focus::Clock     => {todo!()}
             }),
             key!(KeyCode::Char(',')) => Self::Transport(match view.focus {
-                Focus::Bpm       => Cmd::SetBpm(view.model.clock.timebase().bpm.get() - 1.0),
-                Focus::Quant     => Cmd::SetQuant(prev_note_length(view.model.clock.quant.get()as usize)as f64),
-                Focus::Sync      => Cmd::SetSync(prev_note_length(view.model.clock.sync.get()as usize)as f64+1.),
+                Focus::Bpm       => Cmd::SetBpm(model.clock.timebase().bpm.get() - 1.0),
+                Focus::Quant     => Cmd::SetQuant(prev_note_length(model.clock.quant.get()as usize)as f64),
+                Focus::Sync      => Cmd::SetSync(prev_note_length(model.clock.sync.get()as usize)as f64+1.),
                 Focus::PlayPause => {todo!()},
                 Focus::Clock     => {todo!()}
             }),
             key!(KeyCode::Char('>')) => Self::Transport(match view.focus {
-                Focus::Bpm       => Cmd::SetBpm(view.model.clock.timebase().bpm.get() + 0.001),
-                Focus::Quant     => Cmd::SetQuant(next_note_length(view.model.clock.quant.get()as usize)as f64),
-                Focus::Sync      => Cmd::SetSync(next_note_length(view.model.clock.sync.get()as usize)as f64+1.),
+                Focus::Bpm       => Cmd::SetBpm(model.clock.timebase().bpm.get() + 0.001),
+                Focus::Quant     => Cmd::SetQuant(next_note_length(model.clock.quant.get()as usize)as f64),
+                Focus::Sync      => Cmd::SetSync(next_note_length(model.clock.sync.get()as usize)as f64+1.),
                 Focus::PlayPause => {todo!()},
                 Focus::Clock     => {todo!()}
             }),
             key!(KeyCode::Char('<')) => Self::Transport(match view.focus {
-                Focus::Bpm       => Cmd::SetBpm(view.model.clock.timebase().bpm.get() - 0.001),
-                Focus::Quant     => Cmd::SetQuant(prev_note_length(view.model.clock.quant.get()as usize)as f64),
-                Focus::Sync      => Cmd::SetSync(prev_note_length(view.model.clock.sync.get()as usize)as f64+1.),
+                Focus::Bpm       => Cmd::SetBpm(model.clock.timebase().bpm.get() - 0.001),
+                Focus::Quant     => Cmd::SetQuant(prev_note_length(model.clock.quant.get()as usize)as f64),
+                Focus::Sync      => Cmd::SetSync(prev_note_length(model.clock.sync.get()as usize)as f64+1.),
                 Focus::PlayPause => {todo!()},
                 Focus::Clock     => {todo!()}
             }),
@@ -58,22 +59,37 @@ impl InputToCommand<Tui, TransportView<Tui>> for TransportViewCommand {
 
 impl<E: Engine> Command<TransportView<E>> for TransportViewCommand {
     fn execute (self, view: &mut TransportView<E>) -> Perhaps<Self> {
+        let model = view.model.read().unwrap();
         Ok(Some(match self {
             Self::Focus(command) => Self::Focus({
                 use FocusCommand::*;
                 match command {
-                    Next => { todo!() },
-                    Prev => { todo!() },
-                    _ => { todo!() }
+                    Next => {
+                        todo!()
+                    },
+                    Prev => {
+                        todo!()
+                    },
+                    _ => {
+                        todo!()
+                    }
                 }
             }),
             Self::Transport(command) => Self::Transport({
                 use TransportCommand::*;
                 match command {
-                    SetBpm(bpm)     => SetBpm(view.model.clock.timebase().bpm.set(bpm)),
-                    SetQuant(quant) => SetQuant(view.model.clock.quant.set(quant)),
-                    SetSync(sync)   => SetSync(view.model.clock.sync.set(sync)),
-                    _ => { todo!() }
+                    SetBpm(bpm) => SetBpm(
+                        model.clock.timebase().bpm.set(bpm)
+                    ),
+                    SetQuant(quant) => SetQuant(
+                        model.clock.quant.set(quant)
+                    ),
+                    SetSync(sync) => SetSync(
+                        model.clock.sync.set(sync)
+                    ),
+                    _ => {
+                        todo!()
+                    }
                 }
             }),
         }))

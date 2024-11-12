@@ -1,10 +1,7 @@
-include!("lib.rs");
+use tek_core::clap::{self, Parser};
+
 /// Application entrypoint.
 pub fn main () -> Usually<()> {
-    Tui::run(JackClient::new("tek_transport")?.activate_with(|jack|{
-        let mut transport = TransportView::new(jack, None);
-        transport.focused = true;
-        Ok(transport)
-    })?)?;
+    Tui::run(JackClient::new("tek_transport")?.activate_with(TransportApp::run)?)?
     Ok(())
 }

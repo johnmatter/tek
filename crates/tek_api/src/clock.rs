@@ -34,3 +34,15 @@ impl Clock {
         if pulse % sync == 0 { pulse } else { (pulse / sync + 1) * sync }
     }
 }
+
+impl From<Instant> for Clock {
+    fn from (current: Instant) -> Self {
+        Self {
+            playing: Some(TransportState::Stopped).into(),
+            started: None.into(),
+            quant:   24.into(),
+            sync:    (current.timebase.ppq.get() * 4.).into(),
+            current,
+        }
+    }
+}

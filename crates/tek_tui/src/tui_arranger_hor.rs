@@ -1,10 +1,10 @@
 use crate::*;
 
 pub fn arranger_content_horizontal (
-    state: &ArrangementEditor<Tui>,
+    view: &ArrangerView<Tui>,
 ) -> impl Widget<Engine = Tui> + use<'_> {
-    let focused = state.focused;
-    let _tracks = state.model.tracks.as_slice();
+    let focused = view.focused;
+    let _tracks = view.model.read().unwrap().arrangement.read().unwrap().tracks.as_slice();
     lay!(
         focused.then_some(Background(TuiTheme::border_bg())),
         row!(
@@ -158,8 +158,8 @@ pub fn arranger_content_horizontal (
             }),
             // scenes
             CustomWidget::new(|_|{todo!()}, |to: &mut TuiOutput|{
-                let selected = &state.selected;
-                let scenes = &state.model.scenes;
+                let selected = &view.selected;
+                let scenes = &view.model.scenes;
                 let area = to.area();
                 let mut x2 = 0;
                 let [x, y, _, height] = area;

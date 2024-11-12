@@ -58,6 +58,7 @@ impl Command<Arrangement> for ArrangementCommand {
 impl Command<Arrangement> for ArrangementSceneCommand {
     fn execute (self, state: &mut Arrangement) -> Perhaps<Self> {
         match self {
+            Self::Delete(index) => { state.scene_del(index); },
             _ => todo!()
         }
         Ok(None)
@@ -67,6 +68,7 @@ impl Command<Arrangement> for ArrangementSceneCommand {
 impl Command<Arrangement> for ArrangementTrackCommand {
     fn execute (self, state: &mut Arrangement) -> Perhaps<Self> {
         match self {
+            Self::Delete(index) => { state.track_del(index); },
             _ => todo!()
         }
         Ok(None)

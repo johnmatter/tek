@@ -1,8 +1,5 @@
 use crate::*;
 
-/// MIDI message structural
-pub type PhraseData = Vec<Vec<MidiMessage>>;
-
 #[derive(Debug)]
 pub struct MIDIPlayer {
     /// Global timebase

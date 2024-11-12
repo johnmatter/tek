@@ -1,6 +1,8 @@
-include!("lib.rs");
 use tek_core::clap::{self, Parser};
-pub fn main () -> Usually<()> { ArrangerCli::parse().run() }
+
+pub fn main () -> Usually<()> {
+    ArrangerCli::parse().run()
+}
 
 /// Parses CLI arguments to the `tek_arranger` invocation.
 #[derive(Debug, Parser)]

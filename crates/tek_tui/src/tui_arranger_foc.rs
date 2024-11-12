@@ -25,18 +25,17 @@ impl<E: Engine> FocusGrid for ArrangerView<E> {
     fn focus_enter (&mut self) {
         let focused = self.focused();
         if !self.entered {
-            self.entered = true;
-            use ArrangerViewFocus::*;
-            self.arrangement.entered = focused == Arrangement;
-            //self.sequencer.transport.entered = focused == Transport;
-            self.sequencer.editor.entered = focused == PhraseEditor;
-            self.sequencer.phrases.entered = focused == PhrasePool;
+            self.entered =
+                focused == ArrangerViewFocus::Arrangement;
+            self.sequencer.editor.entered =
+                focused == ArrangerViewFocus::PhraseEditor;
+            self.sequencer.phrases.entered =
+                focused == ArrangerViewFocus::PhrasePool;
         }
     }
     fn focus_exit (&mut self) {
         if self.entered {
             self.entered = false;
-            self.arrangement.entered = false;
             self.sequencer.editor.entered = false;
             self.sequencer.phrases.entered = false;
         }
@@ -57,13 +56,15 @@ impl<E: Engine> FocusGrid for ArrangerView<E> {
         ]
     }
     fn update_focus (&mut self) {
-        use ArrangerViewFocus::*;
         let focused = self.focused();
-        self.arrangement.focused = focused == Arrangement;
-        self.sequencer.transport.focused = focused == Transport;
-        self.sequencer.phrases.focused = focused == PhrasePool;
-        self.sequencer.editor.focused = focused == PhraseEditor;
-        //self.update_status();
+        self.focused =
+            focused == ArrangerViewFocus::Arrangement;
+        self.sequencer.transport.focused =
+            focused == ArrangerViewFocus::Transport;
+        self.sequencer.phrases.focused =
+            focused == ArrangerViewFocus::PhrasePool;
+        self.sequencer.editor.focused =
+            focused == ArrangerViewFocus::PhraseEditor;
     }
 }
 
