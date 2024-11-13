@@ -6,7 +6,7 @@ pub enum ArrangerViewFocus {
     /// The transport (toolbar) is focused
     Transport,
     /// The arrangement (grid) is focused
-    Arrangement,
+    Arranger,
     /// The phrase list (pool) is focused
     PhrasePool,
     /// The phrase editor (sequencer) is focused
@@ -26,7 +26,7 @@ impl<E: Engine> FocusGrid for ArrangerView<E> {
         let focused = self.focused();
         if !self.entered {
             self.entered =
-                focused == ArrangerViewFocus::Arrangement;
+                focused == ArrangerViewFocus::Arranger;
             self.sequencer.editor.entered =
                 focused == ArrangerViewFocus::PhraseEditor;
             self.sequencer.phrases.entered =
@@ -51,14 +51,14 @@ impl<E: Engine> FocusGrid for ArrangerView<E> {
         use ArrangerViewFocus::*;
         &[
             &[Transport,   Transport],
-            &[Arrangement, Arrangement],
+            &[Arranger, Arranger],
             &[PhrasePool,  PhraseEditor],
         ]
     }
     fn update_focus (&mut self) {
         let focused = self.focused();
         self.focused =
-            focused == ArrangerViewFocus::Arrangement;
+            focused == ArrangerViewFocus::Arranger;
         self.sequencer.transport.focused =
             focused == ArrangerViewFocus::Transport;
         self.sequencer.phrases.focused =
@@ -70,7 +70,7 @@ impl<E: Engine> FocusGrid for ArrangerView<E> {
 
 #[derive(PartialEq, Clone, Copy)]
 /// Represents the current user selection in the arranger
-pub enum ArrangementEditorFocus {
+pub enum ArrangerFocus {
     /// The whole mix is selected
     Mix,
     /// A track is selected.
@@ -82,11 +82,11 @@ pub enum ArrangementEditorFocus {
 }
 
 /// Focus identification methods
-impl ArrangementEditorFocus {
+impl ArrangerFocus {
     pub fn description <E: Engine> (
         &self,
-        tracks: &Vec<ArrangementTrack>,
-        scenes: &Vec<ArrangementScene>,
+        tracks: &Vec<ArrangerTrack>,
+        scenes: &Vec<ArrangerScene>,
     ) -> String {
         format!("Selected: {}", match self {
             Self::Mix => format!("Everything"),
@@ -120,7 +120,7 @@ impl ArrangementEditorFocus {
         match self { Self::Clip(_, _) => true, _ => false }
     }
     pub fn track (&self) -> Option<usize> {
-        use ArrangementEditorFocus::*;
+        use ArrangerFocus::*;
         match self {
             Clip(t, _) => Some(*t),
             Track(t)   => Some(*t),
@@ -128,7 +128,7 @@ impl ArrangementEditorFocus {
         }
     }
     pub fn scene (&self) -> Option<usize> {
-        use ArrangementEditorFocus::*;
+        use ArrangerFocus::*;
         match self {
             Clip(_, s) => Some(*s),
             Scene(s)   => Some(*s),
@@ -137,7 +137,7 @@ impl ArrangementEditorFocus {
     }
 }
     //pub fn track_next (&mut self, last_track: usize) {
-        //use ArrangementEditorFocus::*;
+        //use ArrangerFocus::*;
         //*self = match self {
             //Mix        => Track(0),
             //Track(t)   => Track(last_track.min(*t + 1)),
@@ -146,7 +146,7 @@ impl ArrangementEditorFocus {
         //}
     //}
     //pub fn track_prev (&mut self) {
-        //use ArrangementEditorFocus::*;
+        //use ArrangerFocus::*;
         //*self = match self {
             //Mix        => Mix,
             //Scene(s)   => Scene(*s),
@@ -155,7 +155,7 @@ impl ArrangementEditorFocus {
         //}
     //}
     //pub fn scene_next (&mut self, last_scene: usize) {
-        //use ArrangementEditorFocus::*;
+        //use ArrangerFocus::*;
         //*self = match self {
             //Mix        => Scene(0),
             //Track(t)   => Clip(*t, 0),
@@ -164,7 +164,7 @@ impl ArrangementEditorFocus {
         //}
     //}
     //pub fn scene_prev (&mut self) {
-        //use ArrangementEditorFocus::*;
+        //use ArrangerFocus::*;
         //*self = match self {
             //Mix        => Mix,
             //Track(t)   => Track(*t),

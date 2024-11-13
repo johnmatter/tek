@@ -1,6 +1,6 @@
 use crate::*;
 
-pub struct ArrangerAudio(pub Arc<RwLock<Arrangement>>);
+pub struct ArrangerAudio(pub Arc<RwLock<ArrangerModel>>);
 
 impl Audio for ArrangerAudio {
     #[inline] fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
@@ -8,7 +8,7 @@ impl Audio for ArrangerAudio {
     }
 }
 
-pub struct ArrangerRefAudio<'a>(pub &'a mut Arrangement);
+pub struct ArrangerRefAudio<'a>(pub &'a mut ArrangerModel);
 
 impl<'a> Audio for ArrangerRefAudio<'a> {
     #[inline] fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {

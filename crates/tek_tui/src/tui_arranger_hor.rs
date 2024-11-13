@@ -158,13 +158,13 @@ pub fn arranger_content_horizontal (
             }),
             // scenes
             CustomWidget::new(|_|{todo!()}, |to: &mut TuiOutput|{
-                let selected = &view.selected;
-                let scenes = &view.model.scenes;
-                let area = to.area();
+                let [x, y, _, height] = to.area();
                 let mut x2 = 0;
-                let [x, y, _, height] = area;
-                Ok(for (scene_index, scene) in scenes.iter().enumerate() {
-                    let active_scene = selected.scene() == Some(scene_index);
+                Ok(for (scene_index, scene) in view.model.read().unwrap()
+                    .arrangement.read().unwrap().
+                    scenes.iter().enumerate()
+                {
+                    let active_scene = view.selected.scene() == Some(scene_index);
                     let sep = Some(if active_scene {
                         Style::default().yellow().not_dim()
                     } else {
@@ -177,7 +177,7 @@ pub fn arranger_content_horizontal (
                     let mut x3 = name.len() as u16;
                     to.blit(&*name, x + x2, y, sep);
                     for (i, clip) in scene.clips.iter().enumerate() {
-                        let active_track = selected.track() == Some(i);
+                        let active_track = view.selected.track() == Some(i);
                         if let Some(clip) = clip {
                             let y2 = y + 2 + i as u16 * 2;
                             let label = format!("{}", clip.read().unwrap().name);

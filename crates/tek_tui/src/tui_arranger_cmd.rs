@@ -3,18 +3,13 @@ use crate::*;
 #[derive(Clone)]
 pub enum ArrangerViewCommand {
     Focus(FocusCommand),
-    Arrangement(ArrangementEditorCommand),
+    Edit(ArrangerCommand),
+    Select(ArrangerFocus),
+    Zoom(usize),
     Transport(TransportViewCommand),
     Phrases(PhrasePoolViewCommand),
     Editor(PhraseEditorCommand),
     EditPhrase(Option<Arc<RwLock<Phrase>>>),
-}
-
-#[derive(Clone)]
-pub enum ArrangementEditorCommand {
-    Edit(ArrangementCommand),
-    Select(ArrangementEditorFocus),
-    Zoom(usize),
 }
 
 /// Handle top-level events in standalone arranger.
@@ -57,13 +52,120 @@ impl InputToCommand<Tui, ArrangerView<Tui>> for ArrangerViewCommand {
                         PhrasePoolViewCommand::input_to_command(&view.sequencer.phrases, input)?
                     )
                 },
-                ArrangerViewFocus::Arrangement => match input.event() {
-                    key!(KeyCode::Char('e')) => EditPhrase(
-                        view.selected_phrase()
-                    ),
-                    _ => Arrangement(
-                        ArrangementEditorCommand::input_to_command(&view, &input)?
-                    )
+                ArrangerViewFocus::Arranger => {
+                    use ArrangerFocus        as Focus;
+                    use ArrangerCommand      as Model;
+                    use ArrangerTrackCommand as Track;
+                    use ArrangerClipCommand  as Clip;
+                    use ArrangerSceneCommand as Scene;
+                    match input.event() {
+                        key!(KeyCode::Char('e')) => EditPhrase(
+                            view.selected_phrase()
+                        ),
+                        _ => match input.event() {
+                            // FIXME: boundary conditions
+
+                            key!(KeyCode::Up) => match view.selected {
+                                ArrangerFocus::Mix        => return None,
+                                ArrangerFocus::Track(t)   => return None,
+                                ArrangerFocus::Scene(s)   => Select(Focus::Scene(s - 1)),
+                                ArrangerFocus::Clip(t, s) => Select(Focus::Clip(t, s - 1)),
+                            },
+
+                            key!(KeyCode::Down)  => match view.selected {
+                                ArrangerFocus::Mix        => Select(Focus::Scene(0)),
+                                ArrangerFocus::Track(t)   => Select(Focus::Clip(t, 0)),
+                                ArrangerFocus::Scene(s)   => Select(Focus::Scene(s + 1)),
+                                ArrangerFocus::Clip(t, s) => Select(Focus::Clip(t, s + 1)),
+                            },
+
+                            key!(KeyCode::Left)  => match view.selected {
+                                ArrangerFocus::Mix        => return None,
+                                ArrangerFocus::Track(t)   => Select(Focus::Track(t - 1)),
+                                ArrangerFocus::Scene(s)   => return None,
+                                ArrangerFocus::Clip(t, s) => Select(Focus::Clip(t - 1, s)),
+                            },
+
+                            key!(KeyCode::Right) => match view.selected {
+                                ArrangerFocus::Mix        => return None,
+                                ArrangerFocus::Track(t)   => Select(Focus::Track(t + 1)),
+                                ArrangerFocus::Scene(s)   => Select(Focus::Clip(0, s)),
+                                ArrangerFocus::Clip(t, s) => Select(Focus::Clip(t, s - 1)),
+                            },
+
+                            key!(KeyCode::Char('+')) => Zoom(0),
+
+                            key!(KeyCode::Char('=')) => Zoom(0),
+
+                            key!(KeyCode::Char('_')) => Zoom(0),
+
+                            key!(KeyCode::Char('-')) => Zoom(0),
+
+                            key!(KeyCode::Char('`')) => { todo!("toggle view mode") },
+
+                            key!(KeyCode::Char(',')) => match view.selected {
+                                ArrangerFocus::Mix        => Zoom(0),
+                                ArrangerFocus::Track(t)   => Edit(Model::Track(Track::Swap(t, t - 1))),
+                                ArrangerFocus::Scene(s)   => Edit(Model::Scene(Scene::Swap(s, s - 1))),
+                                ArrangerFocus::Clip(t, s) => Edit(Model::Clip(Clip::Set(t, s, None))),
+                            },
+
+                            key!(KeyCode::Char('.')) => match view.selected {
+                                ArrangerFocus::Mix        => Zoom(0),
+                                ArrangerFocus::Track(t)   => Edit(Model::Track(Track::Swap(t, t + 1))),
+                                ArrangerFocus::Scene(s)   => Edit(Model::Scene(Scene::Swap(s, s + 1))),
+                                ArrangerFocus::Clip(t, s) => Edit(Model::Clip(Clip::Set(t, s, None))),
+                            },
+
+                            key!(KeyCode::Char('<')) => match view.selected {
+                                ArrangerFocus::Mix        => Zoom(0),
+                                ArrangerFocus::Track(t)   => Edit(Model::Track(Track::Swap(t, t - 1))),
+                                ArrangerFocus::Scene(s)   => Edit(Model::Scene(Scene::Swap(s, s - 1))),
+                                ArrangerFocus::Clip(t, s) => Edit(Model::Clip(Clip::Set(t, s, None))),
+                            },
+
+                            key!(KeyCode::Char('>')) => match view.selected {
+                                ArrangerFocus::Mix        => Zoom(0),
+                                ArrangerFocus::Track(t)   => Edit(Model::Track(Track::Swap(t, t + 1))),
+                                ArrangerFocus::Scene(s)   => Edit(Model::Scene(Scene::Swap(s, s + 1))),
+                                ArrangerFocus::Clip(t, s) => Edit(Model::Clip(Clip::Set(t, s, None))),
+                            },
+
+                            key!(KeyCode::Enter) => match view.selected {
+                                ArrangerFocus::Mix        => return None,
+                                ArrangerFocus::Track(t)   => return None,
+                                ArrangerFocus::Scene(s)   => Edit(Model::Scene(Scene::Play(s))),
+                                ArrangerFocus::Clip(t, s) => return None,
+                            },
+
+                            key!(KeyCode::Delete) => match view.selected {
+                                ArrangerFocus::Mix        => Edit(Model::Clear),
+                                ArrangerFocus::Track(t)   => Edit(Model::Track(Track::Delete(t))),
+                                ArrangerFocus::Scene(s)   => Edit(Model::Scene(Scene::Delete(s))),
+                                ArrangerFocus::Clip(t, s) => Edit(Model::Clip(Clip::Set(t, s, None))),
+                            },
+
+                            key!(KeyCode::Char('c')) => Edit(Model::Clip(Clip::RandomColor)),
+
+                            key!(KeyCode::Char('s')) => match view.selected {
+                                ArrangerFocus::Clip(t, s) => Edit(Model::Clip(Clip::Set(t, s, None))),
+                                _ => return None,
+                            },
+
+                            key!(KeyCode::Char('g')) => match view.selected {
+                                ArrangerFocus::Clip(t, s) => Edit(Model::Clip(Clip::Get(t, s))),
+                                _ => return None,
+                            },
+
+                            key!(Ctrl-KeyCode::Char('a')) => Edit(Model::Scene(Scene::Add)),
+
+                            key!(Ctrl-KeyCode::Char('t')) => Edit(Model::Track(Track::Add)),
+
+                            key!(KeyCode::Char('l'))      => Edit(Model::Clip(Clip::SetLoop(false))),
+
+                            _ => return None
+                        }
+                    }
                 }
             }
         })
@@ -81,8 +183,15 @@ impl<E: Engine> Command<ArrangerView<E>> for ArrangerViewCommand {
                 delegate(cmd, Self::Editor,      &mut view.sequencer.editor),
             Self::Transport(cmd) =>
                 delegate(cmd, Self::Transport,   &mut view.sequencer.transport),
-            Self::Arrangement(cmd) =>
-                delegate(cmd, Self::Arrangement, &mut view),
+            Self::Zoom(zoom) => {
+                todo!();
+            },
+            Self::Select(selected) => {
+                view.selected = selected;
+            },
+            Self::Edit(command) => {
+                return Ok(command.execute(&mut view.model)?.map(Self::Edit))
+            },
             Self::EditPhrase(phrase) => {
                 view.sequencer.editor.phrase = phrase.clone();
                 view.focus(ArrangerViewFocus::PhraseEditor);
@@ -96,139 +205,8 @@ impl<E: Engine> Command<ArrangerView<E>> for ArrangerViewCommand {
     }
 }
 
-impl InputToCommand<Tui, ArrangerView<Tui>> for ArrangementEditorCommand {
-    fn input_to_command (state: &ArrangerView<Tui>, input: &TuiInput) -> Option<Self> {
-        use ArrangementEditorCommand as Cmd;
-        use ArrangementCommand       as Edit;
-        use ArrangementEditorFocus   as Focus;
-        use ArrangementTrackCommand  as Track;
-        use ArrangementClipCommand   as Clip;
-        use ArrangementSceneCommand  as Scene;
-        Some(match input.event() {
-            // FIXME: boundary conditions
-
-            key!(KeyCode::Up) => match state.selected {
-                ArrangementEditorFocus::Mix        => return None,
-                ArrangementEditorFocus::Track(t)   => return None,
-                ArrangementEditorFocus::Scene(s)   => Cmd::Select(Focus::Scene(s - 1)),
-                ArrangementEditorFocus::Clip(t, s) => Cmd::Select(Focus::Clip(t, s - 1)),
-            },
-
-            key!(KeyCode::Down)  => match state.selected {
-                ArrangementEditorFocus::Mix        => Cmd::Select(Focus::Scene(0)),
-                ArrangementEditorFocus::Track(t)   => Cmd::Select(Focus::Clip(t, 0)),
-                ArrangementEditorFocus::Scene(s)   => Cmd::Select(Focus::Scene(s + 1)),
-                ArrangementEditorFocus::Clip(t, s) => Cmd::Select(Focus::Clip(t, s + 1)),
-            },
-
-            key!(KeyCode::Left)  => match state.selected {
-                ArrangementEditorFocus::Mix        => return None,
-                ArrangementEditorFocus::Track(t)   => Cmd::Select(Focus::Track(t - 1)),
-                ArrangementEditorFocus::Scene(s)   => return None,
-                ArrangementEditorFocus::Clip(t, s) => Cmd::Select(Focus::Clip(t - 1, s)),
-            },
-
-            key!(KeyCode::Right) => match state.selected {
-                ArrangementEditorFocus::Mix        => return None,
-                ArrangementEditorFocus::Track(t)   => Cmd::Select(Focus::Track(t + 1)),
-                ArrangementEditorFocus::Scene(s)   => Cmd::Select(Focus::Clip(0, s)),
-                ArrangementEditorFocus::Clip(t, s) => Cmd::Select(Focus::Clip(t, s - 1)),
-            },
-
-            key!(KeyCode::Char('+')) => Cmd::Zoom(0),
-
-            key!(KeyCode::Char('=')) => Cmd::Zoom(0),
-
-            key!(KeyCode::Char('_')) => Cmd::Zoom(0),
-
-            key!(KeyCode::Char('-')) => Cmd::Zoom(0),
-
-            key!(KeyCode::Char('`')) => { todo!("toggle view mode") },
-
-            key!(KeyCode::Char(',')) => match state.selected {
-                ArrangementEditorFocus::Mix        => Cmd::Zoom(0),
-                ArrangementEditorFocus::Track(t)   => Cmd::Edit(Edit::Track(Track::Swap(0, 0))),
-                ArrangementEditorFocus::Scene(s)   => Cmd::Edit(Edit::Scene(Scene::Swap(0, 0))),
-                ArrangementEditorFocus::Clip(t, s) => Cmd::Edit(Edit::Clip(Clip::Set(t, s, None))),
-            },
-
-            key!(KeyCode::Char('.')) => match state.selected {
-                ArrangementEditorFocus::Mix        => Cmd::Zoom(0),
-                ArrangementEditorFocus::Track(t)   => Cmd::Edit(Edit::Track(Track::Swap(0, 0))),
-                ArrangementEditorFocus::Scene(s)   => Cmd::Edit(Edit::Scene(Scene::Swap(0, 0))),
-                ArrangementEditorFocus::Clip(t, s) => Cmd::Edit(Edit::Clip(Clip::Set(t, s, None))),
-            },
-
-            key!(KeyCode::Char('<')) => match state.selected {
-                ArrangementEditorFocus::Mix        => Cmd::Zoom(0),
-                ArrangementEditorFocus::Track(t)   => Cmd::Edit(Edit::Track(Track::Swap(0, 0))),
-                ArrangementEditorFocus::Scene(s)   => Cmd::Edit(Edit::Scene(Scene::Swap(0, 0))),
-                ArrangementEditorFocus::Clip(t, s) => Cmd::Edit(Edit::Clip(Clip::Set(t, s, None))),
-            },
-
-            key!(KeyCode::Char('>')) => match state.selected {
-                ArrangementEditorFocus::Mix        => Cmd::Zoom(0),
-                ArrangementEditorFocus::Track(t)   => Cmd::Edit(Edit::Track(Track::Swap(0, 0))),
-                ArrangementEditorFocus::Scene(s)   => Cmd::Edit(Edit::Scene(Scene::Swap(0, 0))),
-                ArrangementEditorFocus::Clip(t, s) => Cmd::Edit(Edit::Clip(Clip::Set(t, s, None))),
-            },
-
-            key!(KeyCode::Enter) => match state.selected {
-                ArrangementEditorFocus::Mix        => return None,
-                ArrangementEditorFocus::Track(t)   => return None,
-                ArrangementEditorFocus::Scene(s)   => Cmd::Edit(Edit::Scene(Scene::Play(s))),
-                ArrangementEditorFocus::Clip(t, s) => return None,
-            },
-
-            key!(KeyCode::Delete) => match state.selected {
-                ArrangementEditorFocus::Mix        => Cmd::Edit(Edit::Clear),
-                ArrangementEditorFocus::Track(t)   => Cmd::Edit(Edit::Track(Track::Delete(t))),
-                ArrangementEditorFocus::Scene(s)   => Cmd::Edit(Edit::Scene(Scene::Delete(s))),
-                ArrangementEditorFocus::Clip(t, s) => Cmd::Edit(Edit::Clip(Clip::Set(t, s, None))),
-            },
-
-            key!(KeyCode::Char('c')) => Cmd::Edit(Edit::Clip(Clip::RandomColor)),
-
-            key!(KeyCode::Char('s')) => match state.selected {
-                ArrangementEditorFocus::Clip(t, s) => Cmd::Edit(Edit::Clip(Clip::Set(t, s, None))),
-                _ => return None,
-            },
-
-            key!(KeyCode::Char('g')) => match state.selected {
-                ArrangementEditorFocus::Clip(t, s) => Cmd::Edit(Edit::Clip(Clip::Get(t, s))),
-                _ => return None,
-            },
-
-            key!(Ctrl-KeyCode::Char('a')) => Cmd::Edit(Edit::Scene(Scene::Add)),
-
-            key!(Ctrl-KeyCode::Char('t')) => Cmd::Edit(Edit::Track(Track::Add)),
-
-            key!(KeyCode::Char('l'))      => Cmd::Edit(Edit::Clip(Clip::SetLoop(false))),
-
-            _ => return None
-        })
-    }
-}
-
-impl<E: Engine> Command<ArrangerView<E>> for ArrangementEditorCommand {
-    fn execute (self, view: &mut ArrangerView<E>) -> Perhaps<Self> {
-        match self {
-            Self::Zoom(zoom) => {
-                todo!();
-            },
-            Self::Select(selected) => {
-                view.selected = selected;
-            },
-            Self::Edit(command) => {
-                return Ok(command.execute(&mut view.model)?.map(Self::Edit))
-            },
-        }
-        Ok(None)
-    }
-}
-
     //pub fn phrase_next (&mut self) {
-        //if let ArrangementEditorFocus::Clip(track, scene) = self.selected {
+        //if let ArrangerFocus::Clip(track, scene) = self.selected {
             //if let Some(ref mut phrase) = self.model.scenes[scene].clips[track] {
                 //let phrases = self.model.phrases.read().unwrap();
                 //let index = phrases.index_of(&*phrase.read().unwrap());
@@ -241,7 +219,7 @@ impl<E: Engine> Command<ArrangerView<E>> for ArrangementEditorCommand {
         //}
     //}
     //pub fn phrase_prev (&mut self) {
-        //if let ArrangementEditorFocus::Clip(track, scene) = self.selected {
+        //if let ArrangerFocus::Clip(track, scene) = self.selected {
             //if let Some(ref mut phrase) = self.model.scenes[scene].clips[track] {
                 //let phrases = self.model.phrases.read().unwrap();
                 //let index = phrases.index_of(&*phrase.read().unwrap());
@@ -255,7 +233,7 @@ impl<E: Engine> Command<ArrangerView<E>> for ArrangementEditorCommand {
     //}
     
     //pub fn phrase_get (&mut self) {
-        //if let ArrangementEditorFocus::Clip(track, scene) = self.selected {
+        //if let ArrangerFocus::Clip(track, scene) = self.selected {
             //if let Some(phrase) = &self.model.scenes[scene].clips[track] {
                 //let mut phrases = self.model.phrases.write().unwrap();
                 //if let Some(index) = &*phrases.index_of(&*phrase.read().unwrap()) {
@@ -277,7 +255,7 @@ impl<E: Engine> Command<ArrangerView<E>> for ArrangementEditorCommand {
     //}
 
     //pub fn next_color (&self) -> ItemColor {
-        //if let ArrangementEditorFocus::Clip(track, scene) = self.arrangement.selected {
+        //if let ArrangerFocus::Clip(track, scene) = self.arrangement.selected {
             //let track_color = self.arrangement.model.tracks[track].color;
             //let scene_color = self.arrangement.model.scenes[scene].color;
             //track_color.mix(scene_color, 0.5).mix(ItemColor::random(), 0.25)
@@ -295,14 +273,14 @@ impl<E: Engine> Command<ArrangerView<E>> for ArrangementEditorCommand {
                 //.map(|scene|scene.clips[track_index] = None));
     //}
     //pub fn phrase_put (&mut self) {
-        //if let ArrangementEditorFocus::Clip(track, scene) = self.selected {
+        //if let ArrangerFocus::Clip(track, scene) = self.selected {
             //self.model.scenes[scene].clips[track] = self.selected_phrase().clone();
         //}
     //}
-    //pub fn selected_scene (&self) -> Option<&ArrangementScene> {
+    //pub fn selected_scene (&self) -> Option<&ArrangerScene> {
         //self.selected.scene().map(|s|self.model.scenes.get(s)).flatten()
     //}
-    //pub fn selected_scene_mut (&mut self) -> Option<&mut ArrangementScene> {
+    //pub fn selected_scene_mut (&mut self) -> Option<&mut ArrangerScene> {
         //self.selected.scene().map(|s|self.model.scenes.get_mut(s)).flatten()
     //}
     //pub fn selected_phrase (&self) -> Option<Arc<RwLock<Phrase>>> {

@@ -1,6 +1,7 @@
 use crate::*;
 
 /// Contains all phrases in a project
+#[derive(Debug)]
 pub struct PhrasePool {
     /// Phrases in the pool
     pub phrases: Vec<Arc<RwLock<Phrase>>>,

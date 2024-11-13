@@ -1,18 +1,18 @@
 use crate::*;
 
 #[derive(Clone)]
-pub enum ArrangementCommand {
+pub enum ArrangerCommand {
     Clear,
     Export,
     Import,
     StopAll,
-    Scene(ArrangementSceneCommand),
-    Track(ArrangementTrackCommand),
-    Clip(ArrangementClipCommand),
+    Scene(ArrangerSceneCommand),
+    Track(ArrangerTrackCommand),
+    Clip(ArrangerClipCommand),
 }
 
 #[derive(Clone)]
-pub enum ArrangementSceneCommand {
+pub enum ArrangerSceneCommand {
     Add,
     Delete(usize),
     RandomColor,
@@ -23,7 +23,7 @@ pub enum ArrangementSceneCommand {
 }
 
 #[derive(Clone)]
-pub enum ArrangementTrackCommand {
+pub enum ArrangerTrackCommand {
     Add,
     Delete(usize),
     RandomColor,
@@ -34,7 +34,7 @@ pub enum ArrangementTrackCommand {
 }
 
 #[derive(Clone)]
-pub enum ArrangementClipCommand {
+pub enum ArrangerClipCommand {
     Play,
     Get(usize, usize),
     Set(usize, usize, Option<Arc<RwLock<Phrase>>>),
@@ -43,8 +43,8 @@ pub enum ArrangementClipCommand {
     RandomColor,
 }
 
-impl Command<Arrangement> for ArrangementCommand {
-    fn execute (self, state: &mut Arrangement) -> Perhaps<Self> {
+impl Command<ArrangerModel> for ArrangerCommand {
+    fn execute (self, state: &mut ArrangerModel) -> Perhaps<Self> {
         match self {
             Self::Scene(command) => { return Ok(command.execute(state)?.map(Self::Scene)) },
             Self::Track(command) => { return Ok(command.execute(state)?.map(Self::Track)) },
@@ -55,8 +55,8 @@ impl Command<Arrangement> for ArrangementCommand {
     }
 }
 
-impl Command<Arrangement> for ArrangementSceneCommand {
-    fn execute (self, state: &mut Arrangement) -> Perhaps<Self> {
+impl Command<ArrangerModel> for ArrangerSceneCommand {
+    fn execute (self, state: &mut ArrangerModel) -> Perhaps<Self> {
         match self {
             Self::Delete(index) => { state.scene_del(index); },
             _ => todo!()
@@ -65,8 +65,8 @@ impl Command<Arrangement> for ArrangementSceneCommand {
     }
 }
 
-impl Command<Arrangement> for ArrangementTrackCommand {
-    fn execute (self, state: &mut Arrangement) -> Perhaps<Self> {
+impl Command<ArrangerModel> for ArrangerTrackCommand {
+    fn execute (self, state: &mut ArrangerModel) -> Perhaps<Self> {
         match self {
             Self::Delete(index) => { state.track_del(index); },
             _ => todo!()
@@ -75,8 +75,8 @@ impl Command<Arrangement> for ArrangementTrackCommand {
     }
 }
 
-impl Command<Arrangement> for ArrangementClipCommand {
-    fn execute (self, state: &mut Arrangement) -> Perhaps<Self> {
+impl Command<ArrangerModel> for ArrangerClipCommand {
+    fn execute (self, state: &mut ArrangerModel) -> Perhaps<Self> {
         match self {
             _ => todo!()
         }
@@ -84,7 +84,7 @@ impl Command<Arrangement> for ArrangementClipCommand {
     }
 }
 
-//impl Command<Arrangement> for ArrangementSceneCommand {
+//impl Command<ArrangerModel> for ArrangerSceneCommand {
 //}
             //Edit(phrase)   => { state.state.phrase = phrase.clone() },
             //ToggleViewMode => { state.state.mode.to_next(); },
@@ -101,27 +101,27 @@ impl Command<Arrangement> for ArrangementClipCommand {
             //AddTrack       => { state.state.track_add(None, None)?; },
             //ToggleLoop     => { state.state.toggle_loop() },
     //pub fn zoom_in (&mut self) {
-        //if let ArrangementEditorMode::Vertical(factor) = self.mode {
-            //self.mode = ArrangementEditorMode::Vertical(factor + 1)
+        //if let ArrangerEditorMode::Vertical(factor) = self.mode {
+            //self.mode = ArrangerEditorMode::Vertical(factor + 1)
         //}
     //}
     //pub fn zoom_out (&mut self) {
-        //if let ArrangementEditorMode::Vertical(factor) = self.mode {
-            //self.mode = ArrangementEditorMode::Vertical(factor.saturating_sub(1))
+        //if let ArrangerEditorMode::Vertical(factor) = self.mode {
+            //self.mode = ArrangerEditorMode::Vertical(factor.saturating_sub(1))
         //}
     //}
     //pub fn move_back (&mut self) {
         //match self.selected {
-            //ArrangementEditorFocus::Scene(s) => {
+            //ArrangerEditorFocus::Scene(s) => {
                 //if s > 0 {
                     //self.scenes.swap(s, s - 1);
-                    //self.selected = ArrangementEditorFocus::Scene(s - 1);
+                    //self.selected = ArrangerEditorFocus::Scene(s - 1);
                 //}
             //},
-            //ArrangementEditorFocus::Track(t) => {
+            //ArrangerEditorFocus::Track(t) => {
                 //if t > 0 {
                     //self.tracks.swap(t, t - 1);
-                    //self.selected = ArrangementEditorFocus::Track(t - 1);
+                    //self.selected = ArrangerEditorFocus::Track(t - 1);
                     //// FIXME: also swap clip order in scenes
                 //}
             //},
@@ -130,16 +130,16 @@ impl Command<Arrangement> for ArrangementClipCommand {
     //}
     //pub fn move_forward (&mut self) {
         //match self.selected {
-            //ArrangementEditorFocus::Scene(s) => {
+            //ArrangerEditorFocus::Scene(s) => {
                 //if s < self.scenes.len().saturating_sub(1) {
                     //self.scenes.swap(s, s + 1);
-                    //self.selected = ArrangementEditorFocus::Scene(s + 1);
+                    //self.selected = ArrangerEditorFocus::Scene(s + 1);
                 //}
             //},
-            //ArrangementEditorFocus::Track(t) => {
+            //ArrangerEditorFocus::Track(t) => {
                 //if t < self.tracks.len().saturating_sub(1) {
                     //self.tracks.swap(t, t + 1);
-                    //self.selected = ArrangementEditorFocus::Track(t + 1);
+                    //self.selected = ArrangerEditorFocus::Track(t + 1);
                     //// FIXME: also swap clip order in scenes
                 //}
             //},

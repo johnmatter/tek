@@ -9,8 +9,9 @@ pub type SequencerApp = AppContainer<
     SequencerStatusBar
 >;
 
-impl SequencerApp {
-    pub fn run <'a> (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
+impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerApp {
+    type Error = Box<dyn std::error::Error>;
+    fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
         let clock = Arc::new(Clock::from(Instant::default()));
 
         let transport = Arc::new(RwLock::new(tek_api::Transport {

@@ -22,10 +22,7 @@ impl ArrangerCli {
     /// Run the arranger TUI from CLI arguments.
     fn run (&self) -> Usually<()> {
         Tui::run(JackClient::new("tek_arranger")?.activate_with(|jack|{
-            let transport       = TransportView::new(jack, None);
-            let phrases         = Arc::new(RwLock::new(PhrasePool::new()));
-            let mut arrangement = Arrangement::new(&jack, &transport.clock, "", &phrases);
-            let transport       = Arc::new(RwLock::new(transport));
+            let mut app = TransportApp::try_from(jack)?;
             if let Some(name) = self.name.as_ref() {
                 *arrangement.name.write().unwrap() = name.clone();
             }
@@ -45,13 +42,8 @@ impl ArrangerCli {
                     Some(scene_color_1.mix(scene_color_2, i as f32 / self.scenes as f32))
                 )?;
             }
-            Ok(ArrangerView::new(
-                jack,
-                self.transport.then_some(transport),
-                arrangement,
-                phrases,
-            ))
-        })?)?;
+            Ok(app)
+        })?)?
         Ok(())
     }
 }

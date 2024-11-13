@@ -1,6 +1,6 @@
 use crate::*;
 
-fn track_widths (tracks: &[ArrangementTrack]) -> Vec<(usize, usize)> {
+fn track_widths (tracks: &[ArrangerTrack]) -> Vec<(usize, usize)> {
     let mut widths = vec![];
     let mut total = 0;
     for track in tracks.iter() {
@@ -16,16 +16,17 @@ pub fn arranger_content_vertical (
     view: &ArrangerView<Tui>,
     factor: usize
 ) -> impl Widget<Engine = Tui> + use<'_> {
-    let tracks   = view.model.tracks.as_slice();
-    let scenes   = view.model.scenes.as_slice();
+    let model    = view.model.read().unwrap();
+    let clock    = model.transport.read().unwrap().clock;
+    let tracks   = model.arrangement.read().unwrap().tracks.as_slice();
+    let scenes   = model.arrangement.read().unwrap().scenes.as_slice();
     let cols     = track_widths(tracks);
-    let rows     = ArrangementScene::ppqs(scenes, factor);
+    let rows     = ArrangerScene::ppqs(scenes, factor);
     let bg       = view.color;
     let clip_bg  = TuiTheme::border_bg();
     let sep_fg   = TuiTheme::separator_fg(false);
     let header_h = 3u16;//5u16;
-    let scenes_w = 3 + ArrangementScene::longest_name(scenes) as u16; // x of 1st track
-    let clock    = &view.sequencer.transport.model.clock;
+    let scenes_w = 3 + ArrangerScene::longest_name(scenes) as u16; // x of 1st track
     let arrangement = Layers::new(move |add|{
         let rows: &[(usize, usize)] = rows.as_ref();
         let cols: &[(usize, usize)] = cols.as_ref();
@@ -98,12 +99,12 @@ pub fn arranger_content_vertical (
                 .push_x(scenes_w)
         });
         // scene titles
-        let scene_name = |scene: &ArrangementScene, playing: bool, height|row!(
+        let scene_name = |scene: &ArrangerScene, playing: bool, height|row!(
             if playing { "▶ " } else { "  " },
             TuiStyle::bold(scene.name.read().unwrap().as_str(), true),
         ).fixed_xy(scenes_w, height);
         // scene clips
-        let scene_clip = |scene: &ArrangementScene, track: usize, w: u16, h: u16|Layers::new(move |add|{
+        let scene_clip = |scene: &ArrangerScene, track: usize, w: u16, h: u16|Layers::new(move |add|{
             let mut bg = clip_bg;
             match (tracks.get(track), scene.clips.get(track)) {
                 (Some(track), Some(Some(phrase))) => {
@@ -164,16 +165,16 @@ pub fn arranger_content_vertical (
             let mut scene_area: Option<[u16;4]> = None;
             let mut clip_area:  Option<[u16;4]> = None;
             let area = match selected {
-                ArrangementEditorFocus::Mix => area,
-                ArrangementEditorFocus::Track(t) => {
+                ArrangerFocus::Mix => area,
+                ArrangerFocus::Track(t) => {
                     track_area = Some(get_track_area(t));
                     area
                 },
-                ArrangementEditorFocus::Scene(s) => {
+                ArrangerFocus::Scene(s) => {
                     scene_area = Some(get_scene_area(s));
                     area
                 },
-                ArrangementEditorFocus::Clip(t, s) => {
+                ArrangerFocus::Clip(t, s) => {
                     track_area = Some(get_track_area(t));
                     scene_area = Some(get_scene_area(s));
                     clip_area  = Some(get_clip_area(t, s));
