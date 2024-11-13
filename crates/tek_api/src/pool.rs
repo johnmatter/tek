@@ -1,8 +1,22 @@
 use crate::*;
 
+pub trait PhrasePoolModelApi {
+    fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>>;
+    fn phrases_mut (&mut self) -> &mut Vec<Arc<RwLock<Phrase>>>;
+}
+
+impl PhrasePoolModelApi for PhrasePoolModel {
+    fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>> {
+        &self.phrases
+    }
+    fn phrases_mut (&mut self) -> &mut Vec<Arc<RwLock<Phrase>>> {
+        &mut self.phrases
+    }
+}
+
 /// Contains all phrases in a project
 #[derive(Debug)]
-pub struct PhrasePool {
+pub struct PhrasePoolModel {
     /// Phrases in the pool
     pub phrases: Vec<Arc<RwLock<Phrase>>>,
 }
@@ -20,8 +34,8 @@ pub enum PhrasePoolCommand {
     SetLength(usize, usize),
 }
 
-impl Command<PhrasePool> for PhrasePoolCommand {
-    fn execute (self, state: &mut PhrasePool) -> Perhaps<Self> {
+impl Command<PhrasePoolModel> for PhrasePoolCommand {
+    fn execute (self, model: &mut PhrasePoolModel) -> Perhaps<Self> {
         match self {
             Self::Add(index) => {
             //Self::Append      => { view.append_new(None, None) },
@@ -29,8 +43,8 @@ impl Command<PhrasePool> for PhrasePoolCommand {
             },
             Self::Delete(index) => {
                 //if view.phrase > 0 {
-                    //view.state.phrases.remove(view.phrase);
-                    //view.phrase = view.phrase.min(view.state.phrases.len().saturating_sub(1));
+                    //view.model.phrases.remove(view.phrase);
+                    //view.phrase = view.phrase.min(view.model.phrases.len().saturating_sub(1));
                 //}
             },
             Self::Duplicate(index) => {

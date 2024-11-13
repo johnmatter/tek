@@ -1,8 +1,8 @@
 use crate::*;
 
-pub trait SequencerModelApi: JackModelApi + ClockModelApi {
-    fn phrases (&self) -> &PhrasePool;
+pub trait SequencerModelApi: JackModelApi + ClockModelApi + TransportModelApi {
     fn player (&self) -> &MIDIPlayer;
+    fn player_mut (&mut self) -> &mut MIDIPlayer;
 }
 
 impl JackModelApi for SequencerModel {
@@ -26,12 +26,21 @@ impl TransportModelApi for SequencerModel {
     }
 }
 
-impl SequencerModelApi for SequencerModel {
-    fn phrases (&self) -> &PhrasePool {
+impl PhrasePoolModelApi for SequencerModel {
+    fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>> {
         &self.phrases
     }
+    fn phrases_mut (&mut self) -> &mut Vec<Arc<RwLock<Phrase>>> {
+        &mut self.phrases
+    }
+}
+
+impl SequencerModelApi for SequencerModel {
     fn player (&self) -> &MIDIPlayer {
         &self.player
+    }
+    fn player_mut (&mut self) -> &mut MIDIPlayer {
+        &mut self.player
     }
 }
 
@@ -39,7 +48,7 @@ pub struct SequencerModel {
     /// State of the JACK transport.
     transport: TransportModel,
     /// State of the phrase pool.
-    phrases:   PhrasePool,
+    phrases:   Vec<Arc<RwLock<Phrase>>>,
     /// State of the phrase player.
     player:    MIDIPlayer,
 }

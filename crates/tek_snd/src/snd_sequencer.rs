@@ -1,27 +1,19 @@
 use crate::*;
 
-pub struct SequencerAudio(pub Arc<RwLock<Transport>>, pub Arc<RwLock<MIDIPlayer>>);
-
-/// JACK process callback for sequencer app
-impl<'a> Audio for SequencerAudio {
+impl Audio for SequencerModel {
     fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
-        SequencerRefAudio(
-            &mut*self.0.write().unwrap(),
-            &mut*self.1.write().unwrap()
-        ).process(client, scope)
+        SequencerRefAudio(self).process(client, scope)
     }
 }
 
+pub struct SequencerRefAudio<'a, T: SequencerModelApi + Send + Sync>(&'a mut T);
 
-pub struct SequencerRefAudio<'a>(pub &'a mut Transport, pub &'a mut MIDIPlayer);
-
-/// JACK process callback for sequencer embed
-impl<'a> Audio for SequencerRefAudio<'a> {
-    fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
+impl<'a, T: SequencerModelApi + Send + Sync> Audio for SequencerRefAudio<'a, T> {
+    #[inline] fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
         if TransportRefAudio(&mut*self.0).process(client, scope) == Control::Quit {
             return Control::Quit
         }
-        if MIDIPlayerAudio::from(&mut*self.1).process(client, scope) == Control::Quit {
+        if MIDIPlayerAudio::from(&mut*self.0.player_mut()).process(client, scope) == Control::Quit {
             return Control::Quit
         }
         Control::Continue
