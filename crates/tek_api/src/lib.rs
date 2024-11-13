@@ -38,3 +38,15 @@ submod! {
     transport
     transport_cmd
 }
+
+pub trait JackModelApi {
+    fn jack (&self) -> &Arc<RwLock<JackClient>>;
+}
+
+pub trait ClockModelApi {
+    fn clock (&self) -> &Arc<Clock>;
+    fn is_stopped (&self) -> bool {
+        *self.clock().playing.read().unwrap() == Some(TransportState::Stopped)
+    }
+}
+

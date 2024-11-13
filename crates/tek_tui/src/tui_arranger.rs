@@ -24,7 +24,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for ArrangerApp {
         let phrases = Arc::new(RwLock::new(PhrasePool { phrases: vec![] }));
 
         let model = Arc::new(RwLock::new(Arranger {
-            arrangement: Arc::new(RwLock::new(ArrangerModel {
+            arrangement:   Arc::new(RwLock::new(ArrangerModel {
                 jack:      jack.clone(),
                 clock:     clock.clone(),
                 name:      Arc::new(RwLock::new(String::new())),
@@ -32,13 +32,13 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for ArrangerApp {
                 tracks:    vec![],
                 scenes:    vec![],
             })),
-            sequencer:   Arc::new(RwLock::new(SequencerModel {
+            sequencer:     Arc::new(RwLock::new(SequencerModel {
                 transport: transport.clone(),
                 phrases:   phrases.clone(),
                 player:    Arc::new(RwLock::new(MIDIPlayer::new(jack, &clock, "preview")?)),
             })),
-            transport:   transport.clone(),
-            phrases:     phrases.clone(),
+            transport:     transport.clone(),
+            phrases:       phrases.clone(),
         }));
 
         Ok(Self::new(

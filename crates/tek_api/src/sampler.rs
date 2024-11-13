@@ -41,6 +41,7 @@ impl Sampler {
             },
             _ => panic!("unexpected in sampler {name}: {edn:?}")
         });
+        let midi_in = jack.read().unwrap().client().register_port("in", MidiIn::default())?;
         Ok(Sampler {
             jack:        jack.clone(),
             name:        name.into(),
@@ -48,7 +49,7 @@ impl Sampler {
             unmapped:    Default::default(),
             voices:      Default::default(),
             buffer:      Default::default(),
-            midi_in:     jack.read().unwrap().register_port("in", MidiIn::default())?,
+            midi_in:     midi_in,
             audio_outs:  vec![],
             output_gain: 0.
         })

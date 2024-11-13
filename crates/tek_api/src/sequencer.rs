@@ -1,5 +1,49 @@
 use crate::*;
 
+pub trait SequencerModelApi: JackModelApi + ClockModelApi {
+    fn phrases (&self) -> &PhrasePool;
+    fn player (&self) -> &MIDIPlayer;
+}
+
+impl JackModelApi for SequencerModel {
+    fn jack (&self) -> &Arc<RwLock<JackClient>> {
+        self.transport.jack()
+    }
+}
+
+impl ClockModelApi for SequencerModel {
+    fn clock (&self) -> &Arc<Clock> {
+        self.transport.clock()
+    }
+}
+
+impl TransportModelApi for SequencerModel {
+    fn transport (&self) -> &jack::Transport {
+        &self.transport.transport()
+    }
+    fn metronome (&self) -> bool {
+        self.transport.metronome()
+    }
+}
+
+impl SequencerModelApi for SequencerModel {
+    fn phrases (&self) -> &PhrasePool {
+        &self.phrases
+    }
+    fn player (&self) -> &MIDIPlayer {
+        &self.player
+    }
+}
+
+pub struct SequencerModel {
+    /// State of the JACK transport.
+    transport: TransportModel,
+    /// State of the phrase pool.
+    phrases:   PhrasePool,
+    /// State of the phrase player.
+    player:    MIDIPlayer,
+}
+
 #[derive(Debug)]
 pub struct MIDIPlayer {
     /// Global timebase

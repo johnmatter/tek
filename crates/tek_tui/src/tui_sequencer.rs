@@ -43,15 +43,6 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerApp {
     }
 }
 
-pub struct SequencerModel {
-    /// State of the JACK transport.
-    pub transport: Arc<RwLock<tek_api::Transport>>,
-    /// State of the phrase pool.
-    pub phrases:   Arc<RwLock<PhrasePool>>,
-    /// State of the phrase player.
-    pub player:    Arc<RwLock<MIDIPlayer>>,
-}
-
 impl<E: Engine> From<&Arc<RwLock<SequencerModel>>> for SequencerView<E> {
     fn from (model: &Arc<RwLock<SequencerModel>>) -> Self {
         Self {
