@@ -38,3 +38,50 @@ pub enum TransportViewFocus {
     Clock,
     Quant,
 }
+
+impl FocusGrid for AppView<Tui, TransportView<Tui>, TransportViewCommand> {
+    type Item = AppViewFocus<TransportViewFocus>;
+    fn cursor (&self) -> (usize, usize) {
+        self.cursor
+    }
+    fn cursor_mut (&mut self) -> &mut (usize, usize) {
+        &mut self.cursor
+    }
+    fn focus_enter (&mut self) {
+        let focused = self.focused();
+        if !self.entered {
+            self.entered = true;
+            // TODO
+        }
+    }
+    fn focus_exit (&mut self) {
+        if self.entered {
+            self.entered = false;
+            // TODO
+        }
+    }
+    fn entered (&self) -> Option<Self::Item> {
+        if self.entered {
+            Some(self.focused())
+        } else {
+            None
+        }
+    }
+    fn layout (&self) -> &[&[Self::Item]] {
+        use AppViewFocus::*;
+        use TransportViewFocus::*;
+        &[
+            &[Menu],
+            &[
+                Content(Bpm),
+                Content(Sync),
+                Content(PlayPause),
+                Content(Clock),
+                Content(Quant),
+            ],
+        ]
+    }
+    fn update_focus (&mut self) {
+        // TODO
+    }
+}

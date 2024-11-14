@@ -12,27 +12,27 @@ pub enum ArrangerStatusBar {
     PhraseEdit,
 }
 
-impl StatusBar<Tui> for ArrangerStatusBar {
-    fn hotkey_fg () -> Color {
+impl StatusBar<Tui, ArrangerApp<Tui>> for ArrangerStatusBar {
+    fn hotkey_fg () -> Color where Self: Sized {
         TuiTheme::hotkey_fg()
     }
-}
-
-impl ArrangerStatusBar {
-    fn update <E: Engine> (&mut self, state: &ArrangerView<E>) {
-        *self = match state.focused() {
-            ArrangerViewFocus::Transport  => ArrangerStatusBar::Transport,
-            ArrangerViewFocus::Arranger   => match state.selected {
-                ArrangerFocus::Mix        => ArrangerStatusBar::ArrangerMix,
-                ArrangerFocus::Track(_)   => ArrangerStatusBar::ArrangerTrack,
-                ArrangerFocus::Scene(_)   => ArrangerStatusBar::ArrangerScene,
-                ArrangerFocus::Clip(_, _) => ArrangerStatusBar::ArrangerClip,
-            },
-            ArrangerViewFocus::PhrasePool   => ArrangerStatusBar::PhrasePool,
-            ArrangerViewFocus::PhraseEditor => match state.sequencer.editor.entered {
-                true  => ArrangerStatusBar::PhraseEdit,
-                false => ArrangerStatusBar::PhraseView,
-            },
+    fn update (&mut self, state: &ArrangerApp<Tui>) {
+        use AppViewFocus::*;
+        if let Content(focused) = state.focused() {
+            *self = match focused {
+                ArrangerViewFocus::Transport  => ArrangerStatusBar::Transport,
+                ArrangerViewFocus::Arranger   => match state.app.selected {
+                    ArrangerFocus::Mix        => ArrangerStatusBar::ArrangerMix,
+                    ArrangerFocus::Track(_)   => ArrangerStatusBar::ArrangerTrack,
+                    ArrangerFocus::Scene(_)   => ArrangerStatusBar::ArrangerScene,
+                    ArrangerFocus::Clip(_, _) => ArrangerStatusBar::ArrangerClip,
+                },
+                ArrangerViewFocus::PhrasePool   => ArrangerStatusBar::PhrasePool,
+                ArrangerViewFocus::PhraseEditor => match state.app.sequencer.editor.entered {
+                    true  => ArrangerStatusBar::PhraseEdit,
+                    false => ArrangerStatusBar::PhraseView,
+                },
+            }
         }
     }
 }

@@ -64,6 +64,9 @@ impl FocusGrid for AppView<Tui, ArrangerView<Tui>, ArrangerViewCommand> {
         self.app.sequencer.transport.focused = focused == Content(Transport);
         self.app.sequencer.phrases.focused = focused == Content(PhrasePool);
         self.app.sequencer.editor.focused = focused == Content(PhraseEditor);
+        if let Some(status_bar) = self.status_bar {
+            status_bar.update(&self.app)
+        }
     }
 }
 

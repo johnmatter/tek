@@ -17,14 +17,10 @@ impl Handle<Tui> for SequencerView<Tui> {
 impl<E: Engine> Command<SequencerView<E>> for SequencerViewCommand {
     fn execute (self, state: &mut SequencerView<E>) -> Perhaps<Self> {
         match self {
-            Self::Focus(cmd) =>
-                delegate(cmd, Self::Focus,     state),
-            Self::Phrases(cmd) =>
-                delegate(cmd, Self::Phrases,   &mut state.phrases),
-            Self::Editor(cmd) =>
-                delegate(cmd, Self::Editor,    &mut state.editor),
-            Self::Transport(cmd) =>
-                delegate(cmd, Self::Transport, &mut state.transport)
+            Self::Focus(cmd)     => delegate(cmd, Self::Focus,     state),
+            Self::Phrases(cmd)   => delegate(cmd, Self::Phrases,   &mut state.phrases),
+            Self::Editor(cmd)    => delegate(cmd, Self::Editor,    &mut state.editor),
+            Self::Transport(cmd) => delegate(cmd, Self::Transport, &mut state.transport)
         }
     }
 }
