@@ -2,7 +2,8 @@ use crate::*;
 
 pub struct PhrasePoolView<E: Engine> {
     _engine:     PhantomData<E>,
-    pub model:   PhrasePool,
+    /// Collection of phrases
+    pub model:   Vec<Arc<RwLock<Phrase>>>,
     /// Selected phrase
     pub phrase:  usize,
     /// Scroll offset
@@ -24,7 +25,7 @@ pub enum PhrasePoolMode {
 }
 
 impl<E: Engine> PhrasePoolView<E> {
-    pub fn new (model: PhrasePool) -> Self {
+    pub fn new (model: Vec<Arc<RwLock<Phrase>>>) -> Self {
         Self {
             _engine: Default::default(),
             scroll:  0,
