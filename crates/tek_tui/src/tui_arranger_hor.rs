@@ -4,7 +4,7 @@ pub fn arranger_content_horizontal (
     view: &ArrangerView<Tui>,
 ) -> impl Widget<Engine = Tui> + use<'_> {
     let focused = view.focused;
-    let _tracks = view.model.read().unwrap().arrangement.read().unwrap().tracks.as_slice();
+    let _tracks = view.model.tracks();
     lay!(
         focused.then_some(Background(TuiTheme::border_bg())),
         row!(
@@ -160,10 +160,7 @@ pub fn arranger_content_horizontal (
             CustomWidget::new(|_|{todo!()}, |to: &mut TuiOutput|{
                 let [x, y, _, height] = to.area();
                 let mut x2 = 0;
-                Ok(for (scene_index, scene) in view.model.read().unwrap()
-                    .arrangement.read().unwrap().
-                    scenes.iter().enumerate()
-                {
+                Ok(for (scene_index, scene) in view.model.scenes().iter().enumerate() {
                     let active_scene = view.selected.scene() == Some(scene_index);
                     let sep = Some(if active_scene {
                         Style::default().yellow().not_dim()

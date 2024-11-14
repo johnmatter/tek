@@ -3,7 +3,7 @@ use crate::*;
 pub struct PhrasePoolView<E: Engine> {
     _engine:     PhantomData<E>,
     /// Collection of phrases
-    pub model:   Vec<Arc<RwLock<Phrase>>>,
+    pub model:   PhrasePoolModel,
     /// Selected phrase
     pub phrase:  usize,
     /// Scroll offset
