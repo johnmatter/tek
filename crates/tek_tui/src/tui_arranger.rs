@@ -1,6 +1,92 @@
 use crate::*;
 
-pub type ArrangerApp<E: Engine> = AppView<E, ArrangerView<E>, ArrangerViewCommand>;
+pub type ArrangerApp<E: Engine> = AppView<
+    E,
+    ArrangerView<E>,
+    ArrangerViewCommand,
+    ArrangerStatusBar
+>;
+
+/// Root level object for standalone `tek_arranger`
+pub struct ArrangerView<E: Engine> {
+    pub model:       ArrangerModel,
+    /// Sequencer component
+    pub sequencer:   SequencerView<E>,
+    /// Height of arrangement
+    pub split:       u16,
+    /// Currently selected element.
+    pub selected:    ArrangerSelection,
+    /// Display mode of arranger
+    pub mode:        ArrangerMode,
+    /// Background color of arrangement
+    pub color:       ItemColor,
+    /// Whether the arranger is currently focused
+    pub focused:     bool,
+    /// Whether this is currently in edit mode
+    pub entered:     bool,
+    /// Width and height of arrangement area at last render
+    pub size:        Measure<E>,
+}
+
+/// Display mode of arranger
+#[derive(Clone, PartialEq)]
+pub enum ArrangerMode {
+    /// Tracks are rows
+    Horizontal,
+    /// Tracks are columns
+    Vertical(usize),
+}
+
+#[derive(Clone)]
+pub enum ArrangerViewCommand {
+    Focus(FocusCommand),
+    Edit(ArrangerCommand),
+    Select(ArrangerSelection),
+    Zoom(usize),
+    Transport(TransportViewCommand),
+    Phrases(PhrasePoolViewCommand),
+    Editor(PhraseEditorCommand),
+    EditPhrase(Option<Arc<RwLock<Phrase>>>),
+}
+
+/// Sections in the arranger app that may be focused
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+pub enum ArrangerViewFocus {
+    /// The transport (toolbar) is focused
+    Transport,
+    /// The arrangement (grid) is focused
+    Arranger,
+    /// The phrase list (pool) is focused
+    PhrasePool,
+    /// The phrase editor (sequencer) is focused
+    PhraseEditor,
+}
+
+#[derive(PartialEq, Clone, Copy)]
+/// Represents the current user selection in the arranger
+pub enum ArrangerSelection {
+    /// The whole mix is selected
+    Mix,
+    /// A track is selected.
+    Track(usize),
+    /// A scene is selected.
+    Scene(usize),
+    /// A clip (track × scene) is selected.
+    Clip(usize, usize),
+}
+
+/// Status bar for arranger app
+#[derive(Copy, Clone)]
+pub enum ArrangerStatusBar {
+    Transport,
+    ArrangerMix,
+    ArrangerTrack,
+    ArrangerScene,
+    ArrangerClip,
+    PhrasePool,
+    PhraseView,
+    PhraseEdit,
+}
 
 impl TryFrom<&Arc<RwLock<JackClient>>> for ArrangerApp<Tui> {
     type Error = Box<dyn std::error::Error>;
@@ -26,46 +112,16 @@ impl<E: Engine> From<ArrangerModel> for ArrangerView<E> {
             model,
             sequencer: SequencerView::from(&model.sequencer),
             split:     20,
-            selected:  ArrangerFocus::Clip(0, 0),
+            selected:  ArrangerSelection::Clip(0, 0),
             mode:      ArrangerMode::Vertical(2),
             color:     Color::Rgb(28, 35, 25).into(),
             size:      Measure::new(),
             focused:   false,
             entered:   false,
         };
-        view.update_focus();
+        //view.update_focus();
         view
     }
-}
-
-/// Root level object for standalone `tek_arranger`
-pub struct ArrangerView<E: Engine> {
-    pub model:       ArrangerModel,
-    /// Sequencer component
-    pub sequencer:   SequencerView<E>,
-    /// Height of arrangement
-    pub split:       u16,
-    /// Currently selected element.
-    pub selected:    ArrangerFocus,
-    /// Display mode of arranger
-    pub mode:        ArrangerMode,
-    /// Background color of arrangement
-    pub color:       ItemColor,
-    /// Whether the arranger is currently focused
-    pub focused:     bool,
-    /// Whether this is currently in edit mode
-    pub entered:     bool,
-    /// Width and height of arrangement area at last render
-    pub size:        Measure<E>,
-}
-
-/// Display mode of arranger
-#[derive(Clone, PartialEq)]
-pub enum ArrangerMode {
-    /// Tracks are rows
-    Horizontal,
-    /// Tracks are columns
-    Vertical(usize),
 }
 
 /// Arranger display mode can be cycled
@@ -136,7 +192,7 @@ impl<E: Engine> ArrangerView<E> {
         let scenes = self.model.scenes();
         let tracks = self.model.tracks_mut();
         match self.selected {
-            ArrangerFocus::Scene(s) => {
+            ArrangerSelection::Scene(s) => {
                 for (t, track) in tracks.iter_mut().enumerate() {
                     let player = &mut track.player;
                     let clip = scenes[s].clips[t].as_ref();
@@ -150,7 +206,7 @@ impl<E: Engine> ArrangerView<E> {
                     //self.transport.toggle_play()
                 //}
             },
-            ArrangerFocus::Clip(t, s) => {
+            ArrangerSelection::Clip(t, s) => {
                 tracks[t].player.enqueue_next(scenes[s].clips[t]);
             },
             _ => {}
@@ -165,8 +221,8 @@ impl<E: Engine> ArrangerView<E> {
     pub fn is_last_row (&self) -> bool {
         let selected = self.selected;
         (self.model.scenes().len() == 0 && (selected.is_mix() || selected.is_track())) || match selected {
-            ArrangerFocus::Scene(s)   => s == self.model.scenes().len() - 1,
-            ArrangerFocus::Clip(_, s) => s == self.model.scenes().len() - 1,
+            ArrangerSelection::Scene(s)   => s == self.model.scenes().len() - 1,
+            ArrangerSelection::Clip(_, s) => s == self.model.scenes().len() - 1,
             _ => false
         }
     }
@@ -179,16 +235,16 @@ impl<E: Engine> ArrangerView<E> {
 
     pub fn randomize_color (&mut self) {
         match self.selected {
-            ArrangerFocus::Mix        => {
+            ArrangerSelection::Mix        => {
                 self.color = ItemColor::random_dark()
             },
-            ArrangerFocus::Track(t)   => {
+            ArrangerSelection::Track(t)   => {
                 self.model.tracks_mut()[t].color = ItemColor::random()
             },
-            ArrangerFocus::Scene(s)   => {
+            ArrangerSelection::Scene(s)   => {
                 self.model.scenes_mut()[s].color = ItemColor::random()
             },
-            ArrangerFocus::Clip(t, s) => {
+            ArrangerSelection::Clip(t, s) => {
                 if let Some(phrase) = &self.model.scenes_mut()[s].clips[t] {
                     phrase.write().unwrap().color = ItemColorTriplet::random();
                 }
@@ -212,7 +268,7 @@ impl Audio for ArrangerView<Tui> {
             return Control::Quit
         }
         // FIXME: one of these per playing track
-        if let ArrangerFocus::Clip(t, s) = self.selected {
+        if let ArrangerSelection::Clip(t, s) = self.selected {
             let phrase = self.model.scenes().get(s).map(|scene|scene.clips.get(t));
             if let Some(Some(Some(phrase))) = phrase {
                 if let Some(track) = self.model.tracks().get(t) {
@@ -232,4 +288,995 @@ impl Audio for ArrangerView<Tui> {
         self.sequencer.editor.now.set(0.);
         return Control::Continue
     }
+}
+
+/// Handle top-level events in standalone arranger.
+impl Handle<Tui> for ArrangerView<Tui> {
+    fn handle (&mut self, i: &TuiInput) -> Perhaps<bool> {
+        ArrangerViewCommand::execute_with_state(self, i)
+    }
+}
+
+impl InputToCommand<Tui, ArrangerView<Tui>> for ArrangerViewCommand {
+    fn input_to_command (view: &ArrangerView<Tui>, input: &TuiInput) -> Option<Self> {
+        use FocusCommand::*;
+        use ArrangerViewCommand::*;
+        Some(match input.event() {
+            key!(KeyCode::Tab)           => Focus(Next),
+            key!(Shift-KeyCode::Tab)     => Focus(Prev),
+            key!(KeyCode::BackTab)       => Focus(Prev),
+            key!(Shift-KeyCode::BackTab) => Focus(Prev),
+            key!(KeyCode::Up)            => Focus(Up),
+            key!(KeyCode::Down)          => Focus(Down),
+            key!(KeyCode::Left)          => Focus(Left),
+            key!(KeyCode::Right)         => Focus(Right),
+            key!(KeyCode::Enter)         => Focus(Enter),
+            key!(KeyCode::Esc)           => Focus(Exit),
+            key!(KeyCode::Char(' '))     => {
+                Transport(TransportViewCommand::Transport(TransportCommand::Play(None)))
+            },
+            _ => match view.focused() {
+                ArrangerViewFocus::Transport => Transport(
+                    TransportViewCommand::input_to_command(&view.sequencer.transport, input)?
+                ),
+                ArrangerViewFocus::PhraseEditor => Editor(
+                    PhraseEditorCommand::input_to_command(&view.sequencer.editor, input)?
+                ),
+                ArrangerViewFocus::PhrasePool => match input.event() {
+                    key!(KeyCode::Char('e')) => EditPhrase(
+                        Some(view.sequencer.phrases.phrase().clone())
+                    ),
+                    _ => Phrases(
+                        PhrasePoolViewCommand::input_to_command(&view.sequencer.phrases, input)?
+                    )
+                },
+                ArrangerViewFocus::Arranger => {
+                    use ArrangerSelection        as Focus;
+                    use ArrangerCommand      as Model;
+                    use ArrangerTrackCommand as Track;
+                    use ArrangerClipCommand  as Clip;
+                    use ArrangerSceneCommand as Scene;
+                    match input.event() {
+                        key!(KeyCode::Char('e')) => EditPhrase(
+                            view.selected_phrase()
+                        ),
+                        _ => match input.event() {
+                            // FIXME: boundary conditions
+
+                            key!(KeyCode::Up) => match view.selected {
+                                ArrangerSelection::Mix        => return None,
+                                ArrangerSelection::Track(t)   => return None,
+                                ArrangerSelection::Scene(s)   => Select(Focus::Scene(s - 1)),
+                                ArrangerSelection::Clip(t, s) => Select(Focus::Clip(t, s - 1)),
+                            },
+
+                            key!(KeyCode::Down)  => match view.selected {
+                                ArrangerSelection::Mix        => Select(Focus::Scene(0)),
+                                ArrangerSelection::Track(t)   => Select(Focus::Clip(t, 0)),
+                                ArrangerSelection::Scene(s)   => Select(Focus::Scene(s + 1)),
+                                ArrangerSelection::Clip(t, s) => Select(Focus::Clip(t, s + 1)),
+                            },
+
+                            key!(KeyCode::Left)  => match view.selected {
+                                ArrangerSelection::Mix        => return None,
+                                ArrangerSelection::Track(t)   => Select(Focus::Track(t - 1)),
+                                ArrangerSelection::Scene(s)   => return None,
+                                ArrangerSelection::Clip(t, s) => Select(Focus::Clip(t - 1, s)),
+                            },
+
+                            key!(KeyCode::Right) => match view.selected {
+                                ArrangerSelection::Mix        => return None,
+                                ArrangerSelection::Track(t)   => Select(Focus::Track(t + 1)),
+                                ArrangerSelection::Scene(s)   => Select(Focus::Clip(0, s)),
+                                ArrangerSelection::Clip(t, s) => Select(Focus::Clip(t, s - 1)),
+                            },
+
+                            key!(KeyCode::Char('+')) => Zoom(0),
+
+                            key!(KeyCode::Char('=')) => Zoom(0),
+
+                            key!(KeyCode::Char('_')) => Zoom(0),
+
+                            key!(KeyCode::Char('-')) => Zoom(0),
+
+                            key!(KeyCode::Char('`')) => { todo!("toggle view mode") },
+
+                            key!(KeyCode::Char(',')) => match view.selected {
+                                ArrangerSelection::Mix        => Zoom(0),
+                                ArrangerSelection::Track(t)   => Edit(Model::Track(Track::Swap(t, t - 1))),
+                                ArrangerSelection::Scene(s)   => Edit(Model::Scene(Scene::Swap(s, s - 1))),
+                                ArrangerSelection::Clip(t, s) => Edit(Model::Clip(Clip::Set(t, s, None))),
+                            },
+
+                            key!(KeyCode::Char('.')) => match view.selected {
+                                ArrangerSelection::Mix        => Zoom(0),
+                                ArrangerSelection::Track(t)   => Edit(Model::Track(Track::Swap(t, t + 1))),
+                                ArrangerSelection::Scene(s)   => Edit(Model::Scene(Scene::Swap(s, s + 1))),
+                                ArrangerSelection::Clip(t, s) => Edit(Model::Clip(Clip::Set(t, s, None))),
+                            },
+
+                            key!(KeyCode::Char('<')) => match view.selected {
+                                ArrangerSelection::Mix        => Zoom(0),
+                                ArrangerSelection::Track(t)   => Edit(Model::Track(Track::Swap(t, t - 1))),
+                                ArrangerSelection::Scene(s)   => Edit(Model::Scene(Scene::Swap(s, s - 1))),
+                                ArrangerSelection::Clip(t, s) => Edit(Model::Clip(Clip::Set(t, s, None))),
+                            },
+
+                            key!(KeyCode::Char('>')) => match view.selected {
+                                ArrangerSelection::Mix        => Zoom(0),
+                                ArrangerSelection::Track(t)   => Edit(Model::Track(Track::Swap(t, t + 1))),
+                                ArrangerSelection::Scene(s)   => Edit(Model::Scene(Scene::Swap(s, s + 1))),
+                                ArrangerSelection::Clip(t, s) => Edit(Model::Clip(Clip::Set(t, s, None))),
+                            },
+
+                            key!(KeyCode::Enter) => match view.selected {
+                                ArrangerSelection::Mix        => return None,
+                                ArrangerSelection::Track(t)   => return None,
+                                ArrangerSelection::Scene(s)   => Edit(Model::Scene(Scene::Play(s))),
+                                ArrangerSelection::Clip(t, s) => return None,
+                            },
+
+                            key!(KeyCode::Delete) => match view.selected {
+                                ArrangerSelection::Mix        => Edit(Model::Clear),
+                                ArrangerSelection::Track(t)   => Edit(Model::Track(Track::Delete(t))),
+                                ArrangerSelection::Scene(s)   => Edit(Model::Scene(Scene::Delete(s))),
+                                ArrangerSelection::Clip(t, s) => Edit(Model::Clip(Clip::Set(t, s, None))),
+                            },
+
+                            key!(KeyCode::Char('c')) => Edit(Model::Clip(Clip::RandomColor)),
+
+                            key!(KeyCode::Char('s')) => match view.selected {
+                                ArrangerSelection::Clip(t, s) => Edit(Model::Clip(Clip::Set(t, s, None))),
+                                _ => return None,
+                            },
+
+                            key!(KeyCode::Char('g')) => match view.selected {
+                                ArrangerSelection::Clip(t, s) => Edit(Model::Clip(Clip::Get(t, s))),
+                                _ => return None,
+                            },
+
+                            key!(Ctrl-KeyCode::Char('a')) => Edit(Model::Scene(Scene::Add)),
+
+                            key!(Ctrl-KeyCode::Char('t')) => Edit(Model::Track(Track::Add)),
+
+                            key!(KeyCode::Char('l'))      => Edit(Model::Clip(Clip::SetLoop(false))),
+
+                            _ => return None
+                        }
+                    }
+                }
+            }
+        })
+    }
+}
+
+impl<E: Engine> Command<ArrangerView<E>> for ArrangerViewCommand {
+    fn execute (self, view: &mut ArrangerView<E>) -> Perhaps<Self> {
+        let undo = match self {
+            Self::Focus(cmd) =>
+                delegate(cmd, Self::Focus,       view),
+            Self::Phrases(cmd) =>
+                delegate(cmd, Self::Phrases,     &mut view.sequencer.phrases),
+            Self::Editor(cmd) =>
+                delegate(cmd, Self::Editor,      &mut view.sequencer.editor),
+            Self::Transport(cmd) =>
+                delegate(cmd, Self::Transport,   &mut view.sequencer.transport),
+            Self::Zoom(zoom) => {
+                todo!();
+            },
+            Self::Select(selected) => {
+                view.selected = selected;
+                Ok(None)
+            },
+            Self::Edit(command) => {
+                return Ok(command.execute(&mut view.model)?.map(Self::Edit))
+            },
+            Self::EditPhrase(phrase) => {
+                view.sequencer.editor.phrase = phrase.clone();
+                view.focus(ArrangerViewFocus::PhraseEditor);
+                view.focus_enter();
+                Ok(None)
+            }
+        }?;
+        view.show_phrase();
+        view.update_status();
+        return Ok(undo);
+    }
+}
+
+    //pub fn phrase_next (&mut self) {
+        //if let ArrangerSelection::Clip(track, scene) = self.selected {
+            //if let Some(ref mut phrase) = self.model.scenes[scene].clips[track] {
+                //let phrases = self.model.phrases.read().unwrap();
+                //let index = phrases.index_of(&*phrase.read().unwrap());
+                //if let Some(index) = index {
+                    //if index < phrases.len().saturating_sub(1) {
+                        //*phrase = phrases[index + 1].clone();
+                    //}
+                //}
+            //}
+        //}
+    //}
+    //pub fn phrase_prev (&mut self) {
+        //if let ArrangerSelection::Clip(track, scene) = self.selected {
+            //if let Some(ref mut phrase) = self.model.scenes[scene].clips[track] {
+                //let phrases = self.model.phrases.read().unwrap();
+                //let index = phrases.index_of(&*phrase.read().unwrap());
+                //if let Some(index) = index {
+                    //if index > 0 {
+                        //*phrase = phrases[index - 1].clone();
+                    //}
+                //}
+            //}
+        //}
+    //}
+    
+    //pub fn phrase_get (&mut self) {
+        //if let ArrangerSelection::Clip(track, scene) = self.selected {
+            //if let Some(phrase) = &self.model.scenes[scene].clips[track] {
+                //let mut phrases = self.model.phrases.write().unwrap();
+                //if let Some(index) = &*phrases.index_of(&*phrase.read().unwrap()) {
+                    //self.model.phrase = index;
+                //}
+            //}
+        //}
+    //}
+
+    ///// Focus the editor with the current phrase
+    //pub fn edit_phrase (&mut self) {
+        //if self.arrangement.selected.is_clip() && self.arrangement.phrase().is_none() {
+            //self.sequencer.phrases.append_new(None, Some(self.next_color().into()));
+            //self.arrangement.phrase_put();
+        //}
+        //self.show_phrase();
+        //self.focus(ArrangerViewFocus::PhraseEditor);
+        //self.sequencer.editor.entered = true;
+    //}
+
+    //pub fn next_color (&self) -> ItemColor {
+        //if let ArrangerSelection::Clip(track, scene) = self.arrangement.selected {
+            //let track_color = self.arrangement.model.tracks[track].color;
+            //let scene_color = self.arrangement.model.scenes[scene].color;
+            //track_color.mix(scene_color, 0.5).mix(ItemColor::random(), 0.25)
+        //} else {
+            //panic!("could not compute next color")
+        //}
+    //}
+    //pub fn phrase_del (&mut self) {
+        //let track_index = self.selected.track();
+        //let scene_index = self.selected.scene();
+        //track_index
+            //.and_then(|index|self.model.tracks.get_mut(index).map(|track|(index, track)))
+            //.map(|(track_index, _)|scene_index
+                //.and_then(|index|self.model.scenes.get_mut(index))
+                //.map(|scene|scene.clips[track_index] = None));
+    //}
+    //pub fn phrase_put (&mut self) {
+        //if let ArrangerSelection::Clip(track, scene) = self.selected {
+            //self.model.scenes[scene].clips[track] = self.selected_phrase().clone();
+        //}
+    //}
+    //pub fn selected_scene (&self) -> Option<&ArrangerScene> {
+        //self.selected.scene().map(|s|self.model.scenes.get(s)).flatten()
+    //}
+    //pub fn selected_scene_mut (&mut self) -> Option<&mut ArrangerScene> {
+        //self.selected.scene().map(|s|self.model.scenes.get_mut(s)).flatten()
+    //}
+    //pub fn selected_phrase (&self) -> Option<Arc<RwLock<Phrase>>> {
+        //self.selected_scene()?.clips.get(self.selected.track()?)?.clone()
+    //}
+
+/// Focus layout of arranger app
+impl FocusGrid for ArrangerApp<Tui> {
+    type Item = AppViewFocus<ArrangerViewFocus>;
+    fn cursor (&self) -> (usize, usize) {
+        self.cursor
+    }
+    fn cursor_mut (&mut self) -> &mut (usize, usize) {
+        &mut self.cursor
+    }
+    fn focus_enter (&mut self) {
+        use AppViewFocus::*;
+        use ArrangerViewFocus::*;
+        let focused = self.focused();
+        if !self.entered {
+            self.entered = focused == Content(Arranger);
+            self.app.sequencer.editor.entered  = focused == Content(PhraseEditor);
+            self.app.sequencer.phrases.entered = focused == Content(PhrasePool);
+        }
+    }
+    fn focus_exit (&mut self) {
+        if self.entered {
+            self.entered = false;
+            self.app.sequencer.editor.entered  = false;
+            self.app.sequencer.phrases.entered = false;
+        }
+    }
+    fn entered (&self) -> Option<Self::Item> {
+        if self.entered {
+            Some(self.focused())
+        } else {
+            None
+        }
+    }
+    fn layout (&self) -> &[&[Self::Item]] {
+        use AppViewFocus::*;
+        use ArrangerViewFocus::*;
+        &[
+            &[Menu,                Menu                 ],
+            &[Content(Transport),  Content(Transport)   ],
+            &[Content(Arranger),   Content(Arranger)    ],
+            &[Content(PhrasePool), Content(PhraseEditor)],
+        ]
+    }
+    fn update_focus (&mut self) {
+        use AppViewFocus::*;
+        use ArrangerViewFocus::*;
+        let focused = self.focused();
+        self.app.focused = focused == Content(Arranger);
+        self.app.sequencer.transport.focused = focused == Content(Transport);
+        self.app.sequencer.phrases.focused = focused == Content(PhrasePool);
+        self.app.sequencer.editor.focused = focused == Content(PhraseEditor);
+        if let Some(status_bar) = self.status_bar {
+            status_bar.update(&(
+                self.focused(),
+                self.app.selected,
+                self.app.sequencer.editor.entered
+            ))
+        }
+    }
+}
+
+/// Focus identification methods
+impl ArrangerSelection {
+    pub fn description <E: Engine> (
+        &self,
+        tracks: &Vec<ArrangerTrack>,
+        scenes: &Vec<ArrangerScene>,
+    ) -> String {
+        format!("Selected: {}", match self {
+            Self::Mix => format!("Everything"),
+            Self::Track(t)  => match tracks.get(*t) {
+                Some(track) => format!("T{t}: {}", &track.name.read().unwrap()),
+                None        => format!("T??"),
+            },
+            Self::Scene(s)  => match scenes.get(*s) {
+                Some(scene) => format!("S{s}: {}", &scene.name.read().unwrap()),
+                None        => format!("S??"),
+            },
+            Self::Clip(t, s) => match (tracks.get(*t), scenes.get(*s)) {
+                (Some(_), Some(scene)) => match scene.clip(*t) {
+                    Some(clip) => format!("T{t} S{s} C{}", &clip.read().unwrap().name),
+                    None       => format!("T{t} S{s}: Empty")
+                },
+                _ => format!("T{t} S{s}: Empty"),
+            }
+        })
+    }
+    pub fn is_mix   (&self) -> bool {
+        match self { Self::Mix        => true, _ => false }
+    }
+    pub fn is_track (&self) -> bool {
+        match self { Self::Track(_)   => true, _ => false }
+    }
+    pub fn is_scene (&self) -> bool {
+        match self { Self::Scene(_)   => true, _ => false }
+    }
+    pub fn is_clip  (&self) -> bool {
+        match self { Self::Clip(_, _) => true, _ => false }
+    }
+    pub fn track (&self) -> Option<usize> {
+        use ArrangerSelection::*;
+        match self {
+            Clip(t, _) => Some(*t),
+            Track(t)   => Some(*t),
+            _ => None
+        }
+    }
+    pub fn scene (&self) -> Option<usize> {
+        use ArrangerSelection::*;
+        match self {
+            Clip(_, s) => Some(*s),
+            Scene(s)   => Some(*s),
+            _ => None 
+        }
+    }
+}
+    //pub fn track_next (&mut self, last_track: usize) {
+        //use ArrangerSelection::*;
+        //*self = match self {
+            //Mix        => Track(0),
+            //Track(t)   => Track(last_track.min(*t + 1)),
+            //Scene(s)   => Clip(0, *s),
+            //Clip(t, s) => Clip(last_track.min(*t + 1), *s),
+        //}
+    //}
+    //pub fn track_prev (&mut self) {
+        //use ArrangerSelection::*;
+        //*self = match self {
+            //Mix        => Mix,
+            //Scene(s)   => Scene(*s),
+            //Track(t)   => if *t == 0 { Mix } else { Track(*t - 1) },
+            //Clip(t, s) => if *t == 0 { Scene(*s) } else { Clip(t.saturating_sub(1), *s) }
+        //}
+    //}
+    //pub fn scene_next (&mut self, last_scene: usize) {
+        //use ArrangerSelection::*;
+        //*self = match self {
+            //Mix        => Scene(0),
+            //Track(t)   => Clip(*t, 0),
+            //Scene(s)   => Scene(last_scene.min(*s + 1)),
+            //Clip(t, s) => Clip(*t, last_scene.min(*s + 1)),
+        //}
+    //}
+    //pub fn scene_prev (&mut self) {
+        //use ArrangerSelection::*;
+        //*self = match self {
+            //Mix        => Mix,
+            //Track(t)   => Track(*t),
+            //Scene(s)   => if *s == 0 { Mix } else { Scene(*s - 1) },
+            //Clip(t, s) => if *s == 0 { Track(*t) } else { Clip(*t, s.saturating_sub(1)) }
+        //}
+    //}
+
+impl StatusBar for ArrangerStatusBar {
+
+    type State = (AppViewFocus<ArrangerViewFocus>, ArrangerSelection, bool);
+
+    fn hotkey_fg () -> Color where Self: Sized {
+        TuiTheme::hotkey_fg()
+    }
+    fn update (&mut self, (focused, selected, entered): &Self::State) {
+        use AppViewFocus::*;
+        if let Content(focused) = focused {
+            *self = match focused {
+                ArrangerViewFocus::Transport  => ArrangerStatusBar::Transport,
+                ArrangerViewFocus::Arranger   => match selected {
+                    ArrangerSelection::Mix        => ArrangerStatusBar::ArrangerMix,
+                    ArrangerSelection::Track(_)   => ArrangerStatusBar::ArrangerTrack,
+                    ArrangerSelection::Scene(_)   => ArrangerStatusBar::ArrangerScene,
+                    ArrangerSelection::Clip(_, _) => ArrangerStatusBar::ArrangerClip,
+                },
+                ArrangerViewFocus::PhrasePool   => ArrangerStatusBar::PhrasePool,
+                ArrangerViewFocus::PhraseEditor => match entered {
+                    true  => ArrangerStatusBar::PhraseEdit,
+                    false => ArrangerStatusBar::PhraseView,
+                },
+            }
+        }
+    }
+}
+
+impl Content for ArrangerStatusBar {
+    type Engine = Tui;
+    fn content (&self) -> impl Widget<Engine = Tui> {
+        let label = match self {
+            Self::Transport        => "TRANSPORT",
+            Self::ArrangerMix   => "PROJECT",
+            Self::ArrangerTrack => "TRACK",
+            Self::ArrangerScene => "SCENE",
+            Self::ArrangerClip  => "CLIP",
+            Self::PhrasePool       => "SEQ LIST",
+            Self::PhraseView       => "VIEW SEQ",
+            Self::PhraseEdit       => "EDIT SEQ",
+        };
+        let status_bar_bg = TuiTheme::status_bar_bg();
+        let mode_bg = TuiTheme::mode_bg();
+        let mode_fg = TuiTheme::mode_fg();
+        let mode    = TuiStyle::bold(format!(" {label} "), true).bg(mode_bg).fg(mode_fg);
+        let commands = match self {
+            Self::ArrangerMix => Self::command(&[
+                ["", "c",     "olor"],
+                ["", "<>",    "resize"],
+                ["", "+-",    "zoom"],
+                ["", "n",     "ame/number"],
+                ["", "Enter", " stop all"],
+            ]),
+            Self::ArrangerClip => Self::command(&[
+                ["",   "g",    "et"],
+                ["",   "s",    "et"],
+                ["",   "a",    "dd"],
+                ["",   "i",    "ns"],
+                ["",   "d",    "up"],
+                ["",   "e",    "dit"],
+                ["",   "c",    "olor"],
+                ["re", "n",    "ame"],
+                ["",   ",.",   "select"],
+                ["", "Enter",  " launch"],
+            ]),
+            Self::ArrangerTrack => Self::command(&[
+                ["re", "n",     "ame"],
+                ["",   ",.",    "resize"],
+                ["",   "<>",    "move"],
+                ["",   "i",     "nput"],
+                ["",   "o",     "utput"],
+                ["",   "m",     "ute"],
+                ["",   "s",     "olo"],
+                ["",   "Del",   "ete"],
+                ["",   "Enter", " stop"],
+            ]),
+            Self::ArrangerScene => Self::command(&[
+                ["re", "n",     "ame"],
+                ["",   "Del",   "ete"],
+                ["",   "Enter", " launch"],
+            ]),
+            Self::PhrasePool => Self::command(&[
+                ["",     "a",   "ppend"],
+                ["",     "i",   "nsert"],
+                ["",     "d",   "uplicate"],
+                ["",     "Del", "ete"],
+                ["",     "c",   "olor"],
+                ["re",   "n",   "ame"],
+                ["leng", "t",   "h"],
+                ["",     ",.",  "move"],
+                ["",     "+-",  "resize view"],
+            ]),
+            Self::PhraseView => Self::command(&[
+                ["", "enter",            " edit"],
+                ["", "arrows/pgup/pgdn", " scroll"],
+                ["", "+=",               "zoom"],
+            ]),
+            Self::PhraseEdit => Self::command(&[
+                ["", "esc", " exit"],
+                ["", "a",   "ppend"],
+                ["", "s",   "et"],
+                ["", "][",  "length"],
+                ["", "+-",  "zoom"],
+            ]),
+            _ => Self::command(&[])
+        };
+        //let commands = commands.iter().reduce(String::new(), |s, (a, b, c)| format!("{s} {a}{b}{c}"));
+        row!(mode, commands).fill_x().bg(status_bar_bg)
+    }
+}
+
+//pub fn arranger_menu_bar () -> MenuBar {
+    //use ArrangerCommand as Cmd;
+    //use ArrangerCommand       as Edit;
+    //use ArrangerSelection   as Focus;
+    //use ArrangerTrackCommand  as Track;
+    //use ArrangerClipCommand   as Clip;
+    //use ArrangerSceneCommand  as Scene;
+    //use TransportCommand         as Transport;
+    //MenuBar::new()
+        //.add({
+            //use ArrangerCommand::*;
+            //Menu::new("File")
+                //.cmd("n", "New project",       ArrangerViewCommand::Arranger(New))
+                //.cmd("l", "Load project",      ArrangerViewCommand::Arranger(Load))
+                //.cmd("s", "Save project",      ArrangerViewCommand::Arranger(Save))
+        //})
+        //.add({
+            //Menu::new("Transport")
+                //.cmd("p", "Play",              TransportCommand::Transport(Play(None)))
+                //.cmd("P", "Play from start",   TransportCommand::Transport(Play(Some(0))))
+                //.cmd("s", "Pause",             TransportCommand::Transport(Stop(None)))
+                //.cmd("S", "Stop and rewind",   TransportCommand::Transport(Stop(Some(0))))
+        //})
+        //.add({
+            //use ArrangerCommand::*;
+            //Menu::new("Track")
+                //.cmd("a", "Append new",        ArrangerViewCommand::Arranger(AddTrack))
+                //.cmd("i", "Insert new",        ArrangerViewCommand::Arranger(AddTrack))
+                //.cmd("n", "Rename",            ArrangerViewCommand::Arranger(AddTrack))
+                //.cmd("d", "Delete",            ArrangerViewCommand::Arranger(AddTrack))
+                //.cmd(">", "Move up",           ArrangerViewCommand::Arranger(AddTrack))
+                //.cmd("<", "Move down",         ArrangerViewCommand::Arranger(AddTrack))
+        //})
+        //.add({
+            //use ArrangerCommand::*;
+            //Menu::new("Scene")
+                //.cmd("a", "Append new",        ArrangerViewCommand::Arranger(AddScene))
+                //.cmd("i", "Insert new",        ArrangerViewCommand::Arranger(AddTrack))
+                //.cmd("n", "Rename",            ArrangerViewCommand::Arranger(AddTrack))
+                //.cmd("d", "Delete",            ArrangerViewCommand::Arranger(AddTrack))
+                //.cmd(">", "Move up",           ArrangerViewCommand::Arranger(AddTrack))
+                //.cmd("<", "Move down",         ArrangerViewCommand::Arranger(AddTrack))
+        //})
+        //.add({
+            //use PhraseRenameCommand as Rename;
+            //use PhraseLengthCommand as Length;
+            //Menu::new("Phrase")
+                //.cmd("a", "Append new",        PhrasePoolCommand::Phrases(Append))
+                //.cmd("i", "Insert new",        PhrasePoolCommand::Phrases(Insert))
+                //.cmd("n", "Rename",            PhrasePoolCommand::Phrases(Rename(Rename::Begin)))
+                //.cmd("t", "Set length",        PhrasePoolCommand::Phrases(Length(Length::Begin)))
+                //.cmd("d", "Delete",            PhrasePoolCommand::Phrases(Delete))
+                //.cmd("l", "Load from MIDI...", PhrasePoolCommand::Phrases(Import))
+                //.cmd("s", "Save to MIDI...",   PhrasePoolCommand::Phrases(Export))
+                //.cmd(">", "Move up",           PhrasePoolCommand::Phrases(MoveUp))
+                //.cmd("<", "Move down",         PhrasePoolCommand::Phrases(MoveDown))
+        //})
+//}
+
+fn track_widths (tracks: &[ArrangerTrack]) -> Vec<(usize, usize)> {
+    let mut widths = vec![];
+    let mut total = 0;
+    for track in tracks.iter() {
+        let width = track.width;
+        widths.push((width, total));
+        total += width;
+    }
+    widths.push((0, total));
+    widths
+}
+
+pub fn arranger_content_vertical (
+    view: &ArrangerView<Tui>,
+    factor: usize
+) -> impl Widget<Engine = Tui> + use<'_> {
+    let clock    = view.model.clock();
+    let tracks   = view.model.tracks();
+    let scenes   = view.model.scenes();
+    let cols     = track_widths(tracks);
+    let rows     = ArrangerScene::ppqs(scenes, factor);
+    let bg       = view.color;
+    let clip_bg  = TuiTheme::border_bg();
+    let sep_fg   = TuiTheme::separator_fg(false);
+    let header_h = 3u16;//5u16;
+    let scenes_w = 3 + ArrangerScene::longest_name(scenes) as u16; // x of 1st track
+    let arrangement = Layers::new(move |add|{
+        let rows: &[(usize, usize)] = rows.as_ref();
+        let cols: &[(usize, usize)] = cols.as_ref();
+        let any_size = |_|Ok(Some([0,0]));
+        // column separators
+        add(&CustomWidget::new(any_size, move|to: &mut TuiOutput|{
+            let style = Some(Style::default().fg(sep_fg));
+            Ok(for x in cols.iter().map(|col|col.1) {
+                let x = scenes_w + to.area().x() + x as u16;
+                for y in to.area().y()..to.area().y2() { to.blit(&"▎", x, y, style); }
+            })
+        }))?;
+        // row separators
+        add(&CustomWidget::new(any_size, move|to: &mut TuiOutput|{
+            Ok(for y in rows.iter().map(|row|row.1) {
+                let y = to.area().y() + (y / PPQ) as u16 + 1;
+                if y >= to.buffer.area.height { break }
+                for x in to.area().x()..to.area().x2().saturating_sub(2) {
+                    if x < to.buffer.area.x && y < to.buffer.area.y {
+                        let cell = to.buffer.get_mut(x, y);
+                        cell.modifier = Modifier::UNDERLINED;
+                        cell.underline_color = sep_fg;
+                    }
+                }
+            })
+        }))?;
+        // track titles
+        let header = row!((track, w) in tracks.iter().zip(cols.iter().map(|col|col.0))=>{
+            // name and width of track
+            let name   = track.name.read().unwrap();
+            let player = &track.player;
+            let max_w  = w.saturating_sub(1).min(name.len()).max(2);
+            let name   = format!("▎{}", &name[0..max_w]);
+            let name   = TuiStyle::bold(name, true);
+            // beats elapsed
+            let elapsed = if let Some((_, Some(phrase))) = player.phrase.as_ref() {
+                let length  = phrase.read().unwrap().length;
+                let elapsed = player.pulses_since_start().unwrap();
+                let elapsed = clock.timebase().format_beats_1_short(
+                    (elapsed as usize % length) as f64
+                );
+                format!("▎+{elapsed:>}")
+            } else {
+                String::from("▎")
+            };
+            // beats until switchover
+            let until_next = player.next_phrase.as_ref().map(|(t, _)|{
+                let target  = t.pulse.get();
+                let current = clock.current.pulse.get();
+                if target > current {
+                    let remaining = target - current;
+                    format!("▎-{:>}", clock.timebase().format_beats_0_short(remaining))
+                } else {
+                    String::new()
+                }
+            }).unwrap_or(String::from("▎"));
+            // name of active MIDI input
+            let input = format!("▎>{}", track.player.midi_inputs.get(0)
+                .map(|port|port.short_name())
+                .transpose()?
+                .unwrap_or("(none)".into()));
+            // name of active MIDI output
+            let output = format!("▎<{}", track.player.midi_outputs.get(0)
+                .map(|port|port.short_name())
+                .transpose()?
+                .unwrap_or("(none)".into()));
+            col!(name, /*input, output,*/ until_next, elapsed)
+                .min_xy(w as u16, header_h)
+                .bg(track.color.rgb)
+                .push_x(scenes_w)
+        });
+        // tracks and scenes
+        let content = col!(
+            // scenes:
+            (scene, pulses) in scenes.iter().zip(rows.iter().map(|row|row.0)) => {
+                let height = 1.max((pulses / PPQ) as u16);
+                let playing = scene.is_playing(tracks);
+                Stack::right(move |add| {
+                    // scene title:
+                    add(&row!(
+                        if playing { "▶ " } else { "  " },
+                        TuiStyle::bold(scene.name.read().unwrap().as_str(), true),
+                    ).fixed_xy(scenes_w, height).bg(scene.color.rgb))?;
+                    // clip per track:
+                    Ok(for (track, w) in cols.iter().map(|col|col.0).enumerate() {
+                        add(&Layers::new(move |add|{
+                            let mut bg = clip_bg;
+                            match (tracks.get(track), scene.clips.get(track)) {
+                                (Some(track), Some(Some(phrase))) => {
+                                    let name = &(phrase as &Arc<RwLock<Phrase>>).read().unwrap().name;
+                                    let name = format!("{}", name);
+                                    let max_w = name.len().min((w as usize).saturating_sub(2));
+                                    let color = phrase.read().unwrap().color;
+                                    add(&name.as_str()[0..max_w].push_x(1).fixed_x(w as u16))?;
+                                    bg = color.dark.rgb;
+                                    if let Some((_, Some(ref playing))) = track.player.phrase {
+                                        if *playing.read().unwrap() == *phrase.read().unwrap() {
+                                            bg = color.light.rgb
+                                        }
+                                    };
+                                },
+                                _ => {}
+                            };
+                            add(&Background(bg))
+                        }).fixed_xy(w as u16, height))?;
+                    })
+                }).fixed_y(height)
+            }
+        ).fixed_y((view.size.h() as u16).saturating_sub(header_h));
+        // full grid with header and footer
+        add(&col!(header, content))?;
+        // cursor
+        add(&CustomWidget::new(any_size, move|to: &mut TuiOutput|{
+            let area     = to.area();
+            let focused  = view.focused;
+            let selected = view.selected;
+            let get_track_area = |t: usize| [
+                scenes_w + area.x() + cols[t].1 as u16, area.y(),
+                cols[t].0 as u16, area.h(),
+            ];
+            let get_scene_area = |s: usize| [
+                area.x(), header_h + area.y() + (rows[s].1 / PPQ) as u16,
+                area.w(), (rows[s].0 / PPQ) as u16
+            ];
+            let get_clip_area = |t: usize, s: usize| [
+                scenes_w + area.x() + cols[t].1 as u16,
+                header_h + area.y() + (rows[s].1/PPQ) as u16,
+                cols[t].0 as u16,
+                (rows[s].0 / PPQ) as u16
+            ];
+            let mut track_area: Option<[u16;4]> = None;
+            let mut scene_area: Option<[u16;4]> = None;
+            let mut clip_area:  Option<[u16;4]> = None;
+            let area = match selected {
+                ArrangerSelection::Mix => area,
+                ArrangerSelection::Track(t) => {
+                    track_area = Some(get_track_area(t));
+                    area
+                },
+                ArrangerSelection::Scene(s) => {
+                    scene_area = Some(get_scene_area(s));
+                    area
+                },
+                ArrangerSelection::Clip(t, s) => {
+                    track_area = Some(get_track_area(t));
+                    scene_area = Some(get_scene_area(s));
+                    clip_area  = Some(get_clip_area(t, s));
+                    area
+                },
+            };
+            let bg = TuiTheme::border_bg();
+            if let Some([x, y, width, height]) = track_area {
+                to.fill_fg([x,         y, 1, height], bg);
+                to.fill_fg([x + width, y, 1, height], bg);
+            }
+            if let Some([_, y, _, height]) = scene_area {
+                to.fill_ul([area.x(), y - 1,          area.w(), 1], bg);
+                to.fill_ul([area.x(), y + height - 1, area.w(), 1], bg);
+            }
+            Ok(if focused {
+                to.render_in(if let Some(clip_area) = clip_area { clip_area }
+                else if let Some(track_area) = track_area { track_area.clip_h(header_h) }
+                else if let Some(scene_area) = scene_area { scene_area.clip_w(scenes_w) }
+                else { area.clip_w(scenes_w).clip_h(header_h) }, &CORNERS)?
+            })
+        }))
+    }).bg(bg.rgb);
+    let color = TuiTheme::title_fg(view.focused);
+    let size  = format!("{}x{}", view.size.w(), view.size.h());
+    let lower_right = TuiStyle::fg(size, color).pull_x(1).align_se().fill_xy();
+    lay!(arrangement, lower_right)
+}
+
+pub fn arranger_content_horizontal (
+    view: &ArrangerView<Tui>,
+) -> impl Widget<Engine = Tui> + use<'_> {
+    let focused = view.focused;
+    let _tracks = view.model.tracks();
+    lay!(
+        focused.then_some(Background(TuiTheme::border_bg())),
+        row!(
+            // name
+            CustomWidget::new(|_|{todo!()}, |_: &mut TuiOutput|{
+                todo!()
+                //let Self(tracks, selected) = self;
+                //let yellow = Some(Style::default().yellow().bold().not_dim());
+                //let white  = Some(Style::default().white().bold().not_dim());
+                //let area = to.area();
+                //let area = [area.x(), area.y(), 3 + 5.max(track_name_max_len(tracks)) as u16, area.h()];
+                //let offset = 0; // track scroll offset
+                //for y in 0..area.h() {
+                    //if y == 0 {
+                        //to.blit(&"Mixer", area.x() + 1, area.y() + y, Some(DIM))?;
+                    //} else if y % 2 == 0 {
+                        //let index = (y as usize - 2) / 2 + offset;
+                        //if let Some(track) = tracks.get(index) {
+                            //let selected = selected.track() == Some(index);
+                            //let style = if selected { yellow } else { white };
+                            //to.blit(&format!(" {index:>02} "), area.x(), area.y() + y, style)?;
+                            //to.blit(&*track.name.read().unwrap(), area.x() + 4, area.y() + y, style)?;
+                        //}
+                    //}
+                //}
+                //Ok(Some(area))
+            }),
+            // monitor
+            CustomWidget::new(|_|{todo!()}, |_: &mut TuiOutput|{
+                todo!()
+                //let Self(tracks) = self;
+                //let mut area = to.area();
+                //let on  = Some(Style::default().not_dim().green().bold());
+                //let off = Some(DIM);
+                //area.x += 1;
+                //for y in 0..area.h() {
+                    //if y == 0 {
+                        ////" MON ".blit(to.buffer, area.x, area.y + y, style2)?;
+                    //} else if y % 2 == 0 {
+                        //let index = (y as usize - 2) / 2;
+                        //if let Some(track) = tracks.get(index) {
+                            //let style = if track.monitoring { on } else { off };
+                            //to.blit(&" MON ", area.x(), area.y() + y, style)?;
+                        //} else {
+                            //area.height = y;
+                            //break
+                        //}
+                    //}
+                //}
+                //area.width = 4;
+                //Ok(Some(area))
+            }),
+            // record
+            CustomWidget::new(|_|{todo!()}, |_: &mut TuiOutput|{
+                todo!()
+                //let Self(tracks) = self;
+                //let mut area = to.area();
+                //let on  = Some(Style::default().not_dim().red().bold());
+                //let off = Some(Style::default().dim());
+                //area.x += 1;
+                //for y in 0..area.h() {
+                    //if y == 0 {
+                        ////" REC ".blit(to.buffer, area.x, area.y + y, style2)?;
+                    //} else if y % 2 == 0 {
+                        //let index = (y as usize - 2) / 2;
+                        //if let Some(track) = tracks.get(index) {
+                            //let style = if track.recording { on } else { off };
+                            //to.blit(&" REC ", area.x(), area.y() + y, style)?;
+                        //} else {
+                            //area.height = y;
+                            //break
+                        //}
+                    //}
+                //}
+                //area.width = 4;
+                //Ok(Some(area))
+            }),
+            // overdub
+            CustomWidget::new(|_|{todo!()}, |_: &mut TuiOutput|{
+                todo!()
+                //let Self(tracks) = self;
+                //let mut area = to.area();
+                //let on  = Some(Style::default().not_dim().yellow().bold());
+                //let off = Some(Style::default().dim());
+                //area.x = area.x + 1;
+                //for y in 0..area.h() {
+                    //if y == 0 {
+                        ////" OVR ".blit(to.buffer, area.x, area.y + y, style2)?;
+                    //} else if y % 2 == 0 {
+                        //let index = (y as usize - 2) / 2;
+                        //if let Some(track) = tracks.get(index) {
+                            //to.blit(&" OVR ", area.x(), area.y() + y, if track.overdub {
+                                //on
+                            //} else {
+                                //off
+                            //})?;
+                        //} else {
+                            //area.height = y;
+                            //break
+                        //}
+                    //}
+                //}
+                //area.width = 4;
+                //Ok(Some(area))
+            }),
+            // erase
+            CustomWidget::new(|_|{todo!()}, |_: &mut TuiOutput|{
+                todo!()
+                //let Self(tracks) = self;
+                //let mut area = to.area();
+                //let off = Some(Style::default().dim());
+                //area.x = area.x + 1;
+                //for y in 0..area.h() {
+                    //if y == 0 {
+                        ////" DEL ".blit(to.buffer, area.x, area.y + y, style2)?;
+                    //} else if y % 2 == 0 {
+                        //let index = (y as usize - 2) / 2;
+                        //if let Some(_) = tracks.get(index) {
+                            //to.blit(&" DEL ", area.x(), area.y() + y, off)?;
+                        //} else {
+                            //area.height = y;
+                            //break
+                        //}
+                    //}
+                //}
+                //area.width = 4;
+                //Ok(Some(area))
+            }),
+            // gain
+            CustomWidget::new(|_|{todo!()}, |_: &mut TuiOutput|{
+                todo!()
+                //let Self(tracks) = self;
+                //let mut area = to.area();
+                //let off = Some(Style::default().dim());
+                //area.x = area.x() + 1;
+                //for y in 0..area.h() {
+                    //if y == 0 {
+                        ////" GAIN ".blit(to.buffer, area.x, area.y + y, style2)?;
+                    //} else if y % 2 == 0 {
+                        //let index = (y as usize - 2) / 2;
+                        //if let Some(_) = tracks.get(index) {
+                            //to.blit(&" +0.0 ", area.x(), area.y() + y, off)?;
+                        //} else {
+                            //area.height = y;
+                            //break
+                        //}
+                    //}
+                //}
+                //area.width = 7;
+                //Ok(Some(area))
+            }),
+            // scenes
+            CustomWidget::new(|_|{todo!()}, |to: &mut TuiOutput|{
+                let [x, y, _, height] = to.area();
+                let mut x2 = 0;
+                Ok(for (scene_index, scene) in view.model.scenes().iter().enumerate() {
+                    let active_scene = view.selected.scene() == Some(scene_index);
+                    let sep = Some(if active_scene {
+                        Style::default().yellow().not_dim()
+                    } else {
+                        Style::default().dim()
+                    });
+                    for y in y+1..y+height {
+                        to.blit(&"│", x + x2, y, sep);
+                    }
+                    let name = scene.name.read().unwrap();
+                    let mut x3 = name.len() as u16;
+                    to.blit(&*name, x + x2, y, sep);
+                    for (i, clip) in scene.clips.iter().enumerate() {
+                        let active_track = view.selected.track() == Some(i);
+                        if let Some(clip) = clip {
+                            let y2 = y + 2 + i as u16 * 2;
+                            let label = format!("{}", clip.read().unwrap().name);
+                            to.blit(&label, x + x2, y2, Some(if active_track && active_scene {
+                                Style::default().not_dim().yellow().bold()
+                            } else {
+                                Style::default().not_dim()
+                            }));
+                            x3 = x3.max(label.len() as u16)
+                        }
+                    }
+                    x2 = x2 + x3 + 1;
+                })
+            }),
+        )
+    )
 }

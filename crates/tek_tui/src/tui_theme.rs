@@ -15,7 +15,7 @@ impl TuiTheme {
     pub fn separator_fg (_: bool) -> Color {
         Color::Rgb(0, 0, 0)
     }
-    pub fn hotkey_fg () -> Color {
+    pub const fn hotkey_fg () -> Color {
         Color::Rgb(255, 255, 0)
     }
     pub fn mode_bg () -> Color {
