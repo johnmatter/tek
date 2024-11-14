@@ -1,24 +1,8 @@
 use crate::*;
 
-pub trait PhrasePoolModelApi {
+pub trait HasPhrases {
     fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>>;
     fn phrases_mut (&mut self) -> &mut Vec<Arc<RwLock<Phrase>>>;
-}
-
-impl PhrasePoolModelApi for PhrasePoolModel {
-    fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>> {
-        &self.phrases
-    }
-    fn phrases_mut (&mut self) -> &mut Vec<Arc<RwLock<Phrase>>> {
-        &mut self.phrases
-    }
-}
-
-/// Contains all phrases in a project
-#[derive(Debug)]
-pub struct PhrasePoolModel {
-    /// Phrases in the pool
-    pub phrases: Vec<Arc<RwLock<Phrase>>>,
 }
 
 #[derive(Clone, PartialEq)]
@@ -34,8 +18,8 @@ pub enum PhrasePoolCommand {
     SetLength(usize, usize),
 }
 
-impl Command<PhrasePoolModel> for PhrasePoolCommand {
-    fn execute (self, model: &mut PhrasePoolModel) -> Perhaps<Self> {
+impl<T: HasPhrases> Command<T> for PhrasePoolCommand {
+    fn execute (self, model: &mut T) -> Perhaps<Self> {
         match self {
             Self::Add(index) => {
             //Self::Append      => { view.append_new(None, None) },
