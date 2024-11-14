@@ -188,6 +188,7 @@ impl<E: Engine> Command<ArrangerView<E>> for ArrangerViewCommand {
             },
             Self::Select(selected) => {
                 view.selected = selected;
+                Ok(None)
             },
             Self::Edit(command) => {
                 return Ok(command.execute(&mut view.model)?.map(Self::Edit))
