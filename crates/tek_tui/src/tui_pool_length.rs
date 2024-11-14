@@ -1,6 +1,6 @@
 use crate::*;
 
-#[derive(Clone, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq)]
 pub enum PhraseLengthCommand {
     Begin,
     Next,

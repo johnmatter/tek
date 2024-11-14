@@ -133,7 +133,7 @@ impl Content for PhrasePoolView<Tui> {
     }
 }
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, PartialEq, Debug)]
 pub enum PhrasePoolViewCommand {
     Select(usize),
     Edit(PhrasePoolCommand),

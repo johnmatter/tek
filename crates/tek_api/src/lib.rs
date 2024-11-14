@@ -12,7 +12,6 @@ submod! {
     //api_jack
 
     arrange
-    arrange_cmd
 
     clock
 
@@ -36,7 +35,6 @@ submod! {
     status
 
     transport
-    transport_cmd
 }
 
 pub trait JackModelApi {

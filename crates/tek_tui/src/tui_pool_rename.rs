@@ -1,6 +1,6 @@
 use crate::*;
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum PhraseRenameCommand {
     Begin,
     Set(String),
