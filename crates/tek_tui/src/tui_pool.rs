@@ -25,7 +25,7 @@ pub enum PhrasePoolMode {
 }
 
 impl<E: Engine> PhrasePoolView<E> {
-    pub fn new (model: Vec<Arc<RwLock<Phrase>>>) -> Self {
+    pub fn new (model: PhrasePoolModel) -> Self {
         Self {
             _engine: Default::default(),
             scroll:  0,

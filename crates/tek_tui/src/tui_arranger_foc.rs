@@ -14,57 +14,56 @@ pub enum ArrangerViewFocus {
 }
 
 /// Focus layout of arranger app
-impl<E: Engine> FocusGrid for ArrangerView<E> {
-    type Item = ArrangerViewFocus;
+impl FocusGrid for AppView<Tui, ArrangerView<Tui>, ArrangerViewCommand> {
+    type Item = AppViewFocus<ArrangerViewFocus>;
     fn cursor (&self) -> (usize, usize) {
-        self.focus_cursor
+        self.cursor
     }
     fn cursor_mut (&mut self) -> &mut (usize, usize) {
-        &mut self.focus_cursor
+        &mut self.cursor
     }
     fn focus_enter (&mut self) {
+        use AppViewFocus::*;
+        use ArrangerViewFocus::*;
         let focused = self.focused();
         if !self.entered {
-            self.entered =
-                focused == ArrangerViewFocus::Arranger;
-            self.sequencer.editor.entered =
-                focused == ArrangerViewFocus::PhraseEditor;
-            self.sequencer.phrases.entered =
-                focused == ArrangerViewFocus::PhrasePool;
+            self.entered = focused == Content(Arranger);
+            self.app.sequencer.editor.entered  = focused == Content(PhraseEditor);
+            self.app.sequencer.phrases.entered = focused == Content(PhrasePool);
         }
     }
     fn focus_exit (&mut self) {
         if self.entered {
             self.entered = false;
-            self.sequencer.editor.entered = false;
-            self.sequencer.phrases.entered = false;
+            self.app.sequencer.editor.entered  = false;
+            self.app.sequencer.phrases.entered = false;
         }
     }
-    fn entered (&self) -> Option<ArrangerViewFocus> {
+    fn entered (&self) -> Option<Self::Item> {
         if self.entered {
             Some(self.focused())
         } else {
             None
         }
     }
-    fn layout (&self) -> &[&[ArrangerViewFocus]] {
+    fn layout (&self) -> &[&[Self::Item]] {
+        use AppViewFocus::*;
         use ArrangerViewFocus::*;
         &[
-            &[Transport,   Transport],
-            &[Arranger, Arranger],
-            &[PhrasePool,  PhraseEditor],
+            &[Menu,                Menu                 ],
+            &[Content(Transport),  Content(Transport)   ],
+            &[Content(Arranger),   Content(Arranger)    ],
+            &[Content(PhrasePool), Content(PhraseEditor)],
         ]
     }
     fn update_focus (&mut self) {
+        use AppViewFocus::*;
+        use ArrangerViewFocus::*;
         let focused = self.focused();
-        self.focused =
-            focused == ArrangerViewFocus::Arranger;
-        self.sequencer.transport.focused =
-            focused == ArrangerViewFocus::Transport;
-        self.sequencer.phrases.focused =
-            focused == ArrangerViewFocus::PhrasePool;
-        self.sequencer.editor.focused =
-            focused == ArrangerViewFocus::PhraseEditor;
+        self.app.focused = focused == Content(Arranger);
+        self.app.sequencer.transport.focused = focused == Content(Transport);
+        self.app.sequencer.phrases.focused = focused == Content(PhrasePool);
+        self.app.sequencer.editor.focused = focused == Content(PhraseEditor);
     }
 }
 
