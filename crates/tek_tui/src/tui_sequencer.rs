@@ -72,15 +72,15 @@ impl InputToCommand<Tui, SequencerApp<Tui>> for SequencerAppCommand {
 
 /// Root view for standalone `tek_sequencer`.
 pub struct SequencerView<E: Engine> {
-    pub model:     SequencerModel,
-    /// Displays the JACK transport.
-    pub transport: TransportView<E>,
-    /// Displays the phrase pool
-    pub phrases:   PhrasePoolView<E>,
-    /// Displays the phrase editor
-    pub editor:    PhraseEditor<E>,
-    /// Width of phrase pool
-    pub split:     u16,
+    jack:      Arc<RwLock<JackClient>>,
+    clock:     Arc<Clock>,
+    transport: jack::Transport,
+    metronome: bool,
+    phrases:   Vec<Arc<RwLock<Phrase>>>,
+    player:    MIDIPlayer,
+    phrases:   PhrasePoolView<E>,
+    editor:    PhraseEditor<E>,
+    split:     u16,
 }
 
 /// Sections in the sequencer app that may be focused
