@@ -1,5 +1,22 @@
 use crate::*;
 
+impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerApp<Tui> {
+    type Error = Box<dyn std::error::Error>;
+    fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
+        let clock = Arc::new(Clock::from(Instant::default()));
+        Ok(Self::new(SequencerModel {
+            phrases:   vec![],
+            player:    MIDIPlayer::new(jack, &clock, "preview")?,
+            transport: TransportModel {
+                metronome: false,
+                transport: jack.read().unwrap().transport(),
+                jack:      jack.clone(),
+                clock:     clock.clone()
+            },
+        }.into(), None, None))
+    }
+}
+
 pub type SequencerApp<E: Engine> = AppView<
     E,
     SequencerView<E>,
@@ -7,12 +24,51 @@ pub type SequencerApp<E: Engine> = AppView<
     SequencerStatusBar,
 >;
 
-#[derive(Clone, PartialEq)]
+impl Handle<Tui> for SequencerApp<Tui> {
+    fn handle (&mut self, i: &TuiInput) -> Perhaps<bool> {
+        SequencerAppCommand::execute_with_state(self, i)
+    }
+}
+
+pub type SequencerAppCommand = AppViewCommand<SequencerViewCommand>;
+
+#[derive(Clone, Debug, PartialEq)]
 pub enum SequencerViewCommand {
     Transport(TransportCommand),
     Phrases(PhrasePoolViewCommand),
     Editor(PhraseEditorCommand),
 }
+
+impl InputToCommand<Tui, SequencerApp<Tui>> for SequencerAppCommand {
+    fn input_to_command (state: &SequencerApp<Tui>, input: &TuiInput) -> Option<Self> {
+        use AppViewFocus::*;
+        use FocusCommand::*;
+        use SequencerViewCommand::*;
+        match input.event() {
+            key!(KeyCode::Tab)           => Some(Self::Focus(Next)),
+            key!(Shift-KeyCode::Tab)     => Some(Self::Focus(Prev)),
+            key!(KeyCode::BackTab)       => Some(Self::Focus(Prev)),
+            key!(Shift-KeyCode::BackTab) => Some(Self::Focus(Prev)),
+            key!(KeyCode::Up)            => Some(Self::Focus(Up)),
+            key!(KeyCode::Down)          => Some(Self::Focus(Down)),
+            key!(KeyCode::Left)          => Some(Self::Focus(Left)),
+            key!(KeyCode::Right)         => Some(Self::Focus(Right)),
+            _ => Some(Self::App(match state.focused() {
+                Content(SequencerFocus::Transport) =>
+                    TransportCommand::input_to_command(&state.transport, input)
+                        .map(Transport),
+                Content(SequencerFocus::PhrasePool) =>
+                    PhrasePoolViewCommand::input_to_command(&state.phrases, input)
+                        .map(Phrases),
+                Content(SequencerFocus::PhraseEditor) =>
+                    PhraseEditorCommand::input_to_command(&state.editor, input)
+                        .map(Editor),
+                _ => return None,
+            }))
+        }
+    }
+}
+
 
 /// Root view for standalone `tek_sequencer`.
 pub struct SequencerView<E: Engine> {
@@ -46,23 +102,6 @@ pub enum SequencerStatusBar {
     PhraseEditor,
 }
 
-impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerApp<Tui> {
-    type Error = Box<dyn std::error::Error>;
-    fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
-        let clock = Arc::new(Clock::from(Instant::default()));
-        Ok(Self::new(SequencerModel {
-            phrases:   vec![],
-            player:    MIDIPlayer::new(jack, &clock, "preview")?,
-            transport: TransportModel {
-                metronome: false,
-                transport: jack.read().unwrap().transport(),
-                jack:      jack.clone(),
-                clock:     clock.clone()
-            },
-        }.into(), None, None))
-    }
-}
-
 impl<E: Engine> From<SequencerModel> for SequencerView<E> {
     fn from (model: SequencerModel) -> Self {
         Self {
@@ -88,7 +127,7 @@ impl Content for SequencerView<Tui> {
     }
 }
 
-impl Audio for SequencerView<Tui> {
+impl<E: Engine> Audio for SequencerView<E> {
     fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
         self.model.process(client, scope)
     }
@@ -112,48 +151,23 @@ impl Content for SequencerStatusBar {
     }
 }
 
-impl Handle<Tui> for SequencerApp<Tui> {
-    fn handle (&mut self, i: &TuiInput) -> Perhaps<bool> {
-        SequencerViewCommand::execute_with_state(self, i)
-    }
-}
-
-impl<E: Engine> Command<SequencerApp<E>> for SequencerViewCommand {
-    fn execute (self, state: &mut SequencerApp<E>) -> Perhaps<Self> {
+impl Command<SequencerApp<Tui>> for SequencerAppCommand {
+    fn execute (self, state: &mut SequencerApp<Tui>) -> Perhaps<Self> {
+        use AppViewCommand::*;
         match self {
-            Self::Focus(cmd)     => delegate(cmd, Self::Focus,     state),
-            Self::Phrases(cmd)   => delegate(cmd, Self::Phrases,   &mut state.phrases),
-            Self::Editor(cmd)    => delegate(cmd, Self::Editor,    &mut state.editor),
-            Self::Transport(cmd) => delegate(cmd, Self::Transport, &mut state.transport)
+            Focus(cmd)     => delegate(cmd, Focus, state),
+            App(cmd)       => delegate(cmd, App,   state),
         }
     }
 }
 
-impl InputToCommand<Tui, SequencerApp<Tui>> for SequencerViewCommand {
-    fn input_to_command (state: &SequencerApp<Tui>, input: &TuiInput) -> Option<Self> {
-        use AppViewFocus::*;
-        use FocusCommand::*;
-        match input.event() {
-            key!(KeyCode::Tab)           => Some(Self::Focus(Next)),
-            key!(Shift-KeyCode::Tab)     => Some(Self::Focus(Prev)),
-            key!(KeyCode::BackTab)       => Some(Self::Focus(Prev)),
-            key!(Shift-KeyCode::BackTab) => Some(Self::Focus(Prev)),
-            key!(KeyCode::Up)            => Some(Self::Focus(Up)),
-            key!(KeyCode::Down)          => Some(Self::Focus(Down)),
-            key!(KeyCode::Left)          => Some(Self::Focus(Left)),
-            key!(KeyCode::Right)         => Some(Self::Focus(Right)),
-            _ => match state.focused() {
-                Content(SequencerFocus::Transport) =>
-                    TransportViewCommand::input_to_command(&state.transport, input)
-                        .map(Self::Transport),
-                Content(SequencerFocus::PhrasePool) =>
-                    PhrasePoolViewCommand::input_to_command(&state.phrases, input)
-                        .map(Self::Phrases),
-                Content(SequencerFocus::PhraseEditor) =>
-                    PhraseEditorCommand::input_to_command(&state.editor, input)
-                        .map(Self::Editor),
-                _ => None,
-            }
+impl Command<SequencerApp<Tui>> for SequencerViewCommand {
+    fn execute (self, state: &mut SequencerApp<Tui>) -> Perhaps<Self> {
+        use SequencerViewCommand::*;
+        match self {
+            Phrases(cmd)   => delegate(cmd, Phrases,   &mut state.phrases),
+            Editor(cmd)    => delegate(cmd, Editor,    &mut state.editor),
+            Transport(cmd) => delegate(cmd, Transport, &mut state.transport)
         }
     }
 }

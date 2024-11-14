@@ -64,7 +64,7 @@ impl InputToCommand<Tui, ArrangerApp<Tui>> for ArrangerAppCommand {
             key!(KeyCode::Char(' '))     => {
                 Self::App(Transport(TransportViewCommand::Transport(TransportCommand::Play(None))))
             },
-            _ => match view.focused() {
+            _ => Self::App(match view.focused() {
                 Content(ArrangerViewFocus::Transport) => Transport(
                     TransportViewCommand::input_to_command(&view.sequencer.transport, input)?
                 ),
@@ -194,49 +194,44 @@ impl InputToCommand<Tui, ArrangerApp<Tui>> for ArrangerAppCommand {
                         }
                     }
                 }
-            }
+            })
         })
     }
 }
 
 impl Command<ArrangerApp<Tui>> for ArrangerAppCommand {
     fn execute (self, state: &mut ArrangerApp<Tui>) -> Perhaps<Self> {
+        use AppViewCommand::*;
         let undo = match self {
-            Self::Focus(cmd) => {
-                delegate(cmd, Self::Focus, state)
-            },
-            Self::App(cmd) => match cmd {
-                ArrangerViewCommand::Phrases(cmd) => {
-                    delegate(cmd, |x|Self::App(ArrangerViewCommand::Phrases(x)),   &mut state.app)
-                },
-                ArrangerViewCommand::Editor(cmd) => {
-                    delegate(cmd, |x|Self::App(ArrangerViewCommand::Editor(x)),    &mut state.app)
-                },
-                ArrangerViewCommand::Transport(cmd) => {
-                    delegate(cmd, |x|Self::App(ArrangerViewCommand::Transport(x)), &mut state.app)
-                },
-                ArrangerViewCommand::Zoom(zoom) => {
-                    todo!();
-                },
-                ArrangerViewCommand::Select(selected) => {
-                    state.selected = selected;
-                    Ok(None)
-                },
-                ArrangerViewCommand::Edit(command) => {
-                    return Ok(command.execute(&mut state.model)?.map(ArrangerViewCommand::Edit))
-                },
-                ArrangerViewCommand::EditPhrase(phrase) => {
-                    app.sequencer.editor.phrase = phrase.clone();
-                    state.focus(ArrangerViewFocus::PhraseEditor);
-                    state.focus_enter();
-                    Ok(None)
-                }
-            },
+            Focus(cmd) => { delegate(cmd, Focus, state) },
+            App(cmd)   => { delegate(cmd, App,   state) }
             _ => {todo!()}
         }?;
         state.show_phrase();
         state.update_status();
         return Ok(undo);
+    }
+}
+
+impl Command<ArrangerApp<Tui>> for ArrangerViewCommand {
+    fn execute (self, state: &mut ArrangerApp<Tui>) -> Perhaps<Self> {
+        use ArrangerViewCommand::*;
+        match self {
+            Phrases(cmd)       => { delegate(cmd, Phrases,   &mut state.app) },
+            Editor(cmd)        => { delegate(cmd, Editor,    &mut state.app) },
+            Transport(cmd)     => { delegate(cmd, Transport, &mut state.app) },
+            Zoom(zoom)         => { todo!(); },
+            Select(selected)   => { state.selected = selected; Ok(None) },
+            Edit(command)      => {
+                return Ok(command.execute(&mut state.model)?.map(ArrangerViewCommand::Edit))
+            },
+            EditPhrase(phrase) => {
+                state.sequencer.editor.phrase = phrase.clone();
+                state.focus(ArrangerViewFocus::PhraseEditor);
+                state.focus_enter();
+                Ok(None)
+            }
+        }
     }
 }
 
