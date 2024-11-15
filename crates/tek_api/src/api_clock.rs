@@ -26,7 +26,7 @@ pub trait ClockApi {
     /// Launch quantization factor
     fn sync    (&self) -> &LaunchSync;
 
-    fn timebase (&self) -> &Timebase {
+    fn timebase (&self) -> &Arc<Timebase> {
         &self.current().timebase
     }
     fn sr (&self) -> &SampleRate {
