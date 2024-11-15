@@ -41,7 +41,7 @@ pub trait ArrangerTrackApi: Sized {
     /// Identifying color of track
     fn color (&self) -> ItemColor;
     /// The MIDI player for the track
-    fn player (&self) -> MIDIPlayer;
+    fn player (&self) -> &impl PlayerApi;
 
     fn longest_name (tracks: &[Self]) -> usize {
         tracks.iter().map(|s|s.name().read().unwrap().len()).fold(0, usize::max)

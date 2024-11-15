@@ -72,15 +72,43 @@ impl InputToCommand<Tui, SequencerApp<Tui>> for SequencerAppCommand {
 
 /// Root view for standalone `tek_sequencer`.
 pub struct SequencerView<E: Engine> {
-    jack:      Arc<RwLock<JackClient>>,
-    clock:     Arc<Clock>,
-    transport: jack::Transport,
-    metronome: bool,
-    phrases:   Vec<Arc<RwLock<Phrase>>>,
-    player:    MIDIPlayer,
-    phrases:   PhrasePoolView<E>,
-    editor:    PhraseEditor<E>,
-    split:     u16,
+    jack:         Arc<RwLock<JackClient>>,
+    playing:      RwLock<Option<TransportState>>,
+    started:      RwLock<Option<(usize, usize)>>,
+    current:      Instant,
+    quant:        Quantize,
+    sync:         LaunchSync,
+    clock:        Arc<Clock>,
+    transport:    jack::Transport,
+    metronome:    bool,
+    phrases:      Vec<Arc<RwLock<Phrase>>>,
+    view_phrase:  usize,
+    editor:       PhraseEditor<E>,
+    split:        u16,
+    /// Start time and phrase being played
+    play_phrase:  Option<(Instant, Option<Arc<RwLock<Phrase>>>)>,
+    /// Start time and next phrase
+    next_phrase:  Option<(Instant, Option<Arc<RwLock<Phrase>>>)>,
+    /// Play input through output.
+    monitoring:   bool,
+    /// Write input to sequence.
+    recording:    bool,
+    /// Overdub input to sequence.
+    overdub:      bool,
+    /// Send all notes off
+    reset:        bool, // TODO?: after Some(nframes)
+    /// Record from MIDI ports to current sequence.
+    midi_inputs:  Vec<Port<MidiIn>>,
+    /// Play from current sequence to MIDI ports
+    midi_outputs: Vec<Port<MidiOut>>,
+    /// MIDI output buffer
+    midi_note:    Vec<u8>,
+    /// MIDI output buffer
+    midi_chunk:   Vec<Vec<Vec<u8>>>,
+    /// Notes currently held at input
+    notes_in:     Arc<RwLock<[bool; 128]>>,
+    /// Notes currently held at output
+    notes_out:    Arc<RwLock<[bool; 128]>>,
 }
 
 /// Sections in the sequencer app that may be focused

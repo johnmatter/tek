@@ -5,7 +5,7 @@ pub struct MIDIPlayer {
     /// Global timebase
     pub clock:        Arc<Clock>,
     /// Start time and phrase being played
-    pub phrase:       Option<(Instant, Option<Arc<RwLock<Phrase>>>)>,
+    pub play_phrase:  Option<(Instant, Option<Arc<RwLock<Phrase>>>)>,
     /// Start time and next phrase
     pub next_phrase:  Option<(Instant, Option<Arc<RwLock<Phrase>>>)>,
     /// Play input through output.

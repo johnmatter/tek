@@ -34,11 +34,9 @@ impl<T: PlayheadApi> Command<T> for PlayheadCommand {
 }
 
 pub trait PlayheadApi: ClockApi {
-
     fn transport (&self) -> &jack::Transport;
-
+    /// Playback state
     fn playing (&self) -> &RwLock<Option<TransportState>>;
-
     /// Global sample and usec at which playback started
     fn started (&self) -> &RwLock<Option<(usize, usize)>>;
 

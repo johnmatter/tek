@@ -1,9 +1,11 @@
 use crate::*;
 
 pub trait HasPlayer: HasJack {
-    fn player (&self) -> &MIDIPlayer;
-    fn player_mut (&mut self) -> &mut MIDIPlayer;
+    fn player (&self) -> &impl PlayerApi;
+    fn player_mut (&mut self) -> &mut impl PlayerApi;
 }
+
+pub trait PlayerApi: MidiInputApi + MidiOutputApi {}
 
 pub trait HasMidiBuffer {
     fn midi_buffer (&self) -> &mut Vec<Vec<Vec<u8>>>;
@@ -25,9 +27,16 @@ pub trait HasMidiBuffer {
 }
 
 pub trait HasPhrase: ClockApi + PlayheadApi + HasMidiBuffer {
-    fn phrase (&self) -> &Option<(Instant, Arc<RwLock<Phrase>>)>;
-    fn next_phrase (&self) -> &Option<(Instant, Arc<RwLock<Phrase>>)>;
-    fn next_phrase_mut (&mut self) -> &mut Option<(Instant, Arc<RwLock<Phrase>>)>;
+    fn phrase (&self)
+        -> &Option<(Instant, Arc<RwLock<Phrase>>)>;
+    fn phrase_mut (&self)
+        -> &mut Option<(Instant, Arc<RwLock<Phrase>>)>;
+
+    fn next_phrase (&self)
+        -> &Option<(Instant, Arc<RwLock<Phrase>>)>;
+    fn next_phrase_mut (&mut self)
+        -> &mut Option<(Instant, Arc<RwLock<Phrase>>)>;
+
     fn switchover (&mut self, scope: &ProcessScope) {
         if self.is_rolling() {
             let sample0 = scope.last_frame_time() as usize;
@@ -41,7 +50,7 @@ pub trait HasPhrase: ClockApi + PlayheadApi + HasMidiBuffer {
                     let skipped = sample0 - start;
                     // Switch over to enqueued phrase
                     let started = Instant::from_sample(&self.timebase(), start as f64);
-                    self.phrase = Some((started, phrase.clone()));
+                    *self.phrase_mut() = Some((started, phrase.clone()));
                     // Unset enqueuement (TODO: where to implement looping?)
                     *self.next_phrase_mut() = None
                 }
@@ -55,22 +64,22 @@ pub trait HasPhrase: ClockApi + PlayheadApi + HasMidiBuffer {
     }
     fn enqueue_next (&mut self, phrase: Option<&Arc<RwLock<Phrase>>>) {
         let start = self.next_launch_pulse();
-        self.next_phrase = Some((
+        *self.next_phrase_mut() = Some((
             Instant::from_pulse(&self.timebase(), start as f64),
             phrase.map(|p|p.clone())
         ));
-        self.reset = true;
+        *self.reset_mut() = true;
     }
     fn pulses_since_start (&self) -> Option<f64> {
-        if let Some((started, Some(_))) = self.phrase.as_ref() {
-            Some(self.clock().current.pulse.get() - started.pulse.get())
+        if let Some((started, Some(_))) = self.phrase().as_ref() {
+            Some(self.current().pulse.get() - started.pulse.get())
         } else {
             None
         }
     }
 }
 
-pub trait MidiInputApi: ClockApi + PlayheadApi + HasMidiBuffer + HasPhrase {
+pub trait MidiInputApi: PlayheadApi + HasMidiBuffer + HasPhrase {
     fn midi_ins (&self) -> &Vec<Port<MidiIn>>;
     fn midi_ins_mut (&self) -> &mut Vec<Port<MidiIn>>;
     fn has_midi_ins (&self) -> bool {
@@ -147,7 +156,7 @@ pub trait MidiInputApi: ClockApi + PlayheadApi + HasMidiBuffer + HasPhrase {
 
 }
 
-pub trait MidiOutputApi: ClockApi + PlayheadApi + HasMidiBuffer + HasPhrase {
+pub trait MidiOutputApi: PlayheadApi + HasMidiBuffer + HasPhrase {
     fn midi_outs (&self) -> &Vec<Port<MidiOut>>;
 
     fn midi_outs_mut (&self) -> &mut Vec<Port<MidiOut>>;
@@ -172,12 +181,12 @@ pub trait MidiOutputApi: ClockApi + PlayheadApi + HasMidiBuffer + HasPhrase {
                 // First sample to populate. Greater than 0 means that the first
                 // pulse of the phrase falls somewhere in the middle of the chunk.
                 let sample = started.sample.get() as usize;
-                let sample = sample + self.clock().started.read().unwrap().unwrap().0;
+                let sample = sample + self.started().read().unwrap().unwrap().0;
                 let sample = sample0.saturating_sub(sample);
                 // Iterator that emits sample (index into output buffer at which to write MIDI event)
                 // paired with pulse (index into phrase from which to take the MIDI event) for each
                 // sample of the output buffer that corresponds to a MIDI pulse.
-                let pulses = self.clock().timebase().pulses_between_samples(sample, sample + samples);
+                let pulses = self.timebase().pulses_between_samples(sample, sample + samples);
                 // Notes active during current chunk.
                 let notes  = &mut self.notes_out().write().unwrap();
                 for (sample, pulse) in pulses {
