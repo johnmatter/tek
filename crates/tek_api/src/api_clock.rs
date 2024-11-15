@@ -19,11 +19,12 @@ impl<T: ClockApi> Command<T> for ClockCommand {
 }
 
 pub trait ClockApi {
-    fn quant (&self) -> &Quantize;
-
-    fn sync (&self) -> &LaunchSync;
-
+    /// Current moment in time
     fn current (&self) -> &Instant;
+    /// Note quantization factor
+    fn quant   (&self) -> &Quantize;
+    /// Launch quantization factor
+    fn sync    (&self) -> &LaunchSync;
 
     fn timebase (&self) -> &Timebase {
         &self.current().timebase
@@ -36,21 +37,5 @@ pub trait ClockApi {
     }
     fn ppq (&self) -> &PulsesPerQuaver {
         &self.timebase().ppq
-    }
-}
-
-pub trait HasClock {
-    fn clock (&self) -> &impl ClockApi;
-}
-
-impl<T: HasClock> ClockApi for T {
-    fn quant (&self) -> &Quantize {
-        self.clock().quant()
-    }
-    fn sync (&self) -> &LaunchSync {
-        self.clock().sync()
-    }
-    fn current (&self) -> &Instant {
-        self.clock().current()
     }
 }

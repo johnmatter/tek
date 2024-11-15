@@ -35,7 +35,7 @@ impl<T: PlayheadApi> Command<T> for PlayheadCommand {
 
 pub trait PlayheadApi: ClockApi {
 
-    fn transport (&self) -> &RwLock<Option<TransportState>>;
+    fn transport (&self) -> &jack::Transport;
 
     fn playing (&self) -> &RwLock<Option<TransportState>>;
 

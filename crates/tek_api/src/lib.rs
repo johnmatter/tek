@@ -30,12 +30,10 @@ submod! {
 
     model_scene
     model_track
-    model_clock
+    //model_clock
     model_phrase
     model_player
     model_pool
-    model_sequencer
-    model_transport
 }
 
 //impl Command<ArrangerModel> for ArrangerSceneCommand {
@@ -100,3 +98,15 @@ submod! {
             //_ => todo!("arrangement: move forward")
         //}
     //}
+
+//impl From<Instant> for Clock {
+    //fn from (current: Instant) -> Self {
+        //Self {
+            //playing: Some(TransportState::Stopped).into(),
+            //started: None.into(),
+            //quant:   24.into(),
+            //sync:    (current.timebase.ppq.get() * 4.).into(),
+            //current,
+        //}
+    //}
+//}
