@@ -33,7 +33,7 @@ pub enum ArrangerTrackCommand {
 
 pub trait ArrangerTrackApi: PlayerApi + Send + Sync + Sized {
     /// Name of track
-    fn name (&self) -> Arc<RwLock<String>>;
+    fn name (&self) -> &Arc<RwLock<String>>;
     /// Preferred width of track column
     fn width (&self) -> usize;
     /// Preferred width of track column

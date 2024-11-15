@@ -58,7 +58,7 @@ impl InputToCommand<Tui, TransportApp<Tui>> for TransportCommand {
         use AppViewFocus::Content;
         use ClockCommand::{SetBpm, SetQuant, SetSync};
         use TransportViewFocus::{Bpm, Quant, Sync, PlayPause, Clock};
-        let clock = app.app.model.clock();
+        let clock = app.app.clock();
         Some(match input.event() {
             key!(Char('.')) => match app.focused() {
                 Content(Bpm)       => SetBpm(clock.timebase().bpm.get() + 1.0),
@@ -120,7 +120,7 @@ impl Command<TransportApp<Tui>> for TransportAppCommand {
 impl Command<TransportApp<Tui>> for TransportCommand {
     fn execute (self, state: &mut TransportApp<Tui>) -> Perhaps<Self> {
         use ClockCommand::{SetBpm, SetQuant, SetSync};
-        let clock = state.app.model.clock();
+        let clock = state.app.clock();
         Ok(Some(match self {
             SetBpm(bpm)     => SetBpm(clock.timebase().bpm.set(bpm)),
             SetQuant(quant) => SetQuant(clock.quant.set(quant)),
@@ -152,6 +152,21 @@ pub struct TransportView<E: Engine> {
     focus:     TransportViewFocus,
     focused:   bool,
     size:      Measure<E>,
+}
+
+impl<E: Engine> ClockApi for TransportView<E> {
+    fn current (&self) -> &Instant {
+        &self.current
+    }
+    fn quant (&self) -> &Quantize {
+        &self.quant
+    }
+    fn sync (&self) -> &LaunchSync {
+        &self.sync
+    }
+}
+
+impl<E: Engine> PlayheadApi for TransportView<E> {
 }
 
 /// Which item of the transport toolbar is focused
@@ -202,7 +217,7 @@ impl Content for TransportView<Tui> {
         lay!(
             self.focus.wrap(self.focused, TransportViewFocus::PlayPause, &Styled(
                 None,
-                match *self.model.clock().playing.read().unwrap() {
+                match *self.playing().read().unwrap() {
                     Some(TransportState::Rolling)  => "▶ PLAYING",
                     Some(TransportState::Starting) => "READY ...",
                     Some(TransportState::Stopped)  => "⏹ STOPPED",
@@ -212,20 +227,20 @@ impl Content for TransportView<Tui> {
 
             row!(
                 self.focus.wrap(self.focused, TransportViewFocus::Bpm, &Outset::X(1u16, {
-                    let bpm = self.model.clock().timebase().bpm.get();
+                    let bpm = self.timebase().bpm.get();
                     row! { "BPM ", format!("{}.{:03}", bpm as usize, (bpm * 1000.0) % 1000.0) }
                 })),
                 //let quant = self.focus.wrap(self.focused, TransportViewFocus::Quant, &Outset::X(1u16, row! {
                     //"QUANT ", ppq_to_name(self.quant as usize)
                 //})),
                 self.focus.wrap(self.focused, TransportViewFocus::Sync, &Outset::X(1u16, row! {
-                    "SYNC ",  pulses_to_name(self.model.clock().sync.get() as usize)
+                    "SYNC ",  pulses_to_name(self.sync().get() as usize)
                 }))
             ).align_w().fill_x(),
 
             self.focus.wrap(self.focused, TransportViewFocus::Clock, &{
-                let time1 = self.model.clock().current.format_beat();
-                let time2 = self.model.clock().current.usec.format_msu();
+                let time1 = self.current().format_beat();
+                let time2 = self.current().usec.format_msu();
                 row!("B" ,time1.as_str(), " T", time2.as_str()).outset_x(1)
             }).align_e().fill_x(),
 

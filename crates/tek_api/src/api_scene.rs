@@ -34,7 +34,7 @@ pub enum ArrangerSceneCommand {
 //}
 
 pub trait ArrangerSceneApi: Sized {
-    fn name  (&self) -> Arc<RwLock<String>>;
+    fn name  (&self) -> &Arc<RwLock<String>>;
     fn clips (&self) -> &Vec<Option<Arc<RwLock<Phrase>>>>;
     fn color (&self) -> ItemColor;
 
