@@ -9,7 +9,6 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerApp<Tui> {
             metronome: false,
             transport: jack.read().unwrap().transport(),
             jack:      jack.clone(),
-            clock:     Arc::new(Clock::from(Instant::default())),
             focused:   false,
             focus:     TransportViewFocus::PlayPause,
             size:      Measure::new(),
@@ -246,22 +245,105 @@ impl<E: Engine> HasPhrases for SequencerView<E> {
 }
 
 impl<E: Engine> HasMidiBuffer for SequencerView<E> {
+     fn midi_buffer (&self) -> &Vec<Vec<Vec<u8>>> {
+         todo!()
+     }
+     fn midi_buffer_mut (&self) -> &mut Vec<Vec<Vec<u8>>> {
+         todo!()
+     }
+     fn reset (&self) -> bool {
+         todo!()
+     }
+     fn reset_mut (&mut self) -> &mut bool {
+         todo!()
+     }
 }
 
 impl<E: Engine> HasPhrase for SequencerView<E> {
+     fn phrase (&self) -> &Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
+         todo!()
+     }
+     fn phrase_mut (&self) -> &mut Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
+         todo!()
+     }
+     fn next_phrase (&self) -> &Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
+         todo!()
+     }
+     fn next_phrase_mut (&mut self) -> &mut Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
+         todo!()
+     }
 }
 
 impl<E: Engine> MidiInputApi for SequencerView<E> {
+     fn midi_ins(&self) -> &Vec<Port<jack::MidiIn>> {
+         todo!()
+     }
+     fn midi_ins_mut(&self) -> &mut Vec<Port<jack::MidiIn>> {
+         todo!()
+     }
+     fn recording(&self) -> bool {
+         todo!()
+     }
+     fn recording_mut(&mut self) -> &mut bool {
+         todo!()
+     }
+     fn monitoring(&self) -> bool {
+         todo!()
+     }
+     fn monitoring_mut(&mut self) -> &mut bool {
+         todo!()
+     }
+     fn overdub(&self) -> bool {
+         todo!()
+     }
+     fn overdub_mut(&mut self) -> &mut bool {
+         todo!()
+     }
+     fn notes_in(&self) -> &Arc<RwLock<[bool; 128]>> {
+         todo!()
+     }
 }
 
 impl<E: Engine> MidiOutputApi for SequencerView<E> {
+     fn midi_outs (&self) -> &Vec<Port<jack::MidiOut>> {
+         todo!()
+     }
+     fn midi_outs_mut (&mut self) -> &mut Vec<Port<jack::MidiOut>> {
+         todo!()
+     }
+     fn midi_note (&mut self) -> &mut Vec<u8> {
+         todo!()
+     }
+     fn notes_out (&self) -> &Arc<RwLock<[bool; 128]>> {
+         todo!()
+     }
 }
 
 impl<E: Engine> ClockApi for SequencerView<E> {
+     fn timebase (&self) -> &Arc<Timebase> {
+         todo!()
+     }
+     fn quant (&self) -> &Quantize {
+         todo!()
+     }
+     fn sync (&self) -> &LaunchSync {
+         todo!()
+     }
 }
 
 impl<E: Engine> PlayheadApi for SequencerView<E> {
+     fn current(&self) -> &Instant {
+         todo!()
+     }
+     fn transport(&self) -> &Transport {
+         todo!()
+     }
+     fn playing(&self) -> &RwLock<Option<TransportState>> {
+         todo!()
+     }
+     fn started(&self) -> &RwLock<Option<(usize, usize)>> {
+         todo!()
+     }
 }
 
-impl<E: Engine> PlayerApi for SequencerView<E> {
-}
+impl<E: Engine> PlayerApi for SequencerView<E> {}

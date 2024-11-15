@@ -8,7 +8,6 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for TransportApp<Tui> {
             metronome: false,
             transport: jack.read().unwrap().transport(),
             jack:      jack.clone(),
-            clock:     Arc::new(Clock::from(Instant::default())),
             focused:   false,
             focus:     TransportViewFocus::PlayPause,
             size:      Measure::new(),
@@ -57,39 +56,40 @@ impl InputToCommand<Tui, TransportApp<Tui>> for TransportCommand {
         use KeyCode::Char;
         use AppViewFocus::Content;
         use ClockCommand::{SetBpm, SetQuant, SetSync};
-        use TransportViewFocus::{Bpm, Quant, Sync, PlayPause, Clock};
-        let clock = app.app.clock();
+        use TransportViewFocus as Focus;
+        use TransportCommand::{Clock, Playhead};
+        let timebase = app.app.timebase();
         Some(match input.event() {
             key!(Char('.')) => match app.focused() {
-                Content(Bpm)       => SetBpm(clock.timebase().bpm.get() + 1.0),
-                Content(Quant)     => SetQuant(next_note_length(clock.quant.get()as usize)as f64),
-                Content(Sync)      => SetSync(next_note_length(clock.sync.get()as usize)as f64+1.),
-                Content(PlayPause) => {todo!()},
-                Content(Clock)     => {todo!()},
+                Content(Focus::Bpm)       => Clock(SetBpm(timebase.bpm.get() + 1.0)),
+                Content(Focus::Quant)     => Clock(SetQuant(next_note_length(app.app.quant().get()as usize)as f64)),
+                Content(Focus::Sync)      => Clock(SetSync(next_note_length(app.app.sync().get()as usize)as f64+1.)),
+                Content(Focus::PlayPause) => Playhead(todo!()),
+                Content(Focus::Clock)     => Playhead(todo!()),
                 _ => {todo!()}
             },
             key!(KeyCode::Char(',')) => match app.focused() {
-                Content(Bpm)       => SetBpm(clock.timebase().bpm.get() - 1.0),
-                Content(Quant)     => SetQuant(prev_note_length(clock.quant.get()as usize)as f64),
-                Content(Sync)      => SetSync(prev_note_length(clock.sync.get()as usize)as f64+1.),
-                Content(PlayPause) => {todo!()},
-                Content(Clock)     => {todo!()}
+                Content(Focus::Bpm)       => Clock(SetBpm(timebase.bpm.get() - 1.0)),
+                Content(Focus::Quant)     => Clock(SetQuant(prev_note_length(app.app.quant().get()as usize)as f64)),
+                Content(Focus::Sync)      => Clock(SetSync(prev_note_length(app.app.sync().get()as usize)as f64+1.)),
+                Content(Focus::PlayPause) => Playhead(todo!()),
+                Content(Focus::Clock)     => Playhead(todo!()),
                 _ => {todo!()}
             },
             key!(KeyCode::Char('>')) => match app.focused() {
-                Content(Bpm)       => SetBpm(clock.timebase().bpm.get() + 0.001),
-                Content(Quant)     => SetQuant(next_note_length(clock.quant.get()as usize)as f64),
-                Content(Sync)      => SetSync(next_note_length(clock.sync.get()as usize)as f64+1.),
-                Content(PlayPause) => {todo!()},
-                Content(Clock)     => {todo!()}
+                Content(Focus::Bpm)       => Clock(SetBpm(timebase.bpm.get() + 0.001)),
+                Content(Focus::Quant)     => Clock(SetQuant(next_note_length(app.app.quant().get()as usize)as f64)),
+                Content(Focus::Sync)      => Clock(SetSync(next_note_length(app.app.sync().get()as usize)as f64+1.)),
+                Content(Focus::PlayPause) => Playhead(todo!()),
+                Content(Focus::Clock)     => Playhead(todo!()),
                 _ => {todo!()}
             },
             key!(KeyCode::Char('<')) => match app.focused() {
-                Content(Bpm)       => SetBpm(clock.timebase().bpm.get() - 0.001),
-                Content(Quant)     => SetQuant(prev_note_length(clock.quant.get()as usize)as f64),
-                Content(Sync)      => SetSync(prev_note_length(clock.sync.get()as usize)as f64+1.),
-                Content(PlayPause) => {todo!()},
-                Content(Clock)     => {todo!()}
+                Content(Focus::Bpm)       => Clock(SetBpm(timebase.bpm.get() - 0.001)),
+                Content(Focus::Quant)     => Clock(SetQuant(prev_note_length(app.app.quant().get()as usize)as f64)),
+                Content(Focus::Sync)      => Clock(SetSync(prev_note_length(app.app.sync().get()as usize)as f64+1.)),
+                Content(Focus::PlayPause) => Playhead(todo!()),
+                Content(Focus::Clock)     => Playhead(todo!()),
                 _ => {todo!()}
             },
             _ => return None
@@ -310,8 +310,8 @@ impl<E: Engine> HasJack for TransportView<E> {
 }
 
 impl<E: Engine> ClockApi for TransportView<E> {
-    fn current (&self) -> &Instant {
-        &self.current
+    fn timebase (&self) -> &Arc<Timebase> {
+        &self.current.timebase
     }
     fn quant (&self) -> &Quantize {
         &self.quant
@@ -322,6 +322,18 @@ impl<E: Engine> ClockApi for TransportView<E> {
 }
 
 impl<E: Engine> PlayheadApi for TransportView<E> {
+    fn current (&self) -> &Instant {
+        &self.current
+    }
+    fn transport (&self) -> &jack::Transport {
+        &self.transport
+    }
+    fn playing (&self) -> &RwLock<Option<TransportState>> {
+        &self.playing
+    }
+    fn started (&self) -> &RwLock<Option<(usize, usize)>> {
+        &self.started
+    }
 }
 
 impl<E: Engine> std::fmt::Debug for TransportView<E> {

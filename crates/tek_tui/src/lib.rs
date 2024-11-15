@@ -21,8 +21,6 @@ submod! {
     //tui_plugin_vst2
     //tui_plugin_vst3
     tui_pool
-    tui_pool_length
-    tui_pool_rename
     //tui_sampler    // TODO
     //tui_sampler_cmd
     tui_sequencer

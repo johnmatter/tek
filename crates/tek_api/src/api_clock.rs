@@ -19,16 +19,13 @@ impl<T: ClockApi> Command<T> for ClockCommand {
 }
 
 pub trait ClockApi: Send + Sync {
-    /// Current moment in time
-    fn current (&self) -> &Instant;
+    /// Temporal resolution in all units
+    fn timebase (&self) -> &Arc<Timebase>;
     /// Note quantization factor
-    fn quant   (&self) -> &Quantize;
+    fn quant (&self) -> &Quantize;
     /// Launch quantization factor
-    fn sync    (&self) -> &LaunchSync;
+    fn sync (&self) -> &LaunchSync;
 
-    fn timebase (&self) -> &Arc<Timebase> {
-        &self.current().timebase
-    }
     fn sr (&self) -> &SampleRate {
         &self.timebase().sr
     }

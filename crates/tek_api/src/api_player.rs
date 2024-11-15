@@ -27,7 +27,7 @@ pub trait HasMidiBuffer {
     }
 }
 
-pub trait HasPhrase: ClockApi + PlayheadApi + HasMidiBuffer {
+pub trait HasPhrase: PlayheadApi + HasMidiBuffer {
     fn phrase (&self)
         -> &Option<(Instant, Option<Arc<RwLock<Phrase>>>)>;
     fn phrase_mut (&self)
