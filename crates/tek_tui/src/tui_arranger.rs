@@ -3,17 +3,15 @@ use crate::*;
 impl TryFrom<&Arc<RwLock<JackClient>>> for ArrangerApp<Tui> {
     type Error = Box<dyn std::error::Error>;
     fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
-        Ok(Self::new(ArrangerModel {
+        Ok(Self::new(ArrangerView {
             name:      Arc::new(RwLock::new(String::new())),
             phrases:   vec![],
             scenes:    vec![],
             tracks:    vec![],
-            transport: TransportModel {
-                metronome: false,
-                transport: jack.read().unwrap().transport(),
-                clock:     Arc::new(Clock::from(Instant::default())),
-                jack:      jack.clone(),
-            },
+            metronome: false,
+            transport: jack.read().unwrap().transport(),
+            clock:     Arc::new(Clock::from(Instant::default())),
+            jack:      jack.clone(),
         }.into(), None, None))
     }
 }
@@ -24,6 +22,12 @@ pub type ArrangerApp<E: Engine> = AppView<
     ArrangerAppCommand,
     ArrangerStatusBar
 >;
+
+impl Audio for ArrangerApp {
+    fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
+        ArrangerRefAudio(self.app).process(client, scope)
+    }
+}
 
 /// Handle top-level events in standalone arranger.
 impl Handle<Tui> for ArrangerApp<Tui> {
@@ -39,10 +43,10 @@ pub enum ArrangerViewCommand {
     Scene(ArrangerSceneCommand),
     Track(ArrangerTrackCommand),
     Clip(ArrangerClipCommand),
-    Edit(ArrangerCommand),
     Select(ArrangerSelection),
     Zoom(usize),
-    Transport(TransportCommand),
+    Clock(ClockCommand),
+    Playhead(PlayheadCommand),
     Phrases(PhrasePoolViewCommand),
     Editor(PhraseEditorCommand),
     EditPhrase(Option<Arc<RwLock<Phrase>>>),
@@ -135,63 +139,63 @@ impl InputToCommand<Tui, ArrangerApp<Tui>> for ArrangerAppCommand {
 
                             key!(KeyCode::Char(',')) => match view.selected {
                                 ArrangerSelection::Mix        => Zoom(0),
-                                ArrangerSelection::Track(t)   => Edit(Model::Track(Track::Swap(t, t - 1))),
-                                ArrangerSelection::Scene(s)   => Edit(Model::Scene(Scene::Swap(s, s - 1))),
-                                ArrangerSelection::Clip(t, s) => Edit(Model::Clip(Clip::Set(t, s, None))),
+                                ArrangerSelection::Track(t)   => Track(Track::Swap(t, t - 1)),
+                                ArrangerSelection::Scene(s)   => Scene(Scene::Swap(s, s - 1)),
+                                ArrangerSelection::Clip(t, s) => Clip(Clip::Set(t, s, None)),
                             },
 
                             key!(KeyCode::Char('.')) => match view.selected {
                                 ArrangerSelection::Mix        => Zoom(0),
-                                ArrangerSelection::Track(t)   => Edit(Model::Track(Track::Swap(t, t + 1))),
-                                ArrangerSelection::Scene(s)   => Edit(Model::Scene(Scene::Swap(s, s + 1))),
-                                ArrangerSelection::Clip(t, s) => Edit(Model::Clip(Clip::Set(t, s, None))),
+                                ArrangerSelection::Track(t)   => Track(Track::Swap(t, t + 1)),
+                                ArrangerSelection::Scene(s)   => Scene(Scene::Swap(s, s + 1)),
+                                ArrangerSelection::Clip(t, s) => Clip(Clip::Set(t, s, None)),
                             },
 
                             key!(KeyCode::Char('<')) => match view.selected {
                                 ArrangerSelection::Mix        => Zoom(0),
-                                ArrangerSelection::Track(t)   => Edit(Model::Track(Track::Swap(t, t - 1))),
-                                ArrangerSelection::Scene(s)   => Edit(Model::Scene(Scene::Swap(s, s - 1))),
-                                ArrangerSelection::Clip(t, s) => Edit(Model::Clip(Clip::Set(t, s, None))),
+                                ArrangerSelection::Track(t)   => Track(Track::Swap(t, t - 1)),
+                                ArrangerSelection::Scene(s)   => Scene(Scene::Swap(s, s - 1)),
+                                ArrangerSelection::Clip(t, s) => Clip(Clip::Set(t, s, None)),
                             },
 
                             key!(KeyCode::Char('>')) => match view.selected {
                                 ArrangerSelection::Mix        => Zoom(0),
-                                ArrangerSelection::Track(t)   => Edit(Model::Track(Track::Swap(t, t + 1))),
-                                ArrangerSelection::Scene(s)   => Edit(Model::Scene(Scene::Swap(s, s + 1))),
-                                ArrangerSelection::Clip(t, s) => Edit(Model::Clip(Clip::Set(t, s, None))),
+                                ArrangerSelection::Track(t)   => Track(Track::Swap(t, t + 1)),
+                                ArrangerSelection::Scene(s)   => Scene(Scene::Swap(s, s + 1)),
+                                ArrangerSelection::Clip(t, s) => Clip(Clip::Set(t, s, None)),
                             },
 
                             key!(KeyCode::Enter) => match view.selected {
                                 ArrangerSelection::Mix        => return None,
                                 ArrangerSelection::Track(t)   => return None,
-                                ArrangerSelection::Scene(s)   => Edit(Model::Scene(Scene::Play(s))),
+                                ArrangerSelection::Scene(s)   => Scene(Scene::Play(s)),
                                 ArrangerSelection::Clip(t, s) => return None,
                             },
 
                             key!(KeyCode::Delete) => match view.selected {
                                 ArrangerSelection::Mix        => Edit(Model::Clear),
-                                ArrangerSelection::Track(t)   => Edit(Model::Track(Track::Delete(t))),
-                                ArrangerSelection::Scene(s)   => Edit(Model::Scene(Scene::Delete(s))),
-                                ArrangerSelection::Clip(t, s) => Edit(Model::Clip(Clip::Set(t, s, None))),
+                                ArrangerSelection::Track(t)   => Track(Track::Delete(t)),
+                                ArrangerSelection::Scene(s)   => Scene(Scene::Delete(s)),
+                                ArrangerSelection::Clip(t, s) => Clip(Clip::Set(t, s, None)),
                             },
 
-                            key!(KeyCode::Char('c')) => Edit(Model::Clip(Clip::RandomColor)),
+                            key!(KeyCode::Char('c')) => Clip(Clip::RandomColor),
 
                             key!(KeyCode::Char('s')) => match view.selected {
-                                ArrangerSelection::Clip(t, s) => Edit(Model::Clip(Clip::Set(t, s, None))),
+                                ArrangerSelection::Clip(t, s) => Clip(Clip::Set(t, s, None)),
                                 _ => return None,
                             },
 
                             key!(KeyCode::Char('g')) => match view.selected {
-                                ArrangerSelection::Clip(t, s) => Edit(Model::Clip(Clip::Get(t, s))),
+                                ArrangerSelection::Clip(t, s) => Clip(Clip::Get(t, s)),
                                 _ => return None,
                             },
 
-                            key!(Ctrl-KeyCode::Char('a')) => Edit(Model::Scene(Scene::Add)),
+                            key!(Ctrl-KeyCode::Char('a')) => Scene(Scene::Add),
 
-                            key!(Ctrl-KeyCode::Char('t')) => Edit(Model::Track(Track::Add)),
+                            key!(Ctrl-KeyCode::Char('t')) => Track(Track::Add),
 
-                            key!(KeyCode::Char('l'))      => Edit(Model::Clip(Clip::SetLoop(false))),
+                            key!(KeyCode::Char('l'))      => Clip(Clip::SetLoop(false)),
 
                             _ => return None
                         }
@@ -220,17 +224,15 @@ impl Command<ArrangerApp<Tui>> for ArrangerViewCommand {
     fn execute (self, state: &mut ArrangerApp<Tui>) -> Perhaps<Self> {
         use ArrangerViewCommand::*;
         match self {
-            Scene(cmd)         => { delegate(cmd, Scene,     &mut state.app) },
-            Track(cmd)         => { delegate(cmd, Track,     &mut state.app) },
-            Clip(cmd)          => { delegate(cmd, Clip,      &mut state.app) },
-            Phrases(cmd)       => { delegate(cmd, Phrases,   &mut state.app) },
-            Editor(cmd)        => { delegate(cmd, Editor,    &mut state.app) },
-            Transport(cmd)     => { delegate(cmd, Transport, &mut state.app) },
+            Scene(cmd)         => { delegate(cmd, Scene,    &mut state.app) },
+            Track(cmd)         => { delegate(cmd, Track,    &mut state.app) },
+            Clip(cmd)          => { delegate(cmd, Clip,     &mut state.app) },
+            Phrases(cmd)       => { delegate(cmd, Phrases,  &mut state.app) },
+            Editor(cmd)        => { delegate(cmd, Editor,   &mut state.app) },
+            Clock(cmd)         => { delegate(cmd, Clock,    &mut state.app) },
+            Playhead(cmd)      => { delegate(cmd, Playhead, &mut state.app) },
             Zoom(zoom)         => { todo!(); },
             Select(selected)   => { state.selected = selected; Ok(None) },
-            Edit(command)      => {
-                return Ok(command.execute(&mut state.model)?.map(ArrangerViewCommand::Edit))
-            },
             EditPhrase(phrase) => {
                 state.sequencer.editor.phrase = phrase.clone();
                 state.focus(ArrangerViewFocus::PhraseEditor);
@@ -1378,6 +1380,8 @@ pub struct ArrangerScene {
     pub color: ItemColor,
 }
 
+impl ArrangerSceneApi for ArrangerTrack {}
+
 #[derive(Debug)]
 pub struct ArrangerTrack {
     /// Name of track
@@ -1386,8 +1390,6 @@ pub struct ArrangerTrack {
     pub width:  usize,
     /// Identifying color of track
     pub color:  ItemColor,
-    /// The MIDI player for the track
-    pub player: MIDIPlayer
     /// Start time and phrase being played
     play_phrase:  Option<(Instant, Option<Arc<RwLock<Phrase>>>)>,
     /// Start time and next phrase
@@ -1413,3 +1415,5 @@ pub struct ArrangerTrack {
     /// Notes currently held at output
     notes_out:    Arc<RwLock<[bool; 128]>>,
 }
+
+impl ArrangerTrackApi for ArrangerTrack {}

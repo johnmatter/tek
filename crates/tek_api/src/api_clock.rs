@@ -18,7 +18,7 @@ impl<T: ClockApi> Command<T> for ClockCommand {
     }
 }
 
-pub trait ClockApi {
+pub trait ClockApi: Send + Sync {
     /// Current moment in time
     fn current (&self) -> &Instant;
     /// Note quantization factor

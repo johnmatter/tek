@@ -78,7 +78,6 @@ pub struct SequencerView<E: Engine> {
     current:      Instant,
     quant:        Quantize,
     sync:         LaunchSync,
-    clock:        Arc<Clock>,
     transport:    jack::Transport,
     metronome:    bool,
     phrases:      Vec<Arc<RwLock<Phrase>>>,

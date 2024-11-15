@@ -2698,15 +2698,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "tek_snd"
-version = "0.1.0"
-dependencies = [
- "livi",
- "tek_api",
- "tek_core",
-]
-
-[[package]]
 name = "tek_tui"
 version = "0.1.0"
 dependencies = [
@@ -2715,7 +2706,6 @@ dependencies = [
  "symphonia",
  "tek_api",
  "tek_core",
- "tek_snd",
  "vst",
  "wavers",
  "winit",

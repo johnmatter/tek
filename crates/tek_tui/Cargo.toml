@@ -6,7 +6,7 @@ version = "0.1.0"
 [dependencies]
 tek_core = { path = "../tek_core" }
 tek_api = { path = "../tek_api" }
-tek_snd = { path = "../tek_snd" }
+#tek_snd = { path = "../tek_snd" }
 
 livi = "0.7.4"
 suil-rs = { path = "../suil" }
