@@ -4,15 +4,17 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerApp<Tui> {
     type Error = Box<dyn std::error::Error>;
     fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
         let clock = Arc::new(Clock::from(Instant::default()));
-        Ok(Self::new(SequencerModel {
+        Ok(Self::new(SequencerView {
             phrases:   vec![],
-            player:    MIDIPlayer::new(jack, &clock, "preview")?,
-            transport: TransportModel {
-                metronome: false,
-                transport: jack.read().unwrap().transport(),
-                jack:      jack.clone(),
-                clock:     clock.clone()
-            },
+            metronome: false,
+            transport: jack.read().unwrap().transport(),
+            jack:      jack.clone(),
+            clock:     Arc::new(Clock::from(Instant::default())),
+            focused:   false,
+            focus:     TransportViewFocus::PlayPause,
+            size:      Measure::new(),
+            phrases:   PhrasePoolView::from(&model.phrases()),
+            editor:    PhraseEditor::new(),
         }.into(), None, None))
     }
 }
@@ -69,6 +71,26 @@ impl InputToCommand<Tui, SequencerApp<Tui>> for SequencerAppCommand {
     }
 }
 
+impl Command<SequencerApp<Tui>> for SequencerAppCommand {
+    fn execute (self, state: &mut SequencerApp<Tui>) -> Perhaps<Self> {
+        use AppViewCommand::*;
+        match self {
+            Focus(cmd)     => delegate(cmd, Focus, state),
+            App(cmd)       => delegate(cmd, App,   state),
+        }
+    }
+}
+
+impl Command<SequencerApp<Tui>> for SequencerViewCommand {
+    fn execute (self, state: &mut SequencerApp<Tui>) -> Perhaps<Self> {
+        use SequencerViewCommand::*;
+        match self {
+            Phrases(cmd)   => delegate(cmd, Phrases,   &mut state.phrases),
+            Editor(cmd)    => delegate(cmd, Editor,    &mut state.editor),
+            Transport(cmd) => delegate(cmd, Transport, &mut state.transport)
+        }
+    }
+}
 
 /// Root view for standalone `tek_sequencer`.
 pub struct SequencerView<E: Engine> {
@@ -129,18 +151,6 @@ pub enum SequencerStatusBar {
     PhraseEditor,
 }
 
-impl<E: Engine> From<SequencerModel> for SequencerView<E> {
-    fn from (model: SequencerModel) -> Self {
-        Self {
-            split:     20,
-            transport: TransportView::from(&model.transport()),
-            phrases:   PhrasePoolView::from(&model.phrases()),
-            editor:    PhraseEditor::new(),
-            model,
-        }
-    }
-}
-
 impl Content for SequencerView<Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
@@ -175,27 +185,6 @@ impl Content for SequencerStatusBar {
     fn content (&self) -> impl Widget<Engine = Tui> {
         todo!();
         ""
-    }
-}
-
-impl Command<SequencerApp<Tui>> for SequencerAppCommand {
-    fn execute (self, state: &mut SequencerApp<Tui>) -> Perhaps<Self> {
-        use AppViewCommand::*;
-        match self {
-            Focus(cmd)     => delegate(cmd, Focus, state),
-            App(cmd)       => delegate(cmd, App,   state),
-        }
-    }
-}
-
-impl Command<SequencerApp<Tui>> for SequencerViewCommand {
-    fn execute (self, state: &mut SequencerApp<Tui>) -> Perhaps<Self> {
-        use SequencerViewCommand::*;
-        match self {
-            Phrases(cmd)   => delegate(cmd, Phrases,   &mut state.phrases),
-            Editor(cmd)    => delegate(cmd, Editor,    &mut state.editor),
-            Transport(cmd) => delegate(cmd, Transport, &mut state.transport)
-        }
     }
 }
 
@@ -241,13 +230,13 @@ impl FocusGrid for SequencerApp<Tui> {
     }
 }
 
-impl HasJack for SequencerView {
+impl<E: Engine> HasJack for SequencerView<E> {
     fn jack (&self) -> &Arc<RwLock<JackClient>> {
         self.transport.jack()
     }
 }
 
-impl HasPhrases for SequencerView {
+impl<E: Engine> HasPhrases for SequencerView<E> {
     fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>> {
         &self.phrases
     }
@@ -256,11 +245,23 @@ impl HasPhrases for SequencerView {
     }
 }
 
-impl HasPlayer for SequencerView {
-    fn player (&self) -> &MIDIPlayer {
-        &self.player
-    }
-    fn player_mut (&mut self) -> &mut MIDIPlayer {
-        &mut self.player
-    }
+impl<E: Engine> HasMidiBuffer for SequencerView<E> {
+}
+
+impl<E: Engine> HasPhrase for SequencerView<E> {
+}
+
+impl<E: Engine> MidiInputApi for SequencerView<E> {
+}
+
+impl<E: Engine> MidiOutputApi for SequencerView<E> {
+}
+
+impl<E: Engine> ClockApi for SequencerView<E> {
+}
+
+impl<E: Engine> PlayheadApi for SequencerView<E> {
+}
+
+impl<E: Engine> PlayerApi for SequencerView<E> {
 }

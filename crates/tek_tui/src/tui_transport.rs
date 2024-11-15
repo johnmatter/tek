@@ -119,19 +119,18 @@ impl Command<TransportApp<Tui>> for TransportAppCommand {
 
 impl Command<TransportApp<Tui>> for TransportCommand {
     fn execute (self, state: &mut TransportApp<Tui>) -> Perhaps<Self> {
+        use TransportCommand::{Clock, Playhead};
         use ClockCommand::{SetBpm, SetQuant, SetSync};
-        let clock = state.app.clock();
         Ok(Some(match self {
-            SetBpm(bpm)     => SetBpm(clock.timebase().bpm.set(bpm)),
-            SetQuant(quant) => SetQuant(clock.quant.set(quant)),
-            SetSync(sync)   => SetSync(clock.sync.set(sync)),
+            Clock(SetBpm(bpm))     => Clock(SetBpm(state.timebase().bpm.set(bpm))),
+            Clock(SetQuant(quant)) => Clock(SetQuant(state.quant().set(quant))),
+            Clock(SetSync(sync))   => Clock(SetSync(state.sync().set(sync))),
             _ => return Ok(None)
         }))
     }
 }
 
 /// Stores and displays time-related info.
-#[derive(Debug)]
 pub struct TransportView<E: Engine> {
     _engine:   PhantomData<E>,
     jack:      Arc<RwLock<JackClient>>,
@@ -152,21 +151,6 @@ pub struct TransportView<E: Engine> {
     focus:     TransportViewFocus,
     focused:   bool,
     size:      Measure<E>,
-}
-
-impl<E: Engine> ClockApi for TransportView<E> {
-    fn current (&self) -> &Instant {
-        &self.current
-    }
-    fn quant (&self) -> &Quantize {
-        &self.quant
-    }
-    fn sync (&self) -> &LaunchSync {
-        &self.sync
-    }
-}
-
-impl<E: Engine> PlayheadApi for TransportView<E> {
 }
 
 /// Which item of the transport toolbar is focused
@@ -319,19 +303,28 @@ impl FocusGrid for TransportApp<Tui> {
     }
 }
 
-impl HasJack for TransportView {
+impl<E: Engine> HasJack for TransportView<E> {
     fn jack (&self) -> &Arc<RwLock<JackClient>> {
         &self.jack
     }
 }
 
-impl HasClock for TransportView {
-    fn clock (&self) -> &Arc<Clock> {
-        &self.clock
+impl<E: Engine> ClockApi for TransportView<E> {
+    fn current (&self) -> &Instant {
+        &self.current
+    }
+    fn quant (&self) -> &Quantize {
+        &self.quant
+    }
+    fn sync (&self) -> &LaunchSync {
+        &self.sync
     }
 }
 
-impl std::fmt::Debug for TransportView {
+impl<E: Engine> PlayheadApi for TransportView<E> {
+}
+
+impl<E: Engine> std::fmt::Debug for TransportView<E> {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), Error> {
         f.debug_struct("transport")
             .field("jack",      &self.jack)
