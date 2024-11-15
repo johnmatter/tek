@@ -10,11 +10,11 @@ pub enum ArrangerClipCommand {
     RandomColor,
 }
 
-impl<T: ArrangerApi> Command<T> for ArrangerClipCommand {
-    fn execute (self, state: &mut T) -> Perhaps<Self> {
-        match self {
-            _ => todo!()
-        }
-        Ok(None)
-    }
-}
+//impl<T: ArrangerApi> Command<T> for ArrangerClipCommand {
+    //fn execute (self, state: &mut T) -> Perhaps<Self> {
+        //match self {
+            //_ => todo!()
+        //}
+        //Ok(None)
+    //}
+//}

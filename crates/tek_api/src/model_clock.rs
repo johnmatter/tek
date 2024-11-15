@@ -28,6 +28,13 @@ impl ClockApi for Clock {
 }
 
 impl PlayheadApi for Clock {
+    fn playing (&self) -> &RwLock<Option<TransportState>> {
+        &self.playing
+    }
+    /// Global sample and usec at which playback started
+    fn started (&self) -> &RwLock<Option<(usize, usize)>> {
+        &self.started
+    }
 }
 
 impl From<Instant> for Clock {

@@ -1,5 +1,30 @@
 use crate::*;
 
+pub trait HasScenes<S: ArrangerSceneApi> {
+    fn scenes (&self) -> &Vec<S>;
+    fn scenes_mut (&mut self) -> &mut Vec<S>;
+
+    fn scene_default_name (&self) -> String {
+        format!("Scene {}", self.scenes().len() + 1)
+    }
+    fn scene_add (&mut self, name: Option<&str>, color: Option<ItemColor>)
+        -> Usually<&mut S>
+    {
+        let name = name.map_or_else(||self.scene_default_name(), |x|x.to_string());
+        let scene = ArrangerScene {
+            name:  Arc::new(name.into()),
+            clips: vec![None;self.tracks().len()],
+            color: color.unwrap_or_else(||ItemColor::random()),
+        };
+        self.scenes_mut().push(scene);
+        let index = self.scenes().len() - 1;
+        Ok(&mut self.scenes_mut()[index])
+    }
+    fn scene_del (&mut self, index: usize) {
+        self.scenes_mut().remove(index);
+    }
+}
+
 #[derive(Clone, Debug)]
 pub enum ArrangerSceneCommand {
     Add,
@@ -11,15 +36,15 @@ pub enum ArrangerSceneCommand {
     SetZoom(usize),
 }
 
-impl<T: ArrangerApi> Command<T> for ArrangerSceneCommand {
-    fn execute (self, state: &mut T) -> Perhaps<Self> {
-        match self {
-            Self::Delete(index) => { state.scene_del(index); },
-            _ => todo!()
-        }
-        Ok(None)
-    }
-}
+//impl<T: ArrangerApi> Command<T> for ArrangerSceneCommand {
+    //fn execute (self, state: &mut T) -> Perhaps<Self> {
+        //match self {
+            //Self::Delete(index) => { state.scene_del(index); },
+            //_ => todo!()
+        //}
+        //Ok(None)
+    //}
+//}
 
 pub trait ArrangerSceneApi: Sized {
     fn name  () -> Arc<RwLock<String>>;
