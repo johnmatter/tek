@@ -13,6 +13,8 @@ use std::fmt::Debug;
 
 submod! {
     tui_arranger
+    tui_arranger_track
+    tui_arranger_scene
     //tui_mixer      // TODO
     tui_phrase
     //tui_plugin     // TODO
@@ -24,9 +26,11 @@ submod! {
     //tui_sampler    // TODO
     //tui_sampler_cmd
     tui_sequencer
+    tui_sequencer_cmd
     tui_status
     tui_theme
     tui_transport
+    tui_transport_cmd
 }
 
 pub struct AppView<E, A, C, S>

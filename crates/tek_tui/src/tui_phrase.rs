@@ -27,22 +27,84 @@ pub struct PhraseEditor<E: Engine> {
     pub notes_out: Arc<RwLock<[bool; 128]>>,
     /// Current position of global playhead
     pub now:       Arc<Pulse>,
-    /// Width of notes area at last render
-    pub width:     AtomicUsize,
-    /// Height of notes area at last render
-    pub height:    AtomicUsize,
+    /// Width and height of notes area at last render
+    pub size:      Measure<E>
 }
 
-impl Content for PhraseEditor<Tui> {
+impl Widget for PhraseEditor<Tui> {
+    type Engine = Tui;
+    fn layout (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
+        PhraseEditorRef(&self, Default::default()).layout(to)
+    }
+    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
+        PhraseEditorRef(&self, Default::default()).render(to)
+    }
+}
+
+pub struct PhraseEditorRef<'a, T: PhraseEditorViewState>(pub &'a T);
+
+pub trait PhraseEditorViewState: Send + Sync {
+    fn focused (&self) -> bool;
+    fn entered (&self) -> bool;
+    fn keys (&self) -> &Buffer;
+    fn phrase (&self) -> &Option<Arc<RwLock<Phrase>>>;
+    fn buffer (&self) -> &BigBuffer;
+    fn note_len (&self) -> usize;
+    fn note_axis (&self) -> &RwLock<FixedAxis<usize>>;
+    fn time_axis (&self) -> &RwLock<ScaledAxis<usize>>;
+    fn size (&self) -> &Measure<Tui>;
+    fn now (&self) -> &Arc<Pulse>;
+}
+
+impl PhraseEditorViewState for PhraseEditor<Tui> {
+    fn focused (&self) -> bool {
+        &self.focused
+    }
+    fn entered (&self) -> bool {
+        &self.entered
+    }
+    fn keys (&self) -> &Buffer {
+        &self.keys
+    }
+    fn phrase (&self) -> &Option<Arc<RwLock<Phrase>>> {
+        &self.phrase
+    }
+    fn buffer (&self) -> &BigBuffer {
+        &self.buffer
+    }
+    fn note_len (&self) -> usize {
+        &self.note_len
+    }
+    fn note_axis (&self) -> &RwLock<FixedAxis<usize>> {
+        &self.note_axis
+    }
+    fn time_axis (&self) -> &RwLock<ScaledAxis<usize>> {
+        &self.time_axis
+    }
+    fn size (&self) -> &Measure<Tui> {
+        &self.size
+    }
+    fn now (&self) -> &Arc<Pulse> {
+        &self.now
+    }
+}
+
+impl<'a, T: PhraseEditorViewState> Content for PhraseEditorRef<'a, T> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
-        let Self { focused, entered, keys, phrase, buffer, note_len, .. } = self;
-        let FixedAxis {
-            start: note_start, point: note_point, clamp: note_clamp
-        } = *self.note_axis.read().unwrap();
-        let ScaledAxis {
-            start: time_start, point: time_point, clamp: time_clamp, scale: time_scale
-        } = *self.time_axis.read().unwrap();
+        let phrase    = self.0.phrase();
+        let size      = self.0.size();
+        let focused   = self.0.focused();
+        let entered   = self.0.entered();
+        let keys      = self.0.keys();
+        let buffer    = self.0.buffer();
+        let note_len  = self.0.note_len();
+        let note_axis = self.0.note_axis();
+        let time_axis = self.0.time_axis();
+        let FixedAxis  { start: note_start, point: note_point, clamp: note_clamp }
+            = *note_axis.read().unwrap();
+        let ScaledAxis { start: time_start, point: time_point, clamp: time_clamp, scale: time_scale }
+            = *time_axis.read().unwrap();
         //let color = Color::Rgb(0,255,0);
         //let color = phrase.as_ref().map(|p|p.read().unwrap().color.base.rgb).unwrap_or(color);
         let keys = CustomWidget::new(|to:[u16;2]|Ok(Some(to.clip_w(5))), move|to: &mut TuiOutput|{
@@ -59,9 +121,8 @@ impl Content for PhraseEditor<Tui> {
         let notes = CustomWidget::new(|to|Ok(Some(to)), move|to: &mut TuiOutput|{
             let area = to.area();
             let h = area.h() as usize;
-            self.height.store(h, Ordering::Relaxed);
-            self.width.store(area.w() as usize, Ordering::Relaxed);
-            let mut axis = self.note_axis.write().unwrap();
+            size.set_wh(area.w(), h);
+            let mut axis = note_axis.write().unwrap();
             if let Some(point) = axis.point {
                 if point.saturating_sub(axis.start) > (h * 2).saturating_sub(1) {
                     axis.start += 2;
@@ -84,11 +145,11 @@ impl Content for PhraseEditor<Tui> {
             })
         }).fill_x();
         let cursor = CustomWidget::new(|to|Ok(Some(to)), move|to: &mut TuiOutput|{
-            Ok(if *focused && *entered {
+            Ok(if focused && entered {
                 let area = to.area();
                 if let (Some(time), Some(note)) = (time_point, note_point) {
                     let x1 = area.x() + (time / time_scale) as u16;
-                    let x2 = x1 + (self.note_len / time_scale) as u16;
+                    let x2 = x1 + (note_len / time_scale) as u16;
                     let y = area.y() + note.saturating_sub(note_start) as u16 / 2;
                     let c = if note % 2 == 0 { "▀" } else { "▄" };
                     for x in x1..x2 {
@@ -103,7 +164,7 @@ impl Content for PhraseEditor<Tui> {
             |to:[u16;2]|Ok(Some(to.clip_h(1))),
             move|to: &mut TuiOutput|{
                 if let Some(_) = phrase {
-                    let now = self.now.get() as usize; // TODO FIXME: self.now % phrase.read().unwrap().length;
+                    let now = self.0.now().get() as usize; // TODO FIXME: self.now % phrase.read().unwrap().length;
                     let time_clamp = time_clamp
                         .expect("time_axis of sequencer expected to be clamped");
                     for x in 0..(time_clamp/time_scale).saturating_sub(time_start) {
@@ -119,32 +180,28 @@ impl Content for PhraseEditor<Tui> {
                 Ok(())
             }
         ).push_x(6).align_sw();
-        let border_color    = if *focused{Color::Rgb(100, 110, 40)}else{Color::Rgb(70,   80,  50)};
-        let title_color     = if *focused{Color::Rgb(150, 160, 90)}else{Color::Rgb(120, 130, 100)};
+        let border_color    = if focused{Color::Rgb(100, 110, 40)}else{Color::Rgb(70,   80,  50)};
+        let title_color     = if focused{Color::Rgb(150, 160, 90)}else{Color::Rgb(120, 130, 100)};
         let border          = Lozenge(Style::default().bg(Color::Rgb(40, 50, 30)).fg(border_color));
         let note_area       = lay!(notes, cursor).fill_x();
         let piano_roll      = row!(keys, note_area).fill_x();
         let content         = piano_roll.bg(Color::Rgb(40, 50, 30)).border(border);
         let content         = lay!(content, playhead);
-        let mut upper_left  = format!("[{}] Sequencer", if *entered {"■"} else {" "});
+        let mut upper_left  = format!("[{}] Sequencer", if entered {"■"} else {" "});
         if let Some(phrase) = phrase {
             upper_left = format!("{upper_left}: {}", phrase.read().unwrap().name);
         }
-        let mut lower_right = format!(
-            "┤{}x{}├",
-            self.width.load(Ordering::Relaxed),
-            self.height.load(Ordering::Relaxed),
-        );
+        let mut lower_right = format!("┤{}├", size.format());
         lower_right = format!("┤Zoom: {}├─{lower_right}", pulses_to_name(time_scale));
         //lower_right = format!("Zoom: {} (+{}:{}*{}|{})",
             //pulses_to_name(time_scale),
             //time_start, time_point.unwrap_or(0),
             //time_scale, time_clamp.unwrap_or(0),
         //);
-        if *focused && *entered {
+        if focused && entered {
             lower_right = format!("┤Note: {} {}├─{lower_right}",
-                self.note_axis.read().unwrap().point.unwrap(),
-                pulses_to_name(*note_len));
+                note_axis.read().unwrap().point.unwrap(),
+                pulses_to_name(note_len));
             //lower_right = format!("Note: {} (+{}:{}|{})  {upper_right}",
                 //pulses_to_name(*note_len),
                 //note_start,

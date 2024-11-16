@@ -3,6 +3,18 @@ use crate::*;
 pub trait HasTracks<T: ArrangerTrackApi>: Send + Sync {
     fn tracks (&self) -> &Vec<T>;
     fn tracks_mut (&mut self) -> &mut Vec<T>;
+}
+
+impl<T: ArrangerTrackApi> HasTracks<T> for Vec<T> {
+    fn tracks (&self) -> &Vec<T> {
+        self
+    }
+    fn tracks_mut (&mut self) -> &mut Vec<T> {
+        self
+    }
+}
+
+pub trait ArrangerTracksApi<T: ArrangerTrackApi>: HasTracks<T> {
     fn track_add (&mut self, name: Option<&str>, color: Option<ItemColor>)-> Usually<&mut T>;
     fn track_del (&mut self, index: usize);
     fn track_default_name (&self) -> String {
@@ -20,16 +32,6 @@ pub enum ArrangerTrackCommand {
     SetSize(usize),
     SetZoom(usize),
 }
-
-//impl<T: ArrangerApi> Command<T> for ArrangerTrackCommand {
-    //fn execute (self, state: &mut T) -> Perhaps<Self> {
-        //match self {
-            //Self::Delete(index) => { state.track_del(index); },
-            //_ => todo!()
-        //}
-        //Ok(None)
-    //}
-//}
 
 pub trait ArrangerTrackApi: PlayerApi + Send + Sync + Sized {
     /// Name of track

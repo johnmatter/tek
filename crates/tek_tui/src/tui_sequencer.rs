@@ -1,5 +1,12 @@
 use crate::*;
 
+pub type SequencerApp<E: Engine> = AppView<
+    E,
+    SequencerView<E>,
+    SequencerViewCommand,
+    SequencerStatusBar,
+>;
+
 impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerApp<Tui> {
     type Error = Box<dyn std::error::Error>;
     fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
@@ -12,82 +19,15 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerApp<Tui> {
             focused:   false,
             focus:     TransportViewFocus::PlayPause,
             size:      Measure::new(),
-            phrases:   PhrasePoolView::from(&model.phrases()),
+            phrases:   vec![],
             editor:    PhraseEditor::new(),
         }.into(), None, None))
     }
 }
 
-pub type SequencerApp<E: Engine> = AppView<
-    E,
-    SequencerView<E>,
-    SequencerViewCommand,
-    SequencerStatusBar,
->;
-
 impl Handle<Tui> for SequencerApp<Tui> {
     fn handle (&mut self, i: &TuiInput) -> Perhaps<bool> {
-        SequencerAppCommand::execute_with_state(self, i)
-    }
-}
-
-pub type SequencerAppCommand = AppViewCommand<SequencerViewCommand>;
-
-#[derive(Clone, Debug, PartialEq)]
-pub enum SequencerViewCommand {
-    Transport(TransportCommand),
-    Phrases(PhrasePoolViewCommand),
-    Editor(PhraseEditorCommand),
-}
-
-impl InputToCommand<Tui, SequencerApp<Tui>> for SequencerAppCommand {
-    fn input_to_command (state: &SequencerApp<Tui>, input: &TuiInput) -> Option<Self> {
-        use AppViewFocus::*;
-        use FocusCommand::*;
-        use SequencerViewCommand::*;
-        match input.event() {
-            key!(KeyCode::Tab)           => Some(Self::Focus(Next)),
-            key!(Shift-KeyCode::Tab)     => Some(Self::Focus(Prev)),
-            key!(KeyCode::BackTab)       => Some(Self::Focus(Prev)),
-            key!(Shift-KeyCode::BackTab) => Some(Self::Focus(Prev)),
-            key!(KeyCode::Up)            => Some(Self::Focus(Up)),
-            key!(KeyCode::Down)          => Some(Self::Focus(Down)),
-            key!(KeyCode::Left)          => Some(Self::Focus(Left)),
-            key!(KeyCode::Right)         => Some(Self::Focus(Right)),
-            _ => Some(Self::App(match state.focused() {
-                Content(SequencerFocus::Transport) =>
-                    TransportCommand::input_to_command(&state.transport, input)
-                        .map(Transport),
-                Content(SequencerFocus::PhrasePool) =>
-                    PhrasePoolViewCommand::input_to_command(&state.phrases, input)
-                        .map(Phrases),
-                Content(SequencerFocus::PhraseEditor) =>
-                    PhraseEditorCommand::input_to_command(&state.editor, input)
-                        .map(Editor),
-                _ => return None,
-            }))
-        }
-    }
-}
-
-impl Command<SequencerApp<Tui>> for SequencerAppCommand {
-    fn execute (self, state: &mut SequencerApp<Tui>) -> Perhaps<Self> {
-        use AppViewCommand::*;
-        match self {
-            Focus(cmd)     => delegate(cmd, Focus, state),
-            App(cmd)       => delegate(cmd, App,   state),
-        }
-    }
-}
-
-impl Command<SequencerApp<Tui>> for SequencerViewCommand {
-    fn execute (self, state: &mut SequencerApp<Tui>) -> Perhaps<Self> {
-        use SequencerViewCommand::*;
-        match self {
-            Phrases(cmd)   => delegate(cmd, Phrases,   &mut state.phrases),
-            Editor(cmd)    => delegate(cmd, Editor,    &mut state.editor),
-            Transport(cmd) => delegate(cmd, Transport, &mut state.transport)
-        }
+        SequencerCommand::execute_with_state(self, i)
     }
 }
 
@@ -154,7 +94,7 @@ impl Content for SequencerView<Tui> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
         col!(
-            self.transport,
+            widget(&TransportRefView(self)),
             Split::right(20,
                 widget(&self.phrases),
                 widget(&self.editor)
@@ -187,14 +127,11 @@ impl Content for SequencerStatusBar {
     }
 }
 
-impl FocusGrid for SequencerApp<Tui> {
+impl HasFocus for SequencerApp<Tui> {
     type Item = AppViewFocus<SequencerFocus>;
-    fn cursor (&self) -> (usize, usize) {
-        self.cursor
-    }
-    fn cursor_mut (&mut self) -> &mut (usize, usize) {
-        &mut self.cursor
-    }
+}
+
+impl FocusEnter for SequencerApp<Tui> {
     fn focus_enter (&mut self) {
         let focused = self.focused();
         if !self.entered {
@@ -208,14 +145,24 @@ impl FocusGrid for SequencerApp<Tui> {
             // TODO
         }
     }
-    fn entered (&self) -> Option<Self::Item> {
+    fn focus_entered (&self) -> Option<Self::Item> {
         if self.entered {
             Some(self.focused())
         } else {
             None
         }
     }
-    fn layout (&self) -> &[&[Self::Item]] {
+}
+
+impl FocusGrid for SequencerApp<Tui> {
+    type Item = AppViewFocus<SequencerFocus>;
+    fn focus_cursor (&self) -> (usize, usize) {
+        self.cursor
+    }
+    fn focus_cursor_mut (&mut self) -> &mut (usize, usize) {
+        &mut self.cursor
+    }
+    fn focus_layout (&self) -> &[&[Self::Item]] {
         use AppViewFocus::*;
         use SequencerFocus::*;
         &[
@@ -224,14 +171,14 @@ impl FocusGrid for SequencerApp<Tui> {
             &[Content(PhrasePool), Content(PhraseEditor)],
         ]
     }
-    fn update_focus (&mut self) {
+    fn focus_update (&mut self) {
         // TODO
     }
 }
 
 impl<E: Engine> HasJack for SequencerView<E> {
     fn jack (&self) -> &Arc<RwLock<JackClient>> {
-        self.transport.jack()
+        &self.jack
     }
 }
 
@@ -244,106 +191,121 @@ impl<E: Engine> HasPhrases for SequencerView<E> {
     }
 }
 
-impl<E: Engine> HasMidiBuffer for SequencerView<E> {
-     fn midi_buffer (&self) -> &Vec<Vec<Vec<u8>>> {
-         todo!()
-     }
-     fn midi_buffer_mut (&self) -> &mut Vec<Vec<Vec<u8>>> {
-         todo!()
-     }
-     fn reset (&self) -> bool {
-         todo!()
-     }
-     fn reset_mut (&mut self) -> &mut bool {
-         todo!()
-     }
-}
-
 impl<E: Engine> HasPhrase for SequencerView<E> {
-     fn phrase (&self) -> &Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
-         todo!()
-     }
-     fn phrase_mut (&self) -> &mut Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
-         todo!()
-     }
-     fn next_phrase (&self) -> &Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
-         todo!()
-     }
-     fn next_phrase_mut (&mut self) -> &mut Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
-         todo!()
-     }
+    fn reset (&self) -> bool {
+        self.reset
+    } 
+    fn reset_mut (&mut self) -> &mut bool {
+        &mut self.reset
+    } 
+    fn phrase (&self) -> &Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
+        todo!()
+    }
+    fn phrase_mut (&self) -> &mut Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
+        todo!()
+    }
+    fn next_phrase (&self) -> &Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
+        todo!()
+    }
+    fn next_phrase_mut (&mut self) -> &mut Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
+        todo!()
+    }
 }
 
 impl<E: Engine> MidiInputApi for SequencerView<E> {
-     fn midi_ins(&self) -> &Vec<Port<jack::MidiIn>> {
-         todo!()
-     }
-     fn midi_ins_mut(&self) -> &mut Vec<Port<jack::MidiIn>> {
-         todo!()
-     }
-     fn recording(&self) -> bool {
-         todo!()
-     }
-     fn recording_mut(&mut self) -> &mut bool {
-         todo!()
-     }
-     fn monitoring(&self) -> bool {
-         todo!()
-     }
-     fn monitoring_mut(&mut self) -> &mut bool {
-         todo!()
-     }
-     fn overdub(&self) -> bool {
-         todo!()
-     }
-     fn overdub_mut(&mut self) -> &mut bool {
-         todo!()
-     }
-     fn notes_in(&self) -> &Arc<RwLock<[bool; 128]>> {
-         todo!()
-     }
+    fn midi_ins(&self) -> &Vec<Port<jack::MidiIn>> {
+        todo!()
+    }
+    fn midi_ins_mut(&self) -> &mut Vec<Port<jack::MidiIn>> {
+        todo!()
+    }
+    fn recording(&self) -> bool {
+        todo!()
+    }
+    fn recording_mut(&mut self) -> &mut bool {
+        todo!()
+    }
+    fn monitoring(&self) -> bool {
+        todo!()
+    }
+    fn monitoring_mut(&mut self) -> &mut bool {
+        todo!()
+    }
+    fn overdub(&self) -> bool {
+        todo!()
+    }
+    fn overdub_mut(&mut self) -> &mut bool {
+        todo!()
+    }
+    fn notes_in(&self) -> &Arc<RwLock<[bool; 128]>> {
+        todo!()
+    }
 }
 
 impl<E: Engine> MidiOutputApi for SequencerView<E> {
-     fn midi_outs (&self) -> &Vec<Port<jack::MidiOut>> {
-         todo!()
-     }
-     fn midi_outs_mut (&mut self) -> &mut Vec<Port<jack::MidiOut>> {
-         todo!()
-     }
-     fn midi_note (&mut self) -> &mut Vec<u8> {
-         todo!()
-     }
-     fn notes_out (&self) -> &Arc<RwLock<[bool; 128]>> {
-         todo!()
-     }
+    fn midi_outs (&self) -> &Vec<Port<jack::MidiOut>> {
+        todo!()
+    }
+    fn midi_outs_mut (&mut self) -> &mut Vec<Port<jack::MidiOut>> {
+        todo!()
+    }
+    fn midi_note (&mut self) -> &mut Vec<u8> {
+        todo!()
+    }
+    fn notes_out (&self) -> &Arc<RwLock<[bool; 128]>> {
+        todo!()
+    }
 }
 
 impl<E: Engine> ClockApi for SequencerView<E> {
-     fn timebase (&self) -> &Arc<Timebase> {
-         todo!()
-     }
-     fn quant (&self) -> &Quantize {
-         todo!()
-     }
-     fn sync (&self) -> &LaunchSync {
-         todo!()
-     }
+    fn timebase (&self) -> &Arc<Timebase> {
+        todo!()
+    }
+    fn quant (&self) -> &Quantize {
+        todo!()
+    }
+    fn sync (&self) -> &LaunchSync {
+        todo!()
+    }
 }
 
 impl<E: Engine> PlayheadApi for SequencerView<E> {
-     fn current(&self) -> &Instant {
-         todo!()
-     }
-     fn transport(&self) -> &Transport {
-         todo!()
-     }
-     fn playing(&self) -> &RwLock<Option<TransportState>> {
-         todo!()
-     }
-     fn started(&self) -> &RwLock<Option<(usize, usize)>> {
-         todo!()
-     }
+    fn current(&self) -> &Instant {
+        todo!()
+    }
+    fn transport(&self) -> &Transport {
+        todo!()
+    }
+    fn playing(&self) -> &RwLock<Option<TransportState>> {
+        todo!()
+    }
+    fn started(&self) -> &RwLock<Option<(usize, usize)>> {
+        todo!()
+    }
 }
 
 impl<E: Engine> PlayerApi for SequencerView<E> {}
+
+impl TransportViewState for SequencerView<Tui> {
+    fn focus (&self) -> TransportViewFocus {
+        self.focus
+    }
+    fn focused (&self) -> bool {
+        self.focused
+    }
+    fn transport_state (&self) -> Option<TransportState> {
+        *self.playing().read().unwrap()
+    }
+    fn bpm_value (&self) -> f64 {
+        self.bpm().get()
+    }
+    fn sync_value (&self) -> f64 {
+        self.sync().get()
+    }
+    fn format_beat (&self) -> String {
+        self.current().format_beat()
+    }
+    fn format_msu (&self) -> String {
+        self.current().usec.format_msu()
+    }
+}

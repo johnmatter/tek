@@ -883,6 +883,7 @@ impl<E: Engine> Measure<E> {
     pub fn set_h (&self, h: impl Into<usize>) { self.2.store(h.into(), Ordering::Relaxed) }
     pub fn set_wh (&self, w: impl Into<usize>, h: impl Into<usize>) { self.set_w(w); self.set_h(h); }
     pub fn new () -> Self { Self(PhantomData::default(), 0.into(), 0.into()) }
+    pub fn format (&self) -> String { format!("{}x{}", self.w(), self.h()) }
 }
 
 impl<E: Engine> Widget for Measure<E> {

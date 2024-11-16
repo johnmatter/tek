@@ -1,5 +1,13 @@
 use crate::*;
 
+/// Root type of application.
+pub type TransportApp<E: Engine> = AppView<
+    E,
+    TransportView<E>,
+    AppViewCommand<TransportCommand>,
+    TransportStatusBar
+>;
+
 /// Create app state from JACK handle.
 impl TryFrom<&Arc<RwLock<JackClient>>> for TransportApp<Tui> {
     type Error = Box<dyn std::error::Error>;
@@ -12,121 +20,6 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for TransportApp<Tui> {
             focus:     TransportViewFocus::PlayPause,
             size:      Measure::new(),
         }.into(), None, None))
-    }
-}
-
-/// Root type of application.
-pub type TransportApp<E: Engine> = AppView<
-    E,
-    TransportView<E>,
-    TransportAppCommand,
-    TransportStatusBar
->;
-
-/// Handle input.
-impl Handle<Tui> for TransportApp<Tui> {
-    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        TransportAppCommand::execute_with_state(self, from)
-    }
-}
-
-pub type TransportAppCommand = AppViewCommand<TransportCommand>;
-
-#[derive(Clone, Debug)]
-pub enum TransportCommand {
-    Clock(ClockCommand),
-    Playhead(PlayheadCommand),
-}
-
-impl InputToCommand<Tui, TransportApp<Tui>> for TransportAppCommand {
-    fn input_to_command (app: &TransportApp<Tui>, input: &TuiInput) -> Option<Self> {
-        use KeyCode::{Left, Right};
-        use FocusCommand::{Prev, Next};
-        use AppViewCommand::{Focus, App};
-        Some(match input.event() {
-            key!(Left)  => Focus(Prev),
-            key!(Right) => Focus(Next),
-            _ => TransportCommand::input_to_command(app.app, input).map(App)
-        })
-    }
-}
-
-impl InputToCommand<Tui, TransportApp<Tui>> for TransportCommand {
-    fn input_to_command (app: &TransportApp<Tui>, input: &TuiInput) -> Option<Self> {
-        use KeyCode::Char;
-        use AppViewFocus::Content;
-        use ClockCommand::{SetBpm, SetQuant, SetSync};
-        use TransportViewFocus as Focus;
-        use TransportCommand::{Clock, Playhead};
-        let timebase = app.app.timebase();
-        Some(match input.event() {
-            key!(Char('.')) => match app.focused() {
-                Content(Focus::Bpm)       => Clock(SetBpm(timebase.bpm.get() + 1.0)),
-                Content(Focus::Quant)     => Clock(SetQuant(next_note_length(app.app.quant().get()as usize)as f64)),
-                Content(Focus::Sync)      => Clock(SetSync(next_note_length(app.app.sync().get()as usize)as f64+1.)),
-                Content(Focus::PlayPause) => Playhead(todo!()),
-                Content(Focus::Clock)     => Playhead(todo!()),
-                _ => {todo!()}
-            },
-            key!(KeyCode::Char(',')) => match app.focused() {
-                Content(Focus::Bpm)       => Clock(SetBpm(timebase.bpm.get() - 1.0)),
-                Content(Focus::Quant)     => Clock(SetQuant(prev_note_length(app.app.quant().get()as usize)as f64)),
-                Content(Focus::Sync)      => Clock(SetSync(prev_note_length(app.app.sync().get()as usize)as f64+1.)),
-                Content(Focus::PlayPause) => Playhead(todo!()),
-                Content(Focus::Clock)     => Playhead(todo!()),
-                _ => {todo!()}
-            },
-            key!(KeyCode::Char('>')) => match app.focused() {
-                Content(Focus::Bpm)       => Clock(SetBpm(timebase.bpm.get() + 0.001)),
-                Content(Focus::Quant)     => Clock(SetQuant(next_note_length(app.app.quant().get()as usize)as f64)),
-                Content(Focus::Sync)      => Clock(SetSync(next_note_length(app.app.sync().get()as usize)as f64+1.)),
-                Content(Focus::PlayPause) => Playhead(todo!()),
-                Content(Focus::Clock)     => Playhead(todo!()),
-                _ => {todo!()}
-            },
-            key!(KeyCode::Char('<')) => match app.focused() {
-                Content(Focus::Bpm)       => Clock(SetBpm(timebase.bpm.get() - 0.001)),
-                Content(Focus::Quant)     => Clock(SetQuant(prev_note_length(app.app.quant().get()as usize)as f64)),
-                Content(Focus::Sync)      => Clock(SetSync(prev_note_length(app.app.sync().get()as usize)as f64+1.)),
-                Content(Focus::PlayPause) => Playhead(todo!()),
-                Content(Focus::Clock)     => Playhead(todo!()),
-                _ => {todo!()}
-            },
-            _ => return None
-        })
-    }
-}
-
-impl Command<TransportApp<Tui>> for TransportAppCommand {
-    fn execute (self, state: &mut TransportApp<Tui>) -> Perhaps<Self> {
-        use AppViewCommand::{Focus, App};
-        use FocusCommand::{Next, Prev};
-        Ok(Some(match self {
-            App(command) => if let Some(undo) = TransportCommand::execute(command, state)? {
-                App(undo)
-            } else {
-                return Ok(None)
-            },
-            Focus(command) => Focus(match command {
-                Next => { todo!() },
-                Prev => { todo!() },
-                _    => { todo!() }
-            }),
-            _ => todo!()
-        }))
-    }
-}
-
-impl Command<TransportApp<Tui>> for TransportCommand {
-    fn execute (self, state: &mut TransportApp<Tui>) -> Perhaps<Self> {
-        use TransportCommand::{Clock, Playhead};
-        use ClockCommand::{SetBpm, SetQuant, SetSync};
-        Ok(Some(match self {
-            Clock(SetBpm(bpm))     => Clock(SetBpm(state.timebase().bpm.set(bpm))),
-            Clock(SetQuant(quant)) => Clock(SetQuant(state.quant().set(quant))),
-            Clock(SetSync(sync))   => Clock(SetSync(state.sync().set(sync))),
-            _ => return Ok(None)
-        }))
     }
 }
 
@@ -151,6 +44,15 @@ pub struct TransportView<E: Engine> {
     focus:     TransportViewFocus,
     focused:   bool,
     size:      Measure<E>,
+}
+
+impl<E: Engine> std::fmt::Debug for TransportView<E> {
+    fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
+        f.debug_struct("transport")
+            .field("jack",      &self.jack)
+            .field("metronome", &self.metronome)
+            .finish()
+    }
 }
 
 /// Which item of the transport toolbar is focused
@@ -195,13 +97,60 @@ impl TransportViewFocus {
 #[derive(Copy, Clone)]
 pub struct TransportStatusBar;
 
-impl Content for TransportView<Tui> {
+impl Widget for TransportView<Tui> {
+    type Engine = Tui;
+    fn layout (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
+        TransportRef(&self, Default::default()).layout(to)
+    }
+    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
+        TransportRef(&self, Default::default()).render(to)
+    }
+}
+
+pub struct TransportRef<'a, T: TransportViewState>(pub &'a T);
+
+pub trait TransportViewState: Send + Sync {
+    fn focus (&self) -> TransportViewFocus;
+    fn focused (&self) -> bool;
+    fn transport_state (&self) -> Option<TransportState>;
+    fn bpm_value (&self) -> f64;
+    fn sync_value (&self) -> f64;
+    fn format_beat (&self) -> String;
+    fn format_msu (&self) -> String;
+}
+
+impl<E: Engine> TransportViewState for TransportView<E> {
+    fn focus (&self) -> TransportViewFocus {
+        self.focus
+    }
+    fn focused (&self) -> bool {
+        self.focused
+    }
+    fn transport_state (&self) -> Option<TransportState> {
+        *self.playing().read().unwrap()
+    }
+    fn bpm_value (&self) -> f64 {
+        self.bpm().get()
+    }
+    fn sync_value (&self) -> f64 {
+        self.sync().get()
+    }
+    fn format_beat (&self) -> String {
+        self.current().format_beat()
+    }
+    fn format_msu (&self) -> String {
+        self.current().usec.format_msu()
+    }
+}
+
+impl<'a, T: TransportViewState> Content for TransportRef<'a, T> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
+        let state = self.0;
         lay!(
-            self.focus.wrap(self.focused, TransportViewFocus::PlayPause, &Styled(
+            state.focus().wrap(state.focused(), TransportViewFocus::PlayPause, &Styled(
                 None,
-                match *self.playing().read().unwrap() {
+                match state.transport_state() {
                     Some(TransportState::Rolling)  => "▶ PLAYING",
                     Some(TransportState::Starting) => "READY ...",
                     Some(TransportState::Stopped)  => "⏹ STOPPED",
@@ -210,21 +159,21 @@ impl Content for TransportView<Tui> {
             ).min_xy(11, 2).push_x(1)).align_x().fill_x(),
 
             row!(
-                self.focus.wrap(self.focused, TransportViewFocus::Bpm, &Outset::X(1u16, {
-                    let bpm = self.timebase().bpm.get();
+                state.focus().wrap(state.focused(), TransportViewFocus::Bpm, &Outset::X(1u16, {
+                    let bpm = state.bpm_value();
                     row! { "BPM ", format!("{}.{:03}", bpm as usize, (bpm * 1000.0) % 1000.0) }
                 })),
-                //let quant = self.focus.wrap(self.focused, TransportViewFocus::Quant, &Outset::X(1u16, row! {
-                    //"QUANT ", ppq_to_name(self.quant as usize)
+                //let quant = state.focus().wrap(state.focused(), TransportViewFocus::Quant, &Outset::X(1u16, row! {
+                    //"QUANT ", ppq_to_name(state.0.quant as usize)
                 //})),
-                self.focus.wrap(self.focused, TransportViewFocus::Sync, &Outset::X(1u16, row! {
-                    "SYNC ",  pulses_to_name(self.sync().get() as usize)
+                state.focus().wrap(state.focused(), TransportViewFocus::Sync, &Outset::X(1u16, row! {
+                    "SYNC ",  pulses_to_name(state.sync_value() as usize)
                 }))
             ).align_w().fill_x(),
 
-            self.focus.wrap(self.focused, TransportViewFocus::Clock, &{
-                let time1 = self.current().format_beat();
-                let time2 = self.current().usec.format_msu();
+            state.focus().wrap(state.focused(), TransportViewFocus::Clock, &{
+                let time1 = state.format_beat();
+                let time2 = state.format_msu();
                 row!("B" ,time1.as_str(), " T", time2.as_str()).outset_x(1)
             }).align_e().fill_x(),
 
@@ -234,7 +183,7 @@ impl Content for TransportView<Tui> {
 
 impl Audio for TransportView<Tui> {
     fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
-        self.model.process(client, scope)
+        PlayheadAudio(self).process(client, scope)
     }
 }
 
@@ -256,35 +205,35 @@ impl Content for TransportStatusBar {
     }
 }
 
-impl FocusGrid for TransportApp<Tui> {
+impl HasFocus for TransportApp<Tui> {
     type Item = AppViewFocus<TransportViewFocus>;
-    fn cursor (&self) -> (usize, usize) {
-        self.cursor
-    }
-    fn cursor_mut (&mut self) -> &mut (usize, usize) {
-        &mut self.cursor
-    }
+}
+
+impl FocusEnter for TransportApp<Tui> {
     fn focus_enter (&mut self) {
-        let focused = self.focused();
-        if !self.entered {
-            self.entered = true;
-            // TODO
-        }
+        self.entered = true;
     }
     fn focus_exit (&mut self) {
-        if self.entered {
-            self.entered = false;
-            // TODO
-        }
+        self.entered = false;
     }
-    fn entered (&self) -> Option<Self::Item> {
+    fn focus_entered (&self) -> Option<Self::Item> {
         if self.entered {
             Some(self.focused())
         } else {
             None
         }
     }
-    fn layout (&self) -> &[&[Self::Item]] {
+}
+
+impl FocusGrid for TransportApp<Tui> {
+    type Item = AppViewFocus<TransportViewFocus>;
+    fn focus_cursor (&self) -> (usize, usize) {
+        self.cursor
+    }
+    fn focus_cursor_mut (&mut self) -> &mut (usize, usize) {
+        &mut self.cursor
+    }
+    fn focus_layout (&self) -> &[&[Self::Item]] {
         use AppViewFocus::*;
         use TransportViewFocus::*;
         &[
@@ -298,7 +247,7 @@ impl FocusGrid for TransportApp<Tui> {
             ],
         ]
     }
-    fn update_focus (&mut self) {
+    fn focus_update (&mut self) {
         // TODO
     }
 }
@@ -333,16 +282,5 @@ impl<E: Engine> PlayheadApi for TransportView<E> {
     }
     fn started (&self) -> &RwLock<Option<(usize, usize)>> {
         &self.started
-    }
-}
-
-impl<E: Engine> std::fmt::Debug for TransportView<E> {
-    fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), Error> {
-        f.debug_struct("transport")
-            .field("jack",      &self.jack)
-            .field("transport", &"(JACK transport)")
-            .field("clock",     &self.clock)
-            .field("metronome", &self.metronome)
-            .finish()
     }
 }

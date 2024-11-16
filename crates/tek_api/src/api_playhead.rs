@@ -1,6 +1,6 @@
 use crate::*;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum PlayheadCommand {
     Play(Option<usize>),
     Pause(Option<usize>),
