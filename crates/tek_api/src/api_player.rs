@@ -1,6 +1,6 @@
 use crate::*;
 
-pub trait HasPlayer: HasJack {
+pub trait HasPlayer: JackApi {
     fn player (&self) -> &impl PlayerApi;
     fn player_mut (&mut self) -> &mut impl PlayerApi;
 }

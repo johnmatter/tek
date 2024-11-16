@@ -1,19 +1,28 @@
 use crate::*;
 
-pub type SequencerCommand = AppViewCommand<SequencerViewCommand>;
+impl Handle<Tui> for SequencerTui {
+    fn handle (&mut self, i: &TuiInput) -> Perhaps<bool> {
+        SequencerCommand::execute_with_state(self, i)
+    }
+}
 
 #[derive(Clone, Debug, PartialEq)]
-pub enum SequencerViewCommand {
-    Transport(TransportCommand),
+pub enum SequencerCommand {
+    Focus(FocusCommand),
+    Undo,
+    Redo,
+    Clear,
+    Clock(ClockCommand),
+    Playhead(PlayheadCommand),
     Phrases(PhrasePoolViewCommand),
     Editor(PhraseEditorCommand),
 }
 
-impl InputToCommand<Tui, SequencerApp<Tui>> for SequencerCommand {
-    fn input_to_command (state: &SequencerApp<Tui>, input: &TuiInput) -> Option<Self> {
+impl InputToCommand<Tui, SequencerTui> for SequencerCommand {
+    fn input_to_command (state: &SequencerTui, input: &TuiInput) -> Option<Self> {
         use AppViewFocus::*;
         use FocusCommand::*;
-        use SequencerViewCommand::*;
+        use SequencerCommand::*;
         match input.event() {
             key!(KeyCode::Tab)           => Some(Self::Focus(Next)),
             key!(Shift-KeyCode::Tab)     => Some(Self::Focus(Prev)),
@@ -39,8 +48,8 @@ impl InputToCommand<Tui, SequencerApp<Tui>> for SequencerCommand {
     }
 }
 
-impl Command<SequencerApp<Tui>> for SequencerCommand {
-    fn execute (self, state: &mut SequencerApp<Tui>) -> Perhaps<Self> {
+impl Command<SequencerTui> for SequencerCommand {
+    fn execute (self, state: &mut SequencerTui) -> Perhaps<Self> {
         use AppViewCommand::*;
         match self {
             Focus(cmd)     => delegate(cmd, Focus, state),
@@ -49,9 +58,9 @@ impl Command<SequencerApp<Tui>> for SequencerCommand {
     }
 }
 
-impl Command<SequencerApp<Tui>> for SequencerViewCommand {
-    fn execute (self, state: &mut SequencerApp<Tui>) -> Perhaps<Self> {
-        use SequencerViewCommand::*;
+impl Command<SequencerTui> for SequencerCommand {
+    fn execute (self, state: &mut SequencerTui) -> Perhaps<Self> {
+        use SequencerCommand::*;
         match self {
             Phrases(cmd)   => delegate(cmd, Phrases,   &mut state.phrases),
             Editor(cmd)    => delegate(cmd, Editor,    &mut state.editor),
@@ -60,7 +69,7 @@ impl Command<SequencerApp<Tui>> for SequencerViewCommand {
     }
 }
 
-impl TransportControl for SequencerApp<Tui> {
+impl TransportControl for SequencerTui {
     fn bpm (&self) -> &BeatsPerMinute {
         self.app.bpm()
     }

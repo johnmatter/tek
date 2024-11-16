@@ -34,14 +34,14 @@ pub struct PhraseEditor<E: Engine> {
 impl Widget for PhraseEditor<Tui> {
     type Engine = Tui;
     fn layout (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
-        PhraseEditorRef(&self, Default::default()).layout(to)
+        PhraseView(&self, Default::default()).layout(to)
     }
     fn render (&self, to: &mut TuiOutput) -> Usually<()> {
-        PhraseEditorRef(&self, Default::default()).render(to)
+        PhraseView(&self, Default::default()).render(to)
     }
 }
 
-pub struct PhraseEditorRef<'a, T: PhraseEditorViewState>(pub &'a T);
+pub struct PhraseView<'a, T: PhraseEditorViewState>(pub &'a T);
 
 pub trait PhraseEditorViewState: Send + Sync {
     fn focused (&self) -> bool;
@@ -89,7 +89,7 @@ impl PhraseEditorViewState for PhraseEditor<Tui> {
     }
 }
 
-impl<'a, T: PhraseEditorViewState> Content for PhraseEditorRef<'a, T> {
+impl<'a, T: PhraseEditorViewState> Content for PhraseView<'a, T> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
         let phrase    = self.0.phrase();

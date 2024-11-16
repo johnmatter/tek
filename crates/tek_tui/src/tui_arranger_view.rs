@@ -29,7 +29,7 @@ impl Content for ArrangerView<Tui> {
     fn content (&self) -> impl Widget<Engine = Tui> {
         Split::up(
             1,
-            widget(&TransportRef(self)),
+            widget(&TransportView(self)),
             Split::down(
                 self.splits[0],
                 lay!(
@@ -45,20 +45,20 @@ impl Content for ArrangerView<Tui> {
                         .grow_y(1)
                         .border(Lozenge(Style::default()
                             .bg(TuiTheme::border_bg())
-                            .fg(TuiTheme::border_fg(self.focused)))),
+                            .fg(TuiTheme::border_fg(self.focused() == ArrangerFocus::Arranger)))),
                     widget(&self.size),
                     widget(&format!("[{}] Arranger", if self.entered {
                         "■"
                     } else {
                         " "
                     }))
-                        .fg(TuiTheme::title_fg(self.focused))
+                        .fg(TuiTheme::title_fg(self.focused() == ArrangerFocus::Arranger))
                         .push_x(1),
                 ),
                 Split::right(
                     self.splits[1],
                     widget(&self.phrases),
-                    widget(&PhraseEditorRef(self)),
+                    widget(&PhraseView(self)),
                 )
             )
         )

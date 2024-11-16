@@ -14,6 +14,7 @@ pub enum ArrangerFocus {
 }
 
 impl FocusEnter for ArrangerApp<Tui> {
+    type Item = AppViewFocus<ArrangerFocus>;
     fn focus_enter (&mut self) {
         use AppViewFocus::*;
         use ArrangerFocus::*;

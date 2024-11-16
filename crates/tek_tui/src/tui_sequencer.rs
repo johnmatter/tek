@@ -1,13 +1,6 @@
 use crate::*;
 
-pub type SequencerApp<E: Engine> = AppView<
-    E,
-    SequencerView<E>,
-    SequencerViewCommand,
-    SequencerStatusBar,
->;
-
-impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerApp<Tui> {
+impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
     type Error = Box<dyn std::error::Error>;
     fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
         let clock = Arc::new(Clock::from(Instant::default()));
@@ -25,14 +18,8 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerApp<Tui> {
     }
 }
 
-impl Handle<Tui> for SequencerApp<Tui> {
-    fn handle (&mut self, i: &TuiInput) -> Perhaps<bool> {
-        SequencerCommand::execute_with_state(self, i)
-    }
-}
-
 /// Root view for standalone `tek_sequencer`.
-pub struct SequencerView<E: Engine> {
+pub struct SequencerTui {
     jack:         Arc<RwLock<JackClient>>,
     playing:      RwLock<Option<TransportState>>,
     started:      RwLock<Option<(usize, usize)>>,
@@ -43,7 +30,6 @@ pub struct SequencerView<E: Engine> {
     metronome:    bool,
     phrases:      Vec<Arc<RwLock<Phrase>>>,
     view_phrase:  usize,
-    editor:       PhraseEditor<E>,
     split:        u16,
     /// Start time and phrase being played
     play_phrase:  Option<(Instant, Option<Arc<RwLock<Phrase>>>)>,
@@ -90,7 +76,7 @@ pub enum SequencerStatusBar {
     PhraseEditor,
 }
 
-impl Content for SequencerView<Tui> {
+impl Content for SequencerTui {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
         col!(
@@ -103,7 +89,7 @@ impl Content for SequencerView<Tui> {
     }
 }
 
-impl<E: Engine> Audio for SequencerView<E> {
+impl Audio for SequencerTui {
     fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
         self.model.process(client, scope)
     }
@@ -127,11 +113,11 @@ impl Content for SequencerStatusBar {
     }
 }
 
-impl HasFocus for SequencerApp<Tui> {
+impl HasFocus for SequencerTui {
     type Item = AppViewFocus<SequencerFocus>;
 }
 
-impl FocusEnter for SequencerApp<Tui> {
+impl FocusEnter for SequencerTui {
     fn focus_enter (&mut self) {
         let focused = self.focused();
         if !self.entered {
@@ -154,7 +140,7 @@ impl FocusEnter for SequencerApp<Tui> {
     }
 }
 
-impl FocusGrid for SequencerApp<Tui> {
+impl FocusGrid for SequencerTui {
     type Item = AppViewFocus<SequencerFocus>;
     fn focus_cursor (&self) -> (usize, usize) {
         self.cursor
@@ -176,13 +162,13 @@ impl FocusGrid for SequencerApp<Tui> {
     }
 }
 
-impl<E: Engine> HasJack for SequencerView<E> {
+impl JackApi for SequencerTui {
     fn jack (&self) -> &Arc<RwLock<JackClient>> {
         &self.jack
     }
 }
 
-impl<E: Engine> HasPhrases for SequencerView<E> {
+impl HasPhrases for SequencerTui {
     fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>> {
         &self.phrases
     }
@@ -191,7 +177,7 @@ impl<E: Engine> HasPhrases for SequencerView<E> {
     }
 }
 
-impl<E: Engine> HasPhrase for SequencerView<E> {
+impl HasPhrase for SequencerTui {
     fn reset (&self) -> bool {
         self.reset
     } 
@@ -212,7 +198,7 @@ impl<E: Engine> HasPhrase for SequencerView<E> {
     }
 }
 
-impl<E: Engine> MidiInputApi for SequencerView<E> {
+impl MidiInputApi for SequencerTui {
     fn midi_ins(&self) -> &Vec<Port<jack::MidiIn>> {
         todo!()
     }
@@ -242,7 +228,7 @@ impl<E: Engine> MidiInputApi for SequencerView<E> {
     }
 }
 
-impl<E: Engine> MidiOutputApi for SequencerView<E> {
+impl MidiOutputApi for SequencerTui {
     fn midi_outs (&self) -> &Vec<Port<jack::MidiOut>> {
         todo!()
     }
@@ -257,7 +243,7 @@ impl<E: Engine> MidiOutputApi for SequencerView<E> {
     }
 }
 
-impl<E: Engine> ClockApi for SequencerView<E> {
+impl ClockApi for SequencerTui {
     fn timebase (&self) -> &Arc<Timebase> {
         todo!()
     }
@@ -269,7 +255,7 @@ impl<E: Engine> ClockApi for SequencerView<E> {
     }
 }
 
-impl<E: Engine> PlayheadApi for SequencerView<E> {
+impl PlayheadApi for SequencerTui {
     fn current(&self) -> &Instant {
         todo!()
     }
@@ -284,9 +270,9 @@ impl<E: Engine> PlayheadApi for SequencerView<E> {
     }
 }
 
-impl<E: Engine> PlayerApi for SequencerView<E> {}
+impl PlayerApi for SequencerTui {}
 
-impl TransportViewState for SequencerView<Tui> {
+impl TransportViewState for SequencerTui {
     fn focus (&self) -> TransportViewFocus {
         self.focus
     }

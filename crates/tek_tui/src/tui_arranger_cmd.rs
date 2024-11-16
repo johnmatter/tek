@@ -1,34 +1,34 @@
 use crate::*;
 
 /// Handle top-level events in standalone arranger.
-impl Handle<Tui> for ArrangerApp<Tui> {
+impl Handle<Tui> for ArrangerTui {
     fn handle (&mut self, i: &TuiInput) -> Perhaps<bool> {
-        ArrangerAppCommand::execute_with_state(self, i)
+        ArrangerCommand::execute_with_state(self, i)
     }
 }
 
-pub type ArrangerAppCommand = AppViewCommand<ArrangerViewCommand>;
-
 #[derive(Clone, Debug)]
-pub enum ArrangerViewCommand {
+pub enum ArrangerCommand {
+    Focus(FocusCommand),
+    Undo,
+    Redo,
     Clear,
+    Clock(ClockCommand),
+    Playhead(PlayheadCommand),
     Scene(ArrangerSceneCommand),
     Track(ArrangerTrackCommand),
     Clip(ArrangerClipCommand),
     Select(ArrangerSelection),
     Zoom(usize),
-    Clock(ClockCommand),
-    Playhead(PlayheadCommand),
     Phrases(PhrasePoolViewCommand),
     Editor(PhraseEditorCommand),
     EditPhrase(Option<Arc<RwLock<Phrase>>>),
 }
 
-impl InputToCommand<Tui, ArrangerApp<Tui>> for ArrangerAppCommand {
-    fn input_to_command (view: &ArrangerApp<Tui>, input: &TuiInput) -> Option<Self> {
-        use AppViewFocus::*;
+impl InputToCommand<Tui, ArrangerTui> for ArrangerCommand {
+    fn input_to_command (view: &ArrangerTui, input: &TuiInput) -> Option<Self> {
         use FocusCommand::*;
-        use ArrangerViewCommand::*;
+        use ArrangerCommand::*;
         Some(match input.event() {
             key!(KeyCode::Tab)           => Self::Focus(Next),
             key!(Shift-KeyCode::Tab)     => Self::Focus(Prev),
@@ -56,11 +56,11 @@ impl InputToCommand<Tui, ArrangerApp<Tui>> for ArrangerAppCommand {
                     }
                 },
                 Content(ArrangerFocus::PhraseEditor) => Editor(
-                    PhraseEditorCommand::input_to_command(&view.app.editor, input)?
+                    PhraseEditorCommand::input_to_command(&view.editor, input)?
                 ),
                 Content(ArrangerFocus::PhrasePool) => match input.event() {
                     key!(KeyCode::Char('e')) => EditPhrase(
-                        Some(view.app.phrase().clone())
+                        Some(view.phrase().clone())
                     ),
                     _ => Phrases(
                         PhrasePoolViewCommand::input_to_command(view, input)?
@@ -76,28 +76,28 @@ impl InputToCommand<Tui, ArrangerApp<Tui>> for ArrangerAppCommand {
                         _ => match input.event() {
                             // FIXME: boundary conditions
 
-                            key!(KeyCode::Up) => match view.app.selected {
+                            key!(KeyCode::Up) => match view.selected {
                                 Select::Mix        => return None,
                                 Select::Track(t)   => return None,
                                 Select::Scene(s)   => Select(Select::Scene(s - 1)),
                                 Select::Clip(t, s) => Select(Select::Clip(t, s - 1)),
                             },
 
-                            key!(KeyCode::Down)  => match view.app.selected {
+                            key!(KeyCode::Down)  => match view.selected {
                                 Select::Mix        => Select(Select::Scene(0)),
                                 Select::Track(t)   => Select(Select::Clip(t, 0)),
                                 Select::Scene(s)   => Select(Select::Scene(s + 1)),
                                 Select::Clip(t, s) => Select(Select::Clip(t, s + 1)),
                             },
 
-                            key!(KeyCode::Left)  => match view.app.selected {
+                            key!(KeyCode::Left)  => match view.selected {
                                 Select::Mix        => return None,
                                 Select::Track(t)   => Select(Select::Track(t - 1)),
                                 Select::Scene(s)   => return None,
                                 Select::Clip(t, s) => Select(Select::Clip(t - 1, s)),
                             },
 
-                            key!(KeyCode::Right) => match view.app.selected {
+                            key!(KeyCode::Right) => match view.selected {
                                 Select::Mix        => return None,
                                 Select::Track(t)   => Select(Select::Track(t + 1)),
                                 Select::Scene(s)   => Select(Select::Clip(0, s)),
@@ -114,42 +114,42 @@ impl InputToCommand<Tui, ArrangerApp<Tui>> for ArrangerAppCommand {
 
                             key!(KeyCode::Char('`')) => { todo!("toggle view mode") },
 
-                            key!(KeyCode::Char(',')) => match view.app.selected {
+                            key!(KeyCode::Char(',')) => match view.selected {
                                 Select::Mix        => Zoom(0),
                                 Select::Track(t)   => Track(Track::Swap(t, t - 1)),
                                 Select::Scene(s)   => Scene(Scene::Swap(s, s - 1)),
                                 Select::Clip(t, s) => Clip(Clip::Set(t, s, None)),
                             },
 
-                            key!(KeyCode::Char('.')) => match view.app.selected {
+                            key!(KeyCode::Char('.')) => match view.selected {
                                 Select::Mix        => Zoom(0),
                                 Select::Track(t)   => Track(Track::Swap(t, t + 1)),
                                 Select::Scene(s)   => Scene(Scene::Swap(s, s + 1)),
                                 Select::Clip(t, s) => Clip(Clip::Set(t, s, None)),
                             },
 
-                            key!(KeyCode::Char('<')) => match view.app.selected {
+                            key!(KeyCode::Char('<')) => match view.selected {
                                 Select::Mix        => Zoom(0),
                                 Select::Track(t)   => Track(Track::Swap(t, t - 1)),
                                 Select::Scene(s)   => Scene(Scene::Swap(s, s - 1)),
                                 Select::Clip(t, s) => Clip(Clip::Set(t, s, None)),
                             },
 
-                            key!(KeyCode::Char('>')) => match view.app.selected {
+                            key!(KeyCode::Char('>')) => match view.selected {
                                 Select::Mix        => Zoom(0),
                                 Select::Track(t)   => Track(Track::Swap(t, t + 1)),
                                 Select::Scene(s)   => Scene(Scene::Swap(s, s + 1)),
                                 Select::Clip(t, s) => Clip(Clip::Set(t, s, None)),
                             },
 
-                            key!(KeyCode::Enter) => match view.app.selected {
+                            key!(KeyCode::Enter) => match view.selected {
                                 Select::Mix        => return None,
                                 Select::Track(t)   => return None,
                                 Select::Scene(s)   => Scene(Scene::Play(s)),
                                 Select::Clip(t, s) => return None,
                             },
 
-                            key!(KeyCode::Delete) => match view.app.selected {
+                            key!(KeyCode::Delete) => match view.selected {
                                 Select::Mix        => Clear,
                                 Select::Track(t)   => Track(Track::Delete(t)),
                                 Select::Scene(s)   => Scene(Scene::Delete(s)),
@@ -158,12 +158,12 @@ impl InputToCommand<Tui, ArrangerApp<Tui>> for ArrangerAppCommand {
 
                             key!(KeyCode::Char('c')) => Clip(Clip::RandomColor),
 
-                            key!(KeyCode::Char('s')) => match view.app.selected {
+                            key!(KeyCode::Char('s')) => match view.selected {
                                 Select::Clip(t, s) => Clip(Clip::Set(t, s, None)),
                                 _ => return None,
                             },
 
-                            key!(KeyCode::Char('g')) => match view.app.selected {
+                            key!(KeyCode::Char('g')) => match view.selected {
                                 Select::Clip(t, s) => Clip(Clip::Get(t, s)),
                                 _ => return None,
                             },
@@ -183,9 +183,8 @@ impl InputToCommand<Tui, ArrangerApp<Tui>> for ArrangerAppCommand {
     }
 }
 
-impl Command<ArrangerApp<Tui>> for ArrangerAppCommand {
-    fn execute (self, state: &mut ArrangerApp<Tui>) -> Perhaps<Self> {
-        use AppViewCommand::*;
+impl Command<ArrangerTui> for ArrangerCommand {
+    fn execute (self, state: &mut ArrangerTui) -> Perhaps<Self> {
         let undo = match self {
             Focus(cmd) => { delegate(cmd, Focus, state) },
             App(cmd)   => { delegate(cmd, App,   state) }
@@ -197,17 +196,17 @@ impl Command<ArrangerApp<Tui>> for ArrangerAppCommand {
     }
 }
 
-impl Command<ArrangerApp<Tui>> for ArrangerViewCommand {
-    fn execute (self, state: &mut ArrangerApp<Tui>) -> Perhaps<Self> {
-        use ArrangerViewCommand::*;
+impl Command<ArrangerTui> for ArrangerCommand {
+    fn execute (self, state: &mut ArrangerTui) -> Perhaps<Self> {
+        use ArrangerCommand::*;
         match self {
-            Scene(cmd)         => { delegate(cmd, Scene,    &mut state.app) },
-            Track(cmd)         => { delegate(cmd, Track,    &mut state.app) },
-            Clip(cmd)          => { delegate(cmd, Clip,     &mut state.app) },
-            Phrases(cmd)       => { delegate(cmd, Phrases,  &mut state.app) },
-            Editor(cmd)        => { delegate(cmd, Editor,   &mut state.app) },
-            Clock(cmd)         => { delegate(cmd, Clock,    &mut state.app) },
-            Playhead(cmd)      => { delegate(cmd, Playhead, &mut state.app) },
+            Scene(cmd)         => { delegate(cmd, Scene,    &mut state) },
+            Track(cmd)         => { delegate(cmd, Track,    &mut state) },
+            Clip(cmd)          => { delegate(cmd, Clip,     &mut state) },
+            Phrases(cmd)       => { delegate(cmd, Phrases,  &mut state) },
+            Editor(cmd)        => { delegate(cmd, Editor,   &mut state) },
+            Clock(cmd)         => { delegate(cmd, Clock,    &mut state) },
+            Playhead(cmd)      => { delegate(cmd, Playhead, &mut state) },
             Zoom(zoom)         => { todo!(); },
             Select(selected)   => { state.selected = selected; Ok(None) },
             EditPhrase(phrase) => {
