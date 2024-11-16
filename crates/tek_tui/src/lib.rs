@@ -13,8 +13,14 @@ use std::fmt::Debug;
 
 submod! {
     tui_arranger
-    tui_arranger_track
+    tui_arranger_cmd
+    tui_arranger_focus
     tui_arranger_scene
+    tui_arranger_select
+    tui_arranger_status
+    tui_arranger_track
+    tui_arranger_view
+
     //tui_mixer      // TODO
     tui_phrase
     //tui_plugin     // TODO
