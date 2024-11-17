@@ -4,7 +4,7 @@ impl Content for SequencerTui {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
         col!(
-            widget(&TransportRefView(self)),
+            widget(&TransportView(self)),
             Split::right(20,
                 widget(&PhrasesView(self)),
                 widget(&PhraseView(self)),
@@ -44,7 +44,7 @@ impl PhrasesViewState for SequencerTui {
     fn entered (&self) -> bool {
         todo!()
     }
-    fn phrases (&self) -> Vec<()> {
+    fn phrases (&self) -> Vec<Arc<RwLock<Phrase>>> {
         todo!()
     }
     fn phrase (&self) -> usize {

@@ -13,7 +13,7 @@ impl Widget for PhrasesTui {
 pub trait PhrasesViewState {
     fn focused (&self) -> bool;
     fn entered (&self) -> bool;
-    fn phrases (&self) -> Vec<()>;
+    fn phrases (&self) -> Vec<Arc<RwLock<Phrase>>>;
     fn phrase (&self) -> usize;
     fn mode (&self) -> Option<&PhrasesMode>;
 }
@@ -25,7 +25,7 @@ impl PhrasesViewState for PhrasesTui {
     fn entered (&self) -> bool {
         todo!()
     }
-    fn phrases (&self) -> Vec<()> {
+    fn phrases (&self) -> Vec<Arc<RwLock<Phrase>>> {
         todo!()
     }
     fn phrase (&self) -> usize {
@@ -53,7 +53,7 @@ impl<'a, T: PhrasesViewState> Content for PhrasesView<'a, T> {
                 let mut length = PhraseLength::new(length, None);
                 if let Some(PhrasesMode::Length(phrase, new_length, focus)) = mode {
                     if focused && i == *phrase {
-                        length.pulses = new_length;
+                        length.pulses = *new_length;
                         length.focus  = Some(focus);
                     }
                 }
