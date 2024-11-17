@@ -45,6 +45,7 @@ impl HasFocus for TransportTui {
 }
 
 impl FocusEnter for TransportTui {
+    type Item = TransportFocus;
     fn focus_enter (&mut self) {
         self.entered = true;
     }

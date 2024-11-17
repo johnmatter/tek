@@ -83,8 +83,8 @@ impl Content for SequencerTui {
         col!(
             widget(&TransportRefView(self)),
             Split::right(20,
-                widget(&self.phrases),
-                widget(&self.editor)
+                widget(&PhrasesView(self)),
+                widget(&PhraseView(self)),
             ).min_y(20)
         )
     }

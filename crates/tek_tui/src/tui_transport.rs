@@ -19,7 +19,7 @@ pub struct TransportTui {
     metronome: bool,
     focus:     TransportFocus,
     focused:   bool,
-    size:      Measure<E>,
+    size:      Measure<Tui>,
 }
 
 /// Create app state from JACK handle.

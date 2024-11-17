@@ -49,9 +49,10 @@ impl Command<SequencerTui> for SequencerCommand {
         use SequencerCommand::*;
         match self {
             Focus(cmd)     => delegate(cmd, Focus, state),
-            Phrases(cmd)   => delegate(cmd, Phrases,   &mut state.phrases),
-            Editor(cmd)    => delegate(cmd, Editor,    &mut state.editor),
-            Transport(cmd) => delegate(cmd, Transport, &mut state.transport)
+            Phrases(cmd)   => delegate(cmd, Phrases,  &mut state.phrases),
+            Editor(cmd)    => delegate(cmd, Editor,   &mut state.editor),
+            Clock(cmd)     => delegate(cmd, Clock,    &mut state.transport),
+            Playhead(cmd)  => delegate(cmd, Playhead, &mut state.transport)
         }
     }
 }

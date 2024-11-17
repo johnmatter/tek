@@ -7,19 +7,13 @@ impl JackApi for ArrangerTui {
 }
 
 impl Audio for ArrangerTui {
-    fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
-        TracksAudio(
+    #[inline] fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
+        if TracksAudio(
             &mut self.app.tracks,
             &mut self.app.note_buf,
             &mut self.app.midi_buf,
             Default::default(),
-        ).process(client, scope)
-    }
-}
-
-impl Audio for ArrangerTui {
-    #[inline] fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
-        if self.process(client, scope) == Control::Quit {
+        ).process(client, scope) == Control::Quit {
             return Control::Quit
         }
         // FIXME: one of these per playing track

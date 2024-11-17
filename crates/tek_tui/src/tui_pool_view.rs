@@ -42,17 +42,17 @@ pub struct PhrasesView<'a, T: PhrasesViewState>(&'a T);
 impl<'a, T: PhrasesViewState> Content for PhrasesView<'a, T> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
-        let focused = self.focused();
-        let entered = self.entered();
-        let phrases = self.phrases();
-        let phrase  = self.phrase();
-        let mode    = self.mode();
+        let focused = self.0.focused();
+        let entered = self.0.entered();
+        let phrases = self.0.phrases();
+        let phrase  = self.0.phrase();
+        let mode    = self.0.mode();
         let content = col!(
             (i, phrase) in phrases.iter().enumerate() => Layers::new(|add|{
                 let Phrase { ref name, color, length, .. } = *phrase.read().unwrap();
                 let mut length = PhraseLength::new(length, None);
                 if let Some(PhrasesMode::Length(phrase, new_length, focus)) = mode {
-                    if *focused && i == phrase {
+                    if focused && i == phrase {
                         length.pulses = new_length;
                         length.focus  = Some(focus);
                     }
@@ -61,17 +61,17 @@ impl<'a, T: PhrasesViewState> Content for PhrasesView<'a, T> {
                 let row1     = lay!(format!(" {i}").align_w().fill_x(), length).fill_x();
                 let mut row2 = format!(" {name}");
                 if let Some(PhrasesMode::Rename(phrase, _)) = mode {
-                    if *focused && i == phrase { row2 = format!("{row2}▄"); }
+                    if focused && i == phrase { row2 = format!("{row2}▄"); }
                 };
                 let row2 = TuiStyle::bold(row2, true);
                 add(&col!(row1, row2).fill_x().bg(color.base.rgb))?;
-                Ok(if *focused && i == phrase { add(&CORNERS)?; })
+                Ok(if focused && i == phrase { add(&CORNERS)?; })
             })
         );
-        let border_color = if *focused {Color::Rgb(100, 110, 40)} else {Color::Rgb(70, 80, 50)};
+        let border_color = if focused {Color::Rgb(100, 110, 40)} else {Color::Rgb(70, 80, 50)};
         let border       = Lozenge(Style::default().bg(Color::Rgb(40, 50, 30)).fg(border_color));
         let content      = content.fill_xy().bg(Color::Rgb(28, 35, 25)).border(border);
-        let title_color  = if *focused {Color::Rgb(150, 160, 90)} else {Color::Rgb(120, 130, 100)};
+        let title_color  = if focused {Color::Rgb(150, 160, 90)} else {Color::Rgb(120, 130, 100)};
         let upper_left   = format!("[{}] Phrases", if entered {"■"} else {" "});
         let upper_right  = format!("({})", phrases.len());
         lay!(

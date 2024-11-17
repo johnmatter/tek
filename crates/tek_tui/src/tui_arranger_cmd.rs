@@ -21,7 +21,7 @@ pub enum ArrangerCommand {
     Select(ArrangerSelection),
     Zoom(usize),
     Phrases(PhrasePoolCommand),
-    Editor(PhraseEditorCommand),
+    Editor(PhraseCommand),
     EditPhrase(Option<Arc<RwLock<Phrase>>>),
 }
 

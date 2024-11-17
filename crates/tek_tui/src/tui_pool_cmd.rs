@@ -1,6 +1,6 @@
 use crate::*;
 
-impl Handle<Tui> for PhrasePoolView<Tui> {
+impl Handle<Tui> for PhrasesTui {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
         PhrasesCommand::execute_with_state(self, from)
     }
@@ -33,8 +33,8 @@ pub enum PhraseLengthCommand {
     Cancel,
 }
 
-impl InputToCommand<Tui, PhrasePoolView<Tui>> for PhrasesCommand {
-    fn input_to_command (state: &PhrasePoolView<Tui>, input: &TuiInput) -> Option<Self> {
+impl InputToCommand<Tui, PhrasesTui> for PhrasesCommand {
+    fn input_to_command (state: &PhrasesTui, input: &TuiInput) -> Option<Self> {
         use PhrasesCommand      as Cmd;
         use PhrasePoolCommand   as Edit;
         use PhraseRenameCommand as Rename;
@@ -52,10 +52,10 @@ impl InputToCommand<Tui, PhrasePoolView<Tui>> for PhrasesCommand {
             key!(KeyCode::Char('n')) => Some(Cmd::Rename(Rename::Begin)),
             key!(KeyCode::Char('t')) => Some(Cmd::Length(Length::Begin)),
             _ => match state.mode {
-                Some(PhrasePoolMode::Rename(..)) => {
+                Some(PhrasesMode::Rename(..)) => {
                     Rename::input_to_command(state, input).map(Cmd::Rename)
                 },
-                Some(PhrasePoolMode::Length(..)) => {
+                Some(PhrasesMode::Length(..)) => {
                     Length::input_to_command(state, input).map(Cmd::Length)
                 },
                 _ => None
@@ -64,8 +64,8 @@ impl InputToCommand<Tui, PhrasePoolView<Tui>> for PhrasesCommand {
     }
 }
 
-impl<E: Engine> Command<PhrasePoolView<E>> for PhrasesCommand {
-    fn execute (self, view: &mut PhrasePoolView<E>) -> Perhaps<Self> {
+impl Command<PhrasesTui> for PhrasesCommand {
+    fn execute (self, view: &mut PhrasesTui) -> Perhaps<Self> {
         use PhraseRenameCommand as Rename;
         use PhraseLengthCommand as Length;
         match self {
@@ -77,7 +77,7 @@ impl<E: Engine> Command<PhrasePoolView<E>> for PhrasesCommand {
             }
             Self::Rename(command) => match command {
                 Rename::Begin => {
-                    view.mode = Some(PhrasePoolMode::Rename(
+                    view.mode = Some(PhrasesMode::Rename(
                         view.phrase,
                         view.phrases[view.phrase].read().unwrap().name.clone()
                     ))
@@ -88,7 +88,7 @@ impl<E: Engine> Command<PhrasePoolView<E>> for PhrasesCommand {
             },
             Self::Length(command) => match command {
                 Length::Begin => {
-                    view.mode = Some(PhrasePoolMode::Length(
+                    view.mode = Some(PhrasesMode::Length(
                         view.phrase,
                         view.phrases[view.phrase].read().unwrap().length,
                         PhraseLengthFocus::Bar
@@ -103,9 +103,9 @@ impl<E: Engine> Command<PhrasePoolView<E>> for PhrasesCommand {
     }
 }
 
-impl InputToCommand<Tui, PhrasePoolView<Tui>> for PhraseLengthCommand {
-    fn input_to_command (view: &PhrasePoolView<Tui>, from: &TuiInput) -> Option<Self> {
-        if let Some(PhrasePoolMode::Length(_, length, _)) = view.mode {
+impl InputToCommand<Tui, PhrasesTui> for PhraseLengthCommand {
+    fn input_to_command (view: &PhrasesTui, from: &TuiInput) -> Option<Self> {
+        if let Some(PhrasesMode::Length(_, length, _)) = view.mode {
             Some(match from.event() {
                 key!(KeyCode::Up)    => Self::Inc,
                 key!(KeyCode::Down)  => Self::Dec,
@@ -121,11 +121,11 @@ impl InputToCommand<Tui, PhrasePoolView<Tui>> for PhraseLengthCommand {
     }
 }
 
-impl<E: Engine> Command<PhrasePoolView<E>> for PhraseLengthCommand {
-    fn execute (self, view: &mut PhrasePoolView<E>) -> Perhaps<Self> {
+impl Command<PhrasesTui> for PhraseLengthCommand {
+    fn execute (self, view: &mut PhrasesTui) -> Perhaps<Self> {
         use PhraseLengthFocus::*;
         use PhraseLengthCommand::*;
-        if let Some(PhrasePoolMode::Length(phrase, ref mut length, ref mut focus)) = view.mode {
+        if let Some(PhrasesMode::Length(phrase, ref mut length, ref mut focus)) = view.mode {
             match self {
                 Self::Cancel => {
                     view.mode = None;
@@ -157,7 +157,7 @@ impl<E: Engine> Command<PhrasePoolView<E>> for PhraseLengthCommand {
             }
             Ok(None)
         } else if self == Begin {
-            view.mode = Some(PhrasePoolMode::Length(
+            view.mode = Some(PhrasesMode::Length(
                 view.phrase,
                 view.phrases[view.phrase].read().unwrap().length,
                 PhraseLengthFocus::Bar
@@ -169,9 +169,9 @@ impl<E: Engine> Command<PhrasePoolView<E>> for PhraseLengthCommand {
     }
 }
 
-impl InputToCommand<Tui, PhrasePoolView<Tui>> for PhraseRenameCommand {
-    fn input_to_command (view: &PhrasePoolView<Tui>, from: &TuiInput) -> Option<Self> {
-        if let Some(PhrasePoolMode::Rename(_, ref old_name)) = view.mode {
+impl InputToCommand<Tui, PhrasesTui> for PhraseRenameCommand {
+    fn input_to_command (view: &PhrasesTui, from: &TuiInput) -> Option<Self> {
+        if let Some(PhrasesMode::Rename(_, ref old_name)) = view.mode {
             Some(match from.event() {
                 key!(KeyCode::Char(c))   => {
                     let mut new_name = old_name.clone();
@@ -193,10 +193,10 @@ impl InputToCommand<Tui, PhrasePoolView<Tui>> for PhraseRenameCommand {
     }
 }
 
-impl<E: Engine> Command<PhrasePoolView<E>> for PhraseRenameCommand {
-    fn execute (self, view: &mut PhrasePoolView<E>) -> Perhaps<Self> {
+impl Command<PhrasesTui> for PhraseRenameCommand {
+    fn execute (self, view: &mut PhrasesTui) -> Perhaps<Self> {
         use PhraseRenameCommand::*;
-        if let Some(PhrasePoolMode::Rename(phrase, ref mut old_name)) = view.mode {
+        if let Some(PhrasesMode::Rename(phrase, ref mut old_name)) = view.mode {
             match self {
                 Set(s) => {
                     view.phrases[phrase].write().unwrap().name = s.into();
@@ -215,7 +215,7 @@ impl<E: Engine> Command<PhrasePoolView<E>> for PhraseRenameCommand {
             };
             Ok(None)
         } else if self == Begin {
-            view.mode = Some(PhrasePoolMode::Rename(
+            view.mode = Some(PhrasesMode::Rename(
                 view.phrase,
                 view.phrases[view.phrase].read().unwrap().name.clone()
             ));
