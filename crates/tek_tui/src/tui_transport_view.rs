@@ -13,7 +13,7 @@ impl Widget for TransportTui {
 pub struct TransportView<'a, T: TransportViewState>(pub &'a T);
 
 pub trait TransportViewState: Send + Sync {
-    fn focus (&self) -> TransportViewFocus;
+    fn focus (&self) -> TransportFocus;
     fn focused (&self) -> bool;
     fn transport_state (&self) -> Option<TransportState>;
     fn bpm_value (&self) -> f64;
@@ -23,7 +23,7 @@ pub trait TransportViewState: Send + Sync {
 }
 
 impl TransportViewState for TransportTui {
-    fn focus (&self) -> TransportViewFocus {
+    fn focus (&self) -> TransportFocus {
         self.focus
     }
     fn focused (&self) -> bool {
@@ -51,7 +51,7 @@ impl<'a, T: TransportViewState> Content for TransportView<'a, T> {
     fn content (&self) -> impl Widget<Engine = Tui> {
         let state = self.0;
         lay!(
-            state.focus().wrap(state.focused(), TransportViewFocus::PlayPause, &Styled(
+            state.focus().wrap(state.focused(), TransportFocus::PlayPause, &Styled(
                 None,
                 match state.transport_state() {
                     Some(TransportState::Rolling)  => "▶ PLAYING",
@@ -62,19 +62,19 @@ impl<'a, T: TransportViewState> Content for TransportView<'a, T> {
             ).min_xy(11, 2).push_x(1)).align_x().fill_x(),
 
             row!(
-                state.focus().wrap(state.focused(), TransportViewFocus::Bpm, &Outset::X(1u16, {
+                state.focus().wrap(state.focused(), TransportFocus::Bpm, &Outset::X(1u16, {
                     let bpm = state.bpm_value();
                     row! { "BPM ", format!("{}.{:03}", bpm as usize, (bpm * 1000.0) % 1000.0) }
                 })),
-                //let quant = state.focus().wrap(state.focused(), TransportViewFocus::Quant, &Outset::X(1u16, row! {
+                //let quant = state.focus().wrap(state.focused(), TransportFocus::Quant, &Outset::X(1u16, row! {
                     //"QUANT ", ppq_to_name(state.0.quant as usize)
                 //})),
-                state.focus().wrap(state.focused(), TransportViewFocus::Sync, &Outset::X(1u16, row! {
+                state.focus().wrap(state.focused(), TransportFocus::Sync, &Outset::X(1u16, row! {
                     "SYNC ",  pulses_to_name(state.sync_value() as usize)
                 }))
             ).align_w().fill_x(),
 
-            state.focus().wrap(state.focused(), TransportViewFocus::Clock, &{
+            state.focus().wrap(state.focused(), TransportFocus::Clock, &{
                 let time1 = state.format_beat();
                 let time2 = state.format_msu();
                 row!("B" ,time1.as_str(), " T", time2.as_str()).outset_x(1)

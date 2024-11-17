@@ -2,12 +2,12 @@ use crate::*;
 
 impl Handle<Tui> for PhrasePoolView<Tui> {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        PhrasePoolViewCommand::execute_with_state(self, from)
+        PhrasesCommand::execute_with_state(self, from)
     }
 }
 
 #[derive(Clone, PartialEq, Debug)]
-pub enum PhrasePoolViewCommand {
+pub enum PhrasesCommand {
     Select(usize),
     Edit(PhrasePoolCommand),
     Rename(PhraseRenameCommand),
@@ -33,12 +33,12 @@ pub enum PhraseLengthCommand {
     Cancel,
 }
 
-impl InputToCommand<Tui, PhrasePoolView<Tui>> for PhrasePoolViewCommand {
+impl InputToCommand<Tui, PhrasePoolView<Tui>> for PhrasesCommand {
     fn input_to_command (state: &PhrasePoolView<Tui>, input: &TuiInput) -> Option<Self> {
-        use PhrasePoolViewCommand as Cmd;
-        use PhrasePoolCommand     as Edit;
-        use PhraseRenameCommand   as Rename;
-        use PhraseLengthCommand   as Length;
+        use PhrasesCommand      as Cmd;
+        use PhrasePoolCommand   as Edit;
+        use PhraseRenameCommand as Rename;
+        use PhraseLengthCommand as Length;
         match input.event() {
             key!(KeyCode::Up)        => Some(Cmd::Select(0)),
             key!(KeyCode::Down)      => Some(Cmd::Select(0)),
@@ -64,7 +64,7 @@ impl InputToCommand<Tui, PhrasePoolView<Tui>> for PhrasePoolViewCommand {
     }
 }
 
-impl<E: Engine> Command<PhrasePoolView<E>> for PhrasePoolViewCommand {
+impl<E: Engine> Command<PhrasePoolView<E>> for PhrasesCommand {
     fn execute (self, view: &mut PhrasePoolView<E>) -> Perhaps<Self> {
         use PhraseRenameCommand as Rename;
         use PhraseLengthCommand as Length;

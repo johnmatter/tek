@@ -1,7 +1,7 @@
 use crate::*;
 
 /// Contains state for viewing and editing a phrase
-pub struct PhraseEditor<E: Engine> {
+pub struct PhraseTui<E: Engine> {
     _engine:       PhantomData<E>,
     /// Phrase being played
     pub phrase:    Option<Arc<RwLock<Phrase>>>,
@@ -31,7 +31,7 @@ pub struct PhraseEditor<E: Engine> {
     pub size:      Measure<E>
 }
 
-impl Widget for PhraseEditor<Tui> {
+impl Widget for PhraseTui<Tui> {
     type Engine = Tui;
     fn layout (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         PhraseView(&self, Default::default()).layout(to)
@@ -41,9 +41,9 @@ impl Widget for PhraseEditor<Tui> {
     }
 }
 
-pub struct PhraseView<'a, T: PhraseEditorViewState>(pub &'a T);
+pub struct PhraseView<'a, T: PhraseTuiViewState>(pub &'a T);
 
-pub trait PhraseEditorViewState: Send + Sync {
+pub trait PhraseTuiViewState: Send + Sync {
     fn focused (&self) -> bool;
     fn entered (&self) -> bool;
     fn keys (&self) -> &Buffer;
@@ -56,7 +56,7 @@ pub trait PhraseEditorViewState: Send + Sync {
     fn now (&self) -> &Arc<Pulse>;
 }
 
-impl PhraseEditorViewState for PhraseEditor<Tui> {
+impl PhraseTuiViewState for PhraseTui<Tui> {
     fn focused (&self) -> bool {
         &self.focused
     }
@@ -89,7 +89,7 @@ impl PhraseEditorViewState for PhraseEditor<Tui> {
     }
 }
 
-impl<'a, T: PhraseEditorViewState> Content for PhraseView<'a, T> {
+impl<'a, T: PhraseTuiViewState> Content for PhraseView<'a, T> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
         let phrase    = self.0.phrase();
@@ -223,7 +223,7 @@ impl<'a, T: PhraseEditorViewState> Content for PhraseView<'a, T> {
     }
 }
 
-impl<E: Engine> PhraseEditor<E> {
+impl<E: Engine> PhraseTui<E> {
     pub fn new () -> Self {
         Self {
             _engine:   Default::default(),
@@ -410,7 +410,7 @@ const NTH_OCTAVE: [&'static str; 11] = [
 ];
 
 #[derive(Clone, PartialEq, Debug)]
-pub enum PhraseEditorCommand {
+pub enum PhraseCommand {
     // TODO: 1-9 seek markers that by default start every 8th of the phrase
     ToggleDirection,
     EnterEditMode,
@@ -425,15 +425,15 @@ pub enum PhraseEditorCommand {
     TimeZoomSet(usize),
 }
 
-impl Handle<Tui> for PhraseEditor<Tui> {
+impl Handle<Tui> for PhraseTui<Tui> {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        PhraseEditorCommand::execute_with_state(self, from)
+        PhraseCommand::execute_with_state(self, from)
     }
 }
 
-impl InputToCommand<Tui, PhraseEditor<Tui>> for PhraseEditorCommand {
-    fn input_to_command (state: &PhraseEditor<Tui>, from: &TuiInput) -> Option<Self> {
-        use PhraseEditorCommand::*;
+impl InputToCommand<Tui, PhraseTui<Tui>> for PhraseCommand {
+    fn input_to_command (state: &PhraseTui<Tui>, from: &TuiInput) -> Option<Self> {
+        use PhraseCommand::*;
         Some(match from.event() {
             key!(KeyCode::Char('`')) => ToggleDirection,
             key!(KeyCode::Enter)     => EnterEditMode,
@@ -469,9 +469,9 @@ impl InputToCommand<Tui, PhraseEditor<Tui>> for PhraseEditorCommand {
     }
 }
 
-impl<E: Engine> Command<PhraseEditor<E>> for PhraseEditorCommand {
-    //fn translate (self, state: &PhraseEditor<E>) -> Self {
-        //use PhraseEditorCommand::*;
+impl<E: Engine> Command<PhraseTui<E>> for PhraseCommand {
+    //fn translate (self, state: &PhraseTui<E>) -> Self {
+        //use PhraseCommand::*;
         //match self {
             //GoUp    => match state.entered { true => NoteCursorInc, false => NoteScrollInc, },
             //GoDown  => match state.entered { true => NoteCursorDec, false => NoteScrollDec, },
@@ -480,8 +480,8 @@ impl<E: Engine> Command<PhraseEditor<E>> for PhraseEditorCommand {
             //_ => self
         //}
     //}
-    fn execute (self, state: &mut PhraseEditor<E>) -> Perhaps<Self> {
-        use PhraseEditorCommand::*;
+    fn execute (self, state: &mut PhraseTui<E>) -> Perhaps<Self> {
+        use PhraseCommand::*;
         match self.translate(state) {
             ToggleDirection => {
                 state.mode = !state.mode;

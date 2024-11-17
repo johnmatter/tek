@@ -2,7 +2,7 @@ use crate::*;
 
 /// Status bar for arranger app
 #[derive(Copy, Clone, Debug)]
-pub enum ArrangerStatusBar {
+pub enum ArrangerStatus {
     Transport,
     ArrangerMix,
     ArrangerTrack,
@@ -13,35 +13,30 @@ pub enum ArrangerStatusBar {
     PhraseEdit,
 }
 
-impl StatusBar for ArrangerStatusBar {
-
-    type State = (AppViewFocus<ArrangerFocus>, ArrangerSelection, bool);
-
+impl StatusBar for ArrangerStatus {
+    type State = (ArrangerFocus, ArrangerSelection, bool);
     fn hotkey_fg () -> Color where Self: Sized {
         TuiTheme::hotkey_fg()
     }
     fn update (&mut self, (focused, selected, entered): &Self::State) {
-        use AppViewFocus::*;
-        if let Content(focused) = focused {
-            *self = match focused {
-                ArrangerFocus::Transport  => ArrangerStatusBar::Transport,
-                ArrangerFocus::Arranger   => match selected {
-                    ArrangerSelection::Mix        => ArrangerStatusBar::ArrangerMix,
-                    ArrangerSelection::Track(_)   => ArrangerStatusBar::ArrangerTrack,
-                    ArrangerSelection::Scene(_)   => ArrangerStatusBar::ArrangerScene,
-                    ArrangerSelection::Clip(_, _) => ArrangerStatusBar::ArrangerClip,
-                },
-                ArrangerFocus::PhrasePool   => ArrangerStatusBar::PhrasePool,
-                ArrangerFocus::PhraseEditor => match entered {
-                    true  => ArrangerStatusBar::PhraseEdit,
-                    false => ArrangerStatusBar::PhraseView,
-                },
-            }
+        *self = match focused {
+            ArrangerFocus::Transport  => ArrangerStatus::Transport,
+            ArrangerFocus::Arranger   => match selected {
+                ArrangerSelection::Mix        => ArrangerStatus::ArrangerMix,
+                ArrangerSelection::Track(_)   => ArrangerStatus::ArrangerTrack,
+                ArrangerSelection::Scene(_)   => ArrangerStatus::ArrangerScene,
+                ArrangerSelection::Clip(_, _) => ArrangerStatus::ArrangerClip,
+            },
+            ArrangerFocus::PhrasePool   => ArrangerStatus::PhrasePool,
+            ArrangerFocus::PhraseEditor => match entered {
+                true  => ArrangerStatus::PhraseEdit,
+                false => ArrangerStatus::PhraseView,
+            },
         }
     }
 }
 
-impl Content for ArrangerStatusBar {
+impl Content for ArrangerStatus {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
         let label = match self {

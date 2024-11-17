@@ -20,13 +20,19 @@ pub enum ArrangerCommand {
     Clip(ArrangerClipCommand),
     Select(ArrangerSelection),
     Zoom(usize),
-    Phrases(PhrasePoolViewCommand),
+    Phrases(PhrasePoolCommand),
     Editor(PhraseEditorCommand),
     EditPhrase(Option<Arc<RwLock<Phrase>>>),
 }
 
-impl InputToCommand<Tui, ArrangerTui> for ArrangerCommand {
-    fn input_to_command (view: &ArrangerTui, input: &TuiInput) -> Option<Self> {
+pub trait ArrangerControl {
+}
+
+impl ArrangerControl for ArrangerTui {
+}
+
+impl<T: ArrangerControl> InputToCommand<Tui, T> for ArrangerCommand {
+    fn input_to_command (view: &T, input: &TuiInput) -> Option<Self> {
         use FocusCommand::*;
         use ArrangerCommand::*;
         Some(match input.event() {
@@ -44,7 +50,7 @@ impl InputToCommand<Tui, ArrangerTui> for ArrangerCommand {
                 Self::App(Playhead(PlayheadCommand::Play(None)))
             },
             _ => Self::App(match view.focused() {
-                Content(ArrangerFocus::Transport) => {
+                ArrangerFocus::Transport => {
                     use TransportCommand::{Clock, Playhead};
                     match TransportCommand::input_to_command(view, input)? {
                         Clock(command) => {
@@ -55,18 +61,18 @@ impl InputToCommand<Tui, ArrangerTui> for ArrangerCommand {
                         },
                     }
                 },
-                Content(ArrangerFocus::PhraseEditor) => Editor(
-                    PhraseEditorCommand::input_to_command(&view.editor, input)?
+                ArrangerFocus::PhraseEditor => Editor(
+                    PhraseCommand::input_to_command(&view.editor, input)?
                 ),
-                Content(ArrangerFocus::PhrasePool) => match input.event() {
+                ArrangerFocus::PhrasePool => match input.event() {
                     key!(KeyCode::Char('e')) => EditPhrase(
                         Some(view.phrase().clone())
                     ),
                     _ => Phrases(
-                        PhrasePoolViewCommand::input_to_command(view, input)?
+                        PhrasePoolCommand::input_to_command(view, input)?
                     )
                 },
-                Content(ArrangerFocus::Arranger) => {
+                ArrangerFocus::Arranger => {
                     use ArrangerSelection    as Select;
                     use ArrangerTrackCommand as Track;
                     use ArrangerClipCommand  as Clip;
@@ -183,23 +189,11 @@ impl InputToCommand<Tui, ArrangerTui> for ArrangerCommand {
     }
 }
 
-impl Command<ArrangerTui> for ArrangerCommand {
-    fn execute (self, state: &mut ArrangerTui) -> Perhaps<Self> {
-        let undo = match self {
-            Focus(cmd) => { delegate(cmd, Focus, state) },
-            App(cmd)   => { delegate(cmd, App,   state) }
-            _ => {todo!()}
-        }?;
-        state.show_phrase();
-        state.update_status();
-        return Ok(undo);
-    }
-}
-
-impl Command<ArrangerTui> for ArrangerCommand {
-    fn execute (self, state: &mut ArrangerTui) -> Perhaps<Self> {
+impl<T: ArrangerControl> Command<T> for ArrangerCommand {
+    fn execute (self, state: &mut T) -> Perhaps<Self> {
         use ArrangerCommand::*;
         match self {
+            Focus(cmd)         => { delegate(cmd, Focus, state) },
             Scene(cmd)         => { delegate(cmd, Scene,    &mut state) },
             Track(cmd)         => { delegate(cmd, Track,    &mut state) },
             Clip(cmd)          => { delegate(cmd, Clip,     &mut state) },

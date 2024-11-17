@@ -1,6 +1,6 @@
 use crate::*;
 
-impl HasTracks<ArrangerTrack> for ArrangerView<Tui> {
+impl HasTracks<ArrangerTrack> for ArrangerTui {
     fn tracks (&self) -> &Vec<ArrangerTrack> {
         &self.tracks
     }
@@ -9,7 +9,7 @@ impl HasTracks<ArrangerTrack> for ArrangerView<Tui> {
     }
 }
 
-impl ArrangerTracksApi<ArrangerTrack> for ArrangerView<Tui> {
+impl ArrangerTracksApi<ArrangerTrack> for ArrangerTui {
     fn track_add (&mut self, name: Option<&str>, color: Option<ItemColor>)
         -> Usually<&mut ArrangerTrack>
     {

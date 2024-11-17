@@ -3,14 +3,13 @@ use crate::*;
 impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
     type Error = Box<dyn std::error::Error>;
     fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
-        let clock = Arc::new(Clock::from(Instant::default()));
-        Ok(Self::new(SequencerView {
+        Ok(Self::new(SequencerTui {
             phrases:   vec![],
             metronome: false,
             transport: jack.read().unwrap().transport(),
             jack:      jack.clone(),
             focused:   false,
-            focus:     TransportViewFocus::PlayPause,
+            focus:     TransportFocus::PlayPause,
             size:      Measure::new(),
             phrases:   vec![],
             editor:    PhraseEditor::new(),
@@ -60,6 +59,8 @@ pub struct SequencerTui {
 /// Sections in the sequencer app that may be focused
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum SequencerFocus {
+    /// The menu bar is focused
+    Menu,
     /// The transport (toolbar) is focused
     Transport,
     /// The phrase list (pool) is focused
@@ -114,7 +115,7 @@ impl Content for SequencerStatusBar {
 }
 
 impl HasFocus for SequencerTui {
-    type Item = AppViewFocus<SequencerFocus>;
+    type Item = SequencerFocus;
 }
 
 impl FocusEnter for SequencerTui {
@@ -141,7 +142,7 @@ impl FocusEnter for SequencerTui {
 }
 
 impl FocusGrid for SequencerTui {
-    type Item = AppViewFocus<SequencerFocus>;
+    type Item = SequencerFocus;
     fn focus_cursor (&self) -> (usize, usize) {
         self.cursor
     }
@@ -149,12 +150,11 @@ impl FocusGrid for SequencerTui {
         &mut self.cursor
     }
     fn focus_layout (&self) -> &[&[Self::Item]] {
-        use AppViewFocus::*;
         use SequencerFocus::*;
         &[
-            &[Menu,                Menu                 ],
-            &[Content(Transport),  Content(Transport)   ],
-            &[Content(PhrasePool), Content(PhraseEditor)],
+            &[Menu,       Menu        ],
+            &[Transport,  Transport   ],
+            &[PhrasePool, PhraseEditor],
         ]
     }
     fn focus_update (&mut self) {
@@ -273,7 +273,7 @@ impl PlayheadApi for SequencerTui {
 impl PlayerApi for SequencerTui {}
 
 impl TransportViewState for SequencerTui {
-    fn focus (&self) -> TransportViewFocus {
+    fn focus (&self) -> TransportFocus {
         self.focus
     }
     fn focused (&self) -> bool {

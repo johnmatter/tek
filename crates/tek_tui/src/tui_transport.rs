@@ -17,7 +17,7 @@ pub struct TransportTui {
     transport: jack::Transport,
     /// Enable metronome?
     metronome: bool,
-    focus:     TransportViewFocus,
+    focus:     TransportFocus,
     focused:   bool,
     size:      Measure<E>,
 }
@@ -31,7 +31,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for TransportTui {
             transport: jack.read().unwrap().transport(),
             jack:      jack.clone(),
             focused:   false,
-            focus:     TransportViewFocus::PlayPause,
+            focus:     TransportFocus::PlayPause,
             size:      Measure::new(),
         })
     }

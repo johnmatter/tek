@@ -25,8 +25,8 @@ pub struct ArrangerTui {
     pub midi_buf:   Vec<Vec<Vec<u8>>>,
     pub cursor:     (usize, usize),
     pub menu_bar:   Option<MenuBar<Tui, Self, ArrangerCommand>>,
-    pub status_bar: Option<S>,
-    pub history:    Vec<C>,
+    pub status_bar: Option<ArrangerStatus>,
+    pub history:    Vec<ArrangerCommand>,
 }
 
 impl TryFrom<&Arc<RwLock<JackClient>>> for ArrangerTui {

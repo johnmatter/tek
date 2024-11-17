@@ -2,7 +2,8 @@ use crate::*;
 
 /// Which item of the transport toolbar is focused
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub enum TransportViewFocus {
+pub enum TransportFocus {
+    Menu,
     Bpm,
     Sync,
     PlayPause,
@@ -10,7 +11,7 @@ pub enum TransportViewFocus {
     Quant,
 }
 
-impl TransportViewFocus {
+impl TransportFocus {
     pub fn next (&mut self) {
         *self = match self {
             Self::PlayPause => Self::Bpm,
@@ -40,7 +41,7 @@ impl TransportViewFocus {
 }
 
 impl HasFocus for TransportTui {
-    type Item = AppViewFocus<TransportViewFocus>;
+    type Item = TransportFocus;
 }
 
 impl FocusEnter for TransportTui {
@@ -60,7 +61,7 @@ impl FocusEnter for TransportTui {
 }
 
 impl FocusGrid for TransportTui {
-    type Item = AppViewFocus<TransportViewFocus>;
+    type Item = TransportFocus;
     fn focus_cursor (&self) -> (usize, usize) {
         self.cursor
     }
@@ -68,17 +69,10 @@ impl FocusGrid for TransportTui {
         &mut self.cursor
     }
     fn focus_layout (&self) -> &[&[Self::Item]] {
-        use AppViewFocus::*;
-        use TransportViewFocus::*;
+        use TransportFocus::*;
         &[
             &[Menu],
-            &[
-                Content(Bpm),
-                Content(Sync),
-                Content(PlayPause),
-                Content(Clock),
-                Content(Quant),
-            ],
+            &[Bpm, Sync, PlayPause, Clock, Quant],
         ]
     }
     fn focus_update (&mut self) {

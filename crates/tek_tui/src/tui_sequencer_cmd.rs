@@ -14,13 +14,12 @@ pub enum SequencerCommand {
     Clear,
     Clock(ClockCommand),
     Playhead(PlayheadCommand),
-    Phrases(PhrasePoolViewCommand),
-    Editor(PhraseEditorCommand),
+    Phrases(PhrasesCommand),
+    Editor(PhraseCommand),
 }
 
 impl InputToCommand<Tui, SequencerTui> for SequencerCommand {
     fn input_to_command (state: &SequencerTui, input: &TuiInput) -> Option<Self> {
-        use AppViewFocus::*;
         use FocusCommand::*;
         use SequencerCommand::*;
         match input.event() {
@@ -33,15 +32,12 @@ impl InputToCommand<Tui, SequencerTui> for SequencerCommand {
             key!(KeyCode::Left)          => Some(Self::Focus(Left)),
             key!(KeyCode::Right)         => Some(Self::Focus(Right)),
             _ => Some(Self::App(match state.focused() {
-                Content(SequencerFocus::Transport) =>
-                    TransportCommand::input_to_command(&state, input)
-                        .map(Transport),
-                Content(SequencerFocus::PhrasePool) =>
-                    PhrasePoolViewCommand::input_to_command(&state.phrases, input)
-                        .map(Phrases),
-                Content(SequencerFocus::PhraseEditor) =>
-                    PhraseEditorCommand::input_to_command(&state.editor, input)
-                        .map(Editor),
+                SequencerFocus::Transport =>
+                    TransportCommand::input_to_command(&state, input).map(Transport),
+                SequencerFocus::Phrases =>
+                    PhrasesCommand::input_to_command(&state.phrases, input).map(Phrases),
+                SequencerFocus::PhraseEditor =>
+                    PhraseCommand::input_to_command(&state.editor, input).map(Editor),
                 _ => return None,
             }))
         }
@@ -50,18 +46,9 @@ impl InputToCommand<Tui, SequencerTui> for SequencerCommand {
 
 impl Command<SequencerTui> for SequencerCommand {
     fn execute (self, state: &mut SequencerTui) -> Perhaps<Self> {
-        use AppViewCommand::*;
-        match self {
-            Focus(cmd)     => delegate(cmd, Focus, state),
-            App(cmd)       => delegate(cmd, App,   state),
-        }
-    }
-}
-
-impl Command<SequencerTui> for SequencerCommand {
-    fn execute (self, state: &mut SequencerTui) -> Perhaps<Self> {
         use SequencerCommand::*;
         match self {
+            Focus(cmd)     => delegate(cmd, Focus, state),
             Phrases(cmd)   => delegate(cmd, Phrases,   &mut state.phrases),
             Editor(cmd)    => delegate(cmd, Editor,    &mut state.editor),
             Transport(cmd) => delegate(cmd, Transport, &mut state.transport)

@@ -8,7 +8,7 @@ pub struct PhrasesTui {
     /// Scroll offset
     pub scroll:  usize,
     /// Mode switch
-    pub mode:    Option<PhrasePoolMode>,
+    pub mode:    Option<PhrasesMode>,
     /// Whether this widget is focused
     pub focused: bool,
     /// Whether this widget is entered
@@ -16,7 +16,7 @@ pub struct PhrasesTui {
 }
 
 /// Modes for phrase pool
-pub enum PhrasePoolMode {
+pub enum PhrasesMode {
     /// Renaming a pattern
     Rename(usize, String),
     /// Editing the length of a pattern
@@ -103,7 +103,7 @@ pub struct PhraseLength {
     pub focus:  Option<PhraseLengthFocus>,
 }
 
-impl<E: Engine> PhraseLength<E> {
+impl PhraseLength {
     pub fn new (pulses: usize, focus: Option<PhraseLengthFocus>) -> Self {
         Self { _engine: Default::default(), ppq: PPQ, bpb: 4, pulses, focus }
     }

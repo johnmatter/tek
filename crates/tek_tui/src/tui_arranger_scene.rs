@@ -1,6 +1,6 @@
 use crate::*;
 
-impl HasScenes<ArrangerScene> for ArrangerView<Tui> {
+impl HasScenes<ArrangerScene> for ArrangerTui {
     fn scenes (&self) -> &Vec<ArrangerScene> {
         &self.scenes
     }

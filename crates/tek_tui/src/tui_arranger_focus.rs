@@ -3,6 +3,8 @@ use crate::*;
 /// Sections in the arranger app that may be focused
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum ArrangerFocus {
+    /// The menu bar is focused
+    Menu,
     /// The transport (toolbar) is focused
     Transport,
     /// The arrangement (grid) is focused
@@ -13,16 +15,15 @@ pub enum ArrangerFocus {
     PhraseEditor,
 }
 
-impl FocusEnter for ArrangerApp<Tui> {
-    type Item = AppViewFocus<ArrangerFocus>;
+impl FocusEnter for ArrangerTui {
+    type Item = ArrangerFocus;
     fn focus_enter (&mut self) {
-        use AppViewFocus::*;
         use ArrangerFocus::*;
         let focused = self.focused();
         if !self.entered {
-            self.entered = focused == Content(Arranger);
-            self.app.editor.entered  = focused == Content(PhraseEditor);
-            self.app.phrases.entered = focused == Content(PhrasePool);
+            self.entered = focused == Arranger;
+            self.app.editor.entered  = focused == PhraseEditor;
+            self.app.phrases.entered = focused == PhrasePool;
         }
     }
     fn focus_exit (&mut self) {
@@ -42,8 +43,8 @@ impl FocusEnter for ArrangerApp<Tui> {
 }
 
 /// Focus layout of arranger app
-impl FocusGrid for ArrangerApp<Tui> {
-    type Item = AppViewFocus<ArrangerFocus>;
+impl FocusGrid for ArrangerTui {
+    type Item = ArrangerFocus;
     fn focus_cursor (&self) -> (usize, usize) {
         self.cursor
     }
@@ -51,24 +52,22 @@ impl FocusGrid for ArrangerApp<Tui> {
         &mut self.cursor
     }
     fn focus_layout (&self) -> &[&[Self::Item]] {
-        use AppViewFocus::*;
         use ArrangerFocus::*;
         &[
-            &[Menu,                Menu                 ],
-            &[Content(Transport),  Content(Transport)   ],
-            &[Content(Arranger),   Content(Arranger)    ],
-            &[Content(PhrasePool), Content(PhraseEditor)],
+            &[Menu,       Menu        ],
+            &[Transport,  Transport   ],
+            &[Arranger,   Arranger    ],
+            &[PhrasePool, PhraseEditor],
         ]
     }
     fn focus_update (&mut self) {
-        use AppViewFocus::*;
         use ArrangerFocus::*;
         let focused = self.focused();
         if let Some(mut status_bar) = self.status_bar {
             status_bar.update(&(
                 self.focused(),
                 self.app.selected,
-                focused == Content(PhraseEditor) && self.entered
+                focused == PhraseEditor && self.entered
             ))
         }
     }
