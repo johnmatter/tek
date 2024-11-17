@@ -1,11 +1,5 @@
 use crate::*;
 
-impl Handle<Tui> for PhrasesTui {
-    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        PhrasesCommand::execute_with_state(self, from)
-    }
-}
-
 #[derive(Clone, PartialEq, Debug)]
 pub enum PhrasesCommand {
     Select(usize),

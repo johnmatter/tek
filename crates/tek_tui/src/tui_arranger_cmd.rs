@@ -1,12 +1,5 @@
 use crate::*;
 
-/// Handle top-level events in standalone arranger.
-impl Handle<Tui> for ArrangerTui {
-    fn handle (&mut self, i: &TuiInput) -> Perhaps<bool> {
-        ArrangerCommand::execute_with_state(self, i)
-    }
-}
-
 #[derive(Clone, Debug)]
 pub enum ArrangerCommand {
     Focus(FocusCommand),

@@ -1,11 +1,5 @@
 use crate::*;
 
-impl Handle<Tui> for PhraseTui {
-    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        PhraseCommand::execute_with_state(self, from)
-    }
-}
-
 #[derive(Clone, PartialEq, Debug)]
 pub enum PhraseCommand {
     // TODO: 1-9 seek markers that by default start every 8th of the phrase

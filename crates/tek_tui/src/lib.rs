@@ -12,13 +12,18 @@ pub(crate) use std::fs::read_dir;
 use std::fmt::Debug;
 
 submod! {
+
+    tui_model
+    tui_jack
+    tui_handle
+    tui_focus
+    tui_status
+    tui_menu
+
     tui_arranger
     tui_arranger_cmd
-    tui_arranger_focus
-    tui_arranger_jack
     tui_arranger_scene
     tui_arranger_select
-    tui_arranger_status
     tui_arranger_track
     tui_arranger_view
 
@@ -38,17 +43,11 @@ submod! {
     //tui_sampler_cmd
     tui_sequencer
     tui_sequencer_cmd
-    tui_sequencer_jack
     tui_sequencer_view
-    tui_sequencer_focus
-    tui_sequencer_status
 
-    tui_status
     tui_theme
     tui_transport
     tui_transport_cmd
-    tui_transport_focus
-    tui_transport_jack
     tui_transport_view
 }
 

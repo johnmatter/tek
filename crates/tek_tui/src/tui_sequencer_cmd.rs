@@ -1,11 +1,5 @@
 use crate::*;
 
-impl Handle<Tui> for SequencerTui {
-    fn handle (&mut self, i: &TuiInput) -> Perhaps<bool> {
-        SequencerCommand::execute_with_state(self, i)
-    }
-}
-
 #[derive(Clone, Debug, PartialEq)]
 pub enum SequencerCommand {
     Focus(FocusCommand),

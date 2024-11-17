@@ -1,12 +1,5 @@
 use crate::*;
 
-/// Handle input.
-impl Handle<Tui> for TransportTui {
-    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        TransportCommand::execute_with_state(self, from)
-    }
-}
-
 #[derive(Clone, Debug, PartialEq)]
 pub enum TransportCommand {
     Focus(FocusCommand),
