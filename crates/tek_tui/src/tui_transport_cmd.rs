@@ -61,7 +61,7 @@ impl<T: TransportControl> InputToCommand<Tui, T> for TransportCommand {
     }
 }
 
-pub trait TransportControl: FocusGrid<Item = TransportFocus> {
+pub trait TransportControl {
     fn quant (&self) -> &Quantize;
     fn bpm (&self) -> &BeatsPerMinute;
     fn next_quant (&self) -> f64 {

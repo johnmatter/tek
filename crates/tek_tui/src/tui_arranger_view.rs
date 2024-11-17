@@ -488,7 +488,7 @@ impl PhrasesViewState for ArrangerTui {
     fn entered (&self) -> bool {
         todo!()
     }
-    fn phrases (&self) -> Vec<()> {
+    fn phrases (&self) -> Vec<Arc<RwLock<Phrase>>> {
         todo!()
     }
     fn phrase (&self) -> usize {
