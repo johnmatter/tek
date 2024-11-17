@@ -1,45 +1,5 @@
 use crate::*;
 
-/// Contains state for viewing and editing a phrase
-pub struct PhraseTui {
-    /// Phrase being played
-    pub phrase:    Option<Arc<RwLock<Phrase>>>,
-    /// Length of note that will be inserted, in pulses
-    pub note_len:  usize,
-    /// The full piano keys are rendered to this buffer
-    pub keys:      Buffer,
-    /// The full piano roll is rendered to this buffer
-    pub buffer:    BigBuffer,
-    /// Cursor/scroll/zoom in pitch axis
-    pub note_axis: RwLock<FixedAxis<usize>>,
-    /// Cursor/scroll/zoom in time axis
-    pub time_axis: RwLock<ScaledAxis<usize>>,
-    /// Whether this widget is focused
-    pub focused:   bool,
-    /// Whether note enter mode is enabled
-    pub entered:   bool,
-    /// Display mode
-    pub mode:      bool,
-    /// Notes currently held at input
-    pub notes_in:  Arc<RwLock<[bool; 128]>>,
-    /// Notes currently held at output
-    pub notes_out: Arc<RwLock<[bool; 128]>>,
-    /// Current position of global playhead
-    pub now:       Arc<Pulse>,
-    /// Width and height of notes area at last render
-    pub size:      Measure<Tui>
-}
-
-impl Widget for PhraseTui {
-    type Engine = Tui;
-    fn layout (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
-        PhraseView(&self, Default::default()).layout(to)
-    }
-    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
-        PhraseView(&self, Default::default()).render(to)
-    }
-}
-
 impl PhraseTui {
     pub fn new () -> Self {
         Self {
@@ -179,48 +139,3 @@ impl PhraseTui {
         }
     }
 }
-
-/// Colors of piano keys
-const KEY_COLORS: [(Color, Color);6] = [
-    (Color::Rgb(255, 255, 255), Color::Rgb(255, 255, 255)),
-    (Color::Rgb(0, 0, 0),       Color::Rgb(255, 255, 255)),
-    (Color::Rgb(0, 0, 0),       Color::Rgb(255, 255, 255)),
-    (Color::Rgb(0, 0, 0),       Color::Rgb(255, 255, 255)),
-    (Color::Rgb(255, 255, 255), Color::Rgb(0, 0, 0)),
-    (Color::Rgb(255, 255, 255), Color::Rgb(0, 0, 0)),
-];
-
-pub(crate) fn keys_vert () -> Buffer {
-    let area = [0, 0, 5, 64];
-    let mut buffer = Buffer::empty(Rect {
-        x: area.x(), y: area.y(), width: area.w(), height: area.h()
-    });
-    buffer_update(&mut buffer, area, &|cell, x, y| {
-        let y = 63 - y;
-        match x {
-            0 => {
-                cell.set_char('▀');
-                let (fg, bg) = KEY_COLORS[((6 - y % 6) % 6) as usize];
-                cell.set_fg(fg);
-                cell.set_bg(bg);
-            },
-            1 => {
-                cell.set_char('▀');
-                cell.set_fg(Color::White);
-                cell.set_bg(Color::White);
-            },
-            2 => if y % 6 == 0 {
-                cell.set_char('C');
-            },
-            3 => if y % 6 == 0 {
-                cell.set_symbol(NTH_OCTAVE[(y / 6) as usize]);
-            },
-            _ => {}
-        }
-    });
-    buffer
-}
-
-const NTH_OCTAVE: [&'static str; 11] = [
-    "-2", "-1", "0", "1", "2", "3", "4", "5", "6", "7", "8",
-];
