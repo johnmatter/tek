@@ -65,30 +65,6 @@ impl Content for ArrangerTui {
     }
 }
 
-impl TransportViewState for ArrangerTui {
-    fn focus (&self) -> TransportFocus {
-        self.focus
-    }
-    fn focused (&self) -> bool {
-        self.focused
-    }
-    fn transport_state (&self) -> Option<TransportState> {
-        *self.playing().read().unwrap()
-    }
-    fn bpm_value (&self) -> f64 {
-        self.bpm().get()
-    }
-    fn sync_value (&self) -> f64 {
-        self.sync().get()
-    }
-    fn format_beat (&self) -> String {
-        self.current().format_beat()
-    }
-    fn format_msu (&self) -> String {
-        self.current().usec.format_msu()
-    }
-}
-
 fn track_widths (tracks: &[ArrangerTrack]) -> Vec<(usize, usize)> {
     let mut widths = vec![];
     let mut total = 0;
@@ -479,4 +455,34 @@ pub fn arranger_content_horizontal (
             }),
         )
     )
+}
+
+impl TransportViewState for ArrangerTui {
+    fn focus (&self) -> TransportFocus {
+        self.focus
+    }
+    fn focused (&self) -> bool {
+        self.focused
+    }
+    fn transport_state (&self) -> Option<TransportState> {
+        *self.playing().read().unwrap()
+    }
+    fn bpm_value (&self) -> f64 {
+        self.bpm().get()
+    }
+    fn sync_value (&self) -> f64 {
+        self.sync().get()
+    }
+    fn format_beat (&self) -> String {
+        self.current().format_beat()
+    }
+    fn format_msu (&self) -> String {
+        self.current().usec.format_msu()
+    }
+}
+
+impl PhrasesViewState for ArrangerTui {
+}
+
+impl PhraseViewState for ArrangerTui {
 }

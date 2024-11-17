@@ -38,6 +38,11 @@ submod! {
     //tui_sampler_cmd
     tui_sequencer
     tui_sequencer_cmd
+    tui_sequencer_jack
+    tui_sequencer_view
+    tui_sequencer_focus
+    tui_sequencer_status
+
     tui_status
     tui_theme
     tui_transport

@@ -9,15 +9,16 @@ pub(crate) use tek_core::jack::{
 };
 
 submod! {
-    //api_jack
     api_clip
+    api_clock
+    api_color
+    api_jack
+    api_phrase
+    api_player
+    api_playhead
     api_scene
     api_track
-    api_clock
-    api_jack
-    api_player
-    api_phrase
-    api_playhead
+
     //api_mixer
     //api_channel
     //api_plugin
@@ -26,13 +27,6 @@ submod! {
     //api_sampler
     //api_sampler_sample
     //api_sampler_voice
-
-    //model_scene
-    //model_track
-    //model_clock
-    //model_phrase
-    //model_player
-    //model_pool
 }
 
 pub trait JackActivate: Sized {
