@@ -14,8 +14,8 @@ pub trait PhrasesViewState {
     fn focused (&self) -> bool;
     fn entered (&self) -> bool;
     fn phrases (&self) -> Vec<()>;
-    fn phrase (&self) -> ();
-    fn mode (&self) -> PhrasesMode;
+    fn phrase (&self) -> usize;
+    fn mode (&self) -> Option<&PhrasesMode>;
 }
 
 impl PhrasesViewState for PhrasesTui {
@@ -28,11 +28,11 @@ impl PhrasesViewState for PhrasesTui {
     fn phrases (&self) -> Vec<()> {
         todo!()
     }
-    fn phrase (&self) -> () {
+    fn phrase (&self) -> usize {
         todo!()
     }
-    fn mode (&self) -> PhrasesMode {
-        todo!()
+    fn mode (&self) -> Option<&PhrasesMode> {
+        &self.mode
     }
 }
 
@@ -52,7 +52,7 @@ impl<'a, T: PhrasesViewState> Content for PhrasesView<'a, T> {
                 let Phrase { ref name, color, length, .. } = *phrase.read().unwrap();
                 let mut length = PhraseLength::new(length, None);
                 if let Some(PhrasesMode::Length(phrase, new_length, focus)) = mode {
-                    if focused && i == phrase {
+                    if focused && i == *phrase {
                         length.pulses = new_length;
                         length.focus  = Some(focus);
                     }
@@ -61,11 +61,16 @@ impl<'a, T: PhrasesViewState> Content for PhrasesView<'a, T> {
                 let row1     = lay!(format!(" {i}").align_w().fill_x(), length).fill_x();
                 let mut row2 = format!(" {name}");
                 if let Some(PhrasesMode::Rename(phrase, _)) = mode {
-                    if focused && i == phrase { row2 = format!("{row2}▄"); }
+                    if focused && i == *phrase {
+                        row2 = format!("{row2}▄"); 
+                    }
                 };
                 let row2 = TuiStyle::bold(row2, true);
                 add(&col!(row1, row2).fill_x().bg(color.base.rgb))?;
-                Ok(if focused && i == phrase { add(&CORNERS)?; })
+                if focused && i == *phrase {
+                    add(&CORNERS)?;
+                }
+                Ok(())
             })
         );
         let border_color = if focused {Color::Rgb(100, 110, 40)} else {Color::Rgb(70, 80, 50)};

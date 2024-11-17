@@ -17,7 +17,7 @@ impl TransportViewState for SequencerTui {
     fn focus (&self) -> TransportFocus {
         self.focus
     }
-    fn focused (&self) -> bool {
+    fn is_focused (&self) -> bool {
         self.focused
     }
     fn transport_state (&self) -> Option<TransportState> {
@@ -37,8 +37,53 @@ impl TransportViewState for SequencerTui {
     }
 }
 
-impl PhrasesViewState for ArrangerTui {
+impl PhrasesViewState for SequencerTui {
+    fn focused (&self) -> bool {
+        todo!() 
+    }
+    fn entered (&self) -> bool {
+        todo!()
+    }
+    fn phrases (&self) -> Vec<()> {
+        todo!()
+    }
+    fn phrase (&self) -> usize {
+        todo!()
+    }
+    fn mode (&self) -> Option<&PhrasesMode> {
+        &self.mode
+    }
 }
 
-impl PhraseViewState for ArrangerTui {
+impl PhraseViewState for SequencerTui {
+    fn focused (&self) -> bool {
+        todo!()
+    }
+    fn entered (&self) -> bool {
+        todo!()
+    }
+    fn keys (&self) -> &Buffer {
+        todo!()
+    }
+    fn phrase (&self) -> &Option<Arc<RwLock<Phrase>>> {
+        todo!()
+    }
+    fn buffer (&self) -> &BigBuffer {
+        todo!()
+    }
+    fn note_len (&self) -> usize {
+        todo!()
+    }
+    fn note_axis (&self) -> &RwLock<FixedAxis<usize>> {
+        todo!()
+    }
+    fn time_axis (&self) -> &RwLock<ScaledAxis<usize>> {
+        todo!()
+    }
+    fn size (&self) -> &Measure<Tui> {
+        todo!()
+    }
+    fn now (&self) -> &Arc<Pulse> {
+        todo!()
+    }
 }
