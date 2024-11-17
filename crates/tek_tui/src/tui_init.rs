@@ -26,7 +26,6 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
             focused:   false,
             focus:     TransportFocus::PlayPause,
             size:      Measure::new(),
-            phrases:   vec![],
         }.into(), None, None))
     }
 }
