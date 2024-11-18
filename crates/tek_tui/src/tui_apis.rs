@@ -25,8 +25,9 @@ impl PhraseTui {
             entered:   false,
             mode:      false,
             now:       Arc::new(0.into()),
-            width:     0.into(),
-            height:    0.into(),
+            size:      Measure::default(),
+            //width:     0.into(),
+            //height:    0.into(),
             note_axis: RwLock::new(FixedAxis  {
                 start: 12,
                 point: Some(36),

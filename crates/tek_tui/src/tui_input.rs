@@ -52,7 +52,8 @@ where
 
 impl<T> InputToCommand<Tui, T> for SequencerCommand
 where
-    T: SequencerControl + TransportControl + PhrasesControl + PhraseControl + HasFocus<Item = SequencerFocus>
+    T: SequencerControl + TransportControl + PhrasesControl + PhraseControl + PlayheadApi
+        + HasFocus<Item = SequencerFocus> + FocusGrid<Item = SequencerFocus>
 {
     fn input_to_command (state: &T, input: &TuiInput) -> Option<Self> {
         use FocusCommand::*;
@@ -92,7 +93,8 @@ where
 
 impl<T> InputToCommand<Tui, T> for ArrangerCommand
 where
-    T: ArrangerControl + TransportControl + PhrasesControl + PhraseControl + HasFocus<Item = ArrangerFocus>
+    T: ArrangerControl + TransportControl + PhrasesControl + PhraseControl + PlayheadApi
+        + HasFocus<Item = ArrangerFocus> + FocusGrid<Item = ArrangerFocus>
 {
     fn input_to_command (state: &T, input: &TuiInput) -> Option<Self> {
         use FocusCommand::*;
