@@ -67,7 +67,6 @@ impl PhrasesControl for PhrasesTui {
     }
 }
 
-
 pub trait PhraseControl {
     fn phrase_entered (&self) -> bool;
     fn time_axis (&self) -> &RwLock<ScaledAxis<usize>>;

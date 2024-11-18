@@ -74,8 +74,8 @@ pub struct SequencerTui {
     pub(crate) cursor:     (usize, usize),
     pub(crate) size:       Measure<Tui>,
 
-    /// Mode switch
-    pub(crate) phrases_mode:    Option<PhrasesMode>,
+    /// Mode switch for phrase pool
+    pub(crate) phrases_mode: Option<PhrasesMode>,
 }
 
 /// Root view for standalone `tek_arranger`
@@ -105,6 +105,8 @@ pub struct ArrangerTui {
     pub(crate) menu_bar:   Option<MenuBar<Tui, Self, ArrangerCommand>>,
     pub(crate) status_bar: Option<ArrangerStatus>,
     pub(crate) history:    Vec<ArrangerCommand>,
+    /// Mode switch for phrase pool
+    pub(crate) phrases_mode: Option<PhrasesMode>,
 }
 
 #[derive(Default, Debug, Clone)]
