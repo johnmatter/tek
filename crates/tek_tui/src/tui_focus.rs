@@ -72,22 +72,22 @@ impl TransportFocus {
     //type Item = TransportFocus;
 //}
 
-impl FocusEnter for TransportTui {
-    type Item = TransportFocus;
-    fn focus_enter (&mut self) {
-        self.entered = true;
-    }
-    fn focus_exit (&mut self) {
-        self.entered = false;
-    }
-    fn focus_entered (&self) -> Option<Self::Item> {
-        if self.entered {
-            Some(self.focused())
-        } else {
-            None
-        }
-    }
-}
+//impl FocusEnter for TransportTui {
+    //type Item = TransportFocus;
+    //fn focus_enter (&mut self) {
+        //self.entered = true;
+    //}
+    //fn focus_exit (&mut self) {
+        //self.entered = false;
+    //}
+    //fn focus_entered (&self) -> Option<Self::Item> {
+        //if self.entered {
+            //Some(self.focused())
+        //} else {
+            //None
+        //}
+    //}
+//}
 
 impl FocusGrid for TransportTui {
     type Item = TransportFocus;

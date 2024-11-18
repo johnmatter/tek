@@ -83,6 +83,7 @@ pub enum PhraseCommand {
 impl<T: TransportControl> Command<T> for TransportCommand {
     fn execute (self, state: &mut T) -> Perhaps<Self> {
         use TransportCommand::{Focus, Clock, Playhead};
+        use FocusCommand::{Next, Prev};
         use ClockCommand::{SetBpm, SetQuant, SetSync};
         Ok(Some(match self {
             Focus(Next) => { todo!() }
@@ -130,6 +131,24 @@ impl<T: ArrangerControl + FocusGrid> Command<T> for ArrangerCommand {
                 Ok(None)
             }
         }
+    }
+}
+
+impl<T> Command<T> for ArrangerSceneCommand {
+    fn execute (self, state: &mut T) -> Perhaps<Self> {
+        todo!()
+    }
+}
+
+impl<T> Command<T> for ArrangerTrackCommand {
+    fn execute (self, state: &mut T) -> Perhaps<Self> {
+        todo!()
+    }
+}
+
+impl<T> Command<T> for ArrangerClipCommand {
+    fn execute (self, state: &mut T) -> Perhaps<Self> {
+        todo!()
     }
 }
 

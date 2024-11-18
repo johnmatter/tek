@@ -20,25 +20,37 @@ pub trait TransportControl {
 
 impl TransportControl for TransportTui {
     fn bpm (&self) -> &BeatsPerMinute {
-        self.bpm()
+        &self.current.timebase.bpm
     }
     fn quant (&self) -> &Quantize {
-        self.quant()
+        &self.quant
     }
     fn sync (&self) -> &LaunchSync {
-        self.sync()
+        &self.sync
     }
 }
 
 impl TransportControl for SequencerTui {
     fn bpm (&self) -> &BeatsPerMinute {
-        self.bpm()
+        &self.current.timebase.bpm
     }
     fn quant (&self) -> &Quantize {
-        self.quant()
+        &self.quant
     }
     fn sync (&self) -> &LaunchSync {
-        self.sync()
+        &self.sync
+    }
+}
+
+impl TransportControl for ArrangerTui {
+    fn bpm (&self) -> &BeatsPerMinute {
+        &self.current.timebase.bpm
+    }
+    fn quant (&self) -> &Quantize {
+        &self.quant
+    }
+    fn sync (&self) -> &LaunchSync {
+        &self.sync
     }
 }
 

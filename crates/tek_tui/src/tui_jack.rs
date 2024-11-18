@@ -36,7 +36,7 @@ impl Audio for ArrangerTui {
             let phrase = self.scenes().get(s).map(|scene|scene.clips.get(t));
             if let Some(Some(Some(phrase))) = phrase {
                 if let Some(track) = self.tracks().get(t) {
-                    if let Some((ref started_at, Some(ref playing))) = track.player.phrase {
+                    if let Some((ref started_at, Some(ref playing))) = track.play_phrase {
                         let phrase = phrase.read().unwrap();
                         if *playing.read().unwrap() == *phrase {
                             let pulse = self.current().pulse.get();
