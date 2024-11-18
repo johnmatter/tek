@@ -24,7 +24,6 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
             transport: jack.read().unwrap().transport(),
             jack:      jack.clone(),
             focused:   false,
-            focus:     TransportFocus::PlayPause,
             size:      Measure::new(),
         }.into(), None, None))
     }

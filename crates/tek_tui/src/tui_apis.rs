@@ -256,15 +256,13 @@ impl ArrangerTui {
     }
 
     pub fn activate (&mut self) {
-        let scenes = self.scenes();
-        let tracks = self.tracks_mut();
-        match self.selected {
+        let selected = self.selected;
+        match selected {
             ArrangerSelection::Scene(s) => {
-                for (t, track) in tracks.iter_mut().enumerate() {
-                    let player = &mut track.player;
-                    let clip = scenes[s].clips[t].as_ref();
-                    if player.phrase.is_some() || clip.is_some() {
-                        player.enqueue_next(clip);
+                for (t, track) in self.tracks_mut().iter_mut().enumerate() {
+                    let clip = self.scenes()[s].clips[t].as_ref();
+                    if track.play_phrase.is_some() || clip.is_some() {
+                        track.enqueue_next(clip);
                     }
                 }
                 // TODO make transport available here, so that
@@ -274,7 +272,7 @@ impl ArrangerTui {
                 //}
             },
             ArrangerSelection::Clip(t, s) => {
-                tracks[t].player.enqueue_next(scenes[s].clips[t]);
+                self.tracks_mut()[t].enqueue_next(self.scenes()[s].clips[t].as_ref());
             },
             _ => {}
         }

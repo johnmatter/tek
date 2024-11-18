@@ -72,6 +72,10 @@ pub struct SequencerTui {
 
     pub(crate) entered:    bool,
     pub(crate) cursor:     (usize, usize),
+    pub(crate) size:       Measure<Tui>,
+
+    /// Mode switch
+    pub(crate) phrases_mode:    Option<PhrasesMode>,
 }
 
 /// Root view for standalone `tek_arranger`
@@ -148,7 +152,9 @@ pub struct ArrangerTrack {
     /// Whether this widget is focused
     pub(crate) focused:   bool,
     /// Width and height of notes area at last render
-    pub(crate) size:      Measure<Tui>
+    pub(crate) size:      Measure<Tui>,
+    /// Mode switch
+    pub(crate) phrases_mode:    Option<PhrasesMode>,
 }
 
 pub struct PhrasesTui {
