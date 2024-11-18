@@ -3,13 +3,13 @@ use rand::{thread_rng, distributions::uniform::UniformSampler};
 pub use palette::{*, convert::*, okhsl::*};
 
 /// A color in OKHSL and RGB representations.
-#[derive(Debug, Default, Copy, Clone)]
+#[derive(Debug, Default, Copy, Clone, PartialEq)]
 pub struct ItemColor {
     pub okhsl: Okhsl<f32>,
     pub rgb:   Color,
 }
 /// A color in OKHSL and RGB with lighter and darker variants.
-#[derive(Debug, Default, Copy, Clone)]
+#[derive(Debug, Default, Copy, Clone, PartialEq)]
 pub struct ItemColorTriplet {
     pub base:  ItemColor,
     pub light: ItemColor,

@@ -11,7 +11,7 @@ pub enum PhrasePoolCommand {
     Delete(usize),
     Duplicate(usize),
     Swap(usize, usize),
-    RandomColor(usize),
+    Color(usize, ItemColor),
     Import(usize, String),
     Export(usize, String),
     SetName(usize, String),
@@ -38,10 +38,9 @@ impl<T: HasPhrases> Command<T> for PhrasePoolCommand {
                 //view.phrase += 1;
             },
             Self::Swap(index, other) => {
-                //Self::MoveUp      => { view.move_up() },
-                //Self::MoveDown    => { view.move_down() },
+                model.phrases_mut().swap(index, other);
             },
-            Self::RandomColor(index) => {
+            Self::Color(index, color) => {
                 //view.phrase().write().unwrap().color = ItemColorTriplet::random();
             },
             Self::Import(index, path) => {

@@ -10,6 +10,12 @@ pub trait HasScenes<S: ArrangerSceneApi> {
     fn scene_default_name (&self) -> String {
         format!("Scene {}", self.scenes().len() + 1)
     }
+    fn selected_scene (&self) -> Option<&S> {
+        None
+    }
+    fn selected_scene_mut (&mut self) -> Option<&mut S> {
+        None
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -86,6 +92,7 @@ pub trait ArrangerSceneApi: Sized {
     fn clip (&self, index: usize) -> Option<&Arc<RwLock<Phrase>>> {
         match self.clips().get(index) { Some(Some(clip)) => Some(clip), _ => None }
     }
+
 }
 
 //impl ArrangerScene {

@@ -7,6 +7,23 @@ pub enum TransportCommand {
     Playhead(PlayheadCommand),
 }
 
+impl<T: TransportControl> Command<T> for TransportCommand {
+    fn execute (self, state: &mut T) -> Perhaps<Self> {
+        use TransportCommand::{Focus, Clock, Playhead};
+        use FocusCommand::{Next, Prev};
+        use ClockCommand::{SetBpm, SetQuant, SetSync};
+        Ok(Some(match self {
+            Focus(Next) => { todo!() }
+            Focus(Prev) => { todo!() },
+            Focus(_)    => { unimplemented!() },
+            Clock(SetBpm(bpm))     => Clock(SetBpm(state.bpm().set(bpm))),
+            Clock(SetQuant(quant)) => Clock(SetQuant(state.quant().set(quant))),
+            Clock(SetSync(sync))   => Clock(SetSync(state.sync().set(sync))),
+            _ => return Ok(None)
+        }))
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum SequencerCommand {
     Focus(FocusCommand),
@@ -17,6 +34,22 @@ pub enum SequencerCommand {
     Playhead(PlayheadCommand),
     Phrases(PhrasesCommand),
     Editor(PhraseCommand),
+}
+
+impl<T> Command<T> for SequencerCommand
+where
+    T: FocusGrid + PhrasesControl + PhraseControl + ClockApi + PlayheadApi
+{
+    fn execute (self, state: T) -> Perhaps<Self> {
+        use SequencerCommand::*;
+        match self {
+            Focus(cmd)     => delegate(cmd, Focus,    state),
+            Phrases(cmd)   => delegate(cmd, Phrases,  state),
+            Editor(cmd)    => delegate(cmd, Editor,   state),
+            Clock(cmd)     => delegate(cmd, Clock,    state),
+            Playhead(cmd)  => delegate(cmd, Playhead, state)
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -35,82 +68,6 @@ pub enum ArrangerCommand {
     Phrases(PhrasePoolCommand),
     Editor(PhraseCommand),
     EditPhrase(Option<Arc<RwLock<Phrase>>>),
-}
-
-#[derive(Clone, PartialEq, Debug)]
-pub enum PhrasesCommand {
-    Select(usize),
-    Edit(PhrasePoolCommand),
-    Rename(PhraseRenameCommand),
-    Length(PhraseLengthCommand),
-}
-
-#[derive(Clone, Debug, PartialEq)]
-pub enum PhraseRenameCommand {
-    Begin,
-    Set(String),
-    Confirm,
-    Cancel,
-}
-
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub enum PhraseLengthCommand {
-    Begin,
-    Next,
-    Prev,
-    Inc,
-    Dec,
-    Set(usize),
-    Cancel,
-}
-
-#[derive(Clone, PartialEq, Debug)]
-pub enum PhraseCommand {
-    // TODO: 1-9 seek markers that by default start every 8th of the phrase
-    ToggleDirection,
-    EnterEditMode,
-    ExitEditMode,
-    NoteAppend,
-    NoteSet,
-    NoteCursorSet(usize),
-    NoteLengthSet(usize),
-    NoteScrollSet(usize),
-    TimeCursorSet(usize),
-    TimeScrollSet(usize),
-    TimeZoomSet(usize),
-}
-
-impl<T: TransportControl> Command<T> for TransportCommand {
-    fn execute (self, state: &mut T) -> Perhaps<Self> {
-        use TransportCommand::{Focus, Clock, Playhead};
-        use FocusCommand::{Next, Prev};
-        use ClockCommand::{SetBpm, SetQuant, SetSync};
-        Ok(Some(match self {
-            Focus(Next) => { todo!() }
-            Focus(Prev) => { todo!() },
-            Focus(_)    => { unimplemented!() },
-            Clock(SetBpm(bpm))     => Clock(SetBpm(state.bpm().set(bpm))),
-            Clock(SetQuant(quant)) => Clock(SetQuant(state.quant().set(quant))),
-            Clock(SetSync(sync))   => Clock(SetSync(state.sync().set(sync))),
-            _ => return Ok(None)
-        }))
-    }
-}
-
-impl<T> Command<T> for SequencerCommand
-where
-    T: FocusGrid + PhrasesControl + PhraseControl + ClockApi + PlayheadApi
-{
-    fn execute (self, state: T) -> Perhaps<Self> {
-        use SequencerCommand::*;
-        match self {
-            Focus(cmd)     => delegate(cmd, Focus,    state),
-            Phrases(cmd)   => delegate(cmd, Phrases,  state),
-            Editor(cmd)    => delegate(cmd, Editor,   state),
-            Clock(cmd)     => delegate(cmd, Clock,    state),
-            Playhead(cmd)  => delegate(cmd, Playhead, state)
-        }
-    }
 }
 
 impl<T> Command<T> for ArrangerCommand
@@ -161,6 +118,16 @@ impl<T: ArrangerControl> Command<T> for ArrangerClipCommand {
     }
 }
 
+#[derive(Clone, PartialEq, Debug)]
+pub enum PhrasesCommand {
+    Select(usize),
+    Phrase(PhrasePoolCommand),
+    Rename(PhraseRenameCommand),
+    Length(PhraseLengthCommand),
+    MoveUp,
+    MoveDown,
+}
+
 impl<T: PhrasesControl> Command<T> for PhrasesCommand {
     fn execute (self, state: &mut T) -> Perhaps<Self> {
         use PhraseRenameCommand as Rename;
@@ -169,8 +136,8 @@ impl<T: PhrasesControl> Command<T> for PhrasesCommand {
             Self::Select(phrase) => {
                 state.phrase = phrase
             },
-            Self::Edit(command) => {
-                return Ok(command.execute(&mut state)?.map(Self::Edit))
+            Self::Phrase(command) => {
+                return Ok(command.execute(&mut state)?.map(Self::Phrase))
             }
             Self::Rename(command) => match command {
                 Rename::Begin => self.phrases_rename_begin(),
@@ -183,6 +150,17 @@ impl<T: PhrasesControl> Command<T> for PhrasesCommand {
         }
         Ok(None)
     }
+}
+
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub enum PhraseLengthCommand {
+    Begin,
+    Next,
+    Prev,
+    Inc,
+    Dec,
+    Set(usize),
+    Cancel,
 }
 
 impl<T: PhrasesControl> Command<T> for PhraseLengthCommand {
@@ -229,29 +207,39 @@ impl<T: PhrasesControl> Command<T> for PhraseLengthCommand {
     }
 }
 
-impl<T: PhrasesControl> Command<T> for PhraseRenameCommand {
+#[derive(Clone, Debug, PartialEq)]
+pub enum PhraseRenameCommand {
+    Begin,
+    Set(String),
+    Confirm,
+    Cancel,
+}
+
+impl<T> Command<T> for PhraseRenameCommand
+where
+    T: PhrasesControl
+{
     fn execute (self, state: &mut T) -> Perhaps<Self> {
         use PhraseRenameCommand::*;
-        if let Some(PhrasesMode::Rename(phrase, ref mut old_name)) = state.mode {
+        if let Some(PhrasesMode::Rename(phrase, ref mut old_name)) = state.phrases_mode() {
             match self {
                 Set(s) => {
-                    state.phrases[phrase].write().unwrap().name = s.into();
+                    state.phrases()[*phrase].write().unwrap().name = s.into();
                     return Ok(Some(Self::Set(old_name.clone())))
                 },
                 Confirm => {
                     let old_name = old_name.clone();
-                    state.mode = None;
+                    *state.phrases_mode_mut() = None;
                     return Ok(Some(Self::Set(old_name)))
                 },
                 Cancel => {
-                    let mut phrase = state.phrases[phrase].write().unwrap();
-                    phrase.name = old_name.clone();
+                    state.phrases()[*phrase].write().unwrap().name = old_name.clone();
                 },
                 _ => unreachable!()
             };
             Ok(None)
         } else if self == Begin {
-            self.phrases_rename_begin();
+            self.phrase_rename_begin();
             Ok(None)
         } else {
             unreachable!()
@@ -259,7 +247,26 @@ impl<T: PhrasesControl> Command<T> for PhraseRenameCommand {
     }
 }
 
-impl<T: PhraseControl> Command<T> for PhraseCommand {
+#[derive(Clone, PartialEq, Debug)]
+pub enum PhraseCommand {
+    // TODO: 1-9 seek markers that by default start every 8th of the phrase
+    ToggleDirection,
+    EnterEditMode,
+    ExitEditMode,
+    NoteAppend,
+    NoteSet,
+    NoteCursorSet(usize),
+    NoteLengthSet(usize),
+    NoteScrollSet(usize),
+    TimeCursorSet(usize),
+    TimeScrollSet(usize),
+    TimeZoomSet(usize),
+}
+
+impl<T> Command<T> for PhraseCommand
+where
+    T: PhraseControl + FocusEnter
+{
     //fn translate (self, state: &PhraseTui<E>) -> Self {
         //use PhraseCommand::*;
         //match self {
@@ -277,10 +284,10 @@ impl<T: PhraseControl> Command<T> for PhraseCommand {
                 state.mode = !state.mode;
             },
             EnterEditMode => {
-                state.entered = true;
+                state.focus_enter();
             },
             ExitEditMode  => {
-                state.entered = false;
+                state.focus_exit();
             },
             TimeZoomOut   => {
                 let scale = state.time_axis().read().unwrap().scale;
@@ -338,14 +345,12 @@ impl<T: PhraseControl> Command<T> for PhraseCommand {
                 axis.start_inc(3);
                 axis.point_inc(3);
             },
-            NoteAppend    => {
-                if state.entered {
-                    state.put();
-                    state.time_cursor_advance();
-                }
+            NoteAppend    => if state.focus_entered() {
+                state.put();
+                state.time_cursor_advance();
             },
-            NoteSet       => {
-                if state.entered { state.put(); }
+            NoteSet       => if state.focus_entered() {
+                state.put();
             },
             _ => unreachable!()
         }
