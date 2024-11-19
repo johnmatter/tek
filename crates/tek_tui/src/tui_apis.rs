@@ -25,7 +25,7 @@ impl PhraseTui {
             entered:   false,
             mode:      false,
             now:       Arc::new(0.into()),
-            size:      Measure::default(),
+            size:      Measure::new(),
             //width:     0.into(),
             //height:    0.into(),
             note_axis: RwLock::new(FixedAxis  {
@@ -42,43 +42,6 @@ impl PhraseTui {
         }
     }
 }
-
-    //pub fn track_next (&mut self, last_track: usize) {
-        //use ArrangerSelection::*;
-        //*self = match self {
-            //Mix        => Track(0),
-            //Track(t)   => Track(last_track.min(*t + 1)),
-            //Scene(s)   => Clip(0, *s),
-            //Clip(t, s) => Clip(last_track.min(*t + 1), *s),
-        //}
-    //}
-    //pub fn track_prev (&mut self) {
-        //use ArrangerSelection::*;
-        //*self = match self {
-            //Mix        => Mix,
-            //Scene(s)   => Scene(*s),
-            //Track(t)   => if *t == 0 { Mix } else { Track(*t - 1) },
-            //Clip(t, s) => if *t == 0 { Scene(*s) } else { Clip(t.saturating_sub(1), *s) }
-        //}
-    //}
-    //pub fn scene_next (&mut self, last_scene: usize) {
-        //use ArrangerSelection::*;
-        //*self = match self {
-            //Mix        => Scene(0),
-            //Track(t)   => Clip(*t, 0),
-            //Scene(s)   => Scene(last_scene.min(*s + 1)),
-            //Clip(t, s) => Clip(*t, last_scene.min(*s + 1)),
-        //}
-    //}
-    //pub fn scene_prev (&mut self) {
-        //use ArrangerSelection::*;
-        //*self = match self {
-            //Mix        => Mix,
-            //Track(t)   => Track(*t),
-            //Scene(s)   => if *s == 0 { Mix } else { Scene(*s - 1) },
-            //Clip(t, s) => if *s == 0 { Track(*t) } else { Clip(*t, s.saturating_sub(1)) }
-        //}
-    //}
 
 //pub fn arranger_menu_bar () -> MenuBar {
     //use ArrangerCommand as Cmd;

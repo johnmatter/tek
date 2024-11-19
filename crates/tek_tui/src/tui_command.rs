@@ -136,14 +136,12 @@ pub enum PhrasesCommand {
 
 impl<T: PhrasesControl> Command<T> for PhrasesCommand {
     fn execute (self, state: &mut T) -> Perhaps<Self> {
-        use PhraseRenameCommand as Rename;
-        use PhraseLengthCommand as Length;
         Ok(match self {
             Self::Phrase(command) => command.execute(state)?.map(Self::Phrase),
             Self::Rename(command) => command.execute(state)?.map(Self::Rename),
             Self::Length(command) => command.execute(state)?.map(Self::Length),
             Self::Select(phrase) => {
-                state.phrase = phrase;
+                *state.phrase_index_mut() = phrase;
                 None
             },
         })
@@ -165,10 +163,15 @@ impl<T: PhrasesControl> Command<T> for PhraseLengthCommand {
     fn execute (self, state: &mut T) -> Perhaps<Self> {
         use PhraseLengthFocus::*;
         use PhraseLengthCommand::*;
-        if let Some(PhrasesMode::Length(phrase, ref mut length, ref mut focus)) = state.mode {
+        let mode = state.phrases_mode_mut();
+        if let Some(PhrasesMode::Length(
+            phrase,
+            ref mut length,
+            ref mut focus,
+        )) = mode {
             match self {
                 Self::Cancel => {
-                    state.mode = None;
+                    *state.phrases_mode_mut() = None;
                 },
                 Self::Prev => {
                     focus.prev()
@@ -190,7 +193,7 @@ impl<T: PhrasesControl> Command<T> for PhraseLengthCommand {
                     let mut phrase = state.phrases[phrase].write().unwrap();
                     let old_length = phrase.length;
                     phrase.length = length;
-                    state.mode = None;
+                    *mode = None;
                     return Ok(Some(Self::Set(old_length)))
                 },
                 _ => unreachable!()
@@ -219,7 +222,7 @@ where
 {
     fn execute (self, state: &mut T) -> Perhaps<Self> {
         use PhraseRenameCommand::*;
-        if let Some(PhrasesMode::Rename(phrase, ref mut old_name)) = state.phrases_mode() {
+        if let Some(PhrasesMode::Rename(phrase, ref mut old_name)) = state.phrases_mode_mut() {
             match self {
                 Set(s) => {
                     state.phrases()[*phrase].write().unwrap().name = s.into();
@@ -279,7 +282,7 @@ where
         use PhraseCommand::*;
         Ok(match self {
             ToggleDirection => {
-                state.mode = !state.mode;
+                state.phrase_mode_mut() = !state.mode;
                 None
             },
             EnterEditMode => {
