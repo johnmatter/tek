@@ -12,7 +12,7 @@ pub enum FocusCommand {
     Exit
 }
 
-impl<F: HasFocus + FocusGrid + FocusEnter> Command<F> for FocusCommand {
+impl<F: HasFocus + FocusGrid> Command<F> for FocusCommand {
     fn execute (self, state: &mut F) -> Perhaps<FocusCommand> {
         use FocusCommand::*;
         match self {
@@ -46,6 +46,12 @@ pub trait HasFocus {
             self.focus_next()
         }
     }
+    /// Enter the focused item
+    fn focus_enter (&mut self) {}
+    /// Exit the focused item
+    fn focus_exit (&mut self) {}
+    /// Return the focused item, if any
+    fn focus_entered (&self) -> Option<Self::Item> { None }
 }
 
 /// Trait for things that implement directional focus.
@@ -94,7 +100,7 @@ pub trait FocusGrid {
 impl<T, U> HasFocus for U
 where
     T: Copy + PartialEq + Debug,
-    U: FocusGrid<Item = T> + FocusEnter<Item = T>,
+    U: FocusGrid<Item = T>
 {
     type Item = T;
     fn focused (&self) -> Self::Item {
@@ -133,12 +139,4 @@ where
         self.focus_exit();
         self.focus_update();
     }
-}
-
-/// Trait for things that can be focused into.
-pub trait FocusEnter {
-    type Item: Copy + PartialEq + Debug;
-    fn focus_enter (&mut self) {}
-    fn focus_exit (&mut self) {}
-    fn focus_entered (&self) -> Option<Self::Item>;
 }

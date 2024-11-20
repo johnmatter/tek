@@ -123,9 +123,9 @@ impl<'a, T: PhrasesViewState> Content for PhrasesView<'a, T> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
         let focused = self.0.phrases_focused();
-        let entered = self.0.entered();
+        let entered = self.0.phrases_entered();
         let phrases = self.0.phrases();
-        let selected_phrase = self.0.phrase();
+        let selected_phrase = self.0.phrase_index();
         let mode    = self.0.phrase_mode();
         let content = col!(
             (i, phrase) in phrases.iter().enumerate() => Layers::new(|add|{
@@ -173,7 +173,7 @@ impl<'a, T: PhraseViewState> Content for PhraseView<'a, T> {
         let phrase    = self.0.phrase();
         let size      = self.0.size();
         let focused   = self.0.phrase_focused();
-        let entered   = self.0.entered();
+        let entered   = self.0.phrase_editor_entered();
         let keys      = self.0.keys();
         let buffer    = self.0.buffer();
         let note_len  = self.0.note_len();

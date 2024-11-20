@@ -56,10 +56,6 @@ pub struct PhrasePlayerModel {
     pub(crate) midi_ins:    Vec<Port<MidiIn>>,
     /// Play from current sequence to MIDI ports
     pub(crate) midi_outs:   Vec<Port<MidiOut>>,
-    /// MIDI output buffer
-    pub(crate) note_buf:    Vec<u8>,
-    /// MIDI output buffer
-    pub(crate) midi_buf:    Vec<Vec<Vec<u8>>>,
     /// Notes currently held at input
     pub(crate) notes_in:    Arc<RwLock<[bool; 128]>>,
     /// Notes currently held at output
@@ -79,8 +75,6 @@ impl Default for PhrasePlayerModel {
             next_phrase: None,
             notes_in:    RwLock::new([false;128]).into(),
             notes_out:   RwLock::new([false;128]).into(),
-            note_buf:    vec![],
-            midi_buf:    vec![],
         }
     }
 }
@@ -127,7 +121,7 @@ impl Default for PhraseEditorModel {
             mode:      false,
             notes_in:  RwLock::new([false;128]).into(),
             notes_out: RwLock::new([false;128]).into(),
-            now:       Instant::default().into(),
+            now:       Pulse::default().into(),
             size:      Measure::new(),
             note_axis: RwLock::new(FixedAxis  {
                 start: 12,
@@ -301,7 +295,7 @@ impl PhrasesModel {
     pub fn new (phrases: Vec<Arc<RwLock<Phrase>>>) -> Self {
         Self {
             scroll:  0,
-            phrase:  0,
+            phrase:  0.into(),
             mode:    None,
             focused: false,
             entered: false,

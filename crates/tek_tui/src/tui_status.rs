@@ -102,7 +102,7 @@ impl StatusBar for ArrangerStatus {
                 ArrangerSelection::Scene(_)   => ArrangerStatus::ArrangerScene,
                 ArrangerSelection::Clip(_, _) => ArrangerStatus::ArrangerClip,
             },
-            ArrangerFocus::PhrasePool   => ArrangerStatus::PhrasePool,
+            ArrangerFocus::Phrases      => ArrangerStatus::PhrasePool,
             ArrangerFocus::PhraseEditor => match entered {
                 true  => ArrangerStatus::PhraseEdit,
                 false => ArrangerStatus::PhraseView,

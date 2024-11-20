@@ -1,6 +1,26 @@
 use crate::*;
 
-pub trait TransportControl: ClockApi {}
+pub trait TransportControl: ClockApi {
+    fn transport_focused (&self) -> TransportFocus;
+}
+
+impl TransportControl for TransportTui {
+    fn transport_focused (&self) -> TransportFocus {
+        self.state.focus
+    }
+}
+
+impl TransportControl for SequencerTui {
+    fn transport_focused (&self) -> TransportFocus {
+        self.transport.focus
+    }
+}
+
+impl TransportControl for ArrangerTui {
+    fn transport_focused (&self) -> TransportFocus {
+        self.transport.focus
+    }
+}
 
 pub trait SequencerControl: TransportControl {}
 
@@ -50,7 +70,7 @@ pub trait PhrasesControl: HasPhrases {
     }
 }
 
-pub trait PhraseEditorControl {
+pub trait PhraseEditorControl: HasFocus {
     fn edit_phrase (&self, phrase: &Option<Arc<RwLock<Phrase>>>);
     fn editing_phrase (&self) -> &Option<Arc<RwLock<Phrase>>>;
     fn phrase_editor_entered (&self) -> bool;
@@ -66,12 +86,6 @@ pub trait PhraseEditorControl {
         self.time_axis().write().unwrap().point = point.map(forward);
     }
 }
-
-impl TransportControl for TransportTui {}
-
-impl TransportControl for SequencerTui {}
-
-impl TransportControl for ArrangerTui {}
 
 impl SequencerControl for SequencerTui {}
 

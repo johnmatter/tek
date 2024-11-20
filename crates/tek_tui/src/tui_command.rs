@@ -38,8 +38,7 @@ pub enum SequencerCommand {
 
 impl<T> Command<T> for SequencerCommand
 where
-    T: PhrasesControl + PhraseEditorControl + PlayheadApi
-        + FocusGrid<Item = SequencerFocus> + FocusEnter<Item = SequencerFocus>
+    T: PhrasesControl + PhraseEditorControl + PlayheadApi + FocusGrid<Item = SequencerFocus>
 {
     fn execute (self, state: &mut T) -> Perhaps<Self> {
         use SequencerCommand::*;
@@ -70,7 +69,7 @@ pub enum ArrangerCommand {
     Clip(ArrangerClipCommand),
     Select(ArrangerSelection),
     Zoom(usize),
-    Phrases(PhrasePoolCommand),
+    Phrases(PhrasesCommand),
     Editor(PhraseCommand),
     EditPhrase(Option<Arc<RwLock<Phrase>>>),
 }
@@ -263,10 +262,7 @@ pub enum PhraseCommand {
     TimeZoomSet(usize),
 }
 
-impl<T> Command<T> for PhraseCommand
-where
-    T: PhraseEditorControl + FocusEnter
-{
+impl<T: PhraseEditorControl> Command<T> for PhraseCommand {
     fn execute (self, state: &mut T) -> Perhaps<Self> {
         use PhraseCommand::*;
         Ok(match self {

@@ -11,7 +11,11 @@ impl Audio for SequencerTui {
         if PlayheadAudio(self).process(client, scope) == Control::Quit {
             return Control::Quit
         }
-        if PlayerAudio(self.player).process(client, scope) == Control::Quit {
+        if PlayerAudio(
+            &mut self.player,
+            &mut self.note_buf,
+            &mut self.midi_buf,
+        ).process(client, scope) == Control::Quit {
             return Control::Quit
         }
         Control::Continue
@@ -39,14 +43,14 @@ impl Audio for ArrangerTui {
                             let pulse = self.current().pulse.get();
                             let start = started_at.pulse.get();
                             let now   = (pulse - start) % phrase.length as f64;
-                            self.now.set(now);
+                            self.now().set(now);
                             return Control::Continue
                         }
                     }
                 }
             }
         }
-        self.now.set(0.);
+        self.now().set(0.);
         return Control::Continue
     }
 }
