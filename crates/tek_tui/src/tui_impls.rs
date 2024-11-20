@@ -151,6 +151,7 @@ impl_has_phrases!(ArrangerTui::phrases);
 impl_has_phrase!(SequencerTui::player);
 impl_has_phrase!(ArrangerTrack::player);
 impl_has_phrase!(PhrasePlayerModel);
+impl_midi_player!(ArrangerTrack);
 
 impl HasScenes<ArrangerScene> for ArrangerTui {
     fn scenes (&self) -> &Vec<ArrangerScene> {

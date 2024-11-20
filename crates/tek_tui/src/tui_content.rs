@@ -126,7 +126,7 @@ impl<'a, T: PhrasesViewState> Content for PhrasesView<'a, T> {
         let entered = self.0.entered();
         let phrases = self.0.phrases();
         let selected_phrase = self.0.phrase();
-        let mode    = self.0.mode();
+        let mode    = self.0.phrase_mode();
         let content = col!(
             (i, phrase) in phrases.iter().enumerate() => Layers::new(|add|{
                 let Phrase { ref name, color, length, .. } = *phrase.read().unwrap();

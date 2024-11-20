@@ -33,7 +33,7 @@ pub enum ArrangerTrackCommand {
     SetZoom(usize),
 }
 
-pub trait ArrangerTrackApi: PlayerApi + Send + Sync + Sized {
+pub trait ArrangerTrackApi: MidiPlayerApi + Send + Sync + Sized {
     /// Name of track
     fn name (&self) -> &Arc<RwLock<String>>;
     /// Preferred width of track column

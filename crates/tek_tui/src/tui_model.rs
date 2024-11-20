@@ -160,6 +160,19 @@ pub struct PhrasesModel {
     pub(crate) entered: bool,
 }
 
+impl Default for PhrasesModel {
+    fn default () -> Self {
+        Self {
+            phrases: vec![RwLock::new(Phrase::default()).into()],
+            phrase:  0.into(),
+            scroll:  0,
+            mode:    None,
+            focused: false,
+            entered: false,
+        }
+    }
+}
+
 #[derive(Default, Debug, Clone)]
 pub struct ArrangerScene {
     /// Name of scene
