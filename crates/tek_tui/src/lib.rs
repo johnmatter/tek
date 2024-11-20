@@ -12,14 +12,16 @@ pub(crate) use std::fs::read_dir;
 use std::fmt::Debug;
 
 submod! {
-    tui_apis
+    tui_apps
     tui_command
     tui_content
     tui_control
+    tui_debug
     tui_focus
     tui_handle
     tui_init
     tui_input
+    tui_impls
     tui_jack
     tui_menu
     tui_model

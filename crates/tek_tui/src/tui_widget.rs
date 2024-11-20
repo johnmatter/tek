@@ -10,7 +10,7 @@ impl Widget for TransportTui {
     }
 }
 
-impl Widget for PhrasesTui {
+impl Widget for PhrasesModel {
     type Engine = Tui;
     fn layout (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         PhrasesView(self).layout(to)
@@ -20,7 +20,7 @@ impl Widget for PhrasesTui {
     }
 }
 
-impl Widget for PhraseTui {
+impl Widget for PhraseEditorModel {
     type Engine = Tui;
     fn layout (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         PhraseView(self).layout(to)

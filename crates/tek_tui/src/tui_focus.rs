@@ -217,7 +217,7 @@ impl FocusGrid for ArrangerTui {
 }
 
 /// Focused field of `PhraseLength`
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Debug)]
 pub enum PhraseLengthFocus {
     /// Editing the number of bars
     Bar,

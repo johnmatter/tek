@@ -15,12 +15,12 @@ impl Handle<Tui> for ArrangerTui {
         ArrangerCommand::execute_with_state(self, i)
     }
 }
-impl Handle<Tui> for PhrasesTui {
+impl Handle<Tui> for PhrasesModel {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
         PhrasesCommand::execute_with_state(self, from)
     }
 }
-impl Handle<Tui> for PhraseTui {
+impl Handle<Tui> for PhraseEditorModel {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
         PhraseCommand::execute_with_state(self, from)
     }
