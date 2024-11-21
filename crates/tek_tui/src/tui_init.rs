@@ -26,7 +26,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
             cursor:    (0, 0),
             entered:   false,
             split:     20,
-            midi_buf:  vec![],
+            midi_buf:  vec![vec![];65536],
             note_buf:  vec![],
             transport,
         })
@@ -54,7 +54,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for ArrangerTui {
             entered:    false,
             menu_bar:   None,
             status_bar: None,
-            midi_buf:   vec![],
+            midi_buf:   vec![vec![];65536],
             note_buf:   vec![],
         })
     }

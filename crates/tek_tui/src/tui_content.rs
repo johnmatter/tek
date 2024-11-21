@@ -12,7 +12,7 @@ impl<'a, T: TransportViewState> Content for TransportView<'a, T> {
                     Some(TransportState::Rolling)  => "▶ PLAYING",
                     Some(TransportState::Starting) => "READY ...",
                     Some(TransportState::Stopped)  => "⏹ STOPPED",
-                    _ => unreachable!(),
+                    _ => "???",
                 }
             ).min_xy(11, 2).push_x(1)).align_x().fill_x(),
 
