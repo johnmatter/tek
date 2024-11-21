@@ -1,4 +1,5 @@
-use tek_core::clap::{self, Parser};
+use tek_api::{JackActivate, ArrangerTracksApi, HasScenes};
+use tek_core::{*, clap::{self, Parser}};
 
 pub fn main () -> Usually<()> {
     ArrangerCli::parse().run()
@@ -22,14 +23,14 @@ impl ArrangerCli {
     /// Run the arranger TUI from CLI arguments.
     fn run (&self) -> Usually<()> {
         Tui::run(JackClient::new("tek_arranger")?.activate_with(|jack|{
-            let mut app = TransportApp::try_from(jack)?;
+            let mut app = tek_tui::ArrangerTui::try_from(jack)?;
             if let Some(name) = self.name.as_ref() {
-                *arrangement.name.write().unwrap() = name.clone();
+                *app.name.write().unwrap() = name.clone();
             }
             let track_color_1 = ItemColor::random();
             let track_color_2 = ItemColor::random();
             for i in 0..self.tracks {
-                let _track = arrangement.track_add(
+                let _track = app.track_add(
                     None,
                     Some(track_color_1.mix(track_color_2, i as f32 / self.tracks as f32))
                 )?;
@@ -37,13 +38,13 @@ impl ArrangerCli {
             let scene_color_1 = ItemColor::random();
             let scene_color_2 = ItemColor::random();
             for i in 0..self.scenes {
-                let _scene = arrangement.scene_add(
+                let _scene = app.scene_add(
                     None,
                     Some(scene_color_1.mix(scene_color_2, i as f32 / self.scenes as f32))
                 )?;
             }
             Ok(app)
-        })?)?
+        })?)?;
         Ok(())
     }
 }

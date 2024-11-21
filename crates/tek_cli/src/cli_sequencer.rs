@@ -1,4 +1,5 @@
-use tek_core::clap::{self, Parser};
+use tek_api::JackActivate;
+use tek_core::{*, clap::{self, Parser}};
 
 pub fn main () -> Usually<()> {
     SequencerCli::parse().run()
@@ -20,7 +21,7 @@ pub struct SequencerCli {
 impl SequencerCli {
     fn run (&self) -> Usually<()> {
         Tui::run(JackClient::new("tek_sequencer")?.activate_with(|jack|{
-            let mut app = SequencerApp::try_from(jack)?;
+            let mut app = tek_tui::SequencerTui::try_from(jack)?;
             if let Some(_) = self.name.as_ref() {
                 // TODO: sequencer.name = Arc::new(RwLock::new(name.clone()));
             }

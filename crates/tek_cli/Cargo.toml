@@ -8,21 +8,21 @@ tek_core = { path = "../tek_core" }
 tek_api = { path = "../tek_api" }
 tek_tui = { path = "../tek_tui" }
 
-[[bin]]
-name = "tek_mixer"
-path = "src/cli_mixer.rs"
+#[[bin]]
+#name = "tek_mixer"
+#path = "src/cli_mixer.rs"
 
-[[bin]]
-name = "tek_track"
-path = "src/cli_track.rs"
+#[[bin]]
+#name = "tek_track"
+#path = "src/cli_track.rs"
 
-[[bin]]
-name = "tek_sampler"
-path = "src/cli_sampler.rs"
+#[[bin]]
+#name = "tek_sampler"
+#path = "src/cli_sampler.rs"
 
-[[bin]]
-name = "tek_plugin"
-path = "src/cli_plugin.rs"
+#[[bin]]
+#name = "tek_plugin"
+#path = "src/cli_plugin.rs"
 
 [[bin]]
 name = "tek_sequencer"
