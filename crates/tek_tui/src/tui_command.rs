@@ -4,12 +4,11 @@ use crate::*;
 pub enum TransportCommand {
     Focus(FocusCommand),
     Clock(ClockCommand),
-    Playhead(PlayheadCommand),
 }
 
 impl<T: TransportControl> Command<T> for TransportCommand {
     fn execute (self, state: &mut T) -> Perhaps<Self> {
-        use TransportCommand::{Focus, Clock, Playhead};
+        use TransportCommand::{Focus, Clock};
         use FocusCommand::{Next, Prev};
         use ClockCommand::{SetBpm, SetQuant, SetSync};
         Ok(Some(match self {
@@ -31,23 +30,21 @@ pub enum SequencerCommand {
     Redo,
     Clear,
     Clock(ClockCommand),
-    Playhead(PlayheadCommand),
     Phrases(PhrasesCommand),
     Editor(PhraseCommand),
 }
 
 impl<T> Command<T> for SequencerCommand
 where
-    T: PhrasesControl + PhraseEditorControl + PlayheadApi + FocusGrid<Item = SequencerFocus>
+    T: ClockApi + PhrasesControl + PhraseEditorControl + FocusGrid<Item = SequencerFocus>
 {
     fn execute (self, state: &mut T) -> Perhaps<Self> {
         use SequencerCommand::*;
         Ok(match self {
-            Focus(cmd)    => cmd.execute(state)?.map(Focus),
-            Phrases(cmd)  => cmd.execute(state)?.map(Phrases),
-            Editor(cmd)   => cmd.execute(state)?.map(Editor),
-            Clock(cmd)    => cmd.execute(state)?.map(Clock),
-            Playhead(cmd) => cmd.execute(state)?.map(Playhead),
+            Focus(cmd)   => cmd.execute(state)?.map(Focus),
+            Phrases(cmd) => cmd.execute(state)?.map(Phrases),
+            Editor(cmd)  => cmd.execute(state)?.map(Editor),
+            Clock(cmd)   => cmd.execute(state)?.map(Clock),
             Undo  => { todo!() },
             Redo  => { todo!() },
             Clear => { todo!() },
@@ -63,7 +60,6 @@ pub enum ArrangerCommand {
     Clear,
     Color(ItemColor),
     Clock(ClockCommand),
-    Playhead(PlayheadCommand),
     Scene(ArrangerSceneCommand),
     Track(ArrangerTrackCommand),
     Clip(ArrangerClipCommand),
@@ -85,7 +81,6 @@ impl Command<ArrangerTui> for ArrangerCommand {
             Phrases(cmd)       => cmd.execute(state)?.map(Phrases),
             Editor(cmd)        => cmd.execute(state)?.map(Editor),
             Clock(cmd)         => cmd.execute(state)?.map(Clock),
-            Playhead(cmd)      => cmd.execute(state)?.map(Playhead),
             Zoom(zoom)         => { todo!(); },
             Select(selected)   => {
                 *state.selected_mut() = selected;

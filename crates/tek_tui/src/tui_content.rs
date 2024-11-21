@@ -8,7 +8,7 @@ impl<'a, T: TransportViewState> Content for TransportView<'a, T> {
         lay!(
             state.transport_selected().wrap(focused, TransportFocus::PlayPause, &Styled(
                 None,
-                match state.transport_state() {
+                match *state.transport_state().read().unwrap() {
                     Some(TransportState::Rolling)  => "▶ PLAYING",
                     Some(TransportState::Starting) => "READY ...",
                     Some(TransportState::Stopped)  => "⏹ STOPPED",

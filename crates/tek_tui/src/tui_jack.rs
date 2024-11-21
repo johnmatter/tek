@@ -2,13 +2,13 @@ use crate::*;
 
 impl Audio for TransportTui {
     fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
-        PlayheadAudio(self).process(client, scope)
+        ClockAudio(self).process(client, scope)
     }
 }
 
 impl Audio for SequencerTui {
     fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
-        if PlayheadAudio(self).process(client, scope) == Control::Quit {
+        if ClockAudio(self).process(client, scope) == Control::Quit {
             return Control::Quit
         }
         if PlayerAudio(

@@ -15,7 +15,6 @@ submod! {
     api_jack
     api_phrase
     api_player
-    api_playhead
     api_scene
     api_track
 

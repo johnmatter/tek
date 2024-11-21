@@ -1,18 +1,18 @@
 use crate::*;
 
 pub struct TransportModel {
-    /// Playback state
-    pub(crate) playing:    RwLock<Option<TransportState>>,
-    /// Global sample and usec at which playback started
-    pub(crate) started:    RwLock<Option<(usize, usize)>>,
-    /// Current moment in time
-    pub(crate) current:    Instant,
-    /// Note quantization factor
-    pub(crate) quant:      Quantize,
-    /// Launch quantization factor
-    pub(crate) sync:       LaunchSync,
     /// JACK transport handle.
-    pub(crate) transport:  jack::Transport,
+    pub(crate) transport:  Arc<Transport>,
+    /// Playback state
+    pub(crate) playing:    Arc<RwLock<Option<TransportState>>>,
+    /// Global sample and usec at which playback started
+    pub(crate) started:    Arc<RwLock<Option<(usize, usize)>>>,
+    /// Current moment in time
+    pub(crate) current:    Arc<Instant>,
+    /// Note quantization factor
+    pub(crate) quant:      Arc<Quantize>,
+    /// Launch quantization factor
+    pub(crate) sync:       Arc<LaunchSync>,
     /// Enable metronome?
     pub(crate) metronome:  bool,
     /// Selected transport component
@@ -22,17 +22,17 @@ pub struct TransportModel {
 }
 
 impl From<jack::Transport> for TransportModel {
-    fn from (transport: jack::Transport) -> Self {
+    fn from (transport: Transport) -> Self {
         Self {
-            current:    Instant::default(),
-            metronome:  false,
-            playing:    RwLock::new(None),
-            quant:      Quantize::default(),
-            started:    RwLock::new(None),
-            sync:       LaunchSync::default(),
+            current:    Instant::default().into(),
             focus:      TransportFocus::PlayPause,
             is_focused: true,
-            transport,
+            metronome:  false,
+            playing:    RwLock::new(None).into(),
+            quant:      Quantize::default().into(),
+            started:    RwLock::new(None).into(),
+            sync:       LaunchSync::default().into(),
+            transport:  transport.into(),
         }
     }
 }
@@ -40,6 +40,17 @@ impl From<jack::Transport> for TransportModel {
 /// Contains state for playing a phrase
 #[derive(Debug)]
 pub struct PhrasePlayerModel {
+    /// Playback state
+    pub(crate) playing: Arc<RwLock<Option<TransportState>>>,
+    /// Global sample and usec at which playback started
+    pub(crate) started: Arc<RwLock<Option<(usize, usize)>>>,
+    /// Current moment in time
+    pub(crate) current: Arc<Instant>,
+    /// Note quantization factor
+    pub(crate) quant:   Arc<Quantize>,
+    /// Launch quantization factor
+    pub(crate) sync:    Arc<LaunchSync>,
+
     /// Start time and phrase being played
     pub(crate) play_phrase: Option<(Instant, Option<Arc<RwLock<Phrase>>>)>,
     /// Start time and next phrase
@@ -65,6 +76,11 @@ pub struct PhrasePlayerModel {
 impl Default for PhrasePlayerModel {
     fn default () -> Self {
         Self {
+            playing:     RwLock::new(None).into(),
+            started:     RwLock::new(None).into(),
+            current:     Instant::default().into(),
+            quant:       Quantize::default().into(),
+            sync:        LaunchSync::default().into(),
             midi_ins:    vec![],
             midi_outs:   vec![],
             reset:       true,
@@ -75,6 +91,19 @@ impl Default for PhrasePlayerModel {
             next_phrase: None,
             notes_in:    RwLock::new([false;128]).into(),
             notes_out:   RwLock::new([false;128]).into(),
+        }
+    }
+}
+
+impl From<&TransportModel> for PhrasePlayerModel {
+    fn from (transport: &TransportModel) -> Self {
+        Self {
+            playing: transport.playing.clone(),
+            started: transport.started.clone(),
+            current: transport.current.clone(),
+            quant:   transport.quant.clone(),
+            sync:    transport.sync.clone(),
+            ..Default::default()
         }
     }
 }
@@ -252,13 +281,13 @@ impl ArrangerTracksApi<ArrangerTrack> for ArrangerTui {
 #[derive(Debug)]
 pub struct ArrangerTrack {
     /// Name of track
-    pub(crate) name:   Arc<RwLock<String>>,
+    pub(crate) name:    Arc<RwLock<String>>,
     /// Preferred width of track column
-    pub(crate) width:  usize,
+    pub(crate) width:   usize,
     /// Identifying color of track
-    pub(crate) color:  ItemColor,
+    pub(crate) color:   ItemColor,
     /// MIDI player state
-    pub(crate) player: PhrasePlayerModel,
+    pub(crate) player:  PhrasePlayerModel,
 }
 
 impl ArrangerTrackApi for ArrangerTrack {
