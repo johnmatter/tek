@@ -39,6 +39,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for ArrangerTui {
             jack:       jack.clone(),
             transport:  TransportModel::from(jack.read().unwrap().transport()),
             phrases:    PhrasesModel::default(),
+            editor:     PhraseEditorModel::default(),
             selected:   ArrangerSelection::Clip(0, 0),
             scenes:     vec![],
             tracks:     vec![],

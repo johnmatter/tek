@@ -47,4 +47,6 @@ pub struct ArrangerTui {
     pub(crate) note_buf:    Vec<u8>,
     /// MIDI output buffer
     pub(crate) midi_buf:    Vec<Vec<Vec<u8>>>,
+    /// MIDI editor state
+    pub(crate) editor: PhraseEditorModel,
 }
