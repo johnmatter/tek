@@ -44,8 +44,8 @@ impl ArrangerControl for ArrangerTui {
     }
     fn activate (&mut self) {
         if let ArrangerSelection::Scene(s) = self.selected {
-            for (t, track) in self.tracks().iter().enumerate() {
-                let phrase = self.scenes()[s].clips[t].clone();
+            for (t, track) in self.tracks.iter_mut().enumerate() {
+                let phrase = self.scenes[s].clips[t].clone();
                 if track.player.play_phrase.is_some() || phrase.is_some() {
                     track.enqueue_next(phrase.as_ref());
                 }
