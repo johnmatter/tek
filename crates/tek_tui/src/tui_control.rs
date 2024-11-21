@@ -6,19 +6,19 @@ pub trait TransportControl: ClockApi {
 
 impl TransportControl for TransportTui {
     fn transport_focused (&self) -> TransportFocus {
-        self.state.focus
+        self.state.focus.inner()
     }
 }
 
 impl TransportControl for SequencerTui {
     fn transport_focused (&self) -> TransportFocus {
-        self.transport.focus
+        self.transport.focus.inner()
     }
 }
 
 impl TransportControl for ArrangerTui {
     fn transport_focused (&self) -> TransportFocus {
-        self.transport.focus
+        self.transport.focus.inner()
     }
 }
 

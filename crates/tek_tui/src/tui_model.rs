@@ -1,56 +1,57 @@
 use crate::*;
 
-pub struct TransportModel {
+#[derive(Clone)]
+pub struct ClockModel {
     /// JACK transport handle.
-    pub(crate) transport:  Arc<Transport>,
+    pub(crate) transport: Arc<Transport>,
     /// Playback state
-    pub(crate) playing:    Arc<RwLock<Option<TransportState>>>,
+    pub(crate) playing:   Arc<RwLock<Option<TransportState>>>,
     /// Global sample and usec at which playback started
-    pub(crate) started:    Arc<RwLock<Option<(usize, usize)>>>,
+    pub(crate) started:   Arc<RwLock<Option<(usize, usize)>>>,
     /// Current moment in time
-    pub(crate) current:    Arc<Instant>,
+    pub(crate) current:   Arc<Instant>,
     /// Note quantization factor
-    pub(crate) quant:      Arc<Quantize>,
+    pub(crate) quant:     Arc<Quantize>,
     /// Launch quantization factor
-    pub(crate) sync:       Arc<LaunchSync>,
-    /// Enable metronome?
-    pub(crate) metronome:  bool,
-    /// Selected transport component
-    pub(crate) focus:      TransportFocus,
-    /// Whether the transport is focused
-    pub(crate) is_focused: bool,
+    pub(crate) sync:      Arc<LaunchSync>,
+    /// TODO: Enable metronome?
+    pub(crate) metronome: bool,
 }
 
-impl From<jack::Transport> for TransportModel {
-    fn from (transport: Transport) -> Self {
+impl From<&Arc<Transport>> for ClockModel {
+    fn from (transport: &Arc<Transport>) -> Self {
         Self {
-            current:    Instant::default().into(),
-            focus:      TransportFocus::PlayPause,
-            is_focused: true,
-            metronome:  false,
-            playing:    RwLock::new(None).into(),
-            quant:      Quantize::default().into(),
-            started:    RwLock::new(None).into(),
-            sync:       LaunchSync::default().into(),
-            transport:  transport.into(),
+            current:   Instant::default().into(),
+            playing:   RwLock::new(None).into(),
+            quant:     Quantize::default().into(),
+            started:   RwLock::new(None).into(),
+            sync:      LaunchSync::default().into(),
+            transport: transport.clone(),
+            metronome: false,
+        }
+    }
+}
+
+pub struct TransportModel {
+    /// State of clock and playhead
+    pub(crate) clock: ClockModel,
+    /// Whether the transport is focused and which part of it is selected
+    pub(crate) focus: FocusState<TransportFocus>,
+}
+
+impl From<&Arc<Transport>> for TransportModel {
+    fn from (transport: &Arc<Transport>) -> Self {
+        Self {
+            clock: ClockModel::from(transport),
+            focus: FocusState::Exited(TransportFocus::PlayPause),
         }
     }
 }
 
 /// Contains state for playing a phrase
-#[derive(Debug)]
 pub struct PhrasePlayerModel {
-    /// Playback state
-    pub(crate) playing: Arc<RwLock<Option<TransportState>>>,
-    /// Global sample and usec at which playback started
-    pub(crate) started: Arc<RwLock<Option<(usize, usize)>>>,
-    /// Current moment in time
-    pub(crate) current: Arc<Instant>,
-    /// Note quantization factor
-    pub(crate) quant:   Arc<Quantize>,
-    /// Launch quantization factor
-    pub(crate) sync:    Arc<LaunchSync>,
-
+    /// State of clock and playhead
+    pub(crate) clock:       ClockModel,
     /// Start time and phrase being played
     pub(crate) play_phrase: Option<(Instant, Option<Arc<RwLock<Phrase>>>)>,
     /// Start time and next phrase
@@ -73,14 +74,10 @@ pub struct PhrasePlayerModel {
     pub(crate) notes_out:   Arc<RwLock<[bool; 128]>>,
 }
 
-impl Default for PhrasePlayerModel {
-    fn default () -> Self {
+impl From<&ClockModel> for PhrasePlayerModel {
+    fn from (clock: &ClockModel) -> Self {
         Self {
-            playing:     RwLock::new(None).into(),
-            started:     RwLock::new(None).into(),
-            current:     Instant::default().into(),
-            quant:       Quantize::default().into(),
-            sync:        LaunchSync::default().into(),
+            clock:       clock.clone(),
             midi_ins:    vec![],
             midi_outs:   vec![],
             reset:       true,
@@ -91,19 +88,6 @@ impl Default for PhrasePlayerModel {
             next_phrase: None,
             notes_in:    RwLock::new([false;128]).into(),
             notes_out:   RwLock::new([false;128]).into(),
-        }
-    }
-}
-
-impl From<&TransportModel> for PhrasePlayerModel {
-    fn from (transport: &TransportModel) -> Self {
-        Self {
-            playing: transport.playing.clone(),
-            started: transport.started.clone(),
-            current: transport.current.clone(),
-            quant:   transport.quant.clone(),
-            sync:    transport.sync.clone(),
-            ..Default::default()
         }
     }
 }
@@ -123,9 +107,7 @@ pub struct PhraseEditorModel {
     /// Cursor/scroll/zoom in time axis
     pub(crate) time_axis: RwLock<ScaledAxis<usize>>,
     /// Whether this widget is focused
-    pub(crate) focused:   bool,
-    /// Whether note enter mode is enabled
-    pub(crate) entered:   bool,
+    pub(crate) focus:     FocusState<()>,
     /// Display mode
     pub(crate) mode:      bool,
     /// Notes currently held at input
@@ -145,8 +127,7 @@ impl Default for PhraseEditorModel {
             note_len:  24,
             keys:      keys_vert(),
             buffer:    Default::default(),
-            focused:   false,
-            entered:   false,
+            focus:     FocusState::Exited(()),
             mode:      false,
             notes_in:  RwLock::new([false;128]).into(),
             notes_out: RwLock::new([false;128]).into(),
@@ -178,9 +159,7 @@ pub struct PhrasesModel {
     /// Mode switch
     pub(crate) mode:    Option<PhrasesMode>,
     /// Whether this widget is focused
-    pub(crate) focused: bool,
-    /// Whether this widget is entered
-    pub(crate) entered: bool,
+    pub(crate) focus:   FocusState<()>,
 }
 
 impl Default for PhrasesModel {
@@ -190,8 +169,7 @@ impl Default for PhrasesModel {
             phrase:  0.into(),
             scroll:  0,
             mode:    None,
-            focused: false,
-            entered: false,
+            focus:   FocusState::Exited(()),
         }
     }
 }
@@ -264,7 +242,7 @@ impl ArrangerTracksApi<ArrangerTrack> for ArrangerTui {
             width:  name.len() + 2,
             name:   Arc::new(name.into()),
             color:  color.unwrap_or_else(||ItemColor::random()),
-            player: PhrasePlayerModel::default(),
+            player: PhrasePlayerModel::from(&self.transport.clock),
         };
         self.tracks_mut().push(track);
         let index = self.tracks().len() - 1;
@@ -351,18 +329,5 @@ impl PhraseLength {
     }
     pub fn ticks_string (&self) -> String {
         format!("{:>02}", self.ticks())
-    }
-}
-
-impl PhrasesModel {
-    pub fn new (phrases: Vec<Arc<RwLock<Phrase>>>) -> Self {
-        Self {
-            scroll:  0,
-            phrase:  0.into(),
-            mode:    None,
-            focused: false,
-            entered: false,
-            phrases,
-        }
     }
 }

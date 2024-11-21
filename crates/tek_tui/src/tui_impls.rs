@@ -174,18 +174,23 @@ macro_rules! impl_phrase_editor_control {
 impl_jack_api!(TransportTui::jack);
 impl_jack_api!(SequencerTui::jack);
 impl_jack_api!(ArrangerTui::jack);
-impl_clock_api!(TransportTui::state);
-impl_clock_api!(SequencerTui::transport);
-impl_clock_api!(ArrangerTui::transport);
-impl_clock_api!(PhrasePlayerModel);
-impl_clock_api!(ArrangerTrack::player);
+
+impl_clock_api!(TransportTui::state::clock);
+impl_clock_api!(SequencerTui::transport::clock);
+impl_clock_api!(ArrangerTui::transport::clock);
+impl_clock_api!(PhrasePlayerModel::clock);
+impl_clock_api!(ArrangerTrack::player::clock);
+
 impl_has_phrases!(PhrasesModel);
 impl_has_phrases!(SequencerTui::phrases);
 impl_has_phrases!(ArrangerTui::phrases);
+
 impl_midi_player!(SequencerTui::player);
 impl_midi_player!(ArrangerTrack::player);
 impl_midi_player!(PhrasePlayerModel);
+
 impl_phrases_control!(SequencerTui);
 impl_phrases_control!(ArrangerTui);
+
 impl_phrase_editor_control!(SequencerTui [SequencerFocus::PhraseEditor]);
 impl_phrase_editor_control!(ArrangerTui [ArrangerFocus::PhraseEditor]);

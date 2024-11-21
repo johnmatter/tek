@@ -6,7 +6,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for TransportTui {
     fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
         Ok(Self {
             jack:   jack.clone(),
-            state:  TransportModel::from(jack.read().unwrap().transport()),
+            state:  TransportModel::from(&Arc::new(jack.read().unwrap().transport())),
             size:   Measure::new(),
             cursor: (0, 0),
         })
@@ -16,11 +16,11 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for TransportTui {
 impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
     type Error = Box<dyn std::error::Error>;
     fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
+        let transport = TransportModel::from(&Arc::new(jack.read().unwrap().transport()));
         Ok(Self {
             jack:      jack.clone(),
-            transport: TransportModel::from(jack.read().unwrap().transport()),
             phrases:   PhrasesModel::default(),
-            player:    PhrasePlayerModel::default(),
+            player:    PhrasePlayerModel::from(&transport.clock),
             editor:    PhraseEditorModel::default(),
             size:      Measure::new(),
             cursor:    (0, 0),
@@ -28,6 +28,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
             split:     20,
             midi_buf:  vec![],
             note_buf:  vec![],
+            transport,
         })
     }
 }
@@ -37,7 +38,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for ArrangerTui {
     fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
         Ok(Self {
             jack:       jack.clone(),
-            transport:  TransportModel::from(jack.read().unwrap().transport()),
+            transport:  TransportModel::from(&Arc::new(jack.read().unwrap().transport())),
             phrases:    PhrasesModel::default(),
             editor:     PhraseEditorModel::default(),
             selected:   ArrangerSelection::Clip(0, 0),
@@ -58,4 +59,3 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for ArrangerTui {
         })
     }
 }
-

@@ -170,9 +170,9 @@ impl<'a, T: PhrasesViewState> Content for PhrasesView<'a, T> {
 impl<'a, T: PhraseViewState> Content for PhraseView<'a, T> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
-        let phrase    = self.0.phrase();
+        let phrase    = self.0.phrase_editing();
         let size      = self.0.size();
-        let focused   = self.0.phrase_focused();
+        let focused   = self.0.phrase_editor_focused();
         let entered   = self.0.phrase_editor_entered();
         let keys      = self.0.keys();
         let buffer    = self.0.buffer();

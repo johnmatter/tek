@@ -112,7 +112,7 @@ impl InputToCommand<Tui, ArrangerTui> for ArrangerCommand {
                     PhraseCommand::input_to_command(state, input)?
                 ),
                 ArrangerFocus::Phrases => match input.event() {
-                    key!(KeyCode::Char('e')) => EditPhrase(state.phrase().clone()),
+                    key!(KeyCode::Char('e')) => EditPhrase(state.phrase_editing().clone()),
                     _ => Phrases(PhrasesCommand::input_to_command(state, input)?)
                 },
                 ArrangerFocus::Arranger => {
@@ -121,7 +121,7 @@ impl InputToCommand<Tui, ArrangerTui> for ArrangerCommand {
                     use ArrangerClipCommand  as Clip;
                     use ArrangerSceneCommand as Scene;
                     match input.event() {
-                        key!(KeyCode::Char('e')) => EditPhrase(state.phrase().clone()),
+                        key!(KeyCode::Char('e')) => EditPhrase(state.phrase_editing().clone()),
                         _ => match input.event() {
                             // FIXME: boundary conditions
 
