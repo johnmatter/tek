@@ -32,22 +32,6 @@ impl From<&Arc<Transport>> for ClockModel {
     }
 }
 
-pub struct TransportModel {
-    /// State of clock and playhead
-    pub(crate) clock: ClockModel,
-    /// Whether the transport is focused and which part of it is selected
-    pub(crate) focus: FocusState<TransportFocus>,
-}
-
-impl From<&Arc<Transport>> for TransportModel {
-    fn from (transport: &Arc<Transport>) -> Self {
-        Self {
-            clock: ClockModel::from(transport),
-            focus: FocusState::Exited(TransportFocus::PlayPause),
-        }
-    }
-}
-
 /// Contains state for playing a phrase
 pub struct PhrasePlayerModel {
     /// State of clock and playhead
@@ -72,6 +56,8 @@ pub struct PhrasePlayerModel {
     pub(crate) notes_in:    Arc<RwLock<[bool; 128]>>,
     /// Notes currently held at output
     pub(crate) notes_out:   Arc<RwLock<[bool; 128]>>,
+    /// MIDI output buffer
+    pub note_buf:           Vec<u8>,
 }
 
 impl From<&ClockModel> for PhrasePlayerModel {
@@ -80,6 +66,7 @@ impl From<&ClockModel> for PhrasePlayerModel {
             clock:       clock.clone(),
             midi_ins:    vec![],
             midi_outs:   vec![],
+            note_buf:    vec![0;8],
             reset:       true,
             recording:   false,
             monitoring:  false,
@@ -106,8 +93,6 @@ pub struct PhraseEditorModel {
     pub(crate) note_axis: RwLock<FixedAxis<usize>>,
     /// Cursor/scroll/zoom in time axis
     pub(crate) time_axis: RwLock<ScaledAxis<usize>>,
-    /// Whether this widget is focused
-    pub(crate) focus:     FocusState<()>,
     /// Display mode
     pub(crate) mode:      bool,
     /// Notes currently held at input
@@ -127,7 +112,6 @@ impl Default for PhraseEditorModel {
             note_len:  24,
             keys:      keys_vert(),
             buffer:    Default::default(),
-            focus:     FocusState::Exited(()),
             mode:      false,
             notes_in:  RwLock::new([false;128]).into(),
             notes_out: RwLock::new([false;128]).into(),
@@ -158,8 +142,6 @@ pub struct PhrasesModel {
     pub(crate) scroll:  usize,
     /// Mode switch
     pub(crate) mode:    Option<PhrasesMode>,
-    /// Whether this widget is focused
-    pub(crate) focus:   FocusState<()>,
 }
 
 impl Default for PhrasesModel {
@@ -169,7 +151,6 @@ impl Default for PhrasesModel {
             phrase:  0.into(),
             scroll:  0,
             mode:    None,
-            focus:   FocusState::Exited(()),
         }
     }
 }

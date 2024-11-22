@@ -6,9 +6,10 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for TransportTui {
     fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
         Ok(Self {
             jack:   jack.clone(),
-            state:  TransportModel::from(&Arc::new(jack.read().unwrap().transport())),
+            clock:  ClockModel::from(&Arc::new(jack.read().unwrap().transport())),
             size:   Measure::new(),
             cursor: (0, 0),
+            focus:  FocusState::Entered(AppFocus::Content(TransportFocus::PlayPause))
         })
     }
 }
@@ -16,11 +17,11 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for TransportTui {
 impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
     type Error = Box<dyn std::error::Error>;
     fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
-        let transport = TransportModel::from(&Arc::new(jack.read().unwrap().transport()));
+        let clock = ClockModel::from(&Arc::new(jack.read().unwrap().transport()));
         Ok(Self {
             jack:      jack.clone(),
             phrases:   PhrasesModel::default(),
-            player:    PhrasePlayerModel::from(&transport.clock),
+            player:    PhrasePlayerModel::from(&clock),
             editor:    PhraseEditorModel::default(),
             size:      Measure::new(),
             cursor:    (0, 0),
@@ -28,7 +29,8 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
             split:     20,
             midi_buf:  vec![vec![];65536],
             note_buf:  vec![],
-            transport,
+            clock,
+            focus:     FocusState::Entered(AppFocus::Content(SequencerFocus::Transport(TransportFocus::PlayPause)))
         })
     }
 }
@@ -38,7 +40,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for ArrangerTui {
     fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
         Ok(Self {
             jack:       jack.clone(),
-            transport:  TransportModel::from(&Arc::new(jack.read().unwrap().transport())),
+            clock:      ClockModel::from(&Arc::new(jack.read().unwrap().transport())),
             phrases:    PhrasesModel::default(),
             editor:     PhraseEditorModel::default(),
             selected:   ArrangerSelection::Clip(0, 0),
@@ -56,6 +58,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for ArrangerTui {
             status_bar: None,
             midi_buf:   vec![vec![];65536],
             note_buf:   vec![],
+            focus:      FocusState::Entered(AppFocus::Content(ArrangerFocus::Transport(TransportFocus::PlayPause)))
         })
     }
 }

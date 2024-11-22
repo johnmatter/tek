@@ -18,20 +18,20 @@ impl<'a, T: TransportViewState> Content for TransportView<'a, T> {
 
             row!(
                 state.transport_selected().wrap(focused, TransportFocus::Bpm, &Outset::X(1u16, {
-                    let bpm = state.bpm_value();
+                    let bpm = state.transport_bpm_value();
                     row! { "BPM ", format!("{}.{:03}", bpm as usize, (bpm * 1000.0) % 1000.0) }
                 })),
                 //let quant = state.focus().wrap(state.focused(), TransportFocus::Quant, &Outset::X(1u16, row! {
                     //"QUANT ", ppq_to_name(state.0.quant as usize)
                 //})),
                 state.transport_selected().wrap(focused, TransportFocus::Sync, &Outset::X(1u16, row! {
-                    "SYNC ",  pulses_to_name(state.sync_value() as usize)
+                    "SYNC ",  pulses_to_name(state.transport_sync_value() as usize)
                 }))
             ).align_w().fill_x(),
 
             state.transport_selected().wrap(focused, TransportFocus::Clock, &{
-                let time1 = state.format_beat();
-                let time2 = state.format_msu();
+                let time1 = state.transport_format_beat();
+                let time2 = state.transport_format_msu();
                 row!("B" ,time1.as_str(), " T", time2.as_str()).outset_x(1)
             }).align_e().fill_x(),
 

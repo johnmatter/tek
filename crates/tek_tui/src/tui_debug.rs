@@ -17,15 +17,6 @@ impl Debug for ClockModel {
     }
 }
 
-impl Debug for TransportModel {
-    fn fmt (&self, f: &mut Formatter<'_>) -> DebugResult {
-        f.debug_struct("TransportModel")
-            .field("clock", &self.clock)
-            .field("focus", &self.focus)
-            .finish()
-    }
-}
-
 impl Debug for TransportTui {
     fn fmt (&self, f: &mut Formatter<'_>) -> DebugResult {
         f.debug_struct("Measure")

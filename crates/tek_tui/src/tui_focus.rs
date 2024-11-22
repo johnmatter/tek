@@ -1,9 +1,16 @@
 use crate::*;
 
-/// Which item of the transport toolbar is focused
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub enum TransportFocus {
+pub enum AppFocus<T: Copy + Debug + PartialEq> {
+    /// The menu bar is focused
     Menu,
+    /// The app content is focused
+    Content(T)
+}
+
+/// Which item of the transport toolbar is focused
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum TransportFocus {
     Bpm,
     Sync,
     PlayPause,
@@ -13,10 +20,8 @@ pub enum TransportFocus {
 /// Sections in the sequencer app that may be focused
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum SequencerFocus {
-    /// The menu bar is focused
-    Menu,
     /// The transport (toolbar) is focused
-    Transport,
+    Transport(TransportFocus),
     /// The phrase list (pool) is focused
     Phrases,
     /// The phrase editor (sequencer) is focused
@@ -25,10 +30,8 @@ pub enum SequencerFocus {
 /// Sections in the arranger app that may be focused
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum ArrangerFocus {
-    /// The menu bar is focused
-    Menu,
     /// The transport (toolbar) is focused
-    Transport,
+    Transport(TransportFocus),
     /// The arrangement (grid) is focused
     Arranger,
     /// The phrase list (pool) is focused
@@ -45,7 +48,6 @@ impl TransportFocus {
             Self::Quant     => Self::Sync,
             Self::Sync      => Self::Clock,
             Self::Clock     => Self::PlayPause,
-            Self::Menu => { todo!() },
         }
     }
     pub fn prev (&mut self) {
@@ -55,7 +57,6 @@ impl TransportFocus {
             Self::Quant     => Self::Bpm,
             Self::Sync      => Self::Quant,
             Self::Clock     => Self::Sync,
-            Self::Menu => { todo!() },
         }
     }
     pub fn wrap <'a, W: Widget<Engine = Tui>> (
@@ -68,134 +69,66 @@ impl TransportFocus {
     }
 }
 
-impl FocusGrid for TransportTui {
-    type Item = TransportFocus;
-    fn focus_cursor (&self) -> (usize, usize) {
-        self.cursor
-    }
-    fn focus_cursor_mut (&mut self) -> &mut (usize, usize) {
-        &mut self.cursor
-    }
-    fn focus_layout (&self) -> &[&[Self::Item]] {
-        use TransportFocus::*;
-        &[
-            &[Menu],
-            &[Bpm, Sync, PlayPause, Clock, Quant],
-        ]
-    }
-    fn focus_update (&mut self) {
-        // TODO
-    }
-}
-
-//impl HasFocus for SequencerTui {
-    //type Item = SequencerFocus;
-//}
-
-//impl FocusEnter for SequencerTui {
-    //type Item = SequencerFocus;
-    //fn focus_enter (&mut self) {
-        //let focused = self.focused();
-        //if !self.entered {
-            //self.entered = true;
-            //// TODO
-        //}
-    //}
-    //fn focus_exit (&mut self) {
-        //if self.entered {
-            //self.entered = false;
-            //// TODO
-        //}
-    //}
-    //fn focus_entered (&self) -> Option<Self::Item> {
-        //if self.entered {
-            //Some(self.focused())
-        //} else {
-            //None
-        //}
-    //}
-//}
-
-impl FocusGrid for SequencerTui {
-    type Item = SequencerFocus;
-    fn focus_cursor (&self) -> (usize, usize) {
-        self.cursor
-    }
-    fn focus_cursor_mut (&mut self) -> &mut (usize, usize) {
-        &mut self.cursor
-    }
-    fn focus_layout (&self) -> &[&[Self::Item]] {
-        use SequencerFocus::*;
-        &[
-            &[Menu,       Menu        ],
-            &[Transport,  Transport   ],
-            &[Phrases, PhraseEditor],
-        ]
-    }
-    fn focus_update (&mut self) {
-        // TODO
-    }
-}
-
-//impl FocusEnter for ArrangerTui {
-    //type Item = ArrangerFocus;
-    //fn focus_enter (&mut self) {
-        //self.entered = true;
-        ////use ArrangerFocus::*;
-        ////let focused = self.focused();
-        ////if !self.entered {
-            ////self.entered = focused == Arranger;
-            ////self.editor.entered = focused == PhraseEditor;
-            ////self.phrases.entered = focused == Phrases;
-        ////}
-    //}
-    //fn focus_exit (&mut self) {
-        //self.entered = false;
-        ////if self.entered {
-            ////self.entered = false;
-            ////self.editor.entered  = false;
-            ////self.phrases.entered = false;
-        ////}
-    //}
-    //fn focus_entered (&self) -> Option<Self::Item> {
-        //if self.entered {
-            //Some(self.focused())
-        //} else {
-            //None
-        //}
-    //}
-//}
-
-/// Focus layout of arranger app
-impl FocusGrid for ArrangerTui {
-    type Item = ArrangerFocus;
-    fn focus_cursor (&self) -> (usize, usize) {
-        self.cursor
-    }
-    fn focus_cursor_mut (&mut self) -> &mut (usize, usize) {
-        &mut self.cursor
-    }
-    fn focus_layout (&self) -> &[&[Self::Item]] {
-        use ArrangerFocus::*;
-        &[
-            &[Menu,       Menu        ],
-            &[Transport,  Transport   ],
-            &[Arranger,   Arranger    ],
-            &[Phrases, PhraseEditor],
-        ]
-    }
-    fn focus_update (&mut self) {
-        use ArrangerFocus::*;
-        let focused = self.focused();
-        if let Some(mut status_bar) = self.status_bar {
-            status_bar.update(&(
-                self.focused(),
-                self.selected,
-                focused == PhraseEditor && self.entered
-            ))
+macro_rules! impl_focus {
+    ($Struct:ident $Focus:ident $Grid:expr) => {
+        impl HasFocus for $Struct {
+            type Item = AppFocus<$Focus>;
+            /// Get the currently focused item.
+            fn focused (&self) -> Self::Item {
+                self.focus.inner()
+            }
+            /// Get the currently focused item.
+            fn set_focused (&mut self, to: Self::Item) {
+                self.focus.set_inner(to)
+            }
+        }
+        impl HasEnter for $Struct {
+            /// Get the currently focused item.
+            fn entered (&self) -> bool {
+                self.focus.is_entered()
+            }
+            /// Get the currently focused item.
+            fn set_entered (&mut self, entered: bool) {
+                if entered {
+                    self.focus.to_entered()
+                } else {
+                    self.focus.to_focused()
+                }
+            }
+        }
+        impl FocusGrid for $Struct {
+            fn focus_cursor (&self) -> (usize, usize) {
+                self.cursor
+            }
+            fn focus_cursor_mut (&mut self) -> &mut (usize, usize) {
+                &mut self.cursor
+            }
+            fn focus_layout (&self) -> &[&[AppFocus<$Focus>]] {
+                use AppFocus::*;
+                use $Focus::*;
+                &$Grid
+            }
         }
     }
 }
+
+impl_focus!(TransportTui TransportFocus [
+    &[Menu],
+    &[Content(Bpm), Content(Sync), Content(PlayPause), Content(Clock), Content(Quant)],
+]);
+
+impl_focus!(SequencerTui SequencerFocus [
+    &[Menu,               Menu                 ],
+    &[Content(Transport), Content(Transport)   ],
+    &[Content(Phrases),   Content(PhraseEditor)],
+]);
+
+impl_focus!(ArrangerTui  ArrangerFocus [
+    &[Menu,               Menu                 ],
+    &[Content(Transport), Content(Transport)   ],
+    &[Content(Arranger),  Content(Arranger)    ],
+    &[Content(Phrases),   Content(PhraseEditor)],
+]);
 
 /// Focused field of `PhraseLength`
 #[derive(Copy, Clone, Debug)]
