@@ -21,7 +21,6 @@ impl Debug for TransportTui {
     fn fmt (&self, f: &mut Formatter<'_>) -> DebugResult {
         f.debug_struct("Measure")
             .field("jack",   &self.jack)
-            .field("state",  &self.state)
             .field("size",   &self.size)
             .field("cursor", &self.cursor)
             .finish()

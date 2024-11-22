@@ -118,16 +118,53 @@ impl_focus!(TransportTui TransportFocus [
 ]);
 
 impl_focus!(SequencerTui SequencerFocus [
-    &[Menu,               Menu                 ],
-    &[Content(Transport), Content(Transport)   ],
-    &[Content(Phrases),   Content(PhraseEditor)],
+    &[
+        Menu,
+        Menu,
+        Menu,
+        Menu,
+        Menu,
+    ], &[
+        Content(Transport(TransportFocus::Bpm)),
+        Content(Transport(TransportFocus::Sync)),
+        Content(Transport(TransportFocus::PlayPause)),
+        Content(Transport(TransportFocus::Clock)),
+        Content(Transport(TransportFocus::Quant))
+    ], &[
+        Content(Phrases),
+        Content(Phrases),
+        Content(PhraseEditor),
+        Content(PhraseEditor),
+        Content(PhraseEditor),
+    ],
 ]);
 
 impl_focus!(ArrangerTui  ArrangerFocus [
-    &[Menu,               Menu                 ],
-    &[Content(Transport), Content(Transport)   ],
-    &[Content(Arranger),  Content(Arranger)    ],
-    &[Content(Phrases),   Content(PhraseEditor)],
+    &[
+        Menu,
+        Menu,
+        Menu,
+        Menu,
+        Menu,
+    ], &[
+        Content(Transport(TransportFocus::Bpm)),
+        Content(Transport(TransportFocus::Sync)),
+        Content(Transport(TransportFocus::PlayPause)),
+        Content(Transport(TransportFocus::Clock)),
+        Content(Transport(TransportFocus::Quant))
+    ], &[
+        Content(Arranger),
+        Content(Arranger),
+        Content(Arranger),
+        Content(Arranger),
+        Content(Arranger),
+    ], &[
+        Content(Phrases),
+        Content(Phrases),
+        Content(PhraseEditor),
+        Content(PhraseEditor),
+        Content(PhraseEditor),
+    ],
 ]);
 
 /// Focused field of `PhraseLength`

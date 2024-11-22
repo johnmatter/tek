@@ -223,7 +223,7 @@ impl ArrangerTracksApi<ArrangerTrack> for ArrangerTui {
             width:  name.len() + 2,
             name:   Arc::new(name.into()),
             color:  color.unwrap_or_else(||ItemColor::random()),
-            player: PhrasePlayerModel::from(&self.transport.clock),
+            player: PhrasePlayerModel::from(&self.clock),
         };
         self.tracks_mut().push(track);
         let index = self.tracks().len() - 1;

@@ -175,9 +175,9 @@ impl_jack_api!(TransportTui::jack);
 impl_jack_api!(SequencerTui::jack);
 impl_jack_api!(ArrangerTui::jack);
 
-impl_clock_api!(TransportTui::state::clock);
-impl_clock_api!(SequencerTui::transport::clock);
-impl_clock_api!(ArrangerTui::transport::clock);
+impl_clock_api!(TransportTui::clock);
+impl_clock_api!(SequencerTui::clock);
+impl_clock_api!(ArrangerTui::clock);
 impl_clock_api!(PhrasePlayerModel::clock);
 impl_clock_api!(ArrangerTrack::player::clock);
 
@@ -192,5 +192,9 @@ impl_midi_player!(PhrasePlayerModel);
 impl_phrases_control!(SequencerTui);
 impl_phrases_control!(ArrangerTui);
 
-impl_phrase_editor_control!(SequencerTui [SequencerFocus::PhraseEditor]);
-impl_phrase_editor_control!(ArrangerTui [ArrangerFocus::PhraseEditor]);
+impl_phrase_editor_control!(SequencerTui [
+    AppFocus::Content(SequencerFocus::PhraseEditor)
+]);
+impl_phrase_editor_control!(ArrangerTui [
+    AppFocus::Content(ArrangerFocus::PhraseEditor)
+]);

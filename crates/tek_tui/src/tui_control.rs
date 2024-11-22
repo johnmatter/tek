@@ -1,24 +1,36 @@
 use crate::*;
 
 pub trait TransportControl: ClockApi {
-    fn transport_focused (&self) -> TransportFocus;
+    fn transport_focused (&self) -> Option<TransportFocus>;
 }
 
 impl TransportControl for TransportTui {
-    fn transport_focused (&self) -> TransportFocus {
-        self.state.focus.inner()
+    fn transport_focused (&self) -> Option<TransportFocus> {
+        if let AppFocus::Content(focus) = self.focus.inner() {
+            Some(focus)
+        } else {
+            None
+        }
     }
 }
 
 impl TransportControl for SequencerTui {
-    fn transport_focused (&self) -> TransportFocus {
-        self.transport.focus.inner()
+    fn transport_focused (&self) -> Option<TransportFocus> {
+        if let AppFocus::Content(SequencerFocus::Transport(focus)) = self.focus.inner() {
+            Some(focus)
+        } else {
+            None
+        }
     }
 }
 
 impl TransportControl for ArrangerTui {
-    fn transport_focused (&self) -> TransportFocus {
-        self.transport.focus.inner()
+    fn transport_focused (&self) -> Option<TransportFocus> {
+        if let AppFocus::Content(ArrangerFocus::Transport(focus)) = self.focus.inner() {
+            Some(focus)
+        } else {
+            None
+        }
     }
 }
 

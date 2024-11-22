@@ -26,7 +26,7 @@ macro_rules! impl_transport_view_state {
     ($Struct:ident :: $field:ident) => {
         impl TransportViewState for $Struct {
             fn transport_selected (&self) -> TransportFocus {
-                self.$field.focus.inner()
+                self.focused().inner()
             }
             fn transport_focused (&self) -> bool {
                 true
@@ -34,16 +34,16 @@ macro_rules! impl_transport_view_state {
         }
     }
 }
-impl_transport_view_state!(TransportTui::state);
-impl_transport_view_state!(SequencerTui::transport);
-impl_transport_view_state!(ArrangerTui::transport);
+impl_transport_view_state!(TransportTui::clock);
+impl_transport_view_state!(SequencerTui::clock);
+impl_transport_view_state!(ArrangerTui::clock);
 
 pub trait ArrangerViewState {
     fn arranger_focused (&self) -> bool;
 }
 impl ArrangerViewState for ArrangerTui {
     fn arranger_focused (&self) -> bool {
-        self.focused() == ArrangerFocus::Arranger
+        self.focused() == AppFocus::Content(ArrangerFocus::Arranger)
     }
 }
 

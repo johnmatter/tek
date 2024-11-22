@@ -94,8 +94,8 @@ impl StatusBar for ArrangerStatus {
     }
     fn update (&mut self, (focused, selected, entered): &Self::State) {
         *self = match focused {
-            ArrangerFocus::Menu => { todo!() },
-            ArrangerFocus::Transport  => ArrangerStatus::Transport,
+            //ArrangerFocus::Menu => { todo!() },
+            ArrangerFocus::Transport(_) => ArrangerStatus::Transport,
             ArrangerFocus::Arranger   => match selected {
                 ArrangerSelection::Mix        => ArrangerStatus::ArrangerMix,
                 ArrangerSelection::Track(_)   => ArrangerStatus::ArrangerTrack,

@@ -34,11 +34,8 @@ pub enum SequencerCommand {
     Editor(PhraseCommand),
 }
 
-impl<T> Command<T> for SequencerCommand
-where
-    T: ClockApi + PhrasesControl + PhraseEditorControl + FocusGrid<Item = SequencerFocus>
-{
-    fn execute (self, state: &mut T) -> Perhaps<Self> {
+impl Command<SequencerTui> for SequencerCommand {
+    fn execute (self, state: &mut SequencerTui) -> Perhaps<Self> {
         use SequencerCommand::*;
         Ok(match self {
             Focus(cmd)   => cmd.execute(state)?.map(Focus),
@@ -258,7 +255,7 @@ pub enum PhraseCommand {
     TimeZoomSet(usize),
 }
 
-impl<T: PhraseEditorControl> Command<T> for PhraseCommand {
+impl<T: PhraseEditorControl + HasEnter> Command<T> for PhraseCommand {
     fn execute (self, state: &mut T) -> Perhaps<Self> {
         use PhraseCommand::*;
         Ok(match self {
