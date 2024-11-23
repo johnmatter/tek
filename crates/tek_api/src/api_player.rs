@@ -13,7 +13,7 @@ pub trait HasPhrase: ClockApi {
 
     fn phrase (&self)
         -> &Option<(Instant, Option<Arc<RwLock<Phrase>>>)>;
-    fn phrase_mut (&self)
+    fn phrase_mut (&mut self)
         -> &mut Option<(Instant, Option<Arc<RwLock<Phrase>>>)>;
 
     fn next_phrase (&self)

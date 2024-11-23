@@ -80,7 +80,7 @@ impl Content for ArrangerTui {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
         let arranger_focused = self.arranger_focused();
-        Split::up(
+        Split::down(
             1,
             TransportView(self),
             Split::down(

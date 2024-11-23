@@ -64,7 +64,7 @@ impl ArrangerViewState for ArrangerTui {
 pub trait PhrasesViewState: Send + Sync {
     fn phrases_focused (&self) -> bool;
     fn phrases_entered (&self) -> bool;
-    fn phrases (&self) -> Vec<Arc<RwLock<Phrase>>>;
+    fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>>;
     fn phrase_index (&self) -> usize;
     fn phrase_mode (&self) -> &Option<PhrasesMode>;
 }
@@ -77,11 +77,11 @@ macro_rules! impl_phrases_view_state {
             fn phrases_entered (&$self2) -> bool {
                 $enter
             }
-            fn phrases (&self) -> Vec<Arc<RwLock<Phrase>>> {
-                todo!()
+            fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>> {
+                &self$(.$field)*.phrases
             }
             fn phrase_index (&self) -> usize {
-                todo!()
+                self$(.$field)*.phrase.load(Ordering::Relaxed)
             }
             fn phrase_mode (&self) -> &Option<PhrasesMode> {
                 &self$(.$field)*.mode
