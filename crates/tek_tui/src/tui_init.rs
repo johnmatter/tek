@@ -9,7 +9,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for TransportTui {
             clock:  ClockModel::from(&Arc::new(jack.read().unwrap().transport())),
             size:   Measure::new(),
             cursor: (0, 0),
-            focus:  FocusState::Entered(AppFocus::Content(TransportFocus::PlayPause))
+            focus:  FocusState::Entered(AppFocus::Content(TransportFocus::Bpm))
         })
     }
 }
@@ -30,7 +30,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
             midi_buf:  vec![vec![];65536],
             note_buf:  vec![],
             clock,
-            focus:     FocusState::Entered(AppFocus::Content(SequencerFocus::Transport(TransportFocus::PlayPause)))
+            focus:     FocusState::Entered(AppFocus::Content(SequencerFocus::Transport(TransportFocus::Bpm)))
         })
     }
 }
@@ -58,7 +58,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for ArrangerTui {
             status_bar: None,
             midi_buf:   vec![vec![];65536],
             note_buf:   vec![],
-            focus:      FocusState::Entered(AppFocus::Content(ArrangerFocus::Transport(TransportFocus::PlayPause)))
+            focus:      FocusState::Entered(AppFocus::Content(ArrangerFocus::Transport(TransportFocus::Bpm)))
         })
     }
 }
