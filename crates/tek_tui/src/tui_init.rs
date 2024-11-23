@@ -30,7 +30,8 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
             midi_buf:  vec![vec![];65536],
             note_buf:  vec![],
             clock,
-            focus:     FocusState::Entered(AppFocus::Content(SequencerFocus::Transport(TransportFocus::Bpm)))
+            focus:     FocusState::Entered(AppFocus::Content(SequencerFocus::Transport(TransportFocus::Bpm))),
+            perf:      PerfModel::default(),
         })
     }
 }

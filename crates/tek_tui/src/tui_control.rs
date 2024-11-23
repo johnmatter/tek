@@ -1,7 +1,18 @@
 use crate::*;
 
-pub trait TransportControl: ClockApi {
+pub trait TransportControl: ClockApi + FocusGrid + HasEnter {
     fn transport_focused (&self) -> Option<TransportFocus>;
+}
+
+pub trait SequencerControl: TransportControl {}
+
+pub trait ArrangerControl: TransportControl {
+    fn selected (&self) -> ArrangerSelection;
+    fn selected_mut (&mut self) -> &mut ArrangerSelection;
+    fn activate (&mut self);
+    fn selected_phrase (&self) -> Option<Arc<RwLock<Phrase>>>;
+    fn toggle_loop (&mut self);
+    fn randomize_color (&mut self);
 }
 
 impl TransportControl for TransportTui {
@@ -34,18 +45,7 @@ impl TransportControl for ArrangerTui {
     }
 }
 
-pub trait SequencerControl: TransportControl {}
-
 impl SequencerControl for SequencerTui {}
-
-pub trait ArrangerControl: TransportControl {
-    fn selected (&self) -> ArrangerSelection;
-    fn selected_mut (&mut self) -> &mut ArrangerSelection;
-    fn activate (&mut self);
-    fn selected_phrase (&self) -> Option<Arc<RwLock<Phrase>>>;
-    fn toggle_loop (&mut self);
-    fn randomize_color (&mut self);
-}
 
 impl ArrangerControl for ArrangerTui {
     fn selected (&self) -> ArrangerSelection {

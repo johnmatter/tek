@@ -11,15 +11,13 @@ impl<T: TransportControl> Command<T> for TransportCommand {
         use TransportCommand::{Focus, Clock};
         use FocusCommand::{Next, Prev};
         use ClockCommand::{SetBpm, SetQuant, SetSync};
-        Ok(Some(match self {
-            Focus(Next) => { todo!() }
-            Focus(Prev) => { todo!() },
-            Focus(_)    => { unimplemented!() },
-            Clock(SetBpm(bpm))     => Clock(SetBpm(state.bpm().set(bpm))),
-            Clock(SetQuant(quant)) => Clock(SetQuant(state.quant().set(quant))),
-            Clock(SetSync(sync))   => Clock(SetSync(state.sync().set(sync))),
+        Ok(match self {
+            Focus(cmd)             => cmd.execute(state)?.map(Focus),
+            Clock(SetBpm(bpm))     => Some(Clock(SetBpm(state.bpm().set(bpm)))),
+            Clock(SetQuant(quant)) => Some(Clock(SetQuant(state.quant().set(quant)))),
+            Clock(SetSync(sync))   => Some(Clock(SetSync(state.sync().set(sync)))),
             _ => return Ok(None)
-        }))
+        })
     }
 }
 

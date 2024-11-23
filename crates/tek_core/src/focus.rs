@@ -57,7 +57,6 @@ impl<F: HasFocus + HasEnter + FocusGrid + FocusOrder> Command<F> for FocusComman
             Right => { state.focus_right(); },
             Enter => { state.focus_enter(); },
             Exit  => { state.focus_exit();  },
-            _ => {}
         }
         Ok(None)
     }
@@ -92,7 +91,7 @@ pub trait HasEnter: HasFocus {
     }
     /// Exit the currently entered component
     fn focus_exit (&mut self) {
-        self.set_entered(true);
+        self.set_entered(false);
         self.focus_updated();
     }
 }

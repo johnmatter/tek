@@ -8,6 +8,7 @@ impl Audio for TransportTui {
 
 impl Audio for SequencerTui {
     fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
+        let t0 = self.perf.get_t0();
         if ClockAudio(self).process(client, scope) == Control::Quit {
             return Control::Quit
         }
@@ -18,6 +19,7 @@ impl Audio for SequencerTui {
         ).process(client, scope) == Control::Quit {
             return Control::Quit
         }
+        self.perf.update(t0, scope);
         Control::Continue
     }
 }

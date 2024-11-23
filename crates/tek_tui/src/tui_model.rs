@@ -49,9 +49,9 @@ pub struct PhrasePlayerModel {
     /// Send all notes off
     pub(crate) reset:       bool, // TODO?: after Some(nframes)
     /// Record from MIDI ports to current sequence.
-    pub(crate) midi_ins:    Vec<Port<MidiIn>>,
+    pub midi_ins:    Vec<Port<MidiIn>>,
     /// Play from current sequence to MIDI ports
-    pub(crate) midi_outs:   Vec<Port<MidiOut>>,
+    pub midi_outs:   Vec<Port<MidiOut>>,
     /// Notes currently held at input
     pub(crate) notes_in:    Arc<RwLock<[bool; 128]>>,
     /// Notes currently held at output

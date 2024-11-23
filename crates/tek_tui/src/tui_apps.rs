@@ -23,6 +23,7 @@ pub struct SequencerTui {
     pub note_buf: Vec<u8>,
     pub midi_buf: Vec<Vec<Vec<u8>>>,
     pub focus:    FocusState<AppFocus<SequencerFocus>>,
+    pub perf:     PerfModel,
 }
 
 /// Root view for standalone `tek_arranger`
