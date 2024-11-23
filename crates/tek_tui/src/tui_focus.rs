@@ -40,6 +40,33 @@ pub enum ArrangerFocus {
     PhraseEditor,
 }
 
+pub trait FocusWrap<T> {
+    fn wrap <'a, W: Widget<Engine = Tui>> (self, focus: T, content: &'a W)
+        -> impl Widget<Engine = Tui> + 'a;
+}
+
+impl FocusWrap<TransportFocus> for TransportFocus {
+    fn wrap <'a, W: Widget<Engine = Tui>> (self, focus: TransportFocus, content: &'a W)
+        -> impl Widget<Engine = Tui> + 'a
+    {
+        let focused   = focus == self;
+        let corners   = focused.then_some(CORNERS);
+        let highlight = focused.then_some(Background(Color::Rgb(60, 70, 50)));
+        lay!(corners, highlight, *content)
+    }
+}
+
+impl FocusWrap<TransportFocus> for Option<TransportFocus> {
+    fn wrap <'a, W: Widget<Engine = Tui>> (self, focus: TransportFocus, content: &'a W)
+        -> impl Widget<Engine = Tui> + 'a
+    {
+        let focused   = Some(focus) == self;
+        let corners   = focused.then_some(CORNERS);
+        let highlight = focused.then_some(Background(Color::Rgb(60, 70, 50)));
+        lay!(corners, highlight, *content)
+    }
+}
+
 impl TransportFocus {
     pub fn next (&mut self) {
         *self = match self {
@@ -58,14 +85,6 @@ impl TransportFocus {
             Self::Sync      => Self::Quant,
             Self::Clock     => Self::Sync,
         }
-    }
-    pub fn wrap <'a, W: Widget<Engine = Tui>> (
-        self, parent_focus: bool, focus: Self, widget: &'a W
-    ) -> impl Widget<Engine = Tui> + 'a {
-        let focused   = parent_focus && focus == self;
-        let corners   = focused.then_some(CORNERS);
-        let highlight = focused.then_some(Background(Color::Rgb(60, 70, 50)));
-        lay!(corners, highlight, *widget)
     }
 }
 

@@ -4,9 +4,9 @@ impl<'a, T: TransportViewState> Content for TransportView<'a, T> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
         let state = self.0;
-        let focused = state.transport_focused();
+        let selected = state.transport_selected();
         lay!(
-            state.transport_selected().wrap(focused, TransportFocus::PlayPause, &Styled(
+            selected.wrap(TransportFocus::PlayPause, &Styled(
                 None,
                 match *state.transport_state().read().unwrap() {
                     Some(TransportState::Rolling)  => "▶ PLAYING",
@@ -17,19 +17,19 @@ impl<'a, T: TransportViewState> Content for TransportView<'a, T> {
             ).min_xy(11, 2).push_x(1)).align_x().fill_x(),
 
             row!(
-                state.transport_selected().wrap(focused, TransportFocus::Bpm, &Outset::X(1u16, {
+                selected.wrap(TransportFocus::Bpm, &Outset::X(1u16, {
                     let bpm = state.transport_bpm_value();
                     row! { "BPM ", format!("{}.{:03}", bpm as usize, (bpm * 1000.0) % 1000.0) }
                 })),
                 //let quant = state.focus().wrap(state.focused(), TransportFocus::Quant, &Outset::X(1u16, row! {
                     //"QUANT ", ppq_to_name(state.0.quant as usize)
                 //})),
-                state.transport_selected().wrap(focused, TransportFocus::Sync, &Outset::X(1u16, row! {
+                selected.wrap(TransportFocus::Sync, &Outset::X(1u16, row! {
                     "SYNC ",  pulses_to_name(state.transport_sync_value() as usize)
                 }))
             ).align_w().fill_x(),
 
-            state.transport_selected().wrap(focused, TransportFocus::Clock, &{
+            selected.wrap(TransportFocus::Clock, &{
                 let time1 = state.transport_format_beat();
                 let time2 = state.transport_format_msu();
                 row!("B" ,time1.as_str(), " T", time2.as_str()).outset_x(1)
