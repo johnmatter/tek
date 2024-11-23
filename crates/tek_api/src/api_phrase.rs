@@ -9,7 +9,6 @@ pub trait HasPhrases {
 pub enum PhrasePoolCommand {
     Add(usize, Phrase),
     Delete(usize),
-    Duplicate(usize),
     Swap(usize, usize),
     Color(usize, ItemColor),
     Import(usize, String),
@@ -33,22 +32,17 @@ impl<T: HasPhrases> Command<T> for PhrasePoolCommand {
                 return Ok(Some(Self::Delete(index)))
             },
             Self::Delete(index) => {
-                //if view.phrase > 0 {
-                    //view.model.phrases.remove(view.phrase);
-                    //view.phrase = view.phrase.min(view.model.phrases.len().saturating_sub(1));
-                //}
-            },
-            Self::Duplicate(index) => {
-                //let mut phrase = view.phrase().read().unwrap().duplicate();
-                //phrase.color = ItemColorTriplet::random_near(phrase.color, 0.25);
-                //view.phrases.insert(view.phrase + 1, Arc::new(RwLock::new(phrase)));
-                //view.phrase += 1;
+                let phrase = model.phrases_mut().remove(index);
+                //view.phrase = view.phrase.min(view.model.phrases.len().saturating_sub(1));
             },
             Self::Swap(index, other) => {
                 model.phrases_mut().swap(index, other);
+                return Ok(Some(Self::Swap(index, other)))
             },
             Self::Color(index, color) => {
-                //view.phrase().write().unwrap().color = ItemColorTriplet::random();
+                let mut color = ItemColorTriplet::from(color);
+                std::mem::swap(&mut color, &mut model.phrases()[index].write().unwrap().color);
+                return Ok(Some(Self::Color(index, color.base)))
             },
             Self::Import(index, path) => {
             },

@@ -272,9 +272,22 @@ impl<T: PhrasesControl> InputToCommand<Tui, T> for PhrasesCommand {
             } else {
                 return None
             },
-            key!(Char('a')) => Self::Phrase(Pool::Add(count, Phrase::default())),
-            key!(Char('i')) => Self::Phrase(Pool::Add(index + 1, Phrase::default())),
-            key!(Char('d')) => Self::Phrase(Pool::Duplicate(index)),
+            key!(Char('a')) => Self::Phrase(Pool::Add(
+                count,
+                Phrase::new(
+                    String::from("(new)"), true, 4 * PPQ, None, Some(ItemColorTriplet::random())
+                )
+            )),
+            key!(Char('i')) => Self::Phrase(Pool::Add(
+                index + 1,
+                Phrase::new(
+                    String::from("(new)"), true, 4 * PPQ, None, Some(ItemColorTriplet::random())
+                )
+            )),
+            key!(Char('d')) => Self::Phrase(Pool::Add(
+                index + 1,
+                state.phrases()[index].read().unwrap().duplicate()
+            )),
             key!(Char('c')) => Self::Phrase(Pool::Color(index, ItemColor::random())),
             key!(Char('n')) => Self::Rename(Rename::Begin),
             key!(Char('t')) => Self::Length(Length::Begin),

@@ -117,11 +117,6 @@ pub trait PhrasesControl: HasPhrases {
             PhrasesMode::Length(self.phrase_index(), length, PhraseLengthFocus::Bar)
         )
     }
-    fn new_phrase (name: Option<&str>, color: Option<ItemColorTriplet>) -> Arc<RwLock<Phrase>> {
-        Arc::new(RwLock::new(Phrase::new(
-            String::from(name.unwrap_or("(new)")), true, 4 * PPQ, None, color
-        )))
-    }
     fn index_of (&self, phrase: &Phrase) -> Option<usize> {
         for i in 0..self.phrases().len() {
             if *self.phrases()[i].read().unwrap() == *phrase { return Some(i) }
