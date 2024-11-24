@@ -206,6 +206,9 @@ impl FileBrowser {
             size:   Measure::new(),
         })
     }
+    pub fn len (&self) -> usize {
+        self.dirs.len() + self.files.len()
+    }
 }
 
 /// Displays and edits phrase length.

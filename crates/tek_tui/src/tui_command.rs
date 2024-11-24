@@ -275,6 +275,11 @@ impl<T: PhrasesControl> Command<T> for FileBrowserCommand {
                         index, FileBrowser::new(Some(cwd))?
                     ));
                 },
+                Select(index) => {
+                    *state.phrases_mode_mut() = Some(PhrasesMode::Import(
+                        index, browser
+                    ))
+                },
                 _ => todo!(),
                 _ => unreachable!()
             },
@@ -286,6 +291,11 @@ impl<T: PhrasesControl> Command<T> for FileBrowserCommand {
                     *state.phrases_mode_mut() = Some(PhrasesMode::Export(
                         index, FileBrowser::new(Some(cwd))?
                     ));
+                },
+                Select(index) => {
+                    *state.phrases_mode_mut() = Some(PhrasesMode::Import(
+                        index, browser
+                    ))
                 },
                 _ => unreachable!()
             },

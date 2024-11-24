@@ -89,7 +89,7 @@ where
 }
 
 fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<SequencerCommand> {
-    use SequencerCommand as Cmd;
+    use SequencerCommand::*;
     if !state.entered() {
         return None
     }
@@ -98,17 +98,13 @@ fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<Seque
             todo!()
         },
         AppFocus::Content(focused) => match focused {
+            SequencerFocus::Phrases      => Phrases(PhrasesCommand::input_to_command(state, input)?),
+            SequencerFocus::PhraseEditor => Editor(PhraseCommand::input_to_command(state, input)?),
             SequencerFocus::Transport(_) => {
                 match TransportCommand::input_to_command(state, input)? {
                     TransportCommand::Clock(_) => { todo!() },
-                    TransportCommand::Focus(command) => Cmd::Focus(command),
+                    TransportCommand::Focus(command) => Focus(command),
                 }
-            },
-            SequencerFocus::Phrases => {
-                Cmd::Phrases(PhrasesCommand::input_to_command(state, input)?)
-            },
-            SequencerFocus::PhraseEditor => {
-                Cmd::Editor(PhraseCommand::input_to_command(state, input)?)
             },
         }
     })
@@ -317,12 +313,13 @@ fn to_phrases_command <T: PhrasesControl> (state: &T, input: &TuiInput) -> Optio
 impl<T: PhrasesControl> InputToCommand<Tui, T> for FileBrowserCommand {
     fn input_to_command (state: &T, from: &TuiInput) -> Option<Self> {
         use KeyCode::{Up, Down, Right, Left, Enter, Esc, Char, Backspace};
+        use FileBrowserCommand::*;
         if let Some(PhrasesMode::Import(index, browser)) = state.phrases_mode() {
             Some(match from.event() {
-                key!(Up)        => Self::Select(0),
-                key!(Down)      => Self::Select(0),
-                key!(Right)     => Self::Chdir(browser.cwd.clone()),
-                key!(Left)      => Self::Chdir(browser.cwd.clone()),
+                key!(Up)    => Select(browser.index.overflowing_sub(1).0.min(browser.len())),
+                key!(Down)  => Select(browser.index.saturating_add(1) % browser.len()),
+                key!(Right) => Chdir(browser.cwd.clone()),
+                key!(Left)  => Chdir(browser.cwd.clone()),
                 key!(Enter)     => { todo!() },
                 key!(Char(c))   => { todo!() },
                 key!(Backspace) => { todo!() },
@@ -331,10 +328,10 @@ impl<T: PhrasesControl> InputToCommand<Tui, T> for FileBrowserCommand {
             })
         } else if let Some(PhrasesMode::Export(index, browser)) = state.phrases_mode() {
             Some(match from.event() {
-                key!(Up)        => Self::Select(0),
-                key!(Down)      => Self::Select(0),
-                key!(Right)     => Self::Chdir(browser.cwd.clone()),
-                key!(Left)      => Self::Chdir(browser.cwd.clone()),
+                key!(Up)    => Select(browser.index.overflowing_sub(1).0.min(browser.len())),
+                key!(Down)  => Select(browser.index.saturating_add(1) % browser.len()),
+                key!(Right) => Chdir(browser.cwd.clone()),
+                key!(Left)  => Chdir(browser.cwd.clone()),
                 key!(Enter)     => { todo!() },
                 key!(Char(c))   => { todo!() },
                 key!(Backspace) => { todo!() },

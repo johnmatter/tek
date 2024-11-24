@@ -188,11 +188,18 @@ impl Content for FileBrowser {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
         Stack::down(|add|{
+            let mut i = 0;
             for (_, name) in self.dirs.iter() {
-                add(&name.as_str())?;
+                if i >= self.scroll {
+                    add(&TuiStyle::bold(name.as_str(), i == self.index))?;
+                }
+                i += 1;
             }
             for (_, name) in self.files.iter() {
-                add(&name.as_str())?;
+                if i >= self.scroll {
+                    add(&TuiStyle::bold(name.as_str(), i == self.index))?;
+                }
+                i += 1;
             }
             Ok(())
         })
