@@ -265,20 +265,28 @@ pub enum FileBrowserCommand {
 impl<T: PhrasesControl> Command<T> for FileBrowserCommand {
     fn execute (self, state: &mut T) -> Perhaps<Self> {
         use FileBrowserCommand::*;
+        use PhrasesMode::{Import, Export};
         let mode = state.phrases_mode_mut();
         match mode {
-            Some(PhrasesMode::Import(index, ref mut browser)) => match self {
+            Some(Import(index, ref mut browser)) => match self {
                 Cancel => {
                     *mode = None;
                 },
                 Chdir(cwd) => {
-                    *mode = Some(PhrasesMode::Import(*index, FileBrowser::new(Some(cwd))?));
+                    *mode = Some(Import(*index, FileBrowser::new(Some(cwd))?));
                 },
                 Select(index) => {
                     browser.index = index;
                 },
                 Confirm => {
-                    todo!("import midi to phrase");
+                    if browser.is_file() {
+                        let index = *index;
+                        let path  = browser.path();
+                        *mode = None;
+                        PhrasePoolCommand::Import(index, path).execute(state)?;
+                    } else if browser.is_dir() {
+                        *mode = Some(Import(*index, browser.chdir()?));
+                    }
                 },
                 _ => todo!(),
                 _ => unreachable!()

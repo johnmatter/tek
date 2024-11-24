@@ -209,6 +209,24 @@ impl FileBrowser {
     pub fn len (&self) -> usize {
         self.dirs.len() + self.files.len()
     }
+    pub fn is_dir (&self) -> bool {
+        self.index < self.dirs.len()
+    }
+    pub fn is_file (&self) -> bool {
+        self.index >= self.dirs.len()
+    }
+    pub fn path (&self) -> PathBuf {
+        self.cwd.join(if self.is_dir() {
+            &self.dirs[self.index].0
+        } else if self.is_file() {
+            &self.files[self.index - self.dirs.len()].0
+        } else {
+            unreachable!()
+        })
+    }
+    pub fn chdir (&self) -> Usually<Self> {
+        Self::new(Some(self.path()))
+    }
 }
 
 /// Displays and edits phrase length.
