@@ -258,7 +258,8 @@ pub enum FileBrowserCommand {
     Cancel,
     Confirm,
     Select(usize),
-    Chdir(PathBuf)
+    Chdir(PathBuf),
+    Filter(String),
 }
 
 impl<T: PhrasesControl> Command<T> for FileBrowserCommand {

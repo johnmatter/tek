@@ -66,7 +66,7 @@ pub trait PhrasesViewState: Send + Sync {
     fn phrases_entered (&self) -> bool;
     fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>>;
     fn phrase_index (&self) -> usize;
-    fn phrase_mode (&self) -> &Option<PhrasesMode>;
+    fn phrases_mode (&self) -> &Option<PhrasesMode>;
 }
 macro_rules! impl_phrases_view_state {
     ($Struct:ident $(:: $field:ident)* [$self1:ident: $focus:expr] [$self2:ident: $enter:expr]) => {
@@ -83,7 +83,7 @@ macro_rules! impl_phrases_view_state {
             fn phrase_index (&self) -> usize {
                 self$(.$field)*.phrase.load(Ordering::Relaxed)
             }
-            fn phrase_mode (&self) -> &Option<PhrasesMode> {
+            fn phrases_mode (&self) -> &Option<PhrasesMode> {
                 &self$(.$field)*.mode
             }
         }

@@ -130,35 +130,46 @@ impl<'a, T: PhrasesViewState> Content for PhrasesView<'a, T> {
     fn content (&self) -> impl Widget<Engine = Tui> {
         let focused = self.0.phrases_focused();
         let entered = self.0.phrases_entered();
-        let phrases = self.0.phrases();
-        let selected_phrase = self.0.phrase_index();
-        let mode    = self.0.phrase_mode();
-        let content = col!(
-            (i, phrase) in phrases.iter().enumerate() => Layers::new(|add|{
-                let Phrase { ref name, color, length, .. } = *phrase.read().unwrap();
-                let mut length = PhraseLength::new(length, None);
-                if let Some(PhrasesMode::Length(phrase, new_length, focus)) = mode {
-                    if focused && i == *phrase {
-                        length.pulses = *new_length;
-                        length.focus  = Some(*focus);
-                    }
-                }
-                let length   = length.align_e().fill_x();
-                let row1     = lay!(format!(" {i}").align_w().fill_x(), length).fill_x();
-                let mut row2 = format!(" {name}");
-                if let Some(PhrasesMode::Rename(phrase, _)) = mode {
-                    if focused && i == *phrase {
-                        row2 = format!("{row2}▄"); 
-                    }
-                };
-                let row2 = TuiStyle::bold(row2, true);
-                add(&col!(row1, row2).fill_x().bg(color.base.rgb))?;
-                if focused && i == selected_phrase {
-                    add(&CORNERS)?;
+        let mode    = self.0.phrases_mode();
+        let content = Stack::down(move|add|match mode {
+            Some(PhrasesMode::Import(index, ref browser)) => {
+                add(browser)
+            },
+            Some(PhrasesMode::Export(index, ref browser)) => {
+                add(browser)
+            },
+            _ => {
+                let phrases  = self.0.phrases();
+                let selected = self.0.phrase_index();
+                for (i, phrase) in phrases.iter().enumerate() {
+                    add(&Layers::new(|add|{
+                        let Phrase { ref name, color, length, .. } = *phrase.read().unwrap();
+                        let mut length = PhraseLength::new(length, None);
+                        if let Some(PhrasesMode::Length(phrase, new_length, focus)) = mode {
+                            if focused && i == *phrase {
+                                length.pulses = *new_length;
+                                length.focus  = Some(*focus);
+                            }
+                        }
+                        let length   = length.align_e().fill_x();
+                        let row1     = lay!(format!(" {i}").align_w().fill_x(), length).fill_x();
+                        let mut row2 = format!(" {name}");
+                        if let Some(PhrasesMode::Rename(phrase, _)) = mode {
+                            if focused && i == *phrase {
+                                row2 = format!("{row2}▄"); 
+                            }
+                        };
+                        let row2 = TuiStyle::bold(row2, true);
+                        add(&col!(row1, row2).fill_x().bg(color.base.rgb))?;
+                        if focused && i == selected {
+                            add(&CORNERS)?;
+                        }
+                        Ok(())
+                    }))?;
                 }
                 Ok(())
-            })
-        );
+            }
+        });
         let border_color = if focused {Color::Rgb(100, 110, 40)} else {Color::Rgb(70, 80, 50)};
         let border       = Lozenge(Style::default().bg(Color::Rgb(40, 50, 30)).fg(border_color));
         let content      = content.fill_xy().bg(Color::Rgb(28, 35, 25)).border(border);
@@ -170,6 +181,13 @@ impl<'a, T: PhrasesViewState> Content for PhrasesView<'a, T> {
             TuiStyle::fg(upper_left.to_string(),  title_color).push_x(1).align_nw().fill_xy(),
             TuiStyle::fg(upper_right.to_string(), title_color).pull_x(1).align_ne().fill_xy(),
         )
+    }
+}
+
+impl Content for FileBrowser {
+    type Engine = Tui;
+    fn content (&self) -> impl Widget<Engine = Tui> {
+        "todo: file browser"
     }
 }
 
