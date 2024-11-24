@@ -105,30 +105,11 @@ pub trait PhrasesControl: HasPhrases {
     fn set_phrase_index (&self, index: usize);
     fn phrases_mode (&self) -> &Option<PhrasesMode>;
     fn phrases_mode_mut (&mut self) -> &mut Option<PhrasesMode>;
-    fn phrase_rename_begin (&mut self) {
-        let name = self.phrases()[self.phrase_index()].read().unwrap().name.clone();
-        *self.phrases_mode_mut() = Some(
-            PhrasesMode::Rename(self.phrase_index(), name)
-        )
-    }
-    fn phrase_length_begin (&mut self) {
-        let length = self.phrases()[self.phrase_index()].read().unwrap().length;
-        *self.phrases_mode_mut() = Some(
-            PhrasesMode::Length(self.phrase_index(), length, PhraseLengthFocus::Bar)
-        )
-    }
     fn index_of (&self, phrase: &Phrase) -> Option<usize> {
         for i in 0..self.phrases().len() {
             if *self.phrases()[i].read().unwrap() == *phrase { return Some(i) }
         }
         return None
-    }
-    fn insert_dup (&mut self) {
-        let mut phrase = self.phrases()[self.phrase_index()].read().unwrap().duplicate();
-        phrase.color = ItemColorTriplet::random_near(phrase.color, 0.25);
-        let index = self.phrase_index() + 1;
-        self.phrases_mut().insert(index, Arc::new(RwLock::new(phrase)));
-        self.set_phrase_index(index);
     }
 }
 

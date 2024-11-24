@@ -290,10 +290,11 @@ impl<T: PhrasesControl> InputToCommand<Tui, T> for PhrasesCommand {
                     String::from("(new)"), true, 4 * PPQ, None, Some(ItemColorTriplet::random())
                 )
             )),
-            key!(Char('d')) => Self::Phrase(Pool::Add(
-                index + 1,
-                state.phrases()[index].read().unwrap().duplicate()
-            )),
+            key!(Char('d')) => {
+                let mut phrase = state.phrases()[index].read().unwrap().duplicate();
+                phrase.color = ItemColorTriplet::random_near(phrase.color, 0.25);
+                Self::Phrase(Pool::Add(index + 1, phrase))
+            },
             key!(Char('c')) => Self::Phrase(Pool::SetColor(
                 index,
                 ItemColor::random()
