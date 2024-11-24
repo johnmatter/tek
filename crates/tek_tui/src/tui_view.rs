@@ -222,7 +222,7 @@ pub fn arranger_content_vertical (
             let name   = format!("▎{}", &name[0..max_w]);
             let name   = TuiStyle::bold(name, true);
             // beats elapsed
-            let elapsed = if let Some((_, Some(phrase))) = track.phrase().as_ref() {
+            let elapsed = if let Some((_, Some(phrase))) = track.play_phrase().as_ref() {
                 let length  = phrase.read().unwrap().length;
                 let elapsed = track.pulses_since_start().unwrap();
                 let elapsed = timebase.format_beats_1_short(
@@ -282,7 +282,7 @@ pub fn arranger_content_vertical (
                                     let color = phrase.read().unwrap().color;
                                     add(&name.as_str()[0..max_w].push_x(1).fixed_x(w as u16))?;
                                     bg = color.dark.rgb;
-                                    if let Some((_, Some(ref playing))) = track.phrase() {
+                                    if let Some((_, Some(ref playing))) = track.play_phrase() {
                                         if *playing.read().unwrap() == *phrase.read().unwrap() {
                                             bg = color.light.rgb
                                         }

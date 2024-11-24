@@ -57,10 +57,10 @@ macro_rules! impl_midi_player {
             fn reset_mut (&mut self) -> &mut bool {
                 &mut self$(.$field)*.reset
             } 
-            fn phrase (&self) -> &Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
+            fn play_phrase (&self) -> &Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
                 &self$(.$field)*.play_phrase
             }
-            fn phrase_mut (&mut self) -> &mut Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
+            fn play_phrase_mut (&mut self) -> &mut Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
                 &mut self$(.$field)*.play_phrase
             }
             fn next_phrase (&self) -> &Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
