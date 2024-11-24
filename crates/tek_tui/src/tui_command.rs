@@ -149,7 +149,7 @@ impl<T: PhrasesControl> Command<T> for PhrasesCommand {
             Import(command) => match command {
                 FileBrowserCommand::Begin => {
                     *state.phrases_mode_mut() = Some(
-                        PhrasesMode::Import(state.phrase_index(), FileBrowser::new())
+                        PhrasesMode::Import(state.phrase_index(), FileBrowser::new(None)?)
                     );
                     None
                 },
@@ -158,7 +158,7 @@ impl<T: PhrasesControl> Command<T> for PhrasesCommand {
             Export(command) => match command {
                 FileBrowserCommand::Begin => {
                     *state.phrases_mode_mut() = Some(
-                        PhrasesMode::Export(state.phrase_index(), FileBrowser::new())
+                        PhrasesMode::Export(state.phrase_index(), FileBrowser::new(None)?)
                     );
                     None
                 },

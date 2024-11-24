@@ -174,14 +174,24 @@ pub struct FileBrowser {
     pub cwd:    PathBuf,
     pub dirs:   Vec<PathBuf>,
     pub files:  Vec<PathBuf>,
+    pub filter: String,
     pub index:  usize,
     pub scroll: usize,
     pub size:   Measure<Tui>
 }
 
 impl FileBrowser {
-    pub fn new () -> Self {
-        todo!()
+    pub fn new (cwd: Option<PathBuf>) -> Usually<Self> {
+        let cwd = if let Some(cwd) = cwd { cwd } else { std::env::current_dir()? };
+        Ok(Self {
+            cwd,
+            dirs:   vec![/*todo*/],
+            files:  vec![/*todo*/],
+            filter: "".to_string(),
+            index:  0,
+            scroll: 0,
+            size:   Measure::new(),
+        })
     }
 }
 

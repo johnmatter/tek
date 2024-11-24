@@ -316,7 +316,34 @@ fn to_phrases_command <T: PhrasesControl> (state: &T, input: &TuiInput) -> Optio
 
 impl<T: PhrasesControl> InputToCommand<Tui, T> for FileBrowserCommand {
     fn input_to_command (state: &T, from: &TuiInput) -> Option<Self> {
-        todo!()
+        use KeyCode::{Up, Down, Right, Left, Enter, Esc, Char, Backspace};
+        if let Some(PhrasesMode::Import(index, browser)) = state.phrases_mode() {
+            Some(match from.event() {
+                key!(Up)        => Self::Select(0),
+                key!(Down)      => Self::Select(0),
+                key!(Right)     => Self::Chdir(browser.cwd.clone()),
+                key!(Left)      => Self::Chdir(browser.cwd.clone()),
+                key!(Enter)     => { todo!() },
+                key!(Char(c))   => { todo!() },
+                key!(Backspace) => { todo!() },
+                key!(Esc)       => Self::Cancel,
+                _ => return None
+            })
+        } else if let Some(PhrasesMode::Export(index, browser)) = state.phrases_mode() {
+            Some(match from.event() {
+                key!(Up)        => Self::Select(0),
+                key!(Down)      => Self::Select(0),
+                key!(Right)     => Self::Chdir(browser.cwd.clone()),
+                key!(Left)      => Self::Chdir(browser.cwd.clone()),
+                key!(Enter)     => { todo!() },
+                key!(Char(c))   => { todo!() },
+                key!(Backspace) => { todo!() },
+                key!(Esc)       => Self::Cancel,
+                _ => return None
+            })
+        } else {
+            unreachable!()
+        }
     }
 }
 
