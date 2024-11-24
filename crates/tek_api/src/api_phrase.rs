@@ -20,8 +20,9 @@ pub enum PhrasePoolCommand {
 
 impl<T: HasPhrases> Command<T> for PhrasePoolCommand {
     fn execute (self, model: &mut T) -> Perhaps<Self> {
-        match self {
-            Self::Add(mut index, phrase) => {
+        use PhrasePoolCommand::*;
+        Ok(match self {
+            Add(mut index, phrase) => {
                 let phrase  = Arc::new(RwLock::new(phrase));
                 let phrases = model.phrases_mut();
                 if index >= phrases.len() {
@@ -30,24 +31,23 @@ impl<T: HasPhrases> Command<T> for PhrasePoolCommand {
                 } else {
                     phrases.insert(index, phrase);
                 }
-                return Ok(Some(Self::Delete(index)))
+                Some(Self::Delete(index))
             },
-            Self::Delete(index) => {
-                let phrase = model.phrases_mut().remove(index);
-                //view.phrase = view.phrase.min(view.model.phrases.len().saturating_sub(1));
+            Delete(index) => {
+                let phrase = model.phrases_mut().remove(index).read().unwrap().clone();
+                Some(Self::Add(index, phrase))
             },
-            Self::Swap(index, other) => {
+            Swap(index, other) => {
                 model.phrases_mut().swap(index, other);
-                return Ok(Some(Self::Swap(index, other)))
+                Some(Self::Swap(index, other))
             },
-            Self::Import(index, path) => {
+            Import(index, path) => {
                 let bytes = std::fs::read(&path)?;
                 let smf = Smf::parse(bytes.as_slice())?;
-                println!("{:?}", &smf.header);
                 let mut t = 0u32;
                 let mut events = vec![];
-                for (i, track) in smf.tracks.iter().enumerate() {
-                    for (j, event) in track.iter().enumerate() {
+                for track in smf.tracks.iter() {
+                    for event in track.iter() {
                         t += event.delta.as_int();
                         if let TrackEventKind::Midi { channel, message } = event.kind {
                             events.push((t, channel.as_int(), message));
@@ -56,24 +56,31 @@ impl<T: HasPhrases> Command<T> for PhrasePoolCommand {
                 }
                 let mut phrase = Phrase::new(&path, true, t as usize + 1, None, None);
                 for event in events.iter() {
-                    println!("{event:?}");
                     phrase.notes[event.0 as usize].push(event.2);
                 }
-                return Self::Add(index, phrase).execute(model)
+                Self::Add(index, phrase).execute(model)?
             },
-            Self::Export(index, path) => {
+            Export(_index, _path) => {
+                todo!("export phrase to midi file");
             },
-            Self::SetName(index, name) => {
+            SetName(index, name) => {
+                let mut phrase = model.phrases()[index].write().unwrap();
+                let old_name = phrase.name.clone();
+                phrase.name = name;
+                Some(Self::SetName(index, old_name))
             },
-            Self::SetLength(index, length) => {
+            SetLength(index, length) => {
+                let mut phrase = model.phrases()[index].write().unwrap();
+                let old_len = phrase.length;
+                phrase.length = length;
+                Some(Self::SetLength(index, old_len))
             },
-            Self::SetColor(index, color) => {
+            SetColor(index, color) => {
                 let mut color = ItemColorTriplet::from(color);
                 std::mem::swap(&mut color, &mut model.phrases()[index].write().unwrap().color);
-                return Ok(Some(Self::SetColor(index, color.base)))
+                Some(Self::SetColor(index, color.base))
             },
-        }
-        Ok(None)
+        })
     }
 }
 
