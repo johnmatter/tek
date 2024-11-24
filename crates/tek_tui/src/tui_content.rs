@@ -187,7 +187,15 @@ impl<'a, T: PhrasesViewState> Content for PhrasesView<'a, T> {
 impl Content for FileBrowser {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
-        "todo: file browser"
+        Stack::down(|add|{
+            for (_, name) in self.dirs.iter() {
+                add(&name.as_str())?;
+            }
+            for (_, name) in self.files.iter() {
+                add(&name.as_str())?;
+            }
+            Ok(())
+        })
     }
 }
 

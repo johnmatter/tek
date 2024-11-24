@@ -172,8 +172,8 @@ pub enum PhrasesMode {
 #[derive(Debug, Clone)]
 pub struct FileBrowser {
     pub cwd:    PathBuf,
-    pub dirs:   Vec<PathBuf>,
-    pub files:  Vec<PathBuf>,
+    pub dirs:   Vec<(OsString, String)>,
+    pub files:  Vec<(OsString, String)>,
     pub filter: String,
     pub index:  usize,
     pub scroll: usize,
@@ -183,10 +183,23 @@ pub struct FileBrowser {
 impl FileBrowser {
     pub fn new (cwd: Option<PathBuf>) -> Usually<Self> {
         let cwd = if let Some(cwd) = cwd { cwd } else { std::env::current_dir()? };
+        let mut dirs  = vec![];
+        let mut files = vec![];
+        for entry in std::fs::read_dir(&cwd)? {
+            let entry = entry?;
+            let name = entry.file_name();
+            let decoded = name.clone().into_string().unwrap_or_else(|_|"<unreadable>".to_string());
+            let meta = entry.metadata()?;
+            if meta.is_dir() {
+                dirs.push((name, format!("📁 {decoded}")));
+            } else if meta.is_file() {
+                files.push((name, format!("📄 {decoded}")));
+            }
+        }
         Ok(Self {
             cwd,
-            dirs:   vec![/*todo*/],
-            files:  vec![/*todo*/],
+            dirs,
+            files,
             filter: "".to_string(),
             index:  0,
             scroll: 0,
