@@ -94,9 +94,7 @@ fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<Seque
         return None
     }
     Some(match state.focused() {
-        AppFocus::Menu => {
-            todo!()
-        },
+        AppFocus::Menu => { todo!() },
         AppFocus::Content(focused) => match focused {
             SequencerFocus::Phrases      => Phrases(PhrasesCommand::input_to_command(state, input)?),
             SequencerFocus::PhraseEditor => Editor(PhraseCommand::input_to_command(state, input)?),
@@ -316,11 +314,15 @@ impl<T: PhrasesControl> InputToCommand<Tui, T> for FileBrowserCommand {
         use FileBrowserCommand::*;
         if let Some(PhrasesMode::Import(index, browser)) = state.phrases_mode() {
             Some(match from.event() {
-                key!(Up)    => Select(browser.index.overflowing_sub(1).0.min(browser.len())),
-                key!(Down)  => Select(browser.index.saturating_add(1) % browser.len()),
+                key!(Up)    => Select(
+                    browser.index.overflowing_sub(1).0.min(browser.len().saturating_sub(1))
+                ),
+                key!(Down)  => Select(
+                    browser.index.saturating_add(1) % browser.len()
+                ),
                 key!(Right) => Chdir(browser.cwd.clone()),
                 key!(Left)  => Chdir(browser.cwd.clone()),
-                key!(Enter)     => { todo!() },
+                key!(Enter) => Confirm,
                 key!(Char(c))   => { todo!() },
                 key!(Backspace) => { todo!() },
                 key!(Esc)       => Self::Cancel,
@@ -332,7 +334,7 @@ impl<T: PhrasesControl> InputToCommand<Tui, T> for FileBrowserCommand {
                 key!(Down)  => Select(browser.index.saturating_add(1) % browser.len()),
                 key!(Right) => Chdir(browser.cwd.clone()),
                 key!(Left)  => Chdir(browser.cwd.clone()),
-                key!(Enter)     => { todo!() },
+                key!(Enter) => Confirm,
                 key!(Char(c))   => { todo!() },
                 key!(Backspace) => { todo!() },
                 key!(Esc)       => Self::Cancel,

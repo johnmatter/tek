@@ -132,10 +132,10 @@ impl<'a, T: PhrasesViewState> Content for PhrasesView<'a, T> {
         let entered = self.0.phrases_entered();
         let mode    = self.0.phrases_mode();
         let content = Stack::down(move|add|match mode {
-            Some(PhrasesMode::Import(index, ref browser)) => {
+            Some(PhrasesMode::Import(_, ref browser)) => {
                 add(browser)
             },
-            Some(PhrasesMode::Export(index, ref browser)) => {
+            Some(PhrasesMode::Export(_, ref browser)) => {
                 add(browser)
             },
             _ => {
@@ -201,6 +201,7 @@ impl Content for FileBrowser {
                 }
                 i += 1;
             }
+            add(&format!("{}/{i}", self.index))?;
             Ok(())
         })
     }
