@@ -247,70 +247,76 @@ fn to_arranger_clip_command (input: &TuiInput, t: usize, s: usize) -> Option<Arr
 
 impl<T: PhrasesControl> InputToCommand<Tui, T> for PhrasesCommand {
     fn input_to_command (state: &T, input: &TuiInput) -> Option<Self> {
-        use PhrasePoolCommand   as Pool;
         use PhraseRenameCommand as Rename;
         use PhraseLengthCommand as Length;
-        use KeyCode::{Up, Down, Delete, Char};
-        let index = state.phrase_index();
-        let count = state.phrases().len();
-        Some(match input.event() {
-            key!(Up)   => Self::Select(
-                state.phrase_index().overflowing_sub(1).0.min(state.phrases().len() - 1)
-            ),
-            key!(Down) => Self::Select(
-                state.phrase_index().saturating_add(1) % state.phrases().len()
-            ),
-            key!(Char(',')) => if index > 1 {
-                state.set_phrase_index(state.phrase_index().saturating_sub(1));
-                Self::Phrase(Pool::Swap(index - 1, index))
-            } else {
-                return None
-            },
-            key!(Char('.')) => if index < count.saturating_sub(1) {
-                state.set_phrase_index(state.phrase_index() + 1);
-                Self::Phrase(Pool::Swap(index + 1, index))
-            } else {
-                return None
-            },
-            key!(Delete) => if index > 0 {
-                state.set_phrase_index(index.min(count.saturating_sub(1)));
-                Self::Phrase(Pool::Delete(index))
-            } else {
-                return None
-            },
-            key!(Char('a')) => Self::Phrase(Pool::Add(
-                count,
-                Phrase::new(
-                    String::from("(new)"), true, 4 * PPQ, None, Some(ItemColorTriplet::random())
-                )
-            )),
-            key!(Char('i')) => Self::Phrase(Pool::Add(
-                index + 1,
-                Phrase::new(
-                    String::from("(new)"), true, 4 * PPQ, None, Some(ItemColorTriplet::random())
-                )
-            )),
-            key!(Char('d')) => {
-                let mut phrase = state.phrases()[index].read().unwrap().duplicate();
-                phrase.color = ItemColorTriplet::random_near(phrase.color, 0.25);
-                Self::Phrase(Pool::Add(index + 1, phrase))
-            },
-            key!(Char('c')) => Self::Phrase(Pool::SetColor(
-                index,
-                ItemColor::random()
-            )),
-            key!(Char('n')) => Self::Rename(Rename::Begin),
-            key!(Char('t')) => Self::Length(Length::Begin),
-            _ => match state.phrases_mode() {
-                Some(PhrasesMode::Rename(..)) => {
-                    Self::Rename(Rename::input_to_command(state, input)?)
-                },
-                Some(PhrasesMode::Length(..)) => {
-                    Self::Length(Length::input_to_command(state, input)?)
-                },
-                _ => return None
-            }
+        use FileBrowserCommand  as Browse;
+        Some(match state.phrases_mode() {
+            Some(PhrasesMode::Rename(..)) => Self::Rename(Rename::input_to_command(state, input)?),
+            Some(PhrasesMode::Length(..)) => Self::Length(Length::input_to_command(state, input)?),
+            Some(PhrasesMode::Import(..)) => Self::Import(Browse::input_to_command(state, input)?),
+            Some(PhrasesMode::Export(..)) => Self::Export(Browse::input_to_command(state, input)?),
+            _ => to_phrases_command(state, input)?
         })
+    }
+}
+
+fn to_phrases_command <T: PhrasesControl> (state: &T, input: &TuiInput) -> Option<PhrasesCommand> {
+    use KeyCode::{Up, Down, Delete, Char};
+    use PhrasesCommand      as Cmd;
+    use PhrasePoolCommand   as Pool;
+    use PhraseRenameCommand as Rename;
+    use PhraseLengthCommand as Length;
+    use FileBrowserCommand  as Browse;
+    let index = state.phrase_index();
+    let count = state.phrases().len();
+    Some(match input.event() {
+        key!(Char('n')) => Cmd::Rename(Rename::Begin),
+        key!(Char('t')) => Cmd::Length(Length::Begin),
+        key!(Char('m')) => Cmd::Import(Browse::Begin),
+        key!(Char('x')) => Cmd::Export(Browse::Begin),
+        key!(Up)   => Cmd::Select(index.overflowing_sub(1).0.min(state.phrases().len() - 1)),
+        key!(Down) => Cmd::Select(index.saturating_add(1) % state.phrases().len()),
+        key!(Char('c')) => Cmd::Phrase(Pool::SetColor(index, ItemColor::random())),
+        key!(Char(',')) => if index > 1 {
+            state.set_phrase_index(state.phrase_index().saturating_sub(1));
+            Cmd::Phrase(Pool::Swap(index - 1, index))
+        } else {
+            return None
+        },
+        key!(Char('.')) => if index < count.saturating_sub(1) {
+            state.set_phrase_index(state.phrase_index() + 1);
+            Cmd::Phrase(Pool::Swap(index + 1, index))
+        } else {
+            return None
+        },
+        key!(Delete) => if index > 0 {
+            state.set_phrase_index(index.min(count.saturating_sub(1)));
+            Cmd::Phrase(Pool::Delete(index))
+        } else {
+            return None
+        },
+        key!(Char('a')) => Cmd::Phrase(Pool::Add(
+            count, Phrase::new(
+                String::from("(new)"), true, 4 * PPQ, None, Some(ItemColorTriplet::random())
+            )
+        )),
+        key!(Char('i')) => Cmd::Phrase(Pool::Add(
+            index + 1, Phrase::new(
+                String::from("(new)"), true, 4 * PPQ, None, Some(ItemColorTriplet::random())
+            )
+        )),
+        key!(Char('d')) => {
+            let mut phrase = state.phrases()[index].read().unwrap().duplicate();
+            phrase.color = ItemColorTriplet::random_near(phrase.color, 0.25);
+            Cmd::Phrase(Pool::Add(index + 1, phrase))
+        },
+        _ => return None
+    })
+}
+
+impl<T: PhrasesControl> InputToCommand<Tui, T> for FileBrowserCommand {
+    fn input_to_command (state: &T, from: &TuiInput) -> Option<Self> {
+        todo!()
     }
 }
 

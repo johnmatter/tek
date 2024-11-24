@@ -903,6 +903,16 @@ impl<E: Engine, A: Widget<Engine = E>, B: Widget<Engine = E>> Widget for Split<E
 /// A widget that tracks its render width and height
 pub struct Measure<E: Engine>(PhantomData<E>, AtomicUsize, AtomicUsize);
 
+impl<E: Engine> Clone for Measure<E> {
+    fn clone (&self) -> Self {
+        Self(
+            Default::default(),
+            AtomicUsize::from(self.1.load(Ordering::Relaxed)),
+            AtomicUsize::from(self.2.load(Ordering::Relaxed)),
+        )
+    }
+}
+
 impl<E: Engine> std::fmt::Debug for Measure<E> {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
         f.debug_struct("Measure")
