@@ -18,10 +18,11 @@ impl<T: TransportControl> Command<T> for TransportCommand {
         use FocusCommand::{Next, Prev};
         use ClockCommand::{SetBpm, SetQuant, SetSync};
         Ok(match self {
-            Focus(cmd)             => cmd.execute(state)?.map(Focus),
-            Clock(SetBpm(bpm))     => Some(Clock(SetBpm(state.bpm().set(bpm)))),
-            Clock(SetQuant(quant)) => Some(Clock(SetQuant(state.quant().set(quant)))),
-            Clock(SetSync(sync))   => Some(Clock(SetSync(state.sync().set(sync)))),
+            Focus(cmd) => cmd.execute(state)?.map(Focus),
+            Clock(cmd) => cmd.execute(state)?.map(Clock),
+            //Clock(SetBpm(bpm))     => Some(Clock(SetBpm(state.bpm().set(bpm)))),
+            //Clock(SetQuant(quant)) => Some(Clock(SetQuant(state.quant().set(quant)))),
+            //Clock(SetSync(sync))   => Some(Clock(SetSync(state.sync().set(sync)))),
             _ => return Ok(None)
         })
     }
@@ -78,8 +79,16 @@ where
     Some(match input.event() {
         key!(Left)  => Focus(FocusCommand::Prev),
         key!(Right) => Focus(FocusCommand::Next),
-        key!(Char(' ')) => todo!("toolbar space"),
-        key!(Shift-Char(' ')) => todo!("toolbar shift-space"),
+        key!(Char(' ')) => Clock(if state.is_stopped() {
+            ClockCommand::Play(None)
+        } else {
+            ClockCommand::Pause(None)
+        }),
+        key!(Shift-Char(' ')) => Clock(if state.is_stopped() {
+            ClockCommand::Play(Some(0))
+        } else {
+            ClockCommand::Pause(Some(0))
+        }),
         _ => match state.transport_focused().unwrap() {
             TransportFocus::Bpm => match input.event() {
                 key!(Char(',')) => Clock(SetBpm(state.bpm().get() - 1.0)),
@@ -110,8 +119,20 @@ where
                 _ => return None,
             },
             TransportFocus::PlayPause => match input.event() {
-                key!(Enter) => todo!("transport play toggle"),
-                key!(Shift-Enter) => todo!("transport shift-play toggle"),
+                key!(Enter) => Clock(
+                    if state.is_stopped() {
+                        ClockCommand::Play(None)
+                    } else {
+                        ClockCommand::Pause(None)
+                    }
+                ),
+                key!(Shift-Enter) => Clock(
+                    if state.is_stopped() {
+                        ClockCommand::Play(Some(0))
+                    } else {
+                        ClockCommand::Pause(Some(0))
+                    }
+                ),
                 _ => return None,
             },
         }

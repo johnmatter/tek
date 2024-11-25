@@ -53,27 +53,23 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
         key!(Char('e')) => Editor(
             PhraseCommand::Show(state.phrase_to_edit().clone())
         ),
-        key!(Char(' ')) => Clock(
-            if let Some(TransportState::Stopped) = *state.clock.playing.read().unwrap() {
-                ClockCommand::Play(None)
-            } else {
-                ClockCommand::Pause(None)
-            }
-        ),
-        key!(Shift-Char(' ')) => Clock(
-            if let Some(TransportState::Stopped) = *state.clock.playing.read().unwrap() {
-                ClockCommand::Play(Some(0))
-            } else {
-                ClockCommand::Pause(Some(0))
-            }
-        ),
+        key!(Char(' ')) => Clock(if state.is_stopped() {
+            ClockCommand::Play(None)
+        } else {
+            ClockCommand::Pause(None)
+        }),
+        key!(Shift-Char(' ')) => Clock(if state.is_stopped() {
+            ClockCommand::Play(Some(0))
+        } else {
+            ClockCommand::Pause(Some(0))
+        }),
         _ => match state.focused() {
             AppFocus::Menu => { todo!() },
             AppFocus::Content(focused) => match focused {
                 SequencerFocus::Transport(_) => {
                     match TransportCommand::input_to_command(state, input)? {
-                        TransportCommand::Clock(_) => { todo!() },
-                        TransportCommand::Focus(command) => Focus(command),
+                        TransportCommand::Clock(command) => Clock(command),
+                        _ => return None,
                     }
                 },
                 SequencerFocus::Phrases => Phrases(

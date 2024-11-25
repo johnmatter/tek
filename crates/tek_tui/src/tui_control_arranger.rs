@@ -145,10 +145,9 @@ fn to_arranger_command (state: &ArrangerTui, input: &TuiInput) -> Option<Arrange
             AppFocus::Menu => { todo!() },
             AppFocus::Content(focused) => match focused {
                 ArrangerFocus::Transport(_) => {
-                    use TransportCommand::{Clock, Focus};
                     match TransportCommand::input_to_command(state, input)? {
-                        Clock(_) => { todo!() },
-                        Focus(command) => Cmd::Focus(command)
+                        TransportCommand::Clock(command) => Cmd::Clock(command),
+                        _ => return None,
                     }
                 },
                 ArrangerFocus::PhraseEditor => {
