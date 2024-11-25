@@ -14,7 +14,6 @@ use std::fmt::Debug;
 submod! {
     tui_apps
     tui_command
-    tui_content
     tui_control
     tui_debug
     tui_focus
@@ -24,10 +23,23 @@ submod! {
     tui_impls
     tui_jack
     tui_menu
-    tui_model
     tui_select
     tui_status
     tui_theme
-    tui_view
-    tui_widget
+
+    tui_model_arranger
+    tui_model_clock
+    tui_model_file_browser
+    tui_model_phrase_editor
+    tui_model_phrase_length
+    tui_model_phrase_list
+    tui_model_phrase_player
+
+    tui_view_arranger
+    tui_view_file_browser
+    tui_view_phrase_editor
+    tui_view_phrase_length
+    tui_view_phrase_list
+    tui_view_sequencer
+    tui_view_transport
 }

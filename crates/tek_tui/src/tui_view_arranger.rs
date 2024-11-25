@@ -1,62 +1,70 @@
 use crate::*;
 
-pub struct TransportView {
-    pub(crate) state:    Option<TransportState>,
-    pub(crate) selected: Option<TransportFocus>,
-    pub(crate) focused:  bool,
-    pub(crate) bpm:      f64,
-    pub(crate) sync:     f64,
-    pub(crate) quant:    f64,
-    pub(crate) beat:     String,
-    pub(crate) msu:      String,
-}
-impl<'a, T> From<&'a T> for TransportView
-where
-    T: ClockApi,
-    Option<TransportFocus>: From<&'a T>
-{
-    fn from (state: &'a T) -> Self {
-        let selected = state.into();
-        Self {
-            selected,
-            focused: selected.is_some(),
-            state:   state.transport_state().read().unwrap().clone(),
-            bpm:     state.bpm().get(),
-            sync:    state.sync().get(),
-            quant:   state.quant().get(),
-            beat:    state.current().format_beat(),
-            msu:     state.current().usec.format_msu(),
-        }
-    }
-}
-impl From<&TransportTui> for Option<TransportFocus> {
-    fn from (state: &TransportTui) -> Self {
-        match state.focus.inner() {
-            AppFocus::Content(focus) => Some(focus),
-            _ => None
-        }
-    }
-}
-impl From<&SequencerTui> for Option<TransportFocus> {
-    fn from (state: &SequencerTui) -> Self {
-        match state.focus.inner() {
-            AppFocus::Content(SequencerFocus::Transport(focus)) => Some(focus),
-            _ => None
-        }
-    }
-}
-impl From<&ArrangerTui> for Option<TransportFocus> {
-    fn from (state: &ArrangerTui) -> Self {
-        match state.focus.inner() {
-            AppFocus::Content(ArrangerFocus::Transport(focus)) => Some(focus),
-            _ => None
-        }
+/// Layout for standalone arranger app.
+impl Content for ArrangerTui {
+    type Engine = Tui;
+    fn content (&self) -> impl Widget<Engine = Tui> {
+        let arranger_focused = self.arranger_focused();
+        Split::down(
+            1,
+            TransportView::from(self),
+            Split::down(
+                self.splits[0],
+                lay!(
+                    Layers::new(move |add|{
+                        match self.mode {
+                            ArrangerMode::Horizontal =>
+                                add(&arranger_content_horizontal(self))?,
+                            ArrangerMode::Vertical(factor) =>
+                                add(&arranger_content_vertical(self, factor))?
+                        };
+                        add(&self.size)
+                    })
+                        .grow_y(1)
+                        .border(Lozenge(Style::default()
+                            .bg(TuiTheme::border_bg())
+                            .fg(TuiTheme::border_fg(arranger_focused)))),
+                    widget(&self.size),
+                    widget(&format!("[{}] Arranger", if self.entered {
+                        "■"
+                    } else {
+                        " "
+                    }))
+                        .fg(TuiTheme::title_fg(arranger_focused))
+                        .push_x(1),
+                ),
+                Split::right(
+                    self.splits[1],
+                    PhrasesView(self),
+                    PhraseView(self),
+                )
+            )
+        )
     }
 }
 
-pub struct PhrasesView<'a, T: PhrasesViewState>(pub &'a T);
+/// Display mode of arranger
+#[derive(Clone, PartialEq)]
+pub enum ArrangerMode {
+    /// Tracks are rows
+    Horizontal,
+    /// Tracks are columns
+    Vertical(usize),
+}
 
-pub struct PhraseView<'a, T: PhraseViewState>(pub &'a T);
+/// Arranger display mode can be cycled
+impl ArrangerMode {
+    /// Cycle arranger display mode
+    pub fn to_next (&mut self) {
+        *self = match self {
+            Self::Horizontal  => Self::Vertical(1),
+            Self::Vertical(1) => Self::Vertical(2),
+            Self::Vertical(2) => Self::Vertical(2),
+            Self::Vertical(0) => Self::Horizontal,
+            Self::Vertical(_) => Self::Vertical(0),
+        }
+    }
+}
 
 pub trait ArrangerViewState {
     fn arranger_focused (&self) -> bool;
@@ -65,28 +73,6 @@ impl ArrangerViewState for ArrangerTui {
     fn arranger_focused (&self) -> bool {
         self.focused() == AppFocus::Content(ArrangerFocus::Arranger)
     }
-}
-
-pub trait PhrasesViewState: Send + Sync {
-    fn phrases_focused (&self) -> bool;
-    fn phrases_entered (&self) -> bool;
-    fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>>;
-    fn phrase_index (&self) -> usize;
-    fn phrases_mode (&self) -> &Option<PhrasesMode>;
-}
-
-pub trait PhraseViewState: Send + Sync {
-    fn phrase_editing (&self) -> &Option<Arc<RwLock<Phrase>>>;
-    fn phrase_editor_focused (&self) -> bool;
-    fn phrase_editor_size (&self) -> &Measure<Tui>;
-    fn phrase_editor_entered (&self) -> bool;
-    fn keys (&self) -> &Buffer;
-    fn buffer (&self) -> &BigBuffer;
-    fn note_len (&self) -> usize;
-    fn note_axis (&self) -> &RwLock<FixedAxis<usize>>;
-    fn time_axis (&self) -> &RwLock<ScaledAxis<usize>>;
-    fn now (&self) -> &Arc<Pulse>;
-    fn size (&self) -> &Measure<Tui>;
 }
 
 fn track_widths (tracks: &[ArrangerTrack]) -> Vec<(usize, usize)> {
@@ -479,154 +465,4 @@ pub fn arranger_content_horizontal (
             }),
         )
     )
-}
-
-/// Colors of piano keys
-const KEY_COLORS: [(Color, Color);6] = [
-    (Color::Rgb(255, 255, 255), Color::Rgb(255, 255, 255)),
-    (Color::Rgb(0, 0, 0),       Color::Rgb(255, 255, 255)),
-    (Color::Rgb(0, 0, 0),       Color::Rgb(255, 255, 255)),
-    (Color::Rgb(0, 0, 0),       Color::Rgb(255, 255, 255)),
-    (Color::Rgb(255, 255, 255), Color::Rgb(0, 0, 0)),
-    (Color::Rgb(255, 255, 255), Color::Rgb(0, 0, 0)),
-];
-
-pub(crate) fn keys_vert () -> Buffer {
-    let area = [0, 0, 5, 64];
-    let mut buffer = Buffer::empty(Rect {
-        x: area.x(), y: area.y(), width: area.w(), height: area.h()
-    });
-    buffer_update(&mut buffer, area, &|cell, x, y| {
-        let y = 63 - y;
-        match x {
-            0 => {
-                cell.set_char('▀');
-                let (fg, bg) = KEY_COLORS[((6 - y % 6) % 6) as usize];
-                cell.set_fg(fg);
-                cell.set_bg(bg);
-            },
-            1 => {
-                cell.set_char('▀');
-                cell.set_fg(Color::White);
-                cell.set_bg(Color::White);
-            },
-            2 => if y % 6 == 0 {
-                cell.set_char('C');
-            },
-            3 => if y % 6 == 0 {
-                cell.set_symbol(NTH_OCTAVE[(y / 6) as usize]);
-            },
-            _ => {}
-        }
-    });
-    buffer
-}
-
-const NTH_OCTAVE: [&'static str; 11] = [
-    "-2", "-1", "0", "1", "2", "3", "4", "5", "6", "7", "8",
-];
-
-impl PhraseEditorModel {
-    pub fn put (&mut self) {
-        if let (Some(phrase), Some(time), Some(note)) = (
-            &self.phrase,
-            self.time_axis.read().unwrap().point,
-            self.note_axis.read().unwrap().point,
-        ) {
-            let mut phrase = phrase.write().unwrap();
-            let key: u7 = u7::from((127 - note) as u8);
-            let vel: u7 = 100.into();
-            let start = time;
-            let end   = (start + self.note_len) % phrase.length;
-            phrase.notes[time].push(MidiMessage::NoteOn { key, vel });
-            phrase.notes[end].push(MidiMessage::NoteOff { key, vel });
-            self.buffer = Self::redraw(&phrase);
-        }
-    }
-    /// Select which pattern to display. This pre-renders it to the buffer at full resolution.
-    pub fn show (&mut self, phrase: Option<Arc<RwLock<Phrase>>>) {
-        if let Some(phrase) = phrase {
-            self.phrase = Some(phrase.clone());
-            self.time_axis.write().unwrap().clamp = Some(phrase.read().unwrap().length);
-            self.buffer = Self::redraw(&*phrase.read().unwrap());
-        } else {
-            self.phrase = None;
-            self.time_axis.write().unwrap().clamp = Some(0);
-            self.buffer = Default::default();
-        }
-    }
-    fn redraw (phrase: &Phrase) -> BigBuffer {
-        let mut buf = BigBuffer::new(usize::MAX.min(phrase.length), 65);
-        Self::fill_seq_bg(&mut buf, phrase.length, phrase.ppq);
-        Self::fill_seq_fg(&mut buf, &phrase);
-        buf
-    }
-    fn fill_seq_bg (buf: &mut BigBuffer, length: usize, ppq: usize) {
-        for x in 0..buf.width {
-            // Only fill as far as phrase length
-            if x as usize >= length { break }
-            // Fill each row with background characters
-            for y in 0 .. buf.height {
-                buf.get_mut(x, y).map(|cell|{
-                    cell.set_char(if ppq == 0 {
-                        '·'
-                    } else if x % (4 * ppq) == 0 {
-                        '│'
-                    } else if x % ppq == 0 {
-                        '╎'
-                    } else {
-                        '·'
-                    });
-                    cell.set_fg(Color::Rgb(48, 64, 56));
-                    cell.modifier = Modifier::DIM;
-                });
-            }
-        }
-    }
-    fn fill_seq_fg (buf: &mut BigBuffer, phrase: &Phrase) {
-        let mut notes_on = [false;128];
-        for x in 0..buf.width {
-            if x as usize >= phrase.length {
-                break
-            }
-            if let Some(notes) = phrase.notes.get(x as usize) {
-                if phrase.percussive {
-                    for note in notes {
-                        match note {
-                            MidiMessage::NoteOn { key, .. } =>
-                                notes_on[key.as_int() as usize] = true,
-                            _ => {}
-                        }
-                    }
-                } else {
-                    for note in notes {
-                        match note {
-                            MidiMessage::NoteOn { key, .. } =>
-                                notes_on[key.as_int() as usize] = true,
-                            MidiMessage::NoteOff { key, .. } =>
-                                notes_on[key.as_int() as usize] = false,
-                            _ => {}
-                        }
-                    }
-                }
-                for y in 0..buf.height {
-                    if y >= 64 {
-                        break
-                    }
-                    if let Some(block) = half_block(
-                        notes_on[y as usize * 2],
-                        notes_on[y as usize * 2 + 1],
-                    ) {
-                        buf.get_mut(x, y).map(|cell|{
-                            cell.set_char(block);
-                            cell.set_fg(Color::White);
-                        });
-                    }
-                }
-                if phrase.percussive {
-                    notes_on.fill(false);
-                }
-            }
-        }
-    }
 }
