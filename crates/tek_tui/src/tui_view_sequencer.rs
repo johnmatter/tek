@@ -8,7 +8,7 @@ impl Content for SequencerTui {
                 TransportView::from(self),
                 Split::right(20,
                     widget(&PhrasesView(self)),
-                    widget(&PhraseView(self)),
+                    widget(&PhraseView2::from(self)),
                 ).min_y(20)
             ),
             self.perf.percentage()

@@ -52,3 +52,33 @@ impl Default for PhraseEditorModel {
         }
     }
 }
+
+pub trait HasEditor {
+    fn editor (&self) -> &PhraseEditorModel;
+    fn editor_focused (&self) -> bool;
+    fn editor_entered (&self) -> bool;
+}
+
+impl HasEditor for SequencerTui {
+    fn editor (&self) -> &PhraseEditorModel {
+        &self.editor
+    }
+    fn editor_focused (&self) -> bool {
+        self.focused() == AppFocus::Content(SequencerFocus::PhraseEditor)
+    }
+    fn editor_entered (&self) -> bool {
+        self.entered() && self.editor_focused()
+    }
+}
+
+impl HasEditor for ArrangerTui {
+    fn editor (&self) -> &PhraseEditorModel {
+        &self.editor
+    }
+    fn editor_focused (&self) -> bool {
+        self.focused() == AppFocus::Content(ArrangerFocus::PhraseEditor)
+    }
+    fn editor_entered (&self) -> bool {
+        self.entered() && self.editor_focused()
+    }
+}
