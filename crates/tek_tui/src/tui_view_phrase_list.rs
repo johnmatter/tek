@@ -1,6 +1,7 @@
 use crate::*;
 
 pub struct PhraseListView<'a> {
+    pub(crate) title:   &'static str,
     pub(crate) focused: bool,
     pub(crate) entered: bool,
     pub(crate) phrases: &'a Vec<Arc<RwLock<Phrase>>>,
@@ -11,6 +12,7 @@ pub struct PhraseListView<'a> {
 impl<'a, T: HasPhraseList> From<&'a T> for PhraseListView<'a> {
     fn from (state: &'a T) -> Self {
         Self {
+            title:     "Phrases",
             focused:   state.phrases_focused(),
             entered:   state.phrases_entered(),
             phrases:   state.phrases(),
@@ -24,7 +26,7 @@ impl<'a, T: HasPhraseList> From<&'a T> for PhraseListView<'a> {
 impl<'a> Content for PhraseListView<'a> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
-        let Self { focused, entered, phrases, index, mode } = self;
+        let Self { title, focused, entered, phrases, index, mode } = self;
         let content = Stack::down(move|add|match mode {
             Some(PhrasesMode::Import(_, ref browser)) => {
                 add(browser)
@@ -66,7 +68,7 @@ impl<'a> Content for PhraseListView<'a> {
         let border       = Lozenge(Style::default().bg(Color::Rgb(40, 50, 30)).fg(border_color));
         let content      = content.fill_xy().bg(Color::Rgb(28, 35, 25)).border(border);
         let title_color  = if *focused {Color::Rgb(150, 160, 90)} else {Color::Rgb(120, 130, 100)};
-        let upper_left   = format!("[{}] Phrases", if *entered {"■"} else {" "});
+        let upper_left   = format!("[{}] {title}", if *entered {"■"} else {" "});
         let upper_right  = format!("({})", phrases.len());
         lay!(
             content,

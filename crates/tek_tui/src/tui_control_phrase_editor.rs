@@ -110,7 +110,7 @@ impl<T: PhraseEditorControl + HasEnter> Command<T> for PhraseCommand {
     }
 }
 
-pub trait PhraseEditorControl: HasFocus {
+pub trait PhraseEditorControl {
     fn edit_phrase (&mut self, phrase: Option<Arc<RwLock<Phrase>>>);
     fn phrase_to_edit (&self) -> Option<Arc<RwLock<Phrase>>>;
     fn phrase_editing (&self) -> &Option<Arc<RwLock<Phrase>>>;

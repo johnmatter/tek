@@ -40,6 +40,7 @@ submod! {
     tui_view_phrase_editor
     tui_view_phrase_length
     tui_view_phrase_list
+    tui_view_phrase_selector
     tui_view_sequencer
     tui_view_transport
 }

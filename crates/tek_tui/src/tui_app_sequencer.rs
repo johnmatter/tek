@@ -79,7 +79,9 @@ impl_focus!(SequencerTui SequencerFocus [
 /// Status bar for sequencer app
 #[derive(Clone)]
 pub struct SequencerStatusBar {
-    pub(crate) cpu: Option<String>
+    pub(crate) cpu:  Option<String>,
+    pub(crate) size: String,
+    pub(crate) sr:   String,
 }
 
 impl StatusBar for SequencerStatusBar {
@@ -95,7 +97,9 @@ impl StatusBar for SequencerStatusBar {
 impl From<&SequencerTui> for SequencerStatusBar {
     fn from (state: &SequencerTui) -> Self {
         Self {
-            cpu: state.perf.percentage().map(|cpu|format!("{cpu:.03}%"))
+            cpu:  state.perf.percentage().map(|cpu|format!(" {cpu:.01}% ")),
+            size: format!(" {}x{} ", state.size.w(), state.size.h()),
+            sr:   format!(" {}Hz ",  state.clock.current.timebase.sr.get())
         }
     }
 }

@@ -125,7 +125,8 @@ pub trait FocusGrid: HasFocus {
             let next_x = if self.focus_layout()[y].len() == self.focus_layout()[next_y].len() {
                 x
             } else {
-                ((x as f32 / self.focus_layout()[original_y].len() as f32) * self.focus_layout()[next_y].len() as f32) as usize
+                ((x as f32 / self.focus_layout()[original_y].len() as f32)
+                    * self.focus_layout()[next_y].len() as f32) as usize
             };
             *self.focus_cursor_mut() = (next_x, next_y);
             if self.focus_current() != original_focused {
@@ -150,7 +151,8 @@ pub trait FocusGrid: HasFocus {
             let next_x = if self.focus_layout()[y].len() == self.focus_layout()[next_y].len() {
                 x
             } else {
-                ((x as f32 / self.focus_layout()[original_y].len() as f32) * self.focus_layout()[next_y].len() as f32) as usize
+                ((x as f32 / self.focus_layout()[original_y].len() as f32)
+                    * self.focus_layout()[next_y].len() as f32) as usize
             };
             *self.focus_cursor_mut() = (next_x, next_y);
             if self.focus_current() != original_focused {
