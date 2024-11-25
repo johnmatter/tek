@@ -41,11 +41,11 @@ impl Content for TransportView {
                     format!("{}.{:03}", *bpm as usize, (bpm * 1000.0) % 1000.0) 
                 }
             })),
-            selected.wrap(TransportFocus::Quant, &Outset::X(1u16, row! {
-                "QUANT ", pulses_to_name(*quant as usize)
-            })),
             selected.wrap(TransportFocus::Sync, &Outset::X(1u16, row! {
                 "SYNC ", pulses_to_name(*sync as usize)
+            })),
+            selected.wrap(TransportFocus::Quant, &Outset::X(1u16, row! {
+                "QUANT ", pulses_to_name(*quant as usize)
             })),
             selected.wrap(TransportFocus::Clock, &{
                 row!("B" , beat.as_str(), " T", msu.as_str()).outset_x(1)

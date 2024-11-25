@@ -18,7 +18,9 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for TransportTui {
             clock:  ClockModel::from(&Arc::new(jack.read().unwrap().transport())),
             size:   Measure::new(),
             cursor: (0, 0),
-            focus:  FocusState::Entered(AppFocus::Content(TransportFocus::Bpm))
+            focus:  FocusState::Entered(
+                AppFocus::Content(TransportFocus::PlayPause)
+            )
         })
     }
 }
@@ -60,9 +62,9 @@ impl_focus!(TransportTui TransportFocus [
     &[
         Content(PlayPause),
         Content(Bpm),
+        Content(Quant),
         Content(Sync),
         Content(Clock),
-        Content(Quant)
     ],
 ]);
 

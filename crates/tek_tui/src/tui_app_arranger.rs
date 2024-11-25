@@ -48,8 +48,10 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for ArrangerTui {
             status_bar: None,
             midi_buf:   vec![vec![];65536],
             note_buf:   vec![],
-            focus:      FocusState::Entered(AppFocus::Content(ArrangerFocus::Transport(TransportFocus::Bpm))),
             perf:       PerfModel::default(),
+            focus:      FocusState::Entered(
+                AppFocus::Content(ArrangerFocus::Transport(TransportFocus::PlayPause))
+            ),
         })
     }
 }
@@ -79,8 +81,8 @@ impl_focus!(ArrangerTui  ArrangerFocus [
         Content(Transport(TransportFocus::PlayPause)),
         Content(Transport(TransportFocus::Bpm)),
         Content(Transport(TransportFocus::Sync)),
+        Content(Transport(TransportFocus::Quant)),
         Content(Transport(TransportFocus::Clock)),
-        Content(Transport(TransportFocus::Quant))
     ], &[
         Content(Arranger),
         Content(Arranger),
