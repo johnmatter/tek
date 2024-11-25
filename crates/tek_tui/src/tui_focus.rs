@@ -114,7 +114,13 @@ macro_rules! impl_focus {
 
 impl_focus!(TransportTui TransportFocus [
     //&[Menu],
-    &[Content(Bpm), Content(Sync), Content(PlayPause), Content(Clock), Content(Quant)],
+    &[
+        Content(PlayPause),
+        Content(Bpm),
+        Content(Sync),
+        Content(Clock),
+        Content(Quant)
+    ],
 ]);
 
 impl_focus!(SequencerTui SequencerFocus [
@@ -126,9 +132,9 @@ impl_focus!(SequencerTui SequencerFocus [
         //Menu,
     //],
     &[
+        Content(Transport(TransportFocus::PlayPause)),
         Content(Transport(TransportFocus::Bpm)),
         Content(Transport(TransportFocus::Sync)),
-        Content(Transport(TransportFocus::PlayPause)),
         Content(Transport(TransportFocus::Clock)),
         Content(Transport(TransportFocus::Quant))
     ],
@@ -150,9 +156,9 @@ impl_focus!(ArrangerTui  ArrangerFocus [
         //Menu,
     //],
     &[
+        Content(Transport(TransportFocus::PlayPause)),
         Content(Transport(TransportFocus::Bpm)),
         Content(Transport(TransportFocus::Sync)),
-        Content(Transport(TransportFocus::PlayPause)),
         Content(Transport(TransportFocus::Clock)),
         Content(Transport(TransportFocus::Quant))
     ], &[

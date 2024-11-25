@@ -47,7 +47,7 @@ pub trait ClockApi: Send + Sync {
     /// Handle to JACK transport
     fn transport_handle (&self) -> &Arc<Transport>;
     /// Playback state
-    fn transport_state  (&self) -> &Arc<RwLock<Option<TransportState>>>;
+    fn transport_state (&self) -> &Arc<RwLock<Option<TransportState>>>;
     /// Global sample and usec at which playback started
     fn transport_offset (&self) -> &Arc<RwLock<Option<(usize, usize)>>>;
 

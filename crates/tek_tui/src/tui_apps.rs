@@ -48,4 +48,5 @@ pub struct ArrangerTui {
     pub midi_buf:   Vec<Vec<Vec<u8>>>,
     pub editor:     PhraseEditorModel,
     pub focus:      FocusState<AppFocus<ArrangerFocus>>,
+    pub perf:       PerfModel,
 }
