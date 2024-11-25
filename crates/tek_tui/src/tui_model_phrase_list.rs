@@ -35,3 +35,40 @@ pub enum PhrasesMode {
     /// Save phrase to disk
     Export(usize, FileBrowser),
 }
+
+pub trait HasPhraseList: HasPhrases {
+    fn phrases_focused (&self) -> bool;
+    fn phrases_entered (&self) -> bool;
+    fn phrases_mode (&self) -> &Option<PhrasesMode>;
+    fn phrase_index (&self) -> usize;
+}
+
+impl HasPhraseList for SequencerTui {
+    fn phrases_focused (&self) -> bool {
+        self.focused() == AppFocus::Content(SequencerFocus::Phrases)
+    }
+    fn phrases_entered (&self) -> bool {
+        self.entered() && self.phrases_focused()
+    }
+    fn phrases_mode (&self) -> &Option<PhrasesMode> {
+        &self.phrases.mode
+    }
+    fn phrase_index (&self) -> usize {
+        self.phrases.phrase.load(Ordering::Relaxed)
+    }
+}
+
+impl HasPhraseList for ArrangerTui {
+    fn phrases_focused (&self) -> bool {
+        self.focused() == AppFocus::Content(ArrangerFocus::Phrases)
+    }
+    fn phrases_entered (&self) -> bool {
+        self.entered() && self.phrases_focused()
+    }
+    fn phrases_mode (&self) -> &Option<PhrasesMode> {
+        &self.phrases.mode
+    }
+    fn phrase_index (&self) -> usize {
+        self.phrases.phrase.load(Ordering::Relaxed)
+    }
+}

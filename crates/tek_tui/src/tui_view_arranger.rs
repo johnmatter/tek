@@ -35,7 +35,7 @@ impl Content for ArrangerTui {
                 ),
                 Split::right(
                     self.splits[1],
-                    PhraseListView(self),
+                    PhraseListView::from(self),
                     PhraseView::from(self),
                 )
             )

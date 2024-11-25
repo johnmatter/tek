@@ -6,7 +6,7 @@ impl Content for SequencerTui {
         SequencerStatusBar::with(self, col!(
             TransportView::from(self),
             Split::right(20,
-                PhraseListView(self),
+                PhraseListView::from(self),
                 PhraseView::from(self),
             ).min_y(20)
         ))
