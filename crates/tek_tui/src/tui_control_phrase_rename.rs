@@ -1,0 +1,60 @@
+use crate::*;
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum PhraseRenameCommand {
+    Begin,
+    Cancel,
+    Confirm,
+    Set(String),
+}
+
+impl<T: PhrasesControl> Command<T> for PhraseRenameCommand {
+    fn execute (self, state: &mut T) -> Perhaps<Self> {
+        use PhraseRenameCommand::*;
+        match state.phrases_mode_mut().clone() {
+            Some(PhrasesMode::Rename(phrase, ref mut old_name)) => match self {
+                Set(s) => {
+                    state.phrases()[phrase].write().unwrap().name = s.into();
+                    return Ok(Some(Self::Set(old_name.clone())))
+                },
+                Confirm => {
+                    let old_name = old_name.clone();
+                    *state.phrases_mode_mut() = None;
+                    return Ok(Some(Self::Set(old_name)))
+                },
+                Cancel => {
+                    state.phrases()[phrase].write().unwrap().name = old_name.clone();
+                },
+                _ => unreachable!()
+            },
+            _ => unreachable!()
+        };
+        Ok(None)
+    }
+}
+
+impl<T: PhrasesControl> InputToCommand<Tui, T> for PhraseRenameCommand {
+    fn input_to_command (state: &T, from: &TuiInput) -> Option<Self> {
+        use KeyCode::{Char, Backspace, Enter, Esc};
+        if let Some(PhrasesMode::Rename(_, ref old_name)) = state.phrases_mode() {
+            Some(match from.event() {
+                key!(Char(c)) => {
+                    let mut new_name = old_name.clone();
+                    new_name.push(*c);
+                    Self::Set(new_name)
+                },
+                key!(Backspace) => {
+                    let mut new_name = old_name.clone();
+                    new_name.pop();
+                    Self::Set(new_name)
+                },
+                key!(Enter) => Self::Confirm,
+                key!(Esc) => Self::Cancel,
+                _ => return None
+            })
+        } else {
+            unreachable!()
+        }
+    }
+}
+
