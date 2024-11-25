@@ -77,27 +77,25 @@ impl_focus!(SequencerTui SequencerFocus [
 ]);
 
 /// Status bar for sequencer app
-#[derive(Copy, Clone)]
-pub enum SequencerStatusBar {
-    Transport,
-    PhrasePool,
-    PhraseEditor,
+#[derive(Clone)]
+pub struct SequencerStatusBar {
+    pub(crate) cpu: Option<String>
 }
 
 impl StatusBar for SequencerStatusBar {
-    type State = ();
+    type State = SequencerTui;
     fn hotkey_fg () -> Color {
         TuiTheme::hotkey_fg()
     }
-    fn update (&mut self, state: &()) {
+    fn update (&mut self, state: &SequencerTui) {
         todo!()
     }
 }
 
-impl Content for SequencerStatusBar {
-    type Engine = Tui;
-    fn content (&self) -> impl Widget<Engine = Tui> {
-        todo!();
-        ""
+impl From<&SequencerTui> for SequencerStatusBar {
+    fn from (state: &SequencerTui) -> Self {
+        Self {
+            cpu: state.perf.percentage().map(|cpu|format!("{cpu:.03}%"))
+        }
     }
 }

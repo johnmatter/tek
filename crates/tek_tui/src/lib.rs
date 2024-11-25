@@ -293,7 +293,7 @@ pub trait FocusWrap<T> {
     }
 }
 
-pub trait StatusBar: Copy + Widget<Engine = Tui> {
+pub trait StatusBar: Widget<Engine = Tui> {
     type State;
     fn hotkey_fg () -> Color where Self: Sized;
     fn update (&mut self, state: &Self::State) where Self: Sized;
@@ -313,6 +313,12 @@ pub trait StatusBar: Copy + Widget<Engine = Tui> {
                 ))?;
             })
         })
+    }
+
+    fn with <'a> (state: &'a Self::State, content: impl Widget<Engine=Tui>) -> impl Widget<Engine=Tui>
+        where Self: Sized, &'a Self::State: Into<Self>
+    {
+        Split::up(1, state.into(), content)
     }
 }
 
