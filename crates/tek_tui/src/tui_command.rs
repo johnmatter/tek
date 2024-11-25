@@ -21,7 +21,7 @@ impl<T: TransportControl> Command<T> for TransportCommand {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub enum SequencerCommand {
     Focus(FocusCommand),
     Undo,
@@ -62,27 +62,22 @@ pub enum ArrangerCommand {
     Zoom(usize),
     Phrases(PhrasesCommand),
     Editor(PhraseCommand),
-    EditPhrase(Option<Arc<RwLock<Phrase>>>),
 }
 
 impl Command<ArrangerTui> for ArrangerCommand {
     fn execute (self, state: &mut ArrangerTui) -> Perhaps<Self> {
         use ArrangerCommand::*;
         Ok(match self {
-            Focus(cmd)       => cmd.execute(state)?.map(Focus),
-            Scene(cmd)       => cmd.execute(state)?.map(Scene),
-            Track(cmd)       => cmd.execute(state)?.map(Track),
-            Clip(cmd)        => cmd.execute(state)?.map(Clip),
-            Phrases(cmd)     => cmd.execute(state)?.map(Phrases),
-            Editor(cmd)      => cmd.execute(state)?.map(Editor),
-            Clock(cmd)       => cmd.execute(state)?.map(Clock),
-            Zoom(zoom)       => { todo!(); },
+            Focus(cmd)   => cmd.execute(state)?.map(Focus),
+            Scene(cmd)   => cmd.execute(state)?.map(Scene),
+            Track(cmd)   => cmd.execute(state)?.map(Track),
+            Clip(cmd)    => cmd.execute(state)?.map(Clip),
+            Phrases(cmd) => cmd.execute(state)?.map(Phrases),
+            Editor(cmd)  => cmd.execute(state)?.map(Editor),
+            Clock(cmd)   => cmd.execute(state)?.map(Clock),
+            Zoom(zoom)   => { todo!(); },
             Select(selected) => {
                 *state.selected_mut() = selected;
-                None
-            },
-            EditPhrase(phrase) => {
-                state.edit_phrase(&phrase);
                 None
             },
             _ => { todo!() }
@@ -309,7 +304,7 @@ impl<T: PhrasesControl> Command<T> for FileBrowserCommand {
     }
 }
 
-#[derive(Clone, PartialEq, Debug)]
+#[derive(Clone, Debug)]
 pub enum PhraseCommand {
     // TODO: 1-9 seek markers that by default start every 8th of the phrase
     ToggleDirection,
@@ -323,15 +318,26 @@ pub enum PhraseCommand {
     TimeCursorSet(Option<usize>),
     TimeScrollSet(usize),
     TimeZoomSet(usize),
+    Show(Option<Arc<RwLock<Phrase>>>),
 }
 
 impl<T: PhraseEditorControl + HasEnter> Command<T> for PhraseCommand {
     fn execute (self, state: &mut T) -> Perhaps<Self> {
         use PhraseCommand::*;
         Ok(match self {
+            Show(phrase) => {
+                state.edit_phrase(phrase);
+                None
+            },
             ToggleDirection => { todo!() },
-            EnterEditMode => { state.focus_enter(); None },
-            ExitEditMode  => { state.focus_exit(); None },
+            EnterEditMode => {
+                state.focus_enter();
+                None
+            },
+            ExitEditMode  => {
+                state.focus_exit();
+                None
+            },
             NoteAppend => {
                 if state.phrase_editor_entered() {
                     state.put_note();

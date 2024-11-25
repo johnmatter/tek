@@ -15,6 +15,7 @@ pub(crate) use std::io::{stdout};
 pub(crate) use std::thread::{spawn, JoinHandle};
 pub(crate) use std::time::Duration;
 pub(crate) use atomic_float::*;
+pub(crate) use palette::{*, convert::*, okhsl::*};
 use better_panic::{Settings, Verbosity};
 use std::ops::{Add, Sub, Mul, Div, Rem};
 use std::cmp::{Ord, Eq, PartialEq};

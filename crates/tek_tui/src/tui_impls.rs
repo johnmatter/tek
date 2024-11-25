@@ -137,17 +137,26 @@ macro_rules! impl_phrases_control {
 }
 
 macro_rules! impl_phrase_editor_control {
-    ($Struct:ident $(:: $field:ident)* [$Focus:expr]) => {
+    (
+        $Struct:ident $(:: $field:ident)*
+        [$Focus:expr]
+        [$self1:ident: $phrase_to_edit:expr]
+        [$self2:ident, $phrase:ident: $edit_phrase:expr]
+    ) => {
         impl PhraseEditorControl for $Struct {
-            fn edit_phrase (&self, phrase: &Option<Arc<RwLock<Phrase>>>) {
+            fn phrase_to_edit (&$self1) -> Option<Arc<RwLock<Phrase>>> {
+                $phrase_to_edit
+            }
+            fn edit_phrase (&mut $self2, $phrase: Option<Arc<RwLock<Phrase>>>) {
+                $edit_phrase
                 //self.editor.show(self.selected_phrase().as_ref());
                 //state.editor.phrase = phrase.clone();
                 //state.focus(ArrangerFocus::PhraseEditor);
                 //state.focus_enter();
-                todo!("edit_phrase")
+                //todo!("edit_phrase")
             }
-            fn editing_phrase (&self) -> &Option<Arc<RwLock<Phrase>>> {
-                todo!("editing_phrase")
+            fn phrase_editing (&self) -> &Option<Arc<RwLock<Phrase>>> {
+                todo!("phrase_editing")
             }
             fn phrase_editor_entered (&self) -> bool {
                 self.entered && self.focused() == $Focus
@@ -192,9 +201,13 @@ impl_midi_player!(PhrasePlayerModel);
 impl_phrases_control!(SequencerTui);
 impl_phrases_control!(ArrangerTui);
 
-impl_phrase_editor_control!(SequencerTui [
-    AppFocus::Content(SequencerFocus::PhraseEditor)
-]);
-impl_phrase_editor_control!(ArrangerTui [
-    AppFocus::Content(ArrangerFocus::PhraseEditor)
-]);
+impl_phrase_editor_control!(SequencerTui
+    [AppFocus::Content(SequencerFocus::PhraseEditor)]
+    [self: Some(self.phrases.phrases[self.phrases.phrase.load(Ordering::Relaxed)].clone())]
+    [self, phrase: self.editor.show(phrase)]
+);
+impl_phrase_editor_control!(ArrangerTui
+    [AppFocus::Content(ArrangerFocus::PhraseEditor)]
+    [self: todo!()]
+    [self, phrase: todo!()]
+);

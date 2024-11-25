@@ -9,7 +9,7 @@ pub trait SequencerControl: TransportControl {}
 pub trait ArrangerControl: TransportControl {
     fn selected (&self) -> ArrangerSelection;
     fn selected_mut (&mut self) -> &mut ArrangerSelection;
-    fn activate (&mut self);
+    fn activate (&mut self) -> Usually<()>;
     fn selected_phrase (&self) -> Option<Arc<RwLock<Phrase>>>;
     fn toggle_loop (&mut self);
     fn randomize_color (&mut self);
@@ -54,7 +54,7 @@ impl ArrangerControl for ArrangerTui {
     fn selected_mut (&mut self) -> &mut ArrangerSelection {
         &mut self.selected
     }
-    fn activate (&mut self) {
+    fn activate (&mut self) -> Usually<()> {
         if let ArrangerSelection::Scene(s) = self.selected {
             for (t, track) in self.tracks.iter_mut().enumerate() {
                 let phrase = self.scenes[s].clips[t].clone();
@@ -62,15 +62,14 @@ impl ArrangerControl for ArrangerTui {
                     track.enqueue_next(phrase.as_ref());
                 }
             }
-            // TODO make transport available here, so that
-            // activating a scene when stopped starts playback
-            //if self.is_stopped() {
-                //self.transport.toggle_play()
-            //}
+            if self.is_stopped() {
+                self.play_from(Some(0))?;
+            }
         } else if let ArrangerSelection::Clip(t, s) = self.selected {
             let phrase = self.scenes()[s].clips[t].clone();
             self.tracks_mut()[t].enqueue_next(phrase.as_ref());
         };
+        Ok(())
     }
     fn selected_phrase (&self) -> Option<Arc<RwLock<Phrase>>> {
         self.selected_scene()?.clips.get(self.selected.track()?)?.clone()
@@ -114,8 +113,9 @@ pub trait PhrasesControl: HasPhrases {
 }
 
 pub trait PhraseEditorControl: HasFocus {
-    fn edit_phrase (&self, phrase: &Option<Arc<RwLock<Phrase>>>);
-    fn editing_phrase (&self) -> &Option<Arc<RwLock<Phrase>>>;
+    fn edit_phrase (&mut self, phrase: Option<Arc<RwLock<Phrase>>>);
+    fn phrase_to_edit (&self) -> Option<Arc<RwLock<Phrase>>>;
+    fn phrase_editing (&self) -> &Option<Arc<RwLock<Phrase>>>;
     fn phrase_editor_entered (&self) -> bool;
     fn time_axis (&self) -> &RwLock<ScaledAxis<usize>>;
     fn note_axis (&self) -> &RwLock<FixedAxis<usize>>;
@@ -124,7 +124,7 @@ pub trait PhraseEditorControl: HasFocus {
     fn put_note (&mut self);
     fn time_cursor_advance (&self) {
         let point   = self.time_axis().read().unwrap().point;
-        let length  = self.editing_phrase().as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
+        let length  = self.phrase_editing().as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
         let forward = |time|(time + self.note_len()) % length;
         self.time_axis().write().unwrap().point = point.map(forward);
     }

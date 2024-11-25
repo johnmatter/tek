@@ -59,17 +59,17 @@ where
                 _ => return None,
             },
             TransportFocus::Quant => match input.event() {
-                key!(Char(',')) => Clock(SetQuant(state.prev_quant())),
-                key!(Char('.')) => Clock(SetQuant(state.next_quant())),
-                key!(Char('<')) => Clock(SetQuant(state.prev_quant())),
-                key!(Char('>')) => Clock(SetQuant(state.next_quant())),
+                key!(Char(',')) => Clock(SetQuant(state.quant().prev())),
+                key!(Char('.')) => Clock(SetQuant(state.quant().next())),
+                key!(Char('<')) => Clock(SetQuant(state.quant().prev())),
+                key!(Char('>')) => Clock(SetQuant(state.quant().next())),
                 _ => return None,
             },
             TransportFocus::Sync => match input.event() {
-                key!(Char(',')) => Clock(SetSync(state.prev_sync())),
-                key!(Char('.')) => Clock(SetSync(state.next_sync())),
-                key!(Char('<')) => Clock(SetSync(state.prev_sync())),
-                key!(Char('>')) => Clock(SetSync(state.next_sync())),
+                key!(Char(',')) => Clock(SetSync(state.sync().prev())),
+                key!(Char('.')) => Clock(SetSync(state.sync().next())),
+                key!(Char('<')) => Clock(SetSync(state.sync().prev())),
+                key!(Char('>')) => Clock(SetSync(state.sync().next())),
                 _ => return None,
             },
             TransportFocus::Clock => match input.event() {
@@ -90,70 +90,89 @@ where
 
 fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<SequencerCommand> {
     use SequencerCommand::*;
+    use KeyCode::Char;
     if !state.entered() {
         return None
     }
-    Some(match state.focused() {
-        AppFocus::Menu => { todo!() },
-        AppFocus::Content(focused) => match focused {
-            SequencerFocus::Phrases      => Phrases(PhrasesCommand::input_to_command(state, input)?),
-            SequencerFocus::PhraseEditor => Editor(PhraseCommand::input_to_command(state, input)?),
-            SequencerFocus::Transport(_) => {
-                match TransportCommand::input_to_command(state, input)? {
-                    TransportCommand::Clock(_) => { todo!() },
-                    TransportCommand::Focus(command) => Focus(command),
-                }
-            },
+    Some(match input.event() {
+        key!(Char('e')) => Editor(
+            PhraseCommand::Show(state.phrase_to_edit().clone())
+        ),
+        key!(Char(' ')) => Clock(
+            if let Some(TransportState::Stopped) = *state.clock.playing.read().unwrap() {
+                ClockCommand::Play(None)
+            } else {
+                ClockCommand::Pause(None)
+            }
+        ),
+        key!(Shift-Char(' ')) => Clock(
+            if let Some(TransportState::Stopped) = *state.clock.playing.read().unwrap() {
+                ClockCommand::Play(Some(0))
+            } else {
+                ClockCommand::Pause(Some(0))
+            }
+        ),
+        _ => match state.focused() {
+            AppFocus::Menu => { todo!() },
+            AppFocus::Content(focused) => match focused {
+                SequencerFocus::Transport(_) => {
+                    match TransportCommand::input_to_command(state, input)? {
+                        TransportCommand::Clock(_) => { todo!() },
+                        TransportCommand::Focus(command) => Focus(command),
+                    }
+                },
+                SequencerFocus::Phrases => Phrases(
+                    PhrasesCommand::input_to_command(state, input)?
+                ),
+                SequencerFocus::PhraseEditor => Editor(
+                    PhraseCommand::input_to_command(state, input)?
+                ),
+            }
         }
     })
 }
 
 fn to_arranger_command (state: &ArrangerTui, input: &TuiInput) -> Option<ArrangerCommand> {
     use ArrangerCommand as Cmd;
+    use KeyCode::Char;
     if !state.entered() {
         return None
     }
-    Some(match state.focused() {
-        AppFocus::Menu => {
-            todo!()
-        },
-        AppFocus::Content(focused) => match focused {
-            ArrangerFocus::Transport(_) => {
-                use TransportCommand::{Clock, Focus};
-                match TransportCommand::input_to_command(state, input)? {
-                    Clock(_) => { todo!() },
-                    Focus(command) => Cmd::Focus(command)
-                }
-            },
-            ArrangerFocus::PhraseEditor => {
-                Cmd::Editor(PhraseCommand::input_to_command(state, input)?)
-            },
-            ArrangerFocus::Phrases => match input.event() {
-                key!(KeyCode::Char('e')) => {
-                    Cmd::EditPhrase(state.phrase_editing().clone())
+    Some(match input.event() {
+        key!(Char('e')) => Cmd::Editor(PhraseCommand::Show(state.phrase_to_edit().clone())),
+        _ => match state.focused() {
+            AppFocus::Menu => { todo!() },
+            AppFocus::Content(focused) => match focused {
+                ArrangerFocus::Transport(_) => {
+                    use TransportCommand::{Clock, Focus};
+                    match TransportCommand::input_to_command(state, input)? {
+                        Clock(_) => { todo!() },
+                        Focus(command) => Cmd::Focus(command)
+                    }
                 },
-                _ => {
+                ArrangerFocus::PhraseEditor => {
+                    Cmd::Editor(PhraseCommand::input_to_command(state, input)?)
+                },
+                ArrangerFocus::Phrases => {
                     Cmd::Phrases(PhrasesCommand::input_to_command(state, input)?)
-                }
-            },
-            ArrangerFocus::Arranger => {
-                use ArrangerSelection::*;
-                use KeyCode::Char;
-                match input.event() {
-                    key!(Char('e')) => Cmd::EditPhrase(state.phrase_editing().clone()),
-                    key!(Char('l')) => Cmd::Clip(ArrangerClipCommand::SetLoop(false)),
-                    key!(Char('+')) => Cmd::Zoom(0), // TODO
-                    key!(Char('=')) => Cmd::Zoom(0), // TODO
-                    key!(Char('_')) => Cmd::Zoom(0), // TODO
-                    key!(Char('-')) => Cmd::Zoom(0), // TODO
-                    key!(Char('`')) => { todo!("toggle state mode") },
-                    key!(Ctrl-Char('a')) => Cmd::Scene(ArrangerSceneCommand::Add),
-                    key!(Ctrl-Char('t')) => Cmd::Track(ArrangerTrackCommand::Add),
-                    _ => match state.selected() {
-                        Mix        => to_arranger_mix_command(input)?,
-                        Track(t)   => to_arranger_track_command(input, t)?,
-                        Scene(s)   => to_arranger_scene_command(input, s)?,
-                        Clip(t, s) => to_arranger_clip_command(input, t, s)?,
+                },
+                ArrangerFocus::Arranger => {
+                    use ArrangerSelection::*;
+                    match input.event() {
+                        key!(Char('l')) => Cmd::Clip(ArrangerClipCommand::SetLoop(false)),
+                        key!(Char('+')) => Cmd::Zoom(0), // TODO
+                        key!(Char('=')) => Cmd::Zoom(0), // TODO
+                        key!(Char('_')) => Cmd::Zoom(0), // TODO
+                        key!(Char('-')) => Cmd::Zoom(0), // TODO
+                        key!(Char('`')) => { todo!("toggle state mode") },
+                        key!(Ctrl-Char('a')) => Cmd::Scene(ArrangerSceneCommand::Add),
+                        key!(Ctrl-Char('t')) => Cmd::Track(ArrangerTrackCommand::Add),
+                        _ => match state.selected() {
+                            Mix        => to_arranger_mix_command(input)?,
+                            Track(t)   => to_arranger_track_command(input, t)?,
+                            Scene(s)   => to_arranger_scene_command(input, s)?,
+                            Clip(t, s) => to_arranger_clip_command(input, t, s)?,
+                        }
                     }
                 }
             }

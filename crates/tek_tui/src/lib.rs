@@ -1,6 +1,6 @@
 pub(crate) use tek_core::crossterm::event::{KeyCode, KeyModifiers};
 pub(crate) use tek_core::midly::{num::u7, live::LiveEvent, MidiMessage};
-pub(crate) use tek_core::jack::*;
+pub(crate) use tek_core::{*, jack::*};
 pub(crate) use tek_api::*;
 
 pub(crate) use std::collections::BTreeMap;

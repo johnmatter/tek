@@ -616,7 +616,7 @@ impl PhraseEditorModel {
         }
     }
     /// Select which pattern to display. This pre-renders it to the buffer at full resolution.
-    pub fn show (&mut self, phrase: Option<&Arc<RwLock<Phrase>>>) {
+    pub fn show (&mut self, phrase: Option<Arc<RwLock<Phrase>>>) {
         if let Some(phrase) = phrase {
             self.phrase = Some(phrase.clone());
             self.time_axis.write().unwrap().clamp = Some(phrase.read().unwrap().length);

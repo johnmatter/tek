@@ -1,6 +1,5 @@
 use crate::*;
 use rand::{thread_rng, distributions::uniform::UniformSampler};
-pub use palette::{*, convert::*, okhsl::*};
 
 /// A color in OKHSL and RGB representations.
 #[derive(Debug, Default, Copy, Clone, PartialEq)]
