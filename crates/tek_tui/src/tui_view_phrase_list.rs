@@ -3,17 +3,17 @@ use crate::*;
 impl Widget for PhrasesModel {
     type Engine = Tui;
     fn layout (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
-        PhrasesView(self).layout(to)
+        PhraseListView(self).layout(to)
     }
     fn render (&self, to: &mut TuiOutput) -> Usually<()> {
-        PhrasesView(self).render(to)
+        PhraseListView(self).render(to)
     }
 }
 
-pub struct PhrasesView<'a, T: PhrasesViewState>(pub &'a T);
+pub struct PhraseListView<'a, T: PhraseListViewState>(pub &'a T);
 
 // TODO: Display phrases always in order of appearance
-impl<'a, T: PhrasesViewState> Content for PhrasesView<'a, T> {
+impl<'a, T: PhraseListViewState> Content for PhraseListView<'a, T> {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
         let focused = self.0.phrases_focused();
@@ -72,7 +72,7 @@ impl<'a, T: PhrasesViewState> Content for PhrasesView<'a, T> {
     }
 }
 
-pub trait PhrasesViewState: Send + Sync {
+pub trait PhraseListViewState: Send + Sync {
     fn phrases_focused (&self) -> bool;
     fn phrases_entered (&self) -> bool;
     fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>>;
@@ -82,7 +82,7 @@ pub trait PhrasesViewState: Send + Sync {
 
 macro_rules! impl_phrases_view_state {
     ($Struct:ident $(:: $field:ident)* [$self1:ident: $focus:expr] [$self2:ident: $enter:expr]) => {
-        impl PhrasesViewState for $Struct {
+        impl PhraseListViewState for $Struct {
             fn phrases_focused (&$self1) -> bool {
                 $focus
             }
