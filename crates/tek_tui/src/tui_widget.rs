@@ -3,10 +3,10 @@ use crate::*;
 impl Widget for TransportTui {
     type Engine = Tui;
     fn layout (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
-        TransportView(self).layout(to)
+        TransportView::from(self).layout(to)
     }
     fn render (&self, to: &mut TuiOutput) -> Usually<()> {
-        TransportView(self).render(to)
+        TransportView::from(self).render(to)
     }
 }
 

@@ -1,14 +1,13 @@
 use crate::*;
 
-impl<'a, T: TransportViewState> Content for TransportView<'a, T> {
+impl Content for TransportView {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
-        let state = self.0;
-        let selected = state.transport_selected();
+        let Self { state, selected, focused, bpm, sync, quant, beat, msu, } = self;
         row!(
             selected.wrap(TransportFocus::PlayPause, &Styled(
                 None,
-                match *state.transport_state().read().unwrap() {
+                match *state {
                     Some(TransportState::Rolling)  => "▶ PLAYING",
                     Some(TransportState::Starting) => "READY ...",
                     Some(TransportState::Stopped)  => "⏹ STOPPED",
@@ -16,19 +15,19 @@ impl<'a, T: TransportViewState> Content for TransportView<'a, T> {
                 }
             ).min_xy(11, 2).push_x(1)),
             selected.wrap(TransportFocus::Bpm, &Outset::X(1u16, {
-                let bpm = state.transport_bpm_value();
-                row! { "BPM ", format!("{}.{:03}", bpm as usize, (bpm * 1000.0) % 1000.0) }
+                row! {
+                    "BPM ",
+                    format!("{}.{:03}", *bpm as usize, (bpm * 1000.0) % 1000.0) 
+                }
             })),
-            //let quant = state.focus().wrap(state.focused(), TransportFocus::Quant, &Outset::X(1u16, row! {
-                //"QUANT ", ppq_to_name(state.0.quant as usize)
-            //})),
+            selected.wrap(TransportFocus::Quant, &Outset::X(1u16, row! {
+                "QUANT ", pulses_to_name(*quant as usize)
+            })),
             selected.wrap(TransportFocus::Sync, &Outset::X(1u16, row! {
-                "SYNC ",  pulses_to_name(state.transport_sync_value() as usize)
+                "SYNC ", pulses_to_name(*sync as usize)
             })),
             selected.wrap(TransportFocus::Clock, &{
-                let time1 = state.transport_format_beat();
-                let time2 = state.transport_format_msu();
-                row!("B" ,time1.as_str(), " T", time2.as_str()).outset_x(1)
+                row!("B" , beat.as_str(), " T", msu.as_str()).outset_x(1)
             }).align_e().fill_x(),
         ).fill_x().bg(Color::Rgb(40, 50, 30))
     }
@@ -39,7 +38,7 @@ impl Content for SequencerTui {
     fn content (&self) -> impl Widget<Engine = Tui> {
         lay!(
             col!(
-                widget(&TransportView(self)),
+                TransportView::from(self),
                 Split::right(20,
                     widget(&PhrasesView(self)),
                     widget(&PhraseView(self)),
@@ -83,7 +82,7 @@ impl Content for ArrangerTui {
         let arranger_focused = self.arranger_focused();
         Split::down(
             1,
-            TransportView(self),
+            TransportView::from(self),
             Split::down(
                 self.splits[0],
                 lay!(

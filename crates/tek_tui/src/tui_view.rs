@@ -1,56 +1,62 @@
 use crate::*;
 
-pub struct TransportView<'a, T: TransportViewState>(pub &'a T);
+pub struct TransportView {
+    pub(crate) state:    Option<TransportState>,
+    pub(crate) selected: Option<TransportFocus>,
+    pub(crate) focused:  bool,
+    pub(crate) bpm:      f64,
+    pub(crate) sync:     f64,
+    pub(crate) quant:    f64,
+    pub(crate) beat:     String,
+    pub(crate) msu:      String,
+}
+impl<'a, T> From<&'a T> for TransportView
+where
+    T: ClockApi,
+    Option<TransportFocus>: From<&'a T>
+{
+    fn from (state: &'a T) -> Self {
+        let selected = state.into();
+        Self {
+            selected,
+            focused: selected.is_some(),
+            state:   state.transport_state().read().unwrap().clone(),
+            bpm:     state.bpm().get(),
+            sync:    state.sync().get(),
+            quant:   state.quant().get(),
+            beat:    state.current().format_beat(),
+            msu:     state.current().usec.format_msu(),
+        }
+    }
+}
+impl From<&TransportTui> for Option<TransportFocus> {
+    fn from (state: &TransportTui) -> Self {
+        match state.focus.inner() {
+            AppFocus::Content(focus) => Some(focus),
+            _ => None
+        }
+    }
+}
+impl From<&SequencerTui> for Option<TransportFocus> {
+    fn from (state: &SequencerTui) -> Self {
+        match state.focus.inner() {
+            AppFocus::Content(SequencerFocus::Transport(focus)) => Some(focus),
+            _ => None
+        }
+    }
+}
+impl From<&ArrangerTui> for Option<TransportFocus> {
+    fn from (state: &ArrangerTui) -> Self {
+        match state.focus.inner() {
+            AppFocus::Content(ArrangerFocus::Transport(focus)) => Some(focus),
+            _ => None
+        }
+    }
+}
 
 pub struct PhrasesView<'a, T: PhrasesViewState>(pub &'a T);
 
 pub struct PhraseView<'a, T: PhraseViewState>(pub &'a T);
-
-pub trait TransportViewState: ClockApi + Send + Sync {
-    fn transport_selected (&self) -> Option<TransportFocus>;
-    fn transport_focused (&self) -> bool {
-        self.transport_selected().is_some()
-    }
-    fn transport_bpm_value (&self) -> f64 {
-        self.bpm().get()
-    }
-    fn transport_sync_value (&self) -> f64 {
-        self.sync().get()
-    }
-    fn transport_format_beat (&self) -> String {
-        self.current().format_beat()
-    }
-    fn transport_format_msu (&self) -> String {
-        self.current().usec.format_msu()
-    }
-}
-impl TransportViewState for TransportTui {
-    fn transport_selected (&self) -> Option<TransportFocus> {
-        if let AppFocus::Content(focus) = self.focus.inner() {
-            Some(focus)
-        } else {
-            None
-        }
-    }
-}
-impl TransportViewState for SequencerTui {
-    fn transport_selected (&self) -> Option<TransportFocus> {
-        if let AppFocus::Content(SequencerFocus::Transport(focus)) = self.focus.inner() {
-            Some(focus)
-        } else {
-            None
-        }
-    }
-}
-impl TransportViewState for ArrangerTui {
-    fn transport_selected (&self) -> Option<TransportFocus> {
-        if let AppFocus::Content(ArrangerFocus::Transport(focus)) = self.focus.inner() {
-            Some(focus)
-        } else {
-            None
-        }
-    }
-}
 
 pub trait ArrangerViewState {
     fn arranger_focused (&self) -> bool;
