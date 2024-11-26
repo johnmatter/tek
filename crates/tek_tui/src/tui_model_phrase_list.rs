@@ -23,6 +23,21 @@ impl Default for PhraseListModel {
     }
 }
 
+impl PhraseListModel {
+    pub(crate) fn phrase_index (&self) -> usize {
+        self.phrase.load(Ordering::Relaxed)
+    }
+    pub(crate) fn set_phrase_index (&self, value: usize) {
+        self.phrase.store(value, Ordering::Relaxed);
+    }
+    pub(crate) fn phrases_mode (&self) -> &Option<PhrasesMode> {
+        &self.mode
+    }
+    pub(crate) fn phrases_mode_mut (&mut self) -> &mut Option<PhrasesMode> {
+        &mut self.mode
+    }
+}
+
 /// Modes for phrase pool
 #[derive(Debug, Clone)]
 pub enum PhrasesMode {

@@ -10,8 +10,8 @@ pub enum PhrasesCommand {
     Export(FileBrowserCommand),
 }
 
-impl<T: PhrasesControl> Command<T> for PhrasesCommand {
-    fn execute (self, state: &mut T) -> Perhaps<Self> {
+impl Command<PhraseListModel> for PhrasesCommand {
+    fn execute (self, state: &mut PhraseListModel) -> Perhaps<Self> {
         use PhrasesCommand::*;
         Ok(match self {
             Phrase(command) => command.execute(state)?.map(Phrase),
@@ -61,58 +61,17 @@ impl<T: PhrasesControl> Command<T> for PhrasesCommand {
     }
 }
 
-pub trait PhrasesControl: HasPhrases {
-    fn phrase_index (&self) -> usize;
-    fn set_phrase_index (&self, index: usize);
-    fn phrases_mode (&self) -> &Option<PhrasesMode>;
-    fn phrases_mode_mut (&mut self) -> &mut Option<PhrasesMode>;
-    fn index_of (&self, phrase: &Phrase) -> Option<usize> {
-        for i in 0..self.phrases().len() {
-            if *self.phrases()[i].read().unwrap() == *phrase { return Some(i) }
-        }
-        return None
+impl HasPhrases for PhraseListModel {
+    fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>> {
+        &self.phrases
     }
-}
-macro_rules! impl_phrases_control {
-    ($Struct:ident $(:: $field:ident)*) => {
-        impl PhrasesControl for $Struct {
-            fn phrase_index (&self) -> usize {
-                self.phrases.phrase.load(Ordering::Relaxed)
-            }
-            fn set_phrase_index (&self, value: usize) {
-                self.phrases.phrase.store(value, Ordering::Relaxed);
-            }
-            fn phrases_mode (&self) -> &Option<PhrasesMode> {
-                &self.phrases.mode
-            }
-            fn phrases_mode_mut (&mut self) -> &mut Option<PhrasesMode> {
-                &mut self.phrases.mode
-            }
-        }
+    fn phrases_mut (&mut self) -> &mut Vec<Arc<RwLock<Phrase>>> {
+        &mut self.phrases
     }
 }
 
-impl_phrases_control!(SequencerTui);
-impl_phrases_control!(ArrangerTui);
-
-macro_rules! impl_has_phrases {
-    ($Struct:ident $(:: $field:ident)*) => {
-        impl HasPhrases for $Struct {
-            fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>> {
-                &self$(.$field)*.phrases
-            }
-            fn phrases_mut (&mut self) -> &mut Vec<Arc<RwLock<Phrase>>> {
-                &mut self$(.$field)*.phrases
-            }
-        }
-    }
-}
-impl_has_phrases!(PhraseListModel);
-impl_has_phrases!(SequencerTui::phrases);
-impl_has_phrases!(ArrangerTui::phrases);
-
-impl<T: PhrasesControl> InputToCommand<Tui, T> for PhrasesCommand {
-    fn input_to_command (state: &T, input: &TuiInput) -> Option<Self> {
+impl InputToCommand<Tui, PhraseListModel> for PhrasesCommand {
+    fn input_to_command (state: &PhraseListModel, input: &TuiInput) -> Option<Self> {
         use PhraseRenameCommand as Rename;
         use PhraseLengthCommand as Length;
         use FileBrowserCommand  as Browse;
@@ -126,7 +85,7 @@ impl<T: PhrasesControl> InputToCommand<Tui, T> for PhrasesCommand {
     }
 }
 
-fn to_phrases_command <T: PhrasesControl> (state: &T, input: &TuiInput) -> Option<PhrasesCommand> {
+fn to_phrases_command (state: &PhraseListModel, input: &TuiInput) -> Option<PhrasesCommand> {
     use KeyCode::{Up, Down, Delete, Char};
     use PhrasesCommand      as Cmd;
     use PhrasePoolCommand   as Pool;

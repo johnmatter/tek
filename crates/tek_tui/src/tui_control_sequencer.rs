@@ -23,7 +23,7 @@ impl Command<SequencerTui> for SequencerCommand {
         use SequencerCommand::*;
         Ok(match self {
             Focus(cmd)   => cmd.execute(state)?.map(Focus),
-            Phrases(cmd) => cmd.execute(state)?.map(Phrases),
+            Phrases(cmd) => cmd.execute(&mut state.phrases)?.map(Phrases),
             Editor(cmd)  => cmd.execute(state)?.map(Editor),
             Clock(cmd)   => cmd.execute(state)?.map(Clock),
             Enqueue(phrase) => {
@@ -85,7 +85,7 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
                         state.phrases.phrases[state.phrases.phrase.load(Ordering::Relaxed)].clone()
                     )),
                     _ => Phrases(
-                        PhrasesCommand::input_to_command(state, input)?
+                        PhrasesCommand::input_to_command(&state.phrases, input)?
                     ),
                 }
                 _ => return None

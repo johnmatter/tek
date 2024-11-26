@@ -54,7 +54,11 @@ pub trait ClockApi: Send + Sync {
     fn next_launch_pulse (&self) -> usize {
         let sync  = self.sync().get() as usize;
         let pulse = self.current().pulse.get() as usize;
-        if pulse % sync == 0 { pulse } else { (pulse / sync + 1) * sync }
+        if pulse % sync == 0 {
+            pulse
+        } else {
+            (pulse / sync + 1) * sync
+        }
     }
 
     fn play_from (&mut self, start: Option<u32>) -> Usually<()> {

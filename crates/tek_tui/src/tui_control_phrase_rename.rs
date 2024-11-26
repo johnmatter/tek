@@ -8,8 +8,8 @@ pub enum PhraseRenameCommand {
     Set(String),
 }
 
-impl<T: PhrasesControl> Command<T> for PhraseRenameCommand {
-    fn execute (self, state: &mut T) -> Perhaps<Self> {
+impl Command<PhraseListModel> for PhraseRenameCommand {
+    fn execute (self, state: &mut PhraseListModel) -> Perhaps<Self> {
         use PhraseRenameCommand::*;
         match state.phrases_mode_mut().clone() {
             Some(PhrasesMode::Rename(phrase, ref mut old_name)) => match self {
@@ -33,8 +33,8 @@ impl<T: PhrasesControl> Command<T> for PhraseRenameCommand {
     }
 }
 
-impl<T: PhrasesControl> InputToCommand<Tui, T> for PhraseRenameCommand {
-    fn input_to_command (state: &T, from: &TuiInput) -> Option<Self> {
+impl InputToCommand<Tui, PhraseListModel> for PhraseRenameCommand {
+    fn input_to_command (state: &PhraseListModel, from: &TuiInput) -> Option<Self> {
         use KeyCode::{Char, Backspace, Enter, Esc};
         if let Some(PhrasesMode::Rename(_, ref old_name)) = state.phrases_mode() {
             Some(match from.event() {

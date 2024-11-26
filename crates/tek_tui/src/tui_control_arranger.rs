@@ -31,7 +31,7 @@ impl Command<ArrangerTui> for ArrangerCommand {
             Scene(cmd)   => cmd.execute(state)?.map(Scene),
             Track(cmd)   => cmd.execute(state)?.map(Track),
             Clip(cmd)    => cmd.execute(state)?.map(Clip),
-            Phrases(cmd) => cmd.execute(state)?.map(Phrases),
+            Phrases(cmd) => cmd.execute(&mut state.phrases)?.map(Phrases),
             Editor(cmd)  => cmd.execute(state)?.map(Editor),
             Clock(cmd)   => cmd.execute(state)?.map(Clock),
             Zoom(zoom)   => { todo!(); },
@@ -152,7 +152,7 @@ fn to_arranger_command (state: &ArrangerTui, input: &TuiInput) -> Option<Arrange
                 Cmd::Editor(PhraseCommand::input_to_command(state, input)?)
             },
             ArrangerFocus::Phrases => {
-                Cmd::Phrases(PhrasesCommand::input_to_command(state, input)?)
+                Cmd::Phrases(PhrasesCommand::input_to_command(&state.phrases, input)?)
             },
             ArrangerFocus::Arranger => {
                 use ArrangerSelection::*;

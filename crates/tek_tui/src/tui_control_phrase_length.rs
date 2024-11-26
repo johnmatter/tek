@@ -11,8 +11,8 @@ pub enum PhraseLengthCommand {
     Dec,
 }
 
-impl<T: PhrasesControl> Command<T> for PhraseLengthCommand {
-    fn execute (self, state: &mut T) -> Perhaps<Self> {
+impl Command<PhraseListModel> for PhraseLengthCommand {
+    fn execute (self, state: &mut PhraseListModel) -> Perhaps<Self> {
         use PhraseLengthFocus::*;
         use PhraseLengthCommand::*;
         match state.phrases_mode_mut().clone() {
