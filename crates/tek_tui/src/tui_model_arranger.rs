@@ -94,6 +94,15 @@ pub struct ArrangerTrack {
     pub(crate) player:  PhrasePlayerModel,
 }
 
+impl HasPlayer for ArrangerTrack {
+    fn player (&self) -> &impl MidiPlayerApi {
+        &self.player
+    }
+    fn player_mut (&mut self) -> &mut impl MidiPlayerApi {
+        &mut self.player
+    }
+}
+
 impl ArrangerTrackApi for ArrangerTrack {
     /// Name of track
     fn name (&self) -> &Arc<RwLock<String>> {

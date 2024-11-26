@@ -86,7 +86,7 @@ impl ArrangerControl for ArrangerTui {
             for (t, track) in self.tracks.iter_mut().enumerate() {
                 let phrase = self.scenes[s].clips[t].clone();
                 if track.player.play_phrase.is_some() || phrase.is_some() {
-                    track.enqueue_next(phrase.as_ref());
+                    track.player.enqueue_next(phrase.as_ref());
                 }
             }
             if self.clock().is_stopped() {
@@ -94,7 +94,7 @@ impl ArrangerControl for ArrangerTui {
             }
         } else if let ArrangerSelection::Clip(t, s) = self.selected {
             let phrase = self.scenes()[s].clips[t].clone();
-            self.tracks_mut()[t].enqueue_next(phrase.as_ref());
+            self.tracks_mut()[t].player.enqueue_next(phrase.as_ref());
         };
         Ok(())
     }

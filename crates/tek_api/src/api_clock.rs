@@ -129,22 +129,6 @@ impl ClockModel {
     pub fn is_rolling (&self) -> bool {
         *self.playing.read().unwrap() == Some(TransportState::Rolling)
     }
-    //fn toggle_play (&self) -> Usually<()> {
-        //let playing = self.playing.read().unwrap().expect("1st sample has not been processed yet");
-        //let playing = match playing {
-            //TransportState::Stopped => {
-                //self.transport.start()?;
-                //Some(TransportState::Starting)
-            //},
-            //_ => {
-                //self.transport.stop()?;
-                //self.transport.locate(0)?;
-                //Some(TransportState::Stopped)
-            //},
-        //};
-        //*self.playing.write().unwrap() = playing;
-        //Ok(())
-    //}
 }
 
 /// Hosts the JACK callback for updating the temporal pointer and playback status.

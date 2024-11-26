@@ -78,7 +78,7 @@ pub trait ArrangerSceneApi: Sized {
                 Some(clip) => tracks
                     .get(track_index)
                     .map(|track|{
-                        if let Some((_, Some(phrase))) = track.play_phrase() {
+                        if let Some((_, Some(phrase))) = track.player().play_phrase() {
                             *phrase.read().unwrap() == *clip.read().unwrap()
                         } else {
                             false

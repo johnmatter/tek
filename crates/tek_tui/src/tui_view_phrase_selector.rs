@@ -8,7 +8,7 @@ pub struct PhraseSelector<'a> {
 }
 
 impl<'a> PhraseSelector<'a> {
-    pub fn play_phrase <T: HasPhrase> (
+    pub fn play_phrase <T: HasPlayPhrase> (
         state:   &'a T,
         focused: bool,
         entered: bool,
@@ -20,7 +20,7 @@ impl<'a> PhraseSelector<'a> {
             title:   "Now:",
         }
     }
-    pub fn next_phrase <T: HasPhrase> (
+    pub fn next_phrase <T: HasPlayPhrase> (
         state:   &'a T,
         focused: bool,
         entered: bool,
