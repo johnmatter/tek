@@ -21,11 +21,11 @@ pub struct ClockModel {
 impl From<&Arc<Transport>> for ClockModel {
     fn from (transport: &Arc<Transport>) -> Self {
         Self {
-            current:   Instant::default().into(),
             playing:   RwLock::new(None).into(),
-            quant:     Quantize::default().into(),
             started:   RwLock::new(None).into(),
-            sync:      LaunchSync::default().into(),
+            current:   Instant::default().into(),
+            quant:     Arc::new(24.into()),
+            sync:      Arc::new(384.into()),
             transport: transport.clone(),
             metronome: false,
         }

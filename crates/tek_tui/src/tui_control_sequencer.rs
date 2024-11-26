@@ -6,19 +6,16 @@ impl Handle<Tui> for SequencerTui {
     }
 }
 
-pub trait SequencerControl: TransportControl {}
-
-impl SequencerControl for SequencerTui {}
-
 #[derive(Clone, Debug)]
 pub enum SequencerCommand {
     Focus(FocusCommand),
-    Undo,
-    Redo,
-    Clear,
     Clock(ClockCommand),
     Phrases(PhrasesCommand),
     Editor(PhraseCommand),
+    Enqueue(Option<Arc<RwLock<Phrase>>>),
+    Clear,
+    Undo,
+    Redo,
 }
 
 impl Command<SequencerTui> for SequencerCommand {
@@ -29,6 +26,10 @@ impl Command<SequencerTui> for SequencerCommand {
             Phrases(cmd) => cmd.execute(state)?.map(Phrases),
             Editor(cmd)  => cmd.execute(state)?.map(Editor),
             Clock(cmd)   => cmd.execute(state)?.map(Clock),
+            Enqueue(phrase) => {
+                state.player.enqueue_next(phrase.as_ref());
+                None
+            },
             Undo  => { todo!() },
             Redo  => { todo!() },
             Clear => { todo!() },
@@ -47,43 +48,50 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
     use SequencerCommand::*;
     use PhraseCommand::Show;
     use ClockCommand::{Play, Pause};
-    use KeyCode::Char;
-    if !state.entered() {
-        return None
-    }
+    use KeyCode::{Char, Enter};
     Some(match input.event() {
+        // Play/pause
+        key!(Char(' ')) => Clock(
+            if state.is_stopped() { Play(None) } else { Pause(None) }
+        ),
+        // Play from start/rewind to start
+        key!(Shift-Char(' ')) => Clock(
+            if state.is_stopped() { Play(Some(0)) } else { Pause(Some(0)) }
+        ),
         // Edit phrase
-        //key!(Char('e')) => Editor(Show(state.phrase_to_edit().clone())),
-        key!(Char(' ')) => Clock(if state.is_stopped() { Play(None) } else { Pause(None) }),
-        key!(Shift-Char(' ')) => Clock(if state.is_stopped() { Play(Some(0)) } else { Pause(Some(0)) }),
-        _ => match state.focused() {
-            SequencerFocus::Transport(_) => match TransportCommand::input_to_command(state, input)? {
-                TransportCommand::Clock(command) => Clock(command),
-                _ => return None,
-            },
-            SequencerFocus::PhrasePlay => match input.event() {
-                key!(Char('e')) => Editor(Show(
-                    state.player.play_phrase().as_ref().map(|x|x.1.as_ref()).flatten().map(|x|x.clone())
-                )),
-                _ => return None,
-            },
-            SequencerFocus::PhraseNext => match input.event() {
-                key!(Char('e')) => Editor(Show(
-                    state.player.next_phrase().as_ref().map(|x|x.1.as_ref()).flatten().map(|x|x.clone())
-                )),
-                _ => return None,
-            },
-            SequencerFocus::PhraseList => match input.event() {
-                key!(Char('e')) => Editor(Show(
-                    Some(state.phrases.phrases[state.phrases.phrase.load(Ordering::Relaxed)].clone())
-                )),
-                _ => Phrases(
-                    PhrasesCommand::input_to_command(state, input)?
-                )
-            },
-            SequencerFocus::PhraseEditor => Editor(
-                PhraseCommand::input_to_command(state, input)?
-            ),
+        key!(Char('e')) => match state.focused() {
+            SequencerFocus::PhrasePlay => Editor(Show(
+                state.player.play_phrase().as_ref().map(|x|x.1.as_ref()).flatten().map(|x|x.clone())
+            )),
+            SequencerFocus::PhraseNext => Editor(Show(
+                state.player.next_phrase().as_ref().map(|x|x.1.as_ref()).flatten().map(|x|x.clone())
+            )),
+            SequencerFocus::PhraseList => Editor(Show(
+                Some(state.phrases.phrases[state.phrases.phrase.load(Ordering::Relaxed)].clone())
+            )),
+            _ => return None,
+        },
+        _ => if state.entered() {
+            match state.focused() {
+                SequencerFocus::Transport(_) => match TransportCommand::input_to_command(state, input)? {
+                    TransportCommand::Clock(command) => Clock(command),
+                    _ => return None,
+                },
+                SequencerFocus::PhraseEditor => Editor(
+                    PhraseCommand::input_to_command(state, input)?
+                ),
+                SequencerFocus::PhraseList => match input.event() {
+                    key!(Enter) => Enqueue(Some(
+                        state.phrases.phrases[state.phrases.phrase.load(Ordering::Relaxed)].clone()
+                    )),
+                    _ => Phrases(
+                        PhrasesCommand::input_to_command(state, input)?
+                    ),
+                }
+                _ => return None
+            }
+        } else {
+            return None
         }
     })
 }
