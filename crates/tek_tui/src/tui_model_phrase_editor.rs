@@ -64,7 +64,7 @@ impl HasEditor for SequencerTui {
         &self.editor
     }
     fn editor_focused (&self) -> bool {
-        self.focused() == AppFocus::Content(SequencerFocus::PhraseEditor)
+        self.focused() == SequencerFocus::PhraseEditor
     }
     fn editor_entered (&self) -> bool {
         self.entered() && self.editor_focused()
@@ -76,7 +76,7 @@ impl HasEditor for ArrangerTui {
         &self.editor
     }
     fn editor_focused (&self) -> bool {
-        self.focused() == AppFocus::Content(ArrangerFocus::PhraseEditor)
+        self.focused() == ArrangerFocus::PhraseEditor
     }
     fn editor_entered (&self) -> bool {
         self.entered() && self.editor_focused()

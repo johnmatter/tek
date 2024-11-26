@@ -47,10 +47,9 @@ impl<'a> Content for PhraseSelector<'a> {
         let border       = Lozenge(Style::default().bg(Color::Rgb(40, 50, 30)).fg(border_color));
         let content      = content.fill_xy().bg(Color::Rgb(28, 35, 25)).border(border);
         let title_color  = if *focused {Color::Rgb(150, 160, 90)} else {Color::Rgb(120, 130, 100)};
-        let upper_left   = format!("[{}] {title}", if *entered {"■"} else {" "});
         lay!(
             content,
-            TuiStyle::fg(upper_left.to_string(),  title_color).push_x(1).align_nw().fill_xy(),
+            TuiStyle::fg(*title, title_color).push_x(1).align_nw().fill_xy(),
         )
     }
 }

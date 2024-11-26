@@ -172,12 +172,12 @@ macro_rules! impl_phrase_editor_control {
     }
 }
 impl_phrase_editor_control!(SequencerTui
-    [AppFocus::Content(SequencerFocus::PhraseEditor)]
+    [SequencerFocus::PhraseEditor]
     [self: Some(self.phrases.phrases[self.phrases.phrase.load(Ordering::Relaxed)].clone())]
     [self, phrase: self.editor.show(phrase)]
 );
 impl_phrase_editor_control!(ArrangerTui
-    [AppFocus::Content(ArrangerFocus::PhraseEditor)]
+    [ArrangerFocus::PhraseEditor]
     [self: todo!()]
     [self, phrase: todo!()]
 );

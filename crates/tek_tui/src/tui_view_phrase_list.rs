@@ -55,7 +55,7 @@ impl<'a> Content for PhraseListView<'a> {
                         };
                         let row2 = TuiStyle::bold(row2, true);
                         add(&col!(row1, row2).fill_x().bg(color.base.rgb))?;
-                        if *focused && i == *index {
+                        if *entered && i == *index {
                             add(&CORNERS)?;
                         }
                         Ok(())

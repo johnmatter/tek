@@ -142,37 +142,34 @@ fn to_arranger_command (state: &ArrangerTui, input: &TuiInput) -> Option<Arrange
     Some(match input.event() {
         key!(Char('e')) => Cmd::Editor(PhraseCommand::Show(state.phrase_to_edit().clone())),
         _ => match state.focused() {
-            AppFocus::Menu => { todo!() },
-            AppFocus::Content(focused) => match focused {
-                ArrangerFocus::Transport(_) => {
-                    match TransportCommand::input_to_command(state, input)? {
-                        TransportCommand::Clock(command) => Cmd::Clock(command),
-                        _ => return None,
-                    }
-                },
-                ArrangerFocus::PhraseEditor => {
-                    Cmd::Editor(PhraseCommand::input_to_command(state, input)?)
-                },
-                ArrangerFocus::Phrases => {
-                    Cmd::Phrases(PhrasesCommand::input_to_command(state, input)?)
-                },
-                ArrangerFocus::Arranger => {
-                    use ArrangerSelection::*;
-                    match input.event() {
-                        key!(Char('l')) => Cmd::Clip(ArrangerClipCommand::SetLoop(false)),
-                        key!(Char('+')) => Cmd::Zoom(0), // TODO
-                        key!(Char('=')) => Cmd::Zoom(0), // TODO
-                        key!(Char('_')) => Cmd::Zoom(0), // TODO
-                        key!(Char('-')) => Cmd::Zoom(0), // TODO
-                        key!(Char('`')) => { todo!("toggle state mode") },
-                        key!(Ctrl-Char('a')) => Cmd::Scene(ArrangerSceneCommand::Add),
-                        key!(Ctrl-Char('t')) => Cmd::Track(ArrangerTrackCommand::Add),
-                        _ => match state.selected() {
-                            Mix        => to_arranger_mix_command(input)?,
-                            Track(t)   => to_arranger_track_command(input, t)?,
-                            Scene(s)   => to_arranger_scene_command(input, s)?,
-                            Clip(t, s) => to_arranger_clip_command(input, t, s)?,
-                        }
+            ArrangerFocus::Transport(_) => {
+                match TransportCommand::input_to_command(state, input)? {
+                    TransportCommand::Clock(command) => Cmd::Clock(command),
+                    _ => return None,
+                }
+            },
+            ArrangerFocus::PhraseEditor => {
+                Cmd::Editor(PhraseCommand::input_to_command(state, input)?)
+            },
+            ArrangerFocus::Phrases => {
+                Cmd::Phrases(PhrasesCommand::input_to_command(state, input)?)
+            },
+            ArrangerFocus::Arranger => {
+                use ArrangerSelection::*;
+                match input.event() {
+                    key!(Char('l')) => Cmd::Clip(ArrangerClipCommand::SetLoop(false)),
+                    key!(Char('+')) => Cmd::Zoom(0), // TODO
+                    key!(Char('=')) => Cmd::Zoom(0), // TODO
+                    key!(Char('_')) => Cmd::Zoom(0), // TODO
+                    key!(Char('-')) => Cmd::Zoom(0), // TODO
+                    key!(Char('`')) => { todo!("toggle state mode") },
+                    key!(Ctrl-Char('a')) => Cmd::Scene(ArrangerSceneCommand::Add),
+                    key!(Ctrl-Char('t')) => Cmd::Track(ArrangerTrackCommand::Add),
+                    _ => match state.selected() {
+                        Mix        => to_arranger_mix_command(input)?,
+                        Track(t)   => to_arranger_track_command(input, t)?,
+                        Scene(s)   => to_arranger_scene_command(input, s)?,
+                        Clip(t, s) => to_arranger_clip_command(input, t, s)?,
                     }
                 }
             }

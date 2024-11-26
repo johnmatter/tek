@@ -76,17 +76,14 @@ where
 
 impl From<&TransportTui> for Option<TransportFocus> {
     fn from (state: &TransportTui) -> Self {
-        match state.focus.inner() {
-            AppFocus::Content(focus) => Some(focus),
-            _ => None
-        }
+        Some(state.focus.inner())
     }
 }
 
 impl From<&SequencerTui> for Option<TransportFocus> {
     fn from (state: &SequencerTui) -> Self {
         match state.focus.inner() {
-            AppFocus::Content(SequencerFocus::Transport(focus)) => Some(focus),
+            SequencerFocus::Transport(focus) => Some(focus),
             _ => None
         }
     }
@@ -95,7 +92,7 @@ impl From<&SequencerTui> for Option<TransportFocus> {
 impl From<&ArrangerTui> for Option<TransportFocus> {
     fn from (state: &ArrangerTui) -> Self {
         match state.focus.inner() {
-            AppFocus::Content(ArrangerFocus::Transport(focus)) => Some(focus),
+            ArrangerFocus::Transport(focus) => Some(focus),
             _ => None
         }
     }

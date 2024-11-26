@@ -71,7 +71,7 @@ pub trait ArrangerViewState {
 }
 impl ArrangerViewState for ArrangerTui {
     fn arranger_focused (&self) -> bool {
-        self.focused() == AppFocus::Content(ArrangerFocus::Arranger)
+        self.focused() == ArrangerFocus::Arranger
     }
 }
 

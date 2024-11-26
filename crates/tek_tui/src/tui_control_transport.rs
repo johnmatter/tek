@@ -34,30 +34,24 @@ pub trait TransportControl: ClockApi + FocusGrid + HasEnter {
 
 impl TransportControl for TransportTui {
     fn transport_focused (&self) -> Option<TransportFocus> {
-        if let AppFocus::Content(focus) = self.focus.inner() {
-            Some(focus)
-        } else {
-            None
-        }
+        Some(self.focus.inner())
     }
 }
 
 impl TransportControl for SequencerTui {
     fn transport_focused (&self) -> Option<TransportFocus> {
-        if let AppFocus::Content(SequencerFocus::Transport(focus)) = self.focus.inner() {
-            Some(focus)
-        } else {
-            None
+        match self.focus.inner() {
+            SequencerFocus::Transport(focus) => Some(focus),
+            _ => None
         }
     }
 }
 
 impl TransportControl for ArrangerTui {
     fn transport_focused (&self) -> Option<TransportFocus> {
-        if let AppFocus::Content(ArrangerFocus::Transport(focus)) = self.focus.inner() {
-            Some(focus)
-        } else {
-            None
+        match self.focus.inner() {
+            ArrangerFocus::Transport(focus) => Some(focus),
+            _ => None
         }
     }
 }

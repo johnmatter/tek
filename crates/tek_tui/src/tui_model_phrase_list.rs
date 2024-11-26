@@ -45,7 +45,7 @@ pub trait HasPhraseList: HasPhrases {
 
 impl HasPhraseList for SequencerTui {
     fn phrases_focused (&self) -> bool {
-        self.focused() == AppFocus::Content(SequencerFocus::Phrases)
+        self.focused() == SequencerFocus::PhraseList
     }
     fn phrases_entered (&self) -> bool {
         self.entered() && self.phrases_focused()
@@ -60,7 +60,7 @@ impl HasPhraseList for SequencerTui {
 
 impl HasPhraseList for ArrangerTui {
     fn phrases_focused (&self) -> bool {
-        self.focused() == AppFocus::Content(ArrangerFocus::Phrases)
+        self.focused() == ArrangerFocus::Phrases
     }
     fn phrases_entered (&self) -> bool {
         self.entered() && self.phrases_focused()

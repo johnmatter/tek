@@ -21,7 +21,7 @@ pub struct ArrangerTui {
     pub note_buf:   Vec<u8>,
     pub midi_buf:   Vec<Vec<Vec<u8>>>,
     pub editor:     PhraseEditorModel,
-    pub focus:      FocusState<AppFocus<ArrangerFocus>>,
+    pub focus:      FocusState<ArrangerFocus>,
     pub perf:       PerfModel,
 }
 
@@ -49,9 +49,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for ArrangerTui {
             midi_buf:   vec![vec![];65536],
             note_buf:   vec![],
             perf:       PerfModel::default(),
-            focus:      FocusState::Entered(
-                AppFocus::Content(ArrangerFocus::Transport(TransportFocus::PlayPause))
-            ),
+            focus:      FocusState::Entered(ArrangerFocus::Transport(TransportFocus::PlayPause)),
         })
     }
 }
@@ -78,23 +76,23 @@ impl_focus!(ArrangerTui  ArrangerFocus [
         //Menu,
     //],
     &[
-        Content(Transport(TransportFocus::PlayPause)),
-        Content(Transport(TransportFocus::Bpm)),
-        Content(Transport(TransportFocus::Sync)),
-        Content(Transport(TransportFocus::Quant)),
-        Content(Transport(TransportFocus::Clock)),
+        Transport(TransportFocus::PlayPause),
+        Transport(TransportFocus::Bpm),
+        Transport(TransportFocus::Sync),
+        Transport(TransportFocus::Quant),
+        Transport(TransportFocus::Clock),
     ], &[
-        Content(Arranger),
-        Content(Arranger),
-        Content(Arranger),
-        Content(Arranger),
-        Content(Arranger),
+        Arranger,
+        Arranger,
+        Arranger,
+        Arranger,
+        Arranger,
     ], &[
-        Content(Phrases),
-        Content(Phrases),
-        Content(PhraseEditor),
-        Content(PhraseEditor),
-        Content(PhraseEditor),
+        Phrases,
+        Phrases,
+        PhraseEditor,
+        PhraseEditor,
+        PhraseEditor,
     ],
 ]);
 

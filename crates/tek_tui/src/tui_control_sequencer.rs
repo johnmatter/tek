@@ -64,21 +64,19 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
             ClockCommand::Pause(Some(0))
         }),
         _ => match state.focused() {
-            AppFocus::Menu => { todo!() },
-            AppFocus::Content(focused) => match focused {
-                SequencerFocus::Transport(_) => {
-                    match TransportCommand::input_to_command(state, input)? {
-                        TransportCommand::Clock(command) => Clock(command),
-                        _ => return None,
-                    }
-                },
-                SequencerFocus::Phrases => Phrases(
-                    PhrasesCommand::input_to_command(state, input)?
-                ),
-                SequencerFocus::PhraseEditor => Editor(
-                    PhraseCommand::input_to_command(state, input)?
-                ),
-            }
+            SequencerFocus::Transport(_) => {
+                match TransportCommand::input_to_command(state, input)? {
+                    TransportCommand::Clock(command) => Clock(command),
+                    _ => return None,
+                }
+            },
+            SequencerFocus::PhraseList => Phrases(
+                PhrasesCommand::input_to_command(state, input)?
+            ),
+            SequencerFocus::PhraseEditor => Editor(
+                PhraseCommand::input_to_command(state, input)?
+            ),
+            _ => todo!()
         }
     })
 }

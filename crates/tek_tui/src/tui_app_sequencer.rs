@@ -13,7 +13,7 @@ pub struct SequencerTui {
     pub entered:  bool,
     pub note_buf: Vec<u8>,
     pub midi_buf: Vec<Vec<Vec<u8>>>,
-    pub focus:    FocusState<AppFocus<SequencerFocus>>,
+    pub focus:    FocusState<SequencerFocus>,
     pub perf:     PerfModel,
 }
 
@@ -22,21 +22,19 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
     fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
         let clock = ClockModel::from(&Arc::new(jack.read().unwrap().transport()));
         Ok(Self {
-            jack:      jack.clone(),
-            phrases:   PhrasesModel::default(),
-            player:    PhrasePlayerModel::from(&clock),
-            editor:    PhraseEditorModel::default(),
-            size:      Measure::new(),
-            cursor:    (0, 0),
-            entered:   false,
-            split:     20,
-            midi_buf:  vec![vec![];65536],
-            note_buf:  vec![],
+            jack:     jack.clone(),
+            phrases:  PhrasesModel::default(),
+            player:   PhrasePlayerModel::from(&clock),
+            editor:   PhraseEditorModel::default(),
+            size:     Measure::new(),
+            cursor:   (0, 0),
+            entered:  false,
+            split:    20,
+            midi_buf: vec![vec![];65536],
+            note_buf: vec![],
             clock,
-            perf:      PerfModel::default(),
-            focus:     FocusState::Entered(
-                AppFocus::Content(SequencerFocus::Transport(TransportFocus::PlayPause))
-            ),
+            perf:     PerfModel::default(),
+            focus:    FocusState::Focused(SequencerFocus::Transport(TransportFocus::PlayPause))
         })
     }
 }
@@ -47,9 +45,12 @@ pub enum SequencerFocus {
     /// The transport (toolbar) is focused
     Transport(TransportFocus),
     /// The phrase list (pool) is focused
-    Phrases,
+    PhraseList,
     /// The phrase editor (sequencer) is focused
     PhraseEditor,
+
+    PhrasePlay,
+    PhraseNext,
 }
 
 impl_focus!(SequencerTui SequencerFocus [
@@ -61,18 +62,32 @@ impl_focus!(SequencerTui SequencerFocus [
         //Menu,
     //],
     &[
-        Content(Transport(TransportFocus::PlayPause)),
-        Content(Transport(TransportFocus::Bpm)),
-        Content(Transport(TransportFocus::Sync)),
-        Content(Transport(TransportFocus::Quant)),
-        Content(Transport(TransportFocus::Clock)),
+        Transport(TransportFocus::PlayPause),
+        Transport(TransportFocus::Bpm),
+        Transport(TransportFocus::Sync),
+        Transport(TransportFocus::Quant),
+        Transport(TransportFocus::Clock),
     ],
     &[
-        Content(Phrases),
-        Content(Phrases),
-        Content(PhraseEditor),
-        Content(PhraseEditor),
-        Content(PhraseEditor),
+        PhrasePlay,
+        PhrasePlay,
+        PhraseEditor,
+        PhraseEditor,
+        PhraseEditor,
+    ],
+    &[
+        PhraseNext,
+        PhraseNext,
+        PhraseEditor,
+        PhraseEditor,
+        PhraseEditor,
+    ],
+    &[
+        PhraseList,
+        PhraseList,
+        PhraseEditor,
+        PhraseEditor,
+        PhraseEditor,
     ],
 ]);
 
