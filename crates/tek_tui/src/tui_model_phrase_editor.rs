@@ -26,6 +26,15 @@ pub struct PhraseEditorModel {
     pub(crate) size:      Measure<Tui>
 }
 
+impl std::fmt::Debug for PhraseEditorModel {
+    fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
+        f.debug_struct("PhraseEditorModel")
+            .field("note_axis", &self.time_axis)
+            .field("time_axis", &self.note_axis)
+            .finish()
+    }
+}
+
 impl Default for PhraseEditorModel {
     fn default () -> Self {
         Self {

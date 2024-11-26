@@ -28,6 +28,16 @@ pub struct PhrasePlayerModel {
     pub note_buf:           Vec<u8>,
 }
 
+impl std::fmt::Debug for PhrasePlayerModel {
+    fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
+        f.debug_struct("PhrasePlayerModel")
+            .field("clock",       &self.clock)
+            .field("play_phrase", &self.play_phrase)
+            .field("next_phrase", &self.next_phrase)
+            .finish()
+    }
+}
+
 impl From<&ClockModel> for PhrasePlayerModel {
     fn from (clock: &ClockModel) -> Self {
         Self {

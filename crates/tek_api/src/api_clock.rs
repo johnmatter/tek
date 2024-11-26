@@ -64,7 +64,7 @@ impl From<&Arc<Transport>> for ClockModel {
 
 impl std::fmt::Debug for ClockModel {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
-        f.debug_struct("editor")
+        f.debug_struct("ClockModel")
             .field("playing", &self.playing)
             .field("started", &self.started)
             .field("current", &self.current)
