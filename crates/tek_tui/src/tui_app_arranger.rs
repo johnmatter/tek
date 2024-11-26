@@ -54,6 +54,16 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for ArrangerTui {
     }
 }
 
+impl HasClock for ArrangerTui {
+    fn clock (&self) -> &ClockModel {
+        &self.clock
+    }
+}
+impl HasClock for ArrangerTrack {
+    fn clock (&self) -> &ClockModel {
+        &self.player.clock()
+    }
+}
 impl HasPhrases for ArrangerTui {
     fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>> {
         &self.phrases.phrases

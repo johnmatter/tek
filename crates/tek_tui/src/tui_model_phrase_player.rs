@@ -46,3 +46,9 @@ impl From<&ClockModel> for PhrasePlayerModel {
         }
     }
 }
+
+impl HasClock for PhrasePlayerModel {
+    fn clock (&self) -> &ClockModel {
+        &self.clock
+    }
+}

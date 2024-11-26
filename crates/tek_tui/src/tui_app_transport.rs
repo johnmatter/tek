@@ -23,6 +23,12 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for TransportTui {
     }
 }
 
+impl HasClock for TransportTui {
+    fn clock (&self) -> &ClockModel {
+        &self.clock
+    }
+}
+
 /// Which item of the transport toolbar is focused
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum TransportFocus {

@@ -54,22 +54,18 @@ impl Content for TransportView {
     }
 }
 
-impl<'a, T> From<&'a T> for TransportView
-where
-    T: ClockApi,
-    Option<TransportFocus>: From<&'a T>
-{
+impl<'a, T: HasClock> From<&'a T> for TransportView where Option<TransportFocus>: From<&'a T> {
     fn from (state: &'a T) -> Self {
         let selected = state.into();
         Self {
             selected,
             focused: selected.is_some(),
-            state:   state.transport_state().read().unwrap().clone(),
-            bpm:     state.bpm().get(),
-            sync:    state.sync().get(),
-            quant:   state.quant().get(),
-            beat:    state.current().format_beat(),
-            msu:     state.current().usec.format_msu(),
+            state:   state.clock().playing.read().unwrap().clone(),
+            bpm:     state.clock().bpm().get(),
+            sync:    state.clock().sync.get(),
+            quant:   state.clock().quant.get(),
+            beat:    state.clock().current.format_beat(),
+            msu:     state.clock().current.usec.format_msu(),
         }
     }
 }

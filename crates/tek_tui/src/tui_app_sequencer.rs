@@ -39,6 +39,12 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
     }
 }
 
+impl HasClock for SequencerTui {
+    fn clock (&self) -> &ClockModel {
+        &self.clock
+    }
+}
+
 impl HasPhrases for SequencerTui {
     fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>> {
         &self.phrases.phrases

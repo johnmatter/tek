@@ -52,11 +52,11 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
     Some(match input.event() {
         // Play/pause
         key!(Char(' ')) => Clock(
-            if state.is_stopped() { Play(None) } else { Pause(None) }
+            if state.clock().is_stopped() { Play(None) } else { Pause(None) }
         ),
         // Play from start/rewind to start
         key!(Shift-Char(' ')) => Clock(
-            if state.is_stopped() { Play(Some(0)) } else { Pause(Some(0)) }
+            if state.clock().is_stopped() { Play(Some(0)) } else { Pause(Some(0)) }
         ),
         // Edit phrase
         key!(Char('e')) => match state.focused() {

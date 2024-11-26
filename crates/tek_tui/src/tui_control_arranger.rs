@@ -89,8 +89,8 @@ impl ArrangerControl for ArrangerTui {
                     track.enqueue_next(phrase.as_ref());
                 }
             }
-            if self.is_stopped() {
-                self.play_from(Some(0))?;
+            if self.clock().is_stopped() {
+                self.clock().play_from(Some(0))?;
             }
         } else if let ArrangerSelection::Clip(t, s) = self.selected {
             let phrase = self.scenes()[s].clips[t].clone();

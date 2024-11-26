@@ -28,7 +28,7 @@ impl<T: TransportControl> Command<T> for TransportCommand {
     }
 }
 
-pub trait TransportControl: ClockApi + FocusGrid + HasEnter {
+pub trait TransportControl: HasClock + FocusGrid + HasEnter {
     fn transport_focused (&self) -> Option<TransportFocus>;
 }
 
@@ -73,36 +73,36 @@ where
     Some(match input.event() {
         key!(Left)  => Focus(FocusCommand::Prev),
         key!(Right) => Focus(FocusCommand::Next),
-        key!(Char(' ')) => Clock(if state.is_stopped() {
+        key!(Char(' ')) => Clock(if state.clock().is_stopped() {
             ClockCommand::Play(None)
         } else {
             ClockCommand::Pause(None)
         }),
-        key!(Shift-Char(' ')) => Clock(if state.is_stopped() {
+        key!(Shift-Char(' ')) => Clock(if state.clock().is_stopped() {
             ClockCommand::Play(Some(0))
         } else {
             ClockCommand::Pause(Some(0))
         }),
         _ => match state.transport_focused().unwrap() {
             TransportFocus::Bpm => match input.event() {
-                key!(Char(',')) => Clock(SetBpm(state.bpm().get() - 1.0)),
-                key!(Char('.')) => Clock(SetBpm(state.bpm().get() + 1.0)),
-                key!(Char('<')) => Clock(SetBpm(state.bpm().get() - 0.001)),
-                key!(Char('>')) => Clock(SetBpm(state.bpm().get() + 0.001)),
+                key!(Char(',')) => Clock(SetBpm(state.clock().bpm().get() - 1.0)),
+                key!(Char('.')) => Clock(SetBpm(state.clock().bpm().get() + 1.0)),
+                key!(Char('<')) => Clock(SetBpm(state.clock().bpm().get() - 0.001)),
+                key!(Char('>')) => Clock(SetBpm(state.clock().bpm().get() + 0.001)),
                 _ => return None,
             },
             TransportFocus::Quant => match input.event() {
-                key!(Char(',')) => Clock(SetQuant(state.quant().prev())),
-                key!(Char('.')) => Clock(SetQuant(state.quant().next())),
-                key!(Char('<')) => Clock(SetQuant(state.quant().prev())),
-                key!(Char('>')) => Clock(SetQuant(state.quant().next())),
+                key!(Char(',')) => Clock(SetQuant(state.clock().quant.prev())),
+                key!(Char('.')) => Clock(SetQuant(state.clock().quant.next())),
+                key!(Char('<')) => Clock(SetQuant(state.clock().quant.prev())),
+                key!(Char('>')) => Clock(SetQuant(state.clock().quant.next())),
                 _ => return None,
             },
             TransportFocus::Sync => match input.event() {
-                key!(Char(',')) => Clock(SetSync(state.sync().prev())),
-                key!(Char('.')) => Clock(SetSync(state.sync().next())),
-                key!(Char('<')) => Clock(SetSync(state.sync().prev())),
-                key!(Char('>')) => Clock(SetSync(state.sync().next())),
+                key!(Char(',')) => Clock(SetSync(state.clock().sync.prev())),
+                key!(Char('.')) => Clock(SetSync(state.clock().sync.next())),
+                key!(Char('<')) => Clock(SetSync(state.clock().sync.prev())),
+                key!(Char('>')) => Clock(SetSync(state.clock().sync.next())),
                 _ => return None,
             },
             TransportFocus::Clock => match input.event() {
@@ -114,14 +114,14 @@ where
             },
             TransportFocus::PlayPause => match input.event() {
                 key!(Enter) => Clock(
-                    if state.is_stopped() {
+                    if state.clock().is_stopped() {
                         ClockCommand::Play(None)
                     } else {
                         ClockCommand::Pause(None)
                     }
                 ),
                 key!(Shift-Enter) => Clock(
-                    if state.is_stopped() {
+                    if state.clock().is_stopped() {
                         ClockCommand::Play(Some(0))
                     } else {
                         ClockCommand::Pause(Some(0))
