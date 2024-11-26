@@ -97,6 +97,7 @@ pub struct SequencerStatusBar {
     pub(crate) cpu:  Option<String>,
     pub(crate) size: String,
     pub(crate) sr:   String,
+    pub(crate) mode: &'static str,
 }
 
 impl StatusBar for SequencerStatusBar {
@@ -111,10 +112,25 @@ impl StatusBar for SequencerStatusBar {
 
 impl From<&SequencerTui> for SequencerStatusBar {
     fn from (state: &SequencerTui) -> Self {
+        use SequencerFocus::*;
+        use TransportFocus::*;
         Self {
             cpu:  state.perf.percentage().map(|cpu|format!(" {cpu:.01}% ")),
             size: format!(" {}x{} ", state.size.w(), state.size.h()),
-            sr:   format!(" {}Hz ",  state.clock.current.timebase.sr.get())
+            sr:   format!(" {}Hz ",  state.clock.current.timebase.sr.get()),
+            mode: match state.focused() {
+                Transport(focus) => match focus {
+                    PlayPause => " PLAY/PAUSE ",
+                    Bpm       => " TEMPO ",
+                    Sync      => " LAUNCH SYNC ",
+                    Quant     => " REC QUANT ",
+                    Clock     => " SEEK ",
+                },
+                PhraseList   => " PHRASES ",
+                PhraseEditor => " EDIT MIDI ",
+                PhrasePlay   => " TO PLAY ",
+                PhraseNext   => " UP NEXT ",
+            }
         }
     }
 }
