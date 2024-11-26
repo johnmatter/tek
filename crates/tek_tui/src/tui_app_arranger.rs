@@ -4,7 +4,7 @@ use crate::*;
 pub struct ArrangerTui {
     pub jack:       Arc<RwLock<JackClient>>,
     pub clock:      ClockModel,
-    pub phrases:    PhrasesModel,
+    pub phrases:    PhraseListModel,
     pub tracks:     Vec<ArrangerTrack>,
     pub scenes:     Vec<ArrangerScene>,
     pub name:       Arc<RwLock<String>>,
@@ -31,7 +31,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for ArrangerTui {
         Ok(Self {
             jack:       jack.clone(),
             clock:      ClockModel::from(&Arc::new(jack.read().unwrap().transport())),
-            phrases:    PhrasesModel::default(),
+            phrases:    PhraseListModel::default(),
             editor:     PhraseEditorModel::default(),
             selected:   ArrangerSelection::Clip(0, 0),
             scenes:     vec![],

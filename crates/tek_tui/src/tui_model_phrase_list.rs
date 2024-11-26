@@ -1,7 +1,7 @@
 use crate::*;
 
 #[derive(Debug)]
-pub struct PhrasesModel {
+pub struct PhraseListModel {
     /// Collection of phrases
     pub(crate) phrases: Vec<Arc<RwLock<Phrase>>>,
     /// Selected phrase
@@ -12,7 +12,7 @@ pub struct PhrasesModel {
     pub(crate) mode:    Option<PhrasesMode>,
 }
 
-impl Default for PhrasesModel {
+impl Default for PhraseListModel {
     fn default () -> Self {
         Self {
             phrases: vec![RwLock::new(Phrase::default()).into()],

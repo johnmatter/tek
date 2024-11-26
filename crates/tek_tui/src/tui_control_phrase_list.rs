@@ -107,7 +107,7 @@ macro_rules! impl_has_phrases {
         }
     }
 }
-impl_has_phrases!(PhrasesModel);
+impl_has_phrases!(PhraseListModel);
 impl_has_phrases!(SequencerTui::phrases);
 impl_has_phrases!(ArrangerTui::phrases);
 

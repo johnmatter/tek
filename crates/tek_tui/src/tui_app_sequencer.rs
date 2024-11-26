@@ -4,7 +4,7 @@ use crate::*;
 pub struct SequencerTui {
     pub jack:     Arc<RwLock<JackClient>>,
     pub clock:    ClockModel,
-    pub phrases:  PhrasesModel,
+    pub phrases:  PhraseListModel,
     pub player:   PhrasePlayerModel,
     pub editor:   PhraseEditorModel,
     pub size:     Measure<Tui>,
@@ -23,7 +23,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
         let clock = ClockModel::from(&Arc::new(jack.read().unwrap().transport()));
         Ok(Self {
             jack:     jack.clone(),
-            phrases:  PhrasesModel::default(),
+            phrases:  PhraseListModel::default(),
             player:   PhrasePlayerModel::from(&clock),
             editor:   PhraseEditorModel::default(),
             size:     Measure::new(),
@@ -98,6 +98,7 @@ pub struct SequencerStatusBar {
     pub(crate) size: String,
     pub(crate) sr:   String,
     pub(crate) mode: &'static str,
+    pub(crate) help: &'static [(&'static str, &'static str, &'static str)]
 }
 
 impl StatusBar for SequencerStatusBar {
@@ -130,7 +131,8 @@ impl From<&SequencerTui> for SequencerStatusBar {
                 PhraseEditor => " EDIT MIDI ",
                 PhrasePlay   => " TO PLAY ",
                 PhraseNext   => " UP NEXT ",
-            }
+            },
+            help: &[]
         }
     }
 }
