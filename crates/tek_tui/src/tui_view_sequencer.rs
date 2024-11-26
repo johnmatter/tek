@@ -7,8 +7,16 @@ impl Content for SequencerTui {
             TransportView::from(self),
             Split::right(20,
                 col_up!(
-                    PhraseSelector::play_phrase(&self.player).fixed_y(4),
-                    PhraseSelector::next_phrase(&self.player).fixed_y(4),
+                    PhraseSelector::play_phrase(
+                        &self.player,
+                        self.focused() == SequencerFocus::PhrasePlay,
+                        self.entered()
+                    ).fixed_y(4),
+                    PhraseSelector::next_phrase(
+                        &self.player,
+                        self.focused() == SequencerFocus::PhraseNext,
+                        self.entered()
+                    ).fixed_y(4),
                     PhraseListView::from(self),
                 ),
                 PhraseView::from(self),

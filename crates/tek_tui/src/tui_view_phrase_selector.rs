@@ -8,20 +8,28 @@ pub struct PhraseSelector<'a> {
 }
 
 impl<'a> PhraseSelector<'a> {
-    pub fn play_phrase <T: HasPhrase> (state: &'a T) -> Self {
+    pub fn play_phrase <T: HasPhrase> (
+        state:   &'a T,
+        focused: bool,
+        entered: bool,
+    ) -> Self {
         Self {
+            focused,
+            entered: focused && entered,
+            phrase:  state.next_phrase(),
             title:   "Now:",
-            phrase:  state.play_phrase(),
-            focused: false,
-            entered: false,
         }
     }
-    pub fn next_phrase <T: HasPhrase> (state: &'a T) -> Self {
+    pub fn next_phrase <T: HasPhrase> (
+        state:   &'a T,
+        focused: bool,
+        entered: bool,
+    ) -> Self {
         Self {
-            title:   "Next:",
+            focused,
+            entered: focused && entered,
             phrase:  state.next_phrase(),
-            focused: false,
-            entered: false,
+            title:   "Next:",
         }
     }
 }

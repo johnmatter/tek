@@ -60,8 +60,8 @@ impl_focus!(TransportTui TransportFocus [
     &[
         PlayPause,
         Bpm,
-        Quant,
         Sync,
+        Quant,
         Clock,
     ],
 ]);
