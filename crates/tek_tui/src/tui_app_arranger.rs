@@ -30,7 +30,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for ArrangerTui {
     fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
         Ok(Self {
             jack:       jack.clone(),
-            clock:      ClockModel::from(&Arc::new(jack.read().unwrap().transport())),
+            clock:      ClockModel::from(jack),
             phrases:    PhraseListModel::default(),
             editor:     PhraseEditorModel::default(),
             selected:   ArrangerSelection::Clip(0, 0),

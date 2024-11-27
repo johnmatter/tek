@@ -34,7 +34,7 @@ impl Content for SequencerStatusBar {
             widget(&self.mode).bg(orange).fg(black).bold(true),
             row!(
                 widget(&self.cpu).fg(orange),
-                widget(&self.sr).fg(orange),
+                widget(&self.res).fg(orange),
                 widget(&self.size).fg(orange),
             ).align_se().fill_x()
         )

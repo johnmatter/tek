@@ -20,7 +20,7 @@ pub struct SequencerTui {
 impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
     type Error = Box<dyn std::error::Error>;
     fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
-        let clock = ClockModel::from(&Arc::new(jack.read().unwrap().transport()));
+        let clock = ClockModel::from(jack);
         Ok(Self {
             jack:     jack.clone(),
             phrases:  PhraseListModel::default(),
@@ -111,7 +111,7 @@ impl_focus!(SequencerTui SequencerFocus [
 pub struct SequencerStatusBar {
     pub(crate) cpu:  Option<String>,
     pub(crate) size: String,
-    pub(crate) sr:   String,
+    pub(crate) res:  String,
     pub(crate) mode: &'static str,
     pub(crate) help: &'static [(&'static str, &'static str, &'static str)]
 }
@@ -130,10 +130,13 @@ impl From<&SequencerTui> for SequencerStatusBar {
     fn from (state: &SequencerTui) -> Self {
         use SequencerFocus::*;
         use TransportFocus::*;
+        let samples = state.clock.chunk.load(Ordering::Relaxed);
+        let rate    = state.clock.current.timebase.sr.get() as f64;
+        let buffer  = samples as f64 / rate;
         Self {
-            cpu:  state.perf.percentage().map(|cpu|format!(" {cpu:.01}% ")),
-            size: format!(" {}x{} ", state.size.w(), state.size.h()),
-            sr:   format!(" {}Hz ",  state.clock.current.timebase.sr.get()),
+            cpu:  state.perf.percentage().map(|cpu|format!("│{cpu:.01}%")),
+            size: format!("{}x{}│", state.size.w(), state.size.h()),
+            res:  format!("│{}s│{:.1}kHz│{:.1}ms│", samples, rate / 1000., buffer * 1000.),
             mode: match state.focused() {
                 Transport(focus) => match focus {
                     PlayPause => " PLAY/PAUSE ",
