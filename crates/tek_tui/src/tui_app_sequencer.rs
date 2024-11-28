@@ -131,7 +131,7 @@ impl From<&SequencerTui> for SequencerStatusBar {
         use SequencerFocus::*;
         use TransportFocus::*;
         let samples = state.clock.chunk.load(Ordering::Relaxed);
-        let rate    = state.clock.current.timebase.sr.get() as f64;
+        let rate    = state.clock.timebase.sr.get() as f64;
         let buffer  = samples as f64 / rate;
         let default_help = &[("", "⏎",  " enter"), ("", "✣", " navigate")];
         Self {

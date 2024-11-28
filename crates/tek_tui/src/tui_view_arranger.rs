@@ -92,7 +92,7 @@ pub fn arranger_content_vertical (
     factor: usize
 ) -> impl Widget<Engine = Tui> + use<'_> {
     let timebase  = view.clock().timebase();
-    let current   = &view.clock().current;
+    let current   = &view.clock().playhead;
     let tracks    = view.tracks();
     let scenes    = view.scenes();
     let cols      = track_widths(tracks);

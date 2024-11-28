@@ -60,12 +60,12 @@ impl<'a, T: HasClock> From<&'a T> for TransportView where Option<TransportFocus>
         Self {
             selected,
             focused: selected.is_some(),
-            state:   state.clock().playing.read().unwrap().clone(),
+            state:   Some(state.clock().transport.query_state().unwrap()),
             bpm:     state.clock().bpm().get(),
             sync:    state.clock().sync.get(),
             quant:   state.clock().quant.get(),
-            beat:    state.clock().current.format_beat(),
-            msu:     state.clock().current.usec.format_msu(),
+            beat:    state.clock().playhead.format_beat(),
+            msu:     state.clock().playhead.usec.format_msu(),
         }
     }
 }
