@@ -29,9 +29,15 @@ impl Content for SequencerStatusBar {
     type Engine = Tui;
     fn content (&self) -> impl Widget<Engine = Tui> {
         let orange = Color::Rgb(255,128,0);
+        let yellow = Color::Rgb(255,255,0);
         let black  = Color::Rgb(0,0,0);
         lay!(
-            widget(&self.mode).bg(orange).fg(black).bold(true),
+            row!(
+                widget(&self.mode).bg(orange).fg(black).bold(true),
+                row!((prefix, hotkey, suffix) in self.help => {
+                    row!(" ", *prefix, TuiStyle::fg(*hotkey, yellow), *suffix)
+                })
+            ),
             row!(
                 widget(&self.cpu).fg(orange),
                 widget(&self.res).fg(orange),

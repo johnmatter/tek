@@ -133,24 +133,55 @@ impl From<&SequencerTui> for SequencerStatusBar {
         let samples = state.clock.chunk.load(Ordering::Relaxed);
         let rate    = state.clock.current.timebase.sr.get() as f64;
         let buffer  = samples as f64 / rate;
+        let default_help = &[("", "⏎",  " enter"), ("", "✣", " navigate")];
         Self {
             cpu:  state.perf.percentage().map(|cpu|format!("│{cpu:.01}%")),
             size: format!("{}x{}│", state.size.w(), state.size.h()),
             res:  format!("│{}s│{:.1}kHz│{:.1}ms│", samples, rate / 1000., buffer * 1000.),
             mode: match state.focused() {
-                Transport(focus) => match focus {
-                    PlayPause => " PLAY/PAUSE ",
-                    Bpm       => " TEMPO ",
-                    Sync      => " LAUNCH SYNC ",
-                    Quant     => " REC QUANT ",
-                    Clock     => " SEEK ",
-                },
-                PhraseList   => " PHRASES ",
-                PhraseEditor => " EDIT MIDI ",
-                PhrasePlay   => " TO PLAY ",
-                PhraseNext   => " UP NEXT ",
+                Transport(PlayPause) => " PLAY/PAUSE ",
+                Transport(Bpm)       => " TEMPO ",
+                Transport(Sync)      => " LAUNCH SYNC ",
+                Transport(Quant)     => " REC QUANT ",
+                Transport(Clock)     => " SEEK ",
+                PhraseList           => " PHRASES ",
+                PhraseEditor         => " EDIT MIDI ",
+                PhrasePlay           => " TO PLAY ",
+                PhraseNext           => " UP NEXT ",
             },
-            help: &[]
+            help: match state.focused() {
+                Transport(PlayPause) => &[
+                    ("", "⏎", " play/pause"),
+                    ("", "✣", " navigate"),
+                ],
+                Transport(Bpm) => &[
+                    ("", ".,", " inc/dec"),
+                    ("", "><", " fine"),
+                ],
+                Transport(Sync) => &[
+                    ("", ".,", " inc/dec"),
+                ],
+                Transport(Quant) => &[
+                    ("", ".,", " inc/dec"),
+                ],
+                PhraseList => if state.entered() {
+                    &[
+                        ("", "↕",  " pick"),
+                        ("", ".,", " move"),
+                        ("", "⏎",  " play"),
+                        ("", "e",  " edit"),
+                    ]
+                } else {
+                    default_help
+                }
+                _ => if state.entered() {
+                    &[
+                        ("", "Esc", " exit")
+                    ]
+                } else {
+                    default_help
+                }
+            }
         }
     }
 }
