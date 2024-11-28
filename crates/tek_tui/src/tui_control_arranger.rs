@@ -32,7 +32,7 @@ impl Command<ArrangerTui> for ArrangerCommand {
             Track(cmd)   => cmd.execute(state)?.map(Track),
             Clip(cmd)    => cmd.execute(state)?.map(Clip),
             Phrases(cmd) => cmd.execute(&mut state.phrases)?.map(Phrases),
-            Editor(cmd)  => cmd.execute(state)?.map(Editor),
+            Editor(cmd)  => cmd.execute(&mut state.editor)?.map(Editor),
             Clock(cmd)   => cmd.execute(state)?.map(Clock),
             Zoom(zoom)   => { todo!(); },
             Select(selected) => {
@@ -140,7 +140,9 @@ fn to_arranger_command (state: &ArrangerTui, input: &TuiInput) -> Option<Arrange
         return None
     }
     Some(match input.event() {
-        key!(Char('e')) => Cmd::Editor(PhraseCommand::Show(state.phrase_to_edit().clone())),
+        key!(Char('e')) => Cmd::Editor(PhraseCommand::Show(Some(
+            state.phrases.phrases[state.phrases.phrase.load(Ordering::Relaxed)].clone()
+        ))),
         _ => match state.focused() {
             ArrangerFocus::Transport(_) => {
                 match TransportCommand::input_to_command(state, input)? {
@@ -149,7 +151,7 @@ fn to_arranger_command (state: &ArrangerTui, input: &TuiInput) -> Option<Arrange
                 }
             },
             ArrangerFocus::PhraseEditor => {
-                Cmd::Editor(PhraseCommand::input_to_command(state, input)?)
+                Cmd::Editor(PhraseCommand::input_to_command(&state.editor, input)?)
             },
             ArrangerFocus::Phrases => {
                 Cmd::Phrases(PhrasesCommand::input_to_command(&state.phrases, input)?)

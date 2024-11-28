@@ -24,7 +24,7 @@ impl Command<SequencerTui> for SequencerCommand {
         Ok(match self {
             Focus(cmd)   => cmd.execute(state)?.map(Focus),
             Phrases(cmd) => cmd.execute(&mut state.phrases)?.map(Phrases),
-            Editor(cmd)  => cmd.execute(state)?.map(Editor),
+            Editor(cmd)  => cmd.execute(&mut state.editor)?.map(Editor),
             Clock(cmd)   => cmd.execute(state)?.map(Clock),
             Enqueue(phrase) => {
                 state.player.enqueue_next(phrase.as_ref());
@@ -78,7 +78,7 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
                     _ => return None,
                 },
                 SequencerFocus::PhraseEditor => Editor(
-                    PhraseCommand::input_to_command(state, input)?
+                    PhraseCommand::input_to_command(&state.editor, input)?
                 ),
                 SequencerFocus::PhraseList => match input.event() {
                     key!(Enter) => Enqueue(Some(

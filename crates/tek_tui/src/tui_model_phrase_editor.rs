@@ -10,12 +10,6 @@ pub struct PhraseEditorModel {
     pub(crate) keys:      Buffer,
     /// The full piano roll is rendered to this buffer
     pub(crate) buffer:    BigBuffer,
-    /// Cursor/scroll/zoom in pitch axis
-    pub(crate) note_axis: RwLock<FixedAxis<usize>>,
-    /// Cursor/scroll/zoom in time axis
-    pub(crate) time_axis: RwLock<ScaledAxis<usize>>,
-    /// Display mode
-    pub(crate) mode:      bool,
     /// Notes currently held at input
     pub(crate) notes_in:  Arc<RwLock<[bool; 128]>>,
     /// Notes currently held at output
@@ -23,14 +17,34 @@ pub struct PhraseEditorModel {
     /// Current position of global playhead
     pub(crate) now:       Arc<Pulse>,
     /// Width and height of notes area at last render
-    pub(crate) size:      Measure<Tui>
+    pub(crate) size:      Measure<Tui>,
+
+    pub(crate) note_start: AtomicUsize,
+    pub(crate) note_point: AtomicUsize,
+    pub(crate) note_clamp: AtomicUsize,
+
+    pub(crate) time_start: AtomicUsize,
+    pub(crate) time_point: AtomicUsize,
+    pub(crate) time_clamp: AtomicUsize,
+    pub(crate) time_scale: AtomicUsize,
+
+    pub(crate) edit_mode: PhraseEditMode,
 }
 
 impl std::fmt::Debug for PhraseEditorModel {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
         f.debug_struct("PhraseEditorModel")
-            .field("note_axis", &self.time_axis)
-            .field("time_axis", &self.note_axis)
+            .field("note_axis", &format!("{} {} {}",
+                self.note_start.load(Ordering::Relaxed),
+                self.note_point.load(Ordering::Relaxed),
+                self.note_clamp.load(Ordering::Relaxed),
+            ))
+            .field("time_axis", &format!("{} {} {} {}",
+                self.time_start.load(Ordering::Relaxed),
+                self.time_point.load(Ordering::Relaxed),
+                self.time_clamp.load(Ordering::Relaxed),
+                self.time_scale.load(Ordering::Relaxed),
+            ))
             .finish()
     }
 }
@@ -38,28 +52,42 @@ impl std::fmt::Debug for PhraseEditorModel {
 impl Default for PhraseEditorModel {
     fn default () -> Self {
         Self {
-            phrase:    None,
-            note_len:  24,
-            keys:      keys_vert(),
-            buffer:    Default::default(),
-            mode:      false,
-            notes_in:  RwLock::new([false;128]).into(),
-            notes_out: RwLock::new([false;128]).into(),
-            now:       Pulse::default().into(),
-            size:      Measure::new(),
-            note_axis: RwLock::new(FixedAxis  {
-                start: 12,
-                point: Some(36),
-                clamp: Some(127)
-            }),
-            time_axis: RwLock::new(ScaledAxis {
-                start: 00,
-                point: Some(00),
-                clamp: Some(000),
-                scale: 24
-            }),
+            phrase:     None,
+            note_len:   24,
+            keys:       keys_vert(),
+            buffer:     Default::default(),
+            notes_in:   RwLock::new([false;128]).into(),
+            notes_out:  RwLock::new([false;128]).into(),
+            now:        Pulse::default().into(),
+            size:       Measure::new(),
+            edit_mode:  PhraseEditMode::Scroll,
+            note_start: 12.into(),
+            note_point: 36.into(),
+            note_clamp: 127.into(),
+            time_start: 0.into(),
+            time_point: 0.into(),
+            time_clamp: 0.into(),
+            time_scale: 24.into(),
         }
     }
+}
+
+impl PhraseEditorModel {
+    pub fn put_note (&mut self) {
+        todo!("put_note")
+    }
+    pub fn time_cursor_advance (&self) {
+        let point   = self.time_point.load(Ordering::Relaxed);
+        let length  = self.phrase.as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
+        let forward = |time|(time + self.note_len) % length;
+        self.time_point.store(forward(point), Ordering::Relaxed);
+    }
+}
+
+#[derive(Copy, Clone, Debug)]
+pub enum PhraseEditMode {
+    Note,
+    Scroll,
 }
 
 pub trait HasEditor {
