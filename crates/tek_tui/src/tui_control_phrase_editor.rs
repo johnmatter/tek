@@ -22,7 +22,6 @@ impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
         use KeyCode::{Char, Enter, Esc, Up, Down, PageUp, PageDown, Left, Right};
         Some(match from.event() {
             key!(Char('`')) => ToggleDirection,
-            key!(Enter)     => SetEditMode(PhraseEditMode::Note),
             key!(Esc)       => SetEditMode(PhraseEditMode::Scroll),
             key!(Char('-')) => SetTimeZoom(
                 next_note_length(state.time_scale.load(Ordering::Relaxed))
@@ -38,6 +37,7 @@ impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
             ),
             _ => match state.edit_mode {
                 PhraseEditMode::Scroll => match from.event() {
+                    key!(Char('e')) => SetEditMode(PhraseEditMode::Note),
                     key!(Up)       => SetNoteCursor(
                         state.note_point.load(Ordering::Relaxed) + 1
                     ),
@@ -59,6 +59,7 @@ impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
                     _ => return None
                 },
                 PhraseEditMode::Note => match from.event() {
+                    key!(Char('e')) => SetEditMode(PhraseEditMode::Scroll),
                     key!(Up)       => SetNoteScroll(
                         state.note_start.load(Ordering::Relaxed) + 1
                     ),
@@ -134,6 +135,7 @@ impl Command<PhraseEditorModel> for PhraseCommand {
                 None
             },
             SetNoteCursor(note) => {
+                let note = 127.min(note);
                 let start = state.note_start.load(Ordering::Relaxed);
                 state.note_point.store(note, Ordering::Relaxed);
                 if note < start {

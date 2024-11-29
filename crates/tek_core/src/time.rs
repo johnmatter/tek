@@ -376,6 +376,7 @@ pub fn pulses_to_name (pulses: usize) -> &'static str {
     ""
 }
 
+/// Performance counter
 pub struct PerfModel {
     pub enabled: bool,
     clock:  quanta::Clock,

@@ -43,6 +43,7 @@ submod! {
     edn
     engine
     focus
+    pitch
     space
     time
     tui
