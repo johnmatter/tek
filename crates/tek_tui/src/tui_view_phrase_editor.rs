@@ -212,7 +212,8 @@ impl<'a> Content for PhraseView<'a> {
         }
         let mut upper_right = format!("[{}]", if *entered {"■"} else {" "});
         if let Some(phrase) = phrase {
-            upper_right = format!("┤Length: {}├─┤Zoom: {}├{upper_right}",
+            upper_right = format!("┤Time: {}/{} {}├{upper_right}",
+                time_point,
                 phrase.read().unwrap().length,
                 pulses_to_name(*time_scale),
             )

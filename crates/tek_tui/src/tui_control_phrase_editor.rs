@@ -19,68 +19,39 @@ pub enum PhraseCommand {
 impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
     fn input_to_command (state: &PhraseEditorModel, from: &TuiInput) -> Option<Self> {
         use PhraseCommand::*;
-        use KeyCode::{Char, Enter, Esc, Up, Down, PageUp, PageDown, Left, Right};
+        use KeyCode::{Char, Esc, Up, Down, PageUp, PageDown, Left, Right};
+        let note_lo    = state.note_lo.load(Ordering::Relaxed);
+        let note_point = state.note_point.load(Ordering::Relaxed);
+        let time_start = state.time_start.load(Ordering::Relaxed);
+        let time_point = state.time_point.load(Ordering::Relaxed);
+        let time_scale = state.time_scale.load(Ordering::Relaxed);
+        let length     = state.phrase.as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
         Some(match from.event() {
             key!(Char('`')) => ToggleDirection,
             key!(Esc)       => SetEditMode(PhraseEditMode::Scroll),
-            key!(Char('-')) => SetTimeZoom(
-                next_note_length(state.time_scale.load(Ordering::Relaxed))
-            ),
-            key!(Char('_')) => SetTimeZoom(
-                next_note_length(state.time_scale.load(Ordering::Relaxed))
-            ),
-            key!(Char('=')) => SetTimeZoom(
-                prev_note_length(state.time_scale.load(Ordering::Relaxed))
-            ),
-            key!(Char('+')) => SetTimeZoom(
-                prev_note_length(state.time_scale.load(Ordering::Relaxed))
-            ),
+            key!(Char('-')) => SetTimeZoom(next_note_length(time_scale)),
+            key!(Char('_')) => SetTimeZoom(next_note_length(time_scale)),
+            key!(Char('=')) => SetTimeZoom(prev_note_length(time_scale)),
+            key!(Char('+')) => SetTimeZoom(prev_note_length(time_scale)),
             _ => match state.edit_mode {
                 PhraseEditMode::Scroll => match from.event() {
                     key!(Char('e')) => SetEditMode(PhraseEditMode::Note),
-                    key!(Up)       => SetNoteCursor(
-                        state.note_point.load(Ordering::Relaxed) + 1
-                    ),
-                    key!(Down)     => SetNoteCursor(
-                        state.note_point.load(Ordering::Relaxed).saturating_sub(1)
-                    ),
-                    key!(PageUp)   => SetNoteCursor(
-                        state.note_point.load(Ordering::Relaxed) + 3
-                    ),
-                    key!(PageDown) => SetNoteCursor(
-                        state.note_point.load(Ordering::Relaxed).saturating_sub(3)
-                    ),
-                    key!(Left)     => SetTimeCursor(
-                        state.time_point.load(Ordering::Relaxed).saturating_sub(
-                            state.time_scale.load(Ordering::Relaxed)
-                        )
-                    ),
-                    key!(Right)    => SetTimeCursor(
-                        state.time_point.load(Ordering::Relaxed) +
-                            state.time_scale.load(Ordering::Relaxed)
-                    ),
+                    key!(Up)        => SetNoteCursor(note_point + 1),
+                    key!(Down)      => SetNoteCursor(note_point.saturating_sub(1)),
+                    key!(PageUp)    => SetNoteCursor(note_point + 3),
+                    key!(PageDown)  => SetNoteCursor(note_point.saturating_sub(3)),
+                    key!(Left)      => SetTimeCursor(time_point.saturating_sub(time_scale)),
+                    key!(Right)     => SetTimeCursor((time_point + time_scale) % length),
                     _ => return None
                 },
                 PhraseEditMode::Note => match from.event() {
                     key!(Char('e')) => SetEditMode(PhraseEditMode::Scroll),
-                    key!(Up)       => SetNoteScroll(
-                        state.note_lo.load(Ordering::Relaxed) + 1
-                    ),
-                    key!(Down)     => SetNoteScroll(
-                        state.note_lo.load(Ordering::Relaxed).saturating_sub(1)
-                    ),
-                    key!(PageUp)   => SetNoteScroll(
-                        state.note_lo.load(Ordering::Relaxed) + 3
-                    ),
-                    key!(PageDown) => SetNoteScroll(
-                        state.note_lo.load(Ordering::Relaxed).saturating_sub(3)
-                    ),
-                    key!(Left)     => SetTimeScroll(
-                        state.time_start.load(Ordering::Relaxed).saturating_sub(1)
-                    ),
-                    key!(Right)    => SetTimeScroll(
-                        state.time_start.load(Ordering::Relaxed) + 1
-                    ),
+                    key!(Up)        => SetNoteScroll(note_lo + 1),
+                    key!(Down)      => SetNoteScroll(note_lo.saturating_sub(1)),
+                    key!(PageUp)    => SetNoteScroll(note_lo + 3),
+                    key!(PageDown)  => SetNoteScroll(note_lo.saturating_sub(3)),
+                    key!(Left)      => SetTimeScroll(time_start.saturating_sub(1)),
+                    key!(Right)     => SetTimeScroll(time_start + 1),
                     key!(Char('a')) => AppendNote,
                     key!(Char('s')) => PutNote,
                     key!(Char('[')) => SetNoteLength(prev_note_length(state.note_len)),

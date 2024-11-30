@@ -39,8 +39,13 @@ impl Command<SequencerTui> for SequencerCommand {
 
 impl InputToCommand<Tui, SequencerTui> for SequencerCommand {
     fn input_to_command (state: &SequencerTui, input: &TuiInput) -> Option<Self> {
-        to_sequencer_command(state, input)
-            .or_else(||to_focus_command(input).map(SequencerCommand::Focus))
+        if state.entered() {
+            to_sequencer_command(state, input)
+                .or_else(||to_focus_command(input).map(SequencerCommand::Focus))
+        } else {
+            to_focus_command(input).map(SequencerCommand::Focus)
+                .or_else(||to_sequencer_command(state, input))
+        }
     }
 }
 
@@ -71,27 +76,23 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
             )),
             _ => return None,
         },
-        _ => if state.entered() {
-            match state.focused() {
-                SequencerFocus::Transport(_) => match TransportCommand::input_to_command(state, input)? {
-                    TransportCommand::Clock(command) => Clock(command),
-                    _ => return None,
-                },
-                SequencerFocus::PhraseEditor => Editor(
-                    PhraseCommand::input_to_command(&state.editor, input)?
+        _ => match state.focused() {
+            SequencerFocus::Transport(_) => match TransportCommand::input_to_command(state, input)? {
+                TransportCommand::Clock(command) => Clock(command),
+                _ => return None,
+            },
+            SequencerFocus::PhraseEditor => Editor(
+                PhraseCommand::input_to_command(&state.editor, input)?
+            ),
+            SequencerFocus::PhraseList => match input.event() {
+                key!(Enter) => Enqueue(Some(
+                    state.phrases.phrases[state.phrases.phrase.load(Ordering::Relaxed)].clone()
+                )),
+                _ => Phrases(
+                    PhrasesCommand::input_to_command(&state.phrases, input)?
                 ),
-                SequencerFocus::PhraseList => match input.event() {
-                    key!(Enter) => Enqueue(Some(
-                        state.phrases.phrases[state.phrases.phrase.load(Ordering::Relaxed)].clone()
-                    )),
-                    _ => Phrases(
-                        PhrasesCommand::input_to_command(&state.phrases, input)?
-                    ),
-                }
-                _ => return None
             }
-        } else {
-            return None
+            _ => return None
         }
     })
 }
