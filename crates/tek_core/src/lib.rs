@@ -8,7 +8,7 @@ pub use std::collections::BTreeMap;
 pub use once_cell::sync::Lazy;
 pub use std::sync::atomic::{Ordering, AtomicBool, AtomicUsize, AtomicU16};
 pub use std::rc::Rc;
-pub use std::cell::RefCell;
+pub use std::cell::{Cell, RefCell};
 pub use std::marker::PhantomData;
 pub(crate) use std::error::Error;
 pub(crate) use std::io::{stdout};

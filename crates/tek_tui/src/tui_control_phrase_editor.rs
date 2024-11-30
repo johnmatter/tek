@@ -61,22 +61,22 @@ impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
                 PhraseEditMode::Note => match from.event() {
                     key!(Char('e')) => SetEditMode(PhraseEditMode::Scroll),
                     key!(Up)       => SetNoteScroll(
-                        state.note_start.load(Ordering::Relaxed) + 1
+                        state.note_lo.load(Ordering::Relaxed) + 1
                     ),
                     key!(Down)     => SetNoteScroll(
-                        state.note_start.load(Ordering::Relaxed).saturating_sub(1)
+                        state.note_lo.load(Ordering::Relaxed).saturating_sub(1)
                     ),
                     key!(PageUp)   => SetNoteScroll(
-                        state.note_start.load(Ordering::Relaxed) + 3
+                        state.note_lo.load(Ordering::Relaxed) + 3
                     ),
                     key!(PageDown) => SetNoteScroll(
-                        state.note_start.load(Ordering::Relaxed).saturating_sub(3)
+                        state.note_lo.load(Ordering::Relaxed).saturating_sub(3)
                     ),
                     key!(Left)     => SetTimeScroll(
-                        state.note_start.load(Ordering::Relaxed).saturating_sub(1)
+                        state.note_lo.load(Ordering::Relaxed).saturating_sub(1)
                     ),
                     key!(Right)    => SetTimeScroll(
-                        state.note_start.load(Ordering::Relaxed) + 1
+                        state.note_lo.load(Ordering::Relaxed) + 1
                     ),
                     key!(Char('a')) => AppendNote,
                     key!(Char('s')) => PutNote,
@@ -127,7 +127,7 @@ impl Command<PhraseEditorModel> for PhraseCommand {
                 None
             },
             SetNoteScroll(note) => {
-                state.note_start.store(note, Ordering::Relaxed);
+                state.note_lo.store(note, Ordering::Relaxed);
                 None
             },
             SetNoteLength(time) => {
@@ -136,10 +136,10 @@ impl Command<PhraseEditorModel> for PhraseCommand {
             },
             SetNoteCursor(note) => {
                 let note = 127.min(note);
-                let start = state.note_start.load(Ordering::Relaxed);
+                let start = state.note_lo.load(Ordering::Relaxed);
                 state.note_point.store(note, Ordering::Relaxed);
                 if note < start {
-                    state.note_start.store((note / 2) * 2, Ordering::Relaxed);
+                    state.note_lo.store((note / 2) * 2, Ordering::Relaxed);
                 }
                 None
             },

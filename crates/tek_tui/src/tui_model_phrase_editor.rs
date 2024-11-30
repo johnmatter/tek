@@ -6,8 +6,6 @@ pub struct PhraseEditorModel {
     pub(crate) phrase:    Option<Arc<RwLock<Phrase>>>,
     /// Length of note that will be inserted, in pulses
     pub(crate) note_len:  usize,
-    /// The full piano keys are rendered to this buffer
-    pub(crate) keys:      Buffer,
     /// The full piano roll is rendered to this buffer
     pub(crate) buffer:    BigBuffer,
     /// Notes currently held at input
@@ -19,9 +17,8 @@ pub struct PhraseEditorModel {
     /// Width and height of notes area at last render
     pub(crate) size:      Measure<Tui>,
 
-    pub(crate) note_start: AtomicUsize,
+    pub(crate) note_lo:    AtomicUsize,
     pub(crate) note_point: AtomicUsize,
-    pub(crate) note_clamp: AtomicUsize,
 
     pub(crate) time_start: AtomicUsize,
     pub(crate) time_point: AtomicUsize,
@@ -34,10 +31,9 @@ pub struct PhraseEditorModel {
 impl std::fmt::Debug for PhraseEditorModel {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
         f.debug_struct("PhraseEditorModel")
-            .field("note_axis", &format!("{} {} {}",
-                self.note_start.load(Ordering::Relaxed),
+            .field("note_axis", &format!("{} {}",
+                self.note_lo.load(Ordering::Relaxed),
                 self.note_point.load(Ordering::Relaxed),
-                self.note_clamp.load(Ordering::Relaxed),
             ))
             .field("time_axis", &format!("{} {} {} {}",
                 self.time_start.load(Ordering::Relaxed),
@@ -54,16 +50,14 @@ impl Default for PhraseEditorModel {
         Self {
             phrase:     None,
             note_len:   24,
-            keys:       keys_vert(),
             buffer:     Default::default(),
             notes_in:   RwLock::new([false;128]).into(),
             notes_out:  RwLock::new([false;128]).into(),
             now:        Pulse::default().into(),
             size:       Measure::new(),
             edit_mode:  PhraseEditMode::Scroll,
-            note_start: 12.into(),
-            note_point: 36.into(),
-            note_clamp: 127.into(),
+            note_lo:    0.into(),
+            note_point: 24.into(),
             time_start: 0.into(),
             time_point: 0.into(),
             time_clamp: 0.into(),
