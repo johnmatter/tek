@@ -33,29 +33,30 @@ impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
             key!(Char('_')) => SetTimeZoom(next_note_length(time_scale)),
             key!(Char('=')) => SetTimeZoom(prev_note_length(time_scale)),
             key!(Char('+')) => SetTimeZoom(prev_note_length(time_scale)),
+            key!(Char('a')) => AppendNote,
+            key!(Char('s')) => PutNote,
+            key!(Char('[')) => SetNoteLength(prev_note_length(state.note_len)),
+            key!(Char(']')) => SetNoteLength(next_note_length(state.note_len)),
+            key!(Char('n')) => { todo!("toggle keys vs notes") },
             _ => match state.edit_mode {
                 PhraseEditMode::Scroll => match from.event() {
                     key!(Char('e')) => SetEditMode(PhraseEditMode::Note),
-                    key!(Up)        => SetNoteCursor(note_point + 1),
-                    key!(Down)      => SetNoteCursor(note_point.saturating_sub(1)),
-                    key!(PageUp)    => SetNoteCursor(note_point + 3),
-                    key!(PageDown)  => SetNoteCursor(note_point.saturating_sub(3)),
-                    key!(Left)      => SetTimeCursor(time_point.saturating_sub(time_scale)),
-                    key!(Right)     => SetTimeCursor((time_point + time_scale) % length),
-                    _ => return None
-                },
-                PhraseEditMode::Note => match from.event() {
-                    key!(Char('e')) => SetEditMode(PhraseEditMode::Scroll),
                     key!(Up)        => SetNoteScroll(note_lo + 1),
                     key!(Down)      => SetNoteScroll(note_lo.saturating_sub(1)),
                     key!(PageUp)    => SetNoteScroll(note_lo + 3),
                     key!(PageDown)  => SetNoteScroll(note_lo.saturating_sub(3)),
                     key!(Left)      => SetTimeScroll(time_start.saturating_sub(1)),
                     key!(Right)     => SetTimeScroll(time_start + 1),
-                    key!(Char('a')) => AppendNote,
-                    key!(Char('s')) => PutNote,
-                    key!(Char('[')) => SetNoteLength(prev_note_length(state.note_len)),
-                    key!(Char(']')) => SetNoteLength(next_note_length(state.note_len)),
+                    _ => return None
+                },
+                PhraseEditMode::Note => match from.event() {
+                    key!(Char('e')) => SetEditMode(PhraseEditMode::Scroll),
+                    key!(Up)        => SetNoteCursor(note_point + 1),
+                    key!(Down)      => SetNoteCursor(note_point.saturating_sub(1)),
+                    key!(PageUp)    => SetNoteCursor(note_point + 3),
+                    key!(PageDown)  => SetNoteCursor(note_point.saturating_sub(3)),
+                    key!(Left)      => SetTimeCursor(time_point.saturating_sub(time_scale)),
+                    key!(Right)     => SetTimeCursor((time_point + time_scale) % length),
                     _ => return None
                 },
             }
@@ -69,7 +70,7 @@ impl Command<PhraseEditorModel> for PhraseCommand {
         use PhraseCommand::*;
         Ok(match self {
             Show(phrase) => {
-                state.phrase = phrase;
+                state.show_phrase(phrase);
                 None
             },
             ToggleDirection => {

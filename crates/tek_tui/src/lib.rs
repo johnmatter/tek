@@ -97,7 +97,7 @@ pub fn to_focus_command (input: &TuiInput) -> Option<FocusCommand> {
 }
 
 #[macro_export] macro_rules! impl_focus {
-    ($Struct:ident $Focus:ident $Grid:expr) => {
+    ($Struct:ident $Focus:ident $Grid:expr $(=> [$self:ident : $update_focus:expr])?) => {
         impl HasFocus for $Struct {
             type Item = $Focus;
             /// Get the currently focused item.
@@ -108,6 +108,7 @@ pub fn to_focus_command (input: &TuiInput) -> Option<FocusCommand> {
             fn set_focused (&mut self, to: Self::Item) {
                 self.focus.set_inner(to)
             }
+            $(fn focus_updated (&mut $self) { $update_focus })?
         }
         impl HasEnter for $Struct {
             /// Get the currently focused item.

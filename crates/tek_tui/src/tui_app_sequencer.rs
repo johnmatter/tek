@@ -104,7 +104,13 @@ impl_focus!(SequencerTui SequencerFocus [
         PhraseEditor,
         PhraseEditor,
     ],
-]);
+] => [self: {
+    if self.focus.is_entered() && self.focus.inner() == SequencerFocus::PhraseEditor {
+        self.editor.edit_mode = PhraseEditMode::Note
+    } else {
+        self.editor.edit_mode = PhraseEditMode::Scroll
+    }
+}]);
 
 /// Status bar for sequencer app
 #[derive(Clone)]
@@ -144,10 +150,13 @@ impl From<&SequencerTui> for SequencerStatusBar {
                 Transport(Sync)      => " LAUNCH SYNC ",
                 Transport(Quant)     => " REC QUANT ",
                 Transport(Clock)     => " SEEK ",
-                PhraseList           => " PHRASES ",
-                PhraseEditor         => " EDIT MIDI ",
                 PhrasePlay           => " TO PLAY ",
                 PhraseNext           => " UP NEXT ",
+                PhraseList           => " PHRASES ",
+                PhraseEditor         => match state.editor.edit_mode {
+                    PhraseEditMode::Note   => " EDIT MIDI ",
+                    PhraseEditMode::Scroll => " VIEW MIDI ",
+                },
             },
             help: match state.focused() {
                 Transport(PlayPause) => &[
@@ -164,6 +173,10 @@ impl From<&SequencerTui> for SequencerStatusBar {
                 Transport(Quant) => &[
                     ("", ".,", " inc/dec"),
                 ],
+                Transport(Clock) => &[
+                    ("", ".,", " by beat"),
+                    ("", "<>", " by time"),
+                ],
                 PhraseList => if state.entered() {
                     &[
                         ("", "↕",  " pick"),
@@ -173,6 +186,14 @@ impl From<&SequencerTui> for SequencerStatusBar {
                     ]
                 } else {
                     default_help
+                },
+                PhraseEditor => match state.editor.edit_mode {
+                    PhraseEditMode::Note   => &[
+                        ("", "✣", " cursor"),
+                    ],
+                    PhraseEditMode::Scroll => &[
+                        ("", "✣", " scroll"),
+                    ],
                 }
                 _ => if state.entered() {
                     &[

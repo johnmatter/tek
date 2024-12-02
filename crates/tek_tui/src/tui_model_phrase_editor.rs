@@ -67,14 +67,39 @@ impl Default for PhraseEditorModel {
 }
 
 impl PhraseEditorModel {
+    /// Put note at current position
     pub fn put_note (&mut self) {
-        todo!("put_note")
+        if let Some(phrase) = &self.phrase {
+            let time = self.time_point.load(Ordering::Relaxed);
+            let note = self.note_point.load(Ordering::Relaxed);
+            let mut phrase = phrase.write().unwrap();
+            let key: u7 = u7::from((127 - note) as u8);
+            let vel: u7 = 100.into();
+            let start = time;
+            let end   = (start + self.note_len) % phrase.length;
+            phrase.notes[time].push(MidiMessage::NoteOn { key, vel });
+            phrase.notes[end].push(MidiMessage::NoteOff { key, vel });
+            self.buffer = Self::redraw(&phrase);
+        }
     }
+    /// Move time cursor forward by current note length
     pub fn time_cursor_advance (&self) {
         let point   = self.time_point.load(Ordering::Relaxed);
         let length  = self.phrase.as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
         let forward = |time|(time + self.note_len) % length;
         self.time_point.store(forward(point), Ordering::Relaxed);
+    }
+    /// Select which pattern to display. This pre-renders it to the buffer at full resolution.
+    pub fn show_phrase (&mut self, phrase: Option<Arc<RwLock<Phrase>>>) {
+        if let Some(phrase) = phrase {
+            self.phrase = Some(phrase.clone());
+            self.time_clamp.store(phrase.read().unwrap().length, Ordering::Relaxed);
+            self.buffer = Self::redraw(&*phrase.read().unwrap());
+        } else {
+            self.phrase = None;
+            self.time_clamp.store(0, Ordering::Relaxed);
+            self.buffer = Default::default();
+        }
     }
 }
 
