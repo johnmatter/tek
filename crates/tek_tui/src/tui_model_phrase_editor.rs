@@ -26,6 +26,7 @@ pub struct PhraseEditorModel {
     pub(crate) time_scale: AtomicUsize,
 
     pub(crate) edit_mode: PhraseEditMode,
+    pub(crate) view_mode: PhraseViewMode,
 }
 
 impl std::fmt::Debug for PhraseEditorModel {
@@ -56,6 +57,7 @@ impl Default for PhraseEditorModel {
             now:        Pulse::default().into(),
             size:       Measure::new(),
             edit_mode:  PhraseEditMode::Scroll,
+            view_mode:  PhraseViewMode::Horizontal,
             note_lo:    0.into(),
             note_point: 24.into(),
             time_start: 0.into(),
@@ -107,6 +109,13 @@ impl PhraseEditorModel {
 pub enum PhraseEditMode {
     Note,
     Scroll,
+}
+
+#[derive(Copy, Clone, Debug)]
+pub enum PhraseViewMode {
+    Horizontal,
+    HorizontalHalf,
+    Vertical,
 }
 
 pub trait HasEditor {
