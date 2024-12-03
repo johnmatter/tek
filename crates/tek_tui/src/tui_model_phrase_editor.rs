@@ -57,13 +57,16 @@ impl Default for PhraseEditorModel {
             now:        Pulse::default().into(),
             size:       Measure::new(),
             edit_mode:  PhraseEditMode::Scroll,
-            view_mode:  PhraseViewMode::Horizontal,
             note_lo:    0.into(),
             note_point: 24.into(),
             time_start: 0.into(),
             time_point: 0.into(),
             time_clamp: 0.into(),
             time_scale: 24.into(),
+            view_mode:  PhraseViewMode::PianoHorizontal {
+                time_zoom: 24,
+                note_zoom: PhraseViewNoteZoom::N(1)
+            },
         }
     }
 }
@@ -81,7 +84,7 @@ impl PhraseEditorModel {
             let end   = (start + self.note_len) % phrase.length;
             phrase.notes[time].push(MidiMessage::NoteOn { key, vel });
             phrase.notes[end].push(MidiMessage::NoteOff { key, vel });
-            self.buffer = Self::redraw(&phrase);
+            self.buffer = self.view_mode.draw(&phrase);
         }
     }
     /// Move time cursor forward by current note length
@@ -96,26 +99,13 @@ impl PhraseEditorModel {
         if let Some(phrase) = phrase {
             self.phrase = Some(phrase.clone());
             self.time_clamp.store(phrase.read().unwrap().length, Ordering::Relaxed);
-            self.buffer = Self::redraw(&*phrase.read().unwrap());
+            self.buffer = self.view_mode.draw(&*phrase.read().unwrap());
         } else {
             self.phrase = None;
             self.time_clamp.store(0, Ordering::Relaxed);
             self.buffer = Default::default();
         }
     }
-}
-
-#[derive(Copy, Clone, Debug)]
-pub enum PhraseEditMode {
-    Note,
-    Scroll,
-}
-
-#[derive(Copy, Clone, Debug)]
-pub enum PhraseViewMode {
-    Horizontal,
-    HorizontalHalf,
-    Vertical,
 }
 
 pub trait HasEditor {

@@ -122,3 +122,9 @@ impl Command<PhraseEditorModel> for PhraseCommand {
         })
     }
 }
+
+#[derive(Copy, Clone, Debug)]
+pub enum PhraseEditMode {
+    Note,
+    Scroll,
+}
