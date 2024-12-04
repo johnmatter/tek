@@ -33,7 +33,7 @@ impl<E> Plugin<E> {
 }
 impl Widget for Plugin<Tui> {
     type Engine = Tui;
-    fn layout (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
+    fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         Ok(Some(to))
     }
     fn render (&self, to: &mut TuiOutput) -> Usually<()> {

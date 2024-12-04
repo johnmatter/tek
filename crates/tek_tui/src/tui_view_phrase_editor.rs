@@ -9,11 +9,9 @@ pub struct PhraseView<'a> {
     now:        &'a Arc<Pulse>,
     size:       &'a Measure<Tui>,
     view_mode:  &'a PhraseViewMode,
-
     note_point: usize,
     note_range: (usize, usize),
     note_names: (&'a str, &'a str),
-
     time_start: usize,
     time_point: usize,
 }
@@ -24,7 +22,7 @@ impl<'a, T: HasEditor> From<&'a T> for PhraseView<'a> {
         let height = editor.size.h();
         let note_point = editor.note_point.load(Ordering::Relaxed);
         let mut note_lo = editor.note_lo.load(Ordering::Relaxed);
-        let mut note_hi = 127.min(note_lo + height + 1);
+        let mut note_hi = 127.min(note_lo + height);
         if note_point < note_lo {
             note_lo = note_point;
             editor.note_lo.store(note_lo, Ordering::Relaxed);
@@ -84,10 +82,10 @@ impl<'a> Content for PhraseView<'a> {
         );
 
         let mut lower_right = format!(
-            "┤{}├", size.format()
+            " {} ", size.format()
         );
         if *focused && *entered {
-            lower_right = format!("┤Note: {} ({}) {}├─{lower_right}",
+            lower_right = format!(" Note: {} ({}) {} {lower_right}",
                 note_point, to_note_name(*note_point), pulses_to_name(*note_len)
             );
         }
@@ -97,7 +95,7 @@ impl<'a> Content for PhraseView<'a> {
             if *entered {"■"} else {" "}
         );
         if let Some(phrase) = phrase {
-            upper_right = format!("┤Time: {}/{} {}├{upper_right}",
+            upper_right = format!(" Time: {}/{} {} {upper_right}",
                 time_point, phrase.read().unwrap().length, pulses_to_name(view_mode.time_zoom()),
             )
         };
@@ -108,7 +106,7 @@ impl<'a> Content for PhraseView<'a> {
             row!(
                 CustomWidget::new(|to:[u16;2]|Ok(Some(to.clip_w(2))), move|to: &mut TuiOutput|{
                     Ok(if to.area().h() >= 2 {
-                        view_mode.blit_keys(to, *note_hi, *note_lo)
+                        view_mode.render_keys(to, *note_hi, *note_lo)
                     })
                 }).fill_y(),
                 lay!(
@@ -116,14 +114,14 @@ impl<'a> Content for PhraseView<'a> {
                         size.set_wh(to.area.w(), to.area.h() as usize - 1);
                         let draw = to.area().h() >= 2;
                         Ok(if draw {
-                            view_mode.blit_notes(
+                            view_mode.render_notes(
                                 to, buffer, *time_start, *note_hi
                             )
                         })
                     }).fill_x(),
                     CustomWidget::new(|to|Ok(Some(to)), move|to: &mut TuiOutput|{
                         Ok(if *focused && *entered {
-                            view_mode.blit_cursor(
+                            view_mode.render_cursor(
                                 to,
                                 *time_point, *time_start, view_mode.time_zoom(),
                                 *note_point, *note_len, *note_hi, *note_lo,
@@ -131,13 +129,14 @@ impl<'a> Content for PhraseView<'a> {
                         })
                     })
                 ).fill_x()
-            ).fill_x()
-                .bg(Color::Rgb(40, 50, 30))
-                .border(Lozenge(Style::default().bg(Color::Rgb(40, 50, 30)).fg(if *focused{
-                    Color::Rgb(100, 110, 40)
-                } else {
-                    Color::Rgb(70, 80, 50)
-                }))),
+            )
+                .fill_x()
+                .bg(Color::Rgb(40, 50, 30)),
+                //.border(Lozenge(Style::default().bg(Color::Rgb(40, 50, 30)).fg(if *focused{
+                    //Color::Rgb(100, 110, 40)
+                //} else {
+                    //Color::Rgb(70, 80, 50)
+                //}))),
             CustomWidget::new(|to:[u16;2]|Ok(Some(to.clip_h(1))), move|to: &mut TuiOutput|{
                 //let playhead_inactive = Style::default().fg(Color::Rgb(255,255,255)).bg(Color::Rgb(40,50,30));
                 //let playhead_active   = playhead_inactive.clone().yellow().bold().not_dim();
@@ -214,7 +213,7 @@ impl PhraseViewMode {
         buffer
     }
     /// Draw a subsection of the [BigBuffer] onto a regular ratatui [Buffer].
-    fn blit_notes (
+    fn render_notes (
         &self,
         target:     &mut TuiOutput,
         source:     &BigBuffer,
@@ -228,6 +227,9 @@ impl PhraseViewMode {
                 let [x0, y0, w, h] = area.xywh();
                 for (x, target_x) in (x0..x0+w).enumerate() {
                     for (y, target_y) in (y0..y0+h).enumerate() {
+                        if y > note_hi {
+                            break
+                        }
                         let source_x = time_start + x;
                         let source_y = note_hi - y;
                         // TODO: enable loop rollover:
@@ -245,7 +247,7 @@ impl PhraseViewMode {
             _ => unimplemented!()
         }
     }
-    fn blit_keys (&self, to: &mut TuiOutput, note_hi: usize, note_lo: usize) {
+    fn render_keys (&self, to: &mut TuiOutput, note_hi: usize, note_lo: usize) {
         let style = Some(Style::default().fg(Color::Rgb(192, 192, 192)).bg(Color::Rgb(0, 0, 0)));
         match self {
             Self::PianoHorizontal { .. } => {
@@ -271,7 +273,7 @@ impl PhraseViewMode {
             _ => unimplemented!()
         }
     }
-    fn blit_cursor (
+    fn render_cursor (
         &self,
         to: &mut TuiOutput,
         time_point: usize,

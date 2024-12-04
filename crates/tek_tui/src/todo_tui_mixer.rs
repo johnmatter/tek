@@ -97,7 +97,7 @@ pub struct TrackView<'a, E: Engine> {
 
 impl<'a> Widget for TrackView<'a, Tui> {
     type Engine = Tui;
-    fn layout (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
+    fn min_size (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut TuiOutput) -> Usually<()> {

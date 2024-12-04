@@ -318,7 +318,7 @@ impl Sample {
 
 impl Widget for SamplerView<Tui> {
     type Engine = Tui;
-    fn layout (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
+    fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
     fn render (&self, to: &mut TuiOutput) -> Usually<()> {
@@ -373,7 +373,7 @@ fn draw_sample (
 
 impl Widget for AddSampleModal {
     type Engine = Tui;
-    fn layout (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
+    fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
         //Align::Center(()).layout(to)
     }

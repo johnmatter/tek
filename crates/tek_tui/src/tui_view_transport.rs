@@ -2,8 +2,8 @@ use crate::*;
 
 impl Widget for TransportTui {
     type Engine = Tui;
-    fn layout (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
-        TransportView::from(self).layout(to)
+    fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
+        TransportView::from(self).min_size(to)
     }
     fn render (&self, to: &mut TuiOutput) -> Usually<()> {
         TransportView::from(self).render(to)

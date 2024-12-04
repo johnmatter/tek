@@ -51,7 +51,7 @@ pub trait Widget: Send + Sync {
     /// Engine for which this component is implemented
     type Engine: Engine;
     /// Minimum size to use
-    fn layout (&self, to: <Self::Engine as Engine>::Size)
+    fn min_size (&self, to: <Self::Engine as Engine>::Size)
         -> Perhaps<<Self::Engine as Engine>::Size>
     {
         Ok(Some(to))
@@ -61,8 +61,8 @@ pub trait Widget: Send + Sync {
 }
 impl<E: Engine> Widget for &dyn Widget<Engine = E> {
     type Engine = E;
-    fn layout (&self, to: E::Size)  -> Perhaps<E::Size> {
-        (*self).layout(to)
+    fn min_size (&self, to: E::Size)  -> Perhaps<E::Size> {
+        (*self).min_size(to)
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
         (*self).render(to)
@@ -70,8 +70,8 @@ impl<E: Engine> Widget for &dyn Widget<Engine = E> {
 }
 impl<E: Engine> Widget for &mut dyn Widget<Engine = E> {
     type Engine = E;
-    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
-        (**self).layout(to)
+    fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
+        (**self).min_size(to)
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
         (**self).render(to)
@@ -79,8 +79,8 @@ impl<E: Engine> Widget for &mut dyn Widget<Engine = E> {
 }
 impl<'a, E: Engine> Widget for Box<dyn Widget<Engine = E> + 'a> {
     type Engine = E;
-    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
-        (**self).layout(to)
+    fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
+        (**self).min_size(to)
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
         (**self).render(to)
@@ -88,8 +88,8 @@ impl<'a, E: Engine> Widget for Box<dyn Widget<Engine = E> + 'a> {
 }
 impl<E: Engine, W: Widget<Engine = E>> Widget for Arc<W> {
     type Engine = E;
-    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
-        self.as_ref().layout(to)
+    fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
+        self.as_ref().min_size(to)
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
         self.as_ref().render(to)
@@ -97,8 +97,8 @@ impl<E: Engine, W: Widget<Engine = E>> Widget for Arc<W> {
 }
 impl<E: Engine, W: Widget<Engine = E>> Widget for Mutex<W> {
     type Engine = E;
-    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
-        self.lock().unwrap().layout(to)
+    fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
+        self.lock().unwrap().min_size(to)
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
         self.lock().unwrap().render(to)
@@ -106,8 +106,8 @@ impl<E: Engine, W: Widget<Engine = E>> Widget for Mutex<W> {
 }
 impl<E: Engine, W: Widget<Engine = E>> Widget for RwLock<W> {
     type Engine = E;
-    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
-        self.read().unwrap().layout(to)
+    fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
+        self.read().unwrap().min_size(to)
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
         self.read().unwrap().render(to)
@@ -115,8 +115,8 @@ impl<E: Engine, W: Widget<Engine = E>> Widget for RwLock<W> {
 }
 impl<E: Engine, W: Widget<Engine = E>> Widget for Option<W> {
     type Engine = E;
-    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
-        Ok(self.as_ref().map(|widget|widget.layout(to)).transpose()?.flatten())
+    fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
+        Ok(self.as_ref().map(|widget|widget.min_size(to)).transpose()?.flatten())
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
         self.as_ref().map(|widget|widget.render(to)).unwrap_or(Ok(()))
@@ -130,8 +130,8 @@ pub struct Either<E: Engine, A: Widget<Engine = E>, B: Widget<Engine = E>>(
 );
 impl<E: Engine, A: Widget<Engine = E>, B: Widget<Engine = E>> Widget for Either<E, A, B> {
     type Engine = E;
-    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
-        if self.0 { self.1.layout(to) } else { self.2.layout(to) }
+    fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
+        if self.0 { self.1.min_size(to) } else { self.2.min_size(to) }
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
         if self.0 { self.1.render(to) } else { self.2.render(to) }
@@ -158,7 +158,7 @@ impl<
     R: Send + Sync + Fn(&mut E::Output)->Usually<()>
 > Widget for CustomWidget<E, L, R> {
     type Engine = E;
-    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
+    fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         self.0(to)
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
@@ -173,11 +173,11 @@ pub trait Content: Send + Sync {
 /// Every struct that has [Content] is a renderable [Widget].
 impl<E: Engine, W: Content<Engine = E>> Widget for W {
     type Engine = E;
-    fn layout (&self, to: E::Size) -> Perhaps<E::Size> {
-        self.content().layout(to)
+    fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
+        self.content().min_size(to)
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
-        match self.layout(to.area().wh().into())? {
+        match self.min_size(to.area().wh().into())? {
             Some(wh) => to.render_in(to.area().clip(wh).into(), &self.content()),
             None => Ok(())
         }

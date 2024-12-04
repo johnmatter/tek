@@ -24,7 +24,7 @@ struct TestArea(u16, u16);
 
 impl Widget for TestArea {
     type Engine = TestEngine;
-    fn layout (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
+    fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         Ok(Some([to[0], to[1], self.0, self.1]))
     }
     fn render (&self, to: &mut Self::Engine) -> Perhaps<[u16;4]> {
