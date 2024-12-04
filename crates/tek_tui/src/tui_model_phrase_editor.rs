@@ -22,7 +22,6 @@ pub struct PhraseEditorModel {
 
     pub(crate) time_start: AtomicUsize,
     pub(crate) time_point: AtomicUsize,
-    pub(crate) time_clamp: AtomicUsize,
     pub(crate) time_scale: AtomicUsize,
 
     pub(crate) edit_mode: PhraseEditMode,
@@ -36,10 +35,9 @@ impl std::fmt::Debug for PhraseEditorModel {
                 self.note_lo.load(Ordering::Relaxed),
                 self.note_point.load(Ordering::Relaxed),
             ))
-            .field("time_axis", &format!("{} {} {} {}",
+            .field("time_axis", &format!("{} {} {}",
                 self.time_start.load(Ordering::Relaxed),
                 self.time_point.load(Ordering::Relaxed),
-                self.time_clamp.load(Ordering::Relaxed),
                 self.time_scale.load(Ordering::Relaxed),
             ))
             .finish()
@@ -61,7 +59,6 @@ impl Default for PhraseEditorModel {
             note_point: 24.into(),
             time_start: 0.into(),
             time_point: 0.into(),
-            time_clamp: 0.into(),
             time_scale: 24.into(),
             view_mode:  PhraseViewMode::PianoHorizontal {
                 time_zoom: 24,
@@ -96,14 +93,12 @@ impl PhraseEditorModel {
     }
     /// Select which pattern to display. This pre-renders it to the buffer at full resolution.
     pub fn show_phrase (&mut self, phrase: Option<Arc<RwLock<Phrase>>>) {
-        if let Some(phrase) = phrase {
-            self.phrase = Some(phrase.clone());
-            self.time_clamp.store(phrase.read().unwrap().length, Ordering::Relaxed);
-            self.buffer = self.view_mode.draw(&*phrase.read().unwrap());
+        if phrase.is_some() {
+            self.buffer = self.view_mode.draw(&*phrase.as_ref().unwrap().read().unwrap());
+            self.phrase = phrase;
         } else {
-            self.phrase = None;
-            self.time_clamp.store(0, Ordering::Relaxed);
             self.buffer = Default::default();
+            self.phrase = None;
         }
     }
 }

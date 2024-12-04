@@ -24,15 +24,15 @@ impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
         let note_point = state.note_point.load(Ordering::Relaxed);
         let time_start = state.time_start.load(Ordering::Relaxed);
         let time_point = state.time_point.load(Ordering::Relaxed);
-        let time_scale = state.time_scale.load(Ordering::Relaxed);
+        let time_zoom  = state.view_mode.time_zoom();
         let length     = state.phrase.as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
         Some(match from.event() {
             key!(Char('`')) => ToggleDirection,
             key!(Esc)       => SetEditMode(PhraseEditMode::Scroll),
-            key!(Char('-')) => SetTimeZoom(next_note_length(time_scale)),
-            key!(Char('_')) => SetTimeZoom(next_note_length(time_scale)),
-            key!(Char('=')) => SetTimeZoom(prev_note_length(time_scale)),
-            key!(Char('+')) => SetTimeZoom(prev_note_length(time_scale)),
+            key!(Char('-')) => SetTimeZoom(next_note_length(time_zoom)),
+            key!(Char('_')) => SetTimeZoom(next_note_length(time_zoom)),
+            key!(Char('=')) => SetTimeZoom(prev_note_length(time_zoom)),
+            key!(Char('+')) => SetTimeZoom(prev_note_length(time_zoom)),
             key!(Char('a')) => AppendNote,
             key!(Char('s')) => PutNote,
             key!(Char('[')) => SetNoteLength(prev_note_length(state.note_len)),
@@ -55,8 +55,8 @@ impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
                     key!(Down)      => SetNoteCursor(note_point.saturating_sub(1)),
                     key!(PageUp)    => SetNoteCursor(note_point + 3),
                     key!(PageDown)  => SetNoteCursor(note_point.saturating_sub(3)),
-                    key!(Left)      => SetTimeCursor(time_point.saturating_sub(time_scale)),
-                    key!(Right)     => SetTimeCursor((time_point + time_scale) % length),
+                    key!(Left)      => SetTimeCursor(time_point.saturating_sub(time_zoom)),
+                    key!(Right)     => SetTimeCursor((time_point + time_zoom) % length),
                     _ => return None
                 },
             }
@@ -98,7 +98,8 @@ impl Command<PhraseEditorModel> for PhraseCommand {
                 None
             },
             SetTimeZoom(zoom)   => {
-                state.time_scale.store(zoom, Ordering::Relaxed); 
+                state.view_mode.set_time_zoom(zoom);
+                state.show_phrase(state.phrase.clone());
                 None
             },
             SetNoteScroll(note) => {
