@@ -316,7 +316,7 @@ impl Sample {
     }
 }
 
-impl Widget for SamplerView<Tui> {
+impl Render for SamplerView<Tui> {
     type Engine = Tui;
     fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
@@ -371,7 +371,7 @@ fn draw_sample (
     Ok(label1.len() + label2.len() + 4)
 }
 
-impl Widget for AddSampleModal {
+impl Render for AddSampleModal {
     type Engine = Tui;
     fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()

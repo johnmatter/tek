@@ -3,7 +3,7 @@ use crate::*;
 /// Layout for standalone arranger app.
 impl Content for ArrangerTui {
     type Engine = Tui;
-    fn content (&self) -> impl Widget<Engine = Tui> {
+    fn content (&self) -> impl Render<Engine = Tui> {
         let arranger_focused = self.arranger_focused();
         Split::down(
             1,
@@ -90,7 +90,7 @@ fn track_widths (tracks: &[ArrangerTrack]) -> Vec<(usize, usize)> {
 pub fn arranger_content_vertical (
     view: &ArrangerTui,
     factor: usize
-) -> impl Widget<Engine = Tui> + use<'_> {
+) -> impl Render<Engine = Tui> + use<'_> {
     let timebase  = view.clock().timebase();
     let current   = &view.clock().playhead;
     let tracks    = view.tracks();
@@ -107,7 +107,7 @@ pub fn arranger_content_vertical (
         let cols: &[(usize, usize)] = cols.as_ref();
         let any_size = |_|Ok(Some([0,0]));
         // column separators
-        add(&CustomWidget::new(any_size, move|to: &mut TuiOutput|{
+        add(&Widget::new(any_size, move|to: &mut TuiOutput|{
             let style = Some(Style::default().fg(sep_fg));
             Ok(for x in cols.iter().map(|col|col.1) {
                 let x = scenes_w + to.area().x() + x as u16;
@@ -115,7 +115,7 @@ pub fn arranger_content_vertical (
             })
         }))?;
         // row separators
-        add(&CustomWidget::new(any_size, move|to: &mut TuiOutput|{
+        add(&Widget::new(any_size, move|to: &mut TuiOutput|{
             Ok(for y in rows.iter().map(|row|row.1) {
                 let y = to.area().y() + (y / PPQ) as u16 + 1;
                 if y >= to.buffer.area.height { break }
@@ -213,7 +213,7 @@ pub fn arranger_content_vertical (
         // full grid with header and footer
         add(&col!(header, content))?;
         // cursor
-        add(&CustomWidget::new(any_size, move|to: &mut TuiOutput|{
+        add(&Widget::new(any_size, move|to: &mut TuiOutput|{
             let area     = to.area();
             let focused  = view.arranger_focused();
             let selected = view.selected;
@@ -276,14 +276,14 @@ pub fn arranger_content_vertical (
 
 pub fn arranger_content_horizontal (
     view: &ArrangerTui,
-) -> impl Widget<Engine = Tui> + use<'_> {
+) -> impl Render<Engine = Tui> + use<'_> {
     let focused = view.arranger_focused();
     let _tracks = view.tracks();
     lay!(
         focused.then_some(Background(TuiTheme::border_bg())),
         row!(
             // name
-            CustomWidget::new(|_|{todo!()}, |_: &mut TuiOutput|{
+            Widget::new(|_|{todo!()}, |_: &mut TuiOutput|{
                 todo!()
                 //let Self(tracks, selected) = self;
                 //let yellow = Some(Style::default().yellow().bold().not_dim());
@@ -307,7 +307,7 @@ pub fn arranger_content_horizontal (
                 //Ok(Some(area))
             }),
             // monitor
-            CustomWidget::new(|_|{todo!()}, |_: &mut TuiOutput|{
+            Widget::new(|_|{todo!()}, |_: &mut TuiOutput|{
                 todo!()
                 //let Self(tracks) = self;
                 //let mut area = to.area();
@@ -332,7 +332,7 @@ pub fn arranger_content_horizontal (
                 //Ok(Some(area))
             }),
             // record
-            CustomWidget::new(|_|{todo!()}, |_: &mut TuiOutput|{
+            Widget::new(|_|{todo!()}, |_: &mut TuiOutput|{
                 todo!()
                 //let Self(tracks) = self;
                 //let mut area = to.area();
@@ -357,7 +357,7 @@ pub fn arranger_content_horizontal (
                 //Ok(Some(area))
             }),
             // overdub
-            CustomWidget::new(|_|{todo!()}, |_: &mut TuiOutput|{
+            Widget::new(|_|{todo!()}, |_: &mut TuiOutput|{
                 todo!()
                 //let Self(tracks) = self;
                 //let mut area = to.area();
@@ -385,7 +385,7 @@ pub fn arranger_content_horizontal (
                 //Ok(Some(area))
             }),
             // erase
-            CustomWidget::new(|_|{todo!()}, |_: &mut TuiOutput|{
+            Widget::new(|_|{todo!()}, |_: &mut TuiOutput|{
                 todo!()
                 //let Self(tracks) = self;
                 //let mut area = to.area();
@@ -408,7 +408,7 @@ pub fn arranger_content_horizontal (
                 //Ok(Some(area))
             }),
             // gain
-            CustomWidget::new(|_|{todo!()}, |_: &mut TuiOutput|{
+            Widget::new(|_|{todo!()}, |_: &mut TuiOutput|{
                 todo!()
                 //let Self(tracks) = self;
                 //let mut area = to.area();
@@ -431,7 +431,7 @@ pub fn arranger_content_horizontal (
                 //Ok(Some(area))
             }),
             // scenes
-            CustomWidget::new(|_|{todo!()}, |to: &mut TuiOutput|{
+            Widget::new(|_|{todo!()}, |to: &mut TuiOutput|{
                 let [x, y, _, height] = to.area();
                 let mut x2 = 0;
                 Ok(for (scene_index, scene) in view.scenes().iter().enumerate() {

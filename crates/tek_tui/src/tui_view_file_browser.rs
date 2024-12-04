@@ -2,7 +2,7 @@ use crate::*;
 
 impl Content for FileBrowser {
     type Engine = Tui;
-    fn content (&self) -> impl Widget<Engine = Tui> {
+    fn content (&self) -> impl Render<Engine = Tui> {
         Stack::down(|add|{
             let mut i = 0;
             for (_, name) in self.dirs.iter() {

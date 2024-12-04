@@ -22,7 +22,7 @@ impl Engine for TestEngine {
 #[derive(Copy, Clone)]
 struct TestArea(u16, u16);
 
-impl Widget for TestArea {
+impl Render for TestArea {
     type Engine = TestEngine;
     fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         Ok(Some([to[0], to[1], self.0, self.1]))

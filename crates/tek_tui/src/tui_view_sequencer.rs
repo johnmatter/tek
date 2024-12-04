@@ -2,7 +2,7 @@ use crate::*;
 
 impl Content for SequencerTui {
     type Engine = Tui;
-    fn content (&self) -> impl Widget<Engine = Tui> {
+    fn content (&self) -> impl Render<Engine = Tui> {
         lay!(self.size, SequencerStatusBar::with(self, col!(
             TransportView::from(self),
             Split::right(20,
@@ -27,7 +27,7 @@ impl Content for SequencerTui {
 
 impl Content for SequencerStatusBar {
     type Engine = Tui;
-    fn content (&self) -> impl Widget<Engine = Tui> {
+    fn content (&self) -> impl Render<Engine = Tui> {
         let orange = Color::Rgb(255,128,0);
         let yellow = Color::Rgb(255,255,0);
         let black  = Color::Rgb(0,0,0);

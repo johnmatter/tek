@@ -150,7 +150,7 @@ fn query_ports(client: &Client, names: Vec<String>) -> BTreeMap<String, Port<Uno
     //}
 //}
 
-//impl<E: Engine> Widget for JackDevice<E> {
+//impl<E: Engine> Render for JackDevice<E> {
     //type Engine = E;
     //fn min_size(&self, to: E::Size) -> Perhaps<E::Size> {
         //self.state.read().unwrap().layout(to)

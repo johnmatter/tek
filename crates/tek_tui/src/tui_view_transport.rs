@@ -1,6 +1,6 @@
 use crate::*;
 
-impl Widget for TransportTui {
+impl Render for TransportTui {
     type Engine = Tui;
     fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         TransportView::from(self).min_size(to)
@@ -23,7 +23,7 @@ pub struct TransportView {
 
 impl Content for TransportView {
     type Engine = Tui;
-    fn content (&self) -> impl Widget<Engine = Tui> {
+    fn content (&self) -> impl Render<Engine = Tui> {
         let Self { state, selected, focused, bpm, sync, quant, beat, msu, } = self;
         row!(
             selected.wrap(TransportFocus::PlayPause, &Styled(

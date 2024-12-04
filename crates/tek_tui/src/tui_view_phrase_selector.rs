@@ -37,7 +37,7 @@ impl<'a> PhraseSelector<'a> {
 // TODO: Display phrases always in order of appearance
 impl<'a> Content for PhraseSelector<'a> {
     type Engine = Tui;
-    fn content (&self) -> impl Widget<Engine = Tui> {
+    fn content (&self) -> impl Render<Engine = Tui> {
         let Self { title, phrase, focused, entered } = self;
         let content = Layers::new(move|add|{
             if let Some((instant, Some(phrase))) = phrase {

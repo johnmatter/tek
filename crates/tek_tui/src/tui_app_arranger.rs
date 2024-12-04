@@ -154,7 +154,7 @@ impl StatusBar for ArrangerStatus {
 
 impl Content for ArrangerStatus {
     type Engine = Tui;
-    fn content (&self) -> impl Widget<Engine = Tui> {
+    fn content (&self) -> impl Render<Engine = Tui> {
         let label = match self {
             Self::Transport     => "TRANSPORT",
             Self::ArrangerMix   => "PROJECT",

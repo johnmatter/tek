@@ -126,7 +126,7 @@ impl<N: Coordinate> Area<N> for [N;4] {
     #[inline] fn h (&self) -> N { self[3] }
 }
 
-pub trait Layout<E: Engine>: Widget<Engine = E> + Sized {
+pub trait Layout<E: Engine>: Render<Engine = E> + Sized {
     fn align_center (self) -> Align<Self> { Align::Center(self) }
     fn align_n   (self) -> Align<Self> { Align::N(self) }
     fn align_s   (self) -> Align<Self> { Align::S(self) }
@@ -169,21 +169,21 @@ pub trait Layout<E: Engine>: Widget<Engine = E> + Sized {
     fn fill_y    (self) -> Fill<E, Self> { Fill::Y(self) }
     fn fill_xy   (self) -> Fill<E, Self> { Fill::XY(self) }
     fn debug     (self) -> DebugOverlay<E, Self> { DebugOverlay(self) }
-    fn split <W: Widget<Engine = E>> (
+    fn split <W: Render<Engine = E>> (
         self, direction: Direction, amount: E::Unit, other: W
     ) -> Split<E, Self, W> { Split::new(direction, amount, self, other) }
-    fn split_flip <W: Widget<Engine = E>> (
+    fn split_flip <W: Render<Engine = E>> (
         self, direction: Direction, amount: E::Unit, other: W
     ) -> Split<E, W, Self> { Split::new(direction, amount, other, self) }
 }
 
-impl<E: Engine, W: Widget<Engine = E>> Layout<E> for W {}
+impl<E: Engine, W: Render<Engine = E>> Layout<E> for W {}
 
-pub struct DebugOverlay<E: Engine, W: Widget<Engine = E>>(pub W);
+pub struct DebugOverlay<E: Engine, W: Render<Engine = E>>(pub W);
 
-pub enum Fill<E: Engine, W: Widget<Engine = E>> { X(W), Y(W), XY(W) }
+pub enum Fill<E: Engine, W: Render<Engine = E>> { X(W), Y(W), XY(W) }
 
-impl<E: Engine, W: Widget<Engine = E>> Fill<E, W> {
+impl<E: Engine, W: Render<Engine = E>> Fill<E, W> {
     fn inner (&self) -> &W {
         match self {
             Self::X(inner)  => &inner,
@@ -193,7 +193,7 @@ impl<E: Engine, W: Widget<Engine = E>> Fill<E, W> {
     }
 }
 
-impl<E: Engine, W: Widget<Engine = E>> Widget for Fill<E, W> {
+impl<E: Engine, W: Render<Engine = E>> Render for Fill<E, W> {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         let area = self.inner().min_size(to.into())?;
@@ -214,12 +214,12 @@ impl<E: Engine, W: Widget<Engine = E>> Widget for Fill<E, W> {
 
 pub struct Layers<
     E: Engine,
-    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Widget<Engine = E>)->Usually<()>)->Usually<()>
+    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Render<Engine = E>)->Usually<()>)->Usually<()>
 >(pub F, PhantomData<E>);
 
 impl<
     E: Engine,
-    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Widget<Engine = E>)->Usually<()>)->Usually<()>
+    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Render<Engine = E>)->Usually<()>)->Usually<()>
 > Layers<E, F> {
     #[inline]
     pub fn new (build: F) -> Self {
@@ -227,9 +227,9 @@ impl<
     }
 }
 
-impl<E: Engine, F> Widget for Layers<E, F>
+impl<E: Engine, F> Render for Layers<E, F>
 where
-    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Widget<Engine = E>)->Usually<()>)->Usually<()>
+    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Render<Engine = E>)->Usually<()>)->Usually<()>
 {
     type Engine = E;
     fn min_size (&self, area: E::Size) -> Perhaps<E::Size> {
@@ -346,7 +346,7 @@ fn align<T, N: Coordinate, R: Area<N> + From<[N;4]>> (align: &Align<T>, outer: R
     }
 }
 
-impl<E: Engine, T: Widget<Engine = E>> Widget for Align<T> {
+impl<E: Engine, T: Render<Engine = E>> Render for Align<T> {
     type Engine = E;
     fn min_size (&self, outer_area: E::Size) -> Perhaps<E::Size> {
         self.inner().min_size(outer_area)
@@ -380,7 +380,7 @@ impl<N: Coordinate, T> Fixed<N, T> {
         match self { Self::X(_, i) => i, Self::Y(_, i) => i, Self::XY(_, _, i) => i, }
     }
 }
-impl<E: Engine, T: Widget<Engine = E>> Widget for Fixed<E::Unit, T> {
+impl<E: Engine, T: Render<Engine = E>> Render for Fixed<E::Unit, T> {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         Ok(match self {
@@ -416,7 +416,7 @@ impl<N: Coordinate, T> Min<N, T> {
         match self { Self::X(_, i) => i, Self::Y(_, i) => i, Self::XY(_, _, i) => i, }
     }
 }
-impl<E: Engine, T: Widget<Engine = E>> Widget for Min<E::Unit, T> {
+impl<E: Engine, T: Render<Engine = E>> Render for Min<E::Unit, T> {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         Ok(self.inner().min_size(to)?.map(|to|match *self {
@@ -449,7 +449,7 @@ impl<N: Coordinate, T> Max<N, T> {
     }
 }
 
-impl<E: Engine, T: Widget<Engine = E>> Widget for Max<E:: Unit, T> {
+impl<E: Engine, T: Render<Engine = E>> Render for Max<E:: Unit, T> {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         Ok(self.inner().min_size(to)?.map(|to|match *self {
@@ -481,7 +481,7 @@ impl<N: Coordinate, T> Grow<N, T> {
     }
 }
 
-impl<E: Engine, T: Widget<Engine = E>> Widget for Grow<E::Unit, T> {
+impl<E: Engine, T: Render<Engine = E>> Render for Grow<E::Unit, T> {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         Ok(self.inner().min_size(to)?.map(|to|match *self {
@@ -507,13 +507,13 @@ pub enum Shrink<N: Coordinate, T> {
     XY(N, N, T),
 }
 
-impl<N: Coordinate, T: Widget> Shrink<N, T> {
+impl<N: Coordinate, T: Render> Shrink<N, T> {
     fn inner (&self) -> &T {
         match self { Self::X(_, i) => i, Self::Y(_, i) => i, Self::XY(_, _, i) => i, }
     }
 }
 
-impl<E: Engine, T: Widget<Engine = E>> Widget for Shrink<E::Unit, T> {
+impl<E: Engine, T: Render<Engine = E>> Render for Shrink<E::Unit, T> {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         Ok(self.inner().min_size(to)?.map(|to|match *self {
@@ -548,7 +548,7 @@ pub enum Inset<N: Coordinate, T> {
     XY(N, N, T),
 }
 
-impl<N: Coordinate, T: Widget> Inset<N, T> {
+impl<N: Coordinate, T: Render> Inset<N, T> {
     pub fn inner (&self) -> &T {
         match self { Self::X(_, i) => i, Self::Y(_, i) => i, Self::XY(_, _, i) => i, }
     }
@@ -564,52 +564,52 @@ pub enum Outset<N: Coordinate, T> {
     XY(N, N, T),
 }
 
-impl<N: Coordinate, T: Widget> Outset<N, T> {
+impl<N: Coordinate, T: Render> Outset<N, T> {
     pub fn inner (&self) -> &T {
         match self { Self::X(_, i) => i, Self::Y(_, i) => i, Self::XY(_, _, i) => i, }
     }
 }
 
-impl<E: Engine, T: Widget<Engine = E>> Widget for Inset<E::Unit, T> {
+impl<E: Engine, T: Render<Engine = E>> Render for Inset<E::Unit, T> {
     type Engine = E;
     fn render (&self, to: &mut E::Output) -> Usually<()> {
         match *self {
             Self::X(x, ref inner) =>
-                (inner as &dyn Widget<Engine = E>).shrink_x(x).push_x(x),
+                (inner as &dyn Render<Engine = E>).shrink_x(x).push_x(x),
             Self::Y(y, ref inner) =>
-                (inner as &dyn Widget<Engine = E>).shrink_y(y).push_y(y),
+                (inner as &dyn Render<Engine = E>).shrink_y(y).push_y(y),
             Self::XY(x, y, ref inner) =>
-                (inner as &dyn Widget<Engine = E>).shrink_xy(x, y).push_xy(x, y)
+                (inner as &dyn Render<Engine = E>).shrink_xy(x, y).push_xy(x, y)
         }.render(to)
     }
 }
 
-impl<E: Engine, T: Widget<Engine = E>> Widget for Outset<E::Unit, T> {
+impl<E: Engine, T: Render<Engine = E>> Render for Outset<E::Unit, T> {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         match *self {
             Self::X(x, ref inner) =>
-                (inner as &dyn Widget<Engine = E>).grow_x(x + x),
+                (inner as &dyn Render<Engine = E>).grow_x(x + x),
             Self::Y(y, ref inner) =>
-                (inner as &dyn Widget<Engine = E>).grow_y(y + y),
+                (inner as &dyn Render<Engine = E>).grow_y(y + y),
             Self::XY(x, y, ref inner) =>
-                (inner as &dyn Widget<Engine = E>).grow_xy(x + x, y + y),
+                (inner as &dyn Render<Engine = E>).grow_xy(x + x, y + y),
         }.min_size(to)
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
         match *self {
             Self::X(x, ref inner) =>
-                (inner as &dyn Widget<Engine = E>).push_x(x),
+                (inner as &dyn Render<Engine = E>).push_x(x),
             Self::Y(y, ref inner) =>
-                (inner as &dyn Widget<Engine = E>).push_y(y),
+                (inner as &dyn Render<Engine = E>).push_y(y),
             Self::XY(x, y, ref inner) =>
-                (inner as &dyn Widget<Engine = E>).push_xy(x, y),
+                (inner as &dyn Render<Engine = E>).push_xy(x, y),
         }.render(to)
     }
 }
 
 /// Move origin point of drawing area
-pub enum Push<N: Coordinate, T: Widget> {
+pub enum Push<N: Coordinate, T: Render> {
     /// Move origin to the right
     X(N, T),
     /// Move origin downwards
@@ -618,7 +618,7 @@ pub enum Push<N: Coordinate, T: Widget> {
     XY(N, N, T),
 }
 
-impl<N: Coordinate, T: Widget> Push<N, T> {
+impl<N: Coordinate, T: Render> Push<N, T> {
     pub fn inner (&self) -> &T {
         match self { Self::X(_, i) => i, Self::Y(_, i) => i, Self::XY(_, _, i) => i, }
     }
@@ -630,7 +630,7 @@ impl<N: Coordinate, T: Widget> Push<N, T> {
     }
 }
 
-impl<E: Engine, T: Widget<Engine = E>> Widget for Push<E::Unit, T> {
+impl<E: Engine, T: Render<Engine = E>> Render for Push<E::Unit, T> {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         self.inner().min_size(to)
@@ -647,7 +647,7 @@ impl<E: Engine, T: Widget<Engine = E>> Widget for Push<E::Unit, T> {
 }
 
 /// Move origin point of drawing area
-pub enum Pull<N: Coordinate, T: Widget> {
+pub enum Pull<N: Coordinate, T: Render> {
     /// Move origin to the right
     X(N, T),
     /// Move origin downwards
@@ -656,7 +656,7 @@ pub enum Pull<N: Coordinate, T: Widget> {
     XY(N, N, T),
 }
 
-impl<N: Coordinate, T: Widget> Pull<N, T> {
+impl<N: Coordinate, T: Render> Pull<N, T> {
     pub fn inner (&self) -> &T {
         match self { Self::X(_, i) => i, Self::Y(_, i) => i, Self::XY(_, _, i) => i, }
     }
@@ -668,7 +668,7 @@ impl<N: Coordinate, T: Widget> Pull<N, T> {
     }
 }
 
-impl<E: Engine, T: Widget<Engine = E>> Widget for Pull<E::Unit, T> {
+impl<E: Engine, T: Render<Engine = E>> Render for Pull<E::Unit, T> {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         self.inner().min_size(to)
@@ -686,12 +686,12 @@ impl<E: Engine, T: Widget<Engine = E>> Widget for Pull<E::Unit, T> {
 
 pub struct Stack<
     E: Engine,
-    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Widget<Engine = E>)->Usually<()>)->Usually<()>
+    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Render<Engine = E>)->Usually<()>)->Usually<()>
 >(pub F, pub Direction, PhantomData<E>);
 
 impl<
     E: Engine,
-    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Widget<Engine = E>)->Usually<()>)->Usually<()>
+    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Render<Engine = E>)->Usually<()>)->Usually<()>
 > Stack<E, F> {
     #[inline] pub fn new (direction: Direction, build: F) -> Self {
         Self(build, direction, Default::default())
@@ -704,9 +704,9 @@ impl<
     }
 }
 
-impl<E: Engine, F> Widget for Stack<E, F>
+impl<E: Engine, F> Render for Stack<E, F>
 where
-    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Widget<Engine = E>)->Usually<()>)->Usually<()>
+    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Render<Engine = E>)->Usually<()>)->Usually<()>
 {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
@@ -808,11 +808,11 @@ where
 }
 
 /// A binary split with fixed proportion
-pub struct Split<E: Engine, A: Widget<Engine = E>, B: Widget<Engine = E>>(
+pub struct Split<E: Engine, A: Render<Engine = E>, B: Render<Engine = E>>(
     pub Direction, pub E::Unit, A, B, PhantomData<E>
 );
 
-impl<E: Engine, A: Widget<Engine = E>, B: Widget<Engine = E>> Split<E, A, B> {
+impl<E: Engine, A: Render<Engine = E>, B: Render<Engine = E>> Split<E, A, B> {
     pub fn new (direction: Direction, proportion: E::Unit, a: A, b: B) -> Self {
         Self(direction, proportion, a, b, Default::default())
     }
@@ -830,7 +830,7 @@ impl<E: Engine, A: Widget<Engine = E>, B: Widget<Engine = E>> Split<E, A, B> {
     }
 }
 
-impl<E: Engine, A: Widget<Engine = E>, B: Widget<Engine = E>> Widget for Split<E, A, B> {
+impl<E: Engine, A: Render<Engine = E>, B: Render<Engine = E>> Render for Split<E, A, B> {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         Ok(Some(to))
@@ -876,7 +876,7 @@ impl<E: Engine> Measure<E> {
     pub fn format (&self) -> String { format!("{}x{}", self.w(), self.h()) }
 }
 
-impl<E: Engine> Widget for Measure<E> {
+impl<E: Engine> Render for Measure<E> {
     type Engine = E;
     fn min_size (&self, _: E::Size) -> Perhaps<E::Size> {
         Ok(Some([0u16.into(), 0u16.into()].into()))
@@ -891,5 +891,5 @@ impl<E: Engine> Widget for Measure<E> {
 /// A scrollable area.
 pub struct Scroll<
     E: Engine,
-    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Widget<Engine = E>)->Usually<()>)->Usually<()>
+    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Render<Engine = E>)->Usually<()>)->Usually<()>
 >(pub F, pub Direction, pub u64, PhantomData<E>);

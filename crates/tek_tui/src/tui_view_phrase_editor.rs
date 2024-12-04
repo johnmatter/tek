@@ -54,7 +54,7 @@ impl<'a, T: HasEditor> From<&'a T> for PhraseView<'a> {
 
 impl<'a> Content for PhraseView<'a> {
     type Engine = Tui;
-    fn content (&self) -> impl Widget<Engine = Tui> {
+    fn content (&self) -> impl Render<Engine = Tui> {
         let Self {
             focused,
             entered,
@@ -104,13 +104,13 @@ impl<'a> Content for PhraseView<'a> {
 
         lay!(
             row!(
-                CustomWidget::new(|to:[u16;2]|Ok(Some(to.clip_w(2))), move|to: &mut TuiOutput|{
+                Widget::new(|to:[u16;2]|Ok(Some(to.clip_w(2))), move|to: &mut TuiOutput|{
                     Ok(if to.area().h() >= 2 {
                         view_mode.render_keys(to, *note_hi, *note_lo)
                     })
                 }).fill_y(),
                 lay!(
-                    CustomWidget::new(|to|Ok(Some(to)), |to: &mut TuiOutput|{
+                    Widget::new(|to|Ok(Some(to)), |to: &mut TuiOutput|{
                         size.set_wh(to.area.w(), to.area.h() as usize - 1);
                         let draw = to.area().h() >= 2;
                         Ok(if draw {
@@ -119,7 +119,7 @@ impl<'a> Content for PhraseView<'a> {
                             )
                         })
                     }).fill_x(),
-                    CustomWidget::new(|to|Ok(Some(to)), move|to: &mut TuiOutput|{
+                    Widget::new(|to|Ok(Some(to)), move|to: &mut TuiOutput|{
                         Ok(if *focused && *entered {
                             view_mode.render_cursor(
                                 to,
@@ -137,7 +137,7 @@ impl<'a> Content for PhraseView<'a> {
                 //} else {
                     //Color::Rgb(70, 80, 50)
                 //}))),
-            CustomWidget::new(|to:[u16;2]|Ok(Some(to.clip_h(1))), move|to: &mut TuiOutput|{
+            Widget::new(|to:[u16;2]|Ok(Some(to.clip_h(1))), move|to: &mut TuiOutput|{
                 //let playhead_inactive = Style::default().fg(Color::Rgb(255,255,255)).bg(Color::Rgb(40,50,30));
                 //let playhead_active   = playhead_inactive.clone().yellow().bold().not_dim();
                 //if let Some(_) = phrase {

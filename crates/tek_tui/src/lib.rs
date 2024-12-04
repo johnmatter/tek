@@ -75,8 +75,8 @@ impl TuiTheme {
 }
 
 pub trait FocusWrap<T> {
-    fn wrap <'a, W: Widget<Engine = Tui>> (self, focus: T, content: &'a W)
-        -> impl Widget<Engine = Tui> + 'a;
+    fn wrap <'a, W: Render<Engine = Tui>> (self, focus: T, content: &'a W)
+        -> impl Render<Engine = Tui> + 'a;
 }
 
 pub fn to_focus_command (input: &TuiInput) -> Option<FocusCommand> {
@@ -139,12 +139,12 @@ pub fn to_focus_command (input: &TuiInput) -> Option<FocusCommand> {
     }
 }
 
-pub trait StatusBar: Widget<Engine = Tui> {
+pub trait StatusBar: Render<Engine = Tui> {
     type State;
     fn hotkey_fg () -> Color where Self: Sized;
     fn update (&mut self, state: &Self::State) where Self: Sized;
-    fn command (commands: &[[impl Widget<Engine = Tui>;3]])
-        -> impl Widget<Engine = Tui> + '_
+    fn command (commands: &[[impl Render<Engine = Tui>;3]])
+        -> impl Render<Engine = Tui> + '_
     where
         Self: Sized
     {
@@ -161,7 +161,7 @@ pub trait StatusBar: Widget<Engine = Tui> {
         })
     }
 
-    fn with <'a> (state: &'a Self::State, content: impl Widget<Engine=Tui>) -> impl Widget<Engine=Tui>
+    fn with <'a> (state: &'a Self::State, content: impl Render<Engine=Tui>) -> impl Render<Engine=Tui>
         where Self: Sized, &'a Self::State: Into<Self>
     {
         Split::up(1, state.into(), content)
@@ -172,9 +172,9 @@ fn content_with_menu_and_status <'a, A, S, C> (
     content:    &'a A,
     menu_bar:   &'a Option<MenuBar<Tui, S, C>>,
     status_bar: &'a Option<impl StatusBar>
-) -> impl Widget<Engine = Tui> + 'a
+) -> impl Render<Engine = Tui> + 'a
 where
-    A: Widget<Engine = Tui>,
+    A: Render<Engine = Tui>,
     S: Send + Sync + 'a,
     C: Command<S>
 {

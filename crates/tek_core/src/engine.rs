@@ -40,14 +40,14 @@ pub trait Output<E: Engine> {
     /// Mutable pointer to area
     fn area_mut (&mut self) -> &mut E::Area;
     /// Render widget in area
-    fn render_in (&mut self, area: E::Area, widget: &dyn Widget<Engine = E>) -> Usually<()>;
+    fn render_in (&mut self, area: E::Area, widget: &dyn Render<Engine = E>) -> Usually<()>;
 }
 /// Cast to dynamic pointer
-pub fn widget <E: Engine, T: Widget<Engine = E>> (w: &T) -> &dyn Widget<Engine = E> {
-    w as &dyn Widget<Engine = E>
+pub fn widget <E: Engine, T: Render<Engine = E>> (w: &T) -> &dyn Render<Engine = E> {
+    w as &dyn Render<Engine = E>
 }
 /// A renderable component
-pub trait Widget: Send + Sync {
+pub trait Render: Send + Sync {
     /// Engine for which this component is implemented
     type Engine: Engine;
     /// Minimum size to use
@@ -59,7 +59,7 @@ pub trait Widget: Send + Sync {
     /// Draw to output render target
     fn render (&self,to: &mut <Self::Engine as Engine>::Output) -> Usually<()>;
 }
-impl<E: Engine> Widget for &dyn Widget<Engine = E> {
+impl<E: Engine> Render for &dyn Render<Engine = E> {
     type Engine = E;
     fn min_size (&self, to: E::Size)  -> Perhaps<E::Size> {
         (*self).min_size(to)
@@ -68,7 +68,7 @@ impl<E: Engine> Widget for &dyn Widget<Engine = E> {
         (*self).render(to)
     }
 }
-impl<E: Engine> Widget for &mut dyn Widget<Engine = E> {
+impl<E: Engine> Render for &mut dyn Render<Engine = E> {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         (**self).min_size(to)
@@ -77,7 +77,7 @@ impl<E: Engine> Widget for &mut dyn Widget<Engine = E> {
         (**self).render(to)
     }
 }
-impl<'a, E: Engine> Widget for Box<dyn Widget<Engine = E> + 'a> {
+impl<'a, E: Engine> Render for Box<dyn Render<Engine = E> + 'a> {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         (**self).min_size(to)
@@ -86,7 +86,7 @@ impl<'a, E: Engine> Widget for Box<dyn Widget<Engine = E> + 'a> {
         (**self).render(to)
     }
 }
-impl<E: Engine, W: Widget<Engine = E>> Widget for Arc<W> {
+impl<E: Engine, W: Render<Engine = E>> Render for Arc<W> {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         self.as_ref().min_size(to)
@@ -95,7 +95,7 @@ impl<E: Engine, W: Widget<Engine = E>> Widget for Arc<W> {
         self.as_ref().render(to)
     }
 }
-impl<E: Engine, W: Widget<Engine = E>> Widget for Mutex<W> {
+impl<E: Engine, W: Render<Engine = E>> Render for Mutex<W> {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         self.lock().unwrap().min_size(to)
@@ -104,7 +104,7 @@ impl<E: Engine, W: Widget<Engine = E>> Widget for Mutex<W> {
         self.lock().unwrap().render(to)
     }
 }
-impl<E: Engine, W: Widget<Engine = E>> Widget for RwLock<W> {
+impl<E: Engine, W: Render<Engine = E>> Render for RwLock<W> {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         self.read().unwrap().min_size(to)
@@ -113,7 +113,7 @@ impl<E: Engine, W: Widget<Engine = E>> Widget for RwLock<W> {
         self.read().unwrap().render(to)
     }
 }
-impl<E: Engine, W: Widget<Engine = E>> Widget for Option<W> {
+impl<E: Engine, W: Render<Engine = E>> Render for Option<W> {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         Ok(self.as_ref().map(|widget|widget.min_size(to)).transpose()?.flatten())
@@ -123,12 +123,12 @@ impl<E: Engine, W: Widget<Engine = E>> Widget for Option<W> {
     }
 }
 /// Render either of two widgets depending on predicate
-pub struct Either<E: Engine, A: Widget<Engine = E>, B: Widget<Engine = E>>(
+pub struct Either<E: Engine, A: Render<Engine = E>, B: Render<Engine = E>>(
     pub bool,
     pub A,
     pub B,
 );
-impl<E: Engine, A: Widget<Engine = E>, B: Widget<Engine = E>> Widget for Either<E, A, B> {
+impl<E: Engine, A: Render<Engine = E>, B: Render<Engine = E>> Render for Either<E, A, B> {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         if self.0 { self.1.min_size(to) } else { self.2.min_size(to) }
@@ -137,8 +137,8 @@ impl<E: Engine, A: Widget<Engine = E>, B: Widget<Engine = E>> Widget for Either<
         if self.0 { self.1.render(to) } else { self.2.render(to) }
     }
 }
-/// A custom [Widget] defined by passing layout and render closures in place.
-pub struct CustomWidget<
+/// A custom [Render] defined by passing layout and render closures in place.
+pub struct Widget<
     E: Engine,
     L: Send + Sync + Fn(E::Size)->Perhaps<E::Size>,
     R: Send + Sync + Fn(&mut E::Output)->Usually<()>
@@ -147,7 +147,7 @@ impl<
     E: Engine,
     L: Send + Sync + Fn(E::Size)->Perhaps<E::Size>,
     R: Send + Sync + Fn(&mut E::Output)->Usually<()>
-> CustomWidget<E, L, R> {
+> Widget<E, L, R> {
     pub fn new (layout: L, render: R) -> Self {
         Self(layout, render, Default::default())
     }
@@ -156,7 +156,7 @@ impl<
     E: Engine,
     L: Send + Sync + Fn(E::Size)->Perhaps<E::Size>,
     R: Send + Sync + Fn(&mut E::Output)->Usually<()>
-> Widget for CustomWidget<E, L, R> {
+> Render for Widget<E, L, R> {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         self.0(to)
@@ -165,13 +165,13 @@ impl<
         self.1(to)
     }
 }
-/// A [Widget] that contains other [Widget]s
+/// A [Render] that contains other [Render]s
 pub trait Content: Send + Sync {
     type Engine: Engine;
-    fn content (&self) -> impl Widget<Engine = <Self as Content>::Engine>;
+    fn content (&self) -> impl Render<Engine = <Self as Content>::Engine>;
 }
-/// Every struct that has [Content] is a renderable [Widget].
-impl<E: Engine, W: Content<Engine = E>> Widget for W {
+/// Every struct that has [Content] is a renderable [Render].
+impl<E: Engine, W: Content<Engine = E>> Render for W {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         self.content().min_size(to)
@@ -221,12 +221,12 @@ impl<H, E: Engine> Handle<E> for Arc<RwLock<H>> where H: Handle<E> {
         self.write().unwrap().handle(context)
     }
 }
-/// A UI component that can render itself as a [Widget], and [Handle] input.
-pub trait Component<E: Engine>: Widget<Engine = E> + Handle<E> {}
-/// Everything that implements [Widget] and [Handle] is a [Component].
-impl<E: Engine, C: Widget<Engine = E> + Handle<E>> Component<E> for C {}
+/// A UI component that can render itself as a [Render], and [Handle] input.
+pub trait Component<E: Engine>: Render<Engine = E> + Handle<E> {}
+/// Everything that implements [Render] and [Handle] is a [Component].
+impl<E: Engine, C: Render<Engine = E> + Handle<E>> Component<E> for C {}
 /// A UI component that has [Content] and can [Handle] input.
-pub trait ContentComponent<E: Engine>: Widget<Engine = E> + Handle<E> {}
+pub trait ContentComponent<E: Engine>: Render<Engine = E> + Handle<E> {}
 /// Everything that implements [Content] and [Handle] is a [Component].
 impl<E: Engine, C: Content<Engine = E> + Handle<E>> ContentComponent<E> for C {}
 /// A component that can exit.

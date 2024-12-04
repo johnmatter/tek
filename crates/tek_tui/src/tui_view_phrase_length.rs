@@ -2,7 +2,7 @@ use crate::*;
 
 impl Content for PhraseLength {
     type Engine = Tui;
-    fn content (&self) -> impl Widget<Engine = Tui> {
+    fn content (&self) -> impl Render<Engine = Tui> {
         Layers::new(move|add|{
             match self.focus {
                 None => add(&row!(
