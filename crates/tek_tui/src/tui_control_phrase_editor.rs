@@ -111,11 +111,11 @@ impl Command<PhraseEditorModel> for PhraseCommand {
                 None
             },
             SetNoteCursor(note) => {
-                let note = 127.min(note);
+                let note  = 127.min(note);
                 let start = state.note_lo.load(Ordering::Relaxed);
                 state.note_point.store(note, Ordering::Relaxed);
                 if note < start {
-                    state.note_lo.store((note / 2) * 2, Ordering::Relaxed);
+                    state.note_lo.store(note, Ordering::Relaxed);
                 }
                 None
             },
