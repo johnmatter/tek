@@ -56,7 +56,7 @@ impl Default for PhraseEditorModel {
             size:       Measure::new(),
             edit_mode:  PhraseEditMode::Scroll,
             note_lo:    0.into(),
-            note_point: 24.into(),
+            note_point: 0.into(),
             time_start: 0.into(),
             time_point: 0.into(),
             time_scale: 24.into(),
