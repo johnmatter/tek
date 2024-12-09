@@ -33,15 +33,15 @@ winit = { version = "0.30.4", features = [ "x11" ] }
 
 [[bin]]
 name = "tek_arranger"
-path = "src/cli_arranger.rs"
+path = "src/cli/cli_arranger.rs"
 
 [[bin]]
 name = "tek_sequencer"
-path = "src/cli_sequencer.rs"
+path = "src/cli/cli_sequencer.rs"
 
 [[bin]]
 name = "tek_transport"
-path = "src/cli_transport.rs"
+path = "src/cli/cli_transport.rs"
 
 #[[bin]]
 #name = "tek_mixer"

@@ -39,7 +39,7 @@ pub(crate) use palette::{
     okhsl::*
 };
 
-pub(crate) use clap;
+pub(crate) use clap::{self, Parser};
 
 pub(crate) use crossterm::{ExecutableCommand};
 pub(crate) use crossterm::terminal::{EnterAlternateScreen, LeaveAlternateScreen, enable_raw_mode, disable_raw_mode};

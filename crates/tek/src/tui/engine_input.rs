@@ -1,8 +1,8 @@
 use crate::*;
 
 pub struct TuiInput {
-    exited: Arc<AtomicBool>,
-    event:  TuiEvent,
+    pub(crate) exited: Arc<AtomicBool>,
+    pub(crate) event:  TuiEvent,
 }
 
 #[derive(Debug, Clone)]

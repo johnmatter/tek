@@ -1,4 +1,4 @@
-use crate::*;
+include!("../lib.rs");
 
 pub fn main () -> Usually<()> {
     ArrangerCli::parse().run()
@@ -22,7 +22,7 @@ impl ArrangerCli {
     /// Run the arranger TUI from CLI arguments.
     fn run (&self) -> Usually<()> {
         Tui::run(JackClient::new("tek_arranger")?.activate_with(|jack|{
-            let mut app = tek_tui::ArrangerTui::try_from(jack)?;
+            let mut app = ArrangerTui::try_from(jack)?;
             if let Some(name) = self.name.as_ref() {
                 *app.name.write().unwrap() = name.clone();
             }

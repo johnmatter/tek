@@ -110,7 +110,7 @@ impl Tui {
         let engine  = Self {
             exited:  Arc::new(AtomicBool::new(false)),
             buffer:  Buffer::empty(area),
-            area:    area.xywh(),
+            area:    [area.x, area.y, area.width, area.height],
             backend,
         };
         let engine = Arc::new(RwLock::new(engine));
@@ -167,7 +167,10 @@ impl Tui {
                     buffer.resize(size);
                     buffer.reset();
                 }
-                let mut output = TuiOutput { buffer, area: size.xywh() };
+                let mut output = TuiOutput {
+                    buffer,
+                    area: [size.x, size.y, size.width, size.height]
+                };
                 state.render(&mut output).expect("render failed");
                 buffer = engine.write().unwrap().flip(output.buffer, size);
             }
