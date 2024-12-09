@@ -123,13 +123,13 @@ render!(|self: PhraseView<'a>|{
         add(&Tui::fill_xy(Tui::at_se(Tui::pull_x(1, Tui::fg(title_color, lower_right)))))?;
         Ok(())
     });
-    let content = Tui::bg(Color::Rgb(40, 50, 30), Tui::fill_x(Tui::to_east(
+    let content = Tui::bg(Color::Rgb(40, 50, 30), Tui::fill_x(row!([
         Tui::push_y(1, Tui::fill_y(Widget::new(|to:[u16;2]|Ok(Some(to.clip_w(2))), keys))),
         Tui::fill_x(lay!([
             Tui::push_y(1, Tui::fill_x(Widget::new(|to|Ok(Some(to)), notes))),
             Tui::push_y(1, Widget::new(|to|Ok(Some(to)), cursor))
         ])),
-    )));
+    ])));
     lay!([
         indicators,
         content

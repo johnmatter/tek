@@ -90,8 +90,14 @@ render!(|self: SequencerTui|{
     //col_up!([
         //Tui::max_y(2, SequencerStatusBar::from(self)),
         col!([
-            WorldClock::from(self),
-            PlayClock::from(self),
+            lay!([
+                Tui::fill_x(Lozenge(Style::default())),
+                Tui::outset_xy(1, 1, row!([
+                    WorldClock::from(self),
+                    " ",
+                    PlayClock::from(self),
+                ]))
+            ]),
             Tui::min_y(20, row!([
                 Tui::min_x(20, col!([
                     Tui::fixed_y(4, PhraseSelector::play_phrase(
