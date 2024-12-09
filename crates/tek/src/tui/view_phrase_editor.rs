@@ -63,31 +63,6 @@ render!(|self: PhraseView<'a>|{
         //now: _, 
         ..
     } = self;
-    let upper_left = format!(
-        "╭{note_hi} {note_hi_name} {}",
-        phrase.as_ref().map(|p|p.read().unwrap().name.clone()).unwrap_or(String::new())
-    );
-    let lower_left = format!(
-        "╰{note_lo} {note_lo_name}"
-    );
-    let mut lower_right = format!(
-        " {} ", size.format()
-    );
-    if *focused && *entered {
-        lower_right = format!("Note: {} ({}) {} {lower_right}",
-            note_point, to_note_name(*note_point), pulses_to_name(*note_len)
-        );
-    }
-    let mut upper_right = format!(
-        "[{}]",
-        if *entered {"■"} else {" "}
-    );
-    if let Some(phrase) = phrase {
-        upper_right = format!("Time: {}/{} {} {upper_right}",
-            time_point, phrase.read().unwrap().length, pulses_to_name(view_mode.time_zoom()),
-        )
-    };
-    let title_color = if *focused{Color::Rgb(150, 160, 90)}else{Color::Rgb(120, 130, 100)};
     // is it r6d that `to` is the receiver?
     let keys = move|to: &mut TuiOutput|{
         Ok(if to.area().h() >= 2 { view_mode.render_keys(to, *note_hi, *note_lo) })
@@ -124,7 +99,24 @@ render!(|self: PhraseView<'a>|{
         ////}
         //Ok(())
     //};
-    let indicators = lay!(|add|{
+    let indicators = lay!(move|add|{
+        let title_color = if *focused{Color::Rgb(150, 160, 90)}else{Color::Rgb(120, 130, 100)};
+        let upper_left = format!("╭{note_hi} {note_hi_name} {}",
+            phrase.as_ref().map(|p|p.read().unwrap().name.clone()).unwrap_or(String::new())
+        );
+        let lower_left = format!("╰{note_lo} {note_lo_name}");
+        let mut lower_right = format!(" {} ", size.format());
+        if *focused && *entered {
+            lower_right = format!("Note: {} ({}) {} {lower_right}",
+                note_point, to_note_name(*note_point), pulses_to_name(*note_len)
+            );
+        }
+        let mut upper_right = format!("[{}]", if *entered {"■"} else {" "});
+        if let Some(phrase) = phrase {
+            upper_right = format!("Time: {}/{} {} {upper_right}",
+                time_point, phrase.read().unwrap().length, pulses_to_name(view_mode.time_zoom()),
+            )
+        };
         add(&Tui::at_nw(Tui::fg(title_color, upper_left)))?;
         add(&Tui::at_sw(Tui::fg(title_color, lower_left)))?;
         add(&Tui::fill_xy(Tui::at_ne(Tui::pull_x(1, Tui::fg(title_color, upper_right)))))?;
@@ -133,12 +125,15 @@ render!(|self: PhraseView<'a>|{
     });
     let content = Tui::bg(Color::Rgb(40, 50, 30), Tui::fill_x(Tui::to_east(
         Tui::push_y(1, Tui::fill_y(Widget::new(|to:[u16;2]|Ok(Some(to.clip_w(2))), keys))),
-        Tui::fill_x(lay!(
+        Tui::fill_x(lay!([
             Tui::push_y(1, Tui::fill_x(Widget::new(|to|Ok(Some(to)), notes))),
             Tui::push_y(1, Widget::new(|to|Ok(Some(to)), cursor))
-        )),
+        ])),
     )));
-    lay!(indicators, content)
+    lay!([
+        indicators,
+        content
+    ])
 });
 
 #[derive(Copy, Clone, Debug)]

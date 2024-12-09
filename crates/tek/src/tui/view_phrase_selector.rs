@@ -42,7 +42,7 @@ render!(|self:PhraseSelector<'a>|{
             let Phrase { ref name, color, length, .. } = *phrase.read().unwrap();
             let length = PhraseLength::new(length, None);
             let length = Tui::fill_x(Tui::at_e(length));
-            let row1   = Tui::fill_x(lay!(Tui::fill_x(Tui::at_w(format!(" "))), length));
+            let row1   = Tui::fill_x(lay!([Tui::fill_x(Tui::at_w(format!(" "))), length]));
             let row2   = format!(" {name}");
             let row2   = Tui::bold(true, row2);
             add(&Tui::bg(color.base.rgb, Tui::fill_x(Tui::to_south(row1, row2))))?;

@@ -1,8 +1,15 @@
 use crate::*;
 
 #[macro_export] macro_rules! lay {
-    ($(move)*|$add:ident|$expr:expr) => { Layers::new($(move)*|$add|$expr) };
-    ($($expr:expr),* $(,)?) => { Layers::new(move|add|{ $(add(&$expr)?;)* Ok(()) }) }
+    ([$($expr:expr),* $(,)?]) => {
+        Layers::new(move|add|{ $(add(&$expr)?;)* Ok(()) })
+    };
+    (![$($expr:expr),* $(,)?]) => {
+        Layers::new(|add|{ $(add(&$expr)?;)* Ok(()) })
+    };
+    ($expr:expr) => {
+        Layers::new($expr)
+    };
 }
 
 pub struct Layers<

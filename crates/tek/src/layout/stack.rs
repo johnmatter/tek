@@ -1,21 +1,22 @@
 use crate::*;
 
 #[macro_export] macro_rules! col {
-    ($($move:ident)?|$add:ident|$expr:expr) => {
-        Stack::down($(move)?|$add|$expr)
-    };
-    ($pat:pat in $collection:expr => $item:expr) => {
-        Stack::down(move |add|{
-            for $pat in $collection { add(&$item)?; }
-            Ok(())
-        })
-    };
-    ($($expr:expr),* $(,)?) => {
+    ([$($expr:expr),* $(,)?]) => {
         Stack::down(move|add|{ $(add(&$expr)?;)* Ok(()) })
     };
+    (![$($expr:expr),* $(,)?]) => {
+        Stack::down(|add|{ $(add(&$expr)?;)* Ok(()) })
+    };
+    ($expr:expr) => {
+        Stack::down($expr)
+    };
+    ($pat:pat in $collection:expr => $item:expr) => {
+        Stack::down(move|add|{ for $pat in $collection { add(&$item)?; } Ok(()) })
+    };
 }
+
 #[macro_export] macro_rules! col_up {
-    ($($move:ident)?|$add:ident|$expr:expr) => {
+    ($(move)?|$add:ident|$expr:expr) => {
         Stack::up($(move)?|$add|$expr)
     };
     ($pat:pat in $collection:expr => $item:expr) => {
@@ -24,17 +25,23 @@ use crate::*;
             Ok(())
         })
     };
-    ($($expr:expr),* $(,)?) => { Stack::up(move|add|{ $(add(&$expr)?;)* Ok(()) }) };
+    ($($expr:expr),* $(,)?) => {
+        Stack::up(move|add|{ $(add(&$expr)?;)* Ok(()) })
+    };
 }
+
 #[macro_export] macro_rules! row {
-    ($($move:ident)?|$add:ident|$expr:expr) => {
-        Stack::right($(move)?|$add|$expr)
+    ([$($expr:expr),* $(,)?]) => {
+        Stack::right(move|add|{ $(add(&$expr)?;)* Ok(()) })
+    };
+    (![$($expr:expr),* $(,)?]) => {
+        Stack::right(|add|{ $(add(&$expr)?;)* Ok(()) })
+    };
+    ($expr:expr) => {
+        Stack::right($expr)
     };
     ($pat:pat in $collection:expr => $item:expr) => {
-        Stack::right(move |add|{ for $pat in $collection { add(&$item)?; } Ok(()) })
-    };
-    ($($expr:expr),* $(,)?) => {
-        Stack::right(move|add|{ $(add(&$expr)?;)* Ok(()) })
+        Stack::right(move|add|{ for $pat in $collection { add(&$item)?; } Ok(()) })
     };
 }
 

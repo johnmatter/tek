@@ -138,6 +138,15 @@ pub fn buffer_update (buf: &mut Buffer, area: [u16;4], callback: &impl Fn(&mut C
     }
 }
 
+impl Render<Tui> for () {
+    fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> {
+        Ok(None)
+    }
+    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
+        Ok(())
+    }
+}
+
 impl Render<Tui> for &str {
     fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> {
         // TODO: line breaks

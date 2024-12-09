@@ -8,7 +8,7 @@ render!(|self: ArrangerTui|{
         Tui::to_south(
             self.splits[0],
             Tui::to_south(
-                lay!(
+                lay!([
                     Layers::new(move |add|{
                         match self.mode {
                             ArrangerMode::Horizontal =>
@@ -30,7 +30,7 @@ render!(|self: ArrangerTui|{
                     }))
                         .fg(TuiTheme::title_fg(arranger_focused))
                         .push_x(1),
-                ),
+                ]),
                 Split::right(
                     self.splits[1],
                     PhraseListView::from(self),
@@ -85,6 +85,14 @@ fn track_widths (tracks: &[ArrangerTrack]) -> Vec<(usize, usize)> {
     widths
 }
 
+fn any_size <E: Engine> (_: E::Size) -> Perhaps<E::Size>{
+    Ok(Some([0.into(),0.into()].into()))
+}
+
+fn custom_render <F: Fn(&mut TuiOutput)->Usually<()>+Send+Sync> (render: F) -> impl Render<Tui> {
+    Widget::new(|_|Ok(Some([0u16,0u16].into())), render)
+}
+
 pub fn arranger_content_vertical (
     view: &ArrangerTui,
     factor: usize
@@ -100,9 +108,8 @@ pub fn arranger_content_vertical (
     let sep_fg    = TuiTheme::separator_fg(false);
     let header_h  = 3u16;//5u16;
     let scenes_w  = 3 + ArrangerScene::longest_name(scenes) as u16; // x of 1st track
-    let rows: &[(usize, usize)] = rows.as_ref();
-    let cols: &[(usize, usize)] = cols.as_ref();
-    let any_size = |_|Ok(Some([0,0]));
+    //let rows: &[(usize, usize)] = rows_.as_ref();
+    //let cols: &[(usize, usize)] = cols_.as_ref();
 
     // track titles
     let header = row!((track, w) in tracks.iter().zip(cols.iter().map(|col|col.0)) => {
@@ -135,12 +142,12 @@ pub fn arranger_content_vertical (
         }).unwrap_or(String::from("▎"));
         let timer = Tui::to_south(until_next, elapsed);
         // name of active MIDI input
-        let input = format!("▎>{}", track.player.midi_ins().get(0)
+        let _input = format!("▎>{}", track.player.midi_ins().get(0)
             .map(|port|port.short_name())
             .transpose()?
             .unwrap_or("(none)".into()));
         // name of active MIDI output
-        let output = format!("▎<{}", track.player.midi_outs().get(0)
+        let _output = format!("▎<{}", track.player.midi_outs().get(0)
             .map(|port|port.short_name())
             .transpose()?
             .unwrap_or("(none)".into()));
@@ -189,92 +196,143 @@ pub fn arranger_content_vertical (
             )
         }));
 
-    let arrangement = Tui::bg(bg.rgb, lay!(move|add|{
-        // column separators
-        add(&Widget::new(any_size, move|to: &mut TuiOutput|{
-            let style = Some(Style::default().fg(sep_fg));
-            Ok(for x in cols.iter().map(|col|col.1) {
-                let x = scenes_w + to.area().x() + x as u16;
-                for y in to.area().y()..to.area().y2() { to.blit(&"▎", x, y, style); }
-            })
-        }))?;
-        // row separators
-        add(&Widget::new(any_size, move|to: &mut TuiOutput|{
-            Ok(for y in rows.iter().map(|row|row.1) {
-                let y = to.area().y() + (y / PPQ) as u16 + 1;
-                if y >= to.buffer.area.height { break }
-                for x in to.area().x()..to.area().x2().saturating_sub(2) {
-                    if x < to.buffer.area.x && y < to.buffer.area.y {
-                        let cell = to.buffer.get_mut(x, y);
-                        cell.modifier = Modifier::UNDERLINED;
-                        cell.underline_color = sep_fg;
-                    }
-                }
-            })
-        }))?;
-        // full grid with header and footer
-        add(&Tui::to_south(header, content))?;
-        // cursor
-        add(&Widget::new(any_size, move|to: &mut TuiOutput|{
-            let area     = to.area();
-            let focused  = view.arranger_focused();
-            let selected = view.selected;
-            let get_track_area = |t: usize| [
-                scenes_w + area.x() + cols[t].1 as u16, area.y(),
-                cols[t].0 as u16, area.h(),
-            ];
-            let get_scene_area = |s: usize| [
-                area.x(), header_h + area.y() + (rows[s].1 / PPQ) as u16,
-                area.w(), (rows[s].0 / PPQ) as u16
-            ];
-            let get_clip_area = |t: usize, s: usize| [
-                scenes_w + area.x() + cols[t].1 as u16,
-                header_h + area.y() + (rows[s].1/PPQ) as u16,
-                cols[t].0 as u16,
-                (rows[s].0 / PPQ) as u16
-            ];
-            let mut track_area: Option<[u16;4]> = None;
-            let mut scene_area: Option<[u16;4]> = None;
-            let mut clip_area:  Option<[u16;4]> = None;
-            let area = match selected {
-                ArrangerSelection::Mix => area,
-                ArrangerSelection::Track(t) => {
-                    track_area = Some(get_track_area(t));
-                    area
-                },
-                ArrangerSelection::Scene(s) => {
-                    scene_area = Some(get_scene_area(s));
-                    area
-                },
-                ArrangerSelection::Clip(t, s) => {
-                    track_area = Some(get_track_area(t));
-                    scene_area = Some(get_scene_area(s));
-                    clip_area  = Some(get_clip_area(t, s));
-                    area
-                },
-            };
-            let bg = TuiTheme::border_bg();
-            if let Some([x, y, width, height]) = track_area {
-                to.fill_fg([x,         y, 1, height], bg);
-                to.fill_fg([x + width, y, 1, height], bg);
-            }
-            if let Some([_, y, _, height]) = scene_area {
-                to.fill_ul([area.x(), y - 1,          area.w(), 1], bg);
-                to.fill_ul([area.x(), y + height - 1, area.w(), 1], bg);
-            }
-            Ok(if focused {
-                to.render_in(if let Some(clip_area) = clip_area { clip_area }
-                else if let Some(track_area) = track_area { track_area.clip_h(header_h) }
-                else if let Some(scene_area) = scene_area { scene_area.clip_w(scenes_w) }
-                else { area.clip_w(scenes_w).clip_h(header_h) }, &CORNERS)?
-            })
-        }))
-    }));
     let color = TuiTheme::title_fg(view.arranger_focused());
-    let size  = format!("{}x{}", view.size.w(), view.size.h());
-    let lower_right = Tui::at_se(Tui::fill_xy(Tui::pull_x(1, Tui::fg(color, size))));
-    lay!(arrangement, lower_right)
+    lay!([
+        Tui::bg(bg.rgb, lay!(![
+            ArrangerVerticalColumnSeparator::from(view),
+            ArrangerVerticalRowSeparator::from((view, factor)),
+            col!(![header, content]),
+            ArrangerCursor::from((view, factor)),
+        ])),
+        Tui::at_se(Tui::fill_xy(Tui::pull_x(1, Tui::fg(color, format!("{}x{}", view.size.w(), view.size.h()))))),
+    ])
 }
+
+struct ArrangerVerticalColumnSeparator {
+    cols: Vec<(usize, usize)>,
+    scenes_w: u16,
+    sep_fg: Color,
+}
+impl From<&ArrangerTui> for ArrangerVerticalColumnSeparator {
+    fn from (state: &ArrangerTui) -> Self {
+        Self {
+            cols:     track_widths(state.tracks()),
+            scenes_w: 3 + ArrangerScene::longest_name(state.scenes()) as u16,
+            sep_fg:   TuiTheme::separator_fg(false),
+        }
+    }
+}
+render!(|self: ArrangerVerticalColumnSeparator|custom_render(move|to: &mut TuiOutput|{
+    let style = Some(Style::default().fg(self.sep_fg));
+    Ok(for x in self.cols.iter().map(|col|col.1) {
+        let x = self.scenes_w + to.area().x() + x as u16;
+        for y in to.area().y()..to.area().y2() {
+            to.blit(&"▎", x, y, style);
+        }
+    })
+}));
+
+struct ArrangerVerticalRowSeparator {
+    rows: Vec<(usize, usize)>,
+    sep_fg: Color,
+}
+impl From<(&ArrangerTui, usize)> for ArrangerVerticalRowSeparator {
+    fn from ((state, factor): (&ArrangerTui, usize)) -> Self {
+        Self {
+            rows:    ArrangerScene::ppqs(state.scenes(), factor),
+            sep_fg:  TuiTheme::separator_fg(false),
+        }
+    }
+}
+
+render!(|self: ArrangerVerticalRowSeparator|custom_render(move|to: &mut TuiOutput|{
+    Ok(for y in self.rows.iter().map(|row|row.1) {
+        let y = to.area().y() + (y / PPQ) as u16 + 1;
+        if y >= to.buffer.area.height { break }
+        for x in to.area().x()..to.area().x2().saturating_sub(2) {
+            if x < to.buffer.area.x && y < to.buffer.area.y {
+                let cell = to.buffer.get_mut(x, y);
+                cell.modifier = Modifier::UNDERLINED;
+                cell.underline_color = self.sep_fg;
+            }
+        }
+    })
+}));
+
+struct ArrangerCursor {
+    cols:     Vec<(usize, usize)>,
+    rows:     Vec<(usize, usize)>,
+    focused:  bool,
+    selected: ArrangerSelection,
+    scenes_w: u16,
+    header_h: u16,
+}
+impl From<(&ArrangerTui, usize)> for ArrangerCursor {
+    fn from ((state, factor): (&ArrangerTui, usize)) -> Self {
+        Self {
+            cols:     track_widths(state.tracks()),
+            rows:     ArrangerScene::ppqs(state.scenes(), factor),
+            focused:  state.arranger_focused(),
+            selected: state.selected,
+            scenes_w: 3 + ArrangerScene::longest_name(state.scenes()) as u16,
+            header_h: 3,
+        }
+    }
+}
+render!(|self: ArrangerCursor|custom_render(move|to: &mut TuiOutput|{
+    let area     = to.area();
+    let focused  = self.focused;
+    let selected = self.selected;
+    let get_track_area = |t: usize| [
+        self.scenes_w + area.x() + self.cols[t].1 as u16, area.y(),
+        self.cols[t].0 as u16, area.h(),
+    ];
+    let get_scene_area = |s: usize| [
+        area.x(), self.header_h + area.y() + (self.rows[s].1 / PPQ) as u16,
+        area.w(), (self.rows[s].0 / PPQ) as u16
+    ];
+    let get_clip_area = |t: usize, s: usize| [
+        self.scenes_w + area.x() + self.cols[t].1 as u16,
+        self.header_h + area.y() + (self.rows[s].1/PPQ) as u16,
+        self.cols[t].0 as u16,
+        (self.rows[s].0 / PPQ) as u16
+    ];
+    let mut track_area: Option<[u16;4]> = None;
+    let mut scene_area: Option<[u16;4]> = None;
+    let mut clip_area:  Option<[u16;4]> = None;
+    let area = match selected {
+        ArrangerSelection::Mix => area,
+        ArrangerSelection::Track(t) => {
+            track_area = Some(get_track_area(t));
+            area
+        },
+        ArrangerSelection::Scene(s) => {
+            scene_area = Some(get_scene_area(s));
+            area
+        },
+        ArrangerSelection::Clip(t, s) => {
+            track_area = Some(get_track_area(t));
+            scene_area = Some(get_scene_area(s));
+            clip_area  = Some(get_clip_area(t, s));
+            area
+        },
+    };
+    let bg = TuiTheme::border_bg();
+    if let Some([x, y, width, height]) = track_area {
+        to.fill_fg([x,         y, 1, height], bg);
+        to.fill_fg([x + width, y, 1, height], bg);
+    }
+    if let Some([_, y, _, height]) = scene_area {
+        to.fill_ul([area.x(), y - 1,          area.w(), 1], bg);
+        to.fill_ul([area.x(), y + height - 1, area.w(), 1], bg);
+    }
+    Ok(if focused {
+        to.render_in(if let Some(clip_area) = clip_area { clip_area }
+        else if let Some(track_area) = track_area { track_area.clip_h(self.header_h) }
+        else if let Some(scene_area) = scene_area { scene_area.clip_w(self.scenes_w) }
+        else { area.clip_w(self.scenes_w).clip_h(self.header_h) }, &CORNERS)?
+    })
+}));
 
 pub fn arranger_content_horizontal (
     view: &ArrangerTui,

@@ -11,7 +11,7 @@ pub trait StatusBar: Render<Tui> {
     {
         let hotkey_fg = Self::hotkey_fg();
         row!([a, b, c] in commands.iter() => {
-            row!(a, Tui::fg(hotkey_fg, Tui::bold(true, b)), c)
+            row!([a, Tui::fg(hotkey_fg, Tui::bold(true, b)), c])
         })
         //Tui::reduce(commands.iter(), |prev, [a, b, c]|
             //Tui::to_east(prev,
