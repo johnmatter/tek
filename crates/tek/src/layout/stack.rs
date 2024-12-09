@@ -16,17 +16,17 @@ use crate::*;
 }
 
 #[macro_export] macro_rules! col_up {
-    ($(move)?|$add:ident|$expr:expr) => {
-        Stack::up($(move)?|$add|$expr)
+    ([$($expr:expr),* $(,)?]) => {
+        Stack::up(move|add|{ $(add(&$expr)?;)* Ok(()) })
+    };
+    (![$($expr:expr),* $(,)?]) => {
+        Stack::up(|add|{ $(add(&$expr)?;)* Ok(()) })
+    };
+    ($expr:expr) => {
+        Stack::up(expr)
     };
     ($pat:pat in $collection:expr => $item:expr) => {
-        Stack::up(move |add|{
-            for $pat in $collection { add(&$item)?; }
-            Ok(())
-        })
-    };
-    ($($expr:expr),* $(,)?) => {
-        Stack::up(move|add|{ $(add(&$expr)?;)* Ok(()) })
+        Stack::up(move |add|{ for $pat in $collection { add(&$item)?; } Ok(()) })
     };
 }
 
