@@ -51,16 +51,11 @@ render!(|self: SequencerStatusBar|{
         Tui::bg(
             light,
             Tui::reduce(
+                self.help.iter(),
                 |(prefix, hotkey, suffix)|Tui::reduce(
                     Tui::to_east,
-                    [
-                        widget(&" "),
-                        widget(*prefix),
-                        widget(TuiStyle::fg(*hotkey, yellow)),
-                        widget(*suffix)
-                    ]
+                    [widget(&" "), widget(*prefix), widget(Tui::fg(yellow, *hotkey)), widget(*suffix)]
                 ),
-                self.help
             )
         )
     );

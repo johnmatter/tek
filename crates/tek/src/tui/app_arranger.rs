@@ -169,7 +169,7 @@ render!(|self: ArrangerStatus|{
 
     let mode_bg = TuiTheme::mode_bg();
     let mode_fg = TuiTheme::mode_fg();
-    let mode    = TuiStyle::bold(format!(" {label} "), true).bg(mode_bg).fg(mode_fg);
+    let mode    = Tui::fg(mode_fg, Tui::bg(mode_bg, Tui::bold(true, format!(" {label} "))));
 
     let commands = match self {
         Self::ArrangerMix => Self::command(&[

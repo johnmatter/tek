@@ -28,7 +28,7 @@ render!(|self: TransportView|{
         *state == Some(TransportState::Rolling),
         Tui::to_south(
             Tui::to_east("│",
-            Tui::to_east(TuiStyle::fg("▶ PLAYING", Color::Rgb(0, 255, 0)),
+            Tui::to_east(Tui::fg(Color::Rgb(0, 255, 0), "▶ PLAYING"),
             Tui::to_east("│0 (0)",
             Tui::to_east("│00m00s000u", "│00B 0b 00/00")))),
 

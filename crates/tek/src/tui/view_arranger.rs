@@ -154,45 +154,44 @@ pub fn arranger_content_vertical (
         }
     );
 
-    let content = Tui::fixed_y((view.size.h() as u16).saturating_sub(header_h), Tui::reduce(
-        scenes.iter().zip(rows.iter().map(|row|row.0)),
-        |(scene, pulses)| {
-            let height = 1.max((pulses / PPQ) as u16);
-            let playing = scene.is_playing(tracks);
-            Tui::fixed_y(
-                height,
+    let height = (view.size.h() as u16).saturating_sub(header_h);
+    let scene_rows = scenes.iter().zip(rows.iter().map(|row|row.0));
+    let content = Tui::fixed_y(height, Tui::reduce(scene_rows, |prev, (scene, pulses)| {
+        let height = 1.max((pulses / PPQ) as u16);
+        let playing = scene.is_playing(tracks);
+        Tui::fixed_y(
+            height,
+            Tui::to_east(
                 Tui::to_east(
-                    Tui::to_east(
-                        if playing { "▶ " } else { "  " },
-                        Tui::bold(true, scene.name.read().unwrap().as_str())
-                    ),
-                    Tui::iter(
-                        cols.iter().map(|col|col.0).enumerate(),
-                        |(track, w)|Tui::fixed_xy(w as u16, height, Layers::new(move |add|{
-                            let mut bg = clip_bg;
-                            match (tracks.get(track), scene.clips.get(track)) {
-                                (Some(track), Some(Some(phrase))) => {
-                                    let name = &(phrase as &Arc<RwLock<Phrase>>).read().unwrap().name;
-                                    let name = format!("{}", name);
-                                    let max_w = name.len().min((w as usize).saturating_sub(2));
-                                    let color = phrase.read().unwrap().color;
-                                    add(&name.as_str()[0..max_w].push_x(1).fixed_x(w as u16))?;
-                                    bg = color.dark.rgb;
-                                    if let Some((_, Some(ref playing))) = track.player.play_phrase() {
-                                        if *playing.read().unwrap() == *phrase.read().unwrap() {
-                                            bg = color.light.rgb
-                                        }
-                                    };
-                                },
-                                _ => {}
-                            };
-                            add(&Background(bg))
-                        }))
-                    )
+                    if playing { "▶ " } else { "  " },
+                    Tui::bold(true, scene.name.read().unwrap().as_str())
+                ),
+                Tui::iter(
+                    cols.iter().map(|col|col.0).enumerate(),
+                    |(track, w)|Tui::fixed_xy(w as u16, height, Layers::new(move |add|{
+                        let mut bg = clip_bg;
+                        match (tracks.get(track), scene.clips.get(track)) {
+                            (Some(track), Some(Some(phrase))) => {
+                                let name = &(phrase as &Arc<RwLock<Phrase>>).read().unwrap().name;
+                                let name = format!("{}", name);
+                                let max_w = name.len().min((w as usize).saturating_sub(2));
+                                let color = phrase.read().unwrap().color;
+                                add(&name.as_str()[0..max_w].push_x(1).fixed_x(w as u16))?;
+                                bg = color.dark.rgb;
+                                if let Some((_, Some(ref playing))) = track.player.play_phrase() {
+                                    if *playing.read().unwrap() == *phrase.read().unwrap() {
+                                        bg = color.light.rgb
+                                    }
+                                };
+                            },
+                            _ => {}
+                        };
+                        add(&Background(bg))
+                    }))
                 )
             )
-        }
-    ));
+        )
+    }));
 
     let arrangement = Layers::new(move |add|{
         // column separators

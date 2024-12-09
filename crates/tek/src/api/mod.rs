@@ -1,22 +1,14 @@
-pub(crate) use tek_core::*;
-pub(crate) use tek_core::midly::{*, live::LiveEvent, num::u7};
-pub(crate) use std::thread::JoinHandle;
-pub(crate) use std::fmt::{Debug, Formatter, Error};
-pub(crate) use tek_core::jack::{
-    Client, ProcessScope, Control, CycleTimes,
-    Port, MidiIn, MidiOut, AudioIn, AudioOut, Unowned,
-    Transport, TransportState, MidiIter, RawMidi
-};
+use crate::*;
 
 submod! {
-    api_clip
-    api_clock
-    api_color
-    api_jack
-    api_phrase
-    api_player
-    api_scene
-    api_track
+    clip
+    clock
+    color
+    jack
+    phrase
+    player
+    scene
+    track
 
     //api_mixer
     //api_channel

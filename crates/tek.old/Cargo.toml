@@ -1,0 +1,35 @@
+[package]
+name = "tek"
+edition = "2021"
+version = "0.1.0"
+
+[dependencies]
+clojure-reader = "0.1.0"
+microxdg = "0.1.2"
+
+tek_core = { path = "../tek_core" }
+#tek_sequencer = { path = "../tek_sequencer" }
+#tek_mixer = { path = "../tek_mixer" }
+#jack = "0.10"
+#crossterm = "0.27"
+#ratatui = { version = "0.26.3", features = [ "unstable-widget-ref", "underline-color" ] }
+#backtrace = "0.3.72"
+#toml = "0.8.12"
+#better-panic = "0.3.0"
+#midly = "0.5"
+
+#vst = "0.4.0"
+##vst3 = "0.1.0"
+#livi = "0.7.4"
+##atomic_enum = "0.3.0"
+#wavers = "1.4.3"
+#music-math = "0.1.1"
+#fraction = "0.15.3"
+#rlsf = "0.2.1"
+#r8brain-rs = "0.3.5"
+
+#symphonia = { version = "0.5.4", features = [ "all" ] }
+
+#dasp = { version = "0.11.0", features = [ "all" ] }
+
+#rubato = "0.15.0"

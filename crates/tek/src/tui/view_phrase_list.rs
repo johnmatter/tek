@@ -51,7 +51,7 @@ render!(|self: PhraseListView<'a>|{
                             row2 = format!("{row2}▄"); 
                         }
                     };
-                    let row2 = TuiStyle::bold(row2, true);
+                    let row2 = Tui::bold(true, row2);
                     add(&Tui::bg(color.base.rgb, Tui::fill_x(Tui::to_south(row1, row2))))?;
                     if *entered && i == *index {
                         add(&CORNERS)?;
@@ -70,7 +70,7 @@ render!(|self: PhraseListView<'a>|{
     let upper_right  = format!("({})", phrases.len());
     lay!(
         content,
-        TuiStyle::fg(upper_left.to_string(),  title_color).push_x(1).align_nw().fill_xy(),
-        TuiStyle::fg(upper_right.to_string(), title_color).pull_x(1).align_ne().fill_xy(),
+        Tui::fg(title_color, upper_left.to_string()).push_x(1).align_nw().fill_xy(),
+        Tui::fg(title_color, upper_right.to_string()).pull_x(1).align_ne().fill_xy(),
     )
 });

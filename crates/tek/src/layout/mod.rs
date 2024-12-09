@@ -1,4 +1,4 @@
-pub(crate) use tek_core::*;
+use crate::*;
 
 submod! {
     align
@@ -16,7 +16,7 @@ submod! {
     scroll
     shrink_grow
     split
-    //stack
+    stack
 }
 
 #[macro_export] macro_rules! lay {
