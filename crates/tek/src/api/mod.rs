@@ -47,7 +47,7 @@ impl JackActivate for JackClient {
                 Control::Quit
             }
         });
-        let frames = tek_core::jack::contrib::ClosureProcessHandler::new(frame as BoxedAudioHandler);
+        let frames = ClosureProcessHandler::new(frame as BoxedAudioHandler);
         let mut buffer = Self::Activating;
         std::mem::swap(&mut*client.write().unwrap(), &mut buffer);
         *client.write().unwrap() = Self::Active(Client::from(buffer).activate_async(events, frames)?);
@@ -101,7 +101,7 @@ pub trait Ports {
     }
 }
 
-fn register_ports<T: tek_core::jack::PortSpec + Copy>(
+fn register_ports<T: PortSpec + Copy>(
     client: &Client,
     names: Vec<String>,
     spec: T,

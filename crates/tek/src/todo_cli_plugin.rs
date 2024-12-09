@@ -1,4 +1,4 @@
-use tek_core::{*, clap::{self, Parser}};
+use crate::*;
 
 pub fn main () -> Usually<()> {
     PluginCli::parse().run()

@@ -1,5 +1,4 @@
-use tek_api::JackActivate;
-use crate::{*, jack::{MidiIn, MidiOut}, clap::{self, Parser}};
+use crate::*;
 
 pub fn main () -> Usually<()> {
     SequencerCli::parse().run()

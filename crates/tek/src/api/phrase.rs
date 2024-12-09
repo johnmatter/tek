@@ -1,6 +1,4 @@
 use crate::*;
-use tek_core::midly::Smf;
-use std::path::PathBuf;
 
 pub trait HasPhrases {
     fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>>;

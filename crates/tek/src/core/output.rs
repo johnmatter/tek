@@ -67,16 +67,7 @@ impl<E: Engine, R: Render<E>> Render<E> for &R {
     }
 }
 
-//impl<E: Engine> Render<E> for &dyn Render<E> {
-    //fn min_size (&self, to: E::Size)  -> Perhaps<E::Size> {
-        //(*self).min_size(to)
-    //}
-    //fn render (&self, to: &mut E::Output) -> Usually<()> {
-        //(*self).render(to)
-    //}
-//}
-
-impl<E: Engine> Render<E> for &mut dyn Render<E> {
+impl<E: Engine> Render<E> for &dyn Render<E> {
     fn min_size (&self, to: E::Size)  -> Perhaps<E::Size> {
         (*self).min_size(to)
     }
@@ -84,6 +75,15 @@ impl<E: Engine> Render<E> for &mut dyn Render<E> {
         (*self).render(to)
     }
 }
+
+//impl<E: Engine> Render<E> for &mut dyn Render<E> {
+    //fn min_size (&self, to: E::Size)  -> Perhaps<E::Size> {
+        //(*self).min_size(to)
+    //}
+    //fn render (&self, to: &mut E::Output) -> Usually<()> {
+        //(*self).render(to)
+    //}
+//}
 
 impl<'a, E: Engine> Render<E> for Box<dyn Render<E> + 'a> {
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
