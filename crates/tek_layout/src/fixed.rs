@@ -2,15 +2,15 @@ use crate::*;
 
 impl<E: Engine, W: Render<E>> LayoutFixed<E> for W {}
 
-pub trait LayoutFixed<E: Engine>: Render<E> + Sized {
-    fn fixed_x (self, x: E::Unit) -> Fixed<E, Self> {
-        Fixed::X(x, self)
+pub trait LayoutFixed<E: Engine> {
+    fn fixed_x <W: Render<E>> (x: E::Unit, w: W) -> Fixed<E, W> {
+        Fixed::X(x, w)
     }
-    fn fixed_y (self, y: E::Unit) -> Fixed<E, Self> {
-        Fixed::Y(y, self)
+    fn fixed_y <W: Render<E>> (y: E::Unit, w: W) -> Fixed<E, W> {
+        Fixed::Y(y, w)
     }
-    fn fixed_xy (self, x: E::Unit, y: E::Unit) -> Fixed<E, Self> {
-        Fixed::XY(x, y, self)
+    fn fixed_xy <W: Render<E>> (x: E::Unit, y: E::Unit, w: W) -> Fixed<E, W> {
+        Fixed::XY(x, y, w)
     }
 }
 

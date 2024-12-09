@@ -46,7 +46,7 @@ pub struct ToNorth<E: Engine, A: Render<E>, B: Render<E>>(Option<E::Unit>, A, B)
 
 pub struct ToSouth<E: Engine, A: Render<E>, B: Render<E>>(Option<E::Unit>, A, B);
 
-pub struct ToEast<E: Engine, A: Render<E>, B: Render<E>>(Option<E::Unit>, A, B);
+pub struct ToEast<E: Engine, A, B>(Option<E::Unit>, A, B);
 
 pub struct ToWest<E: Engine, A: Render<E>, B: Render<E>>(Option<E::Unit>, A, B);
 
@@ -60,6 +60,15 @@ impl<E: Engine, A: Render<E>, B: Render<E>> Render<E> for ToNorth<E, A, B> {
 }
 
 impl<E: Engine, A: Render<E>, B: Render<E>> Render<E> for ToSouth<E, A, B> {
+    fn min_size (&self, _: E::Size) -> Perhaps<E::Size> {
+        todo!();
+    }
+    fn render (&self, _: &mut E::Output) -> Usually<()> {
+        Ok(())
+    }
+}
+
+impl<E: Engine, A: Render<E>, B: Render<E>> Render<E> for ToWest<E, A, B> {
     fn min_size (&self, _: E::Size) -> Perhaps<E::Size> {
         todo!();
     }

@@ -1,20 +1,16 @@
 use crate::*;
 
-impl<E: Engine> LayoutMapReduce<E> for E {}
+impl<E: Engine, I: Iterator<Item=T>, T, R: Render<E>> LayoutMapReduce<E, I, T, R> for E {}
 
-pub trait LayoutMapReduce<E: Engine> {
-    fn map <T, I, R, F> (iterator: I, callback: F) -> Map<E, T, I, R, F>
+pub trait LayoutMapReduce<E: Engine, I: Iterator<Item = T>, T, R: Render<E>> {
+    fn map <F> (iterator: I, callback: F) -> Map<E, T, I, R, F>
     where
-        I: Iterator<Item=T>,
-        R: Render<E>,
         F: Fn(T)->R
     {
         Map(Default::default(), iterator, callback)
     }
-    fn reduce <T, I, R, F> (iterator: I, callback: F) -> Reduce<E, T, I, R, F>
+    fn reduce <F> (iterator: I, callback: F) -> Reduce<E, T, I, R, F>
     where
-        I: Iterator<Item=T>,
-        R: Render<E>,
         F: Fn(R, T)->R
     {
         Reduce(Default::default(), iterator, callback)
