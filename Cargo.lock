@@ -2722,6 +2722,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "tek_layout"
+version = "0.1.0"
+dependencies = [
+ "tek_core",
+]
+
+[[package]]
 name = "tek_tui"
 version = "0.1.0"
 dependencies = [
@@ -2732,6 +2739,7 @@ dependencies = [
  "symphonia",
  "tek_api",
  "tek_core",
+ "tek_layout",
  "vst",
  "wavers",
  "winit",

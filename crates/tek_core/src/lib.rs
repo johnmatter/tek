@@ -32,17 +32,19 @@ use std::fmt::{Debug, Display};
 }
 
 submod! {
+    //tui
     audio
     color
+    collect
     command
     edn
     engine
     focus
+    input
+    output
     pitch
     space
     time
-    //tui
-    layout
 }
 
 testmod! {

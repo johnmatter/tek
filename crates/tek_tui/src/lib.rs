@@ -11,7 +11,10 @@ pub(crate) use std::fs::read_dir;
 pub(crate) use better_panic::{Settings, Verbosity};
 
 submod! {
-    tui
+    tui_engine
+    tui_engine_input
+    tui_engine_output
+    tui_engine_style
 
     tui_app_arranger
     tui_app_sequencer

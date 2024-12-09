@@ -32,21 +32,21 @@ impl<'a, E: Engine, const N: usize> From<ArrayCollection<'a, E, N>> for Collect<
 }
 
 type CallbackCollection<'a, E> =
-    &'a dyn Fn(&'a mut dyn FnMut(&dyn Render<Engine = E>)->Usually<()>);
+    &'a dyn Fn(&'a mut dyn FnMut(&dyn Render<E>)->Usually<()>);
 
 //type IteratorCollection<'a, E> =
-    //&'a mut dyn Iterator<Item = dyn Render<Engine = E>>;
+    //&'a mut dyn Iterator<Item = dyn Render<E>>;
 
 type SliceCollection<'a, E> =
-    &'a [&'a dyn Render<Engine = E>];
+    &'a [&'a dyn Render<E>];
 
 type ArrayCollection<'a, E, const N: usize> =
-    [&'a dyn Render<Engine = E>; N];
+    [&'a dyn Render<E>; N];
 
 pub struct CollectIterator<'a, E: Engine, const N: usize>(usize, &'a Collect<'a, E, N>);
 
 impl<'a, E: Engine, const N: usize> Iterator for CollectIterator<'a, E, N> {
-    type Item = &'a dyn Render<Engine = E>;
+    type Item = &'a dyn Render<E>;
     fn next (&mut self) -> Option<Self::Item> {
         match self.1 {
             Collect::Callback(callback) => {

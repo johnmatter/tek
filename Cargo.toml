@@ -4,5 +4,6 @@ members = [
   "crates/tek_core",
   "crates/tek_api",
   "crates/tek_tui",
-  "crates/tek_cli"
+  "crates/tek_cli",
+  "crates/tek_layout"
 ]
