@@ -245,9 +245,19 @@ impl Timebase {
 impl Default for Timebase {
     fn default () -> Self { Self::new(48000f64, 150f64, DEFAULT_PPQ) }
 }
+
+#[derive(Debug, Clone)]
+pub enum Moment2 {
+    None,
+    Zero,
+    Usec(Microsecond),
+    Sample(SampleCount),
+    Pulse(Pulse),
+}
+
 /// A point in time in all time scales (microsecond, sample, MIDI pulse)
 #[derive(Debug, Default, Clone)]
-pub struct Instant {
+pub struct Moment {
     pub timebase: Arc<Timebase>,
     /// Current time in microseconds
     pub usec:   Microsecond,
@@ -256,7 +266,7 @@ pub struct Instant {
     /// Current time in MIDI pulses
     pub pulse:  Pulse,
 }
-impl Instant {
+impl Moment {
     pub fn zero (timebase: &Arc<Timebase>) -> Self {
         Self { usec: 0.into(), sample: 0.into(), pulse: 0.into(), timebase: timebase.clone() }
     }

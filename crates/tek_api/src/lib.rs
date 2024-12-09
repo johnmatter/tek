@@ -455,8 +455,8 @@ fn query_ports(client: &Client, names: Vec<String>) -> BTreeMap<String, Port<Uno
         //}
     //}
 
-//impl From<Instant> for Clock {
-    //fn from (current: Instant) -> Self {
+//impl From<Moment> for Clock {
+    //fn from (current: Moment) -> Self {
         //Self {
             //playing: Some(TransportState::Stopped).into(),
             //started: None.into(),

@@ -2,7 +2,7 @@ use crate::*;
 
 pub struct PhraseSelector<'a> {
     pub(crate) title:   &'static str,
-    pub(crate) phrase:  &'a Option<(Instant, Option<Arc<RwLock<Phrase>>>)>,
+    pub(crate) phrase:  &'a Option<(Moment, Option<Arc<RwLock<Phrase>>>)>,
     pub(crate) focused: bool,
     pub(crate) entered: bool,
 }

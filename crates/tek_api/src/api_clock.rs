@@ -34,17 +34,34 @@ impl<T: HasClock> Command<T> for ClockCommand {
 }
 
 #[derive(Clone)]
+pub struct Timeline {
+    pub timebase: Arc<Timebase>,
+    pub started:  Arc<RwLock<Option<Moment>>>,
+    pub loopback: Arc<RwLock<Option<Moment>>>,
+}
+
+impl Default for Timeline {
+    fn default () -> Self {
+        Self {
+            timebase: Arc::new(Timebase::default()),
+            started:  RwLock::new(None).into(),
+            loopback: RwLock::new(None).into(),
+        }
+    }
+}
+
+#[derive(Clone)]
 pub struct ClockModel {
     /// JACK transport handle.
     pub transport: Arc<Transport>,
-    /// Global temporal resolution (shared by [Instant] fields)
+    /// Global temporal resolution (shared by [Moment] fields)
     pub timebase:  Arc<Timebase>,
     /// Current global sample and usec (monotonic from JACK clock)
-    pub global:    Arc<Instant>,
+    pub global:    Arc<Moment>,
     /// Global sample and usec at which playback started
-    pub started:   Arc<RwLock<Option<Instant>>>,
+    pub started:   Arc<RwLock<Option<Moment>>>,
     /// Current playhead position
-    pub playhead:  Arc<Instant>,
+    pub playhead:  Arc<Moment>,
     /// Note quantization factor
     pub quant:     Arc<Quantize>,
     /// Launch quantization factor
@@ -64,8 +81,8 @@ impl From<&Arc<RwLock<JackClient>>> for ClockModel {
             sync:      Arc::new(384.into()),
             transport: Arc::new(transport),
             chunk:     Arc::new((chunk as usize).into()),
-            global:    Arc::new(Instant::zero(&timebase)),
-            playhead:  Arc::new(Instant::zero(&timebase)),
+            global:    Arc::new(Moment::zero(&timebase)),
+            playhead:  Arc::new(Moment::zero(&timebase)),
             started:   RwLock::new(None).into(),
             timebase,
         }
@@ -147,7 +164,7 @@ impl ClockModel {
         match self.transport.query_state()? {
             TransportState::Rolling => {
                 if started.is_none() {
-                    *started = Some(Instant::from_sample(&self.timebase, current_frames as f64));
+                    *started = Some(Moment::from_sample(&self.timebase, current_frames as f64));
                 }
             },
             TransportState::Stopped => {

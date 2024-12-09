@@ -115,11 +115,12 @@ impl_focus!(SequencerTui SequencerFocus [
 /// Status bar for sequencer app
 #[derive(Clone)]
 pub struct SequencerStatusBar {
-    pub(crate) cpu:  Option<String>,
-    pub(crate) size: String,
-    pub(crate) res:  String,
-    pub(crate) mode: &'static str,
-    pub(crate) help: &'static [(&'static str, &'static str, &'static str)]
+    pub(crate) cpu:   Option<String>,
+    pub(crate) width: usize,
+    pub(crate) size:  String,
+    pub(crate) res:   String,
+    pub(crate) mode:  &'static str,
+    pub(crate) help:  &'static [(&'static str, &'static str, &'static str)]
 }
 
 impl StatusBar for SequencerStatusBar {
@@ -139,10 +140,12 @@ impl From<&SequencerTui> for SequencerStatusBar {
         let samples = state.clock.chunk.load(Ordering::Relaxed);
         let rate    = state.clock.timebase.sr.get() as f64;
         let buffer  = samples as f64 / rate;
+        let width   = state.size.w();
         let default_help = &[("", "⏎",  " enter"), ("", "✣", " navigate")];
         Self {
+            width,
             cpu:  state.perf.percentage().map(|cpu|format!("│{cpu:.01}%")),
-            size: format!("{}x{}│", state.size.w(), state.size.h()),
+            size: format!("{}x{}│", width, state.size.h()),
             res:  format!("│{}s│{:.1}kHz│{:.1}ms│", samples, rate / 1000., buffer * 1000.),
             mode: match state.focused() {
                 Transport(PlayPause) => " PLAY/PAUSE ",

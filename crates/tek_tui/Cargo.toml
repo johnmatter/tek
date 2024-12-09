@@ -15,3 +15,5 @@ vst = "0.4.0"
 #vst3 = "0.1.0"
 wavers = "1.4.3"
 winit = { version = "0.30.4", features = [ "x11" ] }
+crossterm = "0.27"
+better-panic = "0.3.0"

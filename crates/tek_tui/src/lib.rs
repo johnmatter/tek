@@ -1,4 +1,4 @@
-pub(crate) use tek_core::crossterm::event::{KeyCode, KeyModifiers};
+pub(crate) use crossterm::event::{KeyCode, KeyModifiers};
 pub(crate) use tek_core::midly::{num::u7, live::LiveEvent, MidiMessage};
 pub(crate) use tek_core::{*, jack::*};
 pub(crate) use tek_api::*;
@@ -8,8 +8,11 @@ pub(crate) use std::sync::{Arc, Mutex, RwLock};
 pub(crate) use std::path::PathBuf;
 pub(crate) use std::ffi::OsString;
 pub(crate) use std::fs::read_dir;
+pub(crate) use better_panic::{Settings, Verbosity};
 
 submod! {
+    tui
+
     tui_app_arranger
     tui_app_sequencer
     tui_app_transport
@@ -140,7 +143,7 @@ pub fn to_focus_command (input: &TuiInput) -> Option<FocusCommand> {
 }
 
 pub trait StatusBar: Render<Engine = Tui> {
-    type State;
+    type State: Send + Sync;
     fn hotkey_fg () -> Color where Self: Sized;
     fn update (&mut self, state: &Self::State) where Self: Sized;
     fn command (commands: &[[impl Render<Engine = Tui>;3]])
@@ -164,7 +167,10 @@ pub trait StatusBar: Render<Engine = Tui> {
     fn with <'a> (state: &'a Self::State, content: impl Render<Engine=Tui>) -> impl Render<Engine=Tui>
         where Self: Sized, &'a Self::State: Into<Self>
     {
-        Split::up(1, state.into(), content)
+        Stack::up(move |add|{
+            add(&state.into())?;
+            add(&content)
+        })
     }
 }
 

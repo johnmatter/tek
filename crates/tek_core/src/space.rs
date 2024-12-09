@@ -19,6 +19,9 @@ pub trait Coordinate: Send + Sync + Copy
             0.into()
         }
     }
+    fn ZERO () -> Self {
+        0.into()
+    }
 }
 
 impl<T> Coordinate for T where T: Send + Sync + Copy
@@ -702,6 +705,9 @@ impl<
     #[inline] pub fn down (build: F) -> Self {
         Self::new(Direction::Down, build)
     }
+    #[inline] pub fn up (build: F) -> Self {
+        Self::new(Direction::Up, build)
+    }
 }
 
 impl<E: Engine, F> Render for Stack<E, F>
@@ -710,63 +716,119 @@ where
 {
     type Engine = E;
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
-        let mut w = 0.into();
-        let mut h = 0.into();
         match self.1 {
+
             Direction::Down => {
-                (self.0)(&mut |component| {
-                    if h >= to.h() { return Ok(()) }
-                    let size = component.push_y(h).max_y(to.h() - h).min_size(to)?;
-                    if let Some([width, height]) = size.map(|size|size.wh()) {
-                        h = h + height.into();
-                        if width > w { w = width; }
+                let mut w: E::Unit = 0.into();
+                let mut h: E::Unit = 0.into();
+                (self.0)(&mut |component: &dyn Render<Engine = E>| {
+                    let max = to.h().minus(h);
+                    if max > E::Unit::ZERO() {
+                        let item = component.push_y(h).max_y(max);
+                        let size = item.min_size(to)?.map(|size|size.wh());
+                        if let Some([width, height]) = size {
+                            h = h + height.into();
+                            w = w.max(width);
+                        }
                     }
                     Ok(())
                 })?;
+                Ok(Some([w, h].into()))
             },
+
             Direction::Right => {
-                (self.0)(&mut |component| {
-                    if w >= to.w() { return Ok(()) }
-                    let size = component.push_x(w).max_x(to.w() - w).min_size(to)?;
-                    if let Some([width, height]) = size.map(|size|size.wh()) {
-                        w = w + width.into();
-                        if height > h { h = height }
+                let mut w: E::Unit = 0.into();
+                let mut h: E::Unit = 0.into();
+                (self.0)(&mut |component: &dyn Render<Engine = E>| {
+                    let max = to.w().minus(w);
+                    if max > E::Unit::ZERO() {
+                        let item = component.push_x(w).max_x(max);
+                        let size = item.min_size(to)?.map(|size|size.wh());
+                        if let Some([width, height]) = size {
+                            w = w + width.into();
+                            h = h.max(height);
+                        }
                     }
                     Ok(())
                 })?;
+                Ok(Some([w, h].into()))
             },
-            _ => todo!()
-        };
-        Ok(Some([w, h].into()))
+
+            Direction::Up => {
+                let mut w: E::Unit = 0.into();
+                let mut h: E::Unit = 0.into();
+                (self.0)(&mut |component: &dyn Render<Engine = E>| {
+                    let max = to.h().minus(h);
+                    if max > E::Unit::ZERO() {
+                        let item = component.max_y(to.h() - h);
+                        let size = item.min_size(to)?.map(|size|size.wh());
+                        if let Some([width, height]) = size {
+                            h = h + height.into();
+                            w = w.max(width);
+                        }
+                    }
+                    Ok(())
+                })?;
+                Ok(Some([w, h].into()))
+            },
+
+            Direction::Left => {
+                let mut w: E::Unit = 0.into();
+                let mut h: E::Unit = 0.into();
+                (self.0)(&mut |component: &dyn Render<Engine = E>| {
+                    if w < to.w() {
+                        todo!();
+                    }
+                    Ok(())
+                })?;
+                Ok(Some([w, h].into()))
+            },
+        }
     }
+
     fn render (&self, to: &mut E::Output) -> Usually<()> {
         let area = to.area();
         let mut w = 0.into();
         let mut h = 0.into();
         match self.1 {
             Direction::Down => {
-                (self.0)(&mut |component| {
-                    if h >= area.h() { return Ok(()) }
-                    let item = component.push_y(h).max_y(area.h() - h);
-                    let size = item.min_size(area.wh().into())?;
-                    if let Some([width, height]) = size.map(|size|size.wh()) {
-                        item.render(to)?;
-                        h = h + height;
-                        if width > w { w = width }
-                    };
+                (self.0)(&mut |item| {
+                    if h < area.h() {
+                        let item = item.push_y(h).max_y(area.h() - h);
+                        let show = item.min_size(area.wh().into())?.map(|s|s.wh());
+                        if let Some([width, height]) = show {
+                            item.render(to)?;
+                            h = h + height;
+                            if width > w { w = width }
+                        };
+                    }
                     Ok(())
                 })?;
             },
             Direction::Right => {
-                (self.0)(&mut |component| {
-                    if w >= area.w() { return Ok(()) }
-                    let item = component.push_x(w).max_x(area.w() - w);
-                    let size = item.min_size(area.wh().into())?;
-                    if let Some([width, height]) = size.map(|size|size.wh()) {
-                        item.render(to)?;
-                        w = width + w;
-                        if height > h { h = height }
-                    };
+                (self.0)(&mut |item| {
+                    if w < area.w() {
+                        let item = item.push_x(w).max_x(area.w() - w);
+                        let show = item.min_size(area.wh().into())?.map(|s|s.wh());
+                        if let Some([width, height]) = show {
+                            item.render(to)?;
+                            w = width + w;
+                            if height > h { h = height }
+                        };
+                    }
+                    Ok(())
+                })?;
+            },
+            Direction::Up => {
+                (self.0)(&mut |item| {
+                    if h < area.h() {
+                        let show = item.min_size([area.w(), area.h().minus(h)].into())?.map(|s|s.wh());
+                        if let Some([width, height]) = show {
+                            item.push_y(area.h() - height).shrink_y(height).render(to)?;
+                            h = h + height;
+                            if width > w { w = width }
+                        };
+                    }
                     Ok(())
                 })?;
             },

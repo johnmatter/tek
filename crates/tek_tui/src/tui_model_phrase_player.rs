@@ -5,9 +5,9 @@ pub struct PhrasePlayerModel {
     /// State of clock and playhead
     pub(crate) clock:       ClockModel,
     /// Start time and phrase being played
-    pub(crate) play_phrase: Option<(Instant, Option<Arc<RwLock<Phrase>>>)>,
+    pub(crate) play_phrase: Option<(Moment, Option<Arc<RwLock<Phrase>>>)>,
     /// Start time and next phrase
-    pub(crate) next_phrase: Option<(Instant, Option<Arc<RwLock<Phrase>>>)>,
+    pub(crate) next_phrase: Option<(Moment, Option<Arc<RwLock<Phrase>>>)>,
     /// Play input through output.
     pub(crate) monitoring:  bool,
     /// Write input to sequence.
@@ -70,16 +70,16 @@ impl HasPlayPhrase for PhrasePlayerModel {
     fn reset_mut (&mut self) -> &mut bool {
         &mut self.reset
     }
-    fn play_phrase (&self) -> &Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
+    fn play_phrase (&self) -> &Option<(Moment, Option<Arc<RwLock<Phrase>>>)> {
         &self.play_phrase
     }
-    fn play_phrase_mut (&mut self) -> &mut Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
+    fn play_phrase_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<Phrase>>>)> {
         &mut self.play_phrase
     }
-    fn next_phrase (&self) -> &Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
+    fn next_phrase (&self) -> &Option<(Moment, Option<Arc<RwLock<Phrase>>>)> {
         &self.next_phrase
     }
-    fn next_phrase_mut (&mut self) -> &mut Option<(Instant, Option<Arc<RwLock<Phrase>>>)> {
+    fn next_phrase_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<Phrase>>>)> {
         &mut self.next_phrase
     }
 }

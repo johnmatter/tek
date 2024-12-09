@@ -2711,7 +2711,6 @@ dependencies = [
  "better-panic",
  "clap",
  "clojure-reader",
- "crossterm",
  "jack",
  "midly",
  "once_cell",
@@ -2726,6 +2725,8 @@ dependencies = [
 name = "tek_tui"
 version = "0.1.0"
 dependencies = [
+ "better-panic",
+ "crossterm",
  "livi",
  "suil-rs",
  "symphonia",

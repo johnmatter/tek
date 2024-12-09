@@ -25,32 +25,70 @@ impl Content for TransportView {
     type Engine = Tui;
     fn content (&self) -> impl Render<Engine = Tui> {
         let Self { state, selected, focused, bpm, sync, quant, beat, msu, } = self;
-        row!(
-            selected.wrap(TransportFocus::PlayPause, &Styled(
-                None,
-                match *state {
-                    Some(TransportState::Rolling)  => "▶ PLAYING",
-                    Some(TransportState::Starting) => "READY ...",
-                    Some(TransportState::Stopped)  => "⏹ STOPPED",
-                    _ => "???",
+        Stack::down(move|add|{
+            add(&row!("│World    ", row!(
+                format!("│0 (0)"),      //sample(chunk)
+                format!("│00m00s000u"), //msu
+                format!("│00B 0b 00/00"), //bbt
+            )))?;
+            match *state {
+                Some(TransportState::Rolling)  => {
+                    add(&row!(
+                        "│",
+                        TuiStyle::fg("▶ PLAYING", Color::Rgb(0, 255, 0)),
+                        format!("│0 (0)"),
+                        format!("│00m00s000u"),
+                        format!("│00B 0b 00/00")
+                    ))?;
+                    add(&row!("│Now      ", row!(
+                        format!("│0 (0)"),      //sample(chunk)
+                        format!("│00m00s000u"), //msu
+                        format!("│00B 0b 00/00"), //bbt
+                    )))?;
+                },
+                _ => {
+                    add(&row!("│", TuiStyle::fg("⏹ STOPPED", Color::Rgb(255, 128, 0))))?;
+                    add(&"")?;
                 }
-            ).min_xy(11, 2).push_x(1)),
-            selected.wrap(TransportFocus::Bpm, &Outset::X(1u16, {
-                row! {
-                    "BPM ",
-                    format!("{}.{:03}", *bpm as usize, (bpm * 1000.0) % 1000.0) 
-                }
-            })),
-            selected.wrap(TransportFocus::Sync, &Outset::X(1u16, row! {
-                "SYNC ", pulses_to_name(*sync as usize)
-            })),
-            selected.wrap(TransportFocus::Quant, &Outset::X(1u16, row! {
-                "QUANT ", pulses_to_name(*quant as usize)
-            })),
-            selected.wrap(TransportFocus::Clock, &{
-                row!("B" , beat.as_str(), " T", msu.as_str()).outset_x(1)
-            }).align_e().fill_x(),
-        ).fill_x().bg(Color::Rgb(40, 50, 30))
+            }
+            Ok(())
+        }).fill_x().bg(Color::Rgb(40, 50, 30))
+        //row!(
+            ////selected.wrap(TransportFocus::PlayPause, &play_pause.fixed_xy(10, 3)),
+            //row!(
+                //col!(
+                    //Field("SR  ", format!("192000")),
+                    //Field("BUF ", format!("1024")),
+                    //Field("LEN ", format!("21300")),
+                    //Field("CPU ", format!("00.0%"))
+                //),
+                //col!(
+                    //Field("PUL ", format!("000000000")),
+                    //Field("PPQ ", format!("96")),
+                    //Field("BBT ", format!("00B0b00p"))
+                //),
+                //col!(
+                    //Field("SEC ", format!("000000.000")),
+                    //Field("BPM ", format!("000.000")),
+                    //Field("MSU ", format!("00m00s00u"))
+                //),
+            //),
+            //selected.wrap(TransportFocus::Bpm, &Outset::X(1u16, {
+                //row! {
+                    //"BPM ",
+                    //format!("{}.{:03}", *bpm as usize, (bpm * 1000.0) % 1000.0) 
+                //}
+            //})),
+            //selected.wrap(TransportFocus::Sync, &Outset::X(1u16, row! {
+                //"SYNC ", pulses_to_name(*sync as usize)
+            //})),
+            //selected.wrap(TransportFocus::Quant, &Outset::X(1u16, row! {
+                //"QUANT ", pulses_to_name(*quant as usize)
+            //})),
+            //selected.wrap(TransportFocus::Clock, &{
+                //row!("B" , beat.as_str(), " T", msu.as_str()).outset_x(1)
+            //}).align_e().fill_x(),
+        //).fill_x().bg(Color::Rgb(40, 50, 30))
     }
 }
 
@@ -91,5 +129,18 @@ impl From<&ArrangerTui> for Option<TransportFocus> {
             ArrangerFocus::Transport(focus) => Some(focus),
             _ => None
         }
+    }
+}
+
+struct Field(&'static str, String);
+
+impl Content for Field {
+    type Engine = Tui;
+    fn content (&self) -> impl Render<Engine = Tui> {
+        row!(
+            "│",
+            TuiStyle::bold(self.0, true),
+            TuiStyle::bg(self.1.as_str(), Color::Rgb(0, 0, 0)),
+        )
     }
 }

@@ -10,10 +10,10 @@ pub trait MidiPlayerApi: MidiRecordApi + MidiPlaybackApi + Send + Sync {}
 pub trait HasPlayPhrase: HasClock {
     fn reset (&self) -> bool;
     fn reset_mut (&mut self) -> &mut bool;
-    fn play_phrase (&self) -> &Option<(Instant, Option<Arc<RwLock<Phrase>>>)>;
-    fn play_phrase_mut (&mut self) -> &mut Option<(Instant, Option<Arc<RwLock<Phrase>>>)>;
-    fn next_phrase (&self) -> &Option<(Instant, Option<Arc<RwLock<Phrase>>>)>;
-    fn next_phrase_mut (&mut self) -> &mut Option<(Instant, Option<Arc<RwLock<Phrase>>>)>;
+    fn play_phrase (&self) -> &Option<(Moment, Option<Arc<RwLock<Phrase>>>)>;
+    fn play_phrase_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<Phrase>>>)>;
+    fn next_phrase (&self) -> &Option<(Moment, Option<Arc<RwLock<Phrase>>>)>;
+    fn next_phrase_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<Phrase>>>)>;
     fn pulses_since_start (&self) -> Option<f64> {
         if let Some((started, Some(_))) = self.play_phrase().as_ref() {
             Some(self.clock().playhead.pulse.get() - started.pulse.get())
@@ -23,7 +23,7 @@ pub trait HasPlayPhrase: HasClock {
     }
     fn enqueue_next (&mut self, phrase: Option<&Arc<RwLock<Phrase>>>) {
         let start   = self.clock().next_launch_pulse() as f64;
-        let instant = Instant::from_pulse(&self.clock().timebase(), start);
+        let instant = Moment::from_pulse(&self.clock().timebase(), start);
         let phrase  = phrase.map(|p|p.clone());
         *self.next_phrase_mut() = Some((instant, phrase));
         *self.reset_mut() = true;
@@ -206,7 +206,7 @@ pub trait MidiPlaybackApi: HasPlayPhrase + HasClock + HasMidiOuts {
                     // Samples elapsed since phrase was supposed to start
                     let skipped = sample0 - start;
                     // Switch over to enqueued phrase
-                    let started = Instant::from_sample(&self.clock().timebase(), start as f64);
+                    let started = Moment::from_sample(&self.clock().timebase(), start as f64);
                     *self.play_phrase_mut() = Some((started, phrase.clone()));
                     // Unset enqueuement (TODO: where to implement looping?)
                     *self.next_phrase_mut() = None
@@ -306,9 +306,9 @@ impl<'a, T: MidiPlayerApi> Audio for PlayerAudio<'a, T> {
     ///// Global timebase
     //pub clock:        Arc<Clock>,
     ///// Start time and phrase being played
-    //pub play_phrase:  Option<(Instant, Option<Arc<RwLock<Phrase>>>)>,
+    //pub play_phrase:  Option<(Moment, Option<Arc<RwLock<Phrase>>>)>,
     ///// Start time and next phrase
-    //pub next_phrase:  Option<(Instant, Option<Arc<RwLock<Phrase>>>)>,
+    //pub next_phrase:  Option<(Moment, Option<Arc<RwLock<Phrase>>>)>,
     ///// Play input through output.
     //pub monitoring:   bool,
     ///// Write input to sequence.
