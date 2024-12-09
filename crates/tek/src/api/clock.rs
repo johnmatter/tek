@@ -166,7 +166,10 @@ impl ClockModel {
         match self.transport.query_state()? {
             TransportState::Rolling => {
                 if started.is_none() {
-                    *started = Some(Moment::from_sample(&self.timebase, current_frames as f64));
+                    let moment = Moment::zero(&self.timebase);
+                    moment.sample.set(current_frames as f64);
+                    moment.usec.set(current_usecs as f64);
+                    *started = Some(moment);
                 }
             },
             TransportState::Stopped => {

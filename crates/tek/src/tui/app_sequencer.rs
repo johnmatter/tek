@@ -90,30 +90,23 @@ render!(|self: SequencerTui|{
     //col_up!([
         //Tui::max_y(2, SequencerStatusBar::from(self)),
         col!([
-            lay!([
-                Tui::fill_x(Lozenge(Style::default())),
-                Tui::outset_xy(1, 1, row!([
-                    WorldClock::from(self),
-                    " ",
-                    PlayClock::from(self),
-                ]))
-            ]),
-            Tui::min_y(20, row!([
-                Tui::min_x(20, col!([
-                    Tui::fixed_y(4, PhraseSelector::play_phrase(
+            TransportView::from(self),
+            row!([
+                Tui::fixed_x(20, col!([
+                    PhraseSelector::play_phrase(
                         &self.player,
                         self.focused() == SequencerFocus::PhrasePlay,
                         self.entered()
-                    )),
-                    Tui::fixed_y(4, PhraseSelector::next_phrase(
+                    ),
+                    PhraseSelector::next_phrase(
                         &self.player,
                         self.focused() == SequencerFocus::PhraseNext,
                         self.entered()
-                    )),
+                    ),
                     PhraseListView::from(self)
                 ])),
                 PhraseView::from(self)
-            ]))
+            ])
         ])
     //])
 });

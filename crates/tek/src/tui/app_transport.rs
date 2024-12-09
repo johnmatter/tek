@@ -3,6 +3,15 @@ use crate::api::ClockCommand::{SetBpm, SetQuant, SetSync};
 use TransportCommand::{Focus, Clock};
 use KeyCode::{Enter, Left, Right, Char};
 
+/// Transport clock app.
+pub struct TransportTui {
+    pub jack:   Arc<RwLock<JackClient>>,
+    pub clock:  ClockModel,
+    pub size:   Measure<Tui>,
+    pub cursor: (usize, usize),
+    pub focus:  FocusState<TransportFocus>,
+}
+
 /// Create app state from JACK handle.
 impl TryFrom<&Arc<RwLock<JackClient>>> for TransportTui {
     type Error = Box<dyn std::error::Error>;
@@ -16,111 +25,6 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for TransportTui {
         })
     }
 }
-
-/// Stores and displays time-related info.
-pub struct TransportTui {
-    pub jack:   Arc<RwLock<JackClient>>,
-    pub clock:  ClockModel,
-    pub size:   Measure<Tui>,
-    pub cursor: (usize, usize),
-    pub focus:  FocusState<TransportFocus>,
-}
-
-impl JackApi for TransportTui {
-    fn jack (&self) -> &Arc<RwLock<JackClient>> {
-        &self.jack
-    }
-}
-
-impl Audio for TransportTui {
-    fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
-        ClockAudio(self).process(client, scope)
-    }
-}
-
-pub struct WorldClock {
-    rate:   String,
-    sample: String,
-    second: String,
-}
-
-impl<T: HasClock> From<&T> for WorldClock {
-    fn from (state: &T) -> Self {
-        let clock = state.clock();
-        let rate  = format!("{}", clock.timebase.sr.get());
-        if let Some(started) = clock.started.read().unwrap().as_ref() {
-            Self {
-                rate,
-                sample: format!("{:.0}", started.sample.get()),
-                second: format!("{:.0}", started.usec.get()),
-            }
-        } else {
-            Self {
-                rate,
-                sample: format!("{:.0}", clock.global.sample.get()),
-                second: format!("{:.0}", clock.global.usec.get()),
-            }
-        }
-    }
-}
-
-render!(|self: WorldClock|row!([
-    col!(["Rate",   self.rate  ]), " ",
-    col!(["Sample", self.sample]), " ",
-    col!(["Second", self.second]), " ",
-]));
-
-pub struct PlayClock {
-    started: bool,
-    sample: String,
-    second: String,
-}
-impl<T: HasClock> From<&T> for PlayClock {
-    fn from (state: &T) -> Self {
-        let clock = state.clock();
-        if let Some(started) = clock.started.read().unwrap().as_ref() {
-            Self {
-                started: true,
-                sample: format!("{:.0}", clock.global.sample.get() - started.sample.get()),
-                second: format!("{:.0}", clock.global.usec.get() - started.usec.get()),
-            }
-        } else {
-            Self {
-                started: false,
-                sample: "".to_string(),
-                second: "".to_string(),
-            }
-        }
-    }
-}
-render!(|self: PlayClock|lay!(|add|{
-    if self.started {
-        add(&row!([
-            col!(["", Tui::fg(Color::Rgb(0, 255, 0), "▶ PLAYING ")]),
-            " ",
-            col!(["Sample", self.sample]),
-            " ",
-            col!(["Second", self.second]),
-            " ",
-            col!(["Beat",   "00B 0b 00/00"]),
-        ]))
-    } else {
-        add(&col!([Tui::fg(Color::Rgb(255, 128, 0), "⏹ STOPPED "), ""]))
-    }
-}));
-
-render!(|self: TransportTui|{
-    let bg = TuiTheme::border_bg();
-    let border_style = Style::default().bg(bg).fg(TuiTheme::border_fg(false));
-    lay!([
-        Tui::fill_x(Lozenge(border_style)),
-        Tui::bg(bg, Tui::outset_xy(1, 1, row!([
-            WorldClock::from(self),
-            " ",
-            PlayClock::from(self),
-        ])))
-    ])//Tui::to_south(world, timer)))
-});
 
 impl std::fmt::Debug for TransportTui {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
@@ -137,6 +41,100 @@ impl HasClock for TransportTui {
         &self.clock
     }
 }
+
+impl JackApi for TransportTui {
+    fn jack (&self) -> &Arc<RwLock<JackClient>> {
+        &self.jack
+    }
+}
+
+impl Audio for TransportTui {
+    fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
+        ClockAudio(self).process(client, scope)
+    }
+}
+
+render!(|self: TransportTui|TransportView::from(self));
+
+pub struct TransportView {
+    sr:  String,
+    bpm: String,
+    ppq: String,
+
+    global_sample: String,
+    global_second: String,
+
+    started: bool,
+
+    current_sample: String,
+    current_second: String,
+}
+
+impl<T: HasClock> From<&T> for TransportView {
+    fn from (state: &T) -> Self {
+        let clock = state.clock();
+        let sr  = format!("{:.1}k", clock.timebase.sr.get() / 1000.0);
+        let bpm = format!("{:.3}", clock.timebase.bpm.get());
+        let ppq = format!("{:.0}", clock.timebase.ppq.get());
+        if let Some(started) = clock.started.read().unwrap().as_ref() {
+            Self {
+                sr,
+                bpm,
+                ppq,
+                started: true,
+                global_sample:  format!("{:.0}", started.sample.get()),
+                global_second:  format!("{:.0}", started.usec.get()),
+                current_sample: format!("{:.0}", clock.global.sample.get() - started.sample.get()),
+                current_second: format!("{:.0}", clock.global.usec.get() - started.usec.get()),
+            }
+        } else {
+            Self {
+                sr,
+                bpm,
+                ppq,
+                started: false,
+                global_sample:  format!("{:.0}", clock.global.sample.get()),
+                global_second:  format!("{:.0}", clock.global.usec.get()),
+                current_sample: "".to_string(),
+                current_second: "".to_string(),
+            }
+        }
+    }
+}
+
+render!(|self: TransportView|{
+    let bg = TuiTheme::border_bg();
+    let border_style = Style::default().bg(bg).fg(TuiTheme::border_fg(false));
+    lay!([
+        Tui::fill_x(Lozenge(border_style)),
+        Tui::bg(bg, Tui::outset_xy(1, 1, row!([
+            row!([
+                col!(["SR",  self.sr ]), " ",
+                col!(["BPM", self.bpm]), " ",
+                col!(["PPQ", self.ppq]), " ",
+            ]),
+            row!([
+                col!(["Sample", self.global_sample]), " ",
+                col!(["Second", self.global_second]), " ",
+            ]),
+            lay!(|add|{
+                if self.started {
+                    add(&row!([
+                        col!(["", Tui::fg(Color::Rgb(0, 255, 0), "▶ PLAYING ")]),
+                        " ",
+                        col!(["Sample", self.current_sample]),
+                        " ",
+                        col!(["Second", self.current_second]),
+                        " ",
+                        col!(["Beat",   "00B 0b 00/00"]),
+                    ]))
+                } else {
+                    add(&col!([Tui::fg(Color::Rgb(255, 128, 0), "⏹ STOPPED "), ""]))
+                }
+            }),
+        ])))
+    ])
+});
 
 /// Which item of the transport toolbar is focused
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
