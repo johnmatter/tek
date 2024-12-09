@@ -37,6 +37,10 @@ mod phrase_select; pub(crate) use phrase_select::*;
     }
 }
 
+pub fn render <F: Fn(&mut TuiOutput)->Usually<()>+Send+Sync> (render: F) -> impl Render<Tui> {
+    Widget::new(|_|Ok(Some([0u16,0u16].into())), render)
+}
+
 ////////////////////////////////////////////////////////
 
 pub struct Tui {

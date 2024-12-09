@@ -196,23 +196,6 @@ render!(|self: PhraseView<'a>|{
         //now: _, 
         ..
     } = self;
-    let keys = move|to: &mut TuiOutput|{
-        Ok(if to.area().h() >= 2 { view_mode.render_keys(to, *note_hi, *note_lo) })
-    };
-    let notes = |to: &mut TuiOutput|{
-        size.set_wh(to.area.w(), to.area.h() as usize - 1);
-        let draw = to.area().h() >= 2;
-        Ok(if draw { view_mode.render_notes(to, buffer, *time_start, *note_hi) })
-    };
-    let cursor = move|to: &mut TuiOutput|{
-        Ok(if *focused && *entered {
-            view_mode.render_cursor(
-                to,
-                *time_point, *time_start, view_mode.time_zoom(),
-                *note_point, *note_len, *note_hi, *note_lo,
-            )
-        })
-    };
     lay!([
         lay!(move|add|{
             let title_color = if *focused{Color::Rgb(150, 160, 90)}else{Color::Rgb(120, 130, 100)};
@@ -239,10 +222,24 @@ render!(|self: PhraseView<'a>|{
             Ok(())
         }),
         Tui::bg(Color::Rgb(40, 50, 30), Tui::fill_x(row!([
-            Tui::push_y(1, Tui::fill_y(Widget::new(|to:[u16;2]|Ok(Some(to.clip_w(2))), keys))),
+            Tui::push_y(1, Tui::fill_y(Widget::new(|to:[u16;2]|Ok(Some(to.clip_w(2))), move|to: &mut TuiOutput|{
+                Ok(if to.area().h() >= 2 { view_mode.render_keys(to, *note_hi, *note_lo) })
+            }))),
             Tui::fill_x(lay!([
-                Tui::push_y(1, Tui::fill_x(Widget::new(|to|Ok(Some(to)), notes))),
-                Tui::push_y(1, Widget::new(|to|Ok(Some(to)), cursor))
+                Tui::push_y(1, Tui::fill_x(render(|to: &mut TuiOutput|{
+                    size.set_wh(to.area.w(), to.area.h() as usize - 1);
+                    let draw = to.area().h() >= 2;
+                    Ok(if draw { view_mode.render_notes(to, buffer, *time_start, *note_hi) })
+                }))),
+                Tui::push_y(1, render(move|to: &mut TuiOutput|{
+                    Ok(if *focused && *entered {
+                        view_mode.render_cursor(
+                            to,
+                            *time_point, *time_start, view_mode.time_zoom(),
+                            *note_point, *note_len, *note_hi, *note_lo,
+                        )
+                    })
+                }))
             ])),
         ])))
     ])
@@ -444,7 +441,7 @@ impl PhraseViewMode {
         for (x, time_start) in (0..phrase.length).step_by(time_zoom).enumerate() {
             let time_end = time_start + time_zoom;
             for (y, note) in (0..127).rev().enumerate() {
-                let cell = target.get_mut(x, 127 - note).unwrap();
+                let cell = target.get_mut(x, note).unwrap();
                 if notes_on[note] {
                     cell.set_fg(Color::Rgb(255, 255, 255));
                     cell.set_bg(Color::Rgb(0, 0, 0));
@@ -457,7 +454,7 @@ impl PhraseViewMode {
                     match event {
                         MidiMessage::NoteOn { key, .. } => {
                             let note = key.as_int() as usize;
-                            let cell = target.get_mut(x, 127 - note).unwrap();
+                            let cell = target.get_mut(x, note).unwrap();
                             cell.set_char('█');
                             cell.set_style(style);
                             notes_on[note] = true

@@ -391,10 +391,6 @@ fn any_size <E: Engine> (_: E::Size) -> Perhaps<E::Size>{
     Ok(Some([0.into(),0.into()].into()))
 }
 
-fn custom_render <F: Fn(&mut TuiOutput)->Usually<()>+Send+Sync> (render: F) -> impl Render<Tui> {
-    Widget::new(|_|Ok(Some([0u16,0u16].into())), render)
-}
-
 pub fn arranger_content_vertical (
     view: &ArrangerTui,
     factor: usize
@@ -429,7 +425,7 @@ impl From<&ArrangerTui> for ArrangerVerticalColumnSeparator {
         }
     }
 }
-render!(|self: ArrangerVerticalColumnSeparator|custom_render(move|to: &mut TuiOutput|{
+render!(|self: ArrangerVerticalColumnSeparator|render(move|to: &mut TuiOutput|{
     let style = Some(Style::default().fg(self.sep_fg));
     Ok(for x in self.cols.iter().map(|col|col.1) {
         let x = self.scenes_w + to.area().x() + x as u16;
@@ -452,7 +448,7 @@ impl From<(&ArrangerTui, usize)> for ArrangerVerticalRowSeparator {
     }
 }
 
-render!(|self: ArrangerVerticalRowSeparator|custom_render(move|to: &mut TuiOutput|{
+render!(|self: ArrangerVerticalRowSeparator|render(move|to: &mut TuiOutput|{
     Ok(for y in self.rows.iter().map(|row|row.1) {
         let y = to.area().y() + (y / PPQ) as u16 + 1;
         if y >= to.buffer.area.height { break }
@@ -486,7 +482,7 @@ impl From<(&ArrangerTui, usize)> for ArrangerVerticalCursor {
         }
     }
 }
-render!(|self: ArrangerVerticalCursor|custom_render(move|to: &mut TuiOutput|{
+render!(|self: ArrangerVerticalCursor|render(move|to: &mut TuiOutput|{
     let area     = to.area();
     let focused  = self.focused;
     let selected = self.selected;
