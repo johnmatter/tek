@@ -1,9 +1,8 @@
 use crate::*;
 
 /// Layout for standalone arranger app.
-impl Content for ArrangerTui {
-    type Engine = Tui;
-    fn content (&self) -> impl Render<Engine = Tui> {
+impl Content<Tui> for ArrangerTui {
+    fn content (&self) -> impl Render<Tui> {
         let arranger_focused = self.arranger_focused();
         Split::down(
             1,
@@ -90,7 +89,7 @@ fn track_widths (tracks: &[ArrangerTrack]) -> Vec<(usize, usize)> {
 pub fn arranger_content_vertical (
     view: &ArrangerTui,
     factor: usize
-) -> impl Render<Engine = Tui> + use<'_> {
+) -> impl Render<Tui> + use<'_> {
     let timebase  = view.clock().timebase();
     let current   = &view.clock().playhead;
     let tracks    = view.tracks();
@@ -276,7 +275,7 @@ pub fn arranger_content_vertical (
 
 pub fn arranger_content_horizontal (
     view: &ArrangerTui,
-) -> impl Render<Engine = Tui> + use<'_> {
+) -> impl Render<Tui> + use<'_> {
     let focused = view.arranger_focused();
     let _tracks = view.tracks();
     lay!(

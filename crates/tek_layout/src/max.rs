@@ -1,5 +1,7 @@
 use crate::*;
 
+impl<E: Engine, W: Render<E>> LayoutMax<E> for W {}
+
 pub trait LayoutMax<E: Engine>: Render<E> + Sized {
     fn max_x  (self, x: E::Unit) -> Max<E::Unit, Self> { Max::X(x, self) }
     fn max_y  (self, y: E::Unit) -> Max<E::Unit, Self> { Max::Y(y, self) }

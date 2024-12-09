@@ -1,33 +1,5 @@
 use crate::*;
 
-#[macro_export] macro_rules! col {
-    ($($expr:expr),* $(,)?) => { Stack::down(move|add|{ $(add(&$expr)?;)* Ok(()) }) };
-    ($pat:pat in $collection:expr => $item:expr) => {
-        Stack::down(move |add|{
-            for $pat in $collection { add(&$item)?; }
-            Ok(())
-        })
-    }
-}
-#[macro_export] macro_rules! col_up {
-    ($($expr:expr),* $(,)?) => { Stack::down(move|add|{ $(add(&$expr)?;)* Ok(()) }) };
-    ($pat:pat in $collection:expr => $item:expr) => {
-        Stack::up(move |add|{
-            for $pat in $collection { add(&$item)?; }
-            Ok(())
-        })
-    }
-}
-#[macro_export] macro_rules! row {
-    ($($expr:expr),* $(,)?) => { Stack::right(move|add|{ $(add(&$expr)?;)* Ok(()) }) };
-    ($pat:pat in $collection:expr => $item:expr) => {
-        Stack::right(move |add|{
-            for $pat in $collection { add(&$item)?; }
-            Ok(())
-        })
-    }
-}
-
 pub struct Stack<
     E: Engine,
     F: Send + Sync + Fn(&mut dyn FnMut(&dyn Render<E>)->Usually<()>)->Usually<()>

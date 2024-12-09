@@ -1,9 +1,8 @@
             //]))
 use crate::*;
 
-impl Content for SequencerTui {
-    type Engine = Tui;
-    fn content (&self) -> impl Render<Engine = Tui> {
+impl Content<Tui> for SequencerTui {
+    fn content (&self) -> impl Render<Tui> {
         let play = PhraseSelector::play_phrase(
             &self.player,
             self.focused() == SequencerFocus::PhrasePlay,
@@ -33,9 +32,8 @@ impl Content for SequencerTui {
     }
 }
 
-impl Content for SequencerStatusBar {
-    type Engine = Tui;
-    fn content (&self) -> impl Render<Engine = Tui> {
+impl Content<Tui> for SequencerStatusBar {
+    fn content (&self) -> impl Render<Tui> {
         let orange = Color::Rgb(255,128,0);
         let yellow = Color::Rgb(255,255,0);
         let black  = Color::Rgb(0,0,0);

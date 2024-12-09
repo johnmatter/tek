@@ -11,7 +11,7 @@ impl Output<Tui> for TuiOutput {
     #[inline] fn area_mut (&mut self) -> &mut [u16;4] { &mut self.area }
     #[inline] fn render_in (&mut self,
         area:   [u16;4],
-        widget: &dyn Render<Engine = Tui>
+        widget: &dyn Render<Tui>
     ) -> Usually<()> {
         let last = self.area();
         *self.area_mut() = area;
@@ -124,8 +124,8 @@ pub fn buffer_update (buf: &mut Buffer, area: [u16;4], callback: &impl Fn(&mut C
         }
     }
 }
-//impl Render for &str {
-    //type Engine = Tui;
+//impl Render<Tui> for &str {
+    //type Tui;
     //fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> {
         //// TODO: line breaks
         //Ok(Some([self.chars().count() as u16, 1]))
@@ -136,8 +136,8 @@ pub fn buffer_update (buf: &mut Buffer, area: [u16;4], callback: &impl Fn(&mut C
         //Ok(to.blit(&self, x, y, None))
     //}
 //}
-//impl Render for String {
-    //type Engine = Tui;
+//impl Render<Tui> for String {
+    //type Tui;
     //fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> {
         //// TODO: line breaks
         //Ok(Some([self.chars().count() as u16, 1]))
@@ -148,8 +148,8 @@ pub fn buffer_update (buf: &mut Buffer, area: [u16;4], callback: &impl Fn(&mut C
         //Ok(to.blit(&self, x, y, None))
     //}
 //}
-//impl<T: Render<Engine = Tui>> Render for DebugOverlay<Tui, T> {
-    //type Engine = Tui;
+//impl<T: Render<Tui>> Render<Tui> for DebugOverlay<Tui, T> {
+    //type Tui;
     //fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         //self.0.min_size(to)
     //}

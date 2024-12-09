@@ -23,9 +23,8 @@ impl<'a, T: HasPhraseList> From<&'a T> for PhraseListView<'a> {
 }
 
 // TODO: Display phrases always in order of appearance
-impl<'a> Content for PhraseListView<'a> {
-    type Engine = Tui;
-    fn content (&self) -> impl Render<Engine = Tui> {
+impl<'a> Content<Tui> for PhraseListView<'a> {
+    fn content (&self) -> impl Render<Tui> {
         let Self { title, focused, entered, phrases, index, mode } = self;
         let content = Stack::down(move|add|match mode {
             Some(PhrasesMode::Import(_, ref browser)) => {

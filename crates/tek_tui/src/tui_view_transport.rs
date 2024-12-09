@@ -1,7 +1,6 @@
 use crate::*;
 
-impl Render for TransportTui {
-    type Engine = Tui;
+impl Render<Tui> for TransportTui {
     fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         TransportView::from(self).min_size(to)
     }
@@ -21,9 +20,8 @@ pub struct TransportView {
     pub(crate) msu:      String,
 }
 
-impl Content for TransportView {
-    type Engine = Tui;
-    fn content (&self) -> impl Render<Engine = Tui> {
+impl Content<Tui> for TransportView {
+    fn content (&self) -> impl Render<Tui> {
         let Self { state, selected, focused, bpm, sync, quant, beat, msu, } = self;
         Stack::down(move|add|{
             add(&row!("│World    ", row!(
@@ -134,9 +132,8 @@ impl From<&ArrangerTui> for Option<TransportFocus> {
 
 struct Field(&'static str, String);
 
-impl Content for Field {
-    type Engine = Tui;
-    fn content (&self) -> impl Render<Engine = Tui> {
+impl Content<Tui> for Field {
+    fn content (&self) -> impl Render<Tui> {
         row!(
             "│",
             TuiStyle::bold(self.0, true),

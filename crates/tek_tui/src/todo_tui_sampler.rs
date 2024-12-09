@@ -316,8 +316,7 @@ impl Sample {
     }
 }
 
-impl Render for SamplerView<Tui> {
-    type Engine = Tui;
+impl Render<Tui> for SamplerView<Tui> {
     fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
@@ -371,8 +370,7 @@ fn draw_sample (
     Ok(label1.len() + label2.len() + 4)
 }
 
-impl Render for AddSampleModal {
-    type Engine = Tui;
+impl Render<Tui> for AddSampleModal {
     fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
         //Align::Center(()).layout(to)

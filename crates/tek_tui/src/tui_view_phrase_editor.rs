@@ -52,9 +52,8 @@ impl<'a, T: HasEditor> From<&'a T> for PhraseView<'a> {
     }
 }
 
-impl<'a> Content for PhraseView<'a> {
-    type Engine = Tui;
-    fn content (&self) -> impl Render<Engine = Tui> {
+impl<'a> Content<Tui> for PhraseView<'a> {
+    fn content (&self) -> impl Render<Tui> {
         let Self {
             focused, entered, size,
             phrase, view_mode, buffer,

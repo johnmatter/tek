@@ -1,6 +1,7 @@
 pub(crate) use crossterm::event::{KeyCode, KeyModifiers};
 pub(crate) use tek_core::midly::{num::u7, live::LiveEvent, MidiMessage};
 pub(crate) use tek_core::{*, jack::*};
+pub(crate) use tek_layout::*;
 pub(crate) use tek_api::*;
 
 pub(crate) use std::collections::BTreeMap;
@@ -81,8 +82,8 @@ impl TuiTheme {
 }
 
 pub trait FocusWrap<T> {
-    fn wrap <'a, W: Render<Engine = Tui>> (self, focus: T, content: &'a W)
-        -> impl Render<Engine = Tui> + 'a;
+    fn wrap <'a, W: Render<Tui>> (self, focus: T, content: &'a W)
+        -> impl Render<Tui> + 'a;
 }
 
 pub fn to_focus_command (input: &TuiInput) -> Option<FocusCommand> {
@@ -145,12 +146,12 @@ pub fn to_focus_command (input: &TuiInput) -> Option<FocusCommand> {
     }
 }
 
-pub trait StatusBar: Render<Engine = Tui> {
+pub trait StatusBar: Render<Tui> {
     type State: Send + Sync;
     fn hotkey_fg () -> Color where Self: Sized;
     fn update (&mut self, state: &Self::State) where Self: Sized;
-    fn command (commands: &[[impl Render<Engine = Tui>;3]])
-        -> impl Render<Engine = Tui> + '_
+    fn command (commands: &[[impl Render<Tui>;3]])
+        -> impl Render<Tui> + '_
     where
         Self: Sized
     {
@@ -167,7 +168,7 @@ pub trait StatusBar: Render<Engine = Tui> {
         })
     }
 
-    fn with <'a> (state: &'a Self::State, content: impl Render<Engine=Tui>) -> impl Render<Engine=Tui>
+    fn with <'a> (state: &'a Self::State, content: impl Render<Tui>) -> impl Render<Tui>
         where Self: Sized, &'a Self::State: Into<Self>
     {
         Stack::up(move |add|{
@@ -181,9 +182,9 @@ fn content_with_menu_and_status <'a, A, S, C> (
     content:    &'a A,
     menu_bar:   &'a Option<MenuBar<Tui, S, C>>,
     status_bar: &'a Option<impl StatusBar>
-) -> impl Render<Engine = Tui> + 'a
+) -> impl Render<Tui> + 'a
 where
-    A: Render<Engine = Tui>,
+    A: Render<Tui>,
     S: Send + Sync + 'a,
     C: Command<S>
 {

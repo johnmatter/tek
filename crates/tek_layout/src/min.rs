@@ -1,5 +1,7 @@
 use crate::*;
 
+impl<E: Engine, W: Render<E>> LayoutMin<E> for W {}
+
 pub trait LayoutMin<E: Engine>: Render<E> + Sized {
     fn min_x  (self, x: E::Unit) -> Min<E::Unit, Self> { Min::X(x, self) }
     fn min_y  (self, y: E::Unit) -> Min<E::Unit, Self> { Min::Y(y, self) }

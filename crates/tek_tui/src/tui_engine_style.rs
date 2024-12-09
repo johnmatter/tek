@@ -1,7 +1,8 @@
 use crate::*;
-pub struct Styled<T: Render<Engine = Tui>>(pub Option<Style>, pub T);
-impl Render for Styled<&str> {
-    type Engine = Tui;
+
+pub struct Styled<T: Render<Tui>>(pub Option<Style>, pub T);
+
+impl Render<Tui> for Styled<&str> {
     fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> {
         Ok(Some([self.1.chars().count() as u16, 1]))
     }
@@ -12,42 +13,48 @@ impl Render for Styled<&str> {
         Ok(to.blit(&self.1, x, y, None))
     }
 }
-pub trait TuiStyle: Render<Engine = Tui> + Sized {
-    fn fg (self, color: Color) -> impl Render<Engine = Tui> {
+
+pub trait TuiStyle: Render<Tui> + Sized {
+    fn fg (self, color: Color) -> impl Render<Tui> {
         Layers::new(move |add|{ add(&Foreground(color))?; add(&self) })
     }
-    fn bg (self, color: Color) -> impl Render<Engine = Tui> {
+    fn bg (self, color: Color) -> impl Render<Tui> {
         Layers::new(move |add|{ add(&Background(color))?; add(&self) })
     }
-    fn bold (self, on: bool) -> impl Render<Engine = Tui> {
+    fn bold (self, on: bool) -> impl Render<Tui> {
         Layers::new(move |add|{ add(&Bold(on))?; add(&self) })
     }
-    fn border (self, style: impl BorderStyle) -> impl Render<Engine = Tui> {
+    fn border (self, style: impl BorderStyle) -> impl Render<Tui> {
         Bordered(style, self)
     }
 }
-impl<W: Render<Engine = Tui>> TuiStyle for W {}
+
+impl<W: Render<Tui>> TuiStyle for W {}
+
 pub struct Bold(pub bool);
-impl Render for Bold {
-    type Engine = Tui;
+
+impl Render<Tui> for Bold {
     fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> { Ok(Some([0,0])) }
     fn render (&self, to: &mut TuiOutput) -> Usually<()> { Ok(to.fill_bold(to.area(), self.0)) }
 }
+
 pub struct Foreground(pub Color);
-impl Render for Foreground {
-    type Engine = Tui;
+
+impl Render<Tui> for Foreground {
     fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> { Ok(Some([0,0])) }
     fn render (&self, to: &mut TuiOutput) -> Usually<()> { Ok(to.fill_fg(to.area(), self.0)) }
 }
+
 pub struct Background(pub Color);
-impl Render for Background {
-    type Engine = Tui;
+
+impl Render<Tui> for Background {
     fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> { Ok(Some([0,0])) }
     fn render (&self, to: &mut TuiOutput) -> Usually<()> { Ok(to.fill_bg(to.area(), self.0)) }
 }
+
 pub struct Border<S: BorderStyle>(pub S);
-impl<S: BorderStyle> Render for Border<S> {
-    type Engine = Tui;
+
+impl<S: BorderStyle> Render<Tui> for Border<S> {
     fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> {
         Ok(Some([0, 0]))
     }
@@ -70,14 +77,16 @@ impl<S: BorderStyle> Render for Border<S> {
         Ok(())
     }
 }
-pub struct Bordered<S: BorderStyle, W: Render<Engine = Tui>>(pub S, pub W);
-impl<S: BorderStyle, W: Render<Engine = Tui>> Content for Bordered<S, W> {
-    type Engine = Tui;
-    fn content (&self) -> impl Render<Engine = Tui> {
-        let content: &dyn Render<Engine = Tui> = &self.1;
+
+pub struct Bordered<S: BorderStyle, W: Render<Tui>>(pub S, pub W);
+
+impl<S: BorderStyle, W: Render<Tui>> Content<Tui> for Bordered<S, W> {
+    fn content (&self) -> impl Render<Tui> {
+        let content: &dyn Render<Tui> = &self.1;
         lay! { content.inset_xy(1, 1), Border(self.0) }.fill_xy()
     }
 }
+
 pub trait BorderStyle: Send + Sync + Copy {
     const NW: &'static str = "";
     const N:  &'static str = "";
@@ -156,6 +165,7 @@ pub trait BorderStyle: Send + Sync + Copy {
     #[inline] fn style_vertical   (&self) -> Option<Style> { self.style() }
     #[inline] fn style_corners    (&self) -> Option<Style> { self.style() }
 }
+
 macro_rules! border {
     ($($T:ident {
         $nw:literal $n:literal $ne:literal $w:literal $e:literal $sw:literal $s:literal $se:literal
@@ -174,13 +184,13 @@ macro_rules! border {
         }
         #[derive(Copy, Clone)]
         pub struct $T(pub Style);
-        impl Render for $T {
-            type Engine = Tui;
+        impl Render<Tui> for $T {
             fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> { Ok(Some([0,0])) }
             fn render (&self, to: &mut TuiOutput) -> Usually<()> { self.draw(to) }
         }
     )+}
 }
+
 border! {
     Square {
         "┌" "─" "┐"
@@ -238,6 +248,7 @@ border! {
         "🭼" "" "🭿" fn style (&self) -> Option<Style> { Some(self.0) }
     }
 }
+
 pub const CORNERS: CornersTall = CornersTall(Style {
     fg:              Some(Color::Rgb(96, 255, 32)),
     bg:              None,

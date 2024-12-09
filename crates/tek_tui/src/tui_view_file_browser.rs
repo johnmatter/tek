@@ -1,8 +1,7 @@
 use crate::*;
 
-impl Content for FileBrowser {
-    type Engine = Tui;
-    fn content (&self) -> impl Render<Engine = Tui> {
+impl Content<Tui> for FileBrowser {
+    fn content (&self) -> impl Render<Tui> {
         Stack::down(|add|{
             let mut i = 0;
             for (_, name) in self.dirs.iter() {

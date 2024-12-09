@@ -50,8 +50,8 @@ pub enum TransportFocus {
 }
 
 impl FocusWrap<TransportFocus> for TransportFocus {
-    fn wrap <'a, W: Render<Engine = Tui>> (self, focus: TransportFocus, content: &'a W)
-        -> impl Render<Engine = Tui> + 'a
+    fn wrap <'a, W: Render<Tui>> (self, focus: TransportFocus, content: &'a W)
+        -> impl Render<Tui> + 'a
     {
         let focused   = focus == self;
         let corners   = focused.then_some(CORNERS);
@@ -61,8 +61,8 @@ impl FocusWrap<TransportFocus> for TransportFocus {
 }
 
 impl FocusWrap<TransportFocus> for Option<TransportFocus> {
-    fn wrap <'a, W: Render<Engine = Tui>> (self, focus: TransportFocus, content: &'a W)
-        -> impl Render<Engine = Tui> + 'a
+    fn wrap <'a, W: Render<Tui>> (self, focus: TransportFocus, content: &'a W)
+        -> impl Render<Tui> + 'a
     {
         let focused   = Some(focus) == self;
         let corners   = focused.then_some(CORNERS);
@@ -95,9 +95,8 @@ impl StatusBar for TransportStatusBar {
     }
 }
 
-impl Content for TransportStatusBar {
-    type Engine = Tui;
-    fn content (&self) -> impl Render<Engine = Tui> {
+impl Content<Tui> for TransportStatusBar {
+    fn content (&self) -> impl Render<Tui> {
         todo!();
         ""
     }

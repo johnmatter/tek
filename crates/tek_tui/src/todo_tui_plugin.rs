@@ -31,8 +31,7 @@ impl<E> Plugin<E> {
         })
     }
 }
-impl Render for Plugin<Tui> {
-    type Engine = Tui;
+impl Render<Tui> for Plugin<Tui> {
     fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         Ok(Some(to))
     }
