@@ -20,13 +20,13 @@ palette = { version = "0.7.6", features = [ "random" ] }
 quanta = "0.12.3"
 rand = "0.8.5"
 ratatui = { version = "0.26.3", features = [ "unstable-widget-ref", "underline-color" ] }
-suil-rs = { path = "../suil" }
+#suil-rs = { path = "../suil" }
 symphonia = { version = "0.5.4", features = [ "all" ] }
 toml = "0.8.12"
 uuid = { version = "1.10.0", features = [ "v4" ] }
-vst = "0.4.0"
+#vst = "0.4.0"
 wavers = "1.4.3"
-winit = { version = "0.30.4", features = [ "x11" ] }
+#winit = { version = "0.30.4", features = [ "x11" ] }
 
 [dev-dependencies]
 #tek_app = { version = "0.1.0", path = "../tek_app" }

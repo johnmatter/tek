@@ -58,7 +58,7 @@ render!(|self: PhraseListView<'a>|{
                                 }
                             };
                             let row2 = Tui::bold(true, row2);
-                            add(&Tui::bg(color.base.rgb, Tui::fill_x(Tui::to_south(row1, row2))))?;
+                            add(&Tui::bg(color.base.rgb, Tui::fill_x(col!([row1, row2]))))?;
                             if *entered && i == *index {
                                 add(&CORNERS)?;
                             }

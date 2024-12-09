@@ -1,23 +1,7 @@
 use crate::*;
-
-/// Stores and displays time-related info.
-pub struct TransportTui {
-    pub jack:   Arc<RwLock<JackClient>>,
-    pub clock:  ClockModel,
-    pub size:   Measure<Tui>,
-    pub cursor: (usize, usize),
-    pub focus:  FocusState<TransportFocus>,
-}
-
-impl std::fmt::Debug for TransportTui {
-    fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
-        f.debug_struct("TransportTui")
-            .field("jack",   &self.jack)
-            .field("size",   &self.size)
-            .field("cursor", &self.cursor)
-            .finish()
-    }
-}
+use crate::api::ClockCommand::{SetBpm, SetQuant, SetSync};
+use TransportCommand::{Focus, Clock};
+use KeyCode::{Enter, Left, Right, Char};
 
 /// Create app state from JACK handle.
 impl TryFrom<&Arc<RwLock<JackClient>>> for TransportTui {
@@ -30,6 +14,121 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for TransportTui {
             cursor: (0, 0),
             focus:  FocusState::Entered(TransportFocus::PlayPause)
         })
+    }
+}
+
+/// Stores and displays time-related info.
+pub struct TransportTui {
+    pub jack:   Arc<RwLock<JackClient>>,
+    pub clock:  ClockModel,
+    pub size:   Measure<Tui>,
+    pub cursor: (usize, usize),
+    pub focus:  FocusState<TransportFocus>,
+}
+
+impl JackApi for TransportTui {
+    fn jack (&self) -> &Arc<RwLock<JackClient>> {
+        &self.jack
+    }
+}
+
+impl Audio for TransportTui {
+    fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
+        ClockAudio(self).process(client, scope)
+    }
+}
+
+pub struct WorldClock {
+    rate:   String,
+    sample: String,
+    second: String,
+}
+
+impl<T: HasClock> From<&T> for WorldClock {
+    fn from (state: &T) -> Self {
+        let clock = state.clock();
+        let rate  = format!("{}", clock.timebase.sr.get());
+        if let Some(started) = clock.started.read().unwrap().as_ref() {
+            Self {
+                rate,
+                sample: format!("{:.0}", started.sample.get()),
+                second: format!("{:.0}", started.usec.get()),
+            }
+        } else {
+            Self {
+                rate,
+                sample: format!("{:.0}", clock.global.sample.get()),
+                second: format!("{:.0}", clock.global.usec.get()),
+            }
+        }
+    }
+}
+
+render!(|self: WorldClock|row!([
+    col!(["Rate",   self.rate  ]), " ",
+    col!(["Sample", self.sample]), " ",
+    col!(["Second", self.second]), " ",
+]));
+
+pub struct PlayClock {
+    started: bool,
+    sample: String,
+    second: String,
+}
+impl<T: HasClock> From<&T> for PlayClock {
+    fn from (state: &T) -> Self {
+        let clock = state.clock();
+        if let Some(started) = clock.started.read().unwrap().as_ref() {
+            Self {
+                started: true,
+                sample: format!("{:.0}", clock.global.sample.get() - started.sample.get()),
+                second: format!("{:.0}", clock.global.usec.get() - started.usec.get()),
+            }
+        } else {
+            Self {
+                started: false,
+                sample: "".to_string(),
+                second: "".to_string(),
+            }
+        }
+    }
+}
+render!(|self: PlayClock|lay!(|add|{
+    if self.started {
+        add(&row!([
+            col!(["", Tui::fg(Color::Rgb(0, 255, 0), "▶ PLAYING ")]),
+            " ",
+            col!(["Sample", self.sample]),
+            " ",
+            col!(["Second", self.second]),
+            " ",
+            col!(["Beat",   "00B 0b 00/00"]),
+        ]))
+    } else {
+        add(&col!([Tui::fg(Color::Rgb(255, 128, 0), "⏹ STOPPED "), ""]))
+    }
+}));
+
+render!(|self: TransportTui|{
+    let bg = TuiTheme::border_bg();
+    let border_style = Style::default().bg(bg).fg(TuiTheme::border_fg(false));
+    lay!([
+        Tui::fill_x(Lozenge(border_style)),
+        Tui::bg(bg, Tui::outset_xy(1, 1, row!([
+            WorldClock::from(self),
+            " ",
+            PlayClock::from(self),
+        ])))
+    ])//Tui::to_south(world, timer)))
+});
+
+impl std::fmt::Debug for TransportTui {
+    fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
+        f.debug_struct("TransportTui")
+            .field("jack",   &self.jack)
+            .field("size",   &self.size)
+            .field("cursor", &self.cursor)
+            .finish()
     }
 }
 
@@ -47,6 +146,12 @@ pub enum TransportFocus {
     PlayPause,
     Clock,
     Quant,
+}
+
+impl From<&TransportTui> for Option<TransportFocus> {
+    fn from (state: &TransportTui) -> Self {
+        Some(state.focus.inner())
+    }
 }
 
 impl FocusWrap<TransportFocus> for TransportFocus {
@@ -95,6 +200,127 @@ impl StatusBar for TransportStatusBar {
     }
 }
 
-render!(|self: TransportStatusBar|{
-    "todo"
-});
+render!(|self: TransportStatusBar|"todo");
+
+impl Handle<Tui> for TransportTui {
+    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
+        TransportCommand::execute_with_state(self, from)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum TransportCommand {
+    Focus(FocusCommand),
+    Clock(ClockCommand),
+}
+
+impl<T: TransportControl> Command<T> for TransportCommand {
+    fn execute (self, state: &mut T) -> Perhaps<Self> {
+        Ok(match self {
+            Self::Focus(cmd) => cmd.execute(state)?.map(Self::Focus),
+            Self::Clock(cmd) => cmd.execute(state)?.map(Self::Clock),
+        })
+    }
+}
+
+pub trait TransportControl: HasClock + FocusGrid + HasEnter {
+    fn transport_focused (&self) -> Option<TransportFocus>;
+}
+
+impl TransportControl for TransportTui {
+    fn transport_focused (&self) -> Option<TransportFocus> {
+        Some(self.focus.inner())
+    }
+}
+
+impl TransportControl for SequencerTui {
+    fn transport_focused (&self) -> Option<TransportFocus> {
+        match self.focus.inner() {
+            SequencerFocus::Transport(focus) => Some(focus),
+            _ => None
+        }
+    }
+}
+
+impl TransportControl for ArrangerTui {
+    fn transport_focused (&self) -> Option<TransportFocus> {
+        match self.focus.inner() {
+            ArrangerFocus::Transport(focus) => Some(focus),
+            _ => None
+        }
+    }
+}
+
+impl<T: TransportControl> InputToCommand<Tui, T> for TransportCommand {
+    fn input_to_command (state: &T, input: &TuiInput) -> Option<Self> {
+        to_transport_command(state, input)
+            .or_else(||to_focus_command(input).map(TransportCommand::Focus))
+    }
+}
+
+pub fn to_transport_command <T> (state: &T, input: &TuiInput) -> Option<TransportCommand>
+where
+    T: TransportControl
+{
+    Some(match input.event() {
+        key!(Left)  => Focus(FocusCommand::Prev),
+        key!(Right) => Focus(FocusCommand::Next),
+        key!(Char(' ')) => Clock(if state.clock().is_stopped() {
+            ClockCommand::Play(None)
+        } else {
+            ClockCommand::Pause(None)
+        }),
+        key!(Shift-Char(' ')) => Clock(if state.clock().is_stopped() {
+            ClockCommand::Play(Some(0))
+        } else {
+            ClockCommand::Pause(Some(0))
+        }),
+        _ => match state.transport_focused().unwrap() {
+            TransportFocus::Bpm => match input.event() {
+                key!(Char(',')) => Clock(SetBpm(state.clock().bpm().get() - 1.0)),
+                key!(Char('.')) => Clock(SetBpm(state.clock().bpm().get() + 1.0)),
+                key!(Char('<')) => Clock(SetBpm(state.clock().bpm().get() - 0.001)),
+                key!(Char('>')) => Clock(SetBpm(state.clock().bpm().get() + 0.001)),
+                _ => return None,
+            },
+            TransportFocus::Quant => match input.event() {
+                key!(Char(',')) => Clock(SetQuant(state.clock().quant.prev())),
+                key!(Char('.')) => Clock(SetQuant(state.clock().quant.next())),
+                key!(Char('<')) => Clock(SetQuant(state.clock().quant.prev())),
+                key!(Char('>')) => Clock(SetQuant(state.clock().quant.next())),
+                _ => return None,
+            },
+            TransportFocus::Sync => match input.event() {
+                key!(Char(',')) => Clock(SetSync(state.clock().sync.prev())),
+                key!(Char('.')) => Clock(SetSync(state.clock().sync.next())),
+                key!(Char('<')) => Clock(SetSync(state.clock().sync.prev())),
+                key!(Char('>')) => Clock(SetSync(state.clock().sync.next())),
+                _ => return None,
+            },
+            TransportFocus::Clock => match input.event() {
+                key!(Char(',')) => todo!("transport seek bar"),
+                key!(Char('.')) => todo!("transport seek bar"),
+                key!(Char('<')) => todo!("transport seek beat"),
+                key!(Char('>')) => todo!("transport seek beat"),
+                _ => return None,
+            },
+            TransportFocus::PlayPause => match input.event() {
+                key!(Enter) => Clock(
+                    if state.clock().is_stopped() {
+                        ClockCommand::Play(None)
+                    } else {
+                        ClockCommand::Pause(None)
+                    }
+                ),
+                key!(Shift-Enter) => Clock(
+                    if state.clock().is_stopped() {
+                        ClockCommand::Play(Some(0))
+                    } else {
+                        ClockCommand::Pause(Some(0))
+                    }
+                ),
+                _ => return None,
+            },
+        }
+    })
+}

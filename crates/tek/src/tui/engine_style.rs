@@ -18,28 +18,43 @@ impl Tui {
 pub struct Bold<W: Render<Tui>>(pub bool, W);
 
 impl<W: Render<Tui>> Render<Tui> for Bold<W> {
-    fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> { Ok(Some([0,0])) }
-    fn render (&self, to: &mut TuiOutput) -> Usually<()> { Ok(to.fill_bold(to.area(), self.0)) }
+    fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
+        self.1.min_size(to)
+    }
+    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
+        to.fill_bold(to.area(), self.0);
+        self.1.render(to)
+    }
 }
 
 pub struct Foreground<W: Render<Tui>>(pub Color, W);
 
 impl<W: Render<Tui>> Render<Tui> for Foreground<W> {
-    fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> { Ok(Some([0,0])) }
-    fn render (&self, to: &mut TuiOutput) -> Usually<()> { Ok(to.fill_fg(to.area(), self.0)) }
+    fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
+        self.1.min_size(to)
+    }
+    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
+        to.fill_fg(to.area(), self.0);
+        self.1.render(to)
+    }
 }
 
 pub struct Background<W: Render<Tui>>(pub Color, W);
 
 impl<W: Render<Tui>> Render<Tui> for Background<W> {
-    fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> { Ok(Some([0,0])) }
-    fn render (&self, to: &mut TuiOutput) -> Usually<()> { Ok(to.fill_bg(to.area(), self.0)) }
+    fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
+        self.1.min_size(to)
+    }
+    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
+        to.fill_bg(to.area(), self.0);
+        self.1.render(to)
+    }
 }
 
 pub struct Bordered<S: BorderStyle, W: Render<Tui>>(pub S, pub W);
 
 render!(|self: Bordered<S: BorderStyle, W: Render<Tui>>|{
-    Tui::fill_xy(Tui::under(Tui::inset_xy(1, 1, widget(&self.1)), Border(self.0)))
+    Tui::fill_xy(lay!([Border(self.0), Tui::inset_xy(1, 1, widget(&self.1))]))
 });
 
 pub struct Border<S: BorderStyle>(pub S);

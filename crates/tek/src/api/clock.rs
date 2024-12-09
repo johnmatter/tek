@@ -160,6 +160,8 @@ impl ClockModel {
     pub fn update_from_scope (&self, scope: &ProcessScope) -> Usually<()> {
         self.set_chunk(scope.n_frames() as usize);
         let CycleTimes { current_frames, current_usecs, .. } = scope.cycle_times()?;
+        self.global.sample.set(current_frames as f64);
+        self.global.usec.set(current_usecs as f64);
         let mut started = self.started.write().unwrap();
         match self.transport.query_state()? {
             TransportState::Rolling => {

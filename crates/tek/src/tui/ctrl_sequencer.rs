@@ -2,6 +2,7 @@ use crate::{*, api::ClockCommand::{Play, Pause}};
 use super::ctrl_phrase_editor::PhraseCommand::Show;
 use KeyCode::{Char, Enter};
 use SequencerCommand::*;
+use super::app_transport::TransportCommand;
 
 impl Handle<Tui> for SequencerTui {
     fn handle (&mut self, i: &TuiInput) -> Perhaps<bool> {
