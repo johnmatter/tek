@@ -1,4 +1,7 @@
-use crate::*;
+use crate::{*, api::ClockCommand::{Play, Pause}};
+use super::ctrl_phrase_editor::PhraseCommand::Show;
+use KeyCode::{Char, Enter};
+use SequencerCommand::*;
 
 impl Handle<Tui> for SequencerTui {
     fn handle (&mut self, i: &TuiInput) -> Perhaps<bool> {
@@ -20,7 +23,6 @@ pub enum SequencerCommand {
 
 impl Command<SequencerTui> for SequencerCommand {
     fn execute (self, state: &mut SequencerTui) -> Perhaps<Self> {
-        use SequencerCommand::*;
         Ok(match self {
             Focus(cmd)   => cmd.execute(state)?.map(Focus),
             Phrases(cmd) => cmd.execute(&mut state.phrases)?.map(Phrases),
@@ -50,10 +52,6 @@ impl InputToCommand<Tui, SequencerTui> for SequencerCommand {
 }
 
 pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<SequencerCommand> {
-    use SequencerCommand::*;
-    use PhraseCommand::Show;
-    use ClockCommand::{Play, Pause};
-    use KeyCode::{Char, Enter};
     Some(match input.event() {
         // Play/pause
         key!(Char(' ')) => Clock(

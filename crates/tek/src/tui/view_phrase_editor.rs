@@ -124,21 +124,21 @@ render!(|self: PhraseView<'a>|{
         ////}
         //Ok(())
     //};
-    Tui::layers()
-        .add(Tui::layers()
-            .add(Tui::at_nw(Tui::fg(title_color, upper_left)))
-            .add(Tui::at_sw(Tui::fg(title_color, lower_left)))
-            .add(Tui::fill_xy(Tui::at_ne(Tui::pull_x(1, Tui::fg(title_color, upper_right)))))
-            .add(Tui::fill_xy(Tui::at_se(Tui::pull_x(1, Tui::fg(title_color, lower_right))))))
-        .add(Tui::bg(
-            Color::Rgb(40, 50, 30),
-            Tui::fill_x(Tui::to_east(
-                Tui::push_y(1, Tui::fill_y(Widget::new(|to:[u16;2]|Ok(Some(to.clip_w(2))), keys))),
-                Tui::fill_x(lay!(
-                    Tui::push_y(1, Tui::fill_x(Widget::new(|to|Ok(Some(to)), notes))),
-                    Tui::push_y(1, Widget::new(|to|Ok(Some(to)), cursor))
-                )),
-            ))))
+    let indicators = lay!(|add|{
+        add(&Tui::at_nw(Tui::fg(title_color, upper_left)))?;
+        add(&Tui::at_sw(Tui::fg(title_color, lower_left)))?;
+        add(&Tui::fill_xy(Tui::at_ne(Tui::pull_x(1, Tui::fg(title_color, upper_right)))))?;
+        add(&Tui::fill_xy(Tui::at_se(Tui::pull_x(1, Tui::fg(title_color, lower_right)))))?;
+        Ok(())
+    });
+    let content = Tui::bg(Color::Rgb(40, 50, 30), Tui::fill_x(Tui::to_east(
+        Tui::push_y(1, Tui::fill_y(Widget::new(|to:[u16;2]|Ok(Some(to.clip_w(2))), keys))),
+        Tui::fill_x(lay!(
+            Tui::push_y(1, Tui::fill_x(Widget::new(|to|Ok(Some(to)), notes))),
+            Tui::push_y(1, Widget::new(|to|Ok(Some(to)), cursor))
+        )),
+    )));
+    lay!(indicators, content)
 });
 
 #[derive(Copy, Clone, Debug)]

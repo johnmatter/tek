@@ -73,12 +73,10 @@ pub type Perhaps<T> = Result<Option<T>, Box<dyn Error>>;
     ($($name:ident)*) => { $(#[cfg(test)] mod $name;)* };
 }
 
-submod! {
-    api
-    core
-    layout
-    tui
-}
+mod core;   pub(crate) use core::*;
+mod layout; pub(crate) use layout::*;
+mod api;    pub(crate) use api::*;
+mod tui;    pub(crate) use tui::*;
 
 testmod! {
     test

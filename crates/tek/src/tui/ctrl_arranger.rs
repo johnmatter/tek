@@ -1,4 +1,12 @@
-use crate::*;
+use super::model_arranger::ArrangerSelection;
+use crate::{
+    *,
+    api::{
+        ArrangerTrackCommand,
+        ArrangerSceneCommand,
+        ArrangerClipCommand
+    }
+};
 
 impl Handle<Tui> for ArrangerTui {
     fn handle (&mut self, i: &TuiInput) -> Perhaps<bool> {

@@ -1,4 +1,5 @@
 use crate::*;
+use super::*;
 
 #[derive(Debug)]
 pub struct PhraseListModel {

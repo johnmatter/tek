@@ -1,13 +1,21 @@
-use crate::*;
+use crate::{
+    *,
+    api::PhrasePoolCommand as Pool,
+    tui::{
+        ctrl_phrase_rename::PhraseRenameCommand as Rename,
+        ctrl_phrase_length::PhraseLengthCommand as Length,
+        ctrl_file_browser::FileBrowserCommand as Browse,
+    }
+};
 
 #[derive(Clone, PartialEq, Debug)]
 pub enum PhrasesCommand {
     Select(usize),
-    Phrase(PhrasePoolCommand),
-    Rename(PhraseRenameCommand),
-    Length(PhraseLengthCommand),
-    Import(FileBrowserCommand),
-    Export(FileBrowserCommand),
+    Phrase(Pool),
+    Rename(Rename),
+    Length(Length),
+    Import(Browse),
+    Export(Browse),
 }
 
 impl Command<PhraseListModel> for PhrasesCommand {
@@ -72,9 +80,6 @@ impl HasPhrases for PhraseListModel {
 
 impl InputToCommand<Tui, PhraseListModel> for PhrasesCommand {
     fn input_to_command (state: &PhraseListModel, input: &TuiInput) -> Option<Self> {
-        use PhraseRenameCommand as Rename;
-        use PhraseLengthCommand as Length;
-        use FileBrowserCommand  as Browse;
         Some(match state.phrases_mode() {
             Some(PhrasesMode::Rename(..)) => Self::Rename(Rename::input_to_command(state, input)?),
             Some(PhrasesMode::Length(..)) => Self::Length(Length::input_to_command(state, input)?),
@@ -87,11 +92,7 @@ impl InputToCommand<Tui, PhraseListModel> for PhrasesCommand {
 
 fn to_phrases_command (state: &PhraseListModel, input: &TuiInput) -> Option<PhrasesCommand> {
     use KeyCode::{Up, Down, Delete, Char};
-    use PhrasesCommand      as Cmd;
-    use PhrasePoolCommand   as Pool;
-    use PhraseRenameCommand as Rename;
-    use PhraseLengthCommand as Length;
-    use FileBrowserCommand  as Browse;
+    use PhrasesCommand as Cmd;
     let index = state.phrase_index();
     let count = state.phrases().len();
     Some(match input.event() {

@@ -50,6 +50,24 @@ pub struct ToEast<E: Engine, A, B>(Option<E::Unit>, A, B);
 
 pub struct ToWest<E: Engine, A: Render<E>, B: Render<E>>(Option<E::Unit>, A, B);
 
+impl<E: Engine, A: Render<E>, B: Render<E>> Render<E> for Over<E, A, B> {
+    fn min_size (&self, _: E::Size) -> Perhaps<E::Size> {
+        todo!();
+    }
+    fn render (&self, _: &mut E::Output) -> Usually<()> {
+        Ok(())
+    }
+}
+
+impl<E: Engine, A: Render<E>, B: Render<E>> Render<E> for Under<E, A, B> {
+    fn min_size (&self, _: E::Size) -> Perhaps<E::Size> {
+        todo!();
+    }
+    fn render (&self, _: &mut E::Output) -> Usually<()> {
+        Ok(())
+    }
+}
+
 impl<E: Engine, A: Render<E>, B: Render<E>> Render<E> for ToNorth<E, A, B> {
     fn min_size (&self, _: E::Size) -> Perhaps<E::Size> {
         todo!();

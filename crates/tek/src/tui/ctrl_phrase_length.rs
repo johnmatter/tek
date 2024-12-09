@@ -1,4 +1,7 @@
 use crate::*;
+use super::model_phrase_list::{PhraseListModel, PhrasesMode};
+use super::model_phrase_length::PhraseLengthFocus::*;
+use PhraseLengthCommand::*;
 
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum PhraseLengthCommand {
@@ -13,8 +16,6 @@ pub enum PhraseLengthCommand {
 
 impl Command<PhraseListModel> for PhraseLengthCommand {
     fn execute (self, state: &mut PhraseListModel) -> Perhaps<Self> {
-        use PhraseLengthFocus::*;
-        use PhraseLengthCommand::*;
         match state.phrases_mode_mut().clone() {
             Some(PhrasesMode::Length(phrase, ref mut length, ref mut focus)) => match self {
                 Cancel => { *state.phrases_mode_mut() = None; },

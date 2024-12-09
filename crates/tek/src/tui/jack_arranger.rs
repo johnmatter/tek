@@ -1,4 +1,4 @@
-use crate::*;
+use crate::{*, tui::ArrangerTui};
 
 impl JackApi for ArrangerTui {
     fn jack (&self) -> &Arc<RwLock<JackClient>> {

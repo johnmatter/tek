@@ -1,4 +1,4 @@
-use crate::*;
+use crate::{*, tui::TransportTui};
 
 impl Render<Tui> for TransportTui {
     fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {

@@ -1,4 +1,6 @@
 use crate::*;
+use SequencerFocus::*;
+use super::app_transport::TransportFocus::*;
 
 /// Root view for standalone `tek_sequencer`.
 pub struct SequencerTui {
@@ -135,8 +137,6 @@ impl StatusBar for SequencerStatusBar {
 
 impl From<&SequencerTui> for SequencerStatusBar {
     fn from (state: &SequencerTui) -> Self {
-        use SequencerFocus::*;
-        use TransportFocus::*;
         let samples = state.clock.chunk.load(Ordering::Relaxed);
         let rate    = state.clock.timebase.sr.get() as f64;
         let buffer  = samples as f64 / rate;

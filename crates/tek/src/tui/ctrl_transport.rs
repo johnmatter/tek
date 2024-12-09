@@ -1,4 +1,7 @@
 use crate::*;
+use crate::api::ClockCommand::{SetBpm, SetQuant, SetSync};
+use TransportCommand::{Focus, Clock};
+use KeyCode::{Enter, Left, Right, Char};
 
 impl Handle<Tui> for TransportTui {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
@@ -60,9 +63,6 @@ pub fn to_transport_command <T> (state: &T, input: &TuiInput) -> Option<Transpor
 where
     T: TransportControl
 {
-    use ClockCommand::{SetBpm, SetQuant, SetSync};
-    use TransportCommand::{Focus, Clock};
-    use KeyCode::{Enter, Left, Right, Char};
     Some(match input.event() {
         key!(Left)  => Focus(FocusCommand::Prev),
         key!(Right) => Focus(FocusCommand::Next),
