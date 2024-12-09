@@ -60,7 +60,6 @@ impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
                     _ => return None
                 },
             }
-            _ => return None
         })
     }
 }
@@ -119,7 +118,6 @@ impl Command<PhraseEditorModel> for PhraseCommand {
                 }
                 None
             },
-            _ => unreachable!()
         })
     }
 }

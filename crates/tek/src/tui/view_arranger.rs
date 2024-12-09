@@ -105,95 +105,91 @@ pub fn arranger_content_vertical (
     let any_size = |_|Ok(Some([0,0]));
 
     // track titles
-    let header = Tui::reduce(
-        tracks.iter().zip(cols.iter().map(|col|col.0)),
-        |prev, (track, w)|{
-            // name and width of track
-            let name   = track.name().read().unwrap();
-            let max_w  = w.saturating_sub(1).min(name.len()).max(2);
-            let name   = format!("▎{}", &name[0..max_w]);
-            let name   = Tui::bold(true, name);
-            // beats elapsed
-            let elapsed = if let Some((_, Some(phrase))) = track.player.play_phrase().as_ref() {
-                let length  = phrase.read().unwrap().length;
-                let elapsed = track.player.pulses_since_start().unwrap();
-                let elapsed = timebase.format_beats_1_short(
-                    (elapsed as usize % length) as f64
-                );
-                format!("▎+{elapsed:>}")
+    let header = row!((track, w) in tracks.iter().zip(cols.iter().map(|col|col.0)) => {
+        // name and width of track
+        let name   = track.name().read().unwrap();
+        let max_w  = w.saturating_sub(1).min(name.len()).max(2);
+        let name   = format!("▎{}", &name[0..max_w]);
+        let name   = Tui::bold(true, name);
+        // beats elapsed
+        let elapsed = if let Some((_, Some(phrase))) = track.player.play_phrase().as_ref() {
+            let length  = phrase.read().unwrap().length;
+            let elapsed = track.player.pulses_since_start().unwrap();
+            let elapsed = timebase.format_beats_1_short(
+                (elapsed as usize % length) as f64
+            );
+            format!("▎+{elapsed:>}")
+        } else {
+            String::from("▎")
+        };
+        // beats until switchover
+        let until_next = track.player.next_phrase().as_ref().map(|(t, _)|{
+            let target  = t.pulse.get();
+            let current = current.pulse.get();
+            if target > current {
+                let remaining = target - current;
+                format!("▎-{:>}", timebase.format_beats_0_short(remaining))
             } else {
-                String::from("▎")
-            };
-            // beats until switchover
-            let until_next = track.player.next_phrase().as_ref().map(|(t, _)|{
-                let target  = t.pulse.get();
-                let current = current.pulse.get();
-                if target > current {
-                    let remaining = target - current;
-                    format!("▎-{:>}", timebase.format_beats_0_short(remaining))
-                } else {
-                    String::new()
-                }
-            }).unwrap_or(String::from("▎"));
-            let timer = Tui::to_south(until_next, elapsed);
-            // name of active MIDI input
-            let input = format!("▎>{}", track.player.midi_ins().get(0)
-                .map(|port|port.short_name())
-                .transpose()?
-                .unwrap_or("(none)".into()));
-            // name of active MIDI output
-            let output = format!("▎<{}", track.player.midi_outs().get(0)
-                .map(|port|port.short_name())
-                .transpose()?
-                .unwrap_or("(none)".into()));
-            //Tui::to_east(prev, Tui::push_x(scenes_w,
-                //Tui::bg(track.color().rgb,
-                //Tui::min_xy(w as u16, header_h,
-                //Tui::to_south(name, timer)))))
-            prev
-        }
-    );
+                String::new()
+            }
+        }).unwrap_or(String::from("▎"));
+        let timer = Tui::to_south(until_next, elapsed);
+        // name of active MIDI input
+        let input = format!("▎>{}", track.player.midi_ins().get(0)
+            .map(|port|port.short_name())
+            .transpose()?
+            .unwrap_or("(none)".into()));
+        // name of active MIDI output
+        let output = format!("▎<{}", track.player.midi_outs().get(0)
+            .map(|port|port.short_name())
+            .transpose()?
+            .unwrap_or("(none)".into()));
+        Tui::push_x(scenes_w,
+            Tui::bg(track.color().rgb,
+            Tui::min_xy(w as u16, header_h,
+            Tui::to_south(name, timer))))
+    });
 
-    let height = (view.size.h() as u16).saturating_sub(header_h);
-    let scene_rows = scenes.iter().zip(rows.iter().map(|row|row.0));
-    let content = Tui::fixed_y(height, Tui::reduce(scene_rows, |prev, (scene, pulses)| {
-        let height = 1.max((pulses / PPQ) as u16);
-        let playing = scene.is_playing(tracks);
-        Tui::fixed_y(
-            height,
-            Tui::to_east(
+    let content = Tui::fixed_y(
+        (view.size.h() as u16).saturating_sub(header_h),
+        col!((scene, pulses) in scenes.iter().zip(rows.iter().map(|row|row.0)) => {
+            let height = 1.max((pulses / PPQ) as u16);
+            let playing = scene.is_playing(tracks);
+            Tui::fixed_y(
+                height,
                 Tui::to_east(
-                    if playing { "▶ " } else { "  " },
-                    Tui::bold(true, scene.name.read().unwrap().as_str())
-                ),
-                Tui::iter(
-                    cols.iter().map(|col|col.0).enumerate(),
-                    |(track, w)|Tui::fixed_xy(w as u16, height, Layers::new(move |add|{
-                        let mut bg = clip_bg;
-                        match (tracks.get(track), scene.clips.get(track)) {
-                            (Some(track), Some(Some(phrase))) => {
-                                let name = &(phrase as &Arc<RwLock<Phrase>>).read().unwrap().name;
-                                let name = format!("{}", name);
-                                let max_w = name.len().min((w as usize).saturating_sub(2));
-                                let color = phrase.read().unwrap().color;
-                                add(&name.as_str()[0..max_w].push_x(1).fixed_x(w as u16))?;
-                                bg = color.dark.rgb;
-                                if let Some((_, Some(ref playing))) = track.player.play_phrase() {
-                                    if *playing.read().unwrap() == *phrase.read().unwrap() {
-                                        bg = color.light.rgb
-                                    }
-                                };
-                            },
-                            _ => {}
-                        };
-                        add(&Background(bg))
-                    }))
+                    Tui::to_east(
+                        if playing { "▶ " } else { "  " },
+                        Tui::bold(true, scene.name.read().unwrap().as_str())
+                    ),
+                    row!((track, w) in cols.iter().map(|col|col.0).enumerate() => {
+                        Tui::fixed_xy(w as u16, height, Layers::new(move |add|{
+                            let mut bg = clip_bg;
+                            match (tracks.get(track), scene.clips.get(track)) {
+                                (Some(track), Some(Some(phrase))) => {
+                                    let name = &(phrase as &Arc<RwLock<Phrase>>).read().unwrap().name;
+                                    let name = format!("{}", name);
+                                    let max_w = name.len().min((w as usize).saturating_sub(2));
+                                    let color = phrase.read().unwrap().color;
+                                    bg = color.dark.rgb;
+                                    if let Some((_, Some(ref playing))) = track.player.play_phrase() {
+                                        if *playing.read().unwrap() == *phrase.read().unwrap() {
+                                            bg = color.light.rgb
+                                        }
+                                    };
+                                    add(&Tui::fixed_x(w as u16, Tui::push_x(1, &name.as_str()[0..max_w])))?;
+                                },
+                                _ => {}
+                            };
+                            //add(&Background(bg))
+                            Ok(())
+                        }))
+                    })
                 )
             )
-        )
-    }));
+        }));
 
-    let arrangement = Layers::new(move |add|{
+    let arrangement = Tui::bg(bg.rgb, lay!(move|add|{
         // column separators
         add(&Widget::new(any_size, move|to: &mut TuiOutput|{
             let style = Some(Style::default().fg(sep_fg));
@@ -273,7 +269,7 @@ pub fn arranger_content_vertical (
                 else { area.clip_w(scenes_w).clip_h(header_h) }, &CORNERS)?
             })
         }))
-    }).bg(bg.rgb);
+    }));
     let color = TuiTheme::title_fg(view.arranger_focused());
     let size  = format!("{}x{}", view.size.w(), view.size.h());
     let lower_right = Tui::at_se(Tui::fill_xy(Tui::pull_x(1, Tui::fg(color, size))));

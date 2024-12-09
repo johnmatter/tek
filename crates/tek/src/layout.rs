@@ -1,3 +1,5 @@
+// manja s grozde; ikebana s chiaroscuro
+
 use crate::*;
 
 submod! {
@@ -17,8 +19,4 @@ submod! {
     shrink_grow
     split
     stack
-}
-
-#[macro_export] macro_rules! lay {
-    ($($expr:expr),* $(,)?) => { Layers::new(move|add|{ $(add(&$expr)?;)* Ok(()) }) }
 }

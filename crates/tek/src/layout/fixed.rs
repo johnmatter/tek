@@ -1,6 +1,6 @@
 use crate::*;
 
-impl<E: Engine, W: Render<E>> LayoutFixed<E> for W {}
+impl<E: Engine> LayoutFixed<E> for E {}
 
 pub trait LayoutFixed<E: Engine> {
     fn fixed_x <W: Render<E>> (x: E::Unit, w: W) -> Fixed<E, W> {

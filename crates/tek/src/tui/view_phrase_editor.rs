@@ -229,7 +229,7 @@ impl PhraseViewMode {
         let style = Some(Style::default().fg(Color::Rgb(192, 192, 192)).bg(Color::Rgb(0, 0, 0)));
         match self {
             Self::PianoHorizontal { .. } => {
-                let [x0, y0, _, h] = to.area().xywh();
+                let [x0, y0, _, _] = to.area().xywh();
                 for (y, note) in (note_lo..=note_hi).rev().enumerate() {
                     to.blit(&match note % 12 {
                         11 => "██",

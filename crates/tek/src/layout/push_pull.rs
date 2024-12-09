@@ -39,7 +39,6 @@ impl<E: Engine, T: Render<E>> Push<E, T> {
             Self::X(_, i) => i,
             Self::Y(_, i) => i,
             Self::XY(_, _, i) => i,
-            _ => unreachable!(),
         }
     }
     pub fn x (&self) -> E::Unit {
@@ -47,7 +46,6 @@ impl<E: Engine, T: Render<E>> Push<E, T> {
             Self::X(x, _) => *x,
             Self::Y(_, _) => E::Unit::default(),
             Self::XY(x, _, _) => *x,
-            _ => unreachable!(),
         }
     }
     pub fn y (&self) -> E::Unit {
@@ -55,7 +53,6 @@ impl<E: Engine, T: Render<E>> Push<E, T> {
             Self::X(_, _) => E::Unit::default(),
             Self::Y(y, _) => *y,
             Self::XY(_, y, _) => *y,
-            _ => unreachable!(),
         }
     }
 }

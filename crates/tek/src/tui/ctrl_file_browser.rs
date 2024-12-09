@@ -38,7 +38,6 @@ impl Command<PhraseListModel> for FileBrowserCommand {
                     }
                 },
                 _ => todo!(),
-                _ => unreachable!()
             },
             Some(PhrasesMode::Export(index, ref mut browser)) => match self {
                 Cancel => {
@@ -62,7 +61,7 @@ impl InputToCommand<Tui, PhraseListModel> for FileBrowserCommand {
     fn input_to_command (state: &PhraseListModel, from: &TuiInput) -> Option<Self> {
         use KeyCode::{Up, Down, Right, Left, Enter, Esc, Char, Backspace};
         use FileBrowserCommand::*;
-        if let Some(PhrasesMode::Import(index, browser)) = state.phrases_mode() {
+        if let Some(PhrasesMode::Import(_index, browser)) = state.phrases_mode() {
             Some(match from.event() {
                 key!(Up)    => Select(
                     browser.index.overflowing_sub(1).0.min(browser.len().saturating_sub(1))
@@ -73,19 +72,19 @@ impl InputToCommand<Tui, PhraseListModel> for FileBrowserCommand {
                 key!(Right) => Chdir(browser.cwd.clone()),
                 key!(Left)  => Chdir(browser.cwd.clone()),
                 key!(Enter) => Confirm,
-                key!(Char(c))   => { todo!() },
+                key!(Char(_))   => { todo!() },
                 key!(Backspace) => { todo!() },
                 key!(Esc)       => Self::Cancel,
                 _ => return None
             })
-        } else if let Some(PhrasesMode::Export(index, browser)) = state.phrases_mode() {
+        } else if let Some(PhrasesMode::Export(_index, browser)) = state.phrases_mode() {
             Some(match from.event() {
                 key!(Up)    => Select(browser.index.overflowing_sub(1).0.min(browser.len())),
                 key!(Down)  => Select(browser.index.saturating_add(1) % browser.len()),
                 key!(Right) => Chdir(browser.cwd.clone()),
                 key!(Left)  => Chdir(browser.cwd.clone()),
                 key!(Enter) => Confirm,
-                key!(Char(c))   => { todo!() },
+                key!(Char(_))   => { todo!() },
                 key!(Backspace) => { todo!() },
                 key!(Esc)       => Self::Cancel,
                 _ => return None

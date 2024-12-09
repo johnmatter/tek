@@ -25,7 +25,6 @@ pub trait LayoutInsetOutset<E: Engine>: LayoutPushPull<E> + LayoutShrinkGrow<E> 
 
 /// Shrink from each side
 pub enum Inset<E: Engine, T> {
-    _Unused(PhantomData<E>),
     /// Decrease width
     X(E::Unit, T),
     /// Decrease height
@@ -40,7 +39,6 @@ impl<E: Engine, T: Render<E>> Inset<E, T> {
             Self::X(_, i) => i,
             Self::Y(_, i) => i,
             Self::XY(_, _, i) => i,
-            _ => unreachable!(),
         }
     }
 }
@@ -51,14 +49,12 @@ impl<E: Engine, T: Render<E>> Render<E> for Inset<E, T> {
             Self::X(x, inner) => E::push_x(*x, E::shrink_x(*x, inner)),
             Self::Y(y, inner) => E::push_y(*y, E::shrink_y(*y, inner)),
             Self::XY(x, y, inner) => E::push_xy(*x, *y, E::shrink_xy(*x, *y, inner)),
-            _ => unreachable!(),
         }.render(to)
     }
 }
 
 /// Grow on each side
 pub enum Outset<E: Engine, T: Render<E>> {
-    _Unused(PhantomData<E>),
     /// Increase width
     X(E::Unit, T),
     /// Increase height
@@ -74,7 +70,6 @@ impl<E: Engine, T: Render<E>> Outset<E, T> {
             Self::X(_, i) => i,
             Self::Y(_, i) => i,
             Self::XY(_, _, i) => i,
-            _ => unreachable!(),
         }
     }
 }
@@ -85,7 +80,6 @@ impl<E: Engine, T: Render<E>> Render<E> for Outset<E, T> {
             Self::X(x, ref inner) => E::grow_x(x + x, inner),
             Self::Y(y, ref inner) => E::grow_y(y + y, inner),
             Self::XY(x, y, ref inner) => E::grow_xy(x + x, y + y, inner),
-            _ => unreachable!(),
         }.min_size(to)
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
@@ -93,7 +87,6 @@ impl<E: Engine, T: Render<E>> Render<E> for Outset<E, T> {
             Self::X(x, ref inner) => E::push_x(x, inner),
             Self::Y(y, ref inner) => E::push_y(y, inner),
             Self::XY(x, y, ref inner) => E::push_xy(x, y, inner),
-            _ => unreachable!(),
         }.render(to)
     }
 }

@@ -90,12 +90,11 @@ impl StatusBar for TransportStatusBar {
     fn hotkey_fg () -> Color {
         TuiTheme::hotkey_fg()
     }
-    fn update (&mut self, state: &()) {
+    fn update (&mut self, _: &()) {
         todo!()
     }
 }
 
 render!(|self: TransportStatusBar|{
-    todo!();
-    ""
+    "todo"
 });

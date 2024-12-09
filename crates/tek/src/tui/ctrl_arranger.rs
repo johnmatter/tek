@@ -34,7 +34,7 @@ impl Command<ArrangerTui> for ArrangerCommand {
             Phrases(cmd) => cmd.execute(&mut state.phrases)?.map(Phrases),
             Editor(cmd)  => cmd.execute(&mut state.editor)?.map(Editor),
             Clock(cmd)   => cmd.execute(state)?.map(Clock),
-            Zoom(zoom)   => { todo!(); },
+            Zoom(_)      => { todo!(); },
             Select(selected) => {
                 *state.selected_mut() = selected;
                 None
@@ -45,22 +45,22 @@ impl Command<ArrangerTui> for ArrangerCommand {
 }
 
 impl Command<ArrangerTui> for ArrangerSceneCommand {
-    fn execute (self, state: &mut ArrangerTui) -> Perhaps<Self> {
-        todo!();
+    fn execute (self, _state: &mut ArrangerTui) -> Perhaps<Self> {
+        //todo!();
         Ok(None)
     }
 }
 
 impl Command<ArrangerTui> for ArrangerTrackCommand {
-    fn execute (self, state: &mut ArrangerTui) -> Perhaps<Self> {
-        todo!();
+    fn execute (self, _state: &mut ArrangerTui) -> Perhaps<Self> {
+        //todo!();
         Ok(None)
     }
 }
 
 impl Command<ArrangerTui> for ArrangerClipCommand {
-    fn execute (self, state: &mut ArrangerTui) -> Perhaps<Self> {
-        todo!();
+    fn execute (self, _state: &mut ArrangerTui) -> Perhaps<Self> {
+        //todo!();
         Ok(None)
     }
 }

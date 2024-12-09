@@ -14,16 +14,9 @@ pub enum TransportCommand {
 
 impl<T: TransportControl> Command<T> for TransportCommand {
     fn execute (self, state: &mut T) -> Perhaps<Self> {
-        use TransportCommand::{Focus, Clock};
-        use FocusCommand::{Next, Prev};
-        use ClockCommand::{SetBpm, SetQuant, SetSync};
         Ok(match self {
-            Focus(cmd) => cmd.execute(state)?.map(Focus),
-            Clock(cmd) => cmd.execute(state)?.map(Clock),
-            //Clock(SetBpm(bpm))     => Some(Clock(SetBpm(state.bpm().set(bpm)))),
-            //Clock(SetQuant(quant)) => Some(Clock(SetQuant(state.quant().set(quant)))),
-            //Clock(SetSync(sync))   => Some(Clock(SetSync(state.sync().set(sync)))),
-            _ => return Ok(None)
+            Self::Focus(cmd) => cmd.execute(state)?.map(Self::Focus),
+            Self::Clock(cmd) => cmd.execute(state)?.map(Self::Clock),
         })
     }
 }

@@ -1,31 +1,35 @@
 use crate::*;
 
 #[macro_export] macro_rules! col {
-    ($($expr:expr),* $(,)?) => { Stack::down(move|add|{ $(add(&$expr)?;)* Ok(()) }) };
+    ($(move)?|$add:ident|$expr:expr) => { Stack::down($(move)?|$add|$expr) };
     ($pat:pat in $collection:expr => $item:expr) => {
         Stack::down(move |add|{
             for $pat in $collection { add(&$item)?; }
             Ok(())
         })
-    }
+    };
+    ($($expr:expr),* $(,)?) => { Stack::down(move|add|{ $(add(&$expr)?;)* Ok(()) }) };
 }
 #[macro_export] macro_rules! col_up {
-    ($($expr:expr),* $(,)?) => { Stack::down(move|add|{ $(add(&$expr)?;)* Ok(()) }) };
+    ($(move)?|$add:ident|$expr:expr) => { Stack::up($(move)?|$add|$expr) };
     ($pat:pat in $collection:expr => $item:expr) => {
         Stack::up(move |add|{
             for $pat in $collection { add(&$item)?; }
             Ok(())
         })
-    }
+    };
+    ($($expr:expr),* $(,)?) => { Stack::up(move|add|{ $(add(&$expr)?;)* Ok(()) }) };
 }
 #[macro_export] macro_rules! row {
-    ($($expr:expr),* $(,)?) => { Stack::right(move|add|{ $(add(&$expr)?;)* Ok(()) }) };
+    ($(move)?|$add:ident|$expr:expr) => {
+        Stack::right($(move)?|$add|$expr)
+    };
     ($pat:pat in $collection:expr => $item:expr) => {
-        Stack::right(move |add|{
-            for $pat in $collection { add(&$item)?; }
-            Ok(())
-        })
-    }
+        Stack::right(move |add|{ for $pat in $collection { add(&$item)?; } Ok(()) })
+    };
+    ($($expr:expr),* $(,)?) => {
+        Stack::right(move|add|{ $(add(&$expr)?;)* Ok(()) })
+    };
 }
 
 pub struct Stack<
@@ -100,7 +104,7 @@ where
                 (self.0)(&mut |component: &dyn Render<E>| {
                     let max = to.h().minus(h);
                     if max > E::Unit::ZERO() {
-                        let item = component.max_y(to.h() - h);
+                        let item = Tui::max_y(to.h() - h, component);
                         let size = item.min_size(to)?.map(|size|size.wh());
                         if let Some([width, height]) = size {
                             h = h + height.into();
@@ -134,7 +138,7 @@ where
             Direction::Down => {
                 (self.0)(&mut |item| {
                     if h < area.h() {
-                        let item = item.push_y(h).max_y(area.h() - h);
+                        let item = Tui::max_y(area.h() - h, Tui::push_y(h, item));
                         let show = item.min_size(area.wh().into())?.map(|s|s.wh());
                         if let Some([width, height]) = show {
                             item.render(to)?;
@@ -148,7 +152,7 @@ where
             Direction::Right => {
                 (self.0)(&mut |item| {
                     if w < area.w() {
-                        let item = item.push_x(w).max_x(area.w() - w);
+                        let item = Tui::max_x(area.w() - w, Tui::push_x(w, item));
                         let show = item.min_size(area.wh().into())?.map(|s|s.wh());
                         if let Some([width, height]) = show {
                             item.render(to)?;

@@ -21,7 +21,7 @@ pub struct TransportView {
 }
 
 render!(|self: TransportView|{
-    let Self { state, selected, focused, bpm, sync, quant, beat, msu, } = self;
+    let Self { state, .. } = self;// selected, focused, bpm, sync, quant, beat, msu, } = self;
     let world = Tui::to_east("│World    ", Tui::to_east(format!("│0 (0)"),      //sample(chunk)
         Tui::to_east(format!("│00m00s000u"), /*msu*/ format!("│00B 0b 00/00"), /*bbt*/)));
     let timer = Tui::either(

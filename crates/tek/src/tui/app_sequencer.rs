@@ -128,7 +128,7 @@ impl StatusBar for SequencerStatusBar {
     fn hotkey_fg () -> Color {
         TuiTheme::hotkey_fg()
     }
-    fn update (&mut self, state: &SequencerTui) {
+    fn update (&mut self, _: &SequencerTui) {
         todo!()
     }
 }

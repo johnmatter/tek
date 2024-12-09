@@ -18,7 +18,7 @@ render!(|self: SequencerTui|{
             TransportView::from(self),
             Tui::min_y(
                 20,
-                Tui::split_right(
+                Tui::to_east(
                     20,
                     Tui::to_south(
                         Tui::fixed_y(4, play),
@@ -35,46 +35,39 @@ render!(|self: SequencerTui|{
 });
 
 render!(|self: SequencerStatusBar|{
+
     let orange = Color::Rgb(255,128,0);
-    let yellow = Color::Rgb(255,255,0);
-    let light  = Color::Rgb(100,100,100);
-    let dark   = Color::Rgb(100,100,100);
-    let black  = Color::Rgb(0,0,0);
-    let modeline = Tui::to_east(
-        Tui::bg(
-            orange,
-            Tui::fg(
-                black,
-                Tui::bold(
-                    true,
-                    Tui::text(self.mode)))),
-        Tui::bg(
-            light,
-            Tui::reduce(
-                self.help.iter(),
-                |(prefix, hotkey, suffix)|Tui::reduce(
-                    Tui::to_east,
-                    [widget(&" "), widget(*prefix), widget(Tui::fg(yellow, *hotkey)), widget(*suffix)]
-                ),
-            )
+
+    let modeline = {
+        let light  = Color::Rgb(100,100,100);
+        let yellow = Color::Rgb(255,255,0);
+        let black  = Color::Rgb(0,0,0);
+        Tui::to_east(
+            Tui::bg(orange, Tui::fg(black, Tui::bold(true, self.mode))),
+            Tui::bg(light,  row!((prefix, hotkey, suffix) in self.help.iter() => {
+                row!(" ", prefix, Tui::fg(yellow, *hotkey), suffix)
+            }))
         )
-    );
-    let statusbar = Tui::bg(
-        dark,
-        Tui::reduce(
-            Tui::to_east,
-            [
-                Tui::fg(orange, widget(&self.cpu)),
-                Tui::fg(orange, widget(&self.res)),
-                Tui::fg(orange, widget(&self.size)),
-            ]
-        )
-    );
-    if self.width > 60 {
-        return Stack::Right(modeline, statusbar);
-    }
-    if self.width > 0 {
-        return Stack::Down(modeline, statusbar);
-    }
-    return Stack::None
+    };
+
+    let statusbar = {
+        let dark = Color::Rgb(100,100,100);
+        let cpu  = &self.cpu;
+        let res  = &self.res;
+        let size = &self.size;
+        Tui::bg(dark, row!(
+            Tui::fg(orange, cpu),
+            Tui::fg(orange, res),
+            Tui::fg(orange, size),
+        ))
+    };
+
+    lay!(|add|if self.width > 60 {
+        add(&row!(modeline, statusbar))
+    } else if self.width > 0 {
+        add(&col!(modeline, statusbar))
+    } else {
+        Ok(())
+    })
+
 });
