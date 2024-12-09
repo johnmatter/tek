@@ -117,8 +117,8 @@ impl_focus!(SequencerTui SequencerFocus [
 /// Status bar for sequencer app
 #[derive(Clone)]
 pub struct SequencerStatusBar {
-    pub(crate) cpu:   Option<String>,
     pub(crate) width: usize,
+    pub(crate) cpu:   Option<String>,
     pub(crate) size:  String,
     pub(crate) res:   String,
     pub(crate) mode:  &'static str,
