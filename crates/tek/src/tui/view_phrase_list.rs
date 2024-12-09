@@ -63,14 +63,13 @@ render!(|self: PhraseListView<'a>|{
         }
     });
     let border_color = if *focused {Color::Rgb(100, 110, 40)} else {Color::Rgb(70, 80, 50)};
-    let border       = Lozenge(Style::default().bg(Color::Rgb(40, 50, 30)).fg(border_color));
-    let content      = content.fill_xy().bg(Color::Rgb(28, 35, 25)).border(border);
+    let content      = Tui::bg(Color::Rgb(28, 35, 25), Tui::fill_xy(content));
     let title_color  = if *focused {Color::Rgb(150, 160, 90)} else {Color::Rgb(120, 130, 100)};
     let upper_left   = format!("[{}] {title}", if *entered {"■"} else {" "});
     let upper_right  = format!("({})", phrases.len());
     lay!(
-        content,
-        Tui::fg(title_color, upper_left.to_string()).push_x(1).align_nw().fill_xy(),
-        Tui::fg(title_color, upper_right.to_string()).pull_x(1).align_ne().fill_xy(),
+        Lozenge(Style::default().bg(Color::Rgb(40, 50, 30)).fg(border_color)).wrap(content),
+        Tui::fill_xy(Tui::at_nw(Tui::push_x(1, Tui::fg(title_color, upper_left.to_string())))),
+        Tui::fill_xy(Tui::at_ne(Tui::pull_x(1, Tui::fg(title_color, upper_right.to_string())))),
     )
 });

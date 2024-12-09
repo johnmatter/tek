@@ -112,6 +112,9 @@ impl Render<Tui> for Styled<&str> {
 }
 
 pub trait BorderStyle: Send + Sync + Copy {
+    fn wrap <W: Render<Tui>> (self, w: W) -> Bordered<Self, W> {
+        Bordered(self, w)
+    }
     const NW: &'static str = "";
     const N:  &'static str = "";
     const NE: &'static str = "";
