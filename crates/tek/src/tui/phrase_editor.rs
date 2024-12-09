@@ -1,5 +1,138 @@
 use crate::*;
 
+/// Contains state for viewing and editing a phrase
+pub struct PhraseEditorModel {
+    /// Phrase being played
+    pub(crate) phrase:    Option<Arc<RwLock<Phrase>>>,
+    /// Length of note that will be inserted, in pulses
+    pub(crate) note_len:  usize,
+    /// The full piano roll is rendered to this buffer
+    pub(crate) buffer:    BigBuffer,
+    /// Notes currently held at input
+    pub(crate) notes_in:  Arc<RwLock<[bool; 128]>>,
+    /// Notes currently held at output
+    pub(crate) notes_out: Arc<RwLock<[bool; 128]>>,
+    /// Current position of global playhead
+    pub(crate) now:       Arc<Pulse>,
+    /// Width and height of notes area at last render
+    pub(crate) size:      Measure<Tui>,
+
+    pub(crate) note_lo:    AtomicUsize,
+    pub(crate) note_point: AtomicUsize,
+
+    pub(crate) time_start: AtomicUsize,
+    pub(crate) time_point: AtomicUsize,
+    pub(crate) time_scale: AtomicUsize,
+
+    pub(crate) edit_mode: PhraseEditMode,
+    pub(crate) view_mode: PhraseViewMode,
+}
+
+impl std::fmt::Debug for PhraseEditorModel {
+    fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
+        f.debug_struct("PhraseEditorModel")
+            .field("note_axis", &format!("{} {}",
+                self.note_lo.load(Ordering::Relaxed),
+                self.note_point.load(Ordering::Relaxed),
+            ))
+            .field("time_axis", &format!("{} {} {}",
+                self.time_start.load(Ordering::Relaxed),
+                self.time_point.load(Ordering::Relaxed),
+                self.time_scale.load(Ordering::Relaxed),
+            ))
+            .finish()
+    }
+}
+
+impl Default for PhraseEditorModel {
+    fn default () -> Self {
+        Self {
+            phrase:     None,
+            note_len:   24,
+            buffer:     Default::default(),
+            notes_in:   RwLock::new([false;128]).into(),
+            notes_out:  RwLock::new([false;128]).into(),
+            now:        Pulse::default().into(),
+            size:       Measure::new(),
+            edit_mode:  PhraseEditMode::Scroll,
+            note_lo:    0.into(),
+            note_point: 0.into(),
+            time_start: 0.into(),
+            time_point: 0.into(),
+            time_scale: 24.into(),
+            view_mode:  PhraseViewMode::PianoHorizontal {
+                time_zoom: 24,
+                note_zoom: PhraseViewNoteZoom::N(1)
+            },
+        }
+    }
+}
+
+impl PhraseEditorModel {
+    /// Put note at current position
+    pub fn put_note (&mut self) {
+        if let Some(phrase) = &self.phrase {
+            let time = self.time_point.load(Ordering::Relaxed);
+            let note = self.note_point.load(Ordering::Relaxed);
+            let mut phrase = phrase.write().unwrap();
+            let key: u7 = u7::from((127 - note) as u8);
+            let vel: u7 = 100.into();
+            let start = time;
+            let end   = (start + self.note_len) % phrase.length;
+            phrase.notes[time].push(MidiMessage::NoteOn { key, vel });
+            phrase.notes[end].push(MidiMessage::NoteOff { key, vel });
+            self.buffer = self.view_mode.draw(&phrase);
+        }
+    }
+    /// Move time cursor forward by current note length
+    pub fn time_cursor_advance (&self) {
+        let point   = self.time_point.load(Ordering::Relaxed);
+        let length  = self.phrase.as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
+        let forward = |time|(time + self.note_len) % length;
+        self.time_point.store(forward(point), Ordering::Relaxed);
+    }
+    /// Select which pattern to display. This pre-renders it to the buffer at full resolution.
+    pub fn show_phrase (&mut self, phrase: Option<Arc<RwLock<Phrase>>>) {
+        if phrase.is_some() {
+            self.buffer = self.view_mode.draw(&*phrase.as_ref().unwrap().read().unwrap());
+            self.phrase = phrase;
+        } else {
+            self.buffer = Default::default();
+            self.phrase = None;
+        }
+    }
+}
+
+pub trait HasEditor {
+    fn editor (&self) -> &PhraseEditorModel;
+    fn editor_focused (&self) -> bool;
+    fn editor_entered (&self) -> bool;
+}
+
+impl HasEditor for SequencerTui {
+    fn editor (&self) -> &PhraseEditorModel {
+        &self.editor
+    }
+    fn editor_focused (&self) -> bool {
+        self.focused() == SequencerFocus::PhraseEditor
+    }
+    fn editor_entered (&self) -> bool {
+        self.entered() && self.editor_focused()
+    }
+}
+
+impl HasEditor for ArrangerTui {
+    fn editor (&self) -> &PhraseEditorModel {
+        &self.editor
+    }
+    fn editor_focused (&self) -> bool {
+        self.focused() == ArrangerFocus::PhraseEditor
+    }
+    fn editor_entered (&self) -> bool {
+        self.entered() && self.editor_focused()
+    }
+}
+
 pub struct PhraseView<'a> {
     focused:    bool,
     entered:    bool,
@@ -473,3 +606,131 @@ impl PhraseViewMode {
     //////"-2", "-1", "0", "1", "2", "3", "4", "5", "6", "7", "8",
 ////];
 
+
+#[derive(Clone, Debug)]
+pub enum PhraseCommand {
+    // TODO: 1-9 seek markers that by default start every 8th of the phrase
+    AppendNote,
+    PutNote,
+    SetNoteCursor(usize),
+    SetNoteLength(usize),
+    SetNoteScroll(usize),
+    SetTimeCursor(usize),
+    SetTimeScroll(usize),
+    SetTimeZoom(usize),
+    Show(Option<Arc<RwLock<Phrase>>>),
+    SetEditMode(PhraseEditMode),
+    ToggleDirection,
+}
+
+impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
+    fn input_to_command (state: &PhraseEditorModel, from: &TuiInput) -> Option<Self> {
+        use PhraseCommand::*;
+        use KeyCode::{Char, Esc, Up, Down, PageUp, PageDown, Left, Right};
+        let note_lo    = state.note_lo.load(Ordering::Relaxed);
+        let note_point = state.note_point.load(Ordering::Relaxed);
+        let time_start = state.time_start.load(Ordering::Relaxed);
+        let time_point = state.time_point.load(Ordering::Relaxed);
+        let time_zoom  = state.view_mode.time_zoom();
+        let length     = state.phrase.as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
+        Some(match from.event() {
+            key!(Char('`')) => ToggleDirection,
+            key!(Esc)       => SetEditMode(PhraseEditMode::Scroll),
+            key!(Char('-')) => SetTimeZoom(next_note_length(time_zoom)),
+            key!(Char('_')) => SetTimeZoom(next_note_length(time_zoom)),
+            key!(Char('=')) => SetTimeZoom(prev_note_length(time_zoom)),
+            key!(Char('+')) => SetTimeZoom(prev_note_length(time_zoom)),
+            key!(Char('a')) => AppendNote,
+            key!(Char('s')) => PutNote,
+            key!(Char('[')) => SetNoteLength(prev_note_length(state.note_len)),
+            key!(Char(']')) => SetNoteLength(next_note_length(state.note_len)),
+            key!(Char('n')) => { todo!("toggle keys vs notes") },
+            _ => match state.edit_mode {
+                PhraseEditMode::Scroll => match from.event() {
+                    key!(Char('e')) => SetEditMode(PhraseEditMode::Note),
+                    key!(Up)        => SetNoteScroll(note_lo + 1),
+                    key!(Down)      => SetNoteScroll(note_lo.saturating_sub(1)),
+                    key!(PageUp)    => SetNoteScroll(note_lo + 3),
+                    key!(PageDown)  => SetNoteScroll(note_lo.saturating_sub(3)),
+                    key!(Left)      => SetTimeScroll(time_start.saturating_sub(1)),
+                    key!(Right)     => SetTimeScroll(time_start + 1),
+                    _ => return None
+                },
+                PhraseEditMode::Note => match from.event() {
+                    key!(Char('e')) => SetEditMode(PhraseEditMode::Scroll),
+                    key!(Up)        => SetNoteCursor(note_point + 1),
+                    key!(Down)      => SetNoteCursor(note_point.saturating_sub(1)),
+                    key!(PageUp)    => SetNoteCursor(note_point + 3),
+                    key!(PageDown)  => SetNoteCursor(note_point.saturating_sub(3)),
+                    key!(Left)      => SetTimeCursor(time_point.saturating_sub(time_zoom)),
+                    key!(Right)     => SetTimeCursor((time_point + time_zoom) % length),
+                    _ => return None
+                },
+            }
+        })
+    }
+}
+
+impl Command<PhraseEditorModel> for PhraseCommand {
+    fn execute (self, state: &mut PhraseEditorModel) -> Perhaps<Self> {
+        use PhraseCommand::*;
+        Ok(match self {
+            Show(phrase) => {
+                state.show_phrase(phrase);
+                None
+            },
+            ToggleDirection => {
+                todo!()
+            },
+            SetEditMode(mode) => {
+                state.edit_mode = mode;
+                None
+            }
+            AppendNote => {
+                state.put_note();
+                state.time_cursor_advance();
+                None
+            },
+            PutNote => {
+                state.put_note();
+                None
+            },
+            SetTimeCursor(time) => {
+                state.time_point.store(time, Ordering::Relaxed);
+                None
+            },
+            SetTimeScroll(time) => {
+                state.time_start.store(time, Ordering::Relaxed);
+                None
+            },
+            SetTimeZoom(zoom)   => {
+                state.view_mode.set_time_zoom(zoom);
+                state.show_phrase(state.phrase.clone());
+                None
+            },
+            SetNoteScroll(note) => {
+                state.note_lo.store(note, Ordering::Relaxed);
+                None
+            },
+            SetNoteLength(time) => {
+                state.note_len = time;
+                None
+            },
+            SetNoteCursor(note) => {
+                let note  = 127.min(note);
+                let start = state.note_lo.load(Ordering::Relaxed);
+                state.note_point.store(note, Ordering::Relaxed);
+                if note < start {
+                    state.note_lo.store(note, Ordering::Relaxed);
+                }
+                None
+            },
+        })
+    }
+}
+
+#[derive(Copy, Clone, Debug)]
+pub enum PhraseEditMode {
+    Note,
+    Scroll,
+}

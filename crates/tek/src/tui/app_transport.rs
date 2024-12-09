@@ -82,10 +82,10 @@ impl<T: HasClock> From<&T> for TransportView {
                 bpm,
                 ppq,
                 started: true,
-                global_sample:  format!("{:.0}", started.sample.get()),
-                global_second:  format!("{:.0}", started.usec.get()),
-                current_sample: format!("{:.0}", clock.global.sample.get() - started.sample.get()),
-                current_second: format!("{:.0}", clock.global.usec.get() - started.usec.get()),
+                global_sample:  format!("{:.0}k", started.sample.get()/1000.),
+                global_second:  format!("{:.1}s", started.usec.get()/1000.),
+                current_sample: format!("{:.0}k", (clock.global.sample.get() - started.sample.get())/1000.),
+                current_second: format!("{:.1}s", (clock.global.usec.get() - started.usec.get())/1000000.),
             }
         } else {
             Self {
@@ -93,8 +93,8 @@ impl<T: HasClock> From<&T> for TransportView {
                 bpm,
                 ppq,
                 started: false,
-                global_sample:  format!("{:.0}", clock.global.sample.get()),
-                global_second:  format!("{:.0}", clock.global.usec.get()),
+                global_sample:  format!("{:.0}k", clock.global.sample.get()/1000.),
+                global_second:  format!("{:.1}s", clock.global.usec.get()/1000000.),
                 current_sample: "".to_string(),
                 current_second: "".to_string(),
             }
@@ -102,37 +102,43 @@ impl<T: HasClock> From<&T> for TransportView {
     }
 }
 
+struct TransportField<'a>(&'a str, &'a str);
+render!(|self: TransportField<'a>|{
+    col!([
+        Tui::fg(Color::Rgb(150, 150, 150), self.0),
+        Tui::bold(true, Tui::fg(Color::Rgb(200, 200, 200), self.1)),
+    ])
+});
+
 render!(|self: TransportView|{
     let bg = TuiTheme::border_bg();
     let border_style = Style::default().bg(bg).fg(TuiTheme::border_fg(false));
     lay!([
         Tui::fill_x(Lozenge(border_style)),
-        Tui::bg(bg, Tui::outset_xy(1, 1, row!([
+        Tui::outset_x(1, row!([
             row!([
-                col!(["SR",  self.sr ]), " ",
-                col!(["BPM", self.bpm]), " ",
-                col!(["PPQ", self.ppq]), " ",
-            ]),
-            row!([
-                col!(["Sample", self.global_sample]), " ",
-                col!(["Second", self.global_second]), " ",
+                TransportField("SR ",  self.sr.as_str()),
+                " ",
+                TransportField("BPM ", self.bpm.as_str()),
+                " ",
+                TransportField("PPQ ", self.ppq.as_str()),
             ]),
             lay!(|add|{
                 if self.started {
                     add(&row!([
                         col!(["", Tui::fg(Color::Rgb(0, 255, 0), "▶ PLAYING ")]),
                         " ",
-                        col!(["Sample", self.current_sample]),
+                        TransportField("Beat", "00X+0/0B+00/00P"),
                         " ",
-                        col!(["Second", self.current_second]),
+                        TransportField("Second", self.current_second.as_str()),
                         " ",
-                        col!(["Beat",   "00B 0b 00/00"]),
+                        TransportField("Sample", self.current_sample.as_str()),
                     ]))
                 } else {
                     add(&col!([Tui::fg(Color::Rgb(255, 128, 0), "⏹ STOPPED "), ""]))
                 }
             }),
-        ])))
+        ]))
     ])
 });
 
