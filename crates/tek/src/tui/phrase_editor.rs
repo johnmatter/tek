@@ -196,7 +196,6 @@ render!(|self: PhraseView<'a>|{
         //now: _, 
         ..
     } = self;
-    // is it r6d that `to` is the receiver?
     let keys = move|to: &mut TuiOutput|{
         Ok(if to.area().h() >= 2 { view_mode.render_keys(to, *note_hi, *note_lo) })
     };
@@ -214,58 +213,38 @@ render!(|self: PhraseView<'a>|{
             )
         })
     };
-    //let playhead = move|_: &mut TuiOutput|{ // will this live or die?
-        ////let playhead_inactive = Style::default().fg(Color::Rgb(255,255,255)).bg(Color::Rgb(40,50,30));
-        ////let playhead_active   = playhead_inactive.clone().yellow().bold().not_dim();
-        ////if let Some(_) = phrase {
-            ////let now = now.get() as usize; // TODO FIXME: self.now % phrase.read().unwrap().length;
-            ////let time_clamp = time_clamp;
-            ////for x in 0..(time_clamp/time_zoom).saturating_sub(*time_start) {
-                ////let this_step = time_start + (x + 0) * time_zoom;
-                ////let next_step = time_start + (x + 1) * time_zoom;
-                ////let x         = to.area().x() + x as u16;
-                ////let active    = this_step <= now && now < next_step;
-                ////let character = if active { "|" } else { "·" };
-                ////let style     = if active { playhead_active } else { playhead_inactive };
-                ////to.blit(&character, x, to.area.y(), Some(style));
-            ////}
-        ////}
-        //Ok(())
-    //};
-    let indicators = lay!(move|add|{
-        let title_color = if *focused{Color::Rgb(150, 160, 90)}else{Color::Rgb(120, 130, 100)};
-        let upper_left = format!("╭{note_hi} {note_hi_name} {}",
-            phrase.as_ref().map(|p|p.read().unwrap().name.clone()).unwrap_or(String::new())
-        );
-        let lower_left = format!("╰{note_lo} {note_lo_name}");
-        let mut lower_right = format!(" {} ", size.format());
-        if *focused && *entered {
-            lower_right = format!("Note: {} ({}) {} {lower_right}",
-                note_point, to_note_name(*note_point), pulses_to_name(*note_len)
-            );
-        }
-        let mut upper_right = format!("[{}]", if *entered {"■"} else {" "});
-        if let Some(phrase) = phrase {
-            upper_right = format!("Time: {}/{} {} {upper_right}",
-                time_point, phrase.read().unwrap().length, pulses_to_name(view_mode.time_zoom()),
-            )
-        };
-        add(&Tui::at_nw(Tui::fg(title_color, upper_left)))?;
-        add(&Tui::at_sw(Tui::fg(title_color, lower_left)))?;
-        add(&Tui::fill_xy(Tui::at_ne(Tui::pull_x(1, Tui::fg(title_color, upper_right)))))?;
-        add(&Tui::fill_xy(Tui::at_se(Tui::pull_x(1, Tui::fg(title_color, lower_right)))))?;
-        Ok(())
-    });
-    let content = Tui::bg(Color::Rgb(40, 50, 30), Tui::fill_x(row!([
-        Tui::push_y(1, Tui::fill_y(Widget::new(|to:[u16;2]|Ok(Some(to.clip_w(2))), keys))),
-        Tui::fill_x(lay!([
-            Tui::push_y(1, Tui::fill_x(Widget::new(|to|Ok(Some(to)), notes))),
-            Tui::push_y(1, Widget::new(|to|Ok(Some(to)), cursor))
-        ])),
-    ])));
     lay!([
-        indicators,
-        content
+        lay!(move|add|{
+            let title_color = if *focused{Color::Rgb(150, 160, 90)}else{Color::Rgb(120, 130, 100)};
+            let upper_left = format!("╭{note_hi} {note_hi_name} {}",
+                phrase.as_ref().map(|p|p.read().unwrap().name.clone()).unwrap_or(String::new())
+            );
+            let lower_left = format!("╰{note_lo} {note_lo_name}");
+            let mut lower_right = format!(" {} ", size.format());
+            if *focused && *entered {
+                lower_right = format!("Note: {} ({}) {} {lower_right}",
+                    note_point, to_note_name(*note_point), pulses_to_name(*note_len)
+                );
+            }
+            let mut upper_right = format!("[{}]", if *entered {"■"} else {" "});
+            if let Some(phrase) = phrase {
+                upper_right = format!("Time: {}/{} {} {upper_right}",
+                    time_point, phrase.read().unwrap().length, pulses_to_name(view_mode.time_zoom()),
+                )
+            };
+            add(&Tui::at_nw(Tui::fg(title_color, upper_left)))?;
+            add(&Tui::at_sw(Tui::fg(title_color, lower_left)))?;
+            add(&Tui::fill_xy(Tui::at_ne(Tui::pull_x(1, Tui::fg(title_color, upper_right)))))?;
+            add(&Tui::fill_xy(Tui::at_se(Tui::pull_x(1, Tui::fg(title_color, lower_right)))))?;
+            Ok(())
+        }),
+        Tui::bg(Color::Rgb(40, 50, 30), Tui::fill_x(row!([
+            Tui::push_y(1, Tui::fill_y(Widget::new(|to:[u16;2]|Ok(Some(to.clip_w(2))), keys))),
+            Tui::fill_x(lay!([
+                Tui::push_y(1, Tui::fill_x(Widget::new(|to|Ok(Some(to)), notes))),
+                Tui::push_y(1, Widget::new(|to|Ok(Some(to)), cursor))
+            ])),
+        ])))
     ])
 });
 
@@ -464,16 +443,16 @@ impl PhraseViewMode {
         let mut notes_on = [false;128];
         for (x, time_start) in (0..phrase.length).step_by(time_zoom).enumerate() {
             let time_end = time_start + time_zoom;
-            for time in time_start..time_end {
-                for (y, note) in (0..127).rev().enumerate() {
-                    let cell = target.get_mut(x, y).unwrap();
-                    if notes_on[note] {
-                        cell.set_fg(Color::Rgb(255, 255, 255));
-                        cell.set_bg(Color::Rgb(0, 0, 0));
-                        cell.set_char('▄');
-                        cell.set_style(style);
-                    }
+            for (y, note) in (0..127).rev().enumerate() {
+                let cell = target.get_mut(x, 127 - note).unwrap();
+                if notes_on[note] {
+                    cell.set_fg(Color::Rgb(255, 255, 255));
+                    cell.set_bg(Color::Rgb(0, 0, 0));
+                    cell.set_char('▄');
+                    cell.set_style(style);
                 }
+            }
+            for time in time_start..time_end {
                 for event in phrase.notes[time].iter() {
                     match event {
                         MidiMessage::NoteOn { key, .. } => {

@@ -131,6 +131,10 @@ impl Phrase {
             color:       color.unwrap_or_else(ItemColorTriplet::random)
         }
     }
+    pub fn set_length (&mut self, length: usize) {
+        self.length = length;
+        self.notes  = vec![Vec::with_capacity(16);length];
+    }
     pub fn duplicate (&self) -> Self {
         let mut clone = self.clone();
         clone.uuid = uuid::Uuid::new_v4();
