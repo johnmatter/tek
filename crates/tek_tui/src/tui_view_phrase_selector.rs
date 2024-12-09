@@ -46,7 +46,7 @@ impl<'a> Content<Tui> for PhraseSelector<'a> {
                 let row1   = lay!(format!(" ").align_w().fill_x(), length).fill_x();
                 let row2   = format!(" {name}");
                 let row2   = TuiStyle::bold(row2, true);
-                add(&col!(row1, row2).fill_x().bg(color.base.rgb))?;
+                add(&Tui::bg(color.base.rgb, Tui::fill_x(Tui::to_south(row1, row2))))?;
             }
             Ok(())
         });

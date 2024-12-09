@@ -1,16 +1,16 @@
 use crate::*;
 
-impl<E: Engine, W: Render<E>> LayoutFill<E> for W {}
+impl<E: Engine> LayoutFill<E> for E {}
 
-pub trait LayoutFill<E: Engine>: Render<E> + Sized {
-    fn fill_x (self) -> Fill<E, Self> {
-        Fill::X(self)
+pub trait LayoutFill<E: Engine> {
+    fn fill_x <W: Render<E>> (fill: W) -> Fill<E, W> {
+        Fill::X(fill)
     }
-    fn fill_y (self) -> Fill<E, Self> {
-        Fill::Y(self)
+    fn fill_y <W: Render<E>> (fill: W) -> Fill<E, W> {
+        Fill::Y(fill)
     }
-    fn fill_xy (self) -> Fill<E, Self> {
-        Fill::XY(self)
+    fn fill_xy <W: Render<E>> (fill: W) -> Fill<E, W> {
+        Fill::XY(fill)
     }
 }
 

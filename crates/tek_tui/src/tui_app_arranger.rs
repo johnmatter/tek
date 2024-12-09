@@ -152,84 +152,88 @@ impl StatusBar for ArrangerStatus {
     }
 }
 
-impl Content<Tui> for ArrangerStatus {
-    fn content (&self) -> impl Render<Tui> {
-        let label = match self {
-            Self::Transport     => "TRANSPORT",
-            Self::ArrangerMix   => "PROJECT",
-            Self::ArrangerTrack => "TRACK",
-            Self::ArrangerScene => "SCENE",
-            Self::ArrangerClip  => "CLIP",
-            Self::PhrasePool    => "SEQ LIST",
-            Self::PhraseView    => "VIEW SEQ",
-            Self::PhraseEdit    => "EDIT SEQ",
-        };
-        let status_bar_bg = TuiTheme::status_bar_bg();
-        let mode_bg = TuiTheme::mode_bg();
-        let mode_fg = TuiTheme::mode_fg();
-        let mode    = TuiStyle::bold(format!(" {label} "), true).bg(mode_bg).fg(mode_fg);
-        let commands = match self {
-            Self::ArrangerMix => Self::command(&[
-                ["", "c",     "olor"],
-                ["", "<>",    "resize"],
-                ["", "+-",    "zoom"],
-                ["", "n",     "ame/number"],
-                ["", "Enter", " stop all"],
-            ]),
-            Self::ArrangerClip => Self::command(&[
-                ["",   "g",    "et"],
-                ["",   "s",    "et"],
-                ["",   "a",    "dd"],
-                ["",   "i",    "ns"],
-                ["",   "d",    "up"],
-                ["",   "e",    "dit"],
-                ["",   "c",    "olor"],
-                ["re", "n",    "ame"],
-                ["",   ",.",   "select"],
-                ["", "Enter",  " launch"],
-            ]),
-            Self::ArrangerTrack => Self::command(&[
-                ["re", "n",     "ame"],
-                ["",   ",.",    "resize"],
-                ["",   "<>",    "move"],
-                ["",   "i",     "nput"],
-                ["",   "o",     "utput"],
-                ["",   "m",     "ute"],
-                ["",   "s",     "olo"],
-                ["",   "Del",   "ete"],
-                ["",   "Enter", " stop"],
-            ]),
-            Self::ArrangerScene => Self::command(&[
-                ["re", "n",     "ame"],
-                ["",   "Del",   "ete"],
-                ["",   "Enter", " launch"],
-            ]),
-            Self::PhrasePool => Self::command(&[
-                ["",     "a",   "ppend"],
-                ["",     "i",   "nsert"],
-                ["",     "d",   "uplicate"],
-                ["",     "Del", "ete"],
-                ["",     "c",   "olor"],
-                ["re",   "n",   "ame"],
-                ["leng", "t",   "h"],
-                ["",     ",.",  "move"],
-                ["",     "+-",  "resize view"],
-            ]),
-            Self::PhraseView => Self::command(&[
-                ["", "enter",            " edit"],
-                ["", "arrows/pgup/pgdn", " scroll"],
-                ["", "+=",               "zoom"],
-            ]),
-            Self::PhraseEdit => Self::command(&[
-                ["", "esc", " exit"],
-                ["", "a",   "ppend"],
-                ["", "s",   "et"],
-                ["", "][",  "length"],
-                ["", "+-",  "zoom"],
-            ]),
-            _ => Self::command(&[])
-        };
-        //let commands = commands.iter().reduce(String::new(), |s, (a, b, c)| format!("{s} {a}{b}{c}"));
-        row!(mode, commands).fill_x().bg(status_bar_bg)
-    }
-}
+render!(|self: ArrangerStatus|{
+
+    let label = match self {
+        Self::Transport     => "TRANSPORT",
+        Self::ArrangerMix   => "PROJECT",
+        Self::ArrangerTrack => "TRACK",
+        Self::ArrangerScene => "SCENE",
+        Self::ArrangerClip  => "CLIP",
+        Self::PhrasePool    => "SEQ LIST",
+        Self::PhraseView    => "VIEW SEQ",
+        Self::PhraseEdit    => "EDIT SEQ",
+    };
+
+    let status_bar_bg = TuiTheme::status_bar_bg();
+
+    let mode_bg = TuiTheme::mode_bg();
+    let mode_fg = TuiTheme::mode_fg();
+    let mode    = TuiStyle::bold(format!(" {label} "), true).bg(mode_bg).fg(mode_fg);
+
+    let commands = match self {
+        Self::ArrangerMix => Self::command(&[
+            ["", "c",     "olor"],
+            ["", "<>",    "resize"],
+            ["", "+-",    "zoom"],
+            ["", "n",     "ame/number"],
+            ["", "Enter", " stop all"],
+        ]),
+        Self::ArrangerClip => Self::command(&[
+            ["",   "g",    "et"],
+            ["",   "s",    "et"],
+            ["",   "a",    "dd"],
+            ["",   "i",    "ns"],
+            ["",   "d",    "up"],
+            ["",   "e",    "dit"],
+            ["",   "c",    "olor"],
+            ["re", "n",    "ame"],
+            ["",   ",.",   "select"],
+            ["", "Enter",  " launch"],
+        ]),
+        Self::ArrangerTrack => Self::command(&[
+            ["re", "n",     "ame"],
+            ["",   ",.",    "resize"],
+            ["",   "<>",    "move"],
+            ["",   "i",     "nput"],
+            ["",   "o",     "utput"],
+            ["",   "m",     "ute"],
+            ["",   "s",     "olo"],
+            ["",   "Del",   "ete"],
+            ["",   "Enter", " stop"],
+        ]),
+        Self::ArrangerScene => Self::command(&[
+            ["re", "n",     "ame"],
+            ["",   "Del",   "ete"],
+            ["",   "Enter", " launch"],
+        ]),
+        Self::PhrasePool => Self::command(&[
+            ["",     "a",   "ppend"],
+            ["",     "i",   "nsert"],
+            ["",     "d",   "uplicate"],
+            ["",     "Del", "ete"],
+            ["",     "c",   "olor"],
+            ["re",   "n",   "ame"],
+            ["leng", "t",   "h"],
+            ["",     ",.",  "move"],
+            ["",     "+-",  "resize view"],
+        ]),
+        Self::PhraseView => Self::command(&[
+            ["", "enter",            " edit"],
+            ["", "arrows/pgup/pgdn", " scroll"],
+            ["", "+=",               "zoom"],
+        ]),
+        Self::PhraseEdit => Self::command(&[
+            ["", "esc", " exit"],
+            ["", "a",   "ppend"],
+            ["", "s",   "et"],
+            ["", "][",  "length"],
+            ["", "+-",  "zoom"],
+        ]),
+        _ => Self::command(&[])
+    };
+
+    //let commands = commands.iter().reduce(String::new(), |s, (a, b, c)| format!("{s} {a}{b}{c}"));
+    Tui::bg(status_bar_bg, Tui::fill_x(Tui::to_east(mode, commands)))
+
+});

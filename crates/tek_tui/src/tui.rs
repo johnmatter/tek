@@ -1,18 +1,76 @@
-use crate::*;
-pub(crate) use std::io::{stdout};
+pub(crate) use crossterm::{ExecutableCommand};
+pub(crate) use crossterm::terminal::{EnterAlternateScreen, LeaveAlternateScreen, enable_raw_mode, disable_raw_mode};
+pub(crate) use crossterm::event::{KeyCode, KeyModifiers, KeyEvent, KeyEventKind, KeyEventState};
+pub(crate) use tek_core::midly::{num::u7, MidiMessage};
+pub(crate) use tek_core::{*, jack::*};
+pub(crate) use tek_layout::*;
+pub(crate) use tek_api::*;
+pub(crate) use std::sync::{Arc, RwLock};
+pub(crate) use std::path::PathBuf;
+pub(crate) use std::ffi::OsString;
+pub(crate) use better_panic::{Settings, Verbosity};
 pub(crate) use std::thread::{spawn, JoinHandle};
 pub(crate) use std::time::Duration;
-pub(crate) use ratatui::buffer::Cell;
-pub(crate) use crossterm::{ExecutableCommand};
-pub use crossterm::event::{Event, KeyEvent, KeyCode, KeyModifiers, KeyEventKind, KeyEventState};
-pub use ratatui::prelude::{Rect, Style, Color, Buffer};
-pub use ratatui::style::{Stylize, Modifier};
-use ratatui::backend::{Backend, CrosstermBackend, ClearType};
-use std::io::Stdout;
-use crossterm::terminal::{
-    EnterAlternateScreen, LeaveAlternateScreen,
-    enable_raw_mode, disable_raw_mode
-};
+pub(crate) use ratatui::prelude::{Style, Color, Buffer};
+pub(crate) use ratatui::style::{Stylize, Modifier};
+pub(crate) use ratatui::backend::{Backend, CrosstermBackend, ClearType};
+pub(crate) use std::io::{Stdout, stdout};
+
+submod! {
+    tui_engine_focus
+    tui_engine_input
+    tui_engine_layout
+    tui_engine_output
+    tui_engine_style
+
+    tui_app_arranger
+    tui_app_sequencer
+    tui_app_transport
+
+    tui_jack_transport
+    tui_jack_sequencer
+    tui_jack_arranger
+
+    tui_control_arranger
+    tui_control_file_browser
+    tui_control_phrase_editor
+    tui_control_phrase_length
+    tui_control_phrase_list
+    tui_control_phrase_rename
+    tui_control_sequencer
+    tui_control_transport
+
+    tui_model_arranger
+    tui_model_clock
+    tui_model_file_browser
+    tui_model_phrase_editor
+    tui_model_phrase_length
+    tui_model_phrase_list
+    tui_model_phrase_player
+
+    tui_view_arranger
+    tui_view_file_browser
+    tui_view_phrase_editor
+    tui_view_phrase_length
+    tui_view_phrase_list
+    tui_view_phrase_selector
+    tui_view_sequencer
+    tui_view_status_bar
+    tui_view_transport
+}
+
+#[macro_export] macro_rules! render {
+    (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
+        impl $(<$($L),*$($T $(: $U)?),*>)? Render<Tui> for $Struct $(<$($L),*$($T),*>)? {
+            fn min_size (&$self, to: [u16;2]) -> Perhaps<[u16;2]> {
+                $cb.min_size(to)
+            }
+            fn render (&$self, to: &mut TuiOutput) -> Usually<()> {
+                $cb.render(to)
+            }
+        }
+    }
+}
 
 pub struct Tui {
     pub exited:  Arc<AtomicBool>,
@@ -20,6 +78,7 @@ pub struct Tui {
     pub backend: CrosstermBackend<Stdout>,
     pub area:    [u16;4], // FIXME auto resize
 }
+
 impl Engine for Tui {
     type Unit    = u16;
     type Size    = [Self::Unit;2];
@@ -48,6 +107,7 @@ impl Engine for Tui {
         disable_raw_mode().map_err(Into::into)
     }
 }
+
 impl Tui {
     /// Run the main loop.
     pub fn run <R: Component<Tui> + Sized + 'static> (

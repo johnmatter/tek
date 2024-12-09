@@ -1,65 +1,85 @@
             //]))
 use crate::*;
 
-impl Content<Tui> for SequencerTui {
-    fn content (&self) -> impl Render<Tui> {
-        let play = PhraseSelector::play_phrase(
-            &self.player,
-            self.focused() == SequencerFocus::PhrasePlay,
-            self.entered()
-        );
-        let next = PhraseSelector::next_phrase(
-            &self.player,
-            self.focused() == SequencerFocus::PhraseNext,
-            self.entered()
-        );
-        Stack::Up(
-            SequencerStatusBar::from(self),
-            Stack::Down(
-                TransportView::from(self),
-                Min::Y(20, Split::Right(20,
-                    Stack::Down(
-                        play.fixed_y(4),
-                        Stack::Down(
-                            next.fixed_y(4),
+render!(|self: SequencerTui|{
+    let play = PhraseSelector::play_phrase(
+        &self.player,
+        self.focused() == SequencerFocus::PhrasePlay,
+        self.entered()
+    );
+    let next = PhraseSelector::next_phrase(
+        &self.player,
+        self.focused() == SequencerFocus::PhraseNext,
+        self.entered()
+    );
+    Tui::to_north(
+        SequencerStatusBar::from(self),
+        Tui::to_south(
+            TransportView::from(self),
+            Tui::min_y(
+                20,
+                Tui::split_right(
+                    20,
+                    Tui::to_south(
+                        Tui::fixed_y(4, play),
+                        Tui::to_south(
+                            Tui::fixed_y(4, next),
                             PhraseListView::from(self)
                         )
                     ),
-                    PhraseView::from(self),
-                ))
-            ),
+                    PhraseView::from(self)
+                )
+            )
         )
-    }
-}
+    )
+});
 
-impl Content<Tui> for SequencerStatusBar {
-    fn content (&self) -> impl Render<Tui> {
-        let orange = Color::Rgb(255,128,0);
-        let yellow = Color::Rgb(255,255,0);
-        let black  = Color::Rgb(0,0,0);
-        let modeline =
-            //Stack::Right(
-                widget(&self.mode).bg(orange).fg(black).bold(true)
-                //row!((prefix, hotkey, suffix) in self.help => {
-                    //row!(" ", *prefix, TuiStyle::fg(*hotkey, yellow), *suffix)
-                //})
-            //)
-                .bg(Color::Rgb(100,100,100));
-        let statusbar =
-            Stack::Right(
-                widget(&self.cpu).fg(orange),
-                Fill::X(Align::SE(Both(
-                    Background(Color::Rgb(50,50,50)),
-                    Stack::Right(
-                        widget(&self.res).fg(orange),
-                        widget(&self.size).fg(orange)
-                    )))));
-        if self.width > 60 {
-            return Stack::Right(modeline, statusbar);
-        }
-        if self.width > 0 {
-            return Stack::Down(modeline, statusbar);
-        }
-        return Stack::None
+render!(|self: SequencerStatusBar|{
+    let orange = Color::Rgb(255,128,0);
+    let yellow = Color::Rgb(255,255,0);
+    let light  = Color::Rgb(100,100,100);
+    let dark   = Color::Rgb(100,100,100);
+    let black  = Color::Rgb(0,0,0);
+    let modeline = Tui::to_east(
+        Tui::bg(
+            orange,
+            Tui::fg(
+                black,
+                Tui::bold(
+                    true,
+                    Tui::text(self.mode)))),
+        Tui::bg(
+            light,
+            Tui::reduce(
+                |(prefix, hotkey, suffix)|Tui::reduce(
+                    Tui::to_east,
+                    [
+                        widget(&" "),
+                        widget(*prefix),
+                        widget(TuiStyle::fg(*hotkey, yellow)),
+                        widget(*suffix)
+                    ]
+                ),
+                self.help
+            )
+        )
+    );
+    let statusbar = Tui::bg(
+        dark,
+        Tui::reduce(
+            Tui::to_east,
+            [
+                Tui::fg(orange, widget(&self.cpu)),
+                Tui::fg(orange, widget(&self.res)),
+                Tui::fg(orange, widget(&self.size)),
+            ]
+        )
+    );
+    if self.width > 60 {
+        return Stack::Right(modeline, statusbar);
     }
-}
+    if self.width > 0 {
+        return Stack::Down(modeline, statusbar);
+    }
+    return Stack::None
+});

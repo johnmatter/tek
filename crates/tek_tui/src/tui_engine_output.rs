@@ -1,6 +1,19 @@
 use crate::*;
 use ratatui::buffer::Cell;
 
+/// Every struct that has [Content]<[Tui]> is a renderable [Render]<[Tui]>.
+//impl<C: Content<Tui>> Render<Tui> for C {
+    //fn min_size (&self, to: [u16;2]) -> Perhaps<E::Size> {
+        //self.content().min_size(to)
+    //}
+    //fn render (&self, to: &mut TuiOutput) -> Usually<()> {
+        //match self.min_size(to.area().wh().into())? {
+            //Some(wh) => to.render_in(to.area().clip(wh).into(), &self.content()),
+            //None => Ok(())
+        //}
+    //}
+//}
+
 pub struct TuiOutput {
     pub buffer: Buffer,
     pub area:   [u16;4]
@@ -124,38 +137,39 @@ pub fn buffer_update (buf: &mut Buffer, area: [u16;4], callback: &impl Fn(&mut C
         }
     }
 }
-//impl Render<Tui> for &str {
-    //type Tui;
-    //fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> {
-        //// TODO: line breaks
-        //Ok(Some([self.chars().count() as u16, 1]))
-    //}
-    //fn render (&self, to: &mut TuiOutput) -> Usually<()> {
-        //let [x, y, ..] = to.area();
-        ////let [w, h] = self.min_size(to.area().wh())?.unwrap();
-        //Ok(to.blit(&self, x, y, None))
-    //}
-//}
-//impl Render<Tui> for String {
-    //type Tui;
-    //fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> {
-        //// TODO: line breaks
-        //Ok(Some([self.chars().count() as u16, 1]))
-    //}
-    //fn render (&self, to: &mut TuiOutput) -> Usually<()> {
-        //let [x, y, ..] = to.area();
-        ////let [w, h] = self.min_size(to.area().wh())?.unwrap();
-        //Ok(to.blit(&self, x, y, None))
-    //}
-//}
-//impl<T: Render<Tui>> Render<Tui> for DebugOverlay<Tui, T> {
-    //type Tui;
-    //fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
-        //self.0.min_size(to)
-    //}
-    //fn render (&self, to: &mut TuiOutput) -> Usually<()> {
-        //let [x, y, w, h] = to.area();
-        //self.0.render(to)?;
-        //Ok(to.blit(&format!("{w}x{h}+{x}+{y}"), x, y, Some(Style::default().green())))
-    //}
-//}
+
+impl Render<Tui> for &str {
+    fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> {
+        // TODO: line breaks
+        Ok(Some([self.chars().count() as u16, 1]))
+    }
+    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
+        let [x, y, ..] = to.area();
+        //let [w, h] = self.min_size(to.area().wh())?.unwrap();
+        Ok(to.blit(&self, x, y, None))
+    }
+}
+
+impl Render<Tui> for String {
+    fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> {
+        // TODO: line breaks
+        Ok(Some([self.chars().count() as u16, 1]))
+    }
+    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
+        let [x, y, ..] = to.area();
+        //let [w, h] = self.min_size(to.area().wh())?.unwrap();
+        Ok(to.blit(&self, x, y, None))
+    }
+}
+
+impl<T: Render<Tui>> Render<Tui> for DebugOverlay<Tui, T> {
+    fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
+        self.1.min_size(to)
+    }
+    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
+        let [x, y, w, h] = to.area();
+        self.1.render(to)?;
+        Ok(to.blit(&format!("{w}x{h}+{x}+{y}"), x, y, Some(Style::default().green())))
+    }
+}
+

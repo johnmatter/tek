@@ -1,14 +1,13 @@
 use crate::*;
 
-/// Layout for standalone arranger app.
-impl Content<Tui> for ArrangerTui {
-    fn content (&self) -> impl Render<Tui> {
-        let arranger_focused = self.arranger_focused();
-        Split::down(
-            1,
-            TransportView::from(self),
-            Split::down(
-                self.splits[0],
+// Layout for standalone arranger app.
+render!(|self: ArrangerTui|{
+    let arranger_focused = self.arranger_focused();
+    Tui::to_south(
+        TransportView::from(self),
+        Tui::to_south(
+            self.splits[0],
+            Tui::to_south(
                 lay!(
                     Layers::new(move |add|{
                         match self.mode {
@@ -39,8 +38,8 @@ impl Content<Tui> for ArrangerTui {
                 )
             )
         )
-    }
-}
+    )
+});
 
 /// Display mode of arranger
 #[derive(Clone, PartialEq)]
@@ -101,10 +100,11 @@ pub fn arranger_content_vertical (
     let sep_fg    = TuiTheme::separator_fg(false);
     let header_h  = 3u16;//5u16;
     let scenes_w  = 3 + ArrangerScene::longest_name(scenes) as u16; // x of 1st track
+    let rows: &[(usize, usize)] = rows.as_ref();
+    let cols: &[(usize, usize)] = cols.as_ref();
+    let any_size = |_|Ok(Some([0,0]));
     let arrangement = Layers::new(move |add|{
-        let rows: &[(usize, usize)] = rows.as_ref();
-        let cols: &[(usize, usize)] = cols.as_ref();
-        let any_size = |_|Ok(Some([0,0]));
+
         // column separators
         add(&Widget::new(any_size, move|to: &mut TuiOutput|{
             let style = Some(Style::default().fg(sep_fg));
@@ -113,6 +113,7 @@ pub fn arranger_content_vertical (
                 for y in to.area().y()..to.area().y2() { to.blit(&"▎", x, y, style); }
             })
         }))?;
+
         // row separators
         add(&Widget::new(any_size, move|to: &mut TuiOutput|{
             Ok(for y in rows.iter().map(|row|row.1) {
@@ -127,13 +128,14 @@ pub fn arranger_content_vertical (
                 }
             })
         }))?;
+
         // track titles
-        let header = row!((track, w) in tracks.iter().zip(cols.iter().map(|col|col.0))=>{
+        let header = Tui::reduce(tracks.iter().zip(cols.iter().map(|col|col.0)), |prev, (track, w)|{
             // name and width of track
             let name   = track.name().read().unwrap();
             let max_w  = w.saturating_sub(1).min(name.len()).max(2);
             let name   = format!("▎{}", &name[0..max_w]);
-            let name   = TuiStyle::bold(name, true);
+            let name   = Tui::bold(true, name);
             // beats elapsed
             let elapsed = if let Some((_, Some(phrase))) = track.player.play_phrase().as_ref() {
                 let length  = phrase.read().unwrap().length;
@@ -166,51 +168,57 @@ pub fn arranger_content_vertical (
                 .map(|port|port.short_name())
                 .transpose()?
                 .unwrap_or("(none)".into()));
-            col!(name, /*input, output,*/ until_next, elapsed)
-                .min_xy(w as u16, header_h)
-                .bg(track.color().rgb)
-                .push_x(scenes_w)
+            let current =
+                Tui::push_x(scenes_w,
+                Tui::bg(track.color().rgb,
+                Tui::min_xy(w as u16, header_h,
+                Tui::to_south(name, Tui::to_south(until_next, elapsed)))));
+            Tui::to_east(prev, current)
         });
+
         // tracks and scenes
-        let content = col!(
-            // scenes:
-            (scene, pulses) in scenes.iter().zip(rows.iter().map(|row|row.0)) => {
+        let content = Tui::fixed_y((view.size.h() as u16).saturating_sub(header_h), Tui::reduce(
+            scenes.iter().zip(rows.iter().map(|row|row.0)),
+            |(scene, pulses)| {
                 let height = 1.max((pulses / PPQ) as u16);
                 let playing = scene.is_playing(tracks);
-                Stack::right(move |add| {
-                    // scene title:
-                    add(&row!(
-                        if playing { "▶ " } else { "  " },
-                        TuiStyle::bold(scene.name.read().unwrap().as_str(), true),
-                    ).fixed_xy(scenes_w, height).bg(scene.color.rgb))?;
-                    // clip per track:
-                    Ok(for (track, w) in cols.iter().map(|col|col.0).enumerate() {
-                        add(&Layers::new(move |add|{
-                            let mut bg = clip_bg;
-                            match (tracks.get(track), scene.clips.get(track)) {
-                                (Some(track), Some(Some(phrase))) => {
-                                    let name = &(phrase as &Arc<RwLock<Phrase>>).read().unwrap().name;
-                                    let name = format!("{}", name);
-                                    let max_w = name.len().min((w as usize).saturating_sub(2));
-                                    let color = phrase.read().unwrap().color;
-                                    add(&name.as_str()[0..max_w].push_x(1).fixed_x(w as u16))?;
-                                    bg = color.dark.rgb;
-                                    if let Some((_, Some(ref playing))) = track.player.play_phrase() {
-                                        if *playing.read().unwrap() == *phrase.read().unwrap() {
-                                            bg = color.light.rgb
-                                        }
-                                    };
-                                },
-                                _ => {}
-                            };
-                            add(&Background(bg))
-                        }).fixed_xy(w as u16, height))?;
-                    })
-                }).fixed_y(height)
+                Tui::fixed_y(
+                    height,
+                    Tui::to_east(
+                        Tui::to_east(
+                            if playing { "▶ " } else { "  " },
+                            Tui::bold(true, scene.name.read().unwrap().as_str())
+                        ),
+                        Tui::iter(
+                            cols.iter().map(|col|col.0).enumerate(),
+                            |(track, w)|Tui::fixed_xy(w as u16, height, Layers::new(move |add|{
+                                let mut bg = clip_bg;
+                                match (tracks.get(track), scene.clips.get(track)) {
+                                    (Some(track), Some(Some(phrase))) => {
+                                        let name = &(phrase as &Arc<RwLock<Phrase>>).read().unwrap().name;
+                                        let name = format!("{}", name);
+                                        let max_w = name.len().min((w as usize).saturating_sub(2));
+                                        let color = phrase.read().unwrap().color;
+                                        add(&name.as_str()[0..max_w].push_x(1).fixed_x(w as u16))?;
+                                        bg = color.dark.rgb;
+                                        if let Some((_, Some(ref playing))) = track.player.play_phrase() {
+                                            if *playing.read().unwrap() == *phrase.read().unwrap() {
+                                                bg = color.light.rgb
+                                            }
+                                        };
+                                    },
+                                    _ => {}
+                                };
+                                add(&Background(bg))
+                            }))
+                        )
+                    )
+                )
             }
-        ).fixed_y((view.size.h() as u16).saturating_sub(header_h));
+        ));
+
         // full grid with header and footer
-        add(&col!(header, content))?;
+        add(&Tui::to_south(header, content))?;
         // cursor
         add(&Widget::new(any_size, move|to: &mut TuiOutput|{
             let area     = to.area();
@@ -269,199 +277,200 @@ pub fn arranger_content_vertical (
     }).bg(bg.rgb);
     let color = TuiTheme::title_fg(view.arranger_focused());
     let size  = format!("{}x{}", view.size.w(), view.size.h());
-    let lower_right = TuiStyle::fg(size, color).pull_x(1).align_se().fill_xy();
+    let lower_right = Tui::at_se(Tui::fill_xy(Tui::pull_x(1, Tui::fg(color, size))));
     lay!(arrangement, lower_right)
 }
 
 pub fn arranger_content_horizontal (
     view: &ArrangerTui,
 ) -> impl Render<Tui> + use<'_> {
-    let focused = view.arranger_focused();
-    let _tracks = view.tracks();
-    lay!(
-        focused.then_some(Background(TuiTheme::border_bg())),
-        row!(
-            // name
-            Widget::new(|_|{todo!()}, |_: &mut TuiOutput|{
-                todo!()
-                //let Self(tracks, selected) = self;
-                //let yellow = Some(Style::default().yellow().bold().not_dim());
-                //let white  = Some(Style::default().white().bold().not_dim());
-                //let area = to.area();
-                //let area = [area.x(), area.y(), 3 + 5.max(track_name_max_len(tracks)) as u16, area.h()];
-                //let offset = 0; // track scroll offset
-                //for y in 0..area.h() {
-                    //if y == 0 {
-                        //to.blit(&"Mixer", area.x() + 1, area.y() + y, Some(DIM))?;
-                    //} else if y % 2 == 0 {
-                        //let index = (y as usize - 2) / 2 + offset;
-                        //if let Some(track) = tracks.get(index) {
-                            //let selected = selected.track() == Some(index);
-                            //let style = if selected { yellow } else { white };
-                            //to.blit(&format!(" {index:>02} "), area.x(), area.y() + y, style)?;
-                            //to.blit(&*track.name.read().unwrap(), area.x() + 4, area.y() + y, style)?;
-                        //}
+    todo!()
+    //let focused = view.arranger_focused();
+    //let _tracks = view.tracks();
+    //lay!(
+        //focused.then_some(Background(TuiTheme::border_bg())),
+        //row!(
+            //// name
+            //Widget::new(|_|{todo!()}, |_: &mut TuiOutput|{
+                //todo!()
+                ////let Self(tracks, selected) = self;
+                ////let yellow = Some(Style::default().yellow().bold().not_dim());
+                ////let white  = Some(Style::default().white().bold().not_dim());
+                ////let area = to.area();
+                ////let area = [area.x(), area.y(), 3 + 5.max(track_name_max_len(tracks)) as u16, area.h()];
+                ////let offset = 0; // track scroll offset
+                ////for y in 0..area.h() {
+                    ////if y == 0 {
+                        ////to.blit(&"Mixer", area.x() + 1, area.y() + y, Some(DIM))?;
+                    ////} else if y % 2 == 0 {
+                        ////let index = (y as usize - 2) / 2 + offset;
+                        ////if let Some(track) = tracks.get(index) {
+                            ////let selected = selected.track() == Some(index);
+                            ////let style = if selected { yellow } else { white };
+                            ////to.blit(&format!(" {index:>02} "), area.x(), area.y() + y, style)?;
+                            ////to.blit(&*track.name.read().unwrap(), area.x() + 4, area.y() + y, style)?;
+                        ////}
+                    ////}
+                ////}
+                ////Ok(Some(area))
+            //}),
+            //// monitor
+            //Widget::new(|_|{todo!()}, |_: &mut TuiOutput|{
+                //todo!()
+                ////let Self(tracks) = self;
+                ////let mut area = to.area();
+                ////let on  = Some(Style::default().not_dim().green().bold());
+                ////let off = Some(DIM);
+                ////area.x += 1;
+                ////for y in 0..area.h() {
+                    ////if y == 0 {
+                        //////" MON ".blit(to.buffer, area.x, area.y + y, style2)?;
+                    ////} else if y % 2 == 0 {
+                        ////let index = (y as usize - 2) / 2;
+                        ////if let Some(track) = tracks.get(index) {
+                            ////let style = if track.monitoring { on } else { off };
+                            ////to.blit(&" MON ", area.x(), area.y() + y, style)?;
+                        ////} else {
+                            ////area.height = y;
+                            ////break
+                        ////}
+                    ////}
+                ////}
+                ////area.width = 4;
+                ////Ok(Some(area))
+            //}),
+            //// record
+            //Widget::new(|_|{todo!()}, |_: &mut TuiOutput|{
+                //todo!()
+                ////let Self(tracks) = self;
+                ////let mut area = to.area();
+                ////let on  = Some(Style::default().not_dim().red().bold());
+                ////let off = Some(Style::default().dim());
+                ////area.x += 1;
+                ////for y in 0..area.h() {
+                    ////if y == 0 {
+                        //////" REC ".blit(to.buffer, area.x, area.y + y, style2)?;
+                    ////} else if y % 2 == 0 {
+                        ////let index = (y as usize - 2) / 2;
+                        ////if let Some(track) = tracks.get(index) {
+                            ////let style = if track.recording { on } else { off };
+                            ////to.blit(&" REC ", area.x(), area.y() + y, style)?;
+                        ////} else {
+                            ////area.height = y;
+                            ////break
+                        ////}
+                    ////}
+                ////}
+                ////area.width = 4;
+                ////Ok(Some(area))
+            //}),
+            //// overdub
+            //Widget::new(|_|{todo!()}, |_: &mut TuiOutput|{
+                //todo!()
+                ////let Self(tracks) = self;
+                ////let mut area = to.area();
+                ////let on  = Some(Style::default().not_dim().yellow().bold());
+                ////let off = Some(Style::default().dim());
+                ////area.x = area.x + 1;
+                ////for y in 0..area.h() {
+                    ////if y == 0 {
+                        //////" OVR ".blit(to.buffer, area.x, area.y + y, style2)?;
+                    ////} else if y % 2 == 0 {
+                        ////let index = (y as usize - 2) / 2;
+                        ////if let Some(track) = tracks.get(index) {
+                            ////to.blit(&" OVR ", area.x(), area.y() + y, if track.overdub {
+                                ////on
+                            ////} else {
+                                ////off
+                            ////})?;
+                        ////} else {
+                            ////area.height = y;
+                            ////break
+                        ////}
+                    ////}
+                ////}
+                ////area.width = 4;
+                ////Ok(Some(area))
+            //}),
+            //// erase
+            //Widget::new(|_|{todo!()}, |_: &mut TuiOutput|{
+                //todo!()
+                ////let Self(tracks) = self;
+                ////let mut area = to.area();
+                ////let off = Some(Style::default().dim());
+                ////area.x = area.x + 1;
+                ////for y in 0..area.h() {
+                    ////if y == 0 {
+                        //////" DEL ".blit(to.buffer, area.x, area.y + y, style2)?;
+                    ////} else if y % 2 == 0 {
+                        ////let index = (y as usize - 2) / 2;
+                        ////if let Some(_) = tracks.get(index) {
+                            ////to.blit(&" DEL ", area.x(), area.y() + y, off)?;
+                        ////} else {
+                            ////area.height = y;
+                            ////break
+                        ////}
+                    ////}
+                ////}
+                ////area.width = 4;
+                ////Ok(Some(area))
+            //}),
+            //// gain
+            //Widget::new(|_|{todo!()}, |_: &mut TuiOutput|{
+                //todo!()
+                ////let Self(tracks) = self;
+                ////let mut area = to.area();
+                ////let off = Some(Style::default().dim());
+                ////area.x = area.x() + 1;
+                ////for y in 0..area.h() {
+                    ////if y == 0 {
+                        //////" GAIN ".blit(to.buffer, area.x, area.y + y, style2)?;
+                    ////} else if y % 2 == 0 {
+                        ////let index = (y as usize - 2) / 2;
+                        ////if let Some(_) = tracks.get(index) {
+                            ////to.blit(&" +0.0 ", area.x(), area.y() + y, off)?;
+                        ////} else {
+                            ////area.height = y;
+                            ////break
+                        ////}
+                    ////}
+                ////}
+                ////area.width = 7;
+                ////Ok(Some(area))
+            //}),
+            //// scenes
+            //Widget::new(|_|{todo!()}, |to: &mut TuiOutput|{
+                //let [x, y, _, height] = to.area();
+                //let mut x2 = 0;
+                //Ok(for (scene_index, scene) in view.scenes().iter().enumerate() {
+                    //let active_scene = view.selected.scene() == Some(scene_index);
+                    //let sep = Some(if active_scene {
+                        //Style::default().yellow().not_dim()
+                    //} else {
+                        //Style::default().dim()
+                    //});
+                    //for y in y+1..y+height {
+                        //to.blit(&"│", x + x2, y, sep);
                     //}
-                //}
-                //Ok(Some(area))
-            }),
-            // monitor
-            Widget::new(|_|{todo!()}, |_: &mut TuiOutput|{
-                todo!()
-                //let Self(tracks) = self;
-                //let mut area = to.area();
-                //let on  = Some(Style::default().not_dim().green().bold());
-                //let off = Some(DIM);
-                //area.x += 1;
-                //for y in 0..area.h() {
-                    //if y == 0 {
-                        ////" MON ".blit(to.buffer, area.x, area.y + y, style2)?;
-                    //} else if y % 2 == 0 {
-                        //let index = (y as usize - 2) / 2;
-                        //if let Some(track) = tracks.get(index) {
-                            //let style = if track.monitoring { on } else { off };
-                            //to.blit(&" MON ", area.x(), area.y() + y, style)?;
-                        //} else {
-                            //area.height = y;
-                            //break
-                        //}
-                    //}
-                //}
-                //area.width = 4;
-                //Ok(Some(area))
-            }),
-            // record
-            Widget::new(|_|{todo!()}, |_: &mut TuiOutput|{
-                todo!()
-                //let Self(tracks) = self;
-                //let mut area = to.area();
-                //let on  = Some(Style::default().not_dim().red().bold());
-                //let off = Some(Style::default().dim());
-                //area.x += 1;
-                //for y in 0..area.h() {
-                    //if y == 0 {
-                        ////" REC ".blit(to.buffer, area.x, area.y + y, style2)?;
-                    //} else if y % 2 == 0 {
-                        //let index = (y as usize - 2) / 2;
-                        //if let Some(track) = tracks.get(index) {
-                            //let style = if track.recording { on } else { off };
-                            //to.blit(&" REC ", area.x(), area.y() + y, style)?;
-                        //} else {
-                            //area.height = y;
-                            //break
-                        //}
-                    //}
-                //}
-                //area.width = 4;
-                //Ok(Some(area))
-            }),
-            // overdub
-            Widget::new(|_|{todo!()}, |_: &mut TuiOutput|{
-                todo!()
-                //let Self(tracks) = self;
-                //let mut area = to.area();
-                //let on  = Some(Style::default().not_dim().yellow().bold());
-                //let off = Some(Style::default().dim());
-                //area.x = area.x + 1;
-                //for y in 0..area.h() {
-                    //if y == 0 {
-                        ////" OVR ".blit(to.buffer, area.x, area.y + y, style2)?;
-                    //} else if y % 2 == 0 {
-                        //let index = (y as usize - 2) / 2;
-                        //if let Some(track) = tracks.get(index) {
-                            //to.blit(&" OVR ", area.x(), area.y() + y, if track.overdub {
-                                //on
+                    //let name = scene.name.read().unwrap();
+                    //let mut x3 = name.len() as u16;
+                    //to.blit(&*name, x + x2, y, sep);
+                    //for (i, clip) in scene.clips.iter().enumerate() {
+                        //let active_track = view.selected.track() == Some(i);
+                        //if let Some(clip) = clip {
+                            //let y2 = y + 2 + i as u16 * 2;
+                            //let label = format!("{}", clip.read().unwrap().name);
+                            //to.blit(&label, x + x2, y2, Some(if active_track && active_scene {
+                                //Style::default().not_dim().yellow().bold()
                             //} else {
-                                //off
-                            //})?;
-                        //} else {
-                            //area.height = y;
-                            //break
+                                //Style::default().not_dim()
+                            //}));
+                            //x3 = x3.max(label.len() as u16)
                         //}
                     //}
-                //}
-                //area.width = 4;
-                //Ok(Some(area))
-            }),
-            // erase
-            Widget::new(|_|{todo!()}, |_: &mut TuiOutput|{
-                todo!()
-                //let Self(tracks) = self;
-                //let mut area = to.area();
-                //let off = Some(Style::default().dim());
-                //area.x = area.x + 1;
-                //for y in 0..area.h() {
-                    //if y == 0 {
-                        ////" DEL ".blit(to.buffer, area.x, area.y + y, style2)?;
-                    //} else if y % 2 == 0 {
-                        //let index = (y as usize - 2) / 2;
-                        //if let Some(_) = tracks.get(index) {
-                            //to.blit(&" DEL ", area.x(), area.y() + y, off)?;
-                        //} else {
-                            //area.height = y;
-                            //break
-                        //}
-                    //}
-                //}
-                //area.width = 4;
-                //Ok(Some(area))
-            }),
-            // gain
-            Widget::new(|_|{todo!()}, |_: &mut TuiOutput|{
-                todo!()
-                //let Self(tracks) = self;
-                //let mut area = to.area();
-                //let off = Some(Style::default().dim());
-                //area.x = area.x() + 1;
-                //for y in 0..area.h() {
-                    //if y == 0 {
-                        ////" GAIN ".blit(to.buffer, area.x, area.y + y, style2)?;
-                    //} else if y % 2 == 0 {
-                        //let index = (y as usize - 2) / 2;
-                        //if let Some(_) = tracks.get(index) {
-                            //to.blit(&" +0.0 ", area.x(), area.y() + y, off)?;
-                        //} else {
-                            //area.height = y;
-                            //break
-                        //}
-                    //}
-                //}
-                //area.width = 7;
-                //Ok(Some(area))
-            }),
-            // scenes
-            Widget::new(|_|{todo!()}, |to: &mut TuiOutput|{
-                let [x, y, _, height] = to.area();
-                let mut x2 = 0;
-                Ok(for (scene_index, scene) in view.scenes().iter().enumerate() {
-                    let active_scene = view.selected.scene() == Some(scene_index);
-                    let sep = Some(if active_scene {
-                        Style::default().yellow().not_dim()
-                    } else {
-                        Style::default().dim()
-                    });
-                    for y in y+1..y+height {
-                        to.blit(&"│", x + x2, y, sep);
-                    }
-                    let name = scene.name.read().unwrap();
-                    let mut x3 = name.len() as u16;
-                    to.blit(&*name, x + x2, y, sep);
-                    for (i, clip) in scene.clips.iter().enumerate() {
-                        let active_track = view.selected.track() == Some(i);
-                        if let Some(clip) = clip {
-                            let y2 = y + 2 + i as u16 * 2;
-                            let label = format!("{}", clip.read().unwrap().name);
-                            to.blit(&label, x + x2, y2, Some(if active_track && active_scene {
-                                Style::default().not_dim().yellow().bold()
-                            } else {
-                                Style::default().not_dim()
-                            }));
-                            x3 = x3.max(label.len() as u16)
-                        }
-                    }
-                    x2 = x2 + x3 + 1;
-                })
-            }),
-        )
-    )
+                    //x2 = x2 + x3 + 1;
+                //})
+            //}),
+        //)
+    //)
 }

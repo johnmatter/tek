@@ -1,54 +1,78 @@
 use crate::*;
 
-impl<E: Engine, R: Render<E>> LayoutBsp<E> for R {}
+impl<E: Engine> LayoutBspStatic<E> for E {}
 
-pub trait LayoutBsp<E: Engine>: Render<E> + Sized {
-    fn when (self, cond: bool) -> If<E, Self> {
-        If(Default::default(), cond, self)
+pub trait LayoutBspStatic<E: Engine>: {
+    fn over <A: Render<E>, B: Render<E>> (a: A, b: B) -> Over<E, A, B> {
+        Over(Default::default(), a, b)
     }
-    fn or <B: Render<E>> (self, cond: bool, other: B) -> Either<E, Self, B> {
-        Either(Default::default(), cond, self, other)
+    fn under <A: Render<E>, B: Render<E>> (a: A, b: B) -> Under<E, A, B> {
+        Under(Default::default(), a, b)
     }
-    fn over <B: Render<E>> (self, other: B) -> Over<E, Self, B> {
-        Over(Default::default(), self, other)
+    fn to_north <A: Render<E>, B: Render<E>> (a: A, b: B) -> ToNorth<E, A, B> {
+        ToNorth(None, a, b)
     }
-    fn under <B: Render<E>> (self, other: B) -> Under<E, Self, B> {
-        Under(Default::default(), self, other)
+    fn to_south <A: Render<E>, B: Render<E>> (a: A, b: B) -> ToSouth<E, A, B> {
+        ToSouth(None, a, b)
     }
-    fn north_of <B: Render<E>> (self, other: B) -> North<E, Self, B> {
-        North(Default::default(), self, other)
+    fn to_east <A: Render<E>, B: Render<E>> (a: A, b: B) -> ToEast<E, A, B> {
+        ToEast(None, a, b)
     }
-    fn south_of <B: Render<E>> (self, other: B) -> South<E, Self, B> {
-        South(Default::default(), self, other)
-    }
-    fn east_of <B: Render<E>> (self, other: B) -> East<E, Self, B> {
-        East(Default::default(), self, other)
-    }
-    fn west_of <B: Render<E>> (self, other: B) -> West<E, Self, B> {
-        West(Default::default(), self, other)
+    fn to_west <A: Render<E>, B: Render<E>> (a: A, b: B) -> ToWest<E, A, B> {
+        ToWest(None, a, b)
     }
 }
 
-/// Render widget if predicate is true
-pub struct If<E: Engine, A: Render<E>>(PhantomData<E>, bool, A);
-
-impl<E: Engine, A: Render<E>> Content<E> for If<E, A> {
-    fn content (&self) -> impl Render<E> {
-        if self.1 { Some(widget(&self.2)) } else { None }
+pub trait LayoutBspFixedStatic<E: Engine>: {
+    fn to_north <A: Render<E>, B: Render<E>> (n: E::Unit, a: A, b: B) -> ToNorth<E, A, B> {
+        ToNorth(Some(n), a, b)
+    }
+    fn to_south <A: Render<E>, B: Render<E>> (n: E::Unit, a: A, b: B) -> ToSouth<E, A, B> {
+        ToSouth(Some(n), a, b)
+    }
+    fn to_east <A: Render<E>, B: Render<E>> (n: E::Unit, a: A, b: B) -> ToEast<E, A, B> {
+        ToEast(Some(n), a, b)
+    }
+    fn to_west <A: Render<E>, B: Render<E>> (n: E::Unit, a: A, b: B) -> ToWest<E, A, B> {
+        ToWest(Some(n), a, b)
     }
 }
-
-/// Render widget A if predicate is true, otherwise widget B
-pub struct Either<E: Engine, A: Render<E>, B: Render<E>>(PhantomData<E>, bool, A, B);
 
 pub struct Over<E: Engine, A: Render<E>, B: Render<E>>(PhantomData<E>, A, B);
 
 pub struct Under<E: Engine, A: Render<E>, B: Render<E>>(PhantomData<E>, A, B);
 
-pub struct North<E: Engine, A: Render<E>, B: Render<E>>(PhantomData<E>, A, B);
+pub struct ToNorth<E: Engine, A: Render<E>, B: Render<E>>(Option<E::Unit>, A, B);
 
-pub struct South<E: Engine, A: Render<E>, B: Render<E>>(PhantomData<E>, A, B);
+pub struct ToSouth<E: Engine, A: Render<E>, B: Render<E>>(Option<E::Unit>, A, B);
 
-pub struct East<E: Engine, A: Render<E>, B: Render<E>>(PhantomData<E>, A, B);
+pub struct ToEast<E: Engine, A: Render<E>, B: Render<E>>(Option<E::Unit>, A, B);
 
-pub struct West<E: Engine, A: Render<E>, B: Render<E>>(PhantomData<E>, A, B);
+pub struct ToWest<E: Engine, A: Render<E>, B: Render<E>>(Option<E::Unit>, A, B);
+
+impl<E: Engine, A: Render<E>, B: Render<E>> Render<E> for ToNorth<E, A, B> {
+    fn min_size (&self, _: E::Size) -> Perhaps<E::Size> {
+        todo!();
+    }
+    fn render (&self, _: &mut E::Output) -> Usually<()> {
+        Ok(())
+    }
+}
+
+impl<E: Engine, A: Render<E>, B: Render<E>> Render<E> for ToSouth<E, A, B> {
+    fn min_size (&self, _: E::Size) -> Perhaps<E::Size> {
+        todo!();
+    }
+    fn render (&self, _: &mut E::Output) -> Usually<()> {
+        Ok(())
+    }
+}
+
+impl<E: Engine, A: Render<E>, B: Render<E>> Render<E> for ToEast<E, A, B> {
+    fn min_size (&self, _: E::Size) -> Perhaps<E::Size> {
+        todo!();
+    }
+    fn render (&self, _: &mut E::Output) -> Usually<()> {
+        Ok(())
+    }
+}

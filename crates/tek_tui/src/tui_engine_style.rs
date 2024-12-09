@@ -1,56 +1,46 @@
 use crate::*;
 
-pub struct Styled<T: Render<Tui>>(pub Option<Style>, pub T);
-
-impl Render<Tui> for Styled<&str> {
-    fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> {
-        Ok(Some([self.1.chars().count() as u16, 1]))
+impl Tui {
+    pub(crate) fn fg <W: Render<Tui>> (color: Color, w: W) -> Foreground<W> {
+        Foreground(color, w)
     }
-    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
-        // FIXME
-        let [x, y, ..] = to.area();
-        //let [w, h] = self.min_size(to.area().wh())?.unwrap();
-        Ok(to.blit(&self.1, x, y, None))
+    pub(crate) fn bg <W: Render<Tui>> (color: Color, w: W) -> Background<W> {
+        Background(color, w)
     }
-}
-
-pub trait TuiStyle: Render<Tui> + Sized {
-    fn fg (self, color: Color) -> impl Render<Tui> {
-        Layers::new(move |add|{ add(&Foreground(color))?; add(&self) })
+    pub(crate) fn bold <W: Render<Tui>> (on: bool, w: W) -> Bold<W> {
+        Bold(on, w)
     }
-    fn bg (self, color: Color) -> impl Render<Tui> {
-        Layers::new(move |add|{ add(&Background(color))?; add(&self) })
-    }
-    fn bold (self, on: bool) -> impl Render<Tui> {
-        Layers::new(move |add|{ add(&Bold(on))?; add(&self) })
-    }
-    fn border (self, style: impl BorderStyle) -> impl Render<Tui> {
-        Bordered(style, self)
+    pub(crate) fn border <W: Render<Tui>, S: BorderStyle> (style: S, w: W) -> Bordered<S, W> {
+        Bordered(style, w)
     }
 }
 
-impl<W: Render<Tui>> TuiStyle for W {}
+pub struct Bold<W: Render<Tui>>(pub bool, W);
 
-pub struct Bold(pub bool);
-
-impl Render<Tui> for Bold {
+impl<W: Render<Tui>> Render<Tui> for Bold<W> {
     fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> { Ok(Some([0,0])) }
     fn render (&self, to: &mut TuiOutput) -> Usually<()> { Ok(to.fill_bold(to.area(), self.0)) }
 }
 
-pub struct Foreground(pub Color);
+pub struct Foreground<W: Render<Tui>>(pub Color, W);
 
-impl Render<Tui> for Foreground {
+impl<W: Render<Tui>> Render<Tui> for Foreground<W> {
     fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> { Ok(Some([0,0])) }
     fn render (&self, to: &mut TuiOutput) -> Usually<()> { Ok(to.fill_fg(to.area(), self.0)) }
 }
 
-pub struct Background(pub Color);
+pub struct Background<W: Render<Tui>>(pub Color, W);
 
-impl Render<Tui> for Background {
+impl<W: Render<Tui>> Render<Tui> for Background<W> {
     fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> { Ok(Some([0,0])) }
     fn render (&self, to: &mut TuiOutput) -> Usually<()> { Ok(to.fill_bg(to.area(), self.0)) }
 }
+
+pub struct Bordered<S: BorderStyle, W: Render<Tui>>(pub S, pub W);
+
+render!(|self: Bordered<S: BorderStyle, W: Render<Tui>>|{
+    Tui::fill_xy(Tui::under(Tui::inset_xy(1, 1, widget(&self.1)), Border(self.0)))
+});
 
 pub struct Border<S: BorderStyle>(pub S);
 
@@ -78,12 +68,46 @@ impl<S: BorderStyle> Render<Tui> for Border<S> {
     }
 }
 
-pub struct Bordered<S: BorderStyle, W: Render<Tui>>(pub S, pub W);
+pub struct TuiTheme;
 
-impl<S: BorderStyle, W: Render<Tui>> Content<Tui> for Bordered<S, W> {
-    fn content (&self) -> impl Render<Tui> {
-        let content: &dyn Render<Tui> = &self.1;
-        lay! { content.inset_xy(1, 1), Border(self.0) }.fill_xy()
+impl TuiTheme {
+    pub fn border_bg () -> Color {
+        Color::Rgb(40, 50, 30)
+    }
+    pub fn border_fg (focused: bool) -> Color {
+        if focused { Color::Rgb(100, 110, 40) } else { Color::Rgb(70, 80, 50) }
+    }
+    pub fn title_fg (focused: bool) -> Color {
+        if focused { Color::Rgb(150, 160, 90) } else { Color::Rgb(120, 130, 100) }
+    }
+    pub fn separator_fg (_: bool) -> Color {
+        Color::Rgb(0, 0, 0)
+    }
+    pub const fn hotkey_fg () -> Color {
+        Color::Rgb(255, 255, 0)
+    }
+    pub fn mode_bg () -> Color {
+        Color::Rgb(150, 160, 90)
+    }
+    pub fn mode_fg () -> Color {
+        Color::Rgb(255, 255, 255)
+    }
+    pub fn status_bar_bg () -> Color {
+        Color::Rgb(28, 35, 25)
+    }
+}
+
+pub struct Styled<T: Render<Tui>>(pub Option<Style>, pub T);
+
+impl Render<Tui> for Styled<&str> {
+    fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> {
+        Ok(Some([self.1.chars().count() as u16, 1]))
+    }
+    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
+        // FIXME
+        let [x, y, ..] = to.area();
+        //let [w, h] = self.min_size(to.area().wh())?.unwrap();
+        Ok(to.blit(&self.1, x, y, None))
     }
 }
 
@@ -256,3 +280,30 @@ pub const CORNERS: CornersTall = CornersTall(Style {
     add_modifier:    Modifier::empty(),
     sub_modifier:    Modifier::DIM
 });
+
+//pub trait TuiStyle: Render<Tui> + Sized {
+    //fn fg (self, color: Color) -> impl Render<Tui> {
+        //Layers::new(move |add|{ add(&Foreground(color))?; add(&self) })
+    //}
+    //fn bg (self, color: Color) -> impl Render<Tui> {
+        //Layers::new(move |add|{ add(&Background(color))?; add(&self) })
+    //}
+    //fn bold (self, on: bool) -> impl Render<Tui> {
+        //Layers::new(move |add|{ add(&Bold(on))?; add(&self) })
+    //}
+    //fn border <S: BorderStyle> (self, style: S) -> impl Render<Tui> {
+        //Bordered(style, self)
+    //}
+//}
+
+//impl<W: Render<Tui>> TuiStyle for W {}
+
+//impl<S: BorderStyle> Render<Tui> for Border<S> {
+//}
+
+//impl<S: BorderStyle, W: Render<Tui>> Content<Tui> for Bordered<S, W> {
+    //fn content (&self) -> impl Render<Tui> {
+        //let content: &dyn Render<Tui> = &self.1;
+        //lay! { content.inset_xy(1, 1), Border(self.0) }.fill_xy()
+    //}
+//}

@@ -15,6 +15,39 @@ pub fn widget <E: Engine, T: Render<E>> (w: &T) -> &dyn Render<E> {
     w as &dyn Render<E>
 }
 
+/// A [Render] that contains other [Render]s
+pub trait Content<E: Engine>: Send + Sync {
+    fn content (&self) -> impl Render<E>;
+}
+
+//impl<E: Engine, C: Content<E>> Render<E> for &C {
+    //fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
+        //self.content().min_size(to)
+    //}
+    //fn render (&self, to: &mut E::Output) -> Usually<()> {
+        //match self.min_size(to.area().wh().into())? {
+            //Some(wh) => to.render_in(to.area().clip(wh).into(), &self.content()),
+            //None => Ok(())
+        //}
+    //}
+//}
+
+/*
+
+/// Every struct that has [Content] is a renderable [Render].
+impl<E: Engine, C: Content<E>> Render<E> for C {
+    fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
+        self.content().min_size(to)
+    }
+    fn render (&self, to: &mut E::Output) -> Usually<()> {
+        match self.min_size(to.area().wh().into())? {
+            Some(wh) => to.render_in(to.area().clip(wh).into(), &self.content()),
+            None => Ok(())
+        }
+    }
+}
+*/
+
 /// A renderable component
 pub trait Render<E: Engine>: Send + Sync {
     /// Minimum size to use
@@ -25,7 +58,7 @@ pub trait Render<E: Engine>: Send + Sync {
     fn render (&self, to: &mut E::Output) -> Usually<()>;
 }
 
-impl<E: Engine> Render<E> for &dyn Render<E> {
+impl<E: Engine, R: Render<E>> Render<E> for &R {
     fn min_size (&self, to: E::Size)  -> Perhaps<E::Size> {
         (*self).min_size(to)
     }
@@ -34,12 +67,21 @@ impl<E: Engine> Render<E> for &dyn Render<E> {
     }
 }
 
+//impl<E: Engine> Render<E> for &dyn Render<E> {
+    //fn min_size (&self, to: E::Size)  -> Perhaps<E::Size> {
+        //(*self).min_size(to)
+    //}
+    //fn render (&self, to: &mut E::Output) -> Usually<()> {
+        //(*self).render(to)
+    //}
+//}
+
 impl<E: Engine> Render<E> for &mut dyn Render<E> {
-    fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
-        (**self).min_size(to)
+    fn min_size (&self, to: E::Size)  -> Perhaps<E::Size> {
+        (*self).min_size(to)
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
-        (**self).render(to)
+        (*self).render(to)
     }
 }
 
@@ -85,24 +127,6 @@ impl<E: Engine, W: Render<E>> Render<E> for Option<W> {
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
         self.as_ref().map(|widget|widget.render(to)).unwrap_or(Ok(()))
-    }
-}
-
-/// A [Render] that contains other [Render]s
-pub trait Content<E: Engine>: Send + Sync {
-    fn content (&self) -> impl Render<E>;
-}
-
-/// Every struct that has [Content] is a renderable [Render].
-impl<E: Engine, W: Content<E>> Render<E> for &W {
-    fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
-        self.content().min_size(to)
-    }
-    fn render (&self, to: &mut E::Output) -> Usually<()> {
-        match self.min_size(to.area().wh().into())? {
-            Some(wh) => to.render_in(to.area().clip(wh).into(), &self.content()),
-            None => Ok(())
-        }
     }
 }
 

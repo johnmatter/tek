@@ -1,5 +1,33 @@
 use crate::*;
 
+#[macro_export] macro_rules! col {
+    ($($expr:expr),* $(,)?) => { Stack::down(move|add|{ $(add(&$expr)?;)* Ok(()) }) };
+    ($pat:pat in $collection:expr => $item:expr) => {
+        Stack::down(move |add|{
+            for $pat in $collection { add(&$item)?; }
+            Ok(())
+        })
+    }
+}
+#[macro_export] macro_rules! col_up {
+    ($($expr:expr),* $(,)?) => { Stack::down(move|add|{ $(add(&$expr)?;)* Ok(()) }) };
+    ($pat:pat in $collection:expr => $item:expr) => {
+        Stack::up(move |add|{
+            for $pat in $collection { add(&$item)?; }
+            Ok(())
+        })
+    }
+}
+#[macro_export] macro_rules! row {
+    ($($expr:expr),* $(,)?) => { Stack::right(move|add|{ $(add(&$expr)?;)* Ok(()) }) };
+    ($pat:pat in $collection:expr => $item:expr) => {
+        Stack::right(move |add|{
+            for $pat in $collection { add(&$item)?; }
+            Ok(())
+        })
+    }
+}
+
 pub struct Stack<
     E: Engine,
     F: Send + Sync + Fn(&mut dyn FnMut(&dyn Render<E>)->Usually<()>)->Usually<()>
@@ -36,7 +64,7 @@ where
                 (self.0)(&mut |component: &dyn Render<E>| {
                     let max = to.h().minus(h);
                     if max > E::Unit::ZERO() {
-                        let item = component.push_y(h).max_y(max);
+                        let item = E::max_y(max, E::push_y(h, component));
                         let size = item.min_size(to)?.map(|size|size.wh());
                         if let Some([width, height]) = size {
                             h = h + height.into();
@@ -54,7 +82,7 @@ where
                 (self.0)(&mut |component: &dyn Render<E>| {
                     let max = to.w().minus(w);
                     if max > E::Unit::ZERO() {
-                        let item = component.push_x(w).max_x(max);
+                        let item = E::max_x(max, E::push_x(h, component));
                         let size = item.min_size(to)?.map(|size|size.wh());
                         if let Some([width, height]) = size {
                             w = w + width.into();

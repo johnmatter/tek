@@ -3,6 +3,9 @@ name = "tek_tui"
 edition = "2021"
 version = "0.1.0"
 
+[lib]
+path = "src/tui.rs"
+
 [dependencies]
 tek_core   = { path = "../tek_core" }
 tek_layout = { path = "../tek_layout" }

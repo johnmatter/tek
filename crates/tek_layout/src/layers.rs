@@ -33,7 +33,7 @@ where
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
         if let Some(size) = self.min_size(to.area().wh().into())? {
-            (self.0)(&mut |layer|to.render_in(to.area().clip(size).into(), &layer))
+            (self.0)(&mut |layer|to.render_in(to.area().clip(size).into(), layer))
         } else {
             Ok(())
         }

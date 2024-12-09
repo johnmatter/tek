@@ -1,19 +1,19 @@
 use crate::*;
 
-impl<E: Engine, W: Render<E>> LayoutAlign<E> for W {}
+impl<E: Engine> LayoutAlign<E> for E {}
 
-pub trait LayoutAlign<E: Engine>: Render<E> + Sized {
-    fn align_x      (self) -> Align<Self> { Align::X(self) }
-    fn align_y      (self) -> Align<Self> { Align::Y(self) }
-    fn align_center (self) -> Align<Self> { Align::Center(self) }
-    fn align_n      (self) -> Align<Self> { Align::N(self) }
-    fn align_s      (self) -> Align<Self> { Align::S(self) }
-    fn align_e      (self) -> Align<Self> { Align::E(self) }
-    fn align_w      (self) -> Align<Self> { Align::W(self) }
-    fn align_nw     (self) -> Align<Self> { Align::NW(self) }
-    fn align_sw     (self) -> Align<Self> { Align::SW(self) }
-    fn align_ne     (self) -> Align<Self> { Align::NE(self) }
-    fn align_se     (self) -> Align<Self> { Align::SE(self) }
+pub trait LayoutAlign<E: Engine> {
+    fn center_x <W: Render<E>> (w: W) -> Align<W> { Align::X(w)      }
+    fn center_y <W: Render<E>> (w: W) -> Align<W> { Align::Y(w)      }
+    fn center   <W: Render<E>> (w: W) -> Align<W> { Align::Center(w) }
+    fn at_n     <W: Render<E>> (w: W) -> Align<W> { Align::N(w)      }
+    fn at_s     <W: Render<E>> (w: W) -> Align<W> { Align::S(w)      }
+    fn at_e     <W: Render<E>> (w: W) -> Align<W> { Align::E(w)      }
+    fn at_w     <W: Render<E>> (w: W) -> Align<W> { Align::W(w)      }
+    fn at_nw    <W: Render<E>> (w: W) -> Align<W> { Align::NW(w)     }
+    fn at_sw    <W: Render<E>> (w: W) -> Align<W> { Align::SW(w)     }
+    fn at_ne    <W: Render<E>> (w: W) -> Align<W> { Align::NE(w)     }
+    fn at_se    <W: Render<E>> (w: W) -> Align<W> { Align::SE(w)     }
 }
 
 /// Override X and Y coordinates, aligning to corner, side, or center of area

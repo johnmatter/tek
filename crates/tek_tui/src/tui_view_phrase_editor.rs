@@ -125,23 +125,21 @@ impl<'a> Content<Tui> for PhraseView<'a> {
             ////}
             //Ok(())
         //};
-
-        lay!(
-            row!(
-                Widget::new(|to:[u16;2]|Ok(Some(to.clip_w(2))), keys).fill_y().push_y(1),
-                lay!(
-                    Widget::new(|to|Ok(Some(to)), notes).fill_x().push_y(1),
-                    Widget::new(|to|Ok(Some(to)), cursor).push_y(1)
-                ).fill_x()
-            )
-                .fill_x()
-                .bg(Color::Rgb(40, 50, 30)),
-            //Widget::new(|to:[u16;2]|Ok(Some(to.clip_h(1))), playhead).push_x(6).align_sw(),
-            TuiStyle::fg(upper_left.to_string(),  title_color).align_nw(),
-            TuiStyle::fg(lower_left.to_string(),  title_color).align_sw(),
-            TuiStyle::fg(upper_right.to_string(), title_color).pull_x(1).align_ne().fill_xy(),
-            TuiStyle::fg(lower_right.to_string(), title_color).pull_x(1).align_se().fill_xy(),
-        )
+        Tui::layers()
+            .add(Tui::layers()
+                .add(Tui::at_nw(Tui::fg(title_color, upper_left)))
+                .add(Tui::at_sw(Tui::fg(title_color, lower_left)))
+                .add(Tui::fill_xy(Tui::at_ne(Tui::pull_x(1, Tui::fg(title_color, upper_right)))))
+                .add(Tui::fill_xy(Tui::at_se(Tui::pull_x(1, Tui::fg(title_color, lower_right))))))
+            .add(Tui::bg(
+                Color::Rgb(40, 50, 30),
+                Tui::fill_x(Tui::to_east(
+                    Tui::push_y(1, Tui::fill_y(Widget::new(|to:[u16;2]|Ok(Some(to.clip_w(2))), keys))),
+                    Tui::fill_x(lay!(
+                        Tui::push_y(1, Tui::fill_x(Widget::new(|to|Ok(Some(to)), notes))),
+                        Tui::push_y(1, Widget::new(|to|Ok(Some(to)), cursor))
+                    )),
+                ))))
     }
 }
 

@@ -55,8 +55,8 @@ impl FocusWrap<TransportFocus> for TransportFocus {
     {
         let focused   = focus == self;
         let corners   = focused.then_some(CORNERS);
-        let highlight = focused.then_some(Background(Color::Rgb(60, 70, 50)));
-        lay!(corners, highlight, *content)
+        //let highlight = focused.then_some(Tui::bg(Color::Rgb(60, 70, 50)));
+        lay!(corners, /*highlight,*/ *content)
     }
 }
 
@@ -66,8 +66,8 @@ impl FocusWrap<TransportFocus> for Option<TransportFocus> {
     {
         let focused   = Some(focus) == self;
         let corners   = focused.then_some(CORNERS);
-        let highlight = focused.then_some(Background(Color::Rgb(60, 70, 50)));
-        lay!(corners, highlight, *content)
+        //let highlight = focused.then_some(Background(Color::Rgb(60, 70, 50)));
+        lay!(corners, /*highlight,*/ *content)
     }
 }
 
@@ -95,9 +95,7 @@ impl StatusBar for TransportStatusBar {
     }
 }
 
-impl Content<Tui> for TransportStatusBar {
-    fn content (&self) -> impl Render<Tui> {
-        todo!();
-        ""
-    }
-}
+render!(|self: TransportStatusBar|{
+    todo!();
+    ""
+});

@@ -23,56 +23,54 @@ impl<'a, T: HasPhraseList> From<&'a T> for PhraseListView<'a> {
 }
 
 // TODO: Display phrases always in order of appearance
-impl<'a> Content<Tui> for PhraseListView<'a> {
-    fn content (&self) -> impl Render<Tui> {
-        let Self { title, focused, entered, phrases, index, mode } = self;
-        let content = Stack::down(move|add|match mode {
-            Some(PhrasesMode::Import(_, ref browser)) => {
-                add(browser)
-            },
-            Some(PhrasesMode::Export(_, ref browser)) => {
-                add(browser)
-            },
-            _ => {
-                for (i, phrase) in phrases.iter().enumerate() {
-                    add(&Layers::new(|add|{
-                        let Phrase { ref name, color, length, .. } = *phrase.read().unwrap();
-                        let mut length = PhraseLength::new(length, None);
-                        if let Some(PhrasesMode::Length(phrase, new_length, focus)) = mode {
-                            if *focused && i == *phrase {
-                                length.pulses = *new_length;
-                                length.focus  = Some(*focus);
-                            }
+render!(|self: PhraseListView<'a>|{
+    let Self { title, focused, entered, phrases, index, mode } = self;
+    let content = Stack::down(move|add|match mode {
+        Some(PhrasesMode::Import(_, ref browser)) => {
+            add(browser)
+        },
+        Some(PhrasesMode::Export(_, ref browser)) => {
+            add(browser)
+        },
+        _ => {
+            for (i, phrase) in phrases.iter().enumerate() {
+                add(&Layers::new(|add|{
+                    let Phrase { ref name, color, length, .. } = *phrase.read().unwrap();
+                    let mut length = PhraseLength::new(length, None);
+                    if let Some(PhrasesMode::Length(phrase, new_length, focus)) = mode {
+                        if *focused && i == *phrase {
+                            length.pulses = *new_length;
+                            length.focus  = Some(*focus);
                         }
-                        let length   = length.align_e().fill_x();
-                        let row1     = lay!(format!(" {i}").align_w().fill_x(), length).fill_x();
-                        let mut row2 = format!(" {name}");
-                        if let Some(PhrasesMode::Rename(phrase, _)) = mode {
-                            if *focused && i == *phrase {
-                                row2 = format!("{row2}▄"); 
-                            }
-                        };
-                        let row2 = TuiStyle::bold(row2, true);
-                        add(&col!(row1, row2).fill_x().bg(color.base.rgb))?;
-                        if *entered && i == *index {
-                            add(&CORNERS)?;
+                    }
+                    let length   = length.align_e().fill_x();
+                    let row1     = lay!(format!(" {i}").align_w().fill_x(), length).fill_x();
+                    let mut row2 = format!(" {name}");
+                    if let Some(PhrasesMode::Rename(phrase, _)) = mode {
+                        if *focused && i == *phrase {
+                            row2 = format!("{row2}▄"); 
                         }
-                        Ok(())
-                    }))?;
-                }
-                Ok(())
+                    };
+                    let row2 = TuiStyle::bold(row2, true);
+                    add(&Tui::bg(color.base.rgb, Tui::fill_x(Tui::to_south(row1, row2))))?;
+                    if *entered && i == *index {
+                        add(&CORNERS)?;
+                    }
+                    Ok(())
+                }))?;
             }
-        });
-        let border_color = if *focused {Color::Rgb(100, 110, 40)} else {Color::Rgb(70, 80, 50)};
-        let border       = Lozenge(Style::default().bg(Color::Rgb(40, 50, 30)).fg(border_color));
-        let content      = content.fill_xy().bg(Color::Rgb(28, 35, 25)).border(border);
-        let title_color  = if *focused {Color::Rgb(150, 160, 90)} else {Color::Rgb(120, 130, 100)};
-        let upper_left   = format!("[{}] {title}", if *entered {"■"} else {" "});
-        let upper_right  = format!("({})", phrases.len());
-        lay!(
-            content,
-            TuiStyle::fg(upper_left.to_string(),  title_color).push_x(1).align_nw().fill_xy(),
-            TuiStyle::fg(upper_right.to_string(), title_color).pull_x(1).align_ne().fill_xy(),
-        )
-    }
-}
+            Ok(())
+        }
+    });
+    let border_color = if *focused {Color::Rgb(100, 110, 40)} else {Color::Rgb(70, 80, 50)};
+    let border       = Lozenge(Style::default().bg(Color::Rgb(40, 50, 30)).fg(border_color));
+    let content      = content.fill_xy().bg(Color::Rgb(28, 35, 25)).border(border);
+    let title_color  = if *focused {Color::Rgb(150, 160, 90)} else {Color::Rgb(120, 130, 100)};
+    let upper_left   = format!("[{}] {title}", if *entered {"■"} else {" "});
+    let upper_right  = format!("({})", phrases.len());
+    lay!(
+        content,
+        TuiStyle::fg(upper_left.to_string(),  title_color).push_x(1).align_nw().fill_xy(),
+        TuiStyle::fg(upper_right.to_string(), title_color).pull_x(1).align_ne().fill_xy(),
+    )
+});

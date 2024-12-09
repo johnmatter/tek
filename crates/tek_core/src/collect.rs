@@ -58,7 +58,8 @@ impl<'a, E: Engine, const N: usize> Iterator for CollectIterator<'a, E, N> {
             Collect::Array(array) => {
                 if let Some(item) = array.get(self.0) {
                     self.0 += 1;
-                    Some(item)
+                    //Some(item)
+                    None
                 } else {
                     None
                 }
@@ -66,7 +67,8 @@ impl<'a, E: Engine, const N: usize> Iterator for CollectIterator<'a, E, N> {
             Collect::Slice(slice) => {
                 if let Some(item) = slice.get(self.0) {
                     self.0 += 1;
-                    Some(item)
+                    //Some(item)
+                    None
                 } else {
                     None
                 }
