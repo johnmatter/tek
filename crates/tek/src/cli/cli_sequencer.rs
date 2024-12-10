@@ -21,6 +21,7 @@ impl SequencerCli {
     fn run (&self) -> Usually<()> {
         Tui::run(JackClient::new("tek_sequencer")?.activate_with(|jack|{
             let mut app = SequencerTui::try_from(jack)?;
+            //app.editor.view_mode.set_time_zoom(1);
             // TODO: create from arguments
             let midi_in = app.jack.read().unwrap().register_port("in", MidiIn::default())?;
             app.player.midi_ins.push(midi_in);

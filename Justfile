@@ -16,6 +16,8 @@ arranger:
   cargo run --bin tek_arranger
 sequencer:
   cargo run --bin tek_sequencer
+sequencer-release:
+  cargo run --release --bin tek_sequencer
 mixer:
   cargo run --bin tek_mixer
 track:

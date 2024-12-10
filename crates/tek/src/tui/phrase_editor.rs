@@ -22,7 +22,6 @@ pub struct PhraseEditorModel {
 
     pub(crate) time_start: AtomicUsize,
     pub(crate) time_point: AtomicUsize,
-    pub(crate) time_scale: AtomicUsize,
 
     pub(crate) edit_mode: PhraseEditMode,
     pub(crate) view_mode: PhraseViewMode,
@@ -53,10 +52,9 @@ impl std::fmt::Debug for PhraseEditorModel {
                 self.note_lo.load(Ordering::Relaxed),
                 self.note_point.load(Ordering::Relaxed),
             ))
-            .field("time_axis", &format!("{} {} {}",
+            .field("time_axis", &format!("{} {}",
                 self.time_start.load(Ordering::Relaxed),
                 self.time_point.load(Ordering::Relaxed),
-                self.time_scale.load(Ordering::Relaxed),
             ))
             .finish()
     }
@@ -77,7 +75,6 @@ impl Default for PhraseEditorModel {
             note_point: 0.into(),
             time_start: 0.into(),
             time_point: 0.into(),
-            time_scale: 24.into(),
             view_mode:  PhraseViewMode::PianoHorizontal {
                 time_zoom: 24,
                 note_zoom: PhraseViewNoteZoom::N(1)
@@ -240,7 +237,7 @@ render!(|self: PhraseView<'a>|{
             Ok(())
         }),
         Tui::bg(Color::Rgb(40, 50, 30), Tui::fill_x(row!([
-            Tui::push_y(1, Tui::fill_y(Widget::new(|to:[u16;2]|Ok(Some(to.clip_w(2))), move|to: &mut TuiOutput|{
+            Tui::push_y(1, Tui::fill_y(Widget::new(|to:[u16;2]|Ok(Some(to.clip_w(5))), move|to: &mut TuiOutput|{
                 Ok(if to.area().h() >= 2 { view_mode.render_keys(to, *note_hi, *note_lo) })
             }))),
             Tui::fill_x(lay!([
@@ -341,21 +338,23 @@ impl PhraseViewMode {
             Self::PianoHorizontal { .. } => {
                 let [x0, y0, _, _] = to.area().xywh();
                 for (y, note) in (note_lo..=note_hi).rev().enumerate() {
-                    to.blit(&match note % 12 {
-                        11 => "██",
-                        10 => "  ",
-                        9  => "██",
-                        8  => "  ",
-                        7  => "██",
-                        6  => "  ",
-                        5  => "██",
-                        4  => "██",
-                        3  => "  ",
-                        2  => "██",
-                        1  => "  ",
-                        0  => "██",
+                    let key = match note % 12 {
+                        11 => "█████",
+                        10 => "     ",
+                        9  => "█████",
+                        8  => "     ",
+                        7  => "█████",
+                        6  => "     ",
+                        5  => "█████",
+                        4  => "█████",
+                        3  => "     ",
+                        2  => "█████",
+                        1  => "     ",
+                        0  => "█████",
                         _  => unreachable!(),
-                    }, x0, y0 + y as u16, style)
+                    };
+                    to.blit(&key, x0, y0 + y as u16, style);
+                    to.blit(&format!("{}", to_note_name(note)), x0, y0 + y as u16, None);
                 }
             },
             _ => unimplemented!()
