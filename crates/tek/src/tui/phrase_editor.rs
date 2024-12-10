@@ -206,18 +206,20 @@ render!(|self: PhraseView<'a>|{
         phrase, view_mode, buffer,
         note_point, note_len,
         note_range: (note_lo, note_hi),
-        note_names: (note_lo_name, note_hi_name),
         time_start, time_point,
         //now: _, 
         ..
     } = self;
     lay!([
         lay!(move|add|{
+            if *focused {
+                add(&Lozenge(Style::default().bg(Color::Rgb(40, 50, 30)).fg(TuiTheme::border_fg(true))))?;
+            }
             let title_color = if *focused{Color::Rgb(150, 160, 90)}else{Color::Rgb(120, 130, 100)};
-            let upper_left = format!("╭{note_hi} {note_hi_name} {}",
+            let upper_left = format!("{}",
                 phrase.as_ref().map(|p|p.read().unwrap().name.clone()).unwrap_or(String::new())
             );
-            let lower_left = format!("╰{note_lo} {note_lo_name}");
+            let lower_left = format!("");
             let mut lower_right = format!(" {} ", size.format());
             if *focused && *entered {
                 lower_right = format!("Note: {} ({}) {} {lower_right}",
@@ -236,7 +238,11 @@ render!(|self: PhraseView<'a>|{
             add(&Tui::fill_xy(Tui::at_se(Tui::pull_x(1, Tui::fg(title_color, lower_right)))))?;
             Ok(())
         }),
-        Tui::bg(Color::Rgb(40, 50, 30), Tui::fill_x(row!([
+        Tui::bg(if self.focused {
+            TuiTheme::bg()
+        } else {
+            Color::Reset
+        }, Tui::fill_x(row!([
             Tui::push_y(1, Tui::fill_y(Widget::new(|to:[u16;2]|Ok(Some(to.clip_w(5))), move|to: &mut TuiOutput|{
                 Ok(if to.area().h() >= 2 { view_mode.render_keys(to, *note_hi, *note_lo) })
             }))),

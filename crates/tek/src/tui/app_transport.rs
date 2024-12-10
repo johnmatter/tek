@@ -123,7 +123,11 @@ render!(|self: TransportView|{
         if self.focused {
             add(&Tui::fill_x(Lozenge(border_style)))?;
         }
-        add(&Tui::outset_x(2, row!([
+        add(&Tui::outset_x(1, row!([
+            TransportField("Beat", "00X+0/0B+00/00P"),
+            " ",
+            TransportField("BPM ", self.bpm.as_str()),
+            " ",
             col!(|add|{
                 if self.started {
                     add(&col!([Tui::fg(Color::Rgb(0, 255, 0), "▶ PLAYING "), ""]))
@@ -132,17 +136,11 @@ render!(|self: TransportView|{
                 }
             }),
             " ",
-            row!([
-                TransportField("Beat", "00X+0/0B+00/00P"),
-                " ",
-                TransportField("BPM ", self.bpm.as_str()),
-                " ",
-                TransportField("Second", self.current_second.as_str()),
-                " ",
-                TransportField("SR ",    self.sr.as_str()),
-                " ",
-                TransportField("Sample", self.current_sample.as_str()),
-            ]),
+            TransportField("Second", self.current_second.as_str()),
+            " ",
+            TransportField("SR ",    self.sr.as_str()),
+            " ",
+            TransportField("Sample", self.current_sample.as_str()),
         ])))
     })
 });

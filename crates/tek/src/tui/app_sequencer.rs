@@ -99,34 +99,33 @@ impl Audio for SequencerTui {
     }
 }
 
-render!(|self: SequencerTui|{
-    //col_up!([
-        //Tui::max_y(2, SequencerStatusBar::from(self)),
-        col!([
-            TransportView::from((self, if let SequencerFocus::Transport(_) = self.focus.inner() {
-                true
-            } else {
-                false
-            })),
-            row!([
-                Tui::fixed_x(20, col!([
-                    PhraseSelector::play_phrase(
-                        &self.player,
-                        self.focused() == SequencerFocus::PhrasePlay,
-                        self.entered()
-                    ),
-                    PhraseSelector::next_phrase(
-                        &self.player,
-                        self.focused() == SequencerFocus::PhraseNext,
-                        self.entered()
-                    ),
-                    PhraseListView::from(self)
-                ])),
-                PhraseView::from(self)
-            ])
+render!(|self: SequencerTui|lay!([
+    self.size,
+    col!([
+        TransportView::from((self, if let SequencerFocus::Transport(_) = self.focus.inner() {
+            true
+        } else {
+            false
+        })),
+        row!([
+            Tui::fixed_x(20, col!([
+                PhraseSelector::play_phrase(
+                    &self.player,
+                    self.focused() == SequencerFocus::PhrasePlay,
+                    self.entered()
+                ),
+                PhraseSelector::next_phrase(
+                    &self.player,
+                    self.focused() == SequencerFocus::PhraseNext,
+                    self.entered()
+                ),
+                PhraseListView::from(self)
+            ])),
+            PhraseView::from(self)
         ])
-    //])
-});
+    ]),
+    Tui::fill_xy(Tui::at_s(SequencerStatusBar::from(self))),
+]));
 
 impl HasClock for SequencerTui {
     fn clock (&self) -> &ClockModel {
@@ -308,21 +307,17 @@ impl From<&SequencerTui> for SequencerStatusBar {
 }
 
 render!(|self: SequencerStatusBar|{
-
     lay!(|add|if self.width > 60 {
         add(&row!(![
             SequencerMode::from(self),
             SequencerStats::from(self),
         ]))
-    } else if self.width > 0 {
+    } else {
         add(&col!(![
             SequencerMode::from(self),
             SequencerStats::from(self),
         ]))
-    } else {
-        Ok(())
     })
-
 });
 
 struct SequencerMode {
@@ -339,14 +334,15 @@ impl From<&SequencerStatusBar> for SequencerMode {
 }
 render!(|self:SequencerMode|{
     let orange = Color::Rgb(255,128,0);
-    let light  = Color::Rgb(100,100,100);
+    let light  = Color::Rgb(50,50,50);
+    let white  = Color::Rgb(255,255,255);
     let yellow = Color::Rgb(255,255,0);
     let black  = Color::Rgb(0,0,0);
     row!([
         Tui::bg(orange, Tui::fg(black, Tui::bold(true, self.mode))),
-        Tui::bg(light,  row!((prefix, hotkey, suffix) in self.help.iter() => {
+        Tui::bg(light,  Tui::fg(white, row!((prefix, hotkey, suffix) in self.help.iter() => {
             row!([" ", prefix, Tui::fg(yellow, *hotkey), suffix])
-        }))
+        })))
     ])
 });
 
@@ -366,7 +362,7 @@ impl<'a> From<&'a SequencerStatusBar> for SequencerStats<'a> {
 }
 render!(|self:SequencerStats<'a>|{
     let orange = Color::Rgb(255,128,0);
-    let dark   = Color::Rgb(100,100,100);
+    let dark   = Color::Rgb(25,25,25);
     let cpu    = &self.cpu;
     let res    = &self.res;
     let size   = &self.size;
