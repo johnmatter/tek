@@ -28,7 +28,7 @@ render!(|self: PhraseSelector|{
         add(&Tui::push_y(0, Tui::fill_xy(Layers::new(move|add|{
             if let Some((instant, Some(phrase))) = phrase {
                 let Phrase { ref name, color, length, .. } = *phrase.read().unwrap();
-                add(&Tui::pull_y(0, Tui::inset_x(0, Tui::bg(color.dark.rgb, Tui::fill_x(col!([
+                add(&Tui::pull_y(0, Tui::inset_x(0, Tui::bg(color.base.rgb, Tui::fill_x(col!([
                     Tui::fill_x(lay!([
                         Tui::fill_x(Tui::at_w(Tui::fg(TuiTheme::g(255), format!(" ")))),
                         Tui::fill_x(Tui::at_e(Tui::fg(TuiTheme::g(255), PhraseLength::new(length, None))))

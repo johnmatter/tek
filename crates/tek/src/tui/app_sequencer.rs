@@ -110,11 +110,15 @@ impl Audio for SequencerTui {
 render!(|self: SequencerTui|lay!([self.size, Tui::split_up(1,
     Tui::fill_xy(Tui::at_s(SequencerStatusBar::from(self))),
     Tui::split_up(2,
-        TransportView::from((self, if let SequencerFocus::Transport(_) = self.focus.inner() {
-            true
-        } else {
-            false
-        })),
+        TransportView::from((
+            self,
+            self.player.play_phrase().as_ref().map(|(_,p)|p.as_ref().map(|p|p.read().unwrap().color)).flatten(),
+            if let SequencerFocus::Transport(_) = self.focus.inner() {
+                true
+            } else {
+                false
+            }
+        )),
         row!([
             Tui::fixed_x(20, Tui::split_up(4, col!([
                 PhraseSelector::next_phrase(

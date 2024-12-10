@@ -210,39 +210,12 @@ render!(|self: PhraseView<'a>|{
         //now: _, 
         ..
     } = self;
+    let phrase_color = phrase.as_ref().map(|p|p.read().unwrap().color.clone())
+        .unwrap_or(ItemColorTriplet::from(ItemColor::from(TuiTheme::g(64))));
+    let title_color = if *focused{phrase_color.light.rgb}else{phrase_color.dark.rgb};
+    let bg = if self.focused { TuiTheme::bg() } else { Color::Reset };
     lay!([
-        lay!(move|add|{
-            //if *focused {
-                add(&Lozenge(Style::default().bg(Color::Rgb(40, 50, 30)).fg(TuiTheme::border_fg(true))))?;
-            //}
-            let title_color = if *focused{Color::Rgb(150, 160, 90)}else{Color::Rgb(120, 130, 100)};
-            let upper_left = format!("{}",
-                phrase.as_ref().map(|p|p.read().unwrap().name.clone()).unwrap_or(String::new())
-            );
-            let lower_left = format!("");
-            let mut lower_right = format!(" {} ", size.format());
-            if *focused && *entered {
-                lower_right = format!("Note: {} ({}) {} {lower_right}",
-                    note_point, to_note_name(*note_point), pulses_to_name(*note_len)
-                );
-            }
-            let mut upper_right = format!("[{}]", if *entered {"■"} else {" "});
-            if let Some(phrase) = phrase {
-                upper_right = format!("Time: {}/{} {} {upper_right}",
-                    time_point, phrase.read().unwrap().length, pulses_to_name(view_mode.time_zoom()),
-                )
-            };
-            add(&Tui::push_x(1, Tui::at_nw(Tui::fg(title_color, upper_left))))?;
-            add(&Tui::at_sw(Tui::fg(title_color, lower_left)))?;
-            add(&Tui::fill_xy(Tui::at_ne(Tui::pull_x(1, Tui::fg(title_color, upper_right)))))?;
-            add(&Tui::fill_xy(Tui::at_se(Tui::pull_x(1, Tui::fg(title_color, lower_right)))))?;
-            Ok(())
-        }),
-        Tui::bg(if self.focused {
-            TuiTheme::bg()
-        } else {
-            Color::Reset
-        }, Tui::inset_x(1, Tui::fill_x(row!([
+        Tui::bg(bg, Tui::inset_x(1, Tui::fill_x(row!([
             Tui::push_y(1, Tui::fill_y(Widget::new(|to:[u16;2]|Ok(Some(to.clip_w(5))), move|to: &mut TuiOutput|{
                 Ok(if to.area().h() >= 2 { view_mode.render_keys(to, *note_hi, *note_lo) })
             }))),
@@ -262,7 +235,31 @@ render!(|self: PhraseView<'a>|{
                     })
                 }))
             ])),
-        ]))))
+        ])))),
+        lay!(move|add|{
+            add(&Lozenge(Style::default().bg(phrase_color.base.rgb).fg(phrase_color.base.rgb)))?;
+            let upper_left = format!("{}",
+                phrase.as_ref().map(|p|p.read().unwrap().name.clone()).unwrap_or(String::new())
+            );
+            let lower_left = format!("");
+            let mut lower_right = format!(" {} ", size.format());
+            if *focused && *entered {
+                lower_right = format!("Note: {} ({}) {} {lower_right}",
+                    note_point, to_note_name(*note_point), pulses_to_name(*note_len)
+                );
+            }
+            let mut upper_right = format!("[{}]", if *entered {"■"} else {" "});
+            if let Some(phrase) = phrase {
+                upper_right = format!("Time: {}/{} {} {upper_right}",
+                    time_point, phrase.read().unwrap().length, pulses_to_name(view_mode.time_zoom()),
+                )
+            };
+            add(&Tui::push_x(1, Tui::at_nw(Tui::fg(TuiTheme::g(224), Tui::bg(title_color, upper_left)))))?;
+            add(&Tui::at_sw(Tui::bg(title_color, Tui::fg(TuiTheme::g(224), lower_left))))?;
+            add(&Tui::fill_xy(Tui::at_ne(Tui::pull_x(1, Tui::bg(title_color, Tui::fg(TuiTheme::g(224), upper_right))))))?;
+            add(&Tui::fill_xy(Tui::at_se(Tui::pull_x(1, Tui::bg(title_color, Tui::fg(TuiTheme::g(224), lower_right))))))?;
+            Ok(())
+        }),
     ])
 });
 

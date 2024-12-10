@@ -55,9 +55,10 @@ impl Audio for TransportTui {
     }
 }
 
-render!(|self: TransportTui|TransportView::from((self, true)));
+render!(|self: TransportTui|TransportView::from((self, None, true)));
 
 pub struct TransportView {
+    bg: Color,
     focused: bool,
 
     sr:  String,
@@ -74,17 +75,20 @@ pub struct TransportView {
     current_second: f64,
 }
 
-impl<T: HasClock> From<(&T, bool)> for TransportView {
-    fn from ((state, focused): (&T, bool)) -> Self {
+impl<T: HasClock> From<(&T, Option<ItemColorTriplet>, bool)> for TransportView {
+    fn from ((state, color, focused): (&T, Option<ItemColorTriplet>, bool)) -> Self {
         let clock = state.clock();
         let sr  = format!("{:.1}k", clock.timebase.sr.get() / 1000.0);
         let bpm = format!("{:.3}",  clock.timebase.bpm.get());
         let ppq = format!("{:.0}",  clock.timebase.ppq.get());
+        let color = color.unwrap_or(ItemColorTriplet::from(ItemColor::from(TuiTheme::g(100))));
+        let bg  = if focused { color.light.rgb } else { color.dark.rgb };
         if let Some(started) = clock.started.read().unwrap().as_ref() {
             let current_sample = (clock.global.sample.get() - started.sample.get())/1000.;
             let current_usec   = clock.global.usec.get() - started.usec.get();
             let current_second = current_usec/1000000.;
             Self {
+                bg,
                 focused,
                 sr,
                 bpm,
@@ -100,6 +104,7 @@ impl<T: HasClock> From<(&T, bool)> for TransportView {
             }
         } else {
             Self {
+                bg,
                 focused,
                 sr,
                 bpm,
@@ -124,7 +129,7 @@ render!(|self: TransportField<'a>|{
 });
 
 render!(|self: TransportView|{
-    let bg = if self.focused { TuiTheme::border_bg() } else { TuiTheme::bg() };
+    let bg = self.bg;
     let border_style = Style::default()
         .bg(bg)
         .fg(TuiTheme::border_fg(self.focused));
