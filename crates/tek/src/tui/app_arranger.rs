@@ -119,7 +119,11 @@ render!(|self: ArrangerTui|{
     let arranger_focused = self.arranger_focused();
     let border = Lozenge(Style::default().bg(TuiTheme::border_bg()).fg(TuiTheme::border_fg(arranger_focused)));
     col!([
-        TransportView::from(self),
+        TransportView::from((self, if let ArrangerFocus::Transport(_) = self.focus.inner() {
+            true
+        } else {
+            false
+        })),
         col!([
             Tui::fixed_y(self.splits[0], lay!([
                 border.wrap(Tui::grow_y(1, Layers::new(move |add|{

@@ -103,7 +103,11 @@ render!(|self: SequencerTui|{
     //col_up!([
         //Tui::max_y(2, SequencerStatusBar::from(self)),
         col!([
-            TransportView::from(self),
+            TransportView::from((self, if let SequencerFocus::Transport(_) = self.focus.inner() {
+                true
+            } else {
+                false
+            })),
             row!([
                 Tui::fixed_x(20, col!([
                     PhraseSelector::play_phrase(
