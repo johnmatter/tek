@@ -159,7 +159,7 @@ impl Phrase {
 
 impl Default for Phrase {
     fn default () -> Self {
-        Self::new("(empty)", false, 0, None, Some(ItemColor::from(Color::Rgb(0, 0, 0)).into()))
+        Self::new("null", false, 0, None, Some(ItemColor::from(Color::Rgb(0, 0, 0)).into()))
     }
 }
 

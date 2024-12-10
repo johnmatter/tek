@@ -270,13 +270,13 @@ fn to_phrases_command (state: &PhraseListModel, input: &TuiInput) -> Option<Phra
         key!(Down)      => Cmd::Select(
             index.saturating_add(1) % state.phrases().len()
         ),
-        key!(Char(',')) => if index > 1 {
+        key!(Char('<')) => if index > 1 {
             state.set_phrase_index(state.phrase_index().saturating_sub(1));
             Cmd::Phrase(Pool::Swap(index - 1, index))
         } else {
             return None
         },
-        key!(Char('.')) => if index < count.saturating_sub(1) {
+        key!(Char('>')) => if index < count.saturating_sub(1) {
             state.set_phrase_index(state.phrase_index() + 1);
             Cmd::Phrase(Pool::Swap(index + 1, index))
         } else {

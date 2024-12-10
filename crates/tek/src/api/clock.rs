@@ -34,23 +34,6 @@ impl<T: HasClock> Command<T> for ClockCommand {
 }
 
 #[derive(Clone)]
-pub struct Timeline {
-    pub timebase: Arc<Timebase>,
-    pub started:  Arc<RwLock<Option<Moment>>>,
-    pub loopback: Arc<RwLock<Option<Moment>>>,
-}
-
-impl Default for Timeline {
-    fn default () -> Self {
-        Self {
-            timebase: Arc::new(Timebase::default()),
-            started:  RwLock::new(None).into(),
-            loopback: RwLock::new(None).into(),
-        }
-    }
-}
-
-#[derive(Clone)]
 pub struct ClockModel {
     /// JACK transport handle.
     pub transport: Arc<Transport>,
@@ -60,6 +43,8 @@ pub struct ClockModel {
     pub global:    Arc<Moment>,
     /// Global sample and usec at which playback started
     pub started:   Arc<RwLock<Option<Moment>>>,
+    /// Playback offset (when playing not from start)
+    pub offset:    Arc<Moment>,
     /// Current playhead position
     pub playhead:  Arc<Moment>,
     /// Note quantization factor
@@ -83,6 +68,7 @@ impl From<&Arc<RwLock<JackClient>>> for ClockModel {
             chunk:     Arc::new((chunk as usize).into()),
             global:    Arc::new(Moment::zero(&timebase)),
             playhead:  Arc::new(Moment::zero(&timebase)),
+            offset:    Arc::new(Moment::zero(&timebase)),
             started:   RwLock::new(None).into(),
             timebase,
         }
@@ -158,31 +144,34 @@ impl ClockModel {
         self.chunk.store(n_frames, Ordering::Relaxed);
     }
     pub fn update_from_scope (&self, scope: &ProcessScope) -> Usually<()> {
+        // Store buffer length
         self.set_chunk(scope.n_frames() as usize);
+
+        // Store reported global frame and usec
         let CycleTimes { current_frames, current_usecs, .. } = scope.cycle_times()?;
         self.global.sample.set(current_frames as f64);
         self.global.usec.set(current_usecs as f64);
+
+        // If transport has just started or just stopped,
+        // update starting point:
         let mut started = self.started.write().unwrap();
-        match self.transport.query_state()? {
-            TransportState::Rolling => {
-                if started.is_none() {
-                    let moment = Moment::zero(&self.timebase);
-                    moment.sample.set(current_frames as f64);
-                    moment.usec.set(current_usecs as f64);
-                    *started = Some(moment);
-                }
+        match (self.transport.query_state()?, started.as_ref()) {
+            (TransportState::Rolling, None) => {
+                let moment = Moment::zero(&self.timebase);
+                moment.sample.set(current_frames as f64);
+                moment.usec.set(current_usecs as f64);
+                *started = Some(moment);
             },
-            TransportState::Stopped => {
-                if started.is_some() {
-                    *started = None;
-                }
+            (TransportState::Stopped, Some(_)) => {
+                *started = None;
             },
             _ => {}
         };
-        self.playhead.update_from_sample(match *started {
-            Some(ref instant) => current_frames as f64 - instant.sample.get(),
-            None => 0.
-        });
+
+        self.playhead.update_from_sample(started.as_ref()
+            .map(|started|current_frames as f64 - started.sample.get())
+            .unwrap_or(0.));
+
         Ok(())
     }
 }

@@ -107,38 +107,38 @@ impl Audio for SequencerTui {
     }
 }
 
-render!(|self: SequencerTui|lay!([
-    self.size,
-    Tui::shrink_y(1, col!([
+render!(|self: SequencerTui|lay!([self.size, Tui::split_up(1,
+    Tui::fill_xy(Tui::at_s(SequencerStatusBar::from(self))),
+    Tui::split_up(2,
         TransportView::from((self, if let SequencerFocus::Transport(_) = self.focus.inner() {
             true
         } else {
             false
         })),
         row!([
-            Tui::fixed_x(20, Tui::split_up(2, PhraseSelector::edit_phrase(
-                &self.editor.phrase,
-                self.focused() == SequencerFocus::PhraseEditor,
-                self.entered()
-            ), col!([
-                PhraseSelector::play_phrase(
-                    &self.player,
-                    self.focused() == SequencerFocus::PhrasePlay,
-                    self.entered()
-                ),
+            Tui::fixed_x(20, Tui::split_up(4, col!([
                 PhraseSelector::next_phrase(
                     &self.player,
                     self.focused() == SequencerFocus::PhraseNext,
                     self.entered()
                 ),
+                PhraseSelector::play_phrase(
+                    &self.player,
+                    self.focused() == SequencerFocus::PhrasePlay,
+                    self.entered()
+                ),
+            ]), col!([
+                PhraseSelector::edit_phrase(
+                    &self.editor.phrase,
+                    self.focused() == SequencerFocus::PhraseEditor,
+                    self.entered()
+                ),
                 PhraseListView::from(self),
-                
             ]))),
             PhraseView::from(self)
         ])
-    ])),
-    Tui::fill_xy(Tui::at_s(SequencerStatusBar::from(self))),
-]));
+    )
+)]));
 
 impl HasClock for SequencerTui {
     fn clock (&self) -> &ClockModel {
