@@ -212,9 +212,9 @@ render!(|self: PhraseView<'a>|{
     } = self;
     lay!([
         lay!(move|add|{
-            if *focused {
+            //if *focused {
                 add(&Lozenge(Style::default().bg(Color::Rgb(40, 50, 30)).fg(TuiTheme::border_fg(true))))?;
-            }
+            //}
             let title_color = if *focused{Color::Rgb(150, 160, 90)}else{Color::Rgb(120, 130, 100)};
             let upper_left = format!("{}",
                 phrase.as_ref().map(|p|p.read().unwrap().name.clone()).unwrap_or(String::new())
@@ -232,7 +232,7 @@ render!(|self: PhraseView<'a>|{
                     time_point, phrase.read().unwrap().length, pulses_to_name(view_mode.time_zoom()),
                 )
             };
-            add(&Tui::at_nw(Tui::fg(title_color, upper_left)))?;
+            add(&Tui::push_x(1, Tui::at_nw(Tui::fg(title_color, upper_left))))?;
             add(&Tui::at_sw(Tui::fg(title_color, lower_left)))?;
             add(&Tui::fill_xy(Tui::at_ne(Tui::pull_x(1, Tui::fg(title_color, upper_right)))))?;
             add(&Tui::fill_xy(Tui::at_se(Tui::pull_x(1, Tui::fg(title_color, lower_right)))))?;
@@ -242,7 +242,7 @@ render!(|self: PhraseView<'a>|{
             TuiTheme::bg()
         } else {
             Color::Reset
-        }, Tui::fill_x(row!([
+        }, Tui::inset_x(1, Tui::fill_x(row!([
             Tui::push_y(1, Tui::fill_y(Widget::new(|to:[u16;2]|Ok(Some(to.clip_w(5))), move|to: &mut TuiOutput|{
                 Ok(if to.area().h() >= 2 { view_mode.render_keys(to, *note_hi, *note_lo) })
             }))),
@@ -262,7 +262,7 @@ render!(|self: PhraseView<'a>|{
                     })
                 }))
             ])),
-        ])))
+        ]))))
     ])
 });
 

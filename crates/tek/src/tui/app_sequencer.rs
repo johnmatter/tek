@@ -101,7 +101,7 @@ impl Audio for SequencerTui {
 
 render!(|self: SequencerTui|lay!([
     self.size,
-    col!([
+    Tui::shrink_y(1, col!([
         TransportView::from((self, if let SequencerFocus::Transport(_) = self.focus.inner() {
             true
         } else {
@@ -109,6 +109,11 @@ render!(|self: SequencerTui|lay!([
         })),
         row!([
             Tui::fixed_x(20, col!([
+                PhraseSelector::edit_phrase(
+                    &self.editor.phrase,
+                    self.focused() == SequencerFocus::PhraseEditor,
+                    self.entered()
+                ),
                 PhraseSelector::play_phrase(
                     &self.player,
                     self.focused() == SequencerFocus::PhrasePlay,
@@ -119,11 +124,11 @@ render!(|self: SequencerTui|lay!([
                     self.focused() == SequencerFocus::PhraseNext,
                     self.entered()
                 ),
-                PhraseListView::from(self)
+                PhraseListView::from(self),
             ])),
             PhraseView::from(self)
         ])
-    ]),
+    ])),
     Tui::fill_xy(Tui::at_s(SequencerStatusBar::from(self))),
 ]));
 

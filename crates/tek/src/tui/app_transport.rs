@@ -100,8 +100,8 @@ impl<T: HasClock> From<(&T, bool)> for TransportView {
                 started: false,
                 global_sample:  format!("{:.0}k", clock.global.sample.get()/1000.),
                 global_second:  format!("{:.1}s", clock.global.usec.get()/1000000.),
-                current_sample: "".to_string(),
-                current_second: "".to_string(),
+                current_sample: "0".to_string(),
+                current_second: "0.0s".to_string(),
             }
         }
     }
@@ -117,12 +117,10 @@ render!(|self: TransportField<'a>|{
 
 render!(|self: TransportView|{
     let border_style = Style::default()
-        .bg(TuiTheme::bg())
-        .fg(TuiTheme::border_fg(true));
+        .bg(if self.focused { TuiTheme::border_bg() } else { TuiTheme::bg() })
+        .fg(TuiTheme::border_fg(self.focused));
     lay!(move|add|{
-        if self.focused {
-            add(&Tui::fill_x(Lozenge(border_style)))?;
-        }
+        add(&Tui::fill_x(Lozenge(border_style)))?;
         add(&Tui::outset_x(1, row!([
             TransportField("Beat", "00X+0/0B+00/00P"),
             " ",
@@ -130,9 +128,9 @@ render!(|self: TransportView|{
             " ",
             col!(|add|{
                 if self.started {
-                    add(&col!([Tui::fg(Color::Rgb(0, 255, 0), "▶ PLAYING "), ""]))
+                    add(&col!([Tui::fg(Color::Rgb(0, 255, 0), "▶ PLAYING"), ""]))
                 } else {
-                    add(&col!(["", Tui::fg(Color::Rgb(255, 128, 0), "⏹ STOPPED ")]))
+                    add(&col!(["", Tui::fg(Color::Rgb(255, 128, 0), "⏹ STOPPED")]))
                 }
             }),
             " ",
