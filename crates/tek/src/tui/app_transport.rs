@@ -123,8 +123,8 @@ impl<T: HasClock> From<(&T, Option<ItemColorTriplet>, bool)> for TransportView {
 struct TransportField<'a>(&'a str, &'a str);
 render!(|self: TransportField<'a>|{
     col!([
-        Tui::fg(Color::Rgb(150, 150, 150), self.0),
-        Tui::bold(true, Tui::fg(Color::Rgb(200, 200, 200), self.1)),
+        Tui::fg(Color::Rgb(200, 200, 200), self.0),
+        Tui::bold(true, Tui::fg(Color::Rgb(220, 220, 220), self.1)),
     ])
 });
 

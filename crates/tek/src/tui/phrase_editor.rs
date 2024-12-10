@@ -436,7 +436,8 @@ impl PhraseViewMode {
         for (y, note) in (0..127).rev().enumerate() {
             for (x, time) in (0..target.width).map(|x|(x, x*time_zoom)) {
                 let cell = target.get_mut(x, y).unwrap();
-                cell.set_fg(Color::Rgb(48, 55, 45));
+                //cell.set_fg(Color::Rgb(48, 55, 45));
+                cell.set_fg(phrase.color.dark.rgb);
                 cell.set_char(if time % 384 == 0 {
                     '│'
                 } else if time % 96 == 0 {
