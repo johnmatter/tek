@@ -128,7 +128,7 @@ render!(|self: PhraseListView<'a>|{
     let upper_left   = format!("{title}");
     let upper_right  = format!("({})", phrases.len());
     Tui::bg(border_bg, lay!(move|add|{
-        add(&Lozenge(Style::default().bg(border_bg).fg(border_color)))?;
+        //add(&Lozenge(Style::default().bg(border_bg).fg(border_color)))?;
         add(&Tui::inset_xy(0, 1, Tui::fill_xy(col!(move|add|match mode {
             Some(PhrasesMode::Import(_, ref browser)) => {
                 add(browser)

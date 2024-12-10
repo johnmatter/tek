@@ -528,9 +528,12 @@ impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
             key!(Char('+')) => SetTimeZoom(prev_note_length(time_zoom)),
             key!(Char('a')) => AppendNote,
             key!(Char('s')) => PutNote,
-            key!(Char('[')) => SetNoteLength(prev_note_length(state.note_len)),
-            key!(Char(']')) => SetNoteLength(next_note_length(state.note_len)),
-            key!(Char('n')) => { todo!("toggle keys vs notes") },
+            // TODO: no triplet/dotted
+            key!(Char(',')) => SetNoteLength(prev_note_length(state.note_len)),
+            key!(Char('.')) => SetNoteLength(next_note_length(state.note_len)),
+            // TODO: with triplet/dotted
+            key!(Char('<')) => SetNoteLength(prev_note_length(state.note_len)),
+            key!(Char('>')) => SetNoteLength(next_note_length(state.note_len)),
             _ => match state.edit_mode {
                 PhraseEditMode::Scroll => match from.event() {
                     key!(Char('e')) => SetEditMode(PhraseEditMode::Note),
