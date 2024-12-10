@@ -40,8 +40,11 @@ render!(|self: PhraseSelector<'a>|{
     let border_color = if *focused {Color::Rgb(100, 110, 40)} else {Color::Rgb(70, 80, 50)};
     let border       = Lozenge(Style::default().bg(Color::Rgb(40, 50, 30)).fg(border_color));
     let title_color  = if *focused {Color::Rgb(150, 160, 90)} else {Color::Rgb(120, 130, 100)};
-    Tui::fixed_y(4, lay!([
-        border.wrap(Tui::bg(Color::Rgb(28, 35, 25), Tui::fill_xy(Layers::new(move|add|{
+    Tui::fixed_y(3, lay!(move|add|{
+        if *focused {
+            add(&Tui::fill_x(border))?;
+        }
+        add(&Tui::fill_xy(Layers::new(move|add|{
             if let Some((instant, Some(phrase))) = phrase {
                 let Phrase { ref name, color, length, .. } = *phrase.read().unwrap();
                 let length = PhraseLength::new(length, None);
@@ -52,7 +55,7 @@ render!(|self: PhraseSelector<'a>|{
                 add(&Tui::bg(color.base.rgb, Tui::fill_x(col!([row1, row2]))))?;
             }
             Ok(())
-        })))),
-        Tui::fill_xy(Tui::at_nw(Tui::push_x(1, Tui::fg(title_color, *title)))),
-    ]))
+        })))?;
+        add(&Tui::fill_xy(Tui::at_nw(Tui::push_x(1, Tui::fg(title_color, *title)))))
+    }))
 });

@@ -116,35 +116,33 @@ render!(|self: TransportField<'a>|{
 });
 
 render!(|self: TransportView|{
-    let bg = TuiTheme::border_bg();
-    let border_style = Style::default().bg(bg).fg(TuiTheme::border_fg(false));
+    let border_style = Style::default()
+        .bg(TuiTheme::bg())
+        .fg(TuiTheme::border_fg(true));
     lay!(move|add|{
         if self.focused {
             add(&Tui::fill_x(Lozenge(border_style)))?;
         }
-        add(&Tui::outset_x(1, row!([
+        add(&Tui::outset_x(2, row!([
+            col!(|add|{
+                if self.started {
+                    add(&col!([Tui::fg(Color::Rgb(0, 255, 0), "▶ PLAYING "), ""]))
+                } else {
+                    add(&col!(["", Tui::fg(Color::Rgb(255, 128, 0), "⏹ STOPPED ")]))
+                }
+            }),
+            " ",
             row!([
-                TransportField("SR ",  self.sr.as_str()),
+                TransportField("Beat", "00X+0/0B+00/00P"),
                 " ",
                 TransportField("BPM ", self.bpm.as_str()),
                 " ",
-                TransportField("PPQ ", self.ppq.as_str()),
+                TransportField("Second", self.current_second.as_str()),
+                " ",
+                TransportField("SR ",    self.sr.as_str()),
+                " ",
+                TransportField("Sample", self.current_sample.as_str()),
             ]),
-            lay!(|add|{
-                if self.started {
-                    add(&row!([
-                        col!(["", Tui::fg(Color::Rgb(0, 255, 0), "▶ PLAYING ")]),
-                        " ",
-                        TransportField("Beat", "00X+0/0B+00/00P"),
-                        " ",
-                        TransportField("Second", self.current_second.as_str()),
-                        " ",
-                        TransportField("Sample", self.current_sample.as_str()),
-                    ]))
-                } else {
-                    add(&col!([Tui::fg(Color::Rgb(255, 128, 0), "⏹ STOPPED "), ""]))
-                }
-            }),
         ])))
     })
 });
