@@ -345,12 +345,12 @@ impl From<&SequencerStatusBar> for SequencerMode {
         }
     }
 }
-render!(|self:SequencerMode|{
-    let orange = Color::Rgb(255,128,0);
-    let light  = Color::Rgb(50,50,50);
-    let white  = Color::Rgb(255,255,255);
-    let yellow = Color::Rgb(255,255,0);
-    let black  = Color::Rgb(0,0,0);
+render!(|self: SequencerMode|{
+    let black  = TuiTheme::g(0);
+    let light  = TuiTheme::g(50);
+    let white  = TuiTheme::g(255);
+    let orange = TuiTheme::orange();
+    let yellow = TuiTheme::yellow();
     row!([
         Tui::bg(orange, Tui::fg(black, Tui::bold(true, self.mode))),
         Tui::bg(light,  Tui::fg(white, row!((prefix, hotkey, suffix) in self.help.iter() => {
@@ -374,8 +374,8 @@ impl<'a> From<&'a SequencerStatusBar> for SequencerStats<'a> {
     }
 }
 render!(|self:SequencerStats<'a>|{
-    let orange = Color::Rgb(255,128,0);
-    let dark   = Color::Rgb(25,25,25);
+    let orange = TuiTheme::orange();
+    let dark   = TuiTheme::g(25);
     let cpu    = &self.cpu;
     let res    = &self.res;
     let size   = &self.size;

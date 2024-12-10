@@ -10,15 +10,15 @@ pub struct PhraseSelector {
 // TODO: Display phrases always in order of appearance
 render!(|self: PhraseSelector|{
     let Self { title, phrase, focused, entered } = self;
-    let border_bg    = if *focused {Color::Rgb(40, 50, 30)} else { Color::Reset };
-    let border_color = if *focused {Color::Rgb(100, 110, 40)} else {Color::Rgb(70, 80, 50)};
+    let border_bg    = if *focused {TuiTheme::border_bg()} else {TuiTheme::null()};
+    let border_color = if *focused {TuiTheme::bo1()} else {TuiTheme::bo2()};
     let border       = Lozenge(Style::default().bg(border_bg).fg(border_color));
     let title_color  = if phrase.is_some() {
-        Color::Rgb(200,200,200)
+        TuiTheme::g(200)
     } else if *focused {
-        Color::Rgb(150, 160, 90)
+        TuiTheme::ti1()
     } else {
-        Color::Rgb(120, 130, 100)
+        TuiTheme::ti2()
     };
     Tui::fixed_y(2, lay!(move|add|{
         if phrase.is_none() {
@@ -30,10 +30,10 @@ render!(|self: PhraseSelector|{
                 let Phrase { ref name, color, length, .. } = *phrase.read().unwrap();
                 add(&Tui::pull_y(0, Tui::inset_x(0, Tui::bg(color.dark.rgb, Tui::fill_x(col!([
                     Tui::fill_x(lay!([
-                        Tui::fill_x(Tui::at_w(Tui::fg(Color::Rgb(255,255,255), format!(" ")))),
-                        Tui::fill_x(Tui::at_e(Tui::fg(Color::Rgb(255,255,255), PhraseLength::new(length, None))))
+                        Tui::fill_x(Tui::at_w(Tui::fg(TuiTheme::g(255), format!(" ")))),
+                        Tui::fill_x(Tui::at_e(Tui::fg(TuiTheme::g(255), PhraseLength::new(length, None))))
                     ])),
-                    Tui::bold(true, Tui::fg(Color::Rgb(255,255,255), format!(" {name}")))
+                    Tui::bold(true, Tui::fg(TuiTheme::g(255), format!(" {name}")))
                 ]))))))?;
             }
             Ok(())

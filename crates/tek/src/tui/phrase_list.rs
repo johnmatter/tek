@@ -122,9 +122,9 @@ impl<'a, T: HasPhraseList> From<&'a T> for PhraseListView<'a> {
 // TODO: Display phrases always in order of appearance
 render!(|self: PhraseListView<'a>|{
     let Self { title, focused, entered, phrases, index, mode } = self;
-    let border_bg    = if *focused {Color::Rgb(40, 50, 30)} else {Color::Reset};
-    let border_color = if *entered {Color::Rgb(100, 110, 40)} else {Color::Rgb(70, 80, 50)};
-    let title_color  = if *focused {Color::Rgb(150, 160, 90)} else {Color::Rgb(120, 130, 100)};
+    let border_bg    = if *focused {TuiTheme::bg()}  else {TuiTheme::null()};
+    let border_color = if *entered {TuiTheme::bo1()} else {TuiTheme::bo2()};
+    let title_color  = if *focused {TuiTheme::ti1()} else {TuiTheme::ti2()};
     let upper_left   = format!("{title}");
     let upper_right  = format!("({})", phrases.len());
     Tui::bg(border_bg, lay!(move|add|{

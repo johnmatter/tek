@@ -19,7 +19,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for ArrangerTui {
             selected:   ArrangerSelection::Clip(0, 0),
             scenes:     vec![],
             tracks:     vec![],
-            color:      Color::Rgb(28, 35, 25).into(),
+            color:      TuiTheme::bg().into(),
             history:    vec![],
             mode:       ArrangerMode::Vertical(2),
             name:       Arc::new(RwLock::new(String::new())),
