@@ -443,6 +443,9 @@ impl InputToCommand<Tui, SequencerTui> for SequencerCommand {
                 key!(Char('_')) => SequencerCommand::Editor(PhraseCommand::SetTimeZoom(next_zoom)),
                 key!(Char('=')) => SequencerCommand::Editor(PhraseCommand::SetTimeZoom(prev_zoom)),
                 key!(Char('+')) => SequencerCommand::Editor(PhraseCommand::SetTimeZoom(prev_zoom)),
+                key!(Char('c')) => SequencerCommand::Phrases(
+                    PhrasesCommand::input_to_command(&state.phrases, input)?,
+                ),
                 _ => return None
             }
         }))
