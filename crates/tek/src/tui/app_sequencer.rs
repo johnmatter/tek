@@ -91,7 +91,6 @@ impl Audio for SequencerTui {
                 //self.now().set(now);
             //}
         //}
-        
         // End profiling cycle
         self.perf.update(t0, scope);
 
@@ -108,12 +107,11 @@ render!(|self: SequencerTui|lay!([
             false
         })),
         row!([
-            Tui::fixed_x(20, col!([
-                PhraseSelector::edit_phrase(
-                    &self.editor.phrase,
-                    self.focused() == SequencerFocus::PhraseEditor,
-                    self.entered()
-                ),
+            Tui::fixed_x(20, Tui::split_up(2, PhraseSelector::edit_phrase(
+                &self.editor.phrase,
+                self.focused() == SequencerFocus::PhraseEditor,
+                self.entered()
+            ), col!([
                 PhraseSelector::play_phrase(
                     &self.player,
                     self.focused() == SequencerFocus::PhrasePlay,
@@ -125,7 +123,8 @@ render!(|self: SequencerTui|lay!([
                     self.entered()
                 ),
                 PhraseListView::from(self),
-            ])),
+                
+            ]))),
             PhraseView::from(self)
         ])
     ])),
@@ -228,7 +227,7 @@ pub struct SequencerStatusBar {
 impl StatusBar for SequencerStatusBar {
     type State = SequencerTui;
     fn hotkey_fg () -> Color {
-        TuiTheme::hotkey_fg()
+        TuiTheme::HOTKEY_FG
     }
     fn update (&mut self, _: &SequencerTui) {
         todo!()
@@ -422,7 +421,18 @@ impl InputToCommand<Tui, SequencerTui> for SequencerCommand {
         } else {
             to_focus_command(input).map(SequencerCommand::Focus)
                 .or_else(||to_sequencer_command(state, input))
-        }
+        }.or_else(||Some({
+            let time_zoom = state.editor.view_mode.time_zoom();
+            let next_zoom = next_note_length(time_zoom);
+            let prev_zoom = prev_note_length(time_zoom);
+            match input.event() {
+                key!(Char('-')) => SequencerCommand::Editor(PhraseCommand::SetTimeZoom(next_zoom)),
+                key!(Char('_')) => SequencerCommand::Editor(PhraseCommand::SetTimeZoom(next_zoom)),
+                key!(Char('=')) => SequencerCommand::Editor(PhraseCommand::SetTimeZoom(prev_zoom)),
+                key!(Char('+')) => SequencerCommand::Editor(PhraseCommand::SetTimeZoom(prev_zoom)),
+                _ => return None
+            }
+        }))
     }
 }
 

@@ -1,12 +1,22 @@
 use crate::*;
 
-pub trait LayoutSplit<E: Engine>: Render<E> + Sized {
-    fn split <W: Render<E>> (
-        self, direction: Direction, amount: E::Unit, other: W
-    ) -> Split<E, Self, W> { Split::new(direction, amount, self, other) }
-    fn split_flip <W: Render<E>> (
-        self, direction: Direction, amount: E::Unit, other: W
-    ) -> Split<E, W, Self> { Split::new(direction, amount, other, self) }
+impl<E: Engine> LayoutSplit<E> for E {}
+
+pub trait LayoutSplit<E: Engine> {
+    fn split <A: Render<E>, B: Render<E>> (
+        direction: Direction, amount: E::Unit, a: A, b: B
+    ) -> Split<E, A, B> {
+        Split::new(direction, amount, a, b)
+    }
+    fn split_up <A: Render<E>, B: Render<E>> (
+        amount: E::Unit, a: A, b: B
+    ) -> Split<E, A, B> {
+        Split::new(Direction::Up, amount, a, b)
+    }
+
+    //fn split_flip <W: Render<E>> (
+        //self, direction: Direction, amount: E::Unit, other: W
+    //) -> Split<E, W, Self> { Split::new(direction, amount, other, self) }
 }
 
 /// A binary split with fixed proportion

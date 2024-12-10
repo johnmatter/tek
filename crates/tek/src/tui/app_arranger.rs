@@ -240,7 +240,7 @@ pub enum ArrangerStatus {
 impl StatusBar for ArrangerStatus {
     type State = (ArrangerFocus, ArrangerSelection, bool);
     fn hotkey_fg () -> Color where Self: Sized {
-        TuiTheme::hotkey_fg()
+        TuiTheme::HOTKEY_FG
     }
     fn update (&mut self, (focused, selected, entered): &Self::State) {
         *self = match focused {

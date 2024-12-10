@@ -63,23 +63,27 @@ pub struct TransportView {
     sr:  String,
     bpm: String,
     ppq: String,
+    beat: String,
 
     global_sample: String,
     global_second: String,
 
     started: bool,
 
-    current_sample: String,
-    current_second: String,
+    current_sample: f64,
+    current_second: f64,
 }
 
 impl<T: HasClock> From<(&T, bool)> for TransportView {
     fn from ((state, focused): (&T, bool)) -> Self {
         let clock = state.clock();
         let sr  = format!("{:.1}k", clock.timebase.sr.get() / 1000.0);
-        let bpm = format!("{:.3}", clock.timebase.bpm.get());
-        let ppq = format!("{:.0}", clock.timebase.ppq.get());
+        let bpm = format!("{:.3}",  clock.timebase.bpm.get());
+        let ppq = format!("{:.0}",  clock.timebase.ppq.get());
         if let Some(started) = clock.started.read().unwrap().as_ref() {
+            let current_sample = (clock.global.sample.get() - started.sample.get())/1000.;
+            let current_usec   = clock.global.usec.get() - started.usec.get();
+            let current_second = current_usec/1000000.;
             Self {
                 focused,
                 sr,
@@ -88,8 +92,11 @@ impl<T: HasClock> From<(&T, bool)> for TransportView {
                 started: true,
                 global_sample:  format!("{:.0}k", started.sample.get()/1000.),
                 global_second:  format!("{:.1}s", started.usec.get()/1000.),
-                current_sample: format!("{:.0}k", (clock.global.sample.get() - started.sample.get())/1000.),
-                current_second: format!("{:.1}s", (clock.global.usec.get() - started.usec.get())/1000000.),
+                current_sample,
+                current_second,
+                beat: clock.timebase.format_beats_0(
+                    clock.timebase.usecs_to_pulse(current_usec)
+                ),
             }
         } else {
             Self {
@@ -100,8 +107,9 @@ impl<T: HasClock> From<(&T, bool)> for TransportView {
                 started: false,
                 global_sample:  format!("{:.0}k", clock.global.sample.get()/1000.),
                 global_second:  format!("{:.1}s", clock.global.usec.get()/1000000.),
-                current_sample: "0".to_string(),
-                current_second: "0.0s".to_string(),
+                current_sample: 0.0,
+                current_second: 0.0,
+                beat: format!("0.0.00")
             }
         }
     }
@@ -116,16 +124,19 @@ render!(|self: TransportField<'a>|{
 });
 
 render!(|self: TransportView|{
+    let bg = if self.focused { TuiTheme::border_bg() } else { TuiTheme::bg() };
     let border_style = Style::default()
-        .bg(if self.focused { TuiTheme::border_bg() } else { TuiTheme::bg() })
+        .bg(bg)
         .fg(TuiTheme::border_fg(self.focused));
-    lay!(move|add|{
-        add(&Tui::fill_x(Lozenge(border_style)))?;
-        add(&Tui::outset_x(1, row!([
-            TransportField("Beat", "00X+0/0B+00/00P"),
-            " ",
-            TransportField("BPM ", self.bpm.as_str()),
-            " ",
+    Tui::bg(bg, lay!(move|add|{
+        add(&Tui::fill_x(Tui::at_w(lay!(move|add|{
+            add(&Lozenge(border_style))?;
+            add(&Tui::outset_x(1, row!([
+                TransportField("Beat", self.beat.as_str()), " ",
+                TransportField("BPM ", self.bpm.as_str()),  " ",
+            ])))
+        }))))?;
+        add(&Tui::fill_x(Tui::center_x(Tui::pull_x(2, row!([
             col!(|add|{
                 if self.started {
                     add(&col!([Tui::fg(Color::Rgb(0, 255, 0), "▶ PLAYING"), ""]))
@@ -133,14 +144,16 @@ render!(|self: TransportView|{
                     add(&col!(["", Tui::fg(Color::Rgb(255, 128, 0), "⏹ STOPPED")]))
                 }
             }),
-            " ",
-            TransportField("Second", self.current_second.as_str()),
-            " ",
-            TransportField("SR ",    self.sr.as_str()),
-            " ",
-            TransportField("Sample", self.current_sample.as_str()),
-        ])))
-    })
+        ])))))?;
+        add(&Tui::fill_x(Tui::at_e(lay!(move|add|{
+            add(&Lozenge(border_style))?;
+            add(&Tui::outset_x(1, row!([
+                TransportField("Second", format!("{:.1}s", self.current_second).as_str()), " ",
+                TransportField("Rate ",  self.sr.as_str()), " ",
+                TransportField("Sample", format!("{:.0}k", self.current_sample).as_str()),
+            ])))
+        }))))
+    }))
 });
 
 /// Which item of the transport toolbar is focused
@@ -198,7 +211,7 @@ pub struct TransportStatusBar;
 impl StatusBar for TransportStatusBar {
     type State = ();
     fn hotkey_fg () -> Color {
-        TuiTheme::hotkey_fg()
+        TuiTheme::HOTKEY_FG
     }
     fn update (&mut self, _: &()) {
         todo!()

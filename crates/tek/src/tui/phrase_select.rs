@@ -21,9 +21,9 @@ render!(|self: PhraseSelector|{
         Color::Rgb(120, 130, 100)
     };
     Tui::fixed_y(2, lay!(move|add|{
-        //if phrase.is_none() {
-        add(&Tui::fill_x(border))?;
-        //}
+        if phrase.is_none() {
+            add(&Tui::fill_x(border))?;
+        }
         add(&Tui::push_x(1, Tui::fg(title_color, *title)))?;
         add(&Tui::push_y(0, Tui::fill_xy(Layers::new(move|add|{
             if let Some((instant, Some(phrase))) = phrase {
