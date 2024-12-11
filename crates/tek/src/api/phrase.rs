@@ -75,7 +75,7 @@ impl<T: HasPhrases> Command<T> for PhrasePoolCommand {
                 Some(Self::SetLength(index, old_len))
             },
             SetColor(index, color) => {
-                let mut color = ItemColorTriplet::from(color);
+                let mut color = ItemPalette::from(color);
                 std::mem::swap(&mut color, &mut model.phrases()[index].write().unwrap().color);
                 Some(Self::SetColor(index, color.base))
             },
@@ -104,7 +104,7 @@ pub struct Phrase {
     /// All notes are displayed with minimum length
     pub percussive:  bool,
     /// Identifying color of phrase
-    pub color:       ItemColorTriplet,
+    pub color:       ItemPalette,
 }
 
 /// MIDI message structural
@@ -116,7 +116,7 @@ impl Phrase {
         loop_on: bool,
         length:  usize,
         notes:   Option<PhraseData>,
-        color:   Option<ItemColorTriplet>,
+        color:   Option<ItemPalette>,
     ) -> Self {
         Self {
             uuid:        uuid::Uuid::new_v4(),
@@ -128,7 +128,7 @@ impl Phrase {
             loop_start:  0,
             loop_length: length,
             percussive:  true,
-            color:       color.unwrap_or_else(ItemColorTriplet::random)
+            color:       color.unwrap_or_else(ItemPalette::random)
         }
     }
     pub fn set_length (&mut self, length: usize) {

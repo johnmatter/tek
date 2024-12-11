@@ -75,13 +75,13 @@ pub struct TransportView {
     current_second: f64,
 }
 
-impl<T: HasClock> From<(&T, Option<ItemColorTriplet>, bool)> for TransportView {
-    fn from ((state, color, focused): (&T, Option<ItemColorTriplet>, bool)) -> Self {
+impl<T: HasClock> From<(&T, Option<ItemPalette>, bool)> for TransportView {
+    fn from ((state, color, focused): (&T, Option<ItemPalette>, bool)) -> Self {
         let clock = state.clock();
         let sr  = format!("{:.1}k", clock.timebase.sr.get() / 1000.0);
         let bpm = format!("{:.3}",  clock.timebase.bpm.get());
         let ppq = format!("{:.0}",  clock.timebase.ppq.get());
-        let color = color.unwrap_or(ItemColorTriplet::from(ItemColor::from(TuiTheme::g(100))));
+        let color = color.unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(100))));
         let bg  = if focused { color.light.rgb } else { color.dark.rgb };
         if let Some(started) = clock.started.read().unwrap().as_ref() {
             let current_sample = (clock.global.sample.get() - started.sample.get())/1000.;
@@ -114,7 +114,7 @@ impl<T: HasClock> From<(&T, Option<ItemColorTriplet>, bool)> for TransportView {
                 global_second:  format!("{:.1}s", clock.global.usec.get()/1000000.),
                 current_sample: 0.0,
                 current_second: 0.0,
-                beat: format!("0.0.00")
+                beat: format!("000.0.00")
             }
         }
     }
@@ -133,31 +133,39 @@ render!(|self: TransportView|{
     let border_style = Style::default()
         .bg(bg)
         .fg(TuiTheme::border_fg(self.focused));
+    let play_bg = if self.started{Color::Rgb(0,128,0)}else{Color::Rgb(128,64,0)};
     Tui::bg(bg, lay!(move|add|{
-        add(&Tui::fill_x(Tui::at_w(lay!(move|add|{
-            add(&Lozenge(border_style))?;
-            add(&Tui::outset_x(1, row!([
-                TransportField("Beat", self.beat.as_str()), " ",
-                TransportField("BPM ", self.bpm.as_str()),  " ",
-            ])))
-        }))))?;
-        add(&Tui::fill_x(Tui::center_x(Tui::pull_x(2, row!([
-            col!(|add|{
-                if self.started {
-                    add(&col!([Tui::fg(Color::Rgb(0, 255, 0), "▶ PLAYING"), ""]))
-                } else {
-                    add(&col!(["", Tui::fg(Color::Rgb(255, 128, 0), "⏹ STOPPED")]))
-                }
-            }),
-        ])))))?;
-        add(&Tui::fill_x(Tui::at_e(lay!(move|add|{
-            add(&Lozenge(border_style))?;
-            add(&Tui::outset_x(1, row!([
-                TransportField("Second", format!("{:.1}s", self.current_second).as_str()), " ",
-                TransportField("Rate ",  self.sr.as_str()), " ",
-                TransportField("Sample", format!("{:.0}k", self.current_sample).as_str()),
-            ])))
-        }))))
+        add(&Tui::fill_x(Tui::at_w(lay!([
+            //Lozenge(border_style),
+            Tui::outset_x(0, row!([
+                Tui::bg(play_bg, Tui::outset_x(1, Tui::fixed_x(9, col!(|add|{
+                    if self.started {
+                        add(&col!([Tui::fg(Color::Rgb(0, 255, 0), "▶ PLAYING"), ""]))
+                    } else {
+                        add(&col!(["", Tui::fg(Color::Rgb(255, 128, 0), "⏹ STOPPED")]))
+                    }
+                })))), " ",
+                Tui::fixed_x(10, TransportField("Beat",
+                    self.beat.as_str())), " ",
+                Tui::fixed_x(8, TransportField("BPM ",
+                    self.bpm.as_str())),  " ",
+                Tui::fixed_x(8, TransportField("Second",
+                    format!("{:.1}s", self.current_second).as_str())), " ",
+                Tui::fixed_x(8, TransportField("Rate ",
+                    self.sr.as_str())), " ",
+                Tui::fixed_x(8, TransportField("Sample",
+                    format!("{:.0}k", self.current_sample).as_str())),
+            ]))
+        ]))))?;
+        //add(&Tui::fill_x(Tui::center_x(Tui::pull_x(2, row!([
+        //<center>
+        //])))))?;
+        //add(&Tui::fill_x(Tui::at_e(lay!(move|add|{
+            ////add(&Lozenge(border_style))?;
+            //add(&Tui::outset_x(1, row!([
+            //])))
+        //}))))
+        Ok(())
     }))
 });
 

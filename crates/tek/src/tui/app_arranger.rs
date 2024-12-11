@@ -147,6 +147,7 @@ render!(|self: ArrangerTui|{
                 ))
             ])),
             Split::right(
+                false,
                 self.splits[1],
                 PhraseListView::from(self),
                 PhraseView::from(self),
@@ -171,6 +172,18 @@ impl HasPhrases for ArrangerTui {
     }
     fn phrases_mut (&mut self) -> &mut Vec<Arc<RwLock<Phrase>>> {
         &mut self.phrases.phrases
+    }
+}
+
+impl HasEditor for ArrangerTui {
+    fn editor (&self) -> &PhraseEditorModel {
+        &self.editor
+    }
+    fn editor_focused (&self) -> bool {
+        self.focused() == ArrangerFocus::PhraseEditor
+    }
+    fn editor_entered (&self) -> bool {
+        self.entered() && self.editor_focused()
     }
 }
 
@@ -1173,7 +1186,7 @@ impl ArrangerControl for ArrangerTui {
             },
             ArrangerSelection::Clip(t, s) => {
                 if let Some(phrase) = &self.scenes_mut()[s].clips[t] {
-                    phrase.write().unwrap().color = ItemColorTriplet::random();
+                    phrase.write().unwrap().color = ItemPalette::random();
                 }
             }
         }

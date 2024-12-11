@@ -10,6 +10,9 @@ pub trait Theme {
     fn null () -> Color {
         Color::Reset
     }
+    fn bg0 () -> Color {
+        Color::Rgb(20, 20, 20)
+    }
     fn bg () -> Color {
         Color::Rgb(28, 35, 25)
     }

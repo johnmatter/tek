@@ -1,13 +1,17 @@
 use crate::*;
 
+pub trait HasEditor {
+    fn editor (&self) -> &PhraseEditorModel;
+    fn editor_focused (&self) -> bool;
+    fn editor_entered (&self) -> bool;
+}
+
 /// Contains state for viewing and editing a phrase
 pub struct PhraseEditorModel {
     /// Phrase being played
     pub(crate) phrase:    Option<Arc<RwLock<Phrase>>>,
     /// Length of note that will be inserted, in pulses
     pub(crate) note_len:  usize,
-    /// The full piano roll is rendered to this buffer
-    pub(crate) buffer:    BigBuffer,
     /// Notes currently held at input
     pub(crate) notes_in:  Arc<RwLock<[bool; 128]>>,
     /// Notes currently held at output
@@ -24,25 +28,7 @@ pub struct PhraseEditorModel {
     pub(crate) time_point: AtomicUsize,
 
     pub(crate) edit_mode: PhraseEditMode,
-    pub(crate) view_mode: PhraseViewMode,
-}
-
-#[derive(Copy, Clone, Debug)]
-pub enum PhraseEditMode {
-    Note,
-    Scroll,
-}
-
-#[derive(Copy, Clone, Debug)]
-pub enum PhraseViewMode {
-    PianoHorizontal {
-        time_zoom: usize,
-        note_zoom: PhraseViewNoteZoom,
-    },
-    PianoVertical {
-        time_zoom: usize,
-        note_zoom: PhraseViewNoteZoom,
-    },
+    pub(crate) view_mode: Box<dyn PhraseViewMode + Send + Sync>,
 }
 
 impl std::fmt::Debug for PhraseEditorModel {
@@ -65,7 +51,6 @@ impl Default for PhraseEditorModel {
         Self {
             phrase:     None,
             note_len:   24,
-            buffer:     Default::default(),
             notes_in:   RwLock::new([false;128]).into(),
             notes_out:  RwLock::new([false;128]).into(),
             now:        Pulse::default().into(),
@@ -75,10 +60,11 @@ impl Default for PhraseEditorModel {
             note_point: 0.into(),
             time_start: 0.into(),
             time_point: 0.into(),
-            view_mode:  PhraseViewMode::PianoHorizontal {
+            view_mode:  Box::new(PianoHorizontal {
+                buffer:    Default::default(),
                 time_zoom: 24,
                 note_zoom: PhraseViewNoteZoom::N(1)
-            },
+            }),
         }
     }
 }
@@ -96,7 +82,7 @@ impl PhraseEditorModel {
             let end   = (start + self.note_len) % phrase.length;
             phrase.notes[time].push(MidiMessage::NoteOn { key, vel });
             phrase.notes[end].push(MidiMessage::NoteOff { key, vel });
-            self.buffer = self.view_mode.draw(&phrase);
+            self.view_mode.show(Some(&phrase), self.note_len);
         }
     }
     /// Move time cursor forward by current note length
@@ -109,61 +95,43 @@ impl PhraseEditorModel {
     /// Select which pattern to display. This pre-renders it to the buffer at full resolution.
     pub fn show_phrase (&mut self, phrase: Option<Arc<RwLock<Phrase>>>) {
         if phrase.is_some() {
-            self.buffer = self.view_mode.draw(&*phrase.as_ref().unwrap().read().unwrap());
             self.phrase = phrase;
+            let phrase = &*self.phrase.as_ref().unwrap().read().unwrap();
+            self.view_mode.show(Some(&phrase), self.note_len);
         } else {
-            self.buffer = Default::default();
+            self.view_mode.show(None, self.note_len);
             self.phrase = None;
         }
     }
 }
 
-pub trait HasEditor {
-    fn editor (&self) -> &PhraseEditorModel;
-    fn editor_focused (&self) -> bool;
-    fn editor_entered (&self) -> bool;
-}
-
-impl HasEditor for SequencerTui {
-    fn editor (&self) -> &PhraseEditorModel {
-        &self.editor
-    }
-    fn editor_focused (&self) -> bool {
-        self.focused() == SequencerFocus::PhraseEditor
-    }
-    fn editor_entered (&self) -> bool {
-        self.entered() && self.editor_focused()
-    }
-}
-
-impl HasEditor for ArrangerTui {
-    fn editor (&self) -> &PhraseEditorModel {
-        &self.editor
-    }
-    fn editor_focused (&self) -> bool {
-        self.focused() == ArrangerFocus::PhraseEditor
-    }
-    fn editor_entered (&self) -> bool {
-        self.entered() && self.editor_focused()
-    }
-}
-
 pub struct PhraseView<'a> {
-    focused:    bool,
-    entered:    bool,
-    phrase:     &'a Option<Arc<RwLock<Phrase>>>,
-    buffer:     &'a BigBuffer,
-    note_len:   usize,
-    now:        &'a Arc<Pulse>,
-    size:       &'a Measure<Tui>,
-    view_mode:  &'a PhraseViewMode,
     note_point: usize,
     note_range: (usize, usize),
-    note_names: (&'a str, &'a str),
     time_start: usize,
     time_point: usize,
+    note_len:   usize,
+    phrase:     &'a Option<Arc<RwLock<Phrase>>>,
+    view_mode:  &'a Box<dyn PhraseViewMode + Send + Sync>,
+    now:        &'a Arc<Pulse>,
+    size:       &'a Measure<Tui>,
+    focused:    bool,
+    entered:    bool,
 }
-
+render!(|self: PhraseView<'a>|{
+    let bg = if self.focused { TuiTheme::g(32) } else { Color::Reset };
+    let fg = self.phrase.as_ref()
+        .map(|p|p.read().unwrap().color.clone())
+        .unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(64))));
+    Tui::bg(bg, lay!([
+        PhraseTimeline(&self, fg),
+        PhraseViewNotes(&self, fg),
+        PhraseViewCursor(&self),
+        PhraseViewKeys(&self, fg),
+        PhraseViewStats(&self, fg),
+        //Measure::debug(),
+    ]))
+});
 impl<'a, T: HasEditor> From<&'a T> for PhraseView<'a> {
     fn from (state: &'a T) -> Self {
         let editor = state.editor();
@@ -181,87 +149,117 @@ impl<'a, T: HasEditor> From<&'a T> for PhraseView<'a> {
             editor.note_lo.store(note_lo, Ordering::Relaxed);
         }
         Self {
-            focused:    state.editor_focused(),
-            entered:    state.editor_entered(),
-            note_len:   editor.note_len,
-            phrase:     &editor.phrase,
-            buffer:     &editor.buffer,
-            now:        &editor.now,
-            size:       &editor.size,
-            view_mode:  &editor.view_mode,
-
             note_point,
             note_range: (note_lo, note_hi),
-            note_names: (to_note_name(note_lo), to_note_name(note_hi)),
-
             time_start: editor.time_start.load(Ordering::Relaxed),
             time_point: editor.time_point.load(Ordering::Relaxed),
+            note_len:   editor.note_len,
+            phrase:     &editor.phrase,
+            view_mode:  &editor.view_mode,
+            size:       &editor.size,
+            now:        &editor.now,
+            focused:    state.editor_focused(),
+            entered:    state.editor_entered(),
         }
     }
 }
 
-render!(|self: PhraseView<'a>|{
-    let Self {
-        focused, entered, size,
-        phrase, view_mode, buffer,
-        note_point, note_len,
-        note_range: (note_lo, note_hi),
-        time_start, time_point,
-        //now: _, 
-        ..
-    } = self;
-    let phrase_color = phrase.as_ref().map(|p|p.read().unwrap().color.clone())
-        .unwrap_or(ItemColorTriplet::from(ItemColor::from(TuiTheme::g(64))));
-    let title_color = if *focused{phrase_color.light.rgb}else{phrase_color.dark.rgb};
-    let bg = if self.focused { TuiTheme::bg() } else { Color::Reset };
+pub struct PhraseTimeline<'a>(&'a PhraseView<'a>, ItemPalette);
+render!(|self: PhraseTimeline<'a>|Tui::fg(TuiTheme::g(224), Tui::push_x(5, format!("|000.00.00"))));
+
+pub struct PhraseViewStats<'a>(&'a PhraseView<'a>, ItemPalette);
+render!(|self: PhraseViewStats<'a>|{
+    let title_color = if self.0.focused{self.1.light.rgb}else{self.1.dark.rgb};
     lay!([
-        Tui::bg(bg, Tui::inset_x(1, Tui::fill_x(row!([
-            Tui::push_y(1, Tui::fill_y(Widget::new(|to:[u16;2]|Ok(Some(to.clip_w(5))), move|to: &mut TuiOutput|{
-                Ok(if to.area().h() >= 2 { view_mode.render_keys(to, *note_hi, *note_lo) })
-            }))),
-            Tui::fill_x(lay!([
-                Tui::push_y(1, Tui::fill_x(Widget::new(|to|Ok(Some(to)), |to: &mut TuiOutput|{
-                    size.set_wh(to.area.w(), to.area.h() as usize - 1);
-                    let draw = to.area().h() >= 2;
-                    Ok(if draw { view_mode.render_notes(to, buffer, *time_start, *note_hi) })
-                }))),
-                Tui::push_y(1, Widget::new(|to|Ok(Some(to)), move|to: &mut TuiOutput|{
-                    Ok(if *focused && *entered {
-                        view_mode.render_cursor(
-                            to,
-                            *time_point, *time_start, view_mode.time_zoom(),
-                            *note_point, *note_len, *note_hi, *note_lo,
-                        )
-                    })
-                }))
-            ])),
-        ])))),
-        lay!(move|add|{
-            add(&Lozenge(Style::default().bg(phrase_color.base.rgb).fg(phrase_color.base.rgb)))?;
-            let upper_left = format!("{}",
-                phrase.as_ref().map(|p|p.read().unwrap().name.clone()).unwrap_or(String::new())
-            );
-            let lower_left = format!("");
-            let mut lower_right = format!(" {} ", size.format());
-            if *focused && *entered {
-                lower_right = format!("Note: {} ({}) {} {lower_right}",
-                    note_point, to_note_name(*note_point), pulses_to_name(*note_len)
+        Tui::at_sw({
+            let mut lower_right = format!(" {} ", self.0.size.format());
+            if self.0.focused && self.0.entered {
+                lower_right = format!(
+                    "Note: {} ({}) {} {lower_right}",
+                    self.0.note_point,
+                    to_note_name(self.0.note_point),
+                    pulses_to_name(self.0.note_len),
                 );
             }
-            let mut upper_right = format!("[{}]", if *entered {"■"} else {" "});
-            if let Some(phrase) = phrase {
-                upper_right = format!("Time: {}/{} {} {upper_right}",
-                    time_point, phrase.read().unwrap().length, pulses_to_name(view_mode.time_zoom()),
+            Tui::bg(title_color, Tui::fg(TuiTheme::g(224), lower_right))
+        }),
+        Tui::fill_xy(Tui::at_se({
+            let mut upper_right = format!("[{}]", if self.0.entered {"■"} else {" "});
+            if let Some(phrase) = self.0.phrase {
+                upper_right = format!(
+                    "Time: {}/{} {} {upper_right}",
+                    self.0.time_point,
+                    phrase.read().unwrap().length,
+                    pulses_to_name(self.0.view_mode.time_zoom()),
                 )
             };
-            add(&Tui::push_x(1, Tui::at_nw(Tui::fg(TuiTheme::g(224), Tui::bg(title_color, upper_left)))))?;
-            add(&Tui::at_sw(Tui::bg(title_color, Tui::fg(TuiTheme::g(224), lower_left))))?;
-            add(&Tui::fill_xy(Tui::at_ne(Tui::pull_x(1, Tui::bg(title_color, Tui::fg(TuiTheme::g(224), upper_right))))))?;
-            add(&Tui::fill_xy(Tui::at_se(Tui::pull_x(1, Tui::bg(title_color, Tui::fg(TuiTheme::g(224), lower_right))))))?;
-            Ok(())
-        }),
+            Tui::pull_x(1, Tui::bg(title_color, Tui::fg(TuiTheme::g(224), upper_right)))
+        })),
     ])
 });
+
+struct PhraseViewKeys<'a>(&'a PhraseView<'a>, ItemPalette);
+render!(|self: PhraseViewKeys<'a>|{
+    let layout = |to:[u16;2]|Ok(Some(to.clip_w(5)));
+    Tui::fill_xy(Widget::new(layout, |to: &mut TuiOutput|Ok(
+        self.0.view_mode.render_keys(to, self.1.dark.rgb, Some(self.0.note_point), self.0.note_range)
+    )))
+});
+
+struct PhraseViewNotes<'a>(&'a PhraseView<'a>, ItemPalette);
+render!(|self: PhraseViewNotes<'a>|Tui::fill_xy(render(|to: &mut TuiOutput|{
+    self.0.size.set_wh(to.area.w(), to.area.h() as usize);
+    Ok(self.0.view_mode.render_notes(to, self.0.time_start, self.0.note_range.1))
+})));
+
+struct PhraseViewCursor<'a>(&'a PhraseView<'a>);
+render!(|self: PhraseViewCursor<'a>|Tui::fill_xy(render(|to: &mut TuiOutput|Ok(
+    self.0.view_mode.render_cursor(
+        to,
+        self.0.time_point,
+        self.0.time_start,
+        self.0.view_mode.time_zoom(),
+        self.0.note_point,
+        self.0.note_len,
+        self.0.note_range.1,
+        self.0.note_range.0,
+    )
+))));
+
+#[derive(Copy, Clone, Debug)]
+pub enum PhraseEditMode {
+    Note,
+    Scroll,
+}
+
+pub trait PhraseViewMode {
+    fn show (&mut self, phrase: Option<&Phrase>, note_len: usize);
+    fn time_zoom (&self) -> usize;
+    fn set_time_zoom (&mut self, time_zoom: usize);
+    fn buffer_width (&self, phrase: &Phrase) -> usize;
+    fn buffer_height (&self, phrase: &Phrase) -> usize;
+    fn render_keys (&self,
+        to: &mut TuiOutput, color: Color, point: Option<usize>, range: (usize, usize));
+    fn render_notes (&self,
+        to: &mut TuiOutput, time_start: usize, note_hi: usize);
+    fn render_cursor (
+        &self,
+        to: &mut TuiOutput,
+        time_point: usize,
+        time_start: usize,
+        time_zoom:  usize,
+        note_point: usize,
+        note_len:   usize,
+        note_hi:    usize,
+        note_lo:    usize,
+    );
+}
+
+pub struct PianoHorizontal {
+    time_zoom: usize,
+    note_zoom: PhraseViewNoteZoom,
+    buffer:    BigBuffer,
+}
 
 #[derive(Copy, Clone, Debug)]
 pub enum PhraseViewNoteZoom {
@@ -270,97 +268,100 @@ pub enum PhraseViewNoteZoom {
     Octant,
 }
 
-impl PhraseViewMode {
-    pub fn time_zoom (&self) -> usize {
-        match self {
-            Self::PianoHorizontal { time_zoom, .. } => *time_zoom,
+impl PhraseViewMode for PianoHorizontal {
+    fn time_zoom (&self) -> usize {
+        self.time_zoom
+    }
+    fn set_time_zoom (&mut self, time_zoom: usize) {
+        self.time_zoom = time_zoom
+    }
+    fn show (&mut self, phrase: Option<&Phrase>, note_len: usize) {
+        if let Some(phrase) = phrase {
+            self.buffer = BigBuffer::new(self.buffer_width(phrase), self.buffer_height(phrase));
+            draw_piano_horizontal(&mut self.buffer, phrase, self.time_zoom, note_len);
+        } else {
+            self.buffer = Default::default();
+        }
+    }
+    fn buffer_width (&self, phrase: &Phrase) -> usize {
+        phrase.length / self.time_zoom
+    }
+    /// Determine the required height to render the phrase.
+    fn buffer_height (&self, phrase: &Phrase) -> usize {
+        match self.note_zoom {
+            PhraseViewNoteZoom::Half => 64,
+            PhraseViewNoteZoom::N(n) => 128*n,
             _ => unimplemented!()
         }
     }
-    pub fn set_time_zoom (&mut self, time_zoom: usize) {
-        *self = match self {
-            Self::PianoHorizontal { note_zoom, .. } => Self::PianoHorizontal {
-                note_zoom: *note_zoom,
-                time_zoom,
-            },
-            _ => unimplemented!()
-        }
-    }
-    /// Return a new [BigBuffer] containing a render of the phrase.
-    pub fn draw (&self, phrase: &Phrase) -> BigBuffer {
-        let mut buffer = BigBuffer::new(self.buffer_width(phrase), self.buffer_height(phrase));
-        match self {
-            Self::PianoHorizontal { time_zoom, note_zoom } => match note_zoom {
-                PhraseViewNoteZoom::N(_) => Self::draw_piano_horizontal(
-                    &mut buffer, phrase, *time_zoom
-                ),
-                _ => unimplemented!(),
-            },
-            _ => unimplemented!(),
-        }
-        buffer
-    }
-    /// Draw a subsection of the [BigBuffer] onto a regular ratatui [Buffer].
     fn render_notes (
         &self,
-        target:     &mut TuiOutput,
-        source:     &BigBuffer,
+        target: &mut TuiOutput,
         time_start: usize,
         note_hi:    usize,
     ) {
-        let area   = target.area();
+        let [x0, y0, w, h] = target.area().xywh();
+        let source = &self.buffer;
         let target = &mut target.buffer;
-        match self {
-            Self::PianoHorizontal { .. } => {
-                let [x0, y0, w, h] = area.xywh();
-                for (x, target_x) in (x0..x0+w).enumerate() {
-                    for (y, target_y) in (y0..y0+h).enumerate() {
-                        if y > note_hi {
-                            break
-                        }
-                        let source_x = time_start + x;
-                        let source_y = note_hi - y;
-                        // TODO: enable loop rollover:
-                        //let source_x = (time_start + x) % source.width.max(1);
-                        //let source_y = (note_hi    - y) % source.height.max(1);
-                        if source_x < source.width && source_y < source.height {
-                            let target_cell = target.get_mut(target_x, target_y);
-                            if let Some(source_cell) = source.get(source_x, source_y) {
-                                *target_cell = source_cell.clone();
-                            }
-                        }
+        for (x, target_x) in (x0..x0+w).enumerate() {
+
+            for (y, target_y) in (y0..y0+h).enumerate() {
+
+                if y > note_hi {
+                    break
+                }
+
+                let source_x = time_start + x;
+                let source_y = note_hi - y;
+
+                // TODO: enable loop rollover:
+                //let source_x = (time_start + x) % source.width.max(1);
+                //let source_y = (note_hi    - y) % source.height.max(1);
+                if source_x < source.width && source_y < source.height {
+                    let target_cell = target.get_mut(target_x, target_y);
+                    if let Some(source_cell) = source.get(source_x, source_y) {
+                        *target_cell = source_cell.clone();
                     }
                 }
-            },
-            _ => unimplemented!()
+
+            }
+
         }
     }
-    fn render_keys (&self, to: &mut TuiOutput, note_hi: usize, note_lo: usize) {
-        let style = Some(Style::default().fg(Color::Rgb(192, 192, 192)).bg(Color::Rgb(0, 0, 0)));
-        match self {
-            Self::PianoHorizontal { .. } => {
-                let [x0, y0, _, _] = to.area().xywh();
-                for (y, note) in (note_lo..=note_hi).rev().enumerate() {
-                    let key = match note % 12 {
-                        11 => "█████",
-                        10 => "     ",
-                        9  => "█████",
-                        8  => "     ",
-                        7  => "█████",
-                        6  => "     ",
-                        5  => "█████",
-                        4  => "█████",
-                        3  => "     ",
-                        2  => "█████",
-                        1  => "     ",
-                        0  => "█████",
-                        _  => unreachable!(),
-                    };
-                    to.blit(&key, x0, y0 + y as u16, style);
-                    to.blit(&format!("{}", to_note_name(note)), x0, y0 + y as u16, None);
-                }
-            },
-            _ => unimplemented!()
+    fn render_keys (
+        &self,
+        to: &mut TuiOutput,
+        color: Color,
+        point: Option<usize>,
+        (note_lo, note_hi): (usize, usize)
+    ) {
+        let [x, y0, _, _] = to.area().xywh();
+        let key_style  = Some(Style::default().fg(Color::Rgb(192, 192, 192)).bg(Color::Rgb(0, 0, 0)));
+        let note_off_style = Some(Style::default().fg(TuiTheme::g(160)));
+        let note_on_style  = Some(Style::default().fg(TuiTheme::g(255)).bg(color).bold());
+        for (y, note) in (note_lo..=note_hi).rev().enumerate().map(|(y, n)|(y0 + y as u16, n)) {
+            let key = match note % 12 {
+                11 => "████▌",
+                10 => "     ",
+                9  => "████▌",
+                8  => "     ",
+                7  => "████▌",
+                6  => "     ",
+                5  => "████▌",
+                4  => "████▌",
+                3  => "     ",
+                2  => "████▌",
+                1  => "     ",
+                0  => "████▌",
+                _  => unreachable!(),
+            };
+            to.blit(&key, x, y, key_style);
+            
+            if Some(note) == point {
+                to.blit(&format!("{:<5}", to_note_name(note)), x, y, note_on_style)
+            } else {
+                to.blit(&to_note_name(note), x, y, note_off_style)
+            };
         }
     }
     fn render_cursor (
@@ -374,121 +375,147 @@ impl PhraseViewMode {
         note_hi:    usize,
         note_lo:    usize,
     ) {
+        let [x0, y0, w, _] = to.area().xywh();
         let style = Some(Style::default().fg(Color::Rgb(0,255,0)));
-        match self {
-            Self::PianoHorizontal { .. } => {
-                let [x0, y0, w, _] = to.area().xywh();
-                for (y, note) in (note_lo..=note_hi).rev().enumerate() {
-                    if note == note_point {
-                        for x in 0..w {
-                            let time_1 = time_start + x as usize * time_zoom;
-                            let time_2 = time_1 + time_zoom;
-                            if time_1 <= time_point && time_point < time_2 {
-                                to.blit(&"█", x0 + x as u16, y0 + y as u16, style);
-                                let tail = note_len as u16 / time_zoom as u16;
-                                for x_tail in (x0 + x + 1)..(x0 + x + tail) {
-                                    to.blit(&"▄", x_tail, y0 + y as u16, style);
-                                }
-                                break
-                            }
+        for (y, note) in (note_lo..=note_hi).rev().enumerate() {
+            if note == note_point {
+                for x in 0..w {
+                    let time_1 = time_start + x as usize * time_zoom;
+                    let time_2 = time_1 + time_zoom;
+                    if time_1 <= time_point && time_point < time_2 {
+                        to.blit(&"█", x0 + x as u16, y0 + y as u16, style);
+                        let tail = note_len as u16 / time_zoom as u16;
+                        for x_tail in (x0 + x + 1)..(x0 + x + tail) {
+                            to.blit(&"▄", x_tail, y0 + y as u16, style);
                         }
                         break
                     }
                 }
-            },
-            _ => unimplemented!()
+                break
+            }
         }
     }
-    /// Determine the required width to render the phrase.
-    fn buffer_width (&self, phrase: &Phrase) -> usize {
-        match self {
-            Self::PianoHorizontal { time_zoom, .. } => {
-                phrase.length / time_zoom
-            },
-            Self::PianoVertical { note_zoom, .. } => match note_zoom {
-                PhraseViewNoteZoom::Half => 64,
-                PhraseViewNoteZoom::N(n) => 128*n,
-                _ => unimplemented!()
-            },
+}
+
+fn draw_piano_horizontal_bg (
+    target: &mut BigBuffer,
+    phrase: &Phrase,
+    time_zoom: usize,
+    note_len:  usize,
+) {
+    for (y, note) in (0..127).rev().enumerate() {
+        for (x, time) in (0..target.width).map(|x|(x, x*time_zoom)) {
+            let cell = target.get_mut(x, y).unwrap();
+            //cell.set_fg(Color::Rgb(48, 55, 45));
+            cell.set_fg(phrase.color.dark.rgb);
+            cell.set_char(if time % 384 == 0 {
+                '│'
+            } else if time % 96 == 0 {
+                '╎'
+            } else if time % note_len == 0 {
+                '┊'
+            } else if (127 - note) % 12 == 1 {
+                '='
+            } else {
+                '·'
+            });
         }
     }
-    /// Determine the required height to render the phrase.
-    fn buffer_height (&self, phrase: &Phrase) -> usize {
-        match self {
-            Self::PianoHorizontal { note_zoom, .. } => match note_zoom {
-                PhraseViewNoteZoom::Half => 64,
-                PhraseViewNoteZoom::N(n) => 128*n,
-                _ => unimplemented!()
-            },
-            Self::PianoVertical { time_zoom, .. } => {
-                phrase.length / time_zoom
-            },
-        }
-    }
-    /// Draw the piano roll using full blocks on note on and half blocks on legato: █▄ █▄ █▄
-    fn draw_piano_horizontal (
-        target:    &mut BigBuffer,
-        phrase:    &Phrase,
-        time_zoom: usize,
-    ) {
-        let color = phrase.color.light.rgb;
-        let style = Style::default().fg(color);//.bg(Color::Rgb(0, 0, 0));
+}
+
+fn draw_piano_horizontal_fg (
+    target:    &mut BigBuffer,
+    phrase:    &Phrase,
+    time_zoom: usize,
+) {
+    let style = Style::default().fg(phrase.color.light.rgb);//.bg(Color::Rgb(0, 0, 0));
+    let mut notes_on = [false;128];
+    for (x, time_start) in (0..phrase.length).step_by(time_zoom).enumerate() {
+
         for (y, note) in (0..127).rev().enumerate() {
-            for (x, time) in (0..target.width).map(|x|(x, x*time_zoom)) {
-                let cell = target.get_mut(x, y).unwrap();
-                //cell.set_fg(Color::Rgb(48, 55, 45));
-                cell.set_fg(phrase.color.dark.rgb);
-                cell.set_char(if time % 384 == 0 {
-                    '│'
-                } else if time % 96 == 0 {
-                    '╎'
-                } else if note % 12 == 0 {
-                    '='
-                } else {
-                    '·'
-                });
+            let cell = target.get_mut(x, note).unwrap();
+            if notes_on[note] {
+                cell.set_char('▄');
+                cell.set_style(style);
             }
         }
-        let mut notes_on = [false;128];
-        for (x, time_start) in (0..phrase.length).step_by(time_zoom).enumerate() {
-            let time_end = time_start + time_zoom;
-            for (y, note) in (0..127).rev().enumerate() {
-                let cell = target.get_mut(x, note).unwrap();
-                if notes_on[note] {
-                    cell.set_char('▄');
-                    cell.set_style(style);
-                }
-            }
-            for time in time_start..time_end {
-                for event in phrase.notes[time].iter() {
-                    match event {
-                        MidiMessage::NoteOn { key, .. } => {
-                            let note = key.as_int() as usize;
-                            let cell = target.get_mut(x, note).unwrap();
-                            cell.set_char('█');
-                            cell.set_style(style);
-                            notes_on[note] = true
-                        },
-                        MidiMessage::NoteOff { key, .. } => {
-                            notes_on[key.as_int() as usize] = false
-                        },
-                        _ => {}
-                    }
+
+        let time_end = time_start + time_zoom;
+        for time in time_start..time_end {
+            for event in phrase.notes[time].iter() {
+                match event {
+                    MidiMessage::NoteOn { key, .. } => {
+                        let note = key.as_int() as usize;
+                        let cell = target.get_mut(x, note).unwrap();
+                        cell.set_char('█');
+                        cell.set_style(style);
+                        notes_on[note] = true
+                    },
+                    MidiMessage::NoteOff { key, .. } => {
+                        notes_on[key.as_int() as usize] = false
+                    },
+                    _ => {}
                 }
             }
         }
+
     }
-    /// TODO: Draw the piano roll using octant blocks (U+1CD00-U+1CDE5)
-    fn draw_piano_horizontal_octant (
-        _: &mut BigBuffer, _: &Phrase, _: usize
-    ) {
-        unimplemented!()
+}
+
+/// Draw the piano roll using full blocks on note on and half blocks on legato: █▄ █▄ █▄
+fn draw_piano_horizontal (
+    target:    &mut BigBuffer,
+    phrase:    &Phrase,
+    time_zoom: usize,
+    note_len:  usize,
+) {
+    let color = phrase.color.light.rgb;
+    let style = Style::default().fg(color);//.bg(Color::Rgb(0, 0, 0));
+    for (y, note) in (0..127).rev().enumerate() {
+        for (x, time) in (0..target.width).map(|x|(x, x*time_zoom)) {
+            let cell = target.get_mut(x, y).unwrap();
+            //cell.set_fg(Color::Rgb(48, 55, 45));
+            cell.set_fg(phrase.color.dark.rgb);
+            cell.set_char(if time % 384 == 0 {
+                '│'
+            } else if time % 96 == 0 {
+                '╎'
+            } else if time % note_len == 0 {
+                '┊'
+            } else if (127 - note) % 12 == 1 {
+                '='
+            } else {
+                '·'
+            });
+        }
     }
-    /// TODO: Draw the piano roll using half blocks: ▄▀▄
-    fn draw_piano_horizontal_half (
-        _: &mut BigBuffer, _: &Phrase, _: usize
-    ) {
-        unimplemented!()
+    let mut notes_on = [false;128];
+    for (x, time_start) in (0..phrase.length).step_by(time_zoom).enumerate() {
+        let time_end = time_start + time_zoom;
+        for (y, note) in (0..127).rev().enumerate() {
+            let cell = target.get_mut(x, note).unwrap();
+            if notes_on[note] {
+                cell.set_char('▄');
+                cell.set_style(style);
+            }
+        }
+        for time in time_start..time_end {
+            for event in phrase.notes[time].iter() {
+                match event {
+                    MidiMessage::NoteOn { key, .. } => {
+                        let note = key.as_int() as usize;
+                        let cell = target.get_mut(x, note).unwrap();
+                        cell.set_char('█');
+                        cell.set_style(style);
+                        notes_on[note] = true
+                    },
+                    MidiMessage::NoteOff { key, .. } => {
+                        notes_on[key.as_int() as usize] = false
+                    },
+                    _ => {}
+                }
+            }
+        }
     }
 }
 

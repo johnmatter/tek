@@ -110,7 +110,10 @@ pub trait Area<N: Coordinate>: Copy {
                 [self.x(), self.y(), a, self.h()],
                 [self.x() + a, self.y(), self.w().minus(a), self.h()],
             ),
-            _ => todo!(),
+            Direction::Left => (
+                [self.x() + self.w() - a, self.y(), a, self.h()],
+                [self.x(), self.y(), self.w() - a, self.h()],
+            ),
         }
     }
 }

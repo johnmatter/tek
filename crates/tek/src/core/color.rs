@@ -10,7 +10,7 @@ pub struct ItemColor {
 }
 /// A color in OKHSL and RGB with lighter and darker variants.
 #[derive(Debug, Default, Copy, Clone, PartialEq)]
-pub struct ItemColorTriplet {
+pub struct ItemPalette {
     pub base:  ItemColor,
     pub light: ItemColor,
     pub dark:  ItemColor,
@@ -44,7 +44,7 @@ impl ItemColor {
         self.okhsl.mix(other.okhsl, distance).into()
     }
 }
-impl From<ItemColor> for ItemColorTriplet {
+impl From<ItemColor> for ItemPalette {
     fn from (base: ItemColor) -> Self {
         let mut light   = base.okhsl.clone();
         light.lightness = (light.lightness * 1.15).min(Okhsl::<f32>::max_lightness());
@@ -54,7 +54,7 @@ impl From<ItemColor> for ItemColorTriplet {
         Self { base, light: light.into(), dark: dark.into() }
     }
 }
-impl ItemColorTriplet {
+impl ItemPalette {
     pub fn random () -> Self {
         ItemColor::random().into()
     }

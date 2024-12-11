@@ -122,12 +122,13 @@ impl<'a, T: HasPhraseList> From<&'a T> for PhraseListView<'a> {
 // TODO: Display phrases always in order of appearance
 render!(|self: PhraseListView<'a>|{
     let Self { title, focused, entered, phrases, index, mode } = self;
+    let bg           = if *focused {TuiTheme::g(32)}  else {TuiTheme::null()};
     let border_bg    = if *focused {TuiTheme::bg()}  else {TuiTheme::null()};
     let border_color = if *entered {TuiTheme::bo1()} else {TuiTheme::bo2()};
     let title_color  = if *focused {TuiTheme::ti1()} else {TuiTheme::ti2()};
     let upper_left   = format!("{title}");
     let upper_right  = format!("({})", phrases.len());
-    Tui::bg(border_bg, lay!(move|add|{
+    Tui::bg(bg, lay!(move|add|{
         //add(&Lozenge(Style::default().bg(border_bg).fg(border_color)))?;
         add(&Tui::inset_xy(0, 1, Tui::fill_xy(col!(move|add|match mode {
             Some(PhrasesMode::Import(_, ref browser)) => {
@@ -289,14 +290,14 @@ fn to_phrases_command (state: &PhraseListModel, input: &TuiInput) -> Option<Phra
             return None
         },
         key!(Char('a')) => Cmd::Phrase(Pool::Add(count, Phrase::new(
-            String::from("(new)"), true, 4 * PPQ, None, Some(ItemColorTriplet::random())
+            String::from("(new)"), true, 4 * PPQ, None, Some(ItemPalette::random())
         ))),
         key!(Char('i')) => Cmd::Phrase(Pool::Add(index + 1, Phrase::new(
-            String::from("(new)"), true, 4 * PPQ, None, Some(ItemColorTriplet::random())
+            String::from("(new)"), true, 4 * PPQ, None, Some(ItemPalette::random())
         ))),
         key!(Char('d')) => {
             let mut phrase = state.phrases()[index].read().unwrap().duplicate();
-            phrase.color = ItemColorTriplet::random_near(phrase.color, 0.25);
+            phrase.color = ItemPalette::random_near(phrase.color, 0.25);
             Cmd::Phrase(Pool::Add(index + 1, phrase))
         },
         _ => return None
