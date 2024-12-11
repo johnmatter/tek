@@ -67,21 +67,6 @@ pub trait HasPhraseList: HasPhrases {
     fn phrase_index (&self) -> usize;
 }
 
-impl HasPhraseList for SequencerTui {
-    fn phrases_focused (&self) -> bool {
-        self.focused() == SequencerFocus::PhraseList
-    }
-    fn phrases_entered (&self) -> bool {
-        true && self.phrases_focused()
-    }
-    fn phrases_mode (&self) -> &Option<PhrasesMode> {
-        &self.phrases.mode
-    }
-    fn phrase_index (&self) -> usize {
-        self.phrases.phrase.load(Ordering::Relaxed)
-    }
-}
-
 impl HasPhraseList for ArrangerTui {
     fn phrases_focused (&self) -> bool {
         self.focused() == ArrangerFocus::Phrases

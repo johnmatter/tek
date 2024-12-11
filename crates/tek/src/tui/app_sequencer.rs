@@ -1,5 +1,5 @@
 use crate::{*, api::ClockCommand::{Play, Pause}};
-use KeyCode::{Tab, BackTab, Char, Enter};
+use KeyCode::{Tab, BackTab, Char, Enter, Esc};
 use SequencerCommand::*;
 use SequencerFocus::*;
 use PhraseCommand::*;
@@ -146,12 +146,27 @@ impl HasPhrases for SequencerTui {
     }
 }
 
+impl HasPhraseList for SequencerTui {
+    fn phrases_focused (&self) -> bool {
+        true
+    }
+    fn phrases_entered (&self) -> bool {
+        true
+    }
+    fn phrases_mode (&self) -> &Option<PhrasesMode> {
+        &self.phrases.mode
+    }
+    fn phrase_index (&self) -> usize {
+        self.phrases.phrase.load(Ordering::Relaxed)
+    }
+}
+
 impl HasEditor for SequencerTui {
     fn editor (&self) -> &PhraseEditorModel {
         &self.editor
     }
     fn editor_focused (&self) -> bool {
-        self.focused() == SequencerFocus::PhraseEditor
+        false
     }
     fn editor_entered (&self) -> bool {
         true
@@ -199,160 +214,6 @@ impl From<&SequencerTui> for Option<TransportFocus> {
         }
     }
 }
-
-/// Status bar for sequencer app
-#[derive(Clone)]
-pub struct SequencerStatusBar {
-    pub(crate) width: usize,
-    pub(crate) cpu:   Option<String>,
-    pub(crate) size:  String,
-    pub(crate) res:   String,
-    pub(crate) mode:  &'static str,
-    pub(crate) help:  &'static [(&'static str, &'static str, &'static str)]
-}
-
-impl StatusBar for SequencerStatusBar {
-    type State = SequencerTui;
-    fn hotkey_fg () -> Color {
-        TuiTheme::HOTKEY_FG
-    }
-    fn update (&mut self, _: &SequencerTui) {
-        todo!()
-    }
-}
-
-impl From<&SequencerTui> for SequencerStatusBar {
-    fn from (state: &SequencerTui) -> Self {
-        use super::app_transport::TransportFocus::*;
-        let samples = state.clock.chunk.load(Ordering::Relaxed);
-        let rate    = state.clock.timebase.sr.get() as f64;
-        let buffer  = samples as f64 / rate;
-        let width   = state.size.w();
-        let default_help = &[("", "⏎",  " enter"), ("", "✣", " navigate")];
-        Self {
-            width,
-            cpu:  state.perf.percentage().map(|cpu|format!("│{cpu:.01}%")),
-            size: format!("{}x{}│", width, state.size.h()),
-            res:  format!("│{}s│{:.1}kHz│{:.1}ms│", samples, rate / 1000., buffer * 1000.),
-            mode: match state.focused() {
-                Transport(PlayPause) => " PLAY/PAUSE ",
-                Transport(Bpm)       => " TEMPO ",
-                Transport(Sync)      => " LAUNCH SYNC ",
-                Transport(Quant)     => " REC QUANT ",
-                Transport(Clock)     => " SEEK ",
-                //PhrasePlay           => " TO PLAY ",
-                //PhraseNext           => " UP NEXT ",
-                PhraseList           => " PHRASES ",
-                PhraseEditor         => match state.editor.edit_mode {
-                    PhraseEditMode::Note   => " EDIT MIDI ",
-                    PhraseEditMode::Scroll => " VIEW MIDI ",
-                },
-            },
-            help: match state.focused() {
-                Transport(PlayPause) => &[
-                    ("", "⏎", " play/pause"),
-                    ("", "✣", " navigate"),
-                ],
-                Transport(Bpm) => &[
-                    ("", ".,", " inc/dec"),
-                    ("", "><", " fine"),
-                ],
-                Transport(Sync) => &[
-                    ("", ".,", " inc/dec"),
-                ],
-                Transport(Quant) => &[
-                    ("", ".,", " inc/dec"),
-                ],
-                Transport(Clock) => &[
-                    ("", ".,", " by beat"),
-                    ("", "<>", " by time"),
-                ],
-                PhraseList => &[
-                    ("", "↕",  " pick"),
-                    ("", ".,", " move"),
-                    ("", "⏎",  " play"),
-                    ("", "e",  " edit"),
-                ],
-                PhraseEditor => match state.editor.edit_mode {
-                    PhraseEditMode::Note   => &[
-                        ("", "✣", " cursor"),
-                    ],
-                    PhraseEditMode::Scroll => &[
-                        ("", "✣", " scroll"),
-                    ],
-                },
-                _ => default_help,
-            }
-        }
-    }
-}
-
-render!(|self: SequencerStatusBar|{
-    lay!(|add|if self.width > 60 {
-        add(&Tui::fill_x(Tui::fixed_y(1, lay!([
-            Tui::fill_x(Tui::at_w(SequencerMode::from(self))),
-            Tui::fill_x(Tui::at_e(SequencerStats::from(self))),
-        ]))))
-    } else {
-        add(&Tui::fill_x(col!(![
-            Tui::fill_x(Tui::center_x(SequencerMode::from(self))),
-            Tui::fill_x(Tui::center_x(SequencerStats::from(self))),
-        ])))
-    })
-});
-
-struct SequencerMode {
-    mode: &'static str,
-    help: &'static [(&'static str, &'static str, &'static str)]
-}
-impl From<&SequencerStatusBar> for SequencerMode {
-    fn from (state: &SequencerStatusBar) -> Self {
-        Self {
-            mode: state.mode,
-            help: state.help,
-        }
-    }
-}
-render!(|self: SequencerMode|{
-    let black  = TuiTheme::g(0);
-    let light  = TuiTheme::g(50);
-    let white  = TuiTheme::g(255);
-    let orange = TuiTheme::orange();
-    let yellow = TuiTheme::yellow();
-    row!([
-        Tui::bg(orange, Tui::fg(black, Tui::bold(true, self.mode))),
-        Tui::bg(light,  Tui::fg(white, row!((prefix, hotkey, suffix) in self.help.iter() => {
-            row!([" ", prefix, Tui::fg(yellow, *hotkey), suffix])
-        })))
-    ])
-});
-
-struct SequencerStats<'a> {
-    cpu:   &'a Option<String>,
-    size:  &'a String,
-    res:   &'a String,
-}
-impl<'a> From<&'a SequencerStatusBar> for SequencerStats<'a> {
-    fn from (state: &'a SequencerStatusBar) -> Self {
-        Self {
-            cpu:  &state.cpu,
-            size: &state.size,
-            res:  &state.res,
-        }
-    }
-}
-render!(|self:SequencerStats<'a>|{
-    let orange = TuiTheme::orange();
-    let dark   = TuiTheme::g(25);
-    let cpu    = &self.cpu;
-    let res    = &self.res;
-    let size   = &self.size;
-    Tui::bg(dark, row!([
-        Tui::fg(orange, cpu),
-        Tui::fg(orange, res),
-        Tui::fg(orange, size),
-    ]))
-});
 
 impl Handle<Tui> for SequencerTui {
     fn handle (&mut self, i: &TuiInput) -> Perhaps<bool> {
@@ -404,6 +265,22 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
     use super::app_transport::TransportCommand;
     Some(match input.event() {
 
+        // Switch between editor and list
+        key!(Tab) | key!(BackTab) | key!(Shift-Tab) | key!(Shift-BackTab) => match state.focus {
+            PhraseEditor => SequencerCommand::Focus(FocusCommand::Set(PhraseList)),
+            _ => SequencerCommand::Focus(FocusCommand::Set(PhraseEditor)),
+        }
+
+        // Esc: toggle between scrolling and editing
+        key!(Esc) =>
+            Editor(SetEditMode(match state.editor.edit_mode {
+                PhraseEditMode::Scroll => PhraseEditMode::Note,
+                PhraseEditMode::Note => PhraseEditMode::Scroll,
+            })),
+
+        // E: Toggle between editing currently playing or other phrase
+        //key!(Char('e')) => {}
+
         // Transport: Play/pause
         key!(Char(' ')) =>
             Clock(if state.clock().is_stopped() { Play(None) } else { Pause(None) }),
@@ -423,12 +300,6 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
         // Enqueue currently edited phrase
         key!(Enter) =>
             Enqueue(Some(state.phrases.phrases[state.phrases.phrase.load(Ordering::Relaxed)].clone())),
-
-        // Switch between editor and list
-        key!(Tab) | key!(BackTab) | key!(Shift-Tab) | key!(Shift-BackTab) => match state.focus {
-            PhraseEditor => SequencerCommand::Focus(FocusCommand::Set(PhraseList)),
-            _ => SequencerCommand::Focus(FocusCommand::Set(PhraseList)),
-        }
 
         // Delegate to focused control:
         _ => match state.focus {

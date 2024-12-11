@@ -123,14 +123,10 @@ render!(|self: PhraseView<'a>|{
     let fg = self.phrase.as_ref()
         .map(|p|p.read().unwrap().color.clone())
         .unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(64))));
-    Tui::bg(bg, lay!([
-        PhraseTimeline(&self, fg),
-        PhraseViewNotes(&self, fg),
-        PhraseViewCursor(&self),
-        PhraseViewKeys(&self, fg),
-        PhraseViewStats(&self, fg),
-        //Measure::debug(),
-    ]))
+    Tui::bg(bg, Tui::split_up(false, 2,
+        Tui::bg(fg.dark.rgb, lay!([PhraseTimeline(&self, fg), PhraseViewStats(&self, fg),])),
+        lay!([PhraseNotes(&self, fg), PhraseCursor(&self), PhraseKeys(&self, fg)]),
+    ))
 });
 impl<'a, T: HasEditor> From<&'a T> for PhraseView<'a> {
     fn from (state: &'a T) -> Self {
@@ -138,10 +134,6 @@ impl<'a, T: HasEditor> From<&'a T> for PhraseView<'a> {
         let height = editor.size.h();
         let note_point = editor.note_point.load(Ordering::Relaxed);
         let mut note_lo = editor.note_lo.load(Ordering::Relaxed);
-        //if note_point < note_lo {
-            //note_lo = note_point;
-            //editor.note_lo.store(note_lo, Ordering::Relaxed);
-        //}
         let mut note_hi = 127.min((note_lo + height).saturating_sub(2));
         if note_point > note_hi {
             note_lo += note_point - note_hi;
@@ -169,51 +161,46 @@ render!(|self: PhraseTimeline<'a>|Tui::fg(TuiTheme::g(224), Tui::push_x(5, forma
 
 pub struct PhraseViewStats<'a>(&'a PhraseView<'a>, ItemPalette);
 render!(|self: PhraseViewStats<'a>|{
-    let title_color = if self.0.focused{self.1.light.rgb}else{self.1.dark.rgb};
+    let color = self.1.dark.rgb;//if self.0.focused{self.1.light.rgb}else{self.1.dark.rgb};
     lay!([
-        Tui::at_sw({
-            let mut lower_right = format!(" {} ", self.0.size.format());
-            if self.0.focused && self.0.entered {
-                lower_right = format!(
-                    "Note: {} ({}) {} {lower_right}",
-                    self.0.note_point,
-                    to_note_name(self.0.note_point),
-                    pulses_to_name(self.0.note_len),
-                );
-            }
-            Tui::bg(title_color, Tui::fg(TuiTheme::g(224), lower_right))
-        }),
+        Tui::at_sw(Tui::bg(color, Tui::fg(TuiTheme::g(224), format!(
+            " {} | Note: {} ({}) | {} ",
+            self.0.size.format(),
+            self.0.note_point,
+            to_note_name(self.0.note_point),
+            pulses_to_name(self.0.note_len),
+        )))),
         Tui::fill_xy(Tui::at_se({
             let mut upper_right = format!("[{}]", if self.0.entered {"■"} else {" "});
             if let Some(phrase) = self.0.phrase {
                 upper_right = format!(
-                    "Time: {}/{} {} {upper_right}",
+                    " Time: {}/{} {} {upper_right} ",
                     self.0.time_point,
                     phrase.read().unwrap().length,
                     pulses_to_name(self.0.view_mode.time_zoom().unwrap()),
                 )
             };
-            Tui::pull_x(1, Tui::bg(title_color, Tui::fg(TuiTheme::g(224), upper_right)))
-        })),
+            Tui::bg(color, Tui::fg(TuiTheme::g(224), upper_right))
+        }))
     ])
 });
 
-struct PhraseViewKeys<'a>(&'a PhraseView<'a>, ItemPalette);
-render!(|self: PhraseViewKeys<'a>|{
+struct PhraseKeys<'a>(&'a PhraseView<'a>, ItemPalette);
+render!(|self: PhraseKeys<'a>|{
     let layout = |to:[u16;2]|Ok(Some(to.clip_w(5)));
     Tui::fill_xy(Widget::new(layout, |to: &mut TuiOutput|Ok(
         self.0.view_mode.render_keys(to, self.1.light.rgb, Some(self.0.note_point), self.0.note_range)
     )))
 });
 
-struct PhraseViewNotes<'a>(&'a PhraseView<'a>, ItemPalette);
-render!(|self: PhraseViewNotes<'a>|Tui::fill_xy(render(|to: &mut TuiOutput|{
+struct PhraseNotes<'a>(&'a PhraseView<'a>, ItemPalette);
+render!(|self: PhraseNotes<'a>|Tui::fill_xy(render(|to: &mut TuiOutput|{
     self.0.size.set_wh(to.area.w(), to.area.h() as usize);
     Ok(self.0.view_mode.render_notes(to, self.0.time_start, self.0.note_range.1))
 })));
 
-struct PhraseViewCursor<'a>(&'a PhraseView<'a>);
-render!(|self: PhraseViewCursor<'a>|Tui::fill_xy(render(|to: &mut TuiOutput|Ok(
+struct PhraseCursor<'a>(&'a PhraseView<'a>);
+render!(|self: PhraseCursor<'a>|Tui::fill_xy(render(|to: &mut TuiOutput|Ok(
     self.0.view_mode.render_cursor(
         to,
         self.0.time_point,
@@ -303,16 +290,12 @@ impl PhraseViewMode for PianoHorizontal {
         let source = &self.buffer;
         let target = &mut target.buffer;
         for (x, target_x) in (x0..x0+w).enumerate() {
-
             for (y, target_y) in (y0..y0+h).enumerate() {
-
                 if y > note_hi {
                     break
                 }
-
                 let source_x = time_start + x;
                 let source_y = note_hi - y;
-
                 // TODO: enable loop rollover:
                 //let source_x = (time_start + x) % source.width.max(1);
                 //let source_y = (note_hi    - y) % source.height.max(1);
@@ -322,9 +305,7 @@ impl PhraseViewMode for PianoHorizontal {
                         *target_cell = source_cell.clone();
                     }
                 }
-
             }
-
         }
     }
     fn render_keys (
