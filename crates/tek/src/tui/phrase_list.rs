@@ -33,6 +33,9 @@ impl Default for PhraseListModel {
 }
 
 impl PhraseListModel {
+    pub(crate) fn phrase (&self) -> &Arc<RwLock<Phrase>> {
+        &self.phrases[self.phrase_index()]
+    }
     pub(crate) fn phrase_index (&self) -> usize {
         self.phrase.load(Ordering::Relaxed)
     }
@@ -250,10 +253,10 @@ fn to_phrases_command (state: &PhraseListModel, input: &TuiInput) -> Option<Phra
         key!(Char('m')) => Cmd::Import(Browse::Begin),
         key!(Char('x')) => Cmd::Export(Browse::Begin),
         key!(Char('c')) => Cmd::Phrase(Pool::SetColor(index, ItemColor::random())),
-        key!(Up)        => Cmd::Select(
+        key!(Up)   | key!(Char('[')) => Cmd::Select(
             index.overflowing_sub(1).0.min(state.phrases().len() - 1)
         ),
-        key!(Down)      => Cmd::Select(
+        key!(Down) | key!(Char(']')) => Cmd::Select(
             index.saturating_add(1) % state.phrases().len()
         ),
         key!(Char('<')) => if index > 1 {
@@ -274,13 +277,13 @@ fn to_phrases_command (state: &PhraseListModel, input: &TuiInput) -> Option<Phra
         } else {
             return None
         },
-        key!(Char('a')) => Cmd::Phrase(Pool::Add(count, Phrase::new(
+        key!(Char('a')) | key!(Shift-Char('A')) => Cmd::Phrase(Pool::Add(count, Phrase::new(
             String::from("(new)"), true, 4 * PPQ, None, Some(ItemPalette::random())
         ))),
         key!(Char('i')) => Cmd::Phrase(Pool::Add(index + 1, Phrase::new(
             String::from("(new)"), true, 4 * PPQ, None, Some(ItemPalette::random())
         ))),
-        key!(Char('d')) => {
+        key!(Char('d')) | key!(Shift-Char('D')) => {
             let mut phrase = state.phrases()[index].read().unwrap().duplicate();
             phrase.color = ItemPalette::random_near(phrase.color, 0.25);
             Cmd::Phrase(Pool::Add(index + 1, phrase))

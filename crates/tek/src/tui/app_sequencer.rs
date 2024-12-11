@@ -280,7 +280,17 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
             })),
 
         // E: Toggle between editing currently playing or other phrase
-        //key!(Char('e')) => {}
+        key!(Char('e')) => if let Some((_, Some(playing_phrase))) = state.player.play_phrase() {
+            let editing_phrase  = state.editor.phrase.as_ref().map(|p|p.read().unwrap().clone());
+            let selected_phrase = state.phrases.phrase().clone();
+            if Some(selected_phrase.read().unwrap().clone()) != editing_phrase {
+                Editor(Show(Some(selected_phrase)))
+            } else {
+                Editor(Show(Some(playing_phrase.clone())))
+            }
+        } else {
+            return None
+        },
 
         // Transport: Play/pause
         key!(Char(' ')) =>
@@ -295,7 +305,7 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
             Editor(PhraseCommand::input_to_command(&state.editor, input)?),
 
         // List: select phrase to edit, change color
-        key!(Char('[')) | key!(Char(']')) | key!(Char('c')) =>
+        key!(Char('[')) | key!(Char(']')) | key!(Char('c')) | key!(Shift-Char('A')) | key!(Shift-Char('D')) =>
             Phrases(PhrasesCommand::input_to_command(&state.phrases, input)?),
 
         // Enqueue currently edited phrase
