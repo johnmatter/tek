@@ -11,9 +11,13 @@ pub struct ItemColor {
 /// A color in OKHSL and RGB with lighter and darker variants.
 #[derive(Debug, Default, Copy, Clone, PartialEq)]
 pub struct ItemPalette {
-    pub base:  ItemColor,
-    pub light: ItemColor,
-    pub dark:  ItemColor,
+    pub base:     ItemColor,
+    pub light:    ItemColor,
+    pub lighter:  ItemColor,
+    pub lightest: ItemColor,
+    pub dark:     ItemColor,
+    pub darker:   ItemColor,
+    pub darkest:  ItemColor,
 }
 /// Adds TUI RGB representation to an OKHSL value.
 impl From<Okhsl<f32>> for ItemColor {
@@ -45,13 +49,34 @@ impl ItemColor {
     }
 }
 impl From<ItemColor> for ItemPalette {
+
     fn from (base: ItemColor) -> Self {
-        let mut light   = base.okhsl.clone();
-        light.lightness = (light.lightness * 1.15).min(Okhsl::<f32>::max_lightness());
-        let mut dark    = base.okhsl.clone();
-        dark.lightness  = (dark.lightness  * 0.85).max(Okhsl::<f32>::min_lightness());
-        dark.saturation = (dark.saturation * 0.85).max(Okhsl::<f32>::min_saturation());
-        Self { base, light: light.into(), dark: dark.into() }
+        let mut light      = base.okhsl.clone();
+        light.lightness    = (light.lightness * 1.2).min(Okhsl::<f32>::max_lightness());
+        let mut lighter    = light.clone();
+        lighter.lightness  = (lighter.lightness * 1.2).min(Okhsl::<f32>::max_lightness());
+        let mut lightest   = lighter.clone();
+        lightest.lightness = (lightest.lightness * 1.2).min(Okhsl::<f32>::max_lightness());
+
+        let mut dark       = base.okhsl.clone();
+        dark.lightness     = (dark.lightness  * 0.75).max(Okhsl::<f32>::min_lightness());
+        dark.saturation    = (dark.saturation * 0.75).max(Okhsl::<f32>::min_saturation());
+        let mut darker     = dark.clone();
+        darker.lightness   = (darker.lightness  * 0.66).max(Okhsl::<f32>::min_lightness());
+        darker.saturation  = (darker.saturation * 0.66).max(Okhsl::<f32>::min_saturation());
+        let mut darkest    = darker.clone();
+        darkest.lightness  = (darkest.lightness  * 0.50).max(Okhsl::<f32>::min_lightness());
+        darkest.saturation = (darkest.saturation * 0.50).max(Okhsl::<f32>::min_saturation());
+
+        Self {
+            base,
+            light:    light.into(),
+            lighter:  lighter.into(),
+            lightest: lightest.into(),
+            dark:     dark.into(),
+            darker:   darker.into(),
+            darkest:  darkest.into(),
+        }
     }
 }
 impl ItemPalette {
