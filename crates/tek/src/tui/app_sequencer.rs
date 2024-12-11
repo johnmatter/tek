@@ -23,6 +23,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
 
         let mut editor = PhraseEditorModel::default();
         editor.show_phrase(Some(phrase.clone()));
+        editor.edit_mode = PhraseEditMode::Note;
 
         let mut player = PhrasePlayerModel::from(&clock);
         player.play_phrase = Some((Moment::zero(&clock.timebase), Some(phrase)));
