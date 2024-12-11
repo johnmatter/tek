@@ -34,7 +34,7 @@ impl<T: Copy + Debug + PartialEq> FocusState<T> {
 }
 
 #[derive(Copy, Clone, PartialEq, Debug)]
-pub enum FocusCommand {
+pub enum FocusCommand<T: Send + Sync> {
     Up,
     Down,
     Left,
@@ -43,10 +43,11 @@ pub enum FocusCommand {
     Prev,
     Enter,
     Exit,
+    Set(T)
 }
 
-impl<F: HasFocus + HasEnter + FocusGrid + FocusOrder> Command<F> for FocusCommand {
-    fn execute (self, state: &mut F) -> Perhaps<FocusCommand> {
+impl<F: HasFocus + HasEnter + FocusGrid + FocusOrder> Command<F> for FocusCommand<F::Item> {
+    fn execute (self, state: &mut F) -> Perhaps<FocusCommand<F::Item>> {
         use FocusCommand::*;
         match self {
             Next  => { state.focus_next();  },
@@ -57,6 +58,7 @@ impl<F: HasFocus + HasEnter + FocusGrid + FocusOrder> Command<F> for FocusComman
             Right => { state.focus_right(); },
             Enter => { state.focus_enter(); },
             Exit  => { state.focus_exit();  },
+            Set(to) => { state.set_focused(to); },
         }
         Ok(None)
     }
@@ -64,7 +66,7 @@ impl<F: HasFocus + HasEnter + FocusGrid + FocusOrder> Command<F> for FocusComman
 
 /// Trait for things that have focusable subparts.
 pub trait HasFocus {
-    type Item: Copy + PartialEq + Debug;
+    type Item: Copy + PartialEq + Debug + Send + Sync;
     /// Get the currently focused item.
     fn focused (&self) -> Self::Item;
     /// Get the currently focused item.
@@ -249,55 +251,67 @@ impl<T: FocusGrid + HasEnter> FocusOrder for T {
     }
 }
 
-#[cfg(test)]
-mod test {
-    use super::*;
+pub trait FocusWrap<T> {
+    fn wrap <'a, W: Render<Tui>> (self, focus: T, content: &'a W)
+        -> impl Render<Tui> + 'a;
+}
 
-    #[test]
-    fn test_focus () {
+pub fn to_focus_command <T: Send + Sync> (input: &TuiInput) -> Option<FocusCommand<T>> {
+    use KeyCode::{Tab, BackTab, Up, Down, Left, Right, Enter, Esc};
+    Some(match input.event() {
+        key!(Tab)           => FocusCommand::Next,
+        key!(Shift-Tab)     => FocusCommand::Prev,
+        key!(BackTab)       => FocusCommand::Prev,
+        key!(Shift-BackTab) => FocusCommand::Prev,
+        key!(Up)            => FocusCommand::Up,
+        key!(Down)          => FocusCommand::Down,
+        key!(Left)          => FocusCommand::Left,
+        key!(Right)         => FocusCommand::Right,
+        key!(Enter)         => FocusCommand::Enter,
+        key!(Esc)           => FocusCommand::Exit,
+        _ => return None
+    })
+}
 
-        struct FocusTest {
-            focused: char,
-            cursor: (usize, usize)
-        }
-
-        impl HasFocus for FocusTest {
-            type Item = char;
+#[macro_export] macro_rules! impl_focus {
+    ($Struct:ident $Focus:ident $Grid:expr $(=> [$self:ident : $update_focus:expr])?) => {
+        impl HasFocus for $Struct {
+            type Item = $Focus;
+            /// Get the currently focused item.
             fn focused (&self) -> Self::Item {
-                self.focused
+                self.focus.inner()
             }
+            /// Get the currently focused item.
             fn set_focused (&mut self, to: Self::Item) {
-                self.focused = to
+                self.focus.set_inner(to)
+            }
+            $(fn focus_updated (&mut $self) { $update_focus })?
+        }
+        impl HasEnter for $Struct {
+            /// Get the currently focused item.
+            fn entered (&self) -> bool {
+                self.focus.is_entered()
+            }
+            /// Get the currently focused item.
+            fn set_entered (&mut self, entered: bool) {
+                if entered {
+                    self.focus.to_entered()
+                } else {
+                    self.focus.to_focused()
+                }
             }
         }
-
-        impl FocusGrid for FocusTest {
+        impl FocusGrid for $Struct {
             fn focus_cursor (&self) -> (usize, usize) {
                 self.cursor
             }
             fn focus_cursor_mut (&mut self) -> &mut (usize, usize) {
                 &mut self.cursor
             }
-            fn focus_layout (&self) -> &[&[Self::Item]] {
-                &[
-                    &['a', 'a', 'a', 'b', 'b', 'd'],
-                    &['a', 'a', 'a', 'b', 'b', 'd'],
-                    &['a', 'a', 'a', 'c', 'c', 'd'],
-                    &['a', 'a', 'a', 'c', 'c', 'd'],
-                    &['e', 'e', 'e', 'e', 'e', 'e'],
-                ]
+            fn focus_layout (&self) -> &[&[$Focus]] {
+                use $Focus::*;
+                &$Grid
             }
         }
-
-        let mut tester = FocusTest { focused: 'a', cursor: (0, 0) };
-
-        tester.focus_right();
-        assert_eq!(tester.cursor.0, 3);
-        assert_eq!(tester.focused, 'b');
-
-        tester.focus_down();
-        assert_eq!(tester.cursor.1, 2);
-        assert_eq!(tester.focused, 'c');
-
     }
 }

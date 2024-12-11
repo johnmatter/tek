@@ -1,9 +1,8 @@
 use crate::{*, api::ClockCommand::{Play, Pause}};
-use super::phrase_editor::PhraseCommand::Show;
-use super::app_transport::TransportCommand;
-use KeyCode::{Char, Enter};
+use KeyCode::{Tab, BackTab, Char, Enter};
 use SequencerCommand::*;
 use SequencerFocus::*;
+use PhraseCommand::*;
 
 /// Create app state from JACK handle.
 impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
@@ -41,7 +40,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
             midi_buf: vec![vec![];65536],
             note_buf: vec![],
             perf:     PerfModel::default(),
-            focus:    FocusState::Entered(SequencerFocus::PhraseEditor)
+            focus:    SequencerFocus::PhraseEditor
         })
 
     }
@@ -60,7 +59,7 @@ pub struct SequencerTui {
     pub entered:  bool,
     pub note_buf: Vec<u8>,
     pub midi_buf: Vec<Vec<Vec<u8>>>,
-    pub focus:    FocusState<SequencerFocus>,
+    pub focus:    SequencerFocus,
     pub perf:     PerfModel,
 }
 
@@ -109,32 +108,26 @@ impl Audio for SequencerTui {
 
 render!(|self: SequencerTui|lay!([self.size, Tui::split_up(false, 1,
     Tui::fill_xy(SequencerStatusBar::from(self)),
-    Tui::split_down(false, 2,
-        TransportView::from((
-            self,
-            self.player.play_phrase().as_ref().map(|(_,p)|p.as_ref().map(|p|p.read().unwrap().color)).flatten(),
-            if let SequencerFocus::Transport(_) = self.focus.inner() {
-                true
-            } else {
-                false
-            }
-        )),
-        Tui::split_left(false, 20,
-            Tui::fixed_x(20, Tui::split_down(false, 4, col!([
-                PhraseSelector::play_phrase(
-                    &self.player, self.focused() == SequencerFocus::PhrasePlay, self.entered()
-                ),
-                PhraseSelector::next_phrase(
-                    &self.player, self.focused() == SequencerFocus::PhraseNext, self.entered()
-                ),
-            ]), Tui::split_up(false, 2,
-                PhraseSelector::edit_phrase(
-                    &self.editor.phrase, self.focused() == SequencerFocus::PhraseEditor, self.entered()
-                ),
-                PhraseListView::from(self),
+    Tui::split_left(false, 20,
+        Tui::fixed_x(20, Tui::split_down(false, 4, col!([
+            PhraseSelector::play_phrase(&self.player, false, true),
+            PhraseSelector::next_phrase(&self.player, false, true),
+        ]), Tui::split_up(false, 2,
+            PhraseSelector::edit_phrase(&self.editor.phrase, self.focused() == SequencerFocus::PhraseEditor, true),
+            PhraseListView::from(self),
+        ))),
+        col!([
+            Tui::fixed_y(2, TransportView::from((
+                self,
+                self.player.play_phrase().as_ref().map(|(_,p)|p.as_ref().map(|p|p.read().unwrap().color)).flatten(),
+                if let SequencerFocus::Transport(_) = self.focus {
+                    true
+                } else {
+                    false
+                }
             ))),
             PhraseView::from(self)
-        )
+        ]),
     )
 )]));
 
@@ -161,7 +154,19 @@ impl HasEditor for SequencerTui {
         self.focused() == SequencerFocus::PhraseEditor
     }
     fn editor_entered (&self) -> bool {
-        self.entered() && self.editor_focused()
+        true
+    }
+}
+
+impl HasFocus for SequencerTui {
+    type Item = SequencerFocus;
+    /// Get the currently focused item.
+    fn focused (&self) -> Self::Item {
+        self.focus
+    }
+    /// Get the currently focused item.
+    fn set_focused (&mut self, to: Self::Item) {
+        self.focus = to
     }
 }
 
@@ -174,63 +179,26 @@ pub enum SequencerFocus {
     PhraseList,
     /// The phrase editor (sequencer) is focused
     PhraseEditor,
+}
 
-    PhrasePlay,
-    PhraseNext,
+impl Into<Option<TransportFocus>> for SequencerFocus {
+    fn into (self) -> Option<TransportFocus> {
+        if let Self::Transport(transport) = self {
+            Some(transport)
+        } else {
+            None
+        }
+    }
 }
 
 impl From<&SequencerTui> for Option<TransportFocus> {
     fn from (state: &SequencerTui) -> Self {
-        match state.focus.inner() {
+        match state.focus {
             Transport(focus) => Some(focus),
             _ => None
         }
     }
 }
-
-impl_focus!(SequencerTui SequencerFocus [
-    //&[
-        //Menu,
-        //Menu,
-        //Menu,
-        //Menu,
-        //Menu,
-    //],
-    &[
-        Transport(TransportFocus::PlayPause),
-        Transport(TransportFocus::Bpm),
-        Transport(TransportFocus::Sync),
-        Transport(TransportFocus::Quant),
-        Transport(TransportFocus::Clock),
-    ],
-    //&[
-        //PhrasePlay,
-        //PhrasePlay,
-        //PhraseEditor,
-        //PhraseEditor,
-        //PhraseEditor,
-    //],
-    //&[
-        //PhraseNext,
-        //PhraseNext,
-        //PhraseEditor,
-        //PhraseEditor,
-        //PhraseEditor,
-    //],
-    &[
-        PhraseList,
-        PhraseList,
-        PhraseEditor,
-        PhraseEditor,
-        PhraseEditor,
-    ],
-] => [self: {
-    if self.focus.is_entered() && self.focus.inner() == PhraseEditor {
-        self.editor.edit_mode = PhraseEditMode::Note
-    } else {
-        self.editor.edit_mode = PhraseEditMode::Scroll
-    }
-}]);
 
 /// Status bar for sequencer app
 #[derive(Clone)]
@@ -272,8 +240,8 @@ impl From<&SequencerTui> for SequencerStatusBar {
                 Transport(Sync)      => " LAUNCH SYNC ",
                 Transport(Quant)     => " REC QUANT ",
                 Transport(Clock)     => " SEEK ",
-                PhrasePlay           => " TO PLAY ",
-                PhraseNext           => " UP NEXT ",
+                //PhrasePlay           => " TO PLAY ",
+                //PhraseNext           => " UP NEXT ",
                 PhraseList           => " PHRASES ",
                 PhraseEditor         => match state.editor.edit_mode {
                     PhraseEditMode::Note   => " EDIT MIDI ",
@@ -299,16 +267,12 @@ impl From<&SequencerTui> for SequencerStatusBar {
                     ("", ".,", " by beat"),
                     ("", "<>", " by time"),
                 ],
-                PhraseList => if state.entered() {
-                    &[
-                        ("", "↕",  " pick"),
-                        ("", ".,", " move"),
-                        ("", "⏎",  " play"),
-                        ("", "e",  " edit"),
-                    ]
-                } else {
-                    default_help
-                },
+                PhraseList => &[
+                    ("", "↕",  " pick"),
+                    ("", ".,", " move"),
+                    ("", "⏎",  " play"),
+                    ("", "e",  " edit"),
+                ],
                 PhraseEditor => match state.editor.edit_mode {
                     PhraseEditMode::Note   => &[
                         ("", "✣", " cursor"),
@@ -316,14 +280,8 @@ impl From<&SequencerTui> for SequencerStatusBar {
                     PhraseEditMode::Scroll => &[
                         ("", "✣", " scroll"),
                     ],
-                }
-                _ => if state.entered() {
-                    &[
-                        ("", "Esc", " exit")
-                    ]
-                } else {
-                    default_help
-                }
+                },
+                _ => default_help,
             }
         }
     }
@@ -331,15 +289,15 @@ impl From<&SequencerTui> for SequencerStatusBar {
 
 render!(|self: SequencerStatusBar|{
     lay!(|add|if self.width > 60 {
-        add(&row!(![
-            SequencerMode::from(self),
-            SequencerStats::from(self),
-        ]))
+        add(&Tui::fill_x(Tui::fixed_y(1, lay!([
+            Tui::fill_x(Tui::at_w(SequencerMode::from(self))),
+            Tui::fill_x(Tui::at_e(SequencerStats::from(self))),
+        ]))))
     } else {
-        add(&col!(![
-            SequencerMode::from(self),
-            SequencerStats::from(self),
-        ]))
+        add(&Tui::fill_x(col!(![
+            Tui::fill_x(Tui::center_x(SequencerMode::from(self))),
+            Tui::fill_x(Tui::center_x(SequencerStats::from(self))),
+        ])))
     })
 });
 
@@ -404,14 +362,11 @@ impl Handle<Tui> for SequencerTui {
 
 #[derive(Clone, Debug)]
 pub enum SequencerCommand {
-    Focus(FocusCommand),
+    Focus(FocusCommand<SequencerFocus>),
     Clock(ClockCommand),
     Phrases(PhrasesCommand),
     Editor(PhraseCommand),
     Enqueue(Option<Arc<RwLock<Phrase>>>),
-    //Clear,
-    //Undo,
-    //Redo,
 }
 
 impl Command<SequencerTui> for SequencerCommand {
@@ -425,76 +380,74 @@ impl Command<SequencerTui> for SequencerCommand {
                 state.player.enqueue_next(phrase.as_ref());
                 None
             },
-            //Self::Undo  => { todo!() },
-            //Self::Redo  => { todo!() },
-            //Self::Clear => { todo!() },
         })
+    }
+}
+
+impl Command<SequencerTui> for FocusCommand<SequencerFocus> {
+    fn execute (self, state: &mut SequencerTui) -> Perhaps<FocusCommand<SequencerFocus>> {
+        if let FocusCommand::Set(to) = self {
+            state.set_focused(to);
+        }
+        Ok(None)
     }
 }
 
 impl InputToCommand<Tui, SequencerTui> for SequencerCommand {
     fn input_to_command (state: &SequencerTui, input: &TuiInput) -> Option<Self> {
-        if state.entered() {
-            to_sequencer_command(state, input)
-                .or_else(||to_focus_command(input).map(SequencerCommand::Focus))
-        } else {
-            to_focus_command(input).map(SequencerCommand::Focus)
-                .or_else(||to_sequencer_command(state, input))
-        }.or_else(||Some({
-            let time_zoom = state.editor.view_mode.time_zoom();
-            let next_zoom = next_note_length(time_zoom);
-            let prev_zoom = prev_note_length(time_zoom);
-            match input.event() {
-                key!(Char('-')) => SequencerCommand::Editor(PhraseCommand::SetTimeZoom(next_zoom)),
-                key!(Char('_')) => SequencerCommand::Editor(PhraseCommand::SetTimeZoom(next_zoom)),
-                key!(Char('=')) => SequencerCommand::Editor(PhraseCommand::SetTimeZoom(prev_zoom)),
-                key!(Char('+')) => SequencerCommand::Editor(PhraseCommand::SetTimeZoom(prev_zoom)),
-                key!(Char('c')) => SequencerCommand::Phrases(
-                    PhrasesCommand::input_to_command(&state.phrases, input)?,
-                ),
-                _ => return None
-            }
-        }))
+        to_sequencer_command(state, input)
+            .or_else(||to_focus_command(input).map(Focus))
     }
 }
 
 pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<SequencerCommand> {
-    let stopped = state.clock().is_stopped();
+    use super::app_transport::TransportCommand;
     Some(match input.event() {
-        // Play/pause
-        key!(Char(' ')) => Clock(if stopped { Play(None) } else { Pause(None) }),
-        // Play from start/rewind to start
-        key!(Shift-Char(' ')) => Clock(if stopped { Play(Some(0)) } else { Pause(Some(0)) }),
-        // Edit phrase
-        key!(Char('e')) => match state.focused() {
-            PhrasePlay => Editor(Show(
-                state.player.play_phrase().as_ref().map(|x|x.1.as_ref()).flatten().map(|x|x.clone())
-            )),
-            PhraseNext => Editor(Show(
-                state.player.next_phrase().as_ref().map(|x|x.1.as_ref()).flatten().map(|x|x.clone())
-            )),
-            PhraseList => Editor(Show(
-                Some(state.phrases.phrases[state.phrases.phrase.load(Ordering::Relaxed)].clone())
-            )),
-            _ => return None,
-        },
-        _ => match state.focused() {
-            Transport(_) => match TransportCommand::input_to_command(state, input)? {
+
+        // Transport: Play/pause
+        key!(Char(' ')) =>
+            Clock(if state.clock().is_stopped() { Play(None) } else { Pause(None) }),
+
+        // Transport: Play from start or rewind to start
+        key!(Shift-Char(' ')) =>
+            Clock(if state.clock().is_stopped() { Play(Some(0)) } else { Pause(Some(0)) }),
+
+        // Editor: zoom
+        key!(Char('z')) | key!(Char('-')) | key!(Char('_'))| key!(Char('=')) | key!(Char('+')) =>
+            Editor(PhraseCommand::input_to_command(&state.editor, input)?),
+
+        // List: select phrase to edit, change color
+        key!(Char('[')) | key!(Char(']')) | key!(Char('c')) =>
+            Phrases(PhrasesCommand::input_to_command(&state.phrases, input)?),
+
+        // Enqueue currently edited phrase
+        key!(Enter) =>
+            Enqueue(Some(state.phrases.phrases[state.phrases.phrase.load(Ordering::Relaxed)].clone())),
+
+        // Switch between editor and list
+        key!(Tab) | key!(BackTab) | key!(Shift-Tab) | key!(Shift-BackTab) => match state.focus {
+            PhraseEditor => SequencerCommand::Focus(FocusCommand::Set(PhraseList)),
+            _ => SequencerCommand::Focus(FocusCommand::Set(PhraseList)),
+        }
+
+        // Delegate to focused control:
+        _ => match state.focus {
+            PhraseEditor => Editor(PhraseCommand::input_to_command(&state.editor, input)?),
+            PhraseList   => Phrases(PhrasesCommand::input_to_command(&state.phrases, input)?),
+            Transport(_) => match to_transport_command(state, input)? {
                 TransportCommand::Clock(command) => Clock(command),
                 _ => return None,
             },
-            PhraseEditor => Editor(
-                PhraseCommand::input_to_command(&state.editor, input)?
-            ),
-            PhraseList => match input.event() {
-                key!(Enter) => Enqueue(Some(
-                    state.phrases.phrases[state.phrases.phrase.load(Ordering::Relaxed)].clone()
-                )),
-                _ => Phrases(
-                    PhrasesCommand::input_to_command(&state.phrases, input)?
-                ),
-            }
-            _ => return None
         }
+
     })
+}
+
+impl TransportControl<SequencerFocus> for SequencerTui {
+    fn transport_focused (&self) -> Option<TransportFocus> {
+        match self.focus {
+            SequencerFocus::Transport(focus) => Some(focus),
+            _ => None
+        }
+    }
 }

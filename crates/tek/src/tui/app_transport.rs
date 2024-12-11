@@ -207,16 +207,28 @@ impl FocusWrap<TransportFocus> for Option<TransportFocus> {
     }
 }
 
-impl_focus!(TransportTui TransportFocus [
-    //&[Menu],
-    &[
-        PlayPause,
-        Bpm,
-        Sync,
-        Quant,
-        Clock,
-    ],
-]);
+impl HasFocus for TransportTui {
+    type Item = TransportFocus;
+    /// Get the currently focused item.
+    fn focused (&self) -> Self::Item {
+        self.focus.inner()
+    }
+    /// Get the currently focused item.
+    fn set_focused (&mut self, to: Self::Item) {
+        self.focus.set_inner(to)
+    }
+}
+
+//impl_focus!(TransportTui TransportFocus [
+    ////&[Menu],
+    //&[
+        //PlayPause,
+        //Bpm,
+        //Sync,
+        //Quant,
+        //Clock,
+    //],
+//]);
 
 #[derive(Copy, Clone)]
 pub struct TransportStatusBar;
@@ -239,14 +251,24 @@ impl Handle<Tui> for TransportTui {
     }
 }
 
+pub trait TransportControl<T>: HasClock + HasFocus<Item = T> {
+    fn transport_focused (&self) -> Option<TransportFocus>;
+}
+
+impl TransportControl<TransportFocus> for TransportTui {
+    fn transport_focused (&self) -> Option<TransportFocus> {
+        Some(self.focus.inner())
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum TransportCommand {
-    Focus(FocusCommand),
+    Focus(FocusCommand<TransportFocus>),
     Clock(ClockCommand),
 }
 
-impl<T: TransportControl> Command<T> for TransportCommand {
-    fn execute (self, state: &mut T) -> Perhaps<Self> {
+impl Command<TransportTui> for TransportCommand {
+    fn execute (self, state: &mut TransportTui) -> Perhaps<Self> {
         Ok(match self {
             Self::Focus(cmd) => cmd.execute(state)?.map(Self::Focus),
             Self::Clock(cmd) => cmd.execute(state)?.map(Self::Clock),
@@ -254,44 +276,26 @@ impl<T: TransportControl> Command<T> for TransportCommand {
     }
 }
 
-pub trait TransportControl: HasClock + FocusGrid + HasEnter {
-    fn transport_focused (&self) -> Option<TransportFocus>;
-}
-
-impl TransportControl for TransportTui {
-    fn transport_focused (&self) -> Option<TransportFocus> {
-        Some(self.focus.inner())
-    }
-}
-
-impl TransportControl for SequencerTui {
-    fn transport_focused (&self) -> Option<TransportFocus> {
-        match self.focus.inner() {
-            SequencerFocus::Transport(focus) => Some(focus),
-            _ => None
+impl Command<TransportTui> for FocusCommand<TransportFocus> {
+    fn execute (self, state: &mut TransportTui) -> Perhaps<FocusCommand<TransportFocus>> {
+        if let FocusCommand::Set(to) = self {
+            state.set_focused(to);
         }
+        Ok(None)
     }
 }
 
-impl TransportControl for ArrangerTui {
-    fn transport_focused (&self) -> Option<TransportFocus> {
-        match self.focus.inner() {
-            ArrangerFocus::Transport(focus) => Some(focus),
-            _ => None
-        }
-    }
-}
-
-impl<T: TransportControl> InputToCommand<Tui, T> for TransportCommand {
-    fn input_to_command (state: &T, input: &TuiInput) -> Option<Self> {
+impl InputToCommand<Tui, TransportTui> for TransportCommand {
+    fn input_to_command (state: &TransportTui, input: &TuiInput) -> Option<Self> {
         to_transport_command(state, input)
             .or_else(||to_focus_command(input).map(TransportCommand::Focus))
     }
 }
 
-pub fn to_transport_command <T> (state: &T, input: &TuiInput) -> Option<TransportCommand>
+pub fn to_transport_command <T, U> (state: &T, input: &TuiInput) -> Option<TransportCommand>
 where
-    T: TransportControl
+    T: TransportControl<U>,
+    U: Into<Option<TransportFocus>>,
 {
     Some(match input.event() {
         key!(Left)  => Focus(Prev),

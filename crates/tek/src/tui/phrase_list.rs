@@ -72,7 +72,7 @@ impl HasPhraseList for SequencerTui {
         self.focused() == SequencerFocus::PhraseList
     }
     fn phrases_entered (&self) -> bool {
-        self.entered() && self.phrases_focused()
+        true && self.phrases_focused()
     }
     fn phrases_mode (&self) -> &Option<PhrasesMode> {
         &self.phrases.mode

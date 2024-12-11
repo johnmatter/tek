@@ -7,7 +7,6 @@ use crate::{
     }
 };
 
-
 impl TryFrom<&Arc<RwLock<JackClient>>> for ArrangerTui {
     type Error = Box<dyn std::error::Error>;
     fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
@@ -198,6 +197,16 @@ pub enum ArrangerFocus {
     Phrases,
     /// The phrase editor (sequencer) is focused
     PhraseEditor,
+}
+
+impl Into<Option<TransportFocus>> for ArrangerFocus {
+    fn into (self) -> Option<TransportFocus> {
+        if let Self::Transport(transport) = self {
+            Some(transport)
+        } else {
+            None
+        }
+    }
 }
 
 impl From<&ArrangerTui> for Option<TransportFocus> {
@@ -1075,7 +1084,7 @@ impl Handle<Tui> for ArrangerTui {
 
 #[derive(Clone, Debug)]
 pub enum ArrangerCommand {
-    Focus(FocusCommand),
+    Focus(FocusCommand<ArrangerFocus>),
     Undo,
     Redo,
     Clear,
@@ -1132,7 +1141,7 @@ impl Command<ArrangerTui> for ArrangerClipCommand {
     }
 }
 
-pub trait ArrangerControl: TransportControl {
+pub trait ArrangerControl: TransportControl<ArrangerFocus> {
     fn selected (&self) -> ArrangerSelection;
     fn selected_mut (&mut self) -> &mut ArrangerSelection;
     fn activate (&mut self) -> Usually<()>;
@@ -1212,7 +1221,7 @@ fn to_arranger_command (state: &ArrangerTui, input: &TuiInput) -> Option<Arrange
         ))),
         _ => match state.focused() {
             ArrangerFocus::Transport(_) => {
-                match TransportCommand::input_to_command(state, input)? {
+                match to_transport_command(state, input)? {
                     TransportCommand::Clock(command) => Cmd::Clock(command),
                     _ => return None,
                 }
@@ -1322,4 +1331,13 @@ fn to_arranger_clip_command (input: &TuiInput, t: usize, s: usize) -> Option<Arr
         //key!(Char('s')) => Cmd::Clip(Clip(Clip::Set(t, s))),
         _ => return None
     })
+}
+
+impl TransportControl<ArrangerFocus> for ArrangerTui {
+    fn transport_focused (&self) -> Option<TransportFocus> {
+        match self.focus.inner() {
+            ArrangerFocus::Transport(focus) => Some(focus),
+            _ => None
+        }
+    }
 }

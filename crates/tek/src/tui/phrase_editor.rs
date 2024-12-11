@@ -62,7 +62,7 @@ impl Default for PhraseEditorModel {
             time_point: 0.into(),
             view_mode:  Box::new(PianoHorizontal {
                 buffer:    Default::default(),
-                time_zoom: 24,
+                time_zoom: Some(24),
                 note_zoom: PhraseViewNoteZoom::N(1)
             }),
         }
@@ -190,7 +190,7 @@ render!(|self: PhraseViewStats<'a>|{
                     "Time: {}/{} {} {upper_right}",
                     self.0.time_point,
                     phrase.read().unwrap().length,
-                    pulses_to_name(self.0.view_mode.time_zoom()),
+                    pulses_to_name(self.0.view_mode.time_zoom().unwrap()),
                 )
             };
             Tui::pull_x(1, Tui::bg(title_color, Tui::fg(TuiTheme::g(224), upper_right)))
@@ -218,7 +218,6 @@ render!(|self: PhraseViewCursor<'a>|Tui::fill_xy(render(|to: &mut TuiOutput|Ok(
         to,
         self.0.time_point,
         self.0.time_start,
-        self.0.view_mode.time_zoom(),
         self.0.note_point,
         self.0.note_len,
         self.0.note_range.1,
@@ -234,8 +233,8 @@ pub enum PhraseEditMode {
 
 pub trait PhraseViewMode {
     fn show (&mut self, phrase: Option<&Phrase>, note_len: usize);
-    fn time_zoom (&self) -> usize;
-    fn set_time_zoom (&mut self, time_zoom: usize);
+    fn time_zoom (&self) -> Option<usize>;
+    fn set_time_zoom (&mut self, time_zoom: Option<usize>);
     fn buffer_width (&self, phrase: &Phrase) -> usize;
     fn buffer_height (&self, phrase: &Phrase) -> usize;
     fn render_keys (&self,
@@ -247,7 +246,6 @@ pub trait PhraseViewMode {
         to: &mut TuiOutput,
         time_point: usize,
         time_start: usize,
-        time_zoom:  usize,
         note_point: usize,
         note_len:   usize,
         note_hi:    usize,
@@ -256,7 +254,7 @@ pub trait PhraseViewMode {
 }
 
 pub struct PianoHorizontal {
-    time_zoom: usize,
+    time_zoom: Option<usize>,
     note_zoom: PhraseViewNoteZoom,
     buffer:    BigBuffer,
 }
@@ -269,22 +267,23 @@ pub enum PhraseViewNoteZoom {
 }
 
 impl PhraseViewMode for PianoHorizontal {
-    fn time_zoom (&self) -> usize {
+    fn time_zoom (&self) -> Option<usize> {
         self.time_zoom
     }
-    fn set_time_zoom (&mut self, time_zoom: usize) {
+    fn set_time_zoom (&mut self, time_zoom: Option<usize>) {
         self.time_zoom = time_zoom
     }
     fn show (&mut self, phrase: Option<&Phrase>, note_len: usize) {
         if let Some(phrase) = phrase {
             self.buffer = BigBuffer::new(self.buffer_width(phrase), self.buffer_height(phrase));
-            draw_piano_horizontal(&mut self.buffer, phrase, self.time_zoom, note_len);
+            draw_piano_horizontal_bg(&mut self.buffer, phrase, self.time_zoom.unwrap(), note_len);
+            draw_piano_horizontal_fg(&mut self.buffer, phrase, self.time_zoom.unwrap());
         } else {
             self.buffer = Default::default();
         }
     }
     fn buffer_width (&self, phrase: &Phrase) -> usize {
-        phrase.length / self.time_zoom
+        phrase.length / self.time_zoom.unwrap()
     }
     /// Determine the required height to render the phrase.
     fn buffer_height (&self, phrase: &Phrase) -> usize {
@@ -369,12 +368,12 @@ impl PhraseViewMode for PianoHorizontal {
         to: &mut TuiOutput,
         time_point: usize,
         time_start: usize,
-        time_zoom:  usize,
         note_point: usize,
         note_len:   usize,
         note_hi:    usize,
         note_lo:    usize,
     ) {
+        let time_zoom = self.time_zoom.unwrap();
         let [x0, y0, w, _] = to.area().xywh();
         let style = Some(Style::default().fg(Color::Rgb(0,255,0)));
         for (y, note) in (note_lo..=note_hi).rev().enumerate() {
@@ -386,7 +385,7 @@ impl PhraseViewMode for PianoHorizontal {
                         to.blit(&"█", x0 + x as u16, y0 + y as u16, style);
                         let tail = note_len as u16 / time_zoom as u16;
                         for x_tail in (x0 + x + 1)..(x0 + x + tail) {
-                            to.blit(&"▄", x_tail, y0 + y as u16, style);
+                            to.blit(&"▂", x_tail, y0 + y as u16, style);
                         }
                         break
                     }
@@ -417,7 +416,6 @@ fn draw_piano_horizontal_bg (
     for (y, note) in (0..127).rev().enumerate() {
         for (x, time) in (0..target.width).map(|x|(x, x*time_zoom)) {
             let cell = target.get_mut(x, y).unwrap();
-            //cell.set_fg(Color::Rgb(48, 55, 45));
             cell.set_bg(phrase.color.darkest.rgb);
             cell.set_fg(phrase.color.darker.rgb);
             cell.set_char(if time % 384 == 0 {
@@ -447,7 +445,7 @@ fn draw_piano_horizontal_fg (
         for (y, note) in (0..127).rev().enumerate() {
             let cell = target.get_mut(x, note).unwrap();
             if notes_on[note] {
-                cell.set_char('▄');
+                cell.set_char('▂');
                 cell.set_style(style);
             }
         }
@@ -484,7 +482,7 @@ pub enum PhraseCommand {
     SetNoteScroll(usize),
     SetTimeCursor(usize),
     SetTimeScroll(usize),
-    SetTimeZoom(usize),
+    SetTimeZoom(Option<usize>),
     Show(Option<Arc<RwLock<Phrase>>>),
     SetEditMode(PhraseEditMode),
     ToggleDirection,
@@ -504,10 +502,11 @@ impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
         Some(match from.event() {
             key!(Char('`')) => ToggleDirection,
             key!(Esc)       => SetEditMode(PhraseEditMode::Scroll),
-            key!(Char('-')) => SetTimeZoom(next_note_length(time_zoom)),
-            key!(Char('_')) => SetTimeZoom(next_note_length(time_zoom)),
-            key!(Char('=')) => SetTimeZoom(prev_note_length(time_zoom)),
-            key!(Char('+')) => SetTimeZoom(prev_note_length(time_zoom)),
+            key!(Char('z')) => SetTimeZoom(None),
+            key!(Char('-')) => SetTimeZoom(time_zoom.map(next_note_length)),
+            key!(Char('_')) => SetTimeZoom(time_zoom.map(next_note_length)),
+            key!(Char('=')) => SetTimeZoom(time_zoom.map(prev_note_length)),
+            key!(Char('+')) => SetTimeZoom(time_zoom.map(prev_note_length)),
             key!(Char('a')) => AppendNote,
             key!(Char('s')) => PutNote,
             // TODO: no triplet/dotted
@@ -523,8 +522,8 @@ impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
                     key!(Down)      => SetNoteScroll(note_lo.saturating_sub(1)),
                     key!(PageUp)    => SetNoteScroll(note_lo + 3),
                     key!(PageDown)  => SetNoteScroll(note_lo.saturating_sub(3)),
-                    key!(Left)      => SetTimeScroll(time_start.saturating_sub(time_zoom)),
-                    key!(Right)     => SetTimeScroll(time_start + time_zoom),
+                    key!(Left)      => SetTimeScroll(time_start.saturating_sub(time_zoom.unwrap())),
+                    key!(Right)     => SetTimeScroll(time_start + time_zoom.unwrap()),
                     _ => return None
                 },
                 PhraseEditMode::Note => match from.event() {
@@ -535,8 +534,8 @@ impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
                     key!(PageDown)    => SetNoteCursor(note_point.saturating_sub(3)),
                     key!(Left)        => SetTimeCursor(time_point.saturating_sub(note_len)),
                     key!(Right)       => SetTimeCursor((time_point + note_len) % length),
-                    key!(Shift-Left)  => SetTimeCursor(time_point.saturating_sub(time_zoom)),
-                    key!(Shift-Right) => SetTimeCursor((time_point + time_zoom) % length),
+                    key!(Shift-Left)  => SetTimeCursor(time_point.saturating_sub(time_zoom.unwrap())),
+                    key!(Shift-Right) => SetTimeCursor((time_point + time_zoom.unwrap()) % length),
                     _ => return None
                 },
             }
