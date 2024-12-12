@@ -44,7 +44,7 @@ render!(|self: PianoHorizontal|{
             note_hi:    0,
             note_point: None
         }, lay!([
-            self.size,
+            //self.size,
             PianoHorizontalNotes {
                 source:     &self.buffer,
                 time_start: 0,

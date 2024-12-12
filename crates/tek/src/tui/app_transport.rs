@@ -75,7 +75,7 @@ impl<T: HasClock> From<(&T, Option<ItemPalette>, bool)> for TransportView {
         let sr  = format!("{:.1}k", clock.timebase.sr.get() / 1000.0);
         let bpm = format!("{:.3}",  clock.timebase.bpm.get());
         let ppq = format!("{:.0}",  clock.timebase.ppq.get());
-        let color = color.unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(100))));
+        let color = color.unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(32))));
         let bg  = if focused { color.light.rgb } else { color.dark.rgb };
         if let Some(started) = clock.started.read().unwrap().as_ref() {
             let current_sample = (clock.global.sample.get() - started.sample.get())/1000.;

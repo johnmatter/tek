@@ -9,10 +9,7 @@ pub struct TuiOutput {
 impl Output<Tui> for TuiOutput {
     #[inline] fn area (&self) -> [u16;4] { self.area }
     #[inline] fn area_mut (&mut self) -> &mut [u16;4] { &mut self.area }
-    #[inline] fn render_in (&mut self,
-        area:   [u16;4],
-        widget: &dyn Render<Tui>
-    ) -> Usually<()> {
+    #[inline] fn render_in (&mut self, area: [u16;4], widget: &dyn Render<Tui>) -> Usually<()> {
         let last = self.area();
         *self.area_mut() = area;
         widget.render(self)?;
@@ -22,10 +19,7 @@ impl Output<Tui> for TuiOutput {
 }
 
 impl TuiOutput {
-    pub fn buffer_update (&mut self,
-        area: [u16;4],
-        callback: &impl Fn(&mut Cell, u16, u16)
-    ) {
+    pub fn buffer_update (&mut self, area: [u16;4], callback: &impl Fn(&mut Cell, u16, u16)) {
         buffer_update(&mut self.buffer, area, callback);
     }
     pub fn fill_bold (&mut self, area: [u16;4], on: bool) {
