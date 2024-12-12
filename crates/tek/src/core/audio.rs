@@ -51,21 +51,21 @@ pub trait AudioEngine {
 
     fn thread_init (&self, _: &Client) {}
 
-    unsafe fn shutdown (&mut self, status: ClientStatus, reason: &str) {}
+    unsafe fn shutdown (&mut self, _status: ClientStatus, _reason: &str) {}
 
-    fn freewheel (&mut self, _: &Client, enabled: bool) {}
+    fn freewheel (&mut self, _: &Client, _enabled: bool) {}
 
-    fn client_registration (&mut self, _: &Client, name: &str, reg: bool) {}
+    fn client_registration (&mut self, _: &Client, _name: &str, _reg: bool) {}
 
-    fn port_registration (&mut self, _: &Client, id: PortId, reg: bool) {}
+    fn port_registration (&mut self, _: &Client, _id: PortId, _reg: bool) {}
 
-    fn ports_connected (&mut self, _: &Client, a: PortId, b: PortId, are: bool) {}
+    fn ports_connected (&mut self, _: &Client, _a: PortId, _b: PortId, _are: bool) {}
 
-    fn sample_rate (&mut self, _: &Client, frames: Frames) -> Control {
+    fn sample_rate (&mut self, _: &Client, _frames: Frames) -> Control {
         Control::Continue
     }
 
-    fn port_rename (&mut self, _: &Client, id: PortId, old: &str, new: &str) -> Control {
+    fn port_rename (&mut self, _: &Client, _id: PortId, _old: &str, _new: &str) -> Control {
         Control::Continue
     }
 

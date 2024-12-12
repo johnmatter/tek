@@ -93,6 +93,11 @@ impl SamplerTui {
         None
     }
 }
+impl Audio for SamplerTui {
+    #[inline] fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
+        todo!()
+    }
+}
 
 pub struct AddSampleModal {
     exited:  bool,

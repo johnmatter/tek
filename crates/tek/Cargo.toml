@@ -43,6 +43,10 @@ path = "src/cli/cli_sequencer.rs"
 name = "tek_transport"
 path = "src/cli/cli_transport.rs"
 
+[[bin]]
+name = "tek_sampler"
+path = "src/cli/cli_sampler.rs"
+
 #[[bin]]
 #name = "tek_mixer"
 #path = "src/cli_mixer.rs"
@@ -50,10 +54,6 @@ path = "src/cli/cli_transport.rs"
 #[[bin]]
 #name = "tek_track"
 #path = "src/cli_track.rs"
-
-#[[bin]]
-#name = "tek_sampler"
-#path = "src/cli_sampler.rs"
 
 #[[bin]]
 #name = "tek_plugin"
