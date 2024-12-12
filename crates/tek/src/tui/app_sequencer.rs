@@ -21,10 +21,6 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
         phrases.phrases.push(phrase.clone());
         phrases.phrase.store(1, Ordering::Relaxed);
 
-        let mut editor = PhraseEditorModel::default();
-        editor.show_phrase(Some(phrase.clone()));
-        editor.edit_mode = PhraseEditMode::Note;
-
         let mut player = PhrasePlayerModel::from(&clock);
         player.play_phrase = Some((Moment::zero(&clock.timebase), Some(phrase)));
 
@@ -32,7 +28,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
             clock,
             phrases,
             player,
-            editor,
+            editor:   PhraseEditorModel::from(&phrase),
             jack:     jack.clone(),
             size:     Measure::new(),
             cursor:   (0, 0),
@@ -79,20 +75,20 @@ impl Audio for SequencerTui {
     fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
         // Start profiling cycle
         let t0 = self.perf.get_t0();
-
         // Update transport clock
-        if ClockAudio(self).process(client, scope) == Control::Quit {
+        if ClockAudio(self)
+            .process(client, scope) == Control::Quit
+        {
             return Control::Quit
         }
-
         // Update MIDI sequencer
-        if PlayerAudio(
-            &mut self.player,
-            &mut self.note_buf,
-            &mut self.midi_buf,
-        ).process(client, scope) == Control::Quit {
+        if PlayerAudio(&mut self.player, &mut self.note_buf, &mut self.midi_buf)
+            .process(client, scope) == Control::Quit
+        {
             return Control::Quit
         }
+        // End profiling cycle
+        self.perf.update(t0, scope);
 
         // Update sequencer playhead indicator
         //self.now().set(0.);
@@ -105,37 +101,105 @@ impl Audio for SequencerTui {
                 //self.now().set(now);
             //}
         //}
-        // End profiling cycle
-        self.perf.update(t0, scope);
-
         Control::Continue
     }
 }
 
-render!(|self: SequencerTui|lay!([self.size, Tui::split_up(false, 1,
-    Tui::fill_xy(SequencerStatusBar::from(self)),
-    Tui::split_right(false, if self.size.w() > 60 { 20 } else if self.size.w() > 40 { 15 } else { 10 },
-        Tui::fixed_x(20, Tui::split_down(false, 4, col!([
-            PhraseSelector::play_phrase(&self.player),
-            PhraseSelector::next_phrase(&self.player),
-        ]), Tui::split_up(false, 2,
-            PhraseSelector::edit_phrase(&self.editor.phrase),
-            PhraseListView::from(self),
-        ))),
-        col!([
-            Tui::fixed_y(2, TransportView::from((
-                self,
-                self.player.play_phrase().as_ref().map(|(_,p)|p.as_ref().map(|p|p.read().unwrap().color)).flatten(),
-                if let SequencerFocus::Transport(_) = self.focus {
-                    true
-                } else {
-                    false
-                }
+render!(|self: SequencerTui|{
+
+    let content = lay!([self.size, Tui::split_up(false, 1,
+        Tui::fill_xy(SequencerStatusBar::from(self)),
+        Tui::split_right(false, if self.size.w() > 60 { 20 } else if self.size.w() > 40 { 15 } else { 10 },
+            Tui::fixed_x(20, Tui::split_down(false, 4, col!([
+                PhraseSelector::play_phrase(&self.player),
+                PhraseSelector::next_phrase(&self.player),
+            ]), Tui::split_up(false, 2,
+                PhraseSelector::edit_phrase(&self.editor.phrase.read().unwrap()),
+                PhraseListView::from(self),
             ))),
-            PhraseView::from(self)
-        ]),
-    )
-)]));
+            col!([
+                Tui::fixed_y(2, TransportView::from((
+                    self,
+                    self.player.play_phrase().as_ref().map(|(_,p)|p.as_ref().map(|p|p.read().unwrap().color)).flatten(),
+                    if let SequencerFocus::Transport(_) = self.focus {
+                        true
+                    } else {
+                        false
+                    }
+                ))),
+                PhraseView::from(self)
+            ]),
+        )
+    )]);
+
+    pub struct PhraseSelector {
+        pub(crate) title: &'static str,
+        pub(crate) name:  String,
+        pub(crate) color: ItemPalette,
+        pub(crate) time:  String,
+    }
+
+    // TODO: Display phrases always in order of appearance
+    render!(|self: PhraseSelector|Tui::fixed_y(2, col!([
+        lay!(move|add|{
+            add(&Tui::push_x(1, Tui::fg(TuiTheme::g(240), self.title)))?;
+            add(&Tui::bg(self.color.base.rgb, Tui::fill_x(Tui::inset_x(1, Tui::fill_x(Tui::at_e(
+                Tui::fg(self.color.lightest.rgb, &self.time)))))))?;
+            Ok(())
+        }),
+        Tui::bg(self.color.base.rgb,
+            Tui::fg(self.color.lightest.rgb,
+                Tui::bold(true, self.name.clone()))),
+    ])));
+
+    impl PhraseSelector {
+        // beats elapsed
+        pub fn play_phrase <T: HasPlayPhrase + HasClock> (state: &T) -> Self {
+            let (name, color) = if let Some((_, Some(phrase))) = state.play_phrase() {
+                let Phrase { ref name, color, .. } = *phrase.read().unwrap();
+                (name.clone(), color)
+            } else {
+                ("".to_string(), ItemPalette::from(TuiTheme::g(64)))
+            };
+            let time = if let Some(elapsed) = state.pulses_since_start_looped() {
+                format!("+{:>}", state.clock().timebase.format_beats_0(elapsed))
+            } else {
+                String::from("")
+            };
+            Self { title: "Now:", time, name, color, }
+        }
+        // beats until switchover
+        pub fn next_phrase <T: HasPlayPhrase> (state: &T) -> Self {
+            let (time, name, color) = if let Some((t, Some(phrase))) = state.next_phrase() {
+                let Phrase { ref name, color, .. } = *phrase.read().unwrap();
+                let time = {
+                    let target  = t.pulse.get();
+                    let current = state.clock().playhead.pulse.get();
+                    if target > current {
+                        let remaining = target - current;
+                        format!("-{:>}", state.clock().timebase.format_beats_0(remaining))
+                    } else {
+                        String::new()
+                    }
+                };
+                (time, name.clone(), color)
+            } else {
+                ("".into(), "".into(), TuiTheme::g(64).into())
+            };
+            Self { title: "Next:", time, name, color, }
+        }
+        pub fn edit_phrase (phrase: &Option<Arc<RwLock<Phrase>>>) -> Self {
+            let (time, name, color) = if let Some(phrase) = phrase {
+                let phrase = phrase.read().unwrap();
+                (format!("{}", phrase.length), phrase.name.clone(), phrase.color)
+            } else {
+                ("".to_string(), "".to_string(), ItemPalette::from(TuiTheme::g(64)))
+            };
+            Self { title: "Editing:", time, name, color }
+        }
+    }
+    content
+});
 
 impl HasClock for SequencerTui {
     fn clock (&self) -> &ClockModel {
@@ -266,20 +330,13 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
             _ => SequencerCommand::Focus(FocusCommand::Set(PhraseEditor)),
         }
 
-        // Esc: toggle between scrolling and editing
-        key!(Esc) =>
-            Editor(SetEditMode(match state.editor.edit_mode {
-                PhraseEditMode::Scroll => PhraseEditMode::Note,
-                PhraseEditMode::Note => PhraseEditMode::Scroll,
-            })),
-
         // Enqueue currently edited phrase
         key!(Char('q')) =>
             Enqueue(Some(state.phrases.phrases[state.phrases.phrase.load(Ordering::Relaxed)].clone())),
 
         // E: Toggle between editing currently playing or other phrase
         key!(Char('e')) => if let Some((_, Some(playing_phrase))) = state.player.play_phrase() {
-            let editing_phrase  = state.editor.phrase.as_ref().map(|p|p.read().unwrap().clone());
+            let editing_phrase  = state.editor.phrase.read().unwrap().map(|p|p.read().unwrap().clone());
             let selected_phrase = state.phrases.phrase().clone();
             if Some(selected_phrase.read().unwrap().clone()) != editing_phrase {
                 Editor(Show(Some(selected_phrase)))

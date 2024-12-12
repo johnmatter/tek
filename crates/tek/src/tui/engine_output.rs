@@ -1,19 +1,6 @@
 use crate::*;
 use ratatui::buffer::Cell;
 
-/// Every struct that has [Content]<[Tui]> is a renderable [Render]<[Tui]>.
-//impl<C: Content<Tui>> Render<Tui> for C {
-    //fn min_size (&self, to: [u16;2]) -> Perhaps<E::Size> {
-        //self.content().min_size(to)
-    //}
-    //fn render (&self, to: &mut TuiOutput) -> Usually<()> {
-        //match self.min_size(to.area().wh().into())? {
-            //Some(wh) => to.render_in(to.area().clip(wh).into(), &self.content()),
-            //None => Ok(())
-        //}
-    //}
-//}
-
 pub struct TuiOutput {
     pub buffer: Buffer,
     pub area:   [u16;4]
@@ -86,22 +73,6 @@ impl TuiOutput {
     }
 }
 
-//impl Area<u16> for Rect {
-    //fn x (&self) -> u16 { self.x }
-    //fn y (&self) -> u16 { self.y }
-    //fn w (&self) -> u16 { self.width }
-    //fn h (&self) -> u16 { self.height }
-//}
-
-pub fn half_block (lower: bool, upper: bool) -> Option<char> {
-    match (lower, upper) {
-        (true, true)  => Some('█'),
-        (true, false) => Some('▄'),
-        (false, true) => Some('▀'),
-        _ => None
-    }
-}
-
 #[derive(Default)]
 pub struct BigBuffer {
     pub width:   usize,
@@ -126,6 +97,12 @@ impl BigBuffer {
     }
 }
 
+impl From<(usize, usize)> for BigBuffer { // cuteness overload
+    fn from ((width, height): (usize, usize)) -> Self {
+        Self::new(width, height)
+    }
+}
+
 pub fn buffer_update (buf: &mut Buffer, area: [u16;4], callback: &impl Fn(&mut Cell, u16, u16)) {
     for row in 0..area.h() {
         let y = area.y() + row;
@@ -135,6 +112,22 @@ pub fn buffer_update (buf: &mut Buffer, area: [u16;4], callback: &impl Fn(&mut C
                 callback(buf.get_mut(x, y), col, row);
             }
         }
+    }
+}
+
+//impl Area<u16> for Rect {
+    //fn x (&self) -> u16 { self.x }
+    //fn y (&self) -> u16 { self.y }
+    //fn w (&self) -> u16 { self.width }
+    //fn h (&self) -> u16 { self.height }
+//}
+
+pub fn half_block (lower: bool, upper: bool) -> Option<char> {
+    match (lower, upper) {
+        (true, true)  => Some('█'),
+        (true, false) => Some('▄'),
+        (false, true) => Some('▀'),
+        _ => None
     }
 }
 

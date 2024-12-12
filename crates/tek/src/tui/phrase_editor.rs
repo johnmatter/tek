@@ -9,15 +9,15 @@ pub trait HasEditor {
 /// Contains state for viewing and editing a phrase
 pub struct PhraseEditorModel {
     /// Phrase being played
-    pub(crate) phrase:     Option<Arc<RwLock<Phrase>>>,
+    pub(crate) phrase:     Arc<RwLock<Option<Arc<RwLock<Phrase>>>>>,
+    /// Renders the phrase
     pub(crate) view_mode:  Box<dyn PhraseViewMode>,
-    pub(crate) edit_mode:  PhraseEditMode,
     // Lowest note displayed
     pub(crate) note_lo:    AtomicUsize,
     /// Note coordinate of cursor
     pub(crate) note_point: AtomicUsize,
     /// Length of note that will be inserted, in pulses
-    pub(crate) note_len:   usize,
+    pub(crate) note_len:   Arc<AtomicUsize>,
     /// Notes currently held at input
     pub(crate) notes_in:   Arc<RwLock<[bool; 128]>>,
     /// Notes currently held at output
@@ -32,32 +32,18 @@ pub struct PhraseEditorModel {
     pub(crate) size:       Measure<Tui>,
 }
 
-#[derive(Copy, Clone, Debug)]
-pub enum PhraseEditMode {
-    Note,
-    Scroll,
+impl From<&Arc<RwLock<Phrase>>> for PhraseEditorModel {
+    fn from (phrase: &Arc<RwLock<Phrase>>) -> Self {
+        Self::from(Some(phrase.clone()))
+    }
 }
 
-pub trait PhraseViewMode: Debug + Send + Sync {
-    fn show (&mut self, phrase: Option<&Phrase>, note_len: usize);
-    fn time_zoom (&self) -> Option<usize>;
-    fn set_time_zoom (&mut self, time_zoom: Option<usize>);
-    fn buffer_width (&self, phrase: &Phrase) -> usize;
-    fn buffer_height (&self, phrase: &Phrase) -> usize;
-    fn render_keys (&self,
-        to: &mut TuiOutput, color: Color, point: Option<usize>, range: (usize, usize));
-    fn render_notes (&self,
-        to: &mut TuiOutput, time_start: usize, note_hi: usize);
-    fn render_cursor (
-        &self,
-        to: &mut TuiOutput,
-        time_point: usize,
-        time_start: usize,
-        note_point: usize,
-        note_len:   usize,
-        note_hi:    usize,
-        note_lo:    usize,
-    );
+impl From<Option<Arc<RwLock<Phrase>>>> for PhraseEditorModel {
+    fn from (phrase: Option<Arc<RwLock<Phrase>>>) -> Self {
+        let model = Self::default();
+        *model.phrase.write().unwrap() = phrase;
+        model
+    }
 }
 
 impl std::fmt::Debug for PhraseEditorModel {
@@ -77,21 +63,23 @@ impl std::fmt::Debug for PhraseEditorModel {
 
 impl Default for PhraseEditorModel {
     fn default () -> Self {
+        let phrase = Arc::new(RwLock::new(None));
         Self {
-            phrase:     None,
-            note_len:   24,
-            notes_in:   RwLock::new([false;128]).into(),
-            notes_out:  RwLock::new([false;128]).into(),
-            now:        Pulse::default().into(),
             size:       Measure::new(),
-            edit_mode:  PhraseEditMode::Scroll,
-            note_lo:    0.into(),
-            note_point: 0.into(),
+            phrase:     phrase.clone(),
+            now:        Pulse::default().into(),
             time_start: 0.into(),
             time_point: 0.into(),
+            note_lo:    0.into(),
+            note_point: 0.into(),
+            note_len:   Arc::from(AtomicUsize::from(24)),
+            notes_in:   RwLock::new([false;128]).into(),
+            notes_out:  RwLock::new([false;128]).into(),
             view_mode:  Box::new(PianoHorizontal {
+                phrase,
                 buffer:    Default::default(),
-                time_zoom: Some(24),
+                time_zoom: 24,
+                time_lock: true,
                 note_zoom: PhraseViewNoteZoom::N(1)
             }),
         }
@@ -101,17 +89,18 @@ impl Default for PhraseEditorModel {
 impl PhraseEditorModel {
     /// Put note at current position
     pub fn put_note (&mut self) {
-        if let Some(phrase) = &self.phrase {
+        if let Some(phrase) = *self.phrase.read().unwrap() {
+            let note_len = self.note_len.load(Ordering::Relaxed);
             let time = self.time_point.load(Ordering::Relaxed);
             let note = self.note_point.load(Ordering::Relaxed);
             let mut phrase = phrase.write().unwrap();
             let key: u7 = u7::from(note as u8);
             let vel: u7 = 100.into();
             let start = time;
-            let end   = (start + self.note_len) % phrase.length;
+            let end   = (start + note_len) % phrase.length;
             phrase.notes[time].push(MidiMessage::NoteOn { key, vel });
             phrase.notes[end].push(MidiMessage::NoteOff { key, vel });
-            self.view_mode.show(Some(&phrase), self.note_len);
+            self.view_mode.show(Some(&phrase), note_len);
         }
     }
     /// Move time cursor forward by current note length
@@ -134,119 +123,14 @@ impl PhraseEditorModel {
     }
 }
 
-#[derive(Clone, Debug)]
-pub enum PhraseCommand {
-    // TODO: 1-9 seek markers that by default start every 8th of the phrase
-    AppendNote,
-    PutNote,
-    SetNoteCursor(usize),
-    SetNoteLength(usize),
-    SetNoteScroll(usize),
-    SetTimeCursor(usize),
-    SetTimeScroll(usize),
-    SetTimeZoom(Option<usize>),
-    Show(Option<Arc<RwLock<Phrase>>>),
-    SetEditMode(PhraseEditMode),
-    ToggleDirection,
-}
-
-impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
-    fn input_to_command (state: &PhraseEditorModel, from: &TuiInput) -> Option<Self> {
-        use PhraseCommand::*;
-        use KeyCode::{Char, Esc, Up, Down, PageUp, PageDown, Left, Right};
-        let note_lo    = state.note_lo.load(Ordering::Relaxed);
-        let note_point = state.note_point.load(Ordering::Relaxed);
-        let time_start = state.time_start.load(Ordering::Relaxed);
-        let time_point = state.time_point.load(Ordering::Relaxed);
-        let time_zoom  = state.view_mode.time_zoom();
-        let length     = state.phrase.as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
-        let note_len   = state.note_len;
-        Some(match from.event() {
-            key!(Char('`')) => ToggleDirection,
-            key!(Esc)       => SetEditMode(PhraseEditMode::Scroll),
-            key!(Char('z')) => SetTimeZoom(None),
-            key!(Char('-')) => SetTimeZoom(time_zoom.map(next_note_length)),
-            key!(Char('_')) => SetTimeZoom(time_zoom.map(next_note_length)),
-            key!(Char('=')) => SetTimeZoom(time_zoom.map(prev_note_length)),
-            key!(Char('+')) => SetTimeZoom(time_zoom.map(prev_note_length)),
-            key!(Char('a')) => AppendNote,
-            key!(Char('s')) => PutNote,
-            // TODO: no triplet/dotted
-            key!(Char(',')) => SetNoteLength(prev_note_length(state.note_len)),
-            key!(Char('.')) => SetNoteLength(next_note_length(state.note_len)),
-            // TODO: with triplet/dotted
-            key!(Char('<')) => SetNoteLength(prev_note_length(state.note_len)),
-            key!(Char('>')) => SetNoteLength(next_note_length(state.note_len)),
-            // TODO: '/' set triplet, '?' set dotted
-            _ => match state.edit_mode {
-                PhraseEditMode::Scroll => match from.event() {
-                    key!(Char('e')) => SetEditMode(PhraseEditMode::Note),
-
-                    key!(Up)        => SetNoteScroll(note_lo + 1),
-                    key!(Down)      => SetNoteScroll(note_lo.saturating_sub(1)),
-                    key!(PageUp)    => SetNoteScroll(note_lo + 3),
-                    key!(PageDown)  => SetNoteScroll(note_lo.saturating_sub(3)),
-
-                    key!(Left)        => SetTimeScroll(time_start.saturating_sub(note_len)),
-                    key!(Right)       => SetTimeScroll(time_start + note_len),
-                    key!(Shift-Left)  => SetTimeScroll(time_point.saturating_sub(time_zoom.unwrap())),
-                    key!(Shift-Right) => SetTimeScroll((time_point + time_zoom.unwrap()) % length),
-                    _ => return None
-                },
-                PhraseEditMode::Note => match from.event() {
-                    key!(Char('e'))      => SetEditMode(PhraseEditMode::Scroll),
-
-                    key!(Up)             => SetNoteCursor(note_point + 1),
-                    key!(Down)           => SetNoteCursor(note_point.saturating_sub(1)),
-                    key!(PageUp)         => SetNoteCursor(note_point + 3),
-                    key!(PageDown)       => SetNoteCursor(note_point.saturating_sub(3)),
-
-                    key!(Shift-Up)       => SetNoteScroll(note_lo + 1),
-                    key!(Shift-Down)     => SetNoteScroll(note_lo.saturating_sub(1)),
-                    key!(Shift-PageUp)   => SetNoteScroll(note_point + 3),
-                    key!(Shift-PageDown) => SetNoteScroll(note_point.saturating_sub(3)),
-
-                    key!(Left)        => SetTimeCursor(time_point.saturating_sub(note_len)),
-                    key!(Right)       => SetTimeCursor((time_point + note_len) % length),
-
-                    key!(Shift-Left)  => SetTimeCursor(time_point.saturating_sub(time_zoom.unwrap())),
-                    key!(Shift-Right) => SetTimeCursor((time_point + time_zoom.unwrap()) % length),
-
-                    _ => return None
-                },
-            }
-        })
-    }
-}
-
-impl Command<PhraseEditorModel> for PhraseCommand {
-    fn execute (self, state: &mut PhraseEditorModel) -> Perhaps<Self> {
-        use PhraseCommand::*;
-        match self {
-            Show(phrase)        => { state.show_phrase(phrase); },
-            SetEditMode(mode)   => { state.edit_mode = mode; }
-            PutNote             => { state.put_note(); },
-            AppendNote          => { state.put_note();
-                                     state.time_cursor_advance(); },
-            SetTimeZoom(zoom)   => { state.view_mode.set_time_zoom(zoom);
-                                     state.show_phrase(state.phrase.clone()); },
-            SetTimeScroll(time) => { state.time_start.store(time, Ordering::Relaxed); },
-            SetTimeCursor(time) => { state.time_point.store(time, Ordering::Relaxed); },
-            SetNoteLength(time) => { state.note_len = time; },
-            SetNoteScroll(note) => { state.note_lo.store(note, Ordering::Relaxed); },
-            SetNoteCursor(note) => {
-                let note  = 127.min(note);
-                let start = state.note_lo.load(Ordering::Relaxed);
-                state.note_point.store(note, Ordering::Relaxed);
-                if note < start {
-                    state.note_lo.store(note, Ordering::Relaxed);
-                }
-            },
-
-            _ => todo!("{:?}", self)
-        }
-        Ok(None)
-    }
+pub trait PhraseViewMode: Debug + Send + Sync {
+    fn time_zoom (&self) -> usize;
+    fn set_time_zoom (&mut self, time_zoom: usize);
+    fn time_zoom_lock (&self) -> bool;
+    fn set_time_zoom_lock (&mut self, time_zoom: bool);
+    fn buffer_size (&self, phrase: &Phrase) -> (usize, usize);
+    fn redraw (&mut self);
+    fn phrase (&self) -> &Arc<RwLock<Option<Arc<RwLock<Phrase>>>>>;
 }
 
 pub struct PhraseView<'a> {
@@ -255,7 +139,7 @@ pub struct PhraseView<'a> {
     time_start: usize,
     time_point: usize,
     note_len:   usize,
-    phrase:     &'a Option<Arc<RwLock<Phrase>>>,
+    phrase:     Arc<RwLock<Option<Arc<RwLock<Phrase>>>>>,
     view_mode:  &'a Box<dyn PhraseViewMode>,
     now:        &'a Arc<Pulse>,
     size:       &'a Measure<Tui>,
@@ -269,7 +153,7 @@ render!(|self: PhraseView<'a>|{
         .map(|p|p.read().unwrap().color.clone())
         .unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(64))));
     Tui::bg(bg, Tui::split_up(false, 2,
-        Tui::bg(fg.dark.rgb, lay!([
+        Tui::bg(fg.dark.rgb, col!([
             PhraseTimeline(&self, fg),
             PhraseViewStats(&self, fg),
         ])),
@@ -297,8 +181,8 @@ impl<'a, T: HasEditor> From<&'a T> for PhraseView<'a> {
             note_range: (note_lo, note_hi),
             time_start: editor.time_start.load(Ordering::Relaxed),
             time_point: editor.time_point.load(Ordering::Relaxed),
-            note_len:   editor.note_len,
-            phrase:     &editor.phrase,
+            note_len:   editor.note_len.load(Ordering::Relaxed),
+            phrase:     editor.phrase.clone(),
             view_mode:  &editor.view_mode,
             size:       &editor.size,
             now:        &editor.now,
@@ -363,3 +247,112 @@ render!(|self: PhraseCursor<'a>|Tui::fill_xy(render(|to: &mut TuiOutput|Ok(
         self.0.note_range.0,
     )
 ))));
+
+#[derive(Clone, Debug)]
+pub enum PhraseCommand {
+    // TODO: 1-9 seek markers that by default start every 8th of the phrase
+    AppendNote,
+    PutNote,
+    SetNoteCursor(usize),
+    SetNoteLength(usize),
+    SetNoteScroll(usize),
+    SetTimeCursor(usize),
+    SetTimeScroll(usize),
+    SetTimeZoom(usize),
+    SetTimeZoomLock(bool),
+    Show(Option<Arc<RwLock<Phrase>>>),
+    ToggleDirection,
+}
+
+impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
+    fn input_to_command (state: &PhraseEditorModel, from: &TuiInput) -> Option<Self> {
+        use PhraseCommand::*;
+        use KeyCode::{Char, Esc, Up, Down, PageUp, PageDown, Left, Right};
+        let note_lo    = state.note_lo.load(Ordering::Relaxed);
+        let note_point = state.note_point.load(Ordering::Relaxed);
+        let time_start = state.time_start.load(Ordering::Relaxed);
+        let time_point = state.time_point.load(Ordering::Relaxed);
+        let time_zoom  = state.view_mode.time_zoom();
+        let length     = state.phrase.read().unwrap().map(|p|p.read().unwrap().length).unwrap_or(1);
+        let note_len   = state.note_len.load(Ordering::Relaxed);
+        Some(match from.event() {
+            key!(Char('`')) => ToggleDirection,
+            key!(Char('z')) => SetTimeZoomLock(!state.view_mode.time_zoom_lock()),
+            key!(Char('-')) => SetTimeZoom(next_note_length(time_zoom)),
+            key!(Char('_')) => SetTimeZoom(next_note_length(time_zoom)),
+            key!(Char('=')) => SetTimeZoom(prev_note_length(time_zoom)),
+            key!(Char('+')) => SetTimeZoom(prev_note_length(time_zoom)),
+            key!(Char('a')) => AppendNote,
+            key!(Char('s')) => PutNote,
+            // TODO: no triplet/dotted
+            key!(Char(',')) => SetNoteLength(prev_note_length(note_len)),
+            key!(Char('.')) => SetNoteLength(next_note_length(note_len)),
+            // TODO: with triplet/dotted
+            key!(Char('<')) => SetNoteLength(prev_note_length(note_len)),
+            key!(Char('>')) => SetNoteLength(next_note_length(note_len)),
+            // TODO: '/' set triplet, '?' set dotted
+            _ => match from.event() {
+                key!(Up)          => SetNoteCursor(note_point + 1),
+                key!(Down)        => SetNoteCursor(note_point.saturating_sub(1)),
+                key!(PageUp)      => SetNoteCursor(note_point + 3),
+                key!(PageDown)    => SetNoteCursor(note_point.saturating_sub(3)),
+                key!(Left)        => SetTimeCursor(time_point.saturating_sub(note_len)),
+                key!(Right)       => SetTimeCursor((time_point + note_len) % length),
+                key!(Shift-Left)  => SetTimeCursor(time_point.saturating_sub(time_zoom)),
+                key!(Shift-Right) => SetTimeCursor((time_point + time_zoom) % length),
+
+                key!(Ctrl-Up)       => SetNoteScroll(note_lo + 1),
+                key!(Ctrl-Down)     => SetNoteScroll(note_lo.saturating_sub(1)),
+                key!(Ctrl-PageUp)   => SetNoteScroll(note_point + 3),
+                key!(Ctrl-PageDown) => SetNoteScroll(note_point.saturating_sub(3)),
+                key!(Ctrl-Left)     => SetTimeScroll(time_start.saturating_sub(note_len)),
+                key!(Ctrl-Right)    => SetTimeScroll(time_start + note_len),
+
+
+
+                _ => return None
+            },
+        })
+    }
+}
+
+impl Command<PhraseEditorModel> for PhraseCommand {
+    fn execute (self, state: &mut PhraseEditorModel) -> Perhaps<Self> {
+        use PhraseCommand::*;
+        match self {
+            Show(phrase) => {
+                state.show_phrase(phrase);
+            },
+            PutNote => {
+                state.put_note();
+            },
+            AppendNote => {
+                state.put_note();
+                state.time_cursor_advance();
+            },
+            SetTimeZoom(zoom) => {
+                state.view_mode.set_time_zoom(zoom);
+                state.show_phrase(state.phrase.clone());
+            },
+            SetTimeZoomLock(lock) => {
+                state.view_mode.set_zoom_lock(lock);
+                state.show_phrase(state.phrase.clone());
+            },
+            SetTimeScroll(time) => { state.time_start.store(time, Ordering::Relaxed); },
+            SetTimeCursor(time) => { state.time_point.store(time, Ordering::Relaxed); },
+            SetNoteLength(time) => { state.note_len.store(time, Ordering::Relaxed); },
+            SetNoteScroll(note) => { state.note_lo.store(note, Ordering::Relaxed); },
+            SetNoteCursor(note) => {
+                let note  = 127.min(note);
+                let start = state.note_lo.load(Ordering::Relaxed);
+                state.note_point.store(note, Ordering::Relaxed);
+                if note < start {
+                    state.note_lo.store(note, Ordering::Relaxed);
+                }
+            },
+
+            _ => todo!("{:?}", self)
+        }
+        Ok(None)
+    }
+}

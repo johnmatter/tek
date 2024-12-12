@@ -71,10 +71,7 @@ impl From<&SequencerTui> for SequencerStatusBar {
                 //PhrasePlay           => " TO PLAY ",
                 //PhraseNext           => " UP NEXT ",
                 PhraseList           => " PHRASES ",
-                PhraseEditor         => match state.editor.edit_mode {
-                    PhraseEditMode::Note   => " EDIT MIDI ",
-                    PhraseEditMode::Scroll => " VIEW MIDI ",
-                },
+                PhraseEditor         => " EDIT MIDI ",
             },
             help: match state.focused() {
                 Transport(PlayPause) => &[
@@ -101,14 +98,10 @@ impl From<&SequencerTui> for SequencerStatusBar {
                     ("", "⏎",  " play"),
                     ("", "e",  " edit"),
                 ],
-                PhraseEditor => match state.editor.edit_mode {
-                    PhraseEditMode::Note   => &[
-                        ("", "✣", " cursor"),
-                    ],
-                    PhraseEditMode::Scroll => &[
-                        ("", "✣", " scroll"),
-                    ],
-                },
+                PhraseEditor => &[
+                    ("", "✣", " cursor"),
+                    ("", "Ctrl-✣", " scroll"),
+                ],
                 _ => default_help,
             }
         }
