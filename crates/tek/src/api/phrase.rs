@@ -5,6 +5,10 @@ pub trait HasPhrases {
     fn phrases_mut (&mut self) -> &mut Vec<Arc<RwLock<Phrase>>>;
 }
 
+pub trait HasPhrase {
+    fn phrase (&self) -> &Arc<RwLock<Phrase>>;
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum PhrasePoolCommand {
     Add(usize, Phrase),

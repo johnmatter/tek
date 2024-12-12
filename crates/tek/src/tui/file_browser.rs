@@ -1,7 +1,7 @@
 use crate::*;
 use KeyCode::{Up, Down, Right, Left, Enter, Esc, Char, Backspace};
 use FileBrowserCommand::*;
-use super::phrase_list::PhrasesMode::{Import, Export};
+use super::phrase_list::PhraseListMode::{Import, Export};
 
 /// Browses for phrase to import/export
 #[derive(Debug, Clone)]
@@ -121,12 +121,12 @@ impl Command<PhraseListModel> for FileBrowserCommand {
                 },
                 _ => todo!(),
             },
-            Some(PhrasesMode::Export(index, ref mut browser)) => match self {
+            Some(PhraseListMode::Export(index, ref mut browser)) => match self {
                 Cancel => {
                     *mode = None;
                 },
                 Chdir(cwd) => {
-                    *mode = Some(PhrasesMode::Export(*index, FileBrowser::new(Some(cwd))?));
+                    *mode = Some(PhraseListMode::Export(*index, FileBrowser::new(Some(cwd))?));
                 },
                 Select(index) => {
                     browser.index = index;
@@ -141,7 +141,7 @@ impl Command<PhraseListModel> for FileBrowserCommand {
 
 impl InputToCommand<Tui, PhraseListModel> for FileBrowserCommand {
     fn input_to_command (state: &PhraseListModel, from: &TuiInput) -> Option<Self> {
-        if let Some(PhrasesMode::Import(_index, browser)) = state.phrases_mode() {
+        if let Some(PhraseListMode::Import(_index, browser)) = state.phrases_mode() {
             Some(match from.event() {
                 key!(Up)    => Select(
                     browser.index.overflowing_sub(1).0.min(browser.len().saturating_sub(1))
@@ -157,7 +157,7 @@ impl InputToCommand<Tui, PhraseListModel> for FileBrowserCommand {
                 key!(Esc)       => Self::Cancel,
                 _ => return None
             })
-        } else if let Some(PhrasesMode::Export(_index, browser)) = state.phrases_mode() {
+        } else if let Some(PhraseListMode::Export(_index, browser)) = state.phrases_mode() {
             Some(match from.event() {
                 key!(Up)    => Select(browser.index.overflowing_sub(1).0.min(browser.len())),
                 key!(Down)  => Select(browser.index.saturating_add(1) % browser.len()),
@@ -177,7 +177,7 @@ impl InputToCommand<Tui, PhraseListModel> for FileBrowserCommand {
 
 impl InputToCommand<Tui, PhraseListModel> for PhraseLengthCommand {
     fn input_to_command (state: &PhraseListModel, from: &TuiInput) -> Option<Self> {
-        if let Some(PhrasesMode::Length(_, length, _)) = state.phrases_mode() {
+        if let Some(PhraseListMode::Length(_, length, _)) = state.phrases_mode() {
             Some(match from.event() {
                 key!(Up)    => Self::Inc,
                 key!(Down)  => Self::Dec,

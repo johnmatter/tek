@@ -148,7 +148,7 @@ impl HasPhraseList for SequencerTui {
     fn phrases_entered (&self) -> bool {
         true
     }
-    fn phrases_mode (&self) -> &Option<PhrasesMode> {
+    fn phrases_mode (&self) -> &Option<PhraseListMode> {
         &self.phrases.mode
     }
     fn phrase_index (&self) -> usize {

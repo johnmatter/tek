@@ -1,5 +1,5 @@
 use crate::*;
-use super::phrase_list::{PhraseListModel, PhrasesMode};
+use super::phrase_list::{PhraseListModel, PhraseListMode};
 use PhraseLengthFocus::*;
 use PhraseLengthCommand::*;
 
@@ -75,13 +75,13 @@ render!(|self: PhraseLength|{
     let ticks = ||self.ticks_string();
     row!(move|add|match self.focus {
         None =>
-            add(&row!([" ", bars(), "B", beats(), "b", ticks(), "T"])),
+            add(&row!([" ", bars(), ".", beats(), ".", ticks()])),
         Some(PhraseLengthFocus::Bar) =>
-            add(&row!(["[", bars(), "]", beats(), "b", ticks(), "T"])),
+            add(&row!(["[", bars(), "]", beats(), ".", ticks()])),
         Some(PhraseLengthFocus::Beat) =>
-            add(&row!([" ", bars(), "[", beats(), "]", ticks(), "T"])),
+            add(&row!([" ", bars(), "[", beats(), "]", ticks()])),
         Some(PhraseLengthFocus::Tick) =>
-            add(&row!([" ", bars(), "B", beats(), "[", ticks(), "]"])),
+            add(&row!([" ", bars(), ".", beats(), "[", ticks()])),
     })
 });
 
@@ -99,7 +99,7 @@ pub enum PhraseLengthCommand {
 impl Command<PhraseListModel> for PhraseLengthCommand {
     fn execute (self, state: &mut PhraseListModel) -> Perhaps<Self> {
         match state.phrases_mode_mut().clone() {
-            Some(PhrasesMode::Length(phrase, ref mut length, ref mut focus)) => match self {
+            Some(PhraseListMode::Length(phrase, ref mut length, ref mut focus)) => match self {
                 Cancel => { *state.phrases_mode_mut() = None; },
                 Prev => { focus.prev() },
                 Next => { focus.next() },

@@ -168,6 +168,21 @@ impl HasPhrases for ArrangerTui {
     }
 }
 
+impl HasPhraseList for ArrangerTui {
+    fn phrases_focused (&self) -> bool {
+        self.focused() == ArrangerFocus::Phrases
+    }
+    fn phrases_entered (&self) -> bool {
+        self.entered() && self.phrases_focused()
+    }
+    fn phrases_mode (&self) -> &Option<PhraseListMode> {
+        &self.phrases.mode
+    }
+    fn phrase_index (&self) -> usize {
+        self.phrases.phrase.load(Ordering::Relaxed)
+    }
+}
+
 impl HasEditor for ArrangerTui {
     fn editor (&self) -> &PhraseEditorModel {
         &self.editor

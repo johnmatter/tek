@@ -1,6 +1,5 @@
 use super::*;
 use crate::{
-    *,
     api::PhrasePoolCommand as Pool,
     tui::{
         phrase_rename::PhraseRenameCommand as Rename,
@@ -16,9 +15,22 @@ pub struct PhraseListModel {
     /// Selected phrase
     pub(crate) phrase:  AtomicUsize,
     /// Scroll offset
-    pub(crate) scroll:  usize,
+    pub scroll:         usize,
     /// Mode switch
-    pub(crate) mode:    Option<PhrasesMode>,
+    pub(crate) mode:    Option<PhraseListMode>,
+}
+
+/// Modes for phrase pool
+#[derive(Debug, Clone)]
+pub enum PhraseListMode {
+    /// Renaming a pattern
+    Rename(usize, String),
+    /// Editing the length of a pattern
+    Length(usize, usize, PhraseLengthFocus),
+    /// Load phrase from disk
+    Import(usize, FileBrowser),
+    /// Save phrase to disk
+    Export(usize, FileBrowser),
 }
 
 impl Default for PhraseListModel {
@@ -42,47 +54,19 @@ impl PhraseListModel {
     pub(crate) fn set_phrase_index (&self, value: usize) {
         self.phrase.store(value, Ordering::Relaxed);
     }
-    pub(crate) fn phrases_mode (&self) -> &Option<PhrasesMode> {
+    pub(crate) fn phrases_mode (&self) -> &Option<PhraseListMode> {
         &self.mode
     }
-    pub(crate) fn phrases_mode_mut (&mut self) -> &mut Option<PhrasesMode> {
+    pub(crate) fn phrases_mode_mut (&mut self) -> &mut Option<PhraseListMode> {
         &mut self.mode
     }
-}
-
-/// Modes for phrase pool
-#[derive(Debug, Clone)]
-pub enum PhrasesMode {
-    /// Renaming a pattern
-    Rename(usize, String),
-    /// Editing the length of a pattern
-    Length(usize, usize, PhraseLengthFocus),
-    /// Load phrase from disk
-    Import(usize, FileBrowser),
-    /// Save phrase to disk
-    Export(usize, FileBrowser),
 }
 
 pub trait HasPhraseList: HasPhrases {
     fn phrases_focused (&self) -> bool;
     fn phrases_entered (&self) -> bool;
-    fn phrases_mode (&self) -> &Option<PhrasesMode>;
+    fn phrases_mode (&self) -> &Option<PhraseListMode>;
     fn phrase_index (&self) -> usize;
-}
-
-impl HasPhraseList for ArrangerTui {
-    fn phrases_focused (&self) -> bool {
-        self.focused() == ArrangerFocus::Phrases
-    }
-    fn phrases_entered (&self) -> bool {
-        self.entered() && self.phrases_focused()
-    }
-    fn phrases_mode (&self) -> &Option<PhrasesMode> {
-        &self.phrases.mode
-    }
-    fn phrase_index (&self) -> usize {
-        self.phrases.phrase.load(Ordering::Relaxed)
-    }
 }
 
 pub struct PhraseListView<'a> {
@@ -91,7 +75,7 @@ pub struct PhraseListView<'a> {
     pub(crate) entered: bool,
     pub(crate) phrases: &'a Vec<Arc<RwLock<Phrase>>>,
     pub(crate) index:   usize,
-    pub(crate) mode:    &'a Option<PhrasesMode>
+    pub(crate) mode:    &'a Option<PhraseListMode>
 }
 
 impl<'a, T: HasPhraseList> From<&'a T> for PhraseListView<'a> {
@@ -117,13 +101,13 @@ render!(|self: PhraseListView<'a>|{
     Tui::bg(bg, lay!(move|add|{
         //add(&Lozenge(Style::default().bg(border_bg).fg(border_color)))?;
         add(&Tui::inset_xy(0, 1, Tui::fill_xy(col!(move|add|match mode {
-            Some(PhrasesMode::Import(_, ref file_picker)) => add(file_picker),
-            Some(PhrasesMode::Export(_, ref file_picker)) => add(file_picker),
+            Some(PhraseListMode::Import(_, ref file_picker)) => add(file_picker),
+            Some(PhraseListMode::Export(_, ref file_picker)) => add(file_picker),
             _ => Ok(for (i, phrase) in phrases.iter().enumerate() {
                 add(&lay!(|add|{
                     let Phrase { ref name, color, length, .. } = *phrase.read().unwrap();
                     let mut length = PhraseLength::new(length, None);
-                    if let Some(PhrasesMode::Length(phrase, new_length, focus)) = mode {
+                    if let Some(PhraseListMode::Length(phrase, new_length, focus)) = mode {
                         if *focused && i == *phrase {
                             length.pulses = *new_length;
                             length.focus  = Some(*focus);
@@ -136,7 +120,7 @@ render!(|self: PhraseListView<'a>|{
                         })),
                         Tui::bold(true, {
                             let mut row2 = format!(" {name}");
-                            if let Some(PhrasesMode::Rename(phrase, _)) = mode {
+                            if let Some(PhraseListMode::Rename(phrase, _)) = mode {
                                 if *focused && i == *phrase {
                                     row2 = format!("{row2}▄"); 
                                 }
@@ -175,7 +159,7 @@ impl Command<PhraseListModel> for PhrasesCommand {
                 PhraseRenameCommand::Begin => {
                     let length = state.phrases()[state.phrase_index()].read().unwrap().length;
                     *state.phrases_mode_mut() = Some(
-                        PhrasesMode::Length(state.phrase_index(), length, PhraseLengthFocus::Bar)
+                        PhraseListMode::Length(state.phrase_index(), length, PhraseLengthFocus::Bar)
                     );
                     None
                 },
@@ -185,7 +169,7 @@ impl Command<PhraseListModel> for PhrasesCommand {
                 PhraseLengthCommand::Begin => {
                     let name = state.phrases()[state.phrase_index()].read().unwrap().name.clone();
                     *state.phrases_mode_mut() = Some(
-                        PhrasesMode::Rename(state.phrase_index(), name)
+                        PhraseListMode::Rename(state.phrase_index(), name)
                     );
                     None
                 },
@@ -194,7 +178,7 @@ impl Command<PhraseListModel> for PhrasesCommand {
             Import(command) => match command {
                 FileBrowserCommand::Begin => {
                     *state.phrases_mode_mut() = Some(
-                        PhrasesMode::Import(state.phrase_index(), FileBrowser::new(None)?)
+                        PhraseListMode::Import(state.phrase_index(), FileBrowser::new(None)?)
                     );
                     None
                 },
@@ -203,7 +187,7 @@ impl Command<PhraseListModel> for PhrasesCommand {
             Export(command) => match command {
                 FileBrowserCommand::Begin => {
                     *state.phrases_mode_mut() = Some(
-                        PhrasesMode::Export(state.phrase_index(), FileBrowser::new(None)?)
+                        PhraseListMode::Export(state.phrase_index(), FileBrowser::new(None)?)
                     );
                     None
                 },
@@ -229,10 +213,10 @@ impl HasPhrases for PhraseListModel {
 impl InputToCommand<Tui, PhraseListModel> for PhrasesCommand {
     fn input_to_command (state: &PhraseListModel, input: &TuiInput) -> Option<Self> {
         Some(match state.phrases_mode() {
-            Some(PhrasesMode::Rename(..)) => Self::Rename(Rename::input_to_command(state, input)?),
-            Some(PhrasesMode::Length(..)) => Self::Length(Length::input_to_command(state, input)?),
-            Some(PhrasesMode::Import(..)) => Self::Import(Browse::input_to_command(state, input)?),
-            Some(PhrasesMode::Export(..)) => Self::Export(Browse::input_to_command(state, input)?),
+            Some(PhraseListMode::Rename(..)) => Self::Rename(Rename::input_to_command(state, input)?),
+            Some(PhraseListMode::Length(..)) => Self::Length(Length::input_to_command(state, input)?),
+            Some(PhraseListMode::Import(..)) => Self::Import(Browse::input_to_command(state, input)?),
+            Some(PhraseListMode::Export(..)) => Self::Export(Browse::input_to_command(state, input)?),
             _ => to_phrases_command(state, input)?
         })
     }
