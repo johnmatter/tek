@@ -1,28 +1,42 @@
 use crate::*;
 use super::*;
+
+/// A phrase, rendered as a horizontal piano roll.
 pub struct PianoHorizontal {
-    pub(crate) phrase:    Arc<RwLock<Option<Arc<RwLock<Phrase>>>>>,
-    pub(crate) time_lock: bool,
-    pub(crate) time_zoom: usize,
-    pub(crate) note_zoom: PhraseViewNoteZoom,
-    pub(crate) note_len:  Arc<AtomicUsize>,
-    pub(crate) buffer:    BigBuffer,
-    pub(crate) focused:   bool,
+    phrase:    Arc<RwLock<Option<Arc<RwLock<Phrase>>>>>,
+    time_lock: bool,
+    time_zoom: Arc<AtomicUsize>,
+    note_len:  Arc<AtomicUsize>,
+    buffer:    BigBuffer,
+    /// Width and height of notes area at last render
+    size:      Measure<Tui>,
 }
-#[derive(Copy, Clone, Debug)]
-pub enum PhraseViewNoteZoom {
-    N(usize),
-    Half,
-    Octant,
+
+impl PianoHorizontal {
+    pub fn new (
+        phrase: &Arc<RwLock<Option<Arc<RwLock<Phrase>>>>>,
+        range:  &PhraseEditorRange,
+        point:  &PhraseEditorPoint,
+    ) -> Self {
+        Self {
+            phrase:    phrase.clone(),
+            buffer:    Default::default(),
+            time_lock: true,
+            time_zoom: range.time_zoom.clone(),
+            note_len:  point.note_len.clone(),
+            size:      Measure::new()
+        }
+    }
 }
+
 render!(|self: PianoHorizontal|{
-    let bg = if self.focused { TuiTheme::g(32) } else { Color::Reset };
+    let bg = TuiTheme::g(32);
     let fg = self.phrase().read().unwrap()
         .as_ref().map(|p|p.read().unwrap().color)
         .unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(64))));
-    Tui::bg(bg, Tui::split_up(false, 2,
+    Tui::bg(bg, Tui::split_down(false, 1,
         Tui::bg(fg.dark.rgb, PianoHorizontalTimeline {
-            start: "TIMELINE".into()
+            start: "|0".into()
         }),
         Split::right(false, 5, PianoHorizontalKeys {
             color:      ItemPalette::random(),
@@ -30,6 +44,7 @@ render!(|self: PianoHorizontal|{
             note_hi:    0,
             note_point: None
         }, lay!([
+            self.size,
             PianoHorizontalNotes {
                 source:     &self.buffer,
                 time_start: 0,
@@ -47,12 +62,14 @@ render!(|self: PianoHorizontal|{
         ])),
     ))
 });
+
 pub struct PianoHorizontalTimeline {
     start: String
 }
 render!(|self: PianoHorizontalTimeline|{
     Tui::fg(TuiTheme::g(224), Tui::push_x(5, self.start.as_str()))
 });
+
 pub struct PianoHorizontalKeys {
     color:      ItemPalette,
     note_lo:    usize,
@@ -89,6 +106,7 @@ render!(|self: PianoHorizontalKeys|render(|to|Ok({
         };
     }
 })));
+
 pub struct PianoHorizontalCursor {
     time_zoom:  usize,
     time_point: usize,
@@ -119,6 +137,7 @@ render!(|self: PianoHorizontalCursor|render(|to|Ok({
         }
     }
 })));
+
 pub struct PianoHorizontalNotes<'a> {
     source:     &'a BigBuffer,
     time_start: usize,
@@ -146,6 +165,7 @@ render!(|self: PianoHorizontalNotes<'a>|render(|to|Ok({
         }
     }
 })));
+
 impl PianoHorizontal {
     /// Draw the piano roll foreground using full blocks on note on and half blocks on legato: █▄ █▄ █▄
     fn draw_bg (buf: &mut BigBuffer, phrase: &Phrase, zoom: usize, note_len: usize) {
@@ -204,15 +224,16 @@ impl PianoHorizontal {
         }
     }
 }
+
 impl PhraseViewMode for PianoHorizontal {
     fn phrase (&self) -> &Arc<RwLock<Option<Arc<RwLock<Phrase>>>>> {
         &self.phrase
     }
     fn time_zoom (&self) -> usize {
-        self.time_zoom
+        self.time_zoom.load(Ordering::Relaxed)
     }
     fn set_time_zoom (&mut self, time_zoom: usize) {
-        self.time_zoom = time_zoom;
+        self.time_zoom.store(time_zoom, Ordering::Relaxed);
         self.redraw()
     }
     fn time_zoom_lock (&self) -> bool {
@@ -224,13 +245,7 @@ impl PhraseViewMode for PianoHorizontal {
     }
     /// Determine the required space to render the phrase.
     fn buffer_size (&self, phrase: &Phrase) -> (usize, usize) {
-        let width  = phrase.length / self.time_zoom();
-        let height = match self.note_zoom {
-            PhraseViewNoteZoom::Half => 64,
-            PhraseViewNoteZoom::N(n) => 128*n,
-            _ => unimplemented!()
-        };
-        (width, height)
+        (phrase.length / self.time_zoom(), 128)
     }
     fn redraw (&mut self) {
         let buffer = if let Some(phrase) = &*self.phrase().read().unwrap() {
@@ -246,11 +261,11 @@ impl PhraseViewMode for PianoHorizontal {
         self.buffer = buffer
     }
 }
+
 impl std::fmt::Debug for PianoHorizontal {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
         f.debug_struct("PianoHorizontal")
             .field("time_zoom", &self.time_zoom)
-            .field("note_zoom", &self.note_zoom)
             .field("buffer", &format!("{}x{}", self.buffer.width, self.buffer.height))
             .finish()
     }
@@ -287,3 +302,14 @@ impl std::fmt::Debug for PianoHorizontal {
             //}
         //}
     //}
+        // Update sequencer playhead indicator
+        //self.now().set(0.);
+        //if let Some((ref started_at, Some(ref playing))) = self.player.play_phrase {
+            //let phrase = phrase.read().unwrap();
+            //if *playing.read().unwrap() == *phrase {
+                //let pulse = self.current().pulse.get();
+                //let start = started_at.pulse.get();
+                //let now   = (pulse - start) % phrase.length as f64;
+                //self.now().set(now);
+            //}
+        //}
