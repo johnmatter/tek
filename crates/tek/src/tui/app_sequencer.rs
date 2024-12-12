@@ -22,14 +22,14 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
         phrases.phrase.store(1, Ordering::Relaxed);
 
         let mut player = PhrasePlayerModel::from(&clock);
-        player.play_phrase = Some((Moment::zero(&clock.timebase), Some(phrase)));
+        player.play_phrase = Some((Moment::zero(&clock.timebase), Some(phrase.clone())));
 
         Ok(Self {
+            jack:     jack.clone(),
             clock,
             phrases,
             player,
             editor:   PhraseEditorModel::from(&phrase),
-            jack:     jack.clone(),
             size:     Measure::new(),
             cursor:   (0, 0),
             entered:  false,
@@ -127,7 +127,7 @@ render!(|self: SequencerTui|{
                         false
                     }
                 ))),
-                PhraseView::from(self)
+                self.editor
             ]),
         )
     )]);
@@ -336,7 +336,9 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
 
         // E: Toggle between editing currently playing or other phrase
         key!(Char('e')) => if let Some((_, Some(playing_phrase))) = state.player.play_phrase() {
-            let editing_phrase  = state.editor.phrase.read().unwrap().map(|p|p.read().unwrap().clone());
+            let editing_phrase  = state.editor.phrase()
+                .read().unwrap().as_ref()
+                .map(|p|p.read().unwrap().clone());
             let selected_phrase = state.phrases.phrase().clone();
             if Some(selected_phrase.read().unwrap().clone()) != editing_phrase {
                 Editor(Show(Some(selected_phrase)))

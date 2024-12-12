@@ -143,7 +143,7 @@ render!(|self: ArrangerTui|{
                 false,
                 self.splits[1],
                 PhraseListView::from(self),
-                PhraseView::from(self),
+                &self.editor,
             )
         ])
     ])
