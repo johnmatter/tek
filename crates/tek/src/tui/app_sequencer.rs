@@ -64,6 +64,17 @@ pub struct SequencerTui {
     pub perf:     PerfModel,
 }
 
+/// Sections in the sequencer app that may be focused
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+pub enum SequencerFocus {
+    /// The transport (toolbar) is focused
+    Transport(TransportFocus),
+    /// The phrase list (pool) is focused
+    PhraseList,
+    /// The phrase editor (sequencer) is focused
+    PhraseEditor,
+}
+
 impl Audio for SequencerTui {
     fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
         // Start profiling cycle
@@ -178,17 +189,6 @@ impl HasFocus for SequencerTui {
     fn set_focused (&mut self, to: Self::Item) {
         self.focus = to
     }
-}
-
-/// Sections in the sequencer app that may be focused
-#[derive(Copy, Clone, PartialEq, Eq, Debug)]
-pub enum SequencerFocus {
-    /// The transport (toolbar) is focused
-    Transport(TransportFocus),
-    /// The phrase list (pool) is focused
-    PhraseList,
-    /// The phrase editor (sequencer) is focused
-    PhraseEditor,
 }
 
 impl Into<Option<TransportFocus>> for SequencerFocus {

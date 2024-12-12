@@ -9,6 +9,7 @@ mod engine_output; pub(crate) use engine_output::*;
 
 mod app_transport; pub(crate) use app_transport::*;
 mod app_sequencer; pub(crate) use app_sequencer::*;
+mod app_sampler;   pub(crate) use app_sampler::*;
 mod app_groovebox; pub(crate) use app_groovebox::*;
 mod app_arranger;  pub(crate) use app_arranger::*;
 

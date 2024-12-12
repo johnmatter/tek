@@ -1,79 +1,5 @@
 use crate::*;
-
-/// The sampler plugin plays sounds.
-pub struct SamplerView<E: Engine> {
-    _engine:     PhantomData<E>,
-    pub state:   Sampler,
-    pub cursor:  (usize, usize),
-    pub editing: Option<Arc<RwLock<Sample>>>,
-    pub buffer:  Vec<Vec<f32>>,
-    pub modal:   Arc<Mutex<Option<Box<dyn Exit + Send>>>>,
-}
-
-impl<E: Engine> SamplerView<E> {
-    pub fn new (
-        jack: &Arc<RwLock<JackClient>>,
-        name: &str,
-        mapped: Option<BTreeMap<u7, Arc<RwLock<Sample>>>>
-    ) -> Usually<JackDevice<E>> {
-        Jack::new(name)?
-            .midi_in("midi")
-            .audio_in("recL")
-            .audio_in("recR")
-            .audio_out("outL")
-            .audio_out("outR")
-            .run(|ports|Box::new(Self {
-                _engine:  Default::default(),
-                jack:     jack.clone(),
-                name:     name.into(),
-                cursor:   (0, 0),
-                editing:  None,
-                mapped:   mapped.unwrap_or_else(||BTreeMap::new()),
-                unmapped: vec![],
-                voices:   Arc::new(RwLock::new(vec![])),
-                ports,
-                buffer:   vec![vec![0.0;16384];2],
-                output_gain: 0.5,
-                modal:    Default::default()
-            }))
-    }
-    /// Immutable reference to sample at cursor.
-    pub fn sample (&self) -> Option<&Arc<RwLock<Sample>>> {
-        for (i, sample) in self.mapped.values().enumerate() {
-            if i == self.cursor.0 {
-                return Some(sample)
-            }
-        }
-        for (i, sample) in self.unmapped.iter().enumerate() {
-            if i + self.mapped.len() == self.cursor.0 {
-                return Some(sample)
-            }
-        }
-        None
-    }
-}
-
-/// A sound sample.
-#[derive(Default, Debug)]
-pub struct Sample {
-    pub name:     String,
-    pub start:    usize,
-    pub end:      usize,
-    pub channels: Vec<Vec<f32>>,
-    pub rate:     Option<usize>,
-}
-
-/// Load sample from WAV and assign to MIDI note.
-#[macro_export] macro_rules! sample {
-    ($note:expr, $name:expr, $src:expr) => {{
-        let (end, data) = read_sample_data($src)?;
-        (
-            u7::from_int_lossy($note).into(),
-            Sample::new($name, 0, end, data).into()
-        )
-    }};
-}
-
+use super::*;
 use std::fs::File;
 use symphonia::core::codecs::CODEC_TYPE_NULL;
 use symphonia::core::errors::Error;
@@ -81,6 +7,92 @@ use symphonia::core::io::MediaSourceStream;
 use symphonia::core::probe::Hint;
 use symphonia::core::audio::SampleBuffer;
 use symphonia::default::get_codecs;
+
+impl TryFrom<&Arc<RwLock<JackClient>>> for SamplerTui {
+    type Error = Box<dyn std::error::Error>;
+    fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
+        let midi_in = jack.read().unwrap().client().register_port("in", MidiIn::default())?;
+        let audio_outs = vec![
+            jack.read().unwrap().client().register_port("outL", AudioOut::default())?,
+            jack.read().unwrap().client().register_port("outR", AudioOut::default())?,
+        ];
+        Ok(Self {
+            focus:   SamplerFocus::_TODO,
+            cursor:  (0, 0),
+            editing: None,
+            modal:   Default::default(),
+            state: Sampler {
+                jack:        jack.clone(),
+                name:        "Sampler".into(),
+                mapped:      BTreeMap::new(),
+                unmapped:    vec![],
+                voices:      Arc::new(RwLock::new(vec![])),
+                buffer:      vec![vec![0.0;16384];2],
+                output_gain: 0.5,
+                midi_in,
+                audio_outs,
+            },
+        })
+    }
+}
+
+pub struct SamplerTui {
+    pub focus:   SamplerFocus,
+    pub state:   Sampler,
+    pub cursor:  (usize, usize),
+    pub editing: Option<Arc<RwLock<Sample>>>,
+    pub modal:   Arc<Mutex<Option<Box<dyn Exit + Send>>>>,
+}
+
+/// Sections that may be focused
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+pub enum SamplerFocus {
+    _TODO
+}
+
+render!(|self: SamplerTui|render(|to|{
+    let [x, y, _, height] = to.area();
+    let style = Style::default().gray();
+    let title = format!(" {} ({})", self.state.name, self.state.voices.read().unwrap().len());
+    to.blit(&title, x+1, y, Some(style.white().bold().not_dim()));
+    let mut width = title.len() + 2;
+    let mut y1 = 1;
+    let mut j = 0;
+    for (note, sample) in self.state.mapped.iter()
+        .map(|(note, sample)|(Some(note), sample))
+        .chain(self.state.unmapped.iter().map(|sample|(None, sample)))
+    {
+        if y1 >= height {
+            break
+        }
+        let active = j == self.cursor.0;
+        width = width.max(
+            draw_sample(to, x, y + y1, note, &*sample.read().unwrap(), active)?
+        );
+        y1 = y1 + 1;
+        j = j + 1;
+    }
+    let height = ((2 + y1) as u16).min(height);
+    //Ok(Some([x, y, (width as u16).min(to.area().w()), height]))
+    Ok(())
+}));
+
+impl SamplerTui {
+    /// Immutable reference to sample at cursor.
+    pub fn sample (&self) -> Option<&Arc<RwLock<Sample>>> {
+        for (i, sample) in self.state.mapped.values().enumerate() {
+            if i == self.cursor.0 {
+                return Some(sample)
+            }
+        }
+        for (i, sample) in self.state.unmapped.iter().enumerate() {
+            if i + self.state.mapped.len() == self.cursor.0 {
+                return Some(sample)
+            }
+        }
+        None
+    }
+}
 
 pub struct AddSampleModal {
     exited:  bool,
@@ -204,33 +216,49 @@ impl AddSampleModal {
     }
 }
 
-pub const KEYMAP_ADD_SAMPLE: &'static [KeyBinding<AddSampleModal>] = keymap!(AddSampleModal {
-    [Esc,   NONE, "sampler/add/close", "close help dialog",       |modal: &mut AddSampleModal|{
-        modal.exit();
-        Ok(true)
-    }],
-    [Up,    NONE, "sampler/add/prev",  "select previous entry",   |modal: &mut AddSampleModal|{
-        modal.prev();
-        Ok(true)
-    }],
-    [Down,  NONE, "sampler/add/next",  "select next entry",       |modal: &mut AddSampleModal|{
-        modal.next();
-        Ok(true)
-    }],
-    [Enter, NONE, "sampler/add/enter", "activate selected entry", |modal: &mut AddSampleModal|{
-        if modal.pick()? {
-            modal.exit();
+fn read_sample_data (_: &str) -> Usually<(usize, Vec<Vec<f32>>)> {
+    todo!();
+}
+
+impl Handle<Tui> for SamplerTui {
+    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
+        let cursor   = &mut self.cursor;
+        let unmapped = &mut self.state.unmapped;
+        let mapped   = &self.state.mapped;
+        let voices   = &self.state.voices;
+        match from.event() {
+            key!(KeyCode::Up) => cursor.0 = if cursor.0 == 0 {
+                mapped.len() + unmapped.len() - 1
+            } else {
+                cursor.0 - 1
+            },
+            key!(KeyCode::Down) => {
+                cursor.0 = (cursor.0 + 1) % (mapped.len() + unmapped.len());
+            },
+            key!(KeyCode::Char('p')) => if let Some(sample) = self.sample() {
+                voices.write().unwrap().push(Sample::play(sample, 0, &100.into()));
+            },
+            key!(KeyCode::Char('a')) => {
+                let sample = Arc::new(RwLock::new(Sample::new("", 0, 0, vec![])));
+                *self.modal.lock().unwrap() = Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
+                unmapped.push(sample);
+            },
+            key!(KeyCode::Char('r')) => if let Some(sample) = self.sample() {
+                *self.modal.lock().unwrap() = Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
+            },
+            key!(KeyCode::Enter) => if let Some(sample) = self.sample() {
+                self.editing = Some(sample.clone());
+            },
+            _ => {
+                return Ok(None)
+            }
         }
-        Ok(true)
-    }],
-    [Char('p'), NONE, "sampler/add/preview", "preview selected entry", |modal: &mut AddSampleModal|{
-        modal.try_preview()?;
-        Ok(true)
-    }]
-});
+        Ok(Some(true))
+    }
+}
 
 fn scan (dir: &PathBuf) -> Usually<(Vec<OsString>, Vec<OsString>)> {
-    let (mut subdirs, mut files) = read_dir(dir)?
+    let (mut subdirs, mut files) = std::fs::read_dir(dir)?
         .fold((vec!["..".into()], vec![]), |(mut subdirs, mut files), entry|{
             let entry = entry.expect("failed to read drectory entry");
             let meta = entry.metadata().expect("failed to read entry metadata");
@@ -316,42 +344,6 @@ impl Sample {
     }
 }
 
-impl Render<Tui> for SamplerView<Tui> {
-    fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
-        todo!()
-    }
-    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
-        tui_render_sampler(self, to)
-    }
-}
-
-pub fn tui_render_sampler (sampler: &SamplerView<Tui>, to: &mut TuiOutput) -> Usually<()> {
-    let [x, y, _, height] = to.area();
-    let style = Style::default().gray();
-    let title = format!(" {} ({})", sampler.name, sampler.voices.read().unwrap().len());
-    to.blit(&title, x+1, y, Some(style.white().bold().not_dim()));
-    let mut width = title.len() + 2;
-    let mut y1 = 1;
-    let mut j = 0;
-    for (note, sample) in sampler.mapped.iter()
-        .map(|(note, sample)|(Some(note), sample))
-        .chain(sampler.unmapped.iter().map(|sample|(None, sample)))
-    {
-        if y1 >= height {
-            break
-        }
-        let active = j == sampler.cursor.0;
-        width = width.max(
-            draw_sample(to, x, y + y1, note, &*sample.read().unwrap(), active)?
-        );
-        y1 = y1 + 1;
-        j = j + 1;
-    }
-    let height = ((2 + y1) as u16).min(height);
-    //Ok(Some([x, y, (width as u16).min(to.area().w()), height]))
-    Ok(())
-}
-
 fn draw_sample (
     to: &mut TuiOutput, x: u16, y: u16, note: Option<&u7>, sample: &Sample, focus: bool
 ) -> Usually<usize> {
@@ -410,3 +402,37 @@ impl Render<Tui> for AddSampleModal {
         //Lozenge(Style::default()).draw(to)
     }
 }
+
+//impl Handle<Tui> for AddSampleModal {
+    //fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
+        //if from.handle_keymap(self, KEYMAP_ADD_SAMPLE)? {
+            //return Ok(Some(true))
+        //}
+        //Ok(Some(true))
+    //}
+//}
+
+//pub const KEYMAP_ADD_SAMPLE: &'static [KeyBinding<AddSampleModal>] = keymap!(AddSampleModal {
+    //[Esc,   NONE, "sampler/add/close", "close help dialog",       |modal: &mut AddSampleModal|{
+        //modal.exit();
+        //Ok(true)
+    //}],
+    //[Up,    NONE, "sampler/add/prev",  "select previous entry",   |modal: &mut AddSampleModal|{
+        //modal.prev();
+        //Ok(true)
+    //}],
+    //[Down,  NONE, "sampler/add/next",  "select next entry",       |modal: &mut AddSampleModal|{
+        //modal.next();
+        //Ok(true)
+    //}],
+    //[Enter, NONE, "sampler/add/enter", "activate selected entry", |modal: &mut AddSampleModal|{
+        //if modal.pick()? {
+            //modal.exit();
+        //}
+        //Ok(true)
+    //}],
+    //[Char('p'), NONE, "sampler/add/preview", "preview selected entry", |modal: &mut AddSampleModal|{
+        //modal.try_preview()?;
+        //Ok(true)
+    //}]
+//});
