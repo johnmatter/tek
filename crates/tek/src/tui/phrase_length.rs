@@ -4,6 +4,7 @@ use PhraseLengthFocus::*;
 use PhraseLengthCommand::*;
 
 /// Displays and edits phrase length.
+#[derive(Clone)]
 pub struct PhraseLength {
     /// Pulses per beat (quaver)
     pub ppq:    usize,

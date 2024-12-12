@@ -3,79 +3,72 @@ use crate::*;
 pub struct PhraseSelector {
     pub(crate) title:   &'static str,
     pub(crate) phrase:  Option<(Moment, Option<Arc<RwLock<Phrase>>>)>,
-    pub(crate) focused: bool,
-    pub(crate) entered: bool,
+    pub(crate) time:    String,
 }
 
 // TODO: Display phrases always in order of appearance
 render!(|self: PhraseSelector|{
-    let Self { title, phrase, focused, entered } = self;
-    let border_bg    = if *focused {TuiTheme::border_bg()} else {TuiTheme::null()};
-    let border_color = if *focused {TuiTheme::bo1()} else {TuiTheme::bo2()};
+    let Self { title, phrase, time } = self;
+    let border_bg    = TuiTheme::border_bg();
+    let border_color = TuiTheme::bo1();
     let border       = Lozenge(Style::default().bg(border_bg).fg(border_color));
-    let title_color  = if phrase.is_some() {
-        TuiTheme::g(200)
-    } else if *focused {
-        TuiTheme::ti1()
-    } else {
-        TuiTheme::ti2()
-    };
+    let title_color  = TuiTheme::g(200);
     Tui::fixed_y(2, lay!(move|add|{
-        if phrase.is_none() {
-            add(&Tui::fill_x(border))?;
-        }
+        //if phrase.is_none() {
+            //add(&Tui::fill_x(border))?;
+        //}
         add(&Tui::push_x(1, Tui::fg(title_color, *title)))?;
-        add(&Tui::push_y(0, Tui::fill_xy(Layers::new(move|add|{
-            if let Some((instant, Some(phrase))) = phrase {
-                let Phrase { ref name, color, length, .. } = *phrase.read().unwrap();
-                add(&Tui::pull_y(0, Tui::inset_x(0, Tui::bg(color.base.rgb, Tui::fill_x(col!([
-                    Tui::fill_x(lay!([
-                        Tui::fill_x(Tui::at_w(Tui::fg(TuiTheme::g(255), format!(" ")))),
-                        Tui::fill_x(Tui::at_e(Tui::fg(TuiTheme::g(255), PhraseLength::new(length, None))))
-                    ])),
-                    Tui::bold(true, Tui::fg(TuiTheme::g(255), format!(" {name}")))
-                ]))))))?;
-            }
-            Ok(())
-        }))))
+        if let Some((_started, Some(phrase))) = phrase {
+            let Phrase { ref name, color, .. } = *phrase.read().unwrap();
+            add(&Tui::bg(color.base.rgb, Tui::fill_x(col!([
+                Tui::fill_x(lay!([
+                    Tui::fill_x(Tui::at_w(Tui::fg(TuiTheme::g(255), format!(" ")))),
+                    Tui::inset_x(1, Tui::fill_x(Tui::at_e(Tui::fg(TuiTheme::g(255), time))))
+                ])),
+                Tui::bold(true, Tui::fg(TuiTheme::g(255), format!(" {name}")))
+            ]))))?;
+        }
+        Ok(())
     }))
 });
-
 impl PhraseSelector {
-    pub fn play_phrase <T: HasPlayPhrase> (
-        state:   &T,
-        focused: bool,
-        entered: bool,
-    ) -> Self {
+    // beats elapsed
+    pub fn play_phrase <T: HasPlayPhrase + HasClock> (state: &T) -> Self {
+        let phrase = state.play_phrase().clone();
         Self {
-            focused,
-            entered: focused && entered,
-            phrase:  state.play_phrase().clone(),
-            title:   "Now:",
+            title: "Now:",
+            time: if let Some(elapsed) = state.pulses_since_start_looped() {
+                format!("+{:>}", state.clock().timebase.format_beats_0(elapsed))
+            } else {
+                String::from("")
+            },
+            phrase,
         }
     }
-    pub fn next_phrase <T: HasPlayPhrase> (
-        state:   &T,
-        focused: bool,
-        entered: bool,
-    ) -> Self {
+    // beats until switchover
+    pub fn next_phrase <T: HasPlayPhrase> (state: &T) -> Self {
+        let phrase = state.next_phrase().clone();
         Self {
-            focused,
-            entered: focused && entered,
-            phrase:  state.next_phrase().clone(),
-            title:   "Next:",
+            title: "Next:",
+            time: phrase.as_ref().map(|(t, _)|{
+                let target  = t.pulse.get();
+                let current = state.clock().playhead.pulse.get();
+                if target > current {
+                    let remaining = target - current;
+                    format!("-{:>}", state.clock().timebase.format_beats_0(remaining))
+                } else {
+                    String::new()
+                }
+            }).unwrap_or(String::from("")),
+            phrase,
         }
     }
-    pub fn edit_phrase (
-        phrase: &Option<Arc<RwLock<Phrase>>>,
-        focused: bool,
-        entered: bool,
-    ) -> Self {
+    pub fn edit_phrase (phrase: &Option<Arc<RwLock<Phrase>>>) -> Self {
+        let phrase = phrase.clone();
         Self {
-            focused,
-            entered: focused && entered,
-            phrase:  Some((Moment::default(), phrase.clone())),
-            title:   "Edit:",
+            title: "Edit:",
+            time: phrase.as_ref().map(|p|format!("{}", p.read().unwrap().length)).unwrap_or(String::new()),
+            phrase: Some((Moment::default(), phrase)),
         }
     }
 }

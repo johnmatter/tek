@@ -1,7 +1,7 @@
 use crate::*;
 use jack::*;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 /// Event enum for JACK events.
 pub enum JackEvent {
     ThreadInit,

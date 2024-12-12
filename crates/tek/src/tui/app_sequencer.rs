@@ -64,12 +64,6 @@ pub struct SequencerTui {
     pub perf:     PerfModel,
 }
 
-impl JackApi for SequencerTui {
-    fn jack (&self) -> &Arc<RwLock<JackClient>> {
-        &self.jack
-    }
-}
-
 impl Audio for SequencerTui {
     fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
         // Start profiling cycle
@@ -109,12 +103,12 @@ impl Audio for SequencerTui {
 
 render!(|self: SequencerTui|lay!([self.size, Tui::split_up(false, 1,
     Tui::fill_xy(SequencerStatusBar::from(self)),
-    Tui::split_left(false, 20,
+    Tui::split_right(false, 20,
         Tui::fixed_x(20, Tui::split_down(false, 4, col!([
-            PhraseSelector::play_phrase(&self.player, false, true),
-            PhraseSelector::next_phrase(&self.player, false, true),
+            PhraseSelector::play_phrase(&self.player),
+            PhraseSelector::next_phrase(&self.player),
         ]), Tui::split_up(false, 2,
-            PhraseSelector::edit_phrase(&self.editor.phrase, self.focused() == SequencerFocus::PhraseEditor, true),
+            PhraseSelector::edit_phrase(&self.editor.phrase),
             PhraseListView::from(self),
         ))),
         col!([

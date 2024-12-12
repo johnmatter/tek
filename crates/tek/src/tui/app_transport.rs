@@ -43,12 +43,6 @@ impl HasClock for TransportTui {
     }
 }
 
-impl JackApi for TransportTui {
-    fn jack (&self) -> &Arc<RwLock<JackClient>> {
-        &self.jack
-    }
-}
-
 impl Audio for TransportTui {
     fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
         ClockAudio(self).process(client, scope)
@@ -120,54 +114,52 @@ impl<T: HasClock> From<(&T, Option<ItemPalette>, bool)> for TransportView {
     }
 }
 
-struct TransportField<'a>(&'a str, &'a str);
-render!(|self: TransportField<'a>|{
-    col!([
-        Tui::fg(Color::Rgb(200, 200, 200), self.0),
-        Tui::bold(true, Tui::fg(Color::Rgb(220, 220, 220), self.1)),
-    ])
-});
 
 render!(|self: TransportView|{
-    let bg = self.bg;
-    let border_style = Style::default()
-        .bg(bg)
-        .fg(TuiTheme::border_fg(self.focused));
-    let play_bg = if self.started{Color::Rgb(0,128,0)}else{Color::Rgb(128,64,0)};
-    Tui::bg(bg, lay!(move|add|{
-        add(&Tui::fill_x(Tui::at_w(lay!([
-            //Lozenge(border_style),
-            Tui::outset_x(0, row!([
-                Tui::bg(play_bg, Tui::outset_x(1, Tui::fixed_x(9, col!(|add|{
-                    if self.started {
-                        add(&col!([Tui::fg(Color::Rgb(0, 255, 0), "▶ PLAYING"), ""]))
-                    } else {
-                        add(&col!(["", Tui::fg(Color::Rgb(255, 128, 0), "⏹ STOPPED")]))
-                    }
-                })))), " ",
-                Tui::fixed_x(10, TransportField("Beat",
-                    self.beat.as_str())), " ",
-                Tui::fixed_x(8, TransportField("BPM ",
-                    self.bpm.as_str())),  " ",
-                Tui::fixed_x(8, TransportField("Second",
-                    format!("{:.1}s", self.current_second).as_str())), " ",
-                Tui::fixed_x(8, TransportField("Rate ",
-                    self.sr.as_str())), " ",
-                Tui::fixed_x(8, TransportField("Sample",
-                    format!("{:.0}k", self.current_sample).as_str())),
-            ]))
-        ]))))?;
-        //add(&Tui::fill_x(Tui::center_x(Tui::pull_x(2, row!([
-        //<center>
-        //])))))?;
-        //add(&Tui::fill_x(Tui::at_e(lay!(move|add|{
-            ////add(&Lozenge(border_style))?;
-            //add(&Tui::outset_x(1, row!([
-            //])))
-        //}))))
-        Ok(())
-    }))
+
+    struct Field<'a>(&'a str, &'a str);
+    render!(|self: Field<'a>|row!([
+        Tui::fg(Color::Rgb(200, 200, 200), self.0),
+        " ",
+        Tui::bold(true, Tui::fg(Color::Rgb(220, 220, 220), self.1)),
+    ]));
+
+    struct PlayPause(bool);
+    render!(|self: PlayPause|Tui::bg(
+        if self.0{Color::Rgb(0,128,0)}else{Color::Rgb(128,64,0)},
+        Tui::outset_x(1, Tui::fixed_x(9, col!(|add|{
+            if self.0 {
+                add(&col!([Tui::fg(Color::Rgb(0, 255, 0), "▶ PLAYING"), ""]))
+            } else {
+                add(&col!(["", Tui::fg(Color::Rgb(255, 128, 0), "⏹ STOPPED")]))
+            }
+        })))
+    ));
+
+    Tui::bg(self.bg, Tui::fill_x(row!([
+        PlayPause(self.started), " ",
+        col!([
+            Field("Beat", self.beat.as_str()),
+            Field("BPM ", self.bpm.as_str()),
+        ]),
+        "  ",
+        col!([
+            Field("Time  ", format!("{:.1}s", self.current_second).as_str()),
+            Field("Sample", format!("{:.0}k", self.current_sample).as_str()),
+        ]),
+    ])))
+
 });
+
+impl HasFocus for TransportTui {
+    type Item = TransportFocus;
+    fn focused (&self) -> Self::Item {
+        self.focus.inner()
+    }
+    fn set_focused (&mut self, to: Self::Item) {
+        self.focus.set_inner(to)
+    }
+}
 
 /// Which item of the transport toolbar is focused
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -206,29 +198,6 @@ impl FocusWrap<TransportFocus> for Option<TransportFocus> {
         lay!([corners, /*highlight,*/ *content])
     }
 }
-
-impl HasFocus for TransportTui {
-    type Item = TransportFocus;
-    /// Get the currently focused item.
-    fn focused (&self) -> Self::Item {
-        self.focus.inner()
-    }
-    /// Get the currently focused item.
-    fn set_focused (&mut self, to: Self::Item) {
-        self.focus.set_inner(to)
-    }
-}
-
-//impl_focus!(TransportTui TransportFocus [
-    ////&[Menu],
-    //&[
-        //PlayPause,
-        //Bpm,
-        //Sync,
-        //Quant,
-        //Clock,
-    //],
-//]);
 
 #[derive(Copy, Clone)]
 pub struct TransportStatusBar;

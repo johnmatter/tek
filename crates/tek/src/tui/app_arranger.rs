@@ -61,12 +61,6 @@ pub struct ArrangerTui {
     pub perf:       PerfModel,
 }
 
-impl JackApi for ArrangerTui {
-    fn jack (&self) -> &Arc<RwLock<JackClient>> {
-        &self.jack
-    }
-}
-
 impl Audio for ArrangerTui {
     #[inline] fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
         // Start profiling cycle

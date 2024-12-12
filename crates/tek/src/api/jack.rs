@@ -1,9 +1,5 @@
 use crate::*;
 
-pub trait JackApi {
-    fn jack (&self) -> &Arc<RwLock<JackClient>>;
-}
-
 pub trait HasMidiIns {
     fn midi_ins (&self) -> &Vec<Port<MidiIn>>;
     fn midi_ins_mut (&mut self) -> &mut Vec<Port<MidiIn>>;

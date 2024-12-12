@@ -110,50 +110,46 @@ impl<'a, T: HasPhraseList> From<&'a T> for PhraseListView<'a> {
 // TODO: Display phrases always in order of appearance
 render!(|self: PhraseListView<'a>|{
     let Self { title, focused, entered, phrases, index, mode } = self;
-    let bg           = if *focused {TuiTheme::g(32)}  else {TuiTheme::null()};
-    let border_bg    = if *focused {TuiTheme::bg()}  else {TuiTheme::null()};
-    let border_color = if *entered {TuiTheme::bo1()} else {TuiTheme::bo2()};
-    let title_color  = if *focused {TuiTheme::ti1()} else {TuiTheme::ti2()};
+    let bg           = TuiTheme::g(32);
+    let title_color  = TuiTheme::ti1();
     let upper_left   = format!("{title}");
     let upper_right  = format!("({})", phrases.len());
     Tui::bg(bg, lay!(move|add|{
         //add(&Lozenge(Style::default().bg(border_bg).fg(border_color)))?;
         add(&Tui::inset_xy(0, 1, Tui::fill_xy(col!(move|add|match mode {
-            Some(PhrasesMode::Import(_, ref browser)) => {
-                add(browser)
-            },
-            Some(PhrasesMode::Export(_, ref browser)) => {
-                add(browser)
-            },
-            _ => {
-                for (i, phrase) in phrases.iter().enumerate() {
-                    add(&lay!(|add|{
-                        let Phrase { ref name, color, length, .. } = *phrase.read().unwrap();
-                        let mut length = PhraseLength::new(length, None);
-                        if let Some(PhrasesMode::Length(phrase, new_length, focus)) = mode {
-                            if *focused && i == *phrase {
-                                length.pulses = *new_length;
-                                length.focus  = Some(*focus);
-                            }
+            Some(PhrasesMode::Import(_, ref file_picker)) => add(file_picker),
+            Some(PhrasesMode::Export(_, ref file_picker)) => add(file_picker),
+            _ => Ok(for (i, phrase) in phrases.iter().enumerate() {
+                add(&lay!(|add|{
+                    let Phrase { ref name, color, length, .. } = *phrase.read().unwrap();
+                    let mut length = PhraseLength::new(length, None);
+                    if let Some(PhrasesMode::Length(phrase, new_length, focus)) = mode {
+                        if *focused && i == *phrase {
+                            length.pulses = *new_length;
+                            length.focus  = Some(*focus);
                         }
-                        let length = Tui::fill_x(Tui::at_e(length));
-                        let row1   = Tui::fill_x(lay!([Tui::fill_x(Tui::at_w(format!(" {i}"))), length]));
-                        let mut row2 = format!(" {name}");
-                        if let Some(PhrasesMode::Rename(phrase, _)) = mode {
-                            if *focused && i == *phrase {
-                                row2 = format!("{row2}▄"); 
-                            }
-                        };
-                        let row2 = Tui::bold(true, row2);
-                        add(&Tui::bg(color.base.rgb, Tui::fill_x(col!([row1, row2]))))?;
-                        if *entered && i == *index {
-                            add(&CORNERS)?;
-                        }
-                        Ok(())
-                    }))?;
-                }
-                Ok(())
-            }
+                    }
+                    add(&Tui::bg(color.base.rgb, Tui::fill_x(col!([
+                        Tui::fill_x(lay!(|add|{
+                            add(&Tui::fill_x(Tui::at_w(format!(" {i}"))))?;
+                            add(&Tui::fill_x(Tui::at_e(Tui::pull_x(1, length.clone()))))
+                        })),
+                        Tui::bold(true, {
+                            let mut row2 = format!(" {name}");
+                            if let Some(PhrasesMode::Rename(phrase, _)) = mode {
+                                if *focused && i == *phrase {
+                                    row2 = format!("{row2}▄"); 
+                                }
+                            };
+                            row2
+                        }),
+                    ]))))?;
+                    if *entered && i == *index {
+                        add(&CORNERS)?;
+                    }
+                    Ok(())
+                }))?;
+            })
         }))))?;
         add(&Tui::fill_xy(Tui::at_nw(Tui::push_x(1, Tui::fg(title_color, upper_left.to_string())))))?;
         add(&Tui::fill_xy(Tui::at_ne(Tui::pull_x(1, Tui::fg(title_color, upper_right.to_string())))))
