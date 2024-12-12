@@ -57,6 +57,14 @@ impl From<&ClockModel> for PhrasePlayerModel {
     }
 }
 
+impl From<(&ClockModel, &Arc<RwLock<Phrase>>)> for PhrasePlayerModel {
+    fn from ((clock, phrase): (&ClockModel, &Arc<RwLock<Phrase>>)) -> Self {
+        let mut model = Self::from(clock);
+        model.play_phrase = Some((Moment::zero(&clock.timebase), Some(phrase.clone())));
+        model
+    }
+}
+
 impl HasClock for PhrasePlayerModel {
     fn clock (&self) -> &ClockModel {
         &self.clock

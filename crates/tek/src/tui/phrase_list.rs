@@ -42,6 +42,15 @@ impl Default for PhraseListModel {
     }
 }
 
+impl From<&Arc<RwLock<Phrase>>> for PhraseListModel {
+    fn from (phrase: &Arc<RwLock<Phrase>>) -> Self {
+        let mut model = Self::default();
+        model.phrases.push(phrase.clone());
+        model.phrase.store(1, Ordering::Relaxed);
+        model
+    }
+}
+
 impl HasPhrases for PhraseListModel {
     fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>> {
         &self.phrases
