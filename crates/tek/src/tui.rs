@@ -9,19 +9,21 @@ mod engine_output; pub(crate) use engine_output::*;
 
 mod app_transport; pub(crate) use app_transport::*;
 mod app_sequencer; pub(crate) use app_sequencer::*;
+mod app_groovebox; pub(crate) use app_groovebox::*;
 mod app_arranger;  pub(crate) use app_arranger::*;
 
 ////////////////////////////////////////////////////////
 
-mod status_bar;    pub(crate) use status_bar::*;
-mod file_browser;  pub(crate) use file_browser::*;
-mod phrase_editor; pub(crate) use phrase_editor::*;
-mod phrase_length; pub(crate) use phrase_length::*;
-mod phrase_rename; pub(crate) use phrase_rename::*;
-mod phrase_list;   pub(crate) use phrase_list::*;
-mod phrase_player; pub(crate) use phrase_player::*;
-mod phrase_select; pub(crate) use phrase_select::*;
-mod port_select;   pub(crate) use port_select::*;
+mod status_bar;       pub(crate) use status_bar::*;
+mod file_browser;     pub(crate) use file_browser::*;
+mod phrase_editor;    pub(crate) use phrase_editor::*;
+mod piano_horizontal; pub(crate) use piano_horizontal::*;
+mod phrase_length;    pub(crate) use phrase_length::*;
+mod phrase_rename;    pub(crate) use phrase_rename::*;
+mod phrase_list;      pub(crate) use phrase_list::*;
+mod phrase_player;    pub(crate) use phrase_player::*;
+mod phrase_select;    pub(crate) use phrase_select::*;
+mod port_select;      pub(crate) use port_select::*;
 
 ////////////////////////////////////////////////////////
 

@@ -103,7 +103,7 @@ impl Audio for SequencerTui {
 
 render!(|self: SequencerTui|lay!([self.size, Tui::split_up(false, 1,
     Tui::fill_xy(SequencerStatusBar::from(self)),
-    Tui::split_right(false, 20,
+    Tui::split_right(false, if self.size.w() > 60 { 20 } else if self.size.w() > 40 { 15 } else { 10 },
         Tui::fixed_x(20, Tui::split_down(false, 4, col!([
             PhraseSelector::play_phrase(&self.player),
             PhraseSelector::next_phrase(&self.player),
@@ -273,6 +273,10 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
                 PhraseEditMode::Note => PhraseEditMode::Scroll,
             })),
 
+        // Enqueue currently edited phrase
+        key!(Char('q')) =>
+            Enqueue(Some(state.phrases.phrases[state.phrases.phrase.load(Ordering::Relaxed)].clone())),
+
         // E: Toggle between editing currently playing or other phrase
         key!(Char('e')) => if let Some((_, Some(playing_phrase))) = state.player.play_phrase() {
             let editing_phrase  = state.editor.phrase.as_ref().map(|p|p.read().unwrap().clone());
@@ -301,10 +305,6 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
         // List: select phrase to edit, change color
         key!(Char('[')) | key!(Char(']')) | key!(Char('c')) | key!(Shift-Char('A')) | key!(Shift-Char('D')) =>
             Phrases(PhrasesCommand::input_to_command(&state.phrases, input)?),
-
-        // Enqueue currently edited phrase
-        key!(Enter) =>
-            Enqueue(Some(state.phrases.phrases[state.phrases.phrase.load(Ordering::Relaxed)].clone())),
 
         // Delegate to focused control:
         _ => match state.focus {

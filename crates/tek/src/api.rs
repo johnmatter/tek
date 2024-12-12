@@ -3,7 +3,6 @@ use crate::*;
 mod phrase; pub(crate) use phrase::*;
 mod jack;   pub(crate) use self::jack::*;
 mod clip;   pub(crate) use clip::*;
-mod color;  pub(crate) use color::*;
 mod clock;  pub(crate) use clock::*;
 mod player; pub(crate) use player::*;
 mod scene;  pub(crate) use scene::*;

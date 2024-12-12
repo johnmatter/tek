@@ -25,7 +25,8 @@ pub trait HasPlayPhrase: HasClock {
     fn pulses_since_start_looped (&self) -> Option<f64> {
         if let Some((started, Some(phrase))) = self.play_phrase().as_ref() {
             let elapsed = self.clock().playhead.pulse.get() - started.pulse.get();
-            let elapsed = (elapsed as usize % phrase.read().unwrap().length) as f64;
+            let length  = phrase.read().unwrap().length.max(1); // prevent div0 on empty phrase
+            let elapsed = (elapsed as usize % length) as f64;
             Some(elapsed)
         } else {
             None

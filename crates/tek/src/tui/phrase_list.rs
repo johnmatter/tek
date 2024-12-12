@@ -1,11 +1,9 @@
 use super::*;
 use crate::{
+    tui::phrase_rename::PhraseRenameCommand as Rename,
+    tui::phrase_length::PhraseLengthCommand as Length,
+    tui::file_browser::FileBrowserCommand as Browse,
     api::PhrasePoolCommand as Pool,
-    tui::{
-        phrase_rename::PhraseRenameCommand as Rename,
-        phrase_length::PhraseLengthCommand as Length,
-        file_browser::FileBrowserCommand as Browse,
-    }
 };
 
 #[derive(Debug)]
@@ -44,10 +42,22 @@ impl Default for PhraseListModel {
     }
 }
 
-impl PhraseListModel {
-    pub(crate) fn phrase (&self) -> &Arc<RwLock<Phrase>> {
+impl HasPhrases for PhraseListModel {
+    fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>> {
+        &self.phrases
+    }
+    fn phrases_mut (&mut self) -> &mut Vec<Arc<RwLock<Phrase>>> {
+        &mut self.phrases
+    }
+}
+
+impl HasPhrase for PhraseListModel {
+    fn phrase (&self) -> &Arc<RwLock<Phrase>> {
         &self.phrases[self.phrase_index()]
     }
+}
+
+impl PhraseListModel {
     pub(crate) fn phrase_index (&self) -> usize {
         self.phrase.load(Ordering::Relaxed)
     }
@@ -142,11 +152,17 @@ render!(|self: PhraseListView<'a>|{
 
 #[derive(Clone, PartialEq, Debug)]
 pub enum PhrasesCommand {
-    Select(usize),
+    /// Update the contents of the phrase pool
     Phrase(Pool),
+    /// Select a phrase from the phrase pool
+    Select(usize),
+    /// Rename a phrase
     Rename(Rename),
+    /// Change the length of a phrase
     Length(Length),
+    /// Import from file
     Import(Browse),
+    /// Export to file
     Export(Browse),
 }
 
@@ -201,15 +217,6 @@ impl Command<PhraseListModel> for PhrasesCommand {
     }
 }
 
-impl HasPhrases for PhraseListModel {
-    fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>> {
-        &self.phrases
-    }
-    fn phrases_mut (&mut self) -> &mut Vec<Arc<RwLock<Phrase>>> {
-        &mut self.phrases
-    }
-}
-
 impl InputToCommand<Tui, PhraseListModel> for PhrasesCommand {
     fn input_to_command (state: &PhraseListModel, input: &TuiInput) -> Option<Self> {
         Some(match state.phrases_mode() {
@@ -233,10 +240,10 @@ fn to_phrases_command (state: &PhraseListModel, input: &TuiInput) -> Option<Phra
         key!(Char('m')) => Cmd::Import(Browse::Begin),
         key!(Char('x')) => Cmd::Export(Browse::Begin),
         key!(Char('c')) => Cmd::Phrase(Pool::SetColor(index, ItemColor::random())),
-        key!(Up)   | key!(Char('[')) => Cmd::Select(
+        key!(Char('[')) | key!(Up) => Cmd::Select(
             index.overflowing_sub(1).0.min(state.phrases().len() - 1)
         ),
-        key!(Down) | key!(Char(']')) => Cmd::Select(
+        key!(Char(']')) | key!(Down) => Cmd::Select(
             index.saturating_add(1) % state.phrases().len()
         ),
         key!(Char('<')) => if index > 1 {

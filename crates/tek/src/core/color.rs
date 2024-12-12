@@ -2,6 +2,11 @@ use crate::*;
 use rand::{thread_rng, distributions::uniform::UniformSampler};
 pub use ratatui::prelude::Color;
 
+pub trait HasColor {
+    fn color (&self) -> ItemColor;
+    fn color_mut (&self) -> &mut ItemColor;
+}
+
 /// A color in OKHSL and RGB representations.
 #[derive(Debug, Default, Copy, Clone, PartialEq)]
 pub struct ItemColor {
@@ -48,15 +53,19 @@ impl ItemColor {
         self.okhsl.mix(other.okhsl, distance).into()
     }
 }
+impl From<Color> for ItemPalette {
+    fn from (base: Color) -> Self {
+        Self::from(ItemColor::from(base))
+    }
+}
 impl From<ItemColor> for ItemPalette {
-
     fn from (base: ItemColor) -> Self {
         let mut light      = base.okhsl.clone();
-        light.lightness    = (light.lightness * 1.2).min(Okhsl::<f32>::max_lightness());
+        light.lightness    = (light.lightness * 1.33).min(Okhsl::<f32>::max_lightness());
         let mut lighter    = light.clone();
-        lighter.lightness  = (lighter.lightness * 1.2).min(Okhsl::<f32>::max_lightness());
+        lighter.lightness  = (lighter.lightness * 1.33).min(Okhsl::<f32>::max_lightness());
         let mut lightest   = lighter.clone();
-        lightest.lightness = (lightest.lightness * 1.2).min(Okhsl::<f32>::max_lightness());
+        lightest.lightness = (lightest.lightness * 1.33).min(Okhsl::<f32>::max_lightness());
 
         let mut dark       = base.okhsl.clone();
         dark.lightness     = (dark.lightness  * 0.75).max(Okhsl::<f32>::min_lightness());

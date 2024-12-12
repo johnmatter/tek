@@ -116,7 +116,7 @@ impl From<&SequencerTui> for SequencerStatusBar {
 }
 
 render!(|self: SequencerStatusBar|{
-    lay!(|add|if self.width > 60 {
+    lay!(|add|if self.width > 40 {
         add(&Tui::fill_x(Tui::fixed_y(1, lay!([
             Tui::fill_x(Tui::at_w(SequencerMode::from(self))),
             Tui::fill_x(Tui::at_e(SequencerStats::from(self))),

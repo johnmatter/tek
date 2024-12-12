@@ -2,55 +2,38 @@ use crate::*;
 
 pub struct PhraseSelector {
     pub(crate) title:   &'static str,
-    pub(crate) phrase:  Option<(Moment, Option<Arc<RwLock<Phrase>>>)>,
+    pub(crate) name:    String,
+    pub(crate) color:   ItemPalette,
     pub(crate) time:    String,
 }
 
 // TODO: Display phrases always in order of appearance
-render!(|self: PhraseSelector|{
-    let Self { title, phrase, time } = self;
-    let border_bg    = TuiTheme::border_bg();
-    let border_color = TuiTheme::bo1();
-    let border       = Lozenge(Style::default().bg(border_bg).fg(border_color));
-    let title_color  = TuiTheme::g(200);
-    Tui::fixed_y(2, lay!(move|add|{
-        //if phrase.is_none() {
-            //add(&Tui::fill_x(border))?;
-        //}
-        add(&Tui::push_x(1, Tui::fg(title_color, *title)))?;
-        if let Some((_started, Some(phrase))) = phrase {
-            let Phrase { ref name, color, .. } = *phrase.read().unwrap();
-            add(&Tui::bg(color.base.rgb, Tui::fill_x(col!([
-                Tui::fill_x(lay!([
-                    Tui::fill_x(Tui::at_w(Tui::fg(TuiTheme::g(255), format!(" ")))),
-                    Tui::inset_x(1, Tui::fill_x(Tui::at_e(Tui::fg(TuiTheme::g(255), time))))
-                ])),
-                Tui::bold(true, Tui::fg(TuiTheme::g(255), format!(" {name}")))
-            ]))))?;
-        }
-        Ok(())
-    }))
-});
+render!(|self: PhraseSelector|Tui::fixed_y(1, lay!(move|add|{
+    add(&Tui::push_x(1, Tui::fg(TuiTheme::g(240), self.title)))?;
+    add(&Tui::bg(self.color.base.rgb, Tui::fill_x(Tui::inset_x(1, Tui::fill_x(Tui::at_e(Tui::fg(self.color.lightest.rgb, &self.time)))))))?;
+    Ok(())
+})));
 impl PhraseSelector {
     // beats elapsed
     pub fn play_phrase <T: HasPlayPhrase + HasClock> (state: &T) -> Self {
-        let phrase = state.play_phrase().clone();
-        Self {
-            title: "Now:",
-            time: if let Some(elapsed) = state.pulses_since_start_looped() {
-                format!("+{:>}", state.clock().timebase.format_beats_0(elapsed))
-            } else {
-                String::from("")
-            },
-            phrase,
-        }
+        let (name, color) = if let Some((_, Some(phrase))) = state.play_phrase() {
+            let Phrase { ref name, color, .. } = *phrase.read().unwrap();
+            (name.clone(), color)
+        } else {
+            ("".to_string(), ItemPalette::from(TuiTheme::g(64)))
+        };
+        let time = if let Some(elapsed) = state.pulses_since_start_looped() {
+            format!("+{:>}", state.clock().timebase.format_beats_0(elapsed))
+        } else {
+            String::from("")
+        };
+        Self { title: "Now:", time, name, color, }
     }
     // beats until switchover
     pub fn next_phrase <T: HasPlayPhrase> (state: &T) -> Self {
-        let phrase = state.next_phrase().clone();
-        Self {
-            title: "Next:",
-            time: phrase.as_ref().map(|(t, _)|{
+        let (time, name, color) = if let Some((t, Some(phrase))) = state.next_phrase() {
+            let Phrase { ref name, color, .. } = *phrase.read().unwrap();
+            let time = {
                 let target  = t.pulse.get();
                 let current = state.clock().playhead.pulse.get();
                 if target > current {
@@ -59,16 +42,20 @@ impl PhraseSelector {
                 } else {
                     String::new()
                 }
-            }).unwrap_or(String::from("")),
-            phrase,
-        }
+            };
+            (time, name.clone(), color)
+        } else {
+            ("".into(), "".into(), TuiTheme::g(64).into())
+        };
+        Self { title: "Next:", time, name, color, }
     }
     pub fn edit_phrase (phrase: &Option<Arc<RwLock<Phrase>>>) -> Self {
-        let phrase = phrase.clone();
-        Self {
-            title: "Edit:",
-            time: phrase.as_ref().map(|p|format!("{}", p.read().unwrap().length)).unwrap_or(String::new()),
-            phrase: Some((Moment::default(), phrase)),
-        }
+        let (time, name, color) = if let Some(phrase) = phrase {
+            let phrase = phrase.read().unwrap();
+            (format!("{}", phrase.length), phrase.name.clone(), phrase.color)
+        } else {
+            ("".to_string(), "".to_string(), ItemPalette::from(TuiTheme::g(64)))
+        };
+        Self { title: "Editing:", time, name, color }
     }
 }
