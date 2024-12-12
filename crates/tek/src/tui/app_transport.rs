@@ -127,12 +127,10 @@ render!(|self: TransportView|{
     struct PlayPause(bool);
     render!(|self: PlayPause|Tui::bg(
         if self.0{Color::Rgb(0,128,0)}else{Color::Rgb(128,64,0)},
-        Tui::outset_x(1, Tui::fixed_x(9, col!(|add|{
-            if self.0 {
-                add(&col!([Tui::fg(Color::Rgb(0, 255, 0), "▶ PLAYING"), ""]))
-            } else {
-                add(&col!(["", Tui::fg(Color::Rgb(255, 128, 0), "⏹ STOPPED")]))
-            }
+        Tui::outset_x(1, Tui::fixed_x(9, col!(|add|if self.0 {
+            add(&Tui::fg(Color::Rgb(0, 255, 0), col!(["▶ PLAYING", "▒ ▒ ▒ ▒ ▒"])))
+        } else {
+            add(&Tui::fg(Color::Rgb(255, 128, 0), col!(["▒ ▒ ▒ ▒ ▒", "⏹ STOPPED"])))
         })))
     ));
 

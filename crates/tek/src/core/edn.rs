@@ -1,4 +1,5 @@
-pub use clojure_reader::{edn::{read, Edn}, error::Error as EdnError};
+pub use clojure_reader::edn::Edn;
+//pub use clojure_reader::{edn::{read, Edn}, error::Error as EdnError};
 
 /// EDN parsing helper.
 #[macro_export] macro_rules! edn {

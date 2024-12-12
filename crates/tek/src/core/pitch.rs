@@ -1,5 +1,4 @@
 use crate::*;
-use midly::num::u7;
 
 pub fn to_note_name (n: usize) -> &'static str {
     if n > 127 {

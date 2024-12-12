@@ -22,7 +22,6 @@ mod piano_horizontal; pub(crate) use piano_horizontal::*;
 mod phrase_length;    pub(crate) use phrase_length::*;
 mod phrase_rename;    pub(crate) use phrase_rename::*;
 mod phrase_list;      pub(crate) use phrase_list::*;
-mod phrase_player;    pub(crate) use phrase_player::*;
 mod port_select;      pub(crate) use port_select::*;
 
 ////////////////////////////////////////////////////////

@@ -5,41 +5,101 @@ pub trait HasPlayer {
     fn player_mut (&mut self) -> &mut impl MidiPlayerApi;
 }
 
-pub trait MidiPlayerApi: MidiRecordApi + MidiPlaybackApi + Send + Sync {}
+/// Contains state for playing a phrase
+pub struct PhrasePlayerModel {
+    /// State of clock and playhead
+    pub(crate) clock:       ClockModel,
+    /// Start time and phrase being played
+    pub(crate) play_phrase: Option<(Moment, Option<Arc<RwLock<Phrase>>>)>,
+    /// Start time and next phrase
+    pub(crate) next_phrase: Option<(Moment, Option<Arc<RwLock<Phrase>>>)>,
+    /// Play input through output.
+    pub(crate) monitoring:  bool,
+    /// Write input to sequence.
+    pub(crate) recording:   bool,
+    /// Overdub input to sequence.
+    pub(crate) overdub:     bool,
+    /// Send all notes off
+    pub(crate) reset:       bool, // TODO?: after Some(nframes)
+    /// Record from MIDI ports to current sequence.
+    pub midi_ins:           Vec<Port<MidiIn>>,
+    /// Play from current sequence to MIDI ports
+    pub midi_outs:          Vec<Port<MidiOut>>,
+    /// Notes currently held at input
+    pub(crate) notes_in:    Arc<RwLock<[bool; 128]>>,
+    /// Notes currently held at output
+    pub(crate) notes_out:   Arc<RwLock<[bool; 128]>>,
+    /// MIDI output buffer
+    pub note_buf:           Vec<u8>,
+}
 
-pub trait HasPlayPhrase: HasClock {
-    fn reset (&self) -> bool;
-    fn reset_mut (&mut self) -> &mut bool;
-    fn play_phrase (&self) -> &Option<(Moment, Option<Arc<RwLock<Phrase>>>)>;
-    fn play_phrase_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<Phrase>>>)>;
-    fn next_phrase (&self) -> &Option<(Moment, Option<Arc<RwLock<Phrase>>>)>;
-    fn next_phrase_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<Phrase>>>)>;
-    fn pulses_since_start (&self) -> Option<f64> {
-        if let Some((started, Some(_))) = self.play_phrase().as_ref() {
-            let elapsed = self.clock().playhead.pulse.get() - started.pulse.get();
-            Some(elapsed)
-        } else {
-            None
-        }
-    }
-    fn pulses_since_start_looped (&self) -> Option<f64> {
-        if let Some((started, Some(phrase))) = self.play_phrase().as_ref() {
-            let elapsed = self.clock().playhead.pulse.get() - started.pulse.get();
-            let length  = phrase.read().unwrap().length.max(1); // prevent div0 on empty phrase
-            let elapsed = (elapsed as usize % length) as f64;
-            Some(elapsed)
-        } else {
-            None
-        }
-    }
-    fn enqueue_next (&mut self, phrase: Option<&Arc<RwLock<Phrase>>>) {
-        let start   = self.clock().next_launch_pulse() as f64;
-        let instant = Moment::from_pulse(&self.clock().timebase(), start);
-        let phrase  = phrase.map(|p|p.clone());
-        *self.next_phrase_mut() = Some((instant, phrase));
-        *self.reset_mut() = true;
+impl std::fmt::Debug for PhrasePlayerModel {
+    fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
+        f.debug_struct("PhrasePlayerModel")
+            .field("clock",       &self.clock)
+            .field("play_phrase", &self.play_phrase)
+            .field("next_phrase", &self.next_phrase)
+            .finish()
     }
 }
+
+impl From<&ClockModel> for PhrasePlayerModel {
+    fn from (clock: &ClockModel) -> Self {
+        Self {
+            clock:       clock.clone(),
+            midi_ins:    vec![],
+            midi_outs:   vec![],
+            note_buf:    vec![0;8],
+            reset:       true,
+            recording:   false,
+            monitoring:  false,
+            overdub:     false,
+            play_phrase: None,
+            next_phrase: None,
+            notes_in:    RwLock::new([false;128]).into(),
+            notes_out:   RwLock::new([false;128]).into(),
+        }
+    }
+}
+
+impl From<(&ClockModel, &Arc<RwLock<Phrase>>)> for PhrasePlayerModel {
+    fn from ((clock, phrase): (&ClockModel, &Arc<RwLock<Phrase>>)) -> Self {
+        let mut model = Self::from(clock);
+        model.play_phrase = Some((Moment::zero(&clock.timebase), Some(phrase.clone())));
+        model
+    }
+}
+
+impl HasClock for PhrasePlayerModel {
+    fn clock (&self) -> &ClockModel {
+        &self.clock
+    }
+}
+
+impl HasMidiIns for PhrasePlayerModel {
+    fn midi_ins (&self) -> &Vec<Port<jack::MidiIn>> {
+        &self.midi_ins
+    }
+    fn midi_ins_mut (&mut self) -> &mut Vec<Port<jack::MidiIn>> {
+        &mut self.midi_ins
+    }
+}
+
+impl HasMidiOuts for PhrasePlayerModel {
+    fn midi_outs (&self) -> &Vec<Port<jack::MidiOut>> {
+        &self.midi_outs
+    }
+    fn midi_outs_mut (&mut self) -> &mut Vec<Port<jack::MidiOut>> {
+        &mut self.midi_outs
+    }
+    fn midi_note (&mut self) -> &mut Vec<u8> {
+        &mut self.note_buf
+    }
+}
+
+pub trait MidiPlayerApi: MidiRecordApi + MidiPlaybackApi + Send + Sync {}
+
+impl MidiPlayerApi for PhrasePlayerModel {}
 
 pub trait MidiRecordApi: HasClock + HasPlayPhrase + HasMidiIns {
     fn notes_in  (&self) -> &Arc<RwLock<[bool;128]>>;
@@ -112,6 +172,30 @@ pub trait MidiRecordApi: HasClock + HasPlayPhrase + HasMidiIns {
     fn overdub_mut (&mut self) -> &mut bool;
     fn toggle_overdub (&mut self) {
         *self.overdub_mut() = !self.overdub();
+    }
+}
+
+impl MidiRecordApi for PhrasePlayerModel {
+    fn recording (&self) -> bool {
+        self.recording
+    }
+    fn recording_mut (&mut self) -> &mut bool {
+        &mut self.recording
+    }
+    fn monitoring (&self) -> bool {
+        self.monitoring
+    }
+    fn monitoring_mut (&mut self) -> &mut bool {
+        &mut self.monitoring
+    }
+    fn overdub (&self) -> bool {
+        self.overdub
+    }
+    fn overdub_mut (&mut self) -> &mut bool {
+        &mut self.overdub
+    }
+    fn notes_in (&self) -> &Arc<RwLock<[bool; 128]>> {
+        &self.notes_in
     }
 }
 
@@ -245,6 +329,67 @@ pub trait MidiPlaybackApi: HasPlayPhrase + HasClock + HasMidiOuts {
                 }
             }
         }
+    }
+}
+
+impl MidiPlaybackApi for PhrasePlayerModel {
+    fn notes_out (&self) -> &Arc<RwLock<[bool; 128]>> {
+        &self.notes_in
+    }
+}
+
+pub trait HasPlayPhrase: HasClock {
+    fn reset (&self) -> bool;
+    fn reset_mut (&mut self) -> &mut bool;
+    fn play_phrase (&self) -> &Option<(Moment, Option<Arc<RwLock<Phrase>>>)>;
+    fn play_phrase_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<Phrase>>>)>;
+    fn next_phrase (&self) -> &Option<(Moment, Option<Arc<RwLock<Phrase>>>)>;
+    fn next_phrase_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<Phrase>>>)>;
+    fn pulses_since_start (&self) -> Option<f64> {
+        if let Some((started, Some(_))) = self.play_phrase().as_ref() {
+            let elapsed = self.clock().playhead.pulse.get() - started.pulse.get();
+            Some(elapsed)
+        } else {
+            None
+        }
+    }
+    fn pulses_since_start_looped (&self) -> Option<f64> {
+        if let Some((started, Some(phrase))) = self.play_phrase().as_ref() {
+            let elapsed = self.clock().playhead.pulse.get() - started.pulse.get();
+            let length  = phrase.read().unwrap().length.max(1); // prevent div0 on empty phrase
+            let elapsed = (elapsed as usize % length) as f64;
+            Some(elapsed)
+        } else {
+            None
+        }
+    }
+    fn enqueue_next (&mut self, phrase: Option<&Arc<RwLock<Phrase>>>) {
+        let start   = self.clock().next_launch_pulse() as f64;
+        let instant = Moment::from_pulse(&self.clock().timebase(), start);
+        let phrase  = phrase.map(|p|p.clone());
+        *self.next_phrase_mut() = Some((instant, phrase));
+        *self.reset_mut() = true;
+    }
+}
+
+impl HasPlayPhrase for PhrasePlayerModel {
+    fn reset (&self) -> bool {
+        self.reset
+    }
+    fn reset_mut (&mut self) -> &mut bool {
+        &mut self.reset
+    }
+    fn play_phrase (&self) -> &Option<(Moment, Option<Arc<RwLock<Phrase>>>)> {
+        &self.play_phrase
+    }
+    fn play_phrase_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<Phrase>>>)> {
+        &mut self.play_phrase
+    }
+    fn next_phrase (&self) -> &Option<(Moment, Option<Arc<RwLock<Phrase>>>)> {
+        &self.next_phrase
+    }
+    fn next_phrase_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<Phrase>>>)> {
+        &mut self.next_phrase
     }
 }
 
