@@ -135,6 +135,10 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
         key!(Char('q')) =>
             Enqueue(Some(state.phrases.phrases[state.phrases.phrase.load(Ordering::Relaxed)].clone())),
 
+        // 0: Enqueue phrase 0 (stop all)
+        key!(Char('0')) =>
+            Enqueue(Some(state.phrases.phrases[0].clone())),
+
         // E: Toggle between editing currently playing or other phrase
         key!(Char('e')) => if let Some((_, Some(playing_phrase))) = state.player.play_phrase() {
             let editing_phrase  = state.editor.phrase()
@@ -199,7 +203,7 @@ render!(|self: SequencerTui|lay!([self.size, Tui::split_up(false, 1,
                     false
                 }
             ))),
-            self.editor
+            //self.editor
         ]),
     )
 )]));
