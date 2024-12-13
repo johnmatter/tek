@@ -1,4 +1,5 @@
 use crate::*;
+use Ordering::Relaxed;
 
 pub trait HasEditor {
     fn editor (&self) -> &PhraseEditorModel;
@@ -26,17 +27,19 @@ impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
     fn input_to_command (state: &PhraseEditorModel, from: &TuiInput) -> Option<Self> {
         use PhraseCommand::*;
         use KeyCode::{Char, Up, Down, PageUp, PageDown, Left, Right};
-        let note_lo    = state.range.note_lo.load(Ordering::Relaxed);
-        let note_point = state.point.note_point.load(Ordering::Relaxed);
-        let time_start = state.range.time_start.load(Ordering::Relaxed);
-        let time_point = state.point.time_point.load(Ordering::Relaxed);
-        let time_zoom  = state.mode.time_zoom();
+        let point      = state.point();
+        let note_point = point.note_point.load(Relaxed);
+        let time_point = point.time_point.load(Relaxed);
+        let note_len   = point.note_len.load(Relaxed);
+        let range      = state.range();
+        let note_lo    = range.note_lo.load(Relaxed);
+        let time_start = range.time_start.load(Relaxed);
+        let time_zoom  = range.time_zoom();
         let length     = state.phrase().read().unwrap().as_ref()
             .map(|p|p.read().unwrap().length).unwrap_or(1);
-        let note_len   = state.point.note_len.load(Ordering::Relaxed);
         Some(match from.event() {
             key!(Char('`')) => ToggleDirection,
-            key!(Char('z')) => SetTimeZoomLock(!state.mode.time_zoom_lock()),
+            key!(Char('z')) => SetTimeZoomLock(!state.range().time_lock()),
             key!(Char('-')) => SetTimeZoom(next_note_length(time_zoom)),
             key!(Char('_')) => SetTimeZoom(next_note_length(time_zoom)),
             key!(Char('=')) => SetTimeZoom(prev_note_length(time_zoom)),
@@ -75,22 +78,24 @@ impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
 impl Command<PhraseEditorModel> for PhraseCommand {
     fn execute (self, state: &mut PhraseEditorModel) -> Perhaps<Self> {
         use PhraseCommand::*;
+        let range = state.range();
+        let point = state.point();
         match self {
-            Show(phrase)          => { state.set_phrase(phrase); },
-            PutNote               => { state.put_note(false); },
-            AppendNote            => { state.put_note(true); },
-            SetTimeZoom(zoom)     => { state.mode.set_time_zoom(zoom); },
-            SetTimeZoomLock(lock) => { state.mode.set_time_zoom_lock(lock); },
-            SetTimeScroll(time)   => { state.range.time_start.store(time, Ordering::Relaxed); },
-            SetTimeCursor(time)   => { state.point.time_point.store(time, Ordering::Relaxed); },
-            SetNoteLength(time)   => { state.point.note_len.store(time, Ordering::Relaxed); },
-            SetNoteScroll(note)   => { state.range.note_lo.store(note, Ordering::Relaxed); },
-            SetNoteCursor(note)   => {
+            Show(phrase)        => { state.set_phrase(phrase); },
+            PutNote             => { state.put_note(false); },
+            AppendNote          => { state.put_note(true); },
+            SetTimeZoom(x)      => { range.set_time_zoom(x); },
+            SetTimeZoomLock(x)  => { range.set_time_lock(x); },
+            SetTimeScroll(x)    => { range.set_time_start(x); },
+            SetNoteScroll(x)    => { range.set_note_lo(x); },
+            SetNoteLength(x)    => { point.set_note_len(x); },
+            SetTimeCursor(x)    => { point.set_time_point(x); },
+            SetNoteCursor(note) => {
                 let note  = 127.min(note);
-                let start = state.range.note_lo.load(Ordering::Relaxed);
-                state.point.note_point.store(note, Ordering::Relaxed);
+                let start = range.note_lo.load(Relaxed);
+                point.note_point.store(note, Relaxed);
                 if note < start {
-                    state.range.note_lo.store(note, Ordering::Relaxed);
+                    range.note_lo.store(note, Relaxed);
                 }
             },
 
@@ -106,29 +111,21 @@ pub struct PhraseEditorModel {
     pub phrase: Arc<RwLock<Option<Arc<RwLock<Phrase>>>>>,
     /// Renders the phrase
     pub mode:   Box<dyn PhraseViewMode>,
-    /// The display window
-    pub range:  PhraseEditorRange,
-    /// The note cursor
-    pub point:  PhraseEditorPoint,
 }
 
 impl Default for PhraseEditorModel {
     fn default () -> Self {
         let phrase = Arc::new(RwLock::new(None));
-        let range  = PhraseEditorRange::default();
-        let point  = PhraseEditorPoint::default();
-        let mode   = PianoHorizontal::new(&phrase, &range, &point);
-        Self { phrase, mode: Box::new(mode), range, point }
+        let mode   = PianoHorizontal::new(&phrase);
+        Self { phrase, mode: Box::new(mode) }
     }
 }
 
 render!(|self: PhraseEditorModel|self.mode);
 
 pub trait PhraseViewMode: Render<Tui> + Debug + Send + Sync {
-    fn time_zoom (&self) -> usize;
-    fn set_time_zoom (&mut self, time_zoom: usize);
-    fn time_zoom_lock (&self) -> bool;
-    fn set_time_zoom_lock (&mut self, time_zoom: bool);
+    fn range (&self) -> &PhraseEditorRange;
+    fn point (&self) -> &PhraseEditorPoint;
     fn buffer_size (&self, phrase: &Phrase) -> (usize, usize);
     fn redraw (&mut self);
     fn phrase (&self) -> &Arc<RwLock<Option<Arc<RwLock<Phrase>>>>>;
@@ -139,17 +136,11 @@ pub trait PhraseViewMode: Render<Tui> + Debug + Send + Sync {
 }
 
 impl PhraseViewMode for PhraseEditorModel {
-    fn time_zoom (&self) -> usize {
-        self.mode.time_zoom()
+    fn range (&self) -> &PhraseEditorRange {
+        self.mode.range()
     }
-    fn set_time_zoom (&mut self, time_zoom: usize) {
-        self.mode.set_time_zoom(time_zoom)
-    }
-    fn time_zoom_lock (&self) -> bool {
-        self.mode.time_zoom_lock()
-    }
-    fn set_time_zoom_lock (&mut self, time_lock: bool) {
-        self.mode.set_time_zoom_lock(time_lock);
+    fn point (&self) -> &PhraseEditorPoint {
+        self.mode.point()
     }
     fn buffer_size (&self, phrase: &Phrase) -> (usize, usize) {
         self.mode.buffer_size(phrase)
@@ -164,10 +155,16 @@ impl PhraseViewMode for PhraseEditorModel {
 
 #[derive(Debug, Clone)]
 pub struct PhraseEditorRange {
+    /// Length of visible time axis
+    pub time_axis:  Arc<AtomicUsize>,
     /// Earliest time displayed
     pub time_start: Arc<AtomicUsize>,
     /// Time step
     pub time_zoom:  Arc<AtomicUsize>,
+    /// Auto rezoom to fit in time axis
+    pub time_lock:  Arc<AtomicBool>,
+    /// Length of visible note axis
+    pub note_axis:  Arc<AtomicUsize>,
     // Lowest note displayed
     pub note_lo:    Arc<AtomicUsize>,
 }
@@ -175,10 +172,33 @@ pub struct PhraseEditorRange {
 impl Default for PhraseEditorRange {
     fn default () -> Self {
         Self {
+            time_axis:  Arc::new(0.into()),
             time_start: Arc::new(0.into()),
             time_zoom:  Arc::new(24.into()),
+            time_lock:  Arc::new(true.into()),
+            note_axis:  Arc::new(0.into()),
             note_lo:    Arc::new(0.into()),
         }
+    }
+}
+impl PhraseEditorRange {
+    pub fn time_zoom (&self) -> usize {
+        self.time_zoom.load(Relaxed)
+    }
+    pub fn set_time_zoom (&self, x: usize) {
+        self.time_zoom.store(x, Relaxed);
+    }
+    pub fn time_lock (&self) -> bool {
+        self.time_lock.load(Relaxed)
+    }
+    pub fn set_time_lock (&self, x: bool) {
+        self.time_lock.store(x, Relaxed);
+    }
+    pub fn set_time_start (&self, x: usize) {
+        self.time_start.store(x, Relaxed);
+    }
+    pub fn set_note_lo (&self, x: usize) {
+        self.note_lo.store(x, Relaxed);
     }
 }
 
@@ -201,27 +221,42 @@ impl Default for PhraseEditorPoint {
         }
     }
 }
+impl PhraseEditorPoint {
+    pub fn note_len (&self) -> usize {
+        self.note_len.load(Relaxed)
+    }
+    pub fn set_note_len (&self, x: usize) {
+        self.note_len.store(x, Relaxed)
+    }
+    pub fn time_point (&self) -> usize {
+        self.time_point.load(Relaxed)
+    }
+    pub fn set_time_point (&self, x: usize) {
+        self.time_point.store(x, Relaxed)
+    }
+}
 
 impl PhraseEditorModel {
     /// Put note at current position
     pub fn put_note (&mut self, advance: bool) {
         if let Some(phrase) = &*self.phrase.read().unwrap() {
-            let note_len = self.point.note_len.load(Ordering::Relaxed);
-            let time = self.point.time_point.load(Ordering::Relaxed);
-            let note = self.point.note_point.load(Ordering::Relaxed);
+            let point      = self.point().clone();
+            let note_len   = point.note_len.load(Relaxed);
+            let time       = point.time_point.load(Relaxed);
+            let note       = point.note_point.load(Relaxed);
             let mut phrase = phrase.write().unwrap();
-            let key: u7 = u7::from(note as u8);
-            let vel: u7 = 100.into();
-            let start = time;
-            let end   = (start + note_len) % phrase.length;
+            let key: u7    = u7::from(note as u8);
+            let vel: u7    = 100.into();
+            let start      = time;
+            let end        = (start + note_len) % phrase.length;
             phrase.notes[time].push(MidiMessage::NoteOn { key, vel });
             phrase.notes[end].push(MidiMessage::NoteOff { key, vel });
             self.mode.redraw();
             if advance {
-                let point   = self.point.time_point.load(Ordering::Relaxed);
+                let time    = point.time_point.load(Relaxed);
                 let length  = phrase.length;
                 let forward = |time|(time + note_len) % length;
-                self.point.time_point.store(forward(point), Ordering::Relaxed);
+                point.set_time_point(forward(time));
             }
         }
     }
@@ -244,8 +279,8 @@ impl From<Option<Arc<RwLock<Phrase>>>> for PhraseEditorModel {
 impl std::fmt::Debug for PhraseEditorModel {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
         f.debug_struct("PhraseEditorModel")
-            .field("range", &self.range)
-            .field("point", &self.point)
+            .field("range", &self.range())
+            .field("point", &self.point())
             .finish()
     }
 }
@@ -253,13 +288,13 @@ impl std::fmt::Debug for PhraseEditorModel {
 fn autoscroll_notes (
     range: &PhraseEditorRange, point: &PhraseEditorPoint, height: usize
 ) -> (usize, (usize, usize)) {
-    let note_point = point.note_point.load(Ordering::Relaxed);
-    let mut note_lo = range.note_lo.load(Ordering::Relaxed);
+    let note_point = point.note_point.load(Relaxed);
+    let mut note_lo = range.note_lo.load(Relaxed);
     let mut note_hi = 127.min((note_lo + height).saturating_sub(2));
     if note_point > note_hi {
         note_lo += note_point - note_hi;
         note_hi = note_point;
-        range.note_lo.store(note_lo, Ordering::Relaxed);
+        range.note_lo.store(note_lo, Relaxed);
     }
     (note_point, (note_lo, note_hi))
 }
@@ -275,9 +310,9 @@ fn autoscroll_notes (
         //Self {
             //note_point,
             //note_range,
-            //time_start: editor.range.time_start.load(Ordering::Relaxed),
-            //time_point: editor.point.time_point.load(Ordering::Relaxed),
-            //note_len:   editor.point.note_len.load(Ordering::Relaxed),
+            //time_start: editor.range.time_start.load(Relaxed),
+            //time_point: editor.point.time_point.load(Relaxed),
+            //note_len:   editor.point.note_len.load(Relaxed),
             //phrase:     editor.phrase.clone(),
             //mode:       &editor.mode,
             //size:       &editor.size,

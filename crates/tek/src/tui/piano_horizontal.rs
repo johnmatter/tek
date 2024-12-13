@@ -3,28 +3,28 @@ use super::*;
 
 /// A phrase, rendered as a horizontal piano roll.
 pub struct PianoHorizontal {
-    phrase:    Arc<RwLock<Option<Arc<RwLock<Phrase>>>>>,
-    time_lock: bool,
-    time_zoom: Arc<AtomicUsize>,
-    note_len:  Arc<AtomicUsize>,
-    buffer:    BigBuffer,
+    phrase: Arc<RwLock<Option<Arc<RwLock<Phrase>>>>>,
+    buffer: BigBuffer,
     /// Width and height of notes area at last render
-    size:      Measure<Tui>,
+    size:   Measure<Tui>,
+    /// The display window
+    range:  PhraseEditorRange,
+    /// The note cursor
+    point:  PhraseEditorPoint,
 }
 
 impl PianoHorizontal {
-    pub fn new (
-        phrase: &Arc<RwLock<Option<Arc<RwLock<Phrase>>>>>,
-        range:  &PhraseEditorRange,
-        point:  &PhraseEditorPoint,
-    ) -> Self {
+    pub fn new (phrase: &Arc<RwLock<Option<Arc<RwLock<Phrase>>>>>) -> Self {
+        let size = Measure::new();
+        let mut range = PhraseEditorRange::default();
+        range.time_axis = size.x.clone();
+        range.note_axis = size.y.clone();
         Self {
-            phrase:    phrase.clone(),
-            buffer:    Default::default(),
-            time_lock: true,
-            time_zoom: range.time_zoom.clone(),
-            note_len:  point.note_len.clone(),
-            size:      Measure::new()
+            buffer: Default::default(),
+            phrase: phrase.clone(),
+            point:  PhraseEditorPoint::default(),
+            range,
+            size,
         }
     }
 }
@@ -229,31 +229,24 @@ impl PhraseViewMode for PianoHorizontal {
     fn phrase (&self) -> &Arc<RwLock<Option<Arc<RwLock<Phrase>>>>> {
         &self.phrase
     }
-    fn time_zoom (&self) -> usize {
-        self.time_zoom.load(Ordering::Relaxed)
+    fn range (&self) -> &PhraseEditorRange {
+        &self.range
     }
-    fn set_time_zoom (&mut self, time_zoom: usize) {
-        self.time_zoom.store(time_zoom, Ordering::Relaxed);
-        self.redraw()
-    }
-    fn time_zoom_lock (&self) -> bool {
-        self.time_lock
-    }
-    fn set_time_zoom_lock (&mut self, time_lock: bool) {
-        self.time_lock = time_lock;
-        self.redraw()
+    fn point (&self) -> &PhraseEditorPoint {
+        &self.point
     }
     /// Determine the required space to render the phrase.
     fn buffer_size (&self, phrase: &Phrase) -> (usize, usize) {
-        (phrase.length / self.time_zoom(), 128)
+        (phrase.length / self.range.time_zoom(), 128)
     }
     fn redraw (&mut self) {
         let buffer = if let Some(phrase) = &*self.phrase().read().unwrap() {
-            let phrase = phrase.read().unwrap();
+            let phrase     = phrase.read().unwrap();
             let mut buffer = BigBuffer::from(self.buffer_size(&phrase));
-            let note_len = self.note_len.load(Ordering::Relaxed);
-            PianoHorizontal::draw_bg(&mut buffer, &phrase, self.time_zoom(), note_len);
-            PianoHorizontal::draw_fg(&mut buffer, &phrase, self.time_zoom());
+            let note_len   = self.point.note_len();
+            let time_zoom  = self.range.time_zoom();
+            PianoHorizontal::draw_bg(&mut buffer, &phrase, time_zoom, note_len);
+            PianoHorizontal::draw_fg(&mut buffer, &phrase, time_zoom);
             buffer
         } else {
             Default::default()
@@ -265,7 +258,7 @@ impl PhraseViewMode for PianoHorizontal {
 impl std::fmt::Debug for PianoHorizontal {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
         f.debug_struct("PianoHorizontal")
-            .field("time_zoom", &self.time_zoom)
+            .field("time_zoom", &self.range.time_zoom)
             .field("buffer", &format!("{}x{}", self.buffer.width, self.buffer.height))
             .finish()
     }

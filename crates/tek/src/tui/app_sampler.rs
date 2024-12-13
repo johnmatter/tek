@@ -95,7 +95,7 @@ impl SamplerTui {
 }
 impl Audio for SamplerTui {
     #[inline] fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
-        todo!()
+        Control::Continue
     }
 }
 
