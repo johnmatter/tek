@@ -415,6 +415,8 @@ render!(|self: ArrangerTui|{
 has_clock!(|self:ArrangerTui|&self.clock);
 has_clock!(|self:ArrangerTrack|self.player.clock());
 has_phrases!(|self:ArrangerTui|self.phrases.phrases);
+has_editor!(|self:ArrangerTui|self.editor);
+has_player!(|self:ArrangerTrack|self.player);
 
 impl HasPhraseList for ArrangerTui {
     fn phrases_focused (&self) -> bool {
@@ -428,18 +430,6 @@ impl HasPhraseList for ArrangerTui {
     }
     fn phrase_index (&self) -> usize {
         self.phrases.phrase.load(Ordering::Relaxed)
-    }
-}
-
-impl HasEditor for ArrangerTui {
-    fn editor (&self) -> &PhraseEditorModel {
-        &self.editor
-    }
-    fn editor_focused (&self) -> bool {
-        self.focused() == ArrangerFocus::PhraseEditor
-    }
-    fn editor_entered (&self) -> bool {
-        self.entered() && self.editor_focused()
     }
 }
 
@@ -1234,15 +1224,6 @@ pub struct ArrangerTrack {
     pub(crate) color:   ItemColor,
     /// MIDI player state
     pub(crate) player:  PhrasePlayerModel,
-}
-
-impl HasPlayer for ArrangerTrack {
-    fn player (&self) -> &impl MidiPlayerApi {
-        &self.player
-    }
-    fn player_mut (&mut self) -> &mut impl MidiPlayerApi {
-        &mut self.player
-    }
 }
 
 impl ArrangerTrackApi for ArrangerTrack {

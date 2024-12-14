@@ -5,8 +5,14 @@ use PhraseCommand::*;
 
 pub trait HasEditor {
     fn editor (&self) -> &PhraseEditorModel;
-    fn editor_focused (&self) -> bool;
-    fn editor_entered (&self) -> bool;
+}
+
+#[macro_export] macro_rules! has_editor {
+    (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
+        impl $(<$($L),*$($T $(: $U)?),*>)? HasEditor for $Struct $(<$($L),*$($T),*>)? {
+            fn editor (&$self) -> &PhraseEditorModel { &$cb }
+        }
+    }
 }
 
 #[derive(Clone, Debug)]

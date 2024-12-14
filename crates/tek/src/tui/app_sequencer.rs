@@ -283,6 +283,7 @@ impl TransportControl<SequencerFocus> for SequencerTui {
 
 has_clock!(|self:SequencerTui|&self.clock);
 has_phrases!(|self:SequencerTui|self.phrases.phrases);
+has_editor!(|self:SequencerTui|self.editor);
 
 impl HasPhraseList for SequencerTui {
     fn phrases_focused (&self) -> bool {
@@ -296,18 +297,6 @@ impl HasPhraseList for SequencerTui {
     }
     fn phrase_index (&self) -> usize {
         self.phrases.phrase.load(Ordering::Relaxed)
-    }
-}
-
-impl HasEditor for SequencerTui {
-    fn editor (&self) -> &PhraseEditorModel {
-        &self.editor
-    }
-    fn editor_focused (&self) -> bool {
-        false
-    }
-    fn editor_entered (&self) -> bool {
-        true
     }
 }
 

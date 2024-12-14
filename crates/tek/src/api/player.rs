@@ -5,6 +5,15 @@ pub trait HasPlayer {
     fn player_mut (&mut self) -> &mut impl MidiPlayerApi;
 }
 
+#[macro_export] macro_rules! has_player {
+    (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
+        impl $(<$($L),*$($T $(: $U)?),*>)? HasPlayer for $Struct $(<$($L),*$($T),*>)? {
+            fn player (&$self) -> &impl MidiPlayerApi { &$cb }
+            fn player_mut (&mut $self) -> &mut impl MidiPlayerApi { &mut$cb }
+        }
+    }
+}
+
 /// Contains state for playing a phrase
 pub struct PhrasePlayerModel {
     /// State of clock and playhead
