@@ -137,9 +137,7 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
 
         // E: Toggle between editing currently playing or other phrase
         key_pat!(Char('e')) => if let Some((_, Some(playing_phrase))) = state.player.play_phrase() {
-            let editing_phrase  = state.editor.phrase()
-                .read().unwrap().as_ref()
-                .map(|p|p.read().unwrap().clone());
+            let editing_phrase  = state.editor.phrase().as_ref().map(|p|p.read().unwrap().clone());
             let selected_phrase = state.phrases.phrase().clone();
             if Some(selected_phrase.read().unwrap().clone()) != editing_phrase {
                 Editor(Show(Some(selected_phrase)))
@@ -183,7 +181,7 @@ render!(|self: SequencerTui|lay!([self.size, Tui::split_up(false, 1,
             PhraseSelector::play_phrase(&self.player),
             PhraseSelector::next_phrase(&self.player),
         ]), Tui::split_up(false, 2,
-            PhraseSelector::edit_phrase(&self.editor.phrase.read().unwrap()),
+            PhraseSelector::edit_phrase(self.editor.phrase()),
             PhraseListView::from(self),
         ))),
         col!([

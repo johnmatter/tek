@@ -3,7 +3,7 @@ use super::*;
 
 /// A phrase, rendered as a horizontal piano roll.
 pub struct PianoHorizontal {
-    phrase: Arc<RwLock<Option<Arc<RwLock<Phrase>>>>>,
+    phrase: Option<Arc<RwLock<Phrase>>>,
     /// Buffer where the whole phrase is rerendered on change
     buffer: BigBuffer,
     /// Width and height of notes area at last render
@@ -17,13 +17,13 @@ pub struct PianoHorizontal {
 }
 
 impl PianoHorizontal {
-    pub fn new (phrase: &Arc<RwLock<Option<Arc<RwLock<Phrase>>>>>) -> Self {
+    pub fn new (phrase: Option<&Arc<RwLock<Phrase>>>) -> Self {
         let size = Measure::new();
         let mut range = PhraseEditorRange::default();
         range.time_axis = size.x.clone();
         range.note_axis = size.y.clone();
-        let phrase = phrase.clone();
-        let color = phrase.read().unwrap().as_ref()
+        let phrase = phrase.map(|p|p.clone());
+        let color = phrase.as_ref()
             .map(|p|p.read().unwrap().color)
             .unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(64))));
         Self {
@@ -242,8 +242,11 @@ impl PianoHorizontal {
 }
 
 impl PhraseViewMode for PianoHorizontal {
-    fn phrase (&self) -> &Arc<RwLock<Option<Arc<RwLock<Phrase>>>>> {
+    fn phrase (&self) -> &Option<Arc<RwLock<Phrase>>> {
         &self.phrase
+    }
+    fn phrase_mut (&mut self) -> &mut Option<Arc<RwLock<Phrase>>> {
+        &mut self.phrase
     }
     fn range (&self) -> &PhraseEditorRange {
         &self.range
@@ -256,9 +259,10 @@ impl PhraseViewMode for PianoHorizontal {
         (phrase.length / self.range.time_zoom(), 128)
     }
     fn redraw (&mut self) {
-        let buffer = if let Some(phrase) = &*self.phrase().read().unwrap() {
+        let buffer = if let Some(phrase) = self.phrase.as_ref() {
             let phrase     = phrase.read().unwrap();
-            let mut buffer = BigBuffer::from(self.buffer_size(&phrase));
+            let buf_size   = self.buffer_size(&phrase);
+            let mut buffer = BigBuffer::from(buf_size);
             let note_len   = self.point.note_len();
             let time_zoom  = self.range.time_zoom();
             PianoHorizontal::draw_bg(&mut buffer, &phrase, time_zoom, note_len);
@@ -269,10 +273,9 @@ impl PhraseViewMode for PianoHorizontal {
         };
         self.buffer = buffer
     }
-    fn set_phrase (&mut self, phrase: Option<Arc<RwLock<Phrase>>>) {
-        *self.phrase().write().unwrap() = phrase;
-        self.color = self.phrase.read().unwrap().as_ref()
-            .map(|p|p.read().unwrap().color)
+    fn set_phrase (&mut self, phrase: Option<&Arc<RwLock<Phrase>>>) {
+        *self.phrase_mut() = phrase.map(|p|p.clone());
+        self.color = phrase.map(|p|p.read().unwrap().color.clone())
             .unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(64))));
         self.redraw();
     }

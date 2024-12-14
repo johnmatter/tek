@@ -27,25 +27,15 @@ pub enum PhraseCommand {
 
 impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
     fn input_to_command (state: &PhraseEditorModel, from: &TuiInput) -> Option<Self> {
-
-        let length = ||state
-            .phrase()
-            .read()
-            .unwrap()
-            .as_ref()
-            .map(|p|p.read().unwrap().length)
-            .unwrap_or(1);
-
+        let length     = ||state.phrase().as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
         let range      = state.range();
         let note_lo    = ||range.note_lo.load(Relaxed);
         let time_start = ||range.time_start.load(Relaxed);
         let time_zoom  = ||range.time_zoom();
-
         let point      = state.point();
         let note_point = ||point.note_point();
         let time_point = ||point.time_point();
         let note_len   = ||point.note_len();
-
         Some(match from.event() {
             key_pat!(Ctrl-Alt-Up)    => SetNoteScroll(note_point() + 3),
             key_pat!(Ctrl-Alt-Down)  => SetNoteScroll(note_point().saturating_sub(3)),
@@ -88,7 +78,7 @@ impl Command<PhraseEditorModel> for PhraseCommand {
         let range = state.range();
         let point = state.point();
         match self {
-            Show(phrase)     => { state.set_phrase(phrase); },
+            Show(phrase)     => { state.set_phrase(phrase.as_ref()); },
             PutNote          => { state.put_note(false); },
             AppendNote       => { state.put_note(true); },
             SetTimeZoom(x)   => { range.set_time_zoom(x); },
@@ -114,51 +104,51 @@ impl Command<PhraseEditorModel> for PhraseCommand {
 
 /// Contains state for viewing and editing a phrase
 pub struct PhraseEditorModel {
-    /// Phrase being played
-    pub phrase: Arc<RwLock<Option<Arc<RwLock<Phrase>>>>>,
     /// Renders the phrase
     pub mode:   Box<dyn PhraseViewMode>,
 }
 
 impl Default for PhraseEditorModel {
     fn default () -> Self {
-        let phrase = Arc::new(RwLock::new(None));
-        let mode   = PianoHorizontal::new(&phrase);
-        Self { phrase, mode: Box::new(mode) }
+        Self { mode: Box::new(PianoHorizontal::new(None)) }
     }
 }
 
 render!(|self: PhraseEditorModel|self.mode);
 
 pub trait PhraseViewMode: Render<Tui> + Debug + Send + Sync {
-    fn range (&self) -> &PhraseEditorRange;
-    fn point (&self) -> &PhraseEditorPoint;
+    fn range       (&self) -> &PhraseEditorRange;
+    fn point       (&self) -> &PhraseEditorPoint;
     fn buffer_size (&self, phrase: &Phrase) -> (usize, usize);
-    fn redraw (&mut self);
-    fn phrase (&self) -> &Arc<RwLock<Option<Arc<RwLock<Phrase>>>>>;
-    fn set_phrase (&mut self, phrase: Option<Arc<RwLock<Phrase>>>) {
-        *self.phrase().write().unwrap() = phrase;
+    fn redraw      (&mut self);
+    fn phrase      (&self) -> &Option<Arc<RwLock<Phrase>>>;
+    fn phrase_mut  (&mut self) -> &mut Option<Arc<RwLock<Phrase>>>;
+    fn set_phrase  (&mut self, phrase: Option<&Arc<RwLock<Phrase>>>) {
+        *self.phrase_mut() = phrase.map(|p|p.clone());
         self.redraw();
     }
 }
 
 impl PhraseViewMode for PhraseEditorModel {
-    fn range (&self) -> &PhraseEditorRange {
+    fn range       (&self) -> &PhraseEditorRange {
         self.mode.range()
     }
-    fn point (&self) -> &PhraseEditorPoint {
+    fn point       (&self) -> &PhraseEditorPoint {
         self.mode.point()
     }
     fn buffer_size (&self, phrase: &Phrase) -> (usize, usize) {
         self.mode.buffer_size(phrase)
     }
-    fn redraw (&mut self) {
+    fn redraw      (&mut self) {
         self.mode.redraw()
     }
-    fn phrase (&self) -> &Arc<RwLock<Option<Arc<RwLock<Phrase>>>>> {
+    fn phrase      (&self) -> &Option<Arc<RwLock<Phrase>>> {
         self.mode.phrase()
     }
-    fn set_phrase (&mut self, phrase: Option<Arc<RwLock<Phrase>>>) {
+    fn phrase_mut  (&mut self) -> &mut Option<Arc<RwLock<Phrase>>> {
+        self.mode.phrase_mut()
+    }
+    fn set_phrase  (&mut self, phrase: Option<&Arc<RwLock<Phrase>>>) {
         self.mode.set_phrase(phrase)
     }
 }
@@ -264,25 +254,32 @@ impl PhraseEditorPoint {
 impl PhraseEditorModel {
     /// Put note at current position
     pub fn put_note (&mut self, advance: bool) {
-        if let Some(phrase) = &*self.phrase.read().unwrap() {
-            let point      = self.point().clone();
-            let note_len   = point.note_len.load(Relaxed);
-            let time       = point.time_point.load(Relaxed);
-            let note       = point.note_point.load(Relaxed);
+        let mut redraw = false;
+        if let Some(phrase) = self.phrase() {
             let mut phrase = phrase.write().unwrap();
-            let key: u7    = u7::from(note as u8);
+            let note_start = self.point().time_point();
+            let note_point = self.point().note_point();
+            let note_len   = self.point().note_len();
+            let note_end   = note_start + note_len;
+            let key: u7    = u7::from(note_point as u8);
             let vel: u7    = 100.into();
-            let start      = time;
-            let end        = (start + note_len) % phrase.length;
-            phrase.notes[time].push(MidiMessage::NoteOn { key, vel });
-            phrase.notes[end].push(MidiMessage::NoteOff { key, vel });
-            self.mode.redraw();
-            if advance {
-                let time    = point.time_point.load(Relaxed);
-                let length  = phrase.length;
-                let forward = |time|(time + note_len) % length;
-                point.set_time_point(forward(time));
+            let length     = phrase.length;
+            let note_end   = note_end % length;
+            let note_on = MidiMessage::NoteOn { key, vel };
+            if !phrase.notes[note_start].iter().any(|msg|*msg == note_on) {
+                phrase.notes[note_start].push(note_on);
             }
+            let note_off = MidiMessage::NoteOff { key, vel };
+            if !phrase.notes[note_end].iter().any(|msg|*msg == note_off) {
+                phrase.notes[note_end].push(note_off);
+            }
+            if advance {
+                self.point().set_time_point(note_end);
+            }
+            redraw = true;
+        }
+        if redraw {
+            self.mode.redraw();
         }
     }
 }
@@ -295,8 +292,8 @@ impl From<&Arc<RwLock<Phrase>>> for PhraseEditorModel {
 
 impl From<Option<Arc<RwLock<Phrase>>>> for PhraseEditorModel {
     fn from (phrase: Option<Arc<RwLock<Phrase>>>) -> Self {
-        let model = Self::default();
-        *model.phrase.write().unwrap() = phrase;
+        let mut model = Self::default();
+        *model.phrase_mut() = phrase;
         model
     }
 }
