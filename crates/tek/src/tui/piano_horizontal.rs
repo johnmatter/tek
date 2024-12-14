@@ -241,6 +241,8 @@ impl PianoHorizontal {
     }
 }
 
+has_size!(<Tui>|self:PianoHorizontal|&self.size);
+
 impl MIDIRange for PianoHorizontal {
     fn time_zoom (&self) -> usize { self.range.time_zoom() }
     fn set_time_zoom (&self, x: usize) { self.range.set_time_zoom(x); }

@@ -100,7 +100,7 @@ impl Command<PhraseEditorModel> for PhraseCommand {
 /// Contains state for viewing and editing a phrase
 pub struct PhraseEditorModel {
     /// Renders the phrase
-    pub mode:   Box<dyn PhraseViewMode>,
+    pub mode: Box<dyn PhraseViewMode>,
 }
 
 impl Default for PhraseEditorModel {
@@ -111,12 +111,12 @@ impl Default for PhraseEditorModel {
 
 render!(|self: PhraseEditorModel|self.mode);
 
-pub trait PhraseViewMode: Render<Tui> + MIDIRange + MIDIPoint + Debug + Send + Sync {
+pub trait PhraseViewMode: Render<Tui> + HasSize<Tui> + MIDIRange + MIDIPoint + Debug + Send + Sync {
     fn buffer_size (&self, phrase: &Phrase) -> (usize, usize);
-    fn redraw      (&mut self);
-    fn phrase      (&self) -> &Option<Arc<RwLock<Phrase>>>;
-    fn phrase_mut  (&mut self) -> &mut Option<Arc<RwLock<Phrase>>>;
-    fn set_phrase  (&mut self, phrase: Option<&Arc<RwLock<Phrase>>>) {
+    fn redraw (&mut self);
+    fn phrase (&self) -> &Option<Arc<RwLock<Phrase>>>;
+    fn phrase_mut (&mut self) -> &mut Option<Arc<RwLock<Phrase>>>;
+    fn set_phrase (&mut self, phrase: Option<&Arc<RwLock<Phrase>>>) {
         *self.phrase_mut() = phrase.map(|p|p.clone());
         self.redraw();
     }
@@ -124,7 +124,7 @@ pub trait PhraseViewMode: Render<Tui> + MIDIRange + MIDIPoint + Debug + Send + S
 
 impl MIDIViewport<Tui> for PhraseEditorModel {}
 
-has_size!(|self:PhraseEditorModel|&self.size);
+has_size!(<Tui>|self:PhraseEditorModel|self.mode.size());
 
 impl MIDIRange for PhraseEditorModel {
     fn time_zoom (&self) -> usize { self.mode.time_zoom() }
@@ -150,16 +150,16 @@ impl PhraseViewMode for PhraseEditorModel {
     fn buffer_size (&self, phrase: &Phrase) -> (usize, usize) {
         self.mode.buffer_size(phrase)
     }
-    fn redraw      (&mut self) {
+    fn redraw (&mut self) {
         self.mode.redraw()
     }
-    fn phrase      (&self) -> &Option<Arc<RwLock<Phrase>>> {
+    fn phrase (&self) -> &Option<Arc<RwLock<Phrase>>> {
         self.mode.phrase()
     }
-    fn phrase_mut  (&mut self) -> &mut Option<Arc<RwLock<Phrase>>> {
+    fn phrase_mut (&mut self) -> &mut Option<Arc<RwLock<Phrase>>> {
         self.mode.phrase_mut()
     }
-    fn set_phrase  (&mut self, phrase: Option<&Arc<RwLock<Phrase>>>) {
+    fn set_phrase (&mut self, phrase: Option<&Arc<RwLock<Phrase>>>) {
         self.mode.set_phrase(phrase)
     }
 }
