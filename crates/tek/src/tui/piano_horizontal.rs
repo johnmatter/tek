@@ -48,7 +48,7 @@ render!(|self: PianoHorizontal|{
     let time_point = self.point.time_point();
     let note_point = self.point.note_point();
     let note_len   = self.point.note_len();
-    Tui::bg(bg, Tui::split_down(false, 1,
+    Tui::bg(bg, Tui::split_s(false, 1,
         Tui::debug(Tui::fill_x(Tui::push_x(5, Tui::bg(fg.darkest.rgb, Tui::fg(fg.lightest.rgb,
             PianoHorizontalTimeline {
                 time_start,

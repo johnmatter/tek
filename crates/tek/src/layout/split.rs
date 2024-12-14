@@ -8,22 +8,22 @@ pub trait LayoutSplit<E: Engine> {
     ) -> Split<E, A, B> {
         Split::new(flip, direction, amount, a, b)
     }
-    fn split_up <A: Render<E>, B: Render<E>> (
+    fn split_n <A: Render<E>, B: Render<E>> (
         flip: bool, amount: E::Unit, a: A, b: B
     ) -> Split<E, A, B> {
         Self::split(flip, Direction::Up, amount, a, b)
     }
-    fn split_down <A: Render<E>, B: Render<E>> (
+    fn split_s <A: Render<E>, B: Render<E>> (
         flip: bool, amount: E::Unit, a: A, b: B
     ) -> Split<E, A, B> {
         Self::split(flip, Direction::Down, amount, a, b)
     }
-    fn split_left <A: Render<E>, B: Render<E>> (
+    fn split_w <A: Render<E>, B: Render<E>> (
         flip: bool, amount: E::Unit, a: A, b: B
     ) -> Split<E, A, B> {
         Self::split(flip, Direction::Left, amount, a, b)
     }
-    fn split_right <A: Render<E>, B: Render<E>> (
+    fn split_e <A: Render<E>, B: Render<E>> (
         flip: bool, amount: E::Unit, a: A, b: B
     ) -> Split<E, A, B> {
         Self::split(flip, Direction::Right, amount, a, b)
