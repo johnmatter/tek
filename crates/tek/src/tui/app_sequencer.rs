@@ -173,23 +173,22 @@ audio!(|self:SequencerTui,client,scope|{
     Control::Continue
 });
 
-render!(|self: SequencerTui|lay!([self.size, Tui::split_up(false, 1,
-    Tui::fill_xy(SequencerStatusBar::from(self)),
+render!(|self: SequencerTui|lay!([self.size, Tui::split_up(false, 3,
+    Tui::fill_xy(col!([
+        PhraseEditStatus(&self.editor),
+        SequencerStatusBar::from(self)
+    ])),
     Tui::split_right(false, if self.size.w() > 60 {
         20
     } else if self.size.w() > 40 {
         15
     } else {
         10
-    },
-    Tui::fixed_x(20, Tui::split_down(false, 4, col!([
+    }, Tui::fixed_x(20, col!([
         PhraseSelector::play_phrase(&self.player),
         PhraseSelector::next_phrase(&self.player),
-    ]), Tui::split_up(false, 2,
-        PhraseSelector::edit_phrase(self.editor.phrase()),
         PhraseListView::from(self),
-    ))),
-    col!([
+    ])), col!([
         Tui::fixed_y(2, TransportView::from((
             self,
             self.player.play_phrase().as_ref().map(|(_,p)|p.as_ref().map(|p|p.read().unwrap().color)).flatten().clone(),

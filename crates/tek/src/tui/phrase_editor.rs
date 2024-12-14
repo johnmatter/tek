@@ -224,3 +224,32 @@ impl std::fmt::Debug for PhraseEditorModel {
             .finish()
     }
 }
+
+pub struct PhraseEditStatus<'a>(pub &'a PhraseEditorModel);
+render!(|self:PhraseEditStatus<'a>|row!(|add|{
+    let (color, name, length) = if let Some(phrase) = self.0.phrase().as_ref().map(|p|p.read().unwrap()) {
+        (phrase.color, phrase.name.clone(), phrase.length)
+    } else {
+        (ItemPalette::from(TuiTheme::g(64)), String::new(), 0)
+    };
+    let bg = color.base.rgb;
+    let fg = color.lightest.rgb;
+    let mut field = |name:&str, value:String|add(&Tui::fixed_xy(8, 2,
+        Tui::bg(bg, Tui::fg(fg, col!([
+            name, Tui::bold(true, &value)
+        ])))));
+
+    field("Edit",     format!("{name}"))?;
+    field("Length",   format!("{length}"))?;
+    field("TimePt",   format!("{}", self.0.time_point()))?;
+    field("TimeZoom", format!("{}", self.0.time_zoom()))?;
+    field("TimeLock", format!("{}", self.0.time_lock()))?;
+    field("TimeStrt", format!("{}", self.0.time_start()))?;
+    field("NoteLen",  format!("{}", self.0.note_len()))?;
+    field("NoteLo",   format!("{}", self.0.note_lo()))?;
+    field("NoteAxis", format!("{}", self.0.note_axis()))?;
+    field("NoteHi",   format!("{}", self.0.note_hi()))?;
+    field("NotePt",   format!("{}", self.0.note_point()))?;
+
+    Ok(())
+}));
