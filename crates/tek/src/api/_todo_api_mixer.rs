@@ -20,8 +20,4 @@ impl From<&Arc<RwLock<Mixer>>> for MixerAudio {
     }
 }
 
-impl Audio for MixerAudio {
-    fn process (&mut self, _: &Client, _: &ProcessScope) -> Control {
-        Control::Continue
-    }
-}
+audio!(|self: MixerAudio, _, _|Control::Continue);

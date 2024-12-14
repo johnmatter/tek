@@ -50,6 +50,7 @@ pub enum SamplerFocus {
     _TODO
 }
 
+audio!(|self: SamplerTui, _client, _scope|Control::Continue);
 render!(|self: SamplerTui|render(|to|{
     let [x, y, _, height] = to.area();
     let style = Style::default().gray();
@@ -91,11 +92,6 @@ impl SamplerTui {
             }
         }
         None
-    }
-}
-impl Audio for SamplerTui {
-    #[inline] fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
-        Control::Continue
     }
 }
 

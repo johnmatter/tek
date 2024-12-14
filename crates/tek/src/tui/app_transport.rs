@@ -38,13 +38,7 @@ impl std::fmt::Debug for TransportTui {
 }
 
 has_clock!(|self:TransportTui|&self.clock);
-
-impl Audio for TransportTui {
-    fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
-        ClockAudio(self).process(client, scope)
-    }
-}
-
+audio!(|self:TransportTui,client,scope|ClockAudio(self).process(client, scope));
 render!(|self: TransportTui|TransportView::from((self, None, true)));
 
 pub struct TransportView {

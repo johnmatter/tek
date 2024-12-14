@@ -61,26 +61,6 @@ pub enum SequencerFocus {
     PhraseEditor,
 }
 
-impl Audio for SequencerTui {
-    fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
-        // Start profiling cycle
-        let t0 = self.perf.get_t0();
-        // Update transport clock
-        if Control::Quit == ClockAudio(self).process(client, scope) {
-            return Control::Quit
-        }
-        // Update MIDI sequencer
-        if Control::Quit == PlayerAudio(
-            &mut self.player, &mut self.note_buf, &mut self.midi_buf
-        ).process(client, scope) {
-            return Control::Quit
-        }
-        // End profiling cycle
-        self.perf.update(t0, scope);
-        Control::Continue
-    }
-}
-
 #[derive(Clone, Debug)]
 pub enum SequencerCommand {
     Focus(FocusCommand<SequencerFocus>),
@@ -174,6 +154,24 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
 
     })
 }
+
+audio!(|self:SequencerTui,client,scope|{
+    // Start profiling cycle
+    let t0 = self.perf.get_t0();
+    // Update transport clock
+    if Control::Quit == ClockAudio(self).process(client, scope) {
+        return Control::Quit
+    }
+    // Update MIDI sequencer
+    if Control::Quit == PlayerAudio(
+        &mut self.player, &mut self.note_buf, &mut self.midi_buf
+    ).process(client, scope) {
+        return Control::Quit
+    }
+    // End profiling cycle
+    self.perf.update(t0, scope);
+    Control::Continue
+});
 
 render!(|self: SequencerTui|lay!([self.size, Tui::split_up(false, 1,
     Tui::fill_xy(SequencerStatusBar::from(self)),
