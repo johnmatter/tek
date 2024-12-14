@@ -9,9 +9,9 @@ pub struct PianoHorizontal {
     /// Width and height of notes area at last render
     size:   Measure<Tui>,
     /// The display window
-    range:  PhraseEditorRange,
+    range:  MIDIRangeModel,
     /// The note cursor
-    point:  PhraseEditorPoint,
+    point:  MIDIPointModel,
     /// The highlight color palette
     color:  ItemPalette,
 }
@@ -19,7 +19,7 @@ pub struct PianoHorizontal {
 impl PianoHorizontal {
     pub fn new (phrase: Option<&Arc<RwLock<Phrase>>>) -> Self {
         let size = Measure::new();
-        let mut range = PhraseEditorRange::default();
+        let mut range = MIDIRangeModel::from((24, true));
         range.time_axis = size.x.clone();
         range.note_axis = size.y.clone();
         let phrase = phrase.map(|p|p.clone());
@@ -28,7 +28,7 @@ impl PianoHorizontal {
             .unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(64))));
         Self {
             buffer: Default::default(),
-            point:  PhraseEditorPoint::default(),
+            point:  MIDIPointModel::default(),
             size,
             range,
             phrase,
@@ -241,18 +241,32 @@ impl PianoHorizontal {
     }
 }
 
+impl MIDIRange for PianoHorizontal {
+    fn time_zoom (&self) -> usize { self.range.time_zoom() }
+    fn set_time_zoom (&self, x: usize) { self.range.set_time_zoom(x); }
+    fn time_lock (&self) -> bool { self.range.time_lock() }
+    fn set_time_lock (&self, x: bool) { self.range.set_time_lock(x); }
+    fn time_start (&self) -> usize { self.range.time_start() }
+    fn set_time_start (&self, x: usize) { self.range.set_time_start(x); }
+    fn set_note_lo (&self, x: usize) { self.range.set_note_lo(x); }
+    fn note_lo (&self) -> usize { self.range.note_lo() }
+    fn note_axis (&self) -> usize { self.range.note_lo() }
+    fn note_hi (&self) -> usize { self.note_lo() + self.note_axis() }
+}
+impl MIDIPoint for PianoHorizontal {
+    fn note_len (&self) -> usize { self.point.note_len()}
+    fn set_note_len (&self, x: usize) { self.point.set_note_len(x) }
+    fn note_point (&self) -> usize { self.point.note_point() }
+    fn set_note_point (&self, x: usize) { self.point.set_note_point(x) }
+    fn time_point (&self) -> usize { self.point.time_point() }
+    fn set_time_point (&self, x: usize) { self.point.set_time_point(x) }
+}
 impl PhraseViewMode for PianoHorizontal {
     fn phrase (&self) -> &Option<Arc<RwLock<Phrase>>> {
         &self.phrase
     }
     fn phrase_mut (&mut self) -> &mut Option<Arc<RwLock<Phrase>>> {
         &mut self.phrase
-    }
-    fn range (&self) -> &PhraseEditorRange {
-        &self.range
-    }
-    fn point (&self) -> &PhraseEditorPoint {
-        &self.point
     }
     /// Determine the required space to render the phrase.
     fn buffer_size (&self, phrase: &Phrase) -> (usize, usize) {

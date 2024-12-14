@@ -6,6 +6,7 @@ mod engine;  pub(crate) use engine::*;
 mod focus;   pub(crate) use focus::*;
 mod input;   pub(crate) use input::*;
 mod output;  pub(crate) use output::*;
+mod perf;    pub(crate) use perf::*;
 mod pitch;   pub(crate) use pitch::*;
 mod space;   pub(crate) use space::*;
 mod time;    pub(crate) use time::*;
