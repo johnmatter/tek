@@ -1,6 +1,5 @@
-mod phrase;  pub(crate) use phrase::*;
 mod jack;    pub(crate) use self::jack::*;
-mod clip;    pub(crate) use clip::*;
+mod phrase;  pub(crate) use phrase::*;
 mod clock;   pub(crate) use clock::*;
 mod note;    pub(crate) use note::*;
 mod player;  pub(crate) use player::*;
