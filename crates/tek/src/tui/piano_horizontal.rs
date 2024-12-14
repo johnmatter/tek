@@ -4,6 +4,7 @@ use super::*;
 /// A phrase, rendered as a horizontal piano roll.
 pub struct PianoHorizontal {
     phrase: Arc<RwLock<Option<Arc<RwLock<Phrase>>>>>,
+    /// Buffer where the whole phrase is rerendered on change
     buffer: BigBuffer,
     /// Width and height of notes area at last render
     size:   Measure<Tui>,
@@ -11,6 +12,8 @@ pub struct PianoHorizontal {
     range:  PhraseEditorRange,
     /// The note cursor
     point:  PhraseEditorPoint,
+    /// The highlight color palette
+    color:  ItemPalette,
 }
 
 impl PianoHorizontal {
@@ -19,56 +22,69 @@ impl PianoHorizontal {
         let mut range = PhraseEditorRange::default();
         range.time_axis = size.x.clone();
         range.note_axis = size.y.clone();
+        let phrase = phrase.clone();
+        let color = phrase.read().unwrap().as_ref()
+            .map(|p|p.read().unwrap().color)
+            .unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(64))));
         Self {
             buffer: Default::default(),
-            phrase: phrase.clone(),
             point:  PhraseEditorPoint::default(),
-            range,
             size,
+            range,
+            phrase,
+            color
         }
     }
 }
 
 render!(|self: PianoHorizontal|{
-    let bg = TuiTheme::g(32);
-    let fg = self.phrase().read().unwrap()
-        .as_ref().map(|p|p.read().unwrap().color)
-        .unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(64))));
+    let bg         = TuiTheme::g(32);
+    let fg         = self.color;
+    let note_lo    = self.range.note_lo();
+    let note_hi    = self.range.note_hi();
+    let time_lock  = self.range.time_lock();
+    let time_start = self.range.time_start();
+    let time_zoom  = self.range.time_zoom();
+    let time_point = self.point.time_point();
+    let note_point = self.point.note_point();
+    let note_len   = self.point.note_len();
     Tui::bg(bg, Tui::split_down(false, 1,
-        Tui::bg(fg.dark.rgb, PianoHorizontalTimeline {
-            start: "|0".into()
-        }),
-        Split::right(false, 5, PianoHorizontalKeys {
-            color:      ItemPalette::random(),
-            note_lo:    0,
-            note_hi:    0,
-            note_point: None
-        }, lay!([
-            //self.size,
+        Tui::debug(Tui::fill_x(Tui::push_x(5, Tui::bg(fg.darkest.rgb, Tui::fg(fg.lightest.rgb,
+            PianoHorizontalTimeline {
+                time_start,
+                time_zoom,
+            }
+        ))))),
+        Tui::fill_xy(Split::right(true, 5, Tui::debug(lay!([
+            self.size,
             PianoHorizontalNotes {
-                source:     &self.buffer,
-                time_start: 0,
-                note_hi:    0,
+                source: &self.buffer,
+                time_start,
+                note_hi,
             },
             PianoHorizontalCursor {
-                time_zoom:  0,
-                time_point: 0,
-                time_start: 0,
-                note_point: 0,
-                note_len:   0,
-                note_hi:    0,
-                note_lo:    0,
+                time_zoom,
+                time_point,
+                time_start,
+                note_point: note_point,
+                note_len:   note_len,
+                note_hi:    note_hi,
+                note_lo:    note_lo,
             },
-        ])),
+        ])), PianoHorizontalKeys {
+            color: self.color,
+            note_lo,
+            note_hi,
+            note_point: Some(note_point),
+        }))
     ))
 });
 
 pub struct PianoHorizontalTimeline {
-    start: String
+    time_start: usize,
+    time_zoom:  usize,
 }
-render!(|self: PianoHorizontalTimeline|{
-    Tui::fg(TuiTheme::g(224), Tui::push_x(5, self.start.as_str()))
-});
+render!(|self: PianoHorizontalTimeline|format!("{}*{}", self.time_start, self.time_zoom).as_str());
 
 pub struct PianoHorizontalKeys {
     color:      ItemPalette,
@@ -253,6 +269,13 @@ impl PhraseViewMode for PianoHorizontal {
         };
         self.buffer = buffer
     }
+    fn set_phrase (&mut self, phrase: Option<Arc<RwLock<Phrase>>>) {
+        *self.phrase().write().unwrap() = phrase;
+        self.color = self.phrase.read().unwrap().as_ref()
+            .map(|p|p.read().unwrap().color)
+            .unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(64))));
+        self.redraw();
+    }
 }
 
 impl std::fmt::Debug for PianoHorizontal {
@@ -263,38 +286,6 @@ impl std::fmt::Debug for PianoHorizontal {
             .finish()
     }
 }
-
-    //fn render_cursor (
-        //&self,
-        //to: &mut TuiOutput,
-        //time_point: usize,
-        //time_start: usize,
-        //note_point: usize,
-        //note_len:   usize,
-        //note_hi:    usize,
-        //note_lo:    usize,
-    //) {
-        //let time_zoom = self.time_zoom;
-        //let [x0, y0, w, h] = to.area().xywh();
-        //let style = Some(Style::default().fg(Color::Rgb(0,255,0)));
-        //for (y, note) in (note_lo..=note_hi).rev().enumerate() {
-            //if note == note_point {
-                //for x in 0..w {
-                    //let time_1 = time_start + x as usize * time_zoom;
-                    //let time_2 = time_1 + time_zoom;
-                    //if time_1 <= time_point && time_point < time_2 {
-                        //to.blit(&"█", x0 + x as u16, y0 + y as u16, style);
-                        //let tail = note_len as u16 / time_zoom as u16;
-                        //for x_tail in (x0 + x + 1)..(x0 + x + tail) {
-                            //to.blit(&"▂", x_tail, y0 + y as u16, style);
-                        //}
-                        //break
-                    //}
-                //}
-                //break
-            //}
-        //}
-    //}
         // Update sequencer playhead indicator
         //self.now().set(0.);
         //if let Some((ref started_at, Some(ref playing))) = self.player.play_phrase {

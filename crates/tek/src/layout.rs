@@ -1,7 +1,6 @@
 mod align;        pub(crate) use align::*;
 mod bsp;          pub(crate) use bsp::*;
 mod cond;         pub(crate) use cond::*;
-mod debug;        pub(crate) use debug::*;
 mod fill;         pub(crate) use fill::*;
 mod fixed;        pub(crate) use fixed::*;
 mod inset_outset; pub(crate) use inset_outset::*;

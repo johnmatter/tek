@@ -28,20 +28,39 @@ impl Input<Tui> for TuiInput {
     }
 }
 
+//#[macro_export] macro_rules! key_pat {
+//}
+//#[macro_export] macro_rules! key_expr {
+//}
+
 /// Define key pattern in key match statement
 #[macro_export] macro_rules! key {
+    (Ctrl-Alt-$code:pat) => { TuiEvent::Input(crossterm::event::Event::Key(KeyEvent { code: $code,
+        modifiers: KeyModifiers::CONTROL | KeyModifiers::ALT,
+        kind:      KeyEventKind::Press,
+        state:     KeyEventState::NONE
+    })) };
+    (Ctrl-Alt-$code:expr) => { TuiEvent::Input(crossterm::event::Event::Key(KeyEvent { code: $code,
+        modifiers: KeyModifiers::CONTROL | KeyModifiers::ALT,
+        kind:      KeyEventKind::Press,
+        state:     KeyEventState::NONE
+    })) };
+
     (Ctrl-$code:pat)   => { TuiEvent::Input(crossterm::event::Event::Key(KeyEvent { code: $code,
         modifiers: KeyModifiers::CONTROL, kind: KeyEventKind::Press, state: KeyEventState::NONE
     })) };
+
     (Ctrl-$code:expr)  => { TuiEvent::Input(crossterm::event::Event::Key(KeyEvent { code: $code,
         modifiers: KeyModifiers::CONTROL, kind: KeyEventKind::Press, state: KeyEventState::NONE
     })) };
+
     (Alt-$code:pat)    => { TuiEvent::Input(crossterm::event::Event::Key(KeyEvent { code: $code,
         modifiers: KeyModifiers::ALT,     kind: KeyEventKind::Press, state: KeyEventState::NONE
     })) };
     (Alt-$code:expr)   => { TuiEvent::Input(crossterm::event::Event::Key(KeyEvent { code: $code,
         modifiers: KeyModifiers::ALT,     kind: KeyEventKind::Press, state: KeyEventState::NONE
     })) };
+
     (Shift-$code:pat)  => { TuiEvent::Input(crossterm::event::Event::Key(KeyEvent { code: $code,
         modifiers: KeyModifiers::SHIFT,   kind: KeyEventKind::Press, state: KeyEventState::NONE
     })) };

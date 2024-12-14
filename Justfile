@@ -17,18 +17,26 @@ ftpush:
   git push --tags -fu codeberg
   git push --tags -fu origin
 transport:
+  reset
   cargo run --bin tek_transport
 arranger:
+  reset
   cargo run --bin tek_arranger
 sequencer:
+  reset
   cargo run --bin tek_sequencer
 sequencer-release:
+  reset
   cargo run --release --bin tek_sequencer
 mixer:
+  reset
   cargo run --bin tek_mixer
 track:
+  reset
   cargo run --bin tek_track
 sampler:
+  reset
   cargo run --bin tek_sampler
 plugin:
+  reset
   cargo run --bin tek_plugin

@@ -1,5 +1,15 @@
 use crate::*;
 
+impl<E: Engine> LayoutDebug<E> for E {}
+
+pub trait LayoutDebug<E: Engine> {
+    fn debug <W: Render<E>> (other: W) -> DebugOverlay<E, W> {
+        DebugOverlay(Default::default(), other)
+    }
+}
+
+pub struct DebugOverlay<E: Engine, W: Render<E>>(PhantomData<E>, pub W);
+
 /// A widget that tracks its render width and height
 #[derive(Default)]
 pub struct Measure<E: Engine> {
@@ -57,13 +67,12 @@ impl Render<Tui> for Measure<Tui> {
 
 impl Measure<Tui> {
     pub fn debug (&self) -> ShowMeasure {
-        let measure: Measure<Tui> = (*self).clone();
-        ShowMeasure(measure)
+        ShowMeasure(&self)
     }
 }
 
-pub struct ShowMeasure(Measure<Tui>);
-render!(|self: ShowMeasure|render(|to|Ok({
+pub struct ShowMeasure<'a>(&'a Measure<Tui>);
+render!(|self: ShowMeasure<'a>|render(|to|Ok({
     let w = self.0.w();
     let h = self.0.h();
     to.blit(&format!(" {w} x {h} "), to.area.x(), to.area.y(), Some(

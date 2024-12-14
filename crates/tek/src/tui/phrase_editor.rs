@@ -54,21 +54,23 @@ impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
             key!(Char('>')) => SetNoteLength(next_note_length(note_len)),
             // TODO: '/' set triplet, '?' set dotted
             _ => match from.event() {
-                key!(Up)          => SetNoteCursor(note_point + 1),
-                key!(Down)        => SetNoteCursor(note_point.saturating_sub(1)),
-                key!(PageUp)      => SetNoteCursor(note_point + 3),
-                key!(PageDown)    => SetNoteCursor(note_point.saturating_sub(3)),
-                key!(Left)        => SetTimeCursor(time_point.saturating_sub(note_len)),
-                key!(Right)       => SetTimeCursor((time_point + note_len) % length),
-                key!(Shift-Left)  => SetTimeCursor(time_point.saturating_sub(time_zoom)),
-                key!(Shift-Right) => SetTimeCursor((time_point + time_zoom) % length),
+                key!(Up)        => SetNoteCursor(note_point + 1),
+                key!(Down)      => SetNoteCursor(note_point.saturating_sub(1)),
+                key!(Left)      => SetTimeCursor(time_point.saturating_sub(note_len)),
+                key!(Right)     => SetTimeCursor((time_point + note_len) % length),
+                key!(Alt-Up)    => SetNoteCursor(note_point + 3),
+                key!(Alt-Down)  => SetNoteCursor(note_point.saturating_sub(3)),
+                key!(Alt-Left)  => SetTimeCursor(time_point.saturating_sub(time_zoom)),
+                key!(Alt-Right) => SetTimeCursor((time_point + time_zoom) % length),
 
-                key!(Ctrl-Up)       => SetNoteScroll(note_lo + 1),
-                key!(Ctrl-Down)     => SetNoteScroll(note_lo.saturating_sub(1)),
-                key!(Ctrl-PageUp)   => SetNoteScroll(note_point + 3),
-                key!(Ctrl-PageDown) => SetNoteScroll(note_point.saturating_sub(3)),
-                key!(Ctrl-Left)     => SetTimeScroll(time_start.saturating_sub(note_len)),
-                key!(Ctrl-Right)    => SetTimeScroll(time_start + note_len),
+                key!(Ctrl-Up)        => SetNoteScroll(note_lo + 1),
+                key!(Ctrl-Down)      => SetNoteScroll(note_lo.saturating_sub(1)),
+                key!(Ctrl-Left)      => SetTimeScroll(time_start.saturating_sub(note_len)),
+                key!(Ctrl-Right)     => SetTimeScroll(time_start + note_len),
+                key!(Ctrl-Alt-Up)    => SetNoteScroll(note_point + 3),
+                key!(Ctrl-Alt-Down)  => SetNoteScroll(note_point.saturating_sub(3)),
+                key!(Ctrl-Alt-Left)  => SetTimeScroll(time_point.saturating_sub(time_zoom)),
+                key!(Ctrl-Alt-Right) => SetTimeScroll((time_point + time_zoom) % length),
                 _ => return None
             },
         })
@@ -151,6 +153,9 @@ impl PhraseViewMode for PhraseEditorModel {
     fn phrase (&self) -> &Arc<RwLock<Option<Arc<RwLock<Phrase>>>>> {
         self.mode.phrase()
     }
+    fn set_phrase (&mut self, phrase: Option<Arc<RwLock<Phrase>>>) {
+        self.mode.set_phrase(phrase)
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -194,11 +199,23 @@ impl PhraseEditorRange {
     pub fn set_time_lock (&self, x: bool) {
         self.time_lock.store(x, Relaxed);
     }
+    pub fn time_start (&self) -> usize {
+        self.time_start.load(Relaxed)
+    }
     pub fn set_time_start (&self, x: usize) {
         self.time_start.store(x, Relaxed);
     }
     pub fn set_note_lo (&self, x: usize) {
         self.note_lo.store(x, Relaxed);
+    }
+    pub fn note_lo (&self) -> usize {
+        self.note_lo.load(Relaxed)
+    }
+    pub fn note_axis (&self) -> usize {
+        self.note_lo.load(Relaxed)
+    }
+    pub fn note_hi (&self) -> usize {
+        self.note_lo() + self.note_axis()
     }
 }
 
@@ -227,6 +244,9 @@ impl PhraseEditorPoint {
     }
     pub fn set_note_len (&self, x: usize) {
         self.note_len.store(x, Relaxed)
+    }
+    pub fn note_point (&self) -> usize {
+        self.note_point.load(Relaxed)
     }
     pub fn time_point (&self) -> usize {
         self.time_point.load(Relaxed)

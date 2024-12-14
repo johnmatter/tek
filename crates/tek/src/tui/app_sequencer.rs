@@ -196,14 +196,14 @@ render!(|self: SequencerTui|lay!([self.size, Tui::split_up(false, 1,
         col!([
             Tui::fixed_y(2, TransportView::from((
                 self,
-                self.player.play_phrase().as_ref().map(|(_,p)|p.as_ref().map(|p|p.read().unwrap().color)).flatten(),
+                self.player.play_phrase().as_ref().map(|(_,p)|p.as_ref().map(|p|p.read().unwrap().color)).flatten().clone(),
                 if let SequencerFocus::Transport(_) = self.focus {
                     true
                 } else {
                     false
                 }
             ))),
-            //self.editor
+            Tui::fill_xy(&self.editor)
         ]),
     )
 )]));

@@ -1228,6 +1228,7 @@ fn to_arranger_command (state: &ArrangerTui, input: &TuiInput) -> Option<Arrange
         key!(Char('e')) => Cmd::Editor(PhraseCommand::Show(Some(
             state.phrases.phrases[state.phrases.phrase.load(Ordering::Relaxed)].clone()
         ))),
+        // WSAD navigation, Q launches, E edits, PgUp/Down pool, Arrows editor
         _ => match state.focused() {
             ArrangerFocus::Transport(_) => {
                 match to_transport_command(state, input)? {
