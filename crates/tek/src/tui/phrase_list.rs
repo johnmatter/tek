@@ -181,12 +181,7 @@ impl From<&Arc<RwLock<Phrase>>> for PhraseListModel {
 }
 
 has_phrases!(|self:PhraseListModel|self.phrases);
-
-impl HasPhrase for PhraseListModel {
-    fn phrase (&self) -> &Arc<RwLock<Phrase>> {
-        &self.phrases[self.phrase_index()]
-    }
-}
+has_phrase!(|self:PhraseListModel|self.phrases[self.phrase_index()]);
 
 impl PhraseListModel {
     pub(crate) fn phrase_index (&self) -> usize {

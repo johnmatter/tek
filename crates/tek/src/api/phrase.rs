@@ -18,6 +18,14 @@ pub trait HasPhrase {
     fn phrase (&self) -> &Arc<RwLock<Phrase>>;
 }
 
+#[macro_export] macro_rules! has_phrase {
+    (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
+        impl $(<$($L),*$($T $(: $U)?),*>)? HasPhrase for $Struct $(<$($L),*$($T),*>)? {
+            fn phrase (&$self) -> &Arc<RwLock<Phrase>> { &$cb }
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum PhrasePoolCommand {
     Add(usize, Phrase),
