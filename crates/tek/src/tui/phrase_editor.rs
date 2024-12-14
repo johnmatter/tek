@@ -1,5 +1,7 @@
 use crate::*;
 use Ordering::Relaxed;
+use KeyCode::{Char, Up, Down, Left, Right};
+use PhraseCommand::*;
 
 pub trait HasEditor {
     fn editor (&self) -> &PhraseEditorModel;
@@ -18,61 +20,64 @@ pub enum PhraseCommand {
     SetTimeCursor(usize),
     SetTimeScroll(usize),
     SetTimeZoom(usize),
-    SetTimeZoomLock(bool),
+    SetTimeLock(bool),
     Show(Option<Arc<RwLock<Phrase>>>),
     ToggleDirection,
 }
 
 impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
     fn input_to_command (state: &PhraseEditorModel, from: &TuiInput) -> Option<Self> {
-        use PhraseCommand::*;
-        use KeyCode::{Char, Up, Down, PageUp, PageDown, Left, Right};
-        let point      = state.point();
-        let note_point = point.note_point.load(Relaxed);
-        let time_point = point.time_point.load(Relaxed);
-        let note_len   = point.note_len.load(Relaxed);
-        let range      = state.range();
-        let note_lo    = range.note_lo.load(Relaxed);
-        let time_start = range.time_start.load(Relaxed);
-        let time_zoom  = range.time_zoom();
-        let length     = state.phrase().read().unwrap().as_ref()
-            .map(|p|p.read().unwrap().length).unwrap_or(1);
-        Some(match from.event() {
-            key_pat!(Char('`')) => ToggleDirection,
-            key_pat!(Char('z')) => SetTimeZoomLock(!state.range().time_lock()),
-            key_pat!(Char('-')) => SetTimeZoom(next_note_length(time_zoom)),
-            key_pat!(Char('_')) => SetTimeZoom(next_note_length(time_zoom)),
-            key_pat!(Char('=')) => SetTimeZoom(prev_note_length(time_zoom)),
-            key_pat!(Char('+')) => SetTimeZoom(prev_note_length(time_zoom)),
-            key_pat!(Char('a')) => AppendNote,
-            key_pat!(Char('s')) => PutNote,
-            // TODO: no triplet/dotted
-            key_pat!(Char(',')) => SetNoteLength(prev_note_length(note_len)),
-            key_pat!(Char('.')) => SetNoteLength(next_note_length(note_len)),
-            // TODO: with triplet/dotted
-            key_pat!(Char('<')) => SetNoteLength(prev_note_length(note_len)),
-            key_pat!(Char('>')) => SetNoteLength(next_note_length(note_len)),
-            // TODO: '/' set triplet, '?' set dotted
-            _ => match from.event() {
-                key_pat!(Up)        => SetNoteCursor(note_point + 1),
-                key_pat!(Down)      => SetNoteCursor(note_point.saturating_sub(1)),
-                key_pat!(Left)      => SetTimeCursor(time_point.saturating_sub(note_len)),
-                key_pat!(Right)     => SetTimeCursor((time_point + note_len) % length),
-                key_pat!(Alt-Up)    => SetNoteCursor(note_point + 3),
-                key_pat!(Alt-Down)  => SetNoteCursor(note_point.saturating_sub(3)),
-                key_pat!(Alt-Left)  => SetTimeCursor(time_point.saturating_sub(time_zoom)),
-                key_pat!(Alt-Right) => SetTimeCursor((time_point + time_zoom) % length),
 
-                key_pat!(Ctrl-Up)        => SetNoteScroll(note_lo + 1),
-                key_pat!(Ctrl-Down)      => SetNoteScroll(note_lo.saturating_sub(1)),
-                key_pat!(Ctrl-Left)      => SetTimeScroll(time_start.saturating_sub(note_len)),
-                key_pat!(Ctrl-Right)     => SetTimeScroll(time_start + note_len),
-                key_pat!(Ctrl-Alt-Up)    => SetNoteScroll(note_point + 3),
-                key_pat!(Ctrl-Alt-Down)  => SetNoteScroll(note_point.saturating_sub(3)),
-                key_pat!(Ctrl-Alt-Left)  => SetTimeScroll(time_point.saturating_sub(time_zoom)),
-                key_pat!(Ctrl-Alt-Right) => SetTimeScroll((time_point + time_zoom) % length),
-                _ => return None
-            },
+        let length = ||state
+            .phrase()
+            .read()
+            .unwrap()
+            .as_ref()
+            .map(|p|p.read().unwrap().length)
+            .unwrap_or(1);
+
+        let range      = state.range();
+        let note_lo    = ||range.note_lo.load(Relaxed);
+        let time_start = ||range.time_start.load(Relaxed);
+        let time_zoom  = ||range.time_zoom();
+
+        let point      = state.point();
+        let note_point = ||point.note_point();
+        let time_point = ||point.time_point();
+        let note_len   = ||point.note_len();
+
+        Some(match from.event() {
+            key_pat!(Ctrl-Alt-Up)    => SetNoteScroll(note_point() + 3),
+            key_pat!(Ctrl-Alt-Down)  => SetNoteScroll(note_point().saturating_sub(3)),
+            key_pat!(Ctrl-Alt-Left)  => SetTimeScroll(time_point().saturating_sub(time_zoom())),
+            key_pat!(Ctrl-Alt-Right) => SetTimeScroll((time_point() + time_zoom()) % length()),
+            key_pat!(Ctrl-Up)        => SetNoteScroll(note_lo() + 1),
+            key_pat!(Ctrl-Down)      => SetNoteScroll(note_lo().saturating_sub(1)),
+            key_pat!(Ctrl-Left)      => SetTimeScroll(time_start().saturating_sub(note_len())),
+            key_pat!(Ctrl-Right)     => SetTimeScroll(time_start() + note_len()),
+            key_pat!(Alt-Up)         => SetNoteCursor(note_point() + 3),
+            key_pat!(Alt-Down)       => SetNoteCursor(note_point().saturating_sub(3)),
+            key_pat!(Alt-Left)       => SetTimeCursor(time_point().saturating_sub(time_zoom())),
+            key_pat!(Alt-Right)      => SetTimeCursor((time_point() + time_zoom()) % length()),
+            key_pat!(Up)             => SetNoteCursor(note_point() + 1),
+            key_pat!(Down)           => SetNoteCursor(note_point().saturating_sub(1)),
+            key_pat!(Left)           => SetTimeCursor(time_point().saturating_sub(note_len())),
+            key_pat!(Right)          => SetTimeCursor((time_point() + note_len()) % length()),
+            key_pat!(Char('`'))      => ToggleDirection,
+            key_pat!(Char('z'))      => SetTimeLock(!state.range().time_lock()),
+            key_pat!(Char('-'))      => SetTimeZoom(next_note_length(time_zoom())),
+            key_pat!(Char('_'))      => SetTimeZoom(next_note_length(time_zoom())),
+            key_pat!(Char('='))      => SetTimeZoom(prev_note_length(time_zoom())),
+            key_pat!(Char('+'))      => SetTimeZoom(prev_note_length(time_zoom())),
+            key_pat!(Char('a'))      => AppendNote,
+            key_pat!(Char('s'))      => PutNote,
+            key_pat!(Char(','))      => SetNoteLength(prev_note_length(note_len())), // TODO: no 3plet
+            key_pat!(Char('.'))      => SetNoteLength(next_note_length(note_len())),
+            key_pat!(Char('<'))      => SetNoteLength(prev_note_length(note_len())), // TODO: 3plet
+            key_pat!(Char('>'))      => SetNoteLength(next_note_length(note_len())),
+            // TODO: key_pat!(Char('/')) => // toggle 3plet
+            // TODO: key_pat!(Char('?')) => // toggle dotted
+            _ => return None
         })
     }
 }
@@ -83,15 +88,15 @@ impl Command<PhraseEditorModel> for PhraseCommand {
         let range = state.range();
         let point = state.point();
         match self {
-            Show(phrase)        => { state.set_phrase(phrase); },
-            PutNote             => { state.put_note(false); },
-            AppendNote          => { state.put_note(true); },
-            SetTimeZoom(x)      => { range.set_time_zoom(x); },
-            SetTimeZoomLock(x)  => { range.set_time_lock(x); },
-            SetTimeScroll(x)    => { range.set_time_start(x); },
-            SetNoteScroll(x)    => { range.set_note_lo(x); },
-            SetNoteLength(x)    => { point.set_note_len(x); },
-            SetTimeCursor(x)    => { point.set_time_point(x); },
+            Show(phrase)     => { state.set_phrase(phrase); },
+            PutNote          => { state.put_note(false); },
+            AppendNote       => { state.put_note(true); },
+            SetTimeZoom(x)   => { range.set_time_zoom(x); },
+            SetTimeLock(x)   => { range.set_time_lock(x); },
+            SetTimeScroll(x) => { range.set_time_start(x); },
+            SetNoteScroll(x) => { range.set_note_lo(x); },
+            SetNoteLength(x) => { point.set_note_len(x); },
+            SetTimeCursor(x) => { point.set_time_point(x); },
             SetNoteCursor(note) => {
                 let note  = 127.min(note);
                 let start = range.note_lo.load(Relaxed);
