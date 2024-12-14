@@ -1,5 +1,3 @@
-use crate::*;
-
 mod phrase;  pub(crate) use phrase::*;
 mod jack;    pub(crate) use self::jack::*;
 mod clip;    pub(crate) use clip::*;

@@ -232,26 +232,26 @@ impl Handle<Tui> for SamplerTui {
         let mapped   = &self.state.mapped;
         let voices   = &self.state.voices;
         match from.event() {
-            key!(KeyCode::Up) => cursor.0 = if cursor.0 == 0 {
+            key_pat!(KeyCode::Up) => cursor.0 = if cursor.0 == 0 {
                 mapped.len() + unmapped.len() - 1
             } else {
                 cursor.0 - 1
             },
-            key!(KeyCode::Down) => {
+            key_pat!(KeyCode::Down) => {
                 cursor.0 = (cursor.0 + 1) % (mapped.len() + unmapped.len());
             },
-            key!(KeyCode::Char('p')) => if let Some(sample) = self.sample() {
+            key_pat!(KeyCode::Char('p')) => if let Some(sample) = self.sample() {
                 voices.write().unwrap().push(Sample::play(sample, 0, &100.into()));
             },
-            key!(KeyCode::Char('a')) => {
+            key_pat!(KeyCode::Char('a')) => {
                 let sample = Arc::new(RwLock::new(Sample::new("", 0, 0, vec![])));
                 *self.modal.lock().unwrap() = Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
                 unmapped.push(sample);
             },
-            key!(KeyCode::Char('r')) => if let Some(sample) = self.sample() {
+            key_pat!(KeyCode::Char('r')) => if let Some(sample) = self.sample() {
                 *self.modal.lock().unwrap() = Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
             },
-            key!(KeyCode::Enter) => if let Some(sample) = self.sample() {
+            key_pat!(KeyCode::Enter) => if let Some(sample) = self.sample() {
                 self.editing = Some(sample.clone());
             },
             _ => {

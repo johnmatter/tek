@@ -143,30 +143,30 @@ impl InputToCommand<Tui, PhraseListModel> for FileBrowserCommand {
     fn input_to_command (state: &PhraseListModel, from: &TuiInput) -> Option<Self> {
         if let Some(PhraseListMode::Import(_index, browser)) = state.phrases_mode() {
             Some(match from.event() {
-                key!(Up)    => Select(
+                key_pat!(Up)    => Select(
                     browser.index.overflowing_sub(1).0.min(browser.len().saturating_sub(1))
                 ),
-                key!(Down)  => Select(
+                key_pat!(Down)  => Select(
                     browser.index.saturating_add(1) % browser.len()
                 ),
-                key!(Right) => Chdir(browser.cwd.clone()),
-                key!(Left)  => Chdir(browser.cwd.clone()),
-                key!(Enter) => Confirm,
-                key!(Char(_))   => { todo!() },
-                key!(Backspace) => { todo!() },
-                key!(Esc)       => Self::Cancel,
+                key_pat!(Right) => Chdir(browser.cwd.clone()),
+                key_pat!(Left)  => Chdir(browser.cwd.clone()),
+                key_pat!(Enter) => Confirm,
+                key_pat!(Char(_))   => { todo!() },
+                key_pat!(Backspace) => { todo!() },
+                key_pat!(Esc)       => Self::Cancel,
                 _ => return None
             })
         } else if let Some(PhraseListMode::Export(_index, browser)) = state.phrases_mode() {
             Some(match from.event() {
-                key!(Up)    => Select(browser.index.overflowing_sub(1).0.min(browser.len())),
-                key!(Down)  => Select(browser.index.saturating_add(1) % browser.len()),
-                key!(Right) => Chdir(browser.cwd.clone()),
-                key!(Left)  => Chdir(browser.cwd.clone()),
-                key!(Enter) => Confirm,
-                key!(Char(_))   => { todo!() },
-                key!(Backspace) => { todo!() },
-                key!(Esc)       => Self::Cancel,
+                key_pat!(Up)    => Select(browser.index.overflowing_sub(1).0.min(browser.len())),
+                key_pat!(Down)  => Select(browser.index.saturating_add(1) % browser.len()),
+                key_pat!(Right) => Chdir(browser.cwd.clone()),
+                key_pat!(Left)  => Chdir(browser.cwd.clone()),
+                key_pat!(Enter) => Confirm,
+                key_pat!(Char(_))   => { todo!() },
+                key_pat!(Backspace) => { todo!() },
+                key_pat!(Esc)       => Self::Cancel,
                 _ => return None
             })
         } else {
@@ -179,12 +179,12 @@ impl InputToCommand<Tui, PhraseListModel> for PhraseLengthCommand {
     fn input_to_command (state: &PhraseListModel, from: &TuiInput) -> Option<Self> {
         if let Some(PhraseListMode::Length(_, length, _)) = state.phrases_mode() {
             Some(match from.event() {
-                key!(Up)    => Self::Inc,
-                key!(Down)  => Self::Dec,
-                key!(Right) => Self::Next,
-                key!(Left)  => Self::Prev,
-                key!(Enter) => Self::Set(*length),
-                key!(Esc)   => Self::Cancel,
+                key_pat!(Up)    => Self::Inc,
+                key_pat!(Down)  => Self::Dec,
+                key_pat!(Right) => Self::Next,
+                key_pat!(Left)  => Self::Prev,
+                key_pat!(Enter) => Self::Set(*length),
+                key_pat!(Esc)   => Self::Cancel,
                 _ => return None
             })
         } else {

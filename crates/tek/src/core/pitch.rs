@@ -1,5 +1,3 @@
-use crate::*;
-
 pub fn to_note_name (n: usize) -> &'static str {
     if n > 127 {
         panic!("to_note_name({n}): must be 0-127");

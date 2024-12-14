@@ -259,16 +259,16 @@ pub trait FocusWrap<T> {
 pub fn to_focus_command <T: Send + Sync> (input: &TuiInput) -> Option<FocusCommand<T>> {
     use KeyCode::{Tab, BackTab, Up, Down, Left, Right, Enter, Esc};
     Some(match input.event() {
-        key!(Tab)           => FocusCommand::Next,
-        key!(Shift-Tab)     => FocusCommand::Prev,
-        key!(BackTab)       => FocusCommand::Prev,
-        key!(Shift-BackTab) => FocusCommand::Prev,
-        key!(Up)            => FocusCommand::Up,
-        key!(Down)          => FocusCommand::Down,
-        key!(Left)          => FocusCommand::Left,
-        key!(Right)         => FocusCommand::Right,
-        key!(Enter)         => FocusCommand::Enter,
-        key!(Esc)           => FocusCommand::Exit,
+        key_pat!(Tab)           => FocusCommand::Next,
+        key_pat!(Shift-Tab)     => FocusCommand::Prev,
+        key_pat!(BackTab)       => FocusCommand::Prev,
+        key_pat!(Shift-BackTab) => FocusCommand::Prev,
+        key_pat!(Up)            => FocusCommand::Up,
+        key_pat!(Down)          => FocusCommand::Down,
+        key_pat!(Left)          => FocusCommand::Left,
+        key_pat!(Right)         => FocusCommand::Right,
+        key_pat!(Enter)         => FocusCommand::Enter,
+        key_pat!(Esc)           => FocusCommand::Exit,
         _ => return None
     })
 }

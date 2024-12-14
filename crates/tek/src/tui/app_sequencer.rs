@@ -126,21 +126,21 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
     Some(match input.event() {
 
         // Switch between editor and list
-        key!(Tab) | key!(BackTab) | key!(Shift-Tab) | key!(Shift-BackTab) => match state.focus {
+        key_pat!(Tab) | key_pat!(BackTab) | key_pat!(Shift-Tab) | key_pat!(Shift-BackTab) => match state.focus {
             PhraseEditor => SequencerCommand::Focus(FocusCommand::Set(PhraseList)),
             _ => SequencerCommand::Focus(FocusCommand::Set(PhraseEditor)),
         }
 
         // Enqueue currently edited phrase
-        key!(Char('q')) =>
+        key_pat!(Char('q')) =>
             Enqueue(Some(state.phrases.phrases[state.phrases.phrase.load(Ordering::Relaxed)].clone())),
 
         // 0: Enqueue phrase 0 (stop all)
-        key!(Char('0')) =>
+        key_pat!(Char('0')) =>
             Enqueue(Some(state.phrases.phrases[0].clone())),
 
         // E: Toggle between editing currently playing or other phrase
-        key!(Char('e')) => if let Some((_, Some(playing_phrase))) = state.player.play_phrase() {
+        key_pat!(Char('e')) => if let Some((_, Some(playing_phrase))) = state.player.play_phrase() {
             let editing_phrase  = state.editor.phrase()
                 .read().unwrap().as_ref()
                 .map(|p|p.read().unwrap().clone());
@@ -155,19 +155,19 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
         },
 
         // Transport: Play/pause
-        key!(Char(' ')) =>
+        key_pat!(Char(' ')) =>
             Clock(if state.clock().is_stopped() { Play(None) } else { Pause(None) }),
 
         // Transport: Play from start or rewind to start
-        key!(Shift-Char(' ')) =>
+        key_pat!(Shift-Char(' ')) =>
             Clock(if state.clock().is_stopped() { Play(Some(0)) } else { Pause(Some(0)) }),
 
         // Editor: zoom
-        key!(Char('z')) | key!(Char('-')) | key!(Char('_'))| key!(Char('=')) | key!(Char('+')) =>
+        key_pat!(Char('z')) | key_pat!(Char('-')) | key_pat!(Char('_'))| key_pat!(Char('=')) | key_pat!(Char('+')) =>
             Editor(PhraseCommand::input_to_command(&state.editor, input)?),
 
         // List: select phrase to edit, change color
-        key!(Char('[')) | key!(Char(']')) | key!(Char('c')) | key!(Shift-Char('A')) | key!(Shift-Char('D')) =>
+        key_pat!(Char('[')) | key_pat!(Char(']')) | key_pat!(Char('c')) | key_pat!(Shift-Char('A')) | key_pat!(Shift-Char('D')) =>
             Phrases(PhrasesCommand::input_to_command(&state.phrases, input)?),
 
         // Delegate to focused control:

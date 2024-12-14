@@ -265,56 +265,56 @@ where
     U: Into<Option<TransportFocus>>,
 {
     Some(match input.event() {
-        key!(Left)  => Focus(Prev),
-        key!(Right) => Focus(Next),
-        key!(Char(' ')) => Clock(if state.clock().is_stopped() {
+        key_pat!(Left)  => Focus(Prev),
+        key_pat!(Right) => Focus(Next),
+        key_pat!(Char(' ')) => Clock(if state.clock().is_stopped() {
             Play(None)
         } else {
             Pause(None)
         }),
-        key!(Shift-Char(' ')) => Clock(if state.clock().is_stopped() {
+        key_pat!(Shift-Char(' ')) => Clock(if state.clock().is_stopped() {
             Play(Some(0))
         } else {
             Pause(Some(0))
         }),
         _ => match state.transport_focused().unwrap() {
             TransportFocus::Bpm => match input.event() {
-                key!(Char(',')) => Clock(SetBpm(state.clock().bpm().get() - 1.0)),
-                key!(Char('.')) => Clock(SetBpm(state.clock().bpm().get() + 1.0)),
-                key!(Char('<')) => Clock(SetBpm(state.clock().bpm().get() - 0.001)),
-                key!(Char('>')) => Clock(SetBpm(state.clock().bpm().get() + 0.001)),
+                key_pat!(Char(',')) => Clock(SetBpm(state.clock().bpm().get() - 1.0)),
+                key_pat!(Char('.')) => Clock(SetBpm(state.clock().bpm().get() + 1.0)),
+                key_pat!(Char('<')) => Clock(SetBpm(state.clock().bpm().get() - 0.001)),
+                key_pat!(Char('>')) => Clock(SetBpm(state.clock().bpm().get() + 0.001)),
                 _ => return None,
             },
             TransportFocus::Quant => match input.event() {
-                key!(Char(',')) => Clock(SetQuant(state.clock().quant.prev())),
-                key!(Char('.')) => Clock(SetQuant(state.clock().quant.next())),
-                key!(Char('<')) => Clock(SetQuant(state.clock().quant.prev())),
-                key!(Char('>')) => Clock(SetQuant(state.clock().quant.next())),
+                key_pat!(Char(',')) => Clock(SetQuant(state.clock().quant.prev())),
+                key_pat!(Char('.')) => Clock(SetQuant(state.clock().quant.next())),
+                key_pat!(Char('<')) => Clock(SetQuant(state.clock().quant.prev())),
+                key_pat!(Char('>')) => Clock(SetQuant(state.clock().quant.next())),
                 _ => return None,
             },
             TransportFocus::Sync => match input.event() {
-                key!(Char(',')) => Clock(SetSync(state.clock().sync.prev())),
-                key!(Char('.')) => Clock(SetSync(state.clock().sync.next())),
-                key!(Char('<')) => Clock(SetSync(state.clock().sync.prev())),
-                key!(Char('>')) => Clock(SetSync(state.clock().sync.next())),
+                key_pat!(Char(',')) => Clock(SetSync(state.clock().sync.prev())),
+                key_pat!(Char('.')) => Clock(SetSync(state.clock().sync.next())),
+                key_pat!(Char('<')) => Clock(SetSync(state.clock().sync.prev())),
+                key_pat!(Char('>')) => Clock(SetSync(state.clock().sync.next())),
                 _ => return None,
             },
             TransportFocus::Clock => match input.event() {
-                key!(Char(',')) => todo!("transport seek bar"),
-                key!(Char('.')) => todo!("transport seek bar"),
-                key!(Char('<')) => todo!("transport seek beat"),
-                key!(Char('>')) => todo!("transport seek beat"),
+                key_pat!(Char(',')) => todo!("transport seek bar"),
+                key_pat!(Char('.')) => todo!("transport seek bar"),
+                key_pat!(Char('<')) => todo!("transport seek beat"),
+                key_pat!(Char('>')) => todo!("transport seek beat"),
                 _ => return None,
             },
             TransportFocus::PlayPause => match input.event() {
-                key!(Enter) => Clock(
+                key_pat!(Enter) => Clock(
                     if state.clock().is_stopped() {
                         Play(None)
                     } else {
                         Pause(None)
                     }
                 ),
-                key!(Shift-Enter) => Clock(
+                key_pat!(Shift-Enter) => Clock(
                     if state.clock().is_stopped() {
                         Play(Some(0))
                     } else {

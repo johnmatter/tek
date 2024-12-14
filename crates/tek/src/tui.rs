@@ -114,7 +114,7 @@ impl Tui {
             if ::crossterm::event::poll(poll).is_ok() {
                 let event = TuiEvent::Input(::crossterm::event::read().unwrap());
                 match event {
-                    key!(Ctrl-KeyCode::Char('c')) => {
+                    key_pat!(Ctrl-KeyCode::Char('c')) => {
                         exited.store(true, Ordering::Relaxed);
                     },
                     _ => {

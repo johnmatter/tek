@@ -38,18 +38,18 @@ impl InputToCommand<Tui, PhraseListModel> for PhraseRenameCommand {
         use KeyCode::{Char, Backspace, Enter, Esc};
         if let Some(PhraseListMode::Rename(_, ref old_name)) = state.phrases_mode() {
             Some(match from.event() {
-                key!(Char(c)) => {
+                key_pat!(Char(c)) => {
                     let mut new_name = old_name.clone();
                     new_name.push(*c);
                     Self::Set(new_name)
                 },
-                key!(Backspace) => {
+                key_pat!(Backspace) => {
                     let mut new_name = old_name.clone();
                     new_name.pop();
                     Self::Set(new_name)
                 },
-                key!(Enter) => Self::Confirm,
-                key!(Esc) => Self::Cancel,
+                key_pat!(Enter) => Self::Confirm,
+                key_pat!(Esc) => Self::Cancel,
                 _ => return None
             })
         } else {
