@@ -414,15 +414,7 @@ render!(|self: ArrangerTui|{
 
 has_clock!(|self:ArrangerTui|&self.clock);
 has_clock!(|self:ArrangerTrack|self.player.clock());
-
-impl HasPhrases for ArrangerTui {
-    fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>> {
-        &self.phrases.phrases
-    }
-    fn phrases_mut (&mut self) -> &mut Vec<Arc<RwLock<Phrase>>> {
-        &mut self.phrases.phrases
-    }
-}
+has_phrases!(|self:ArrangerTui|self.phrases.phrases);
 
 impl HasPhraseList for ArrangerTui {
     fn phrases_focused (&self) -> bool {

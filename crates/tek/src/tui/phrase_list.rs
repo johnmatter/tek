@@ -180,14 +180,7 @@ impl From<&Arc<RwLock<Phrase>>> for PhraseListModel {
     }
 }
 
-impl HasPhrases for PhraseListModel {
-    fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>> {
-        &self.phrases
-    }
-    fn phrases_mut (&mut self) -> &mut Vec<Arc<RwLock<Phrase>>> {
-        &mut self.phrases
-    }
-}
+has_phrases!(|self:PhraseListModel|self.phrases);
 
 impl HasPhrase for PhraseListModel {
     fn phrase (&self) -> &Arc<RwLock<Phrase>> {

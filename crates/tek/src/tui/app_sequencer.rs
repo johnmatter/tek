@@ -282,15 +282,7 @@ impl TransportControl<SequencerFocus> for SequencerTui {
 }
 
 has_clock!(|self:SequencerTui|&self.clock);
-
-impl HasPhrases for SequencerTui {
-    fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>> {
-        &self.phrases.phrases
-    }
-    fn phrases_mut (&mut self) -> &mut Vec<Arc<RwLock<Phrase>>> {
-        &mut self.phrases.phrases
-    }
-}
+has_phrases!(|self:SequencerTui|self.phrases.phrases);
 
 impl HasPhraseList for SequencerTui {
     fn phrases_focused (&self) -> bool {

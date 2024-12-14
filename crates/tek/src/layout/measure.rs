@@ -7,7 +7,7 @@ pub trait HasSize<E: Engine> {
 #[macro_export] macro_rules! has_size {
     (<$E:ty>|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
         impl $(<$($L),*$($T $(: $U)?),*>)? HasSize<$E> for $Struct $(<$($L),*$($T),*>)? {
-            fn size (&$self) -> &Measure<$E> { $cb } // TODO provide trait body
+            fn size (&$self) -> &Measure<$E> { $cb }
         }
     }
 }
