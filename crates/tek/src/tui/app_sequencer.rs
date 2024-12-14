@@ -107,9 +107,10 @@ impl Command<SequencerTui> for SequencerCommand {
 
 impl Command<SequencerTui> for FocusCommand<SequencerFocus> {
     fn execute (self, state: &mut SequencerTui) -> Perhaps<FocusCommand<SequencerFocus>> {
-        if let FocusCommand::Set(to) = self {
-            state.set_focused(to);
-        }
+        // Focus commands can be received but are ignored.
+        //if let FocusCommand::Set(to) = self {
+            //state.set_focused(to);
+        //}
         Ok(None)
     }
 }
@@ -297,18 +298,6 @@ impl HasPhraseList for SequencerTui {
     }
     fn phrase_index (&self) -> usize {
         self.phrases.phrase.load(Ordering::Relaxed)
-    }
-}
-
-impl HasFocus for SequencerTui {
-    type Item = SequencerFocus;
-    /// Get the currently focused item.
-    fn focused (&self) -> Self::Item {
-        self.focus
-    }
-    /// Get the currently focused item.
-    fn set_focused (&mut self, to: Self::Item) {
-        self.focus = to
     }
 }
 

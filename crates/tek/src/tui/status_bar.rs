@@ -50,60 +50,30 @@ impl StatusBar for SequencerStatusBar {
 
 impl From<&SequencerTui> for SequencerStatusBar {
     fn from (state: &SequencerTui) -> Self {
-        use super::app_transport::TransportFocus::*;
-        use super::app_sequencer::SequencerFocus::*;
         let samples = state.clock.chunk.load(Ordering::Relaxed);
         let rate    = state.clock.timebase.sr.get() as f64;
         let buffer  = samples as f64 / rate;
         let width   = state.size.w();
-        let default_help = &[("", "⏎",  " enter"), ("", "✣", " navigate")];
         Self {
             width,
             cpu:  state.perf.percentage().map(|cpu|format!("│{cpu:.01}%")),
             size: format!("{}x{}│", width, state.size.h()),
             res:  format!("│{}s│{:.1}kHz│{:.1}ms│", samples, rate / 1000., buffer * 1000.),
-            mode: match state.focused() {
-                Transport(PlayPause) => " PLAY/PAUSE ",
-                Transport(Bpm)       => " TEMPO ",
-                Transport(Sync)      => " LAUNCH SYNC ",
-                Transport(Quant)     => " REC QUANT ",
-                Transport(Clock)     => " SEEK ",
-                //PhrasePlay           => " TO PLAY ",
-                //PhraseNext           => " UP NEXT ",
-                PhraseList           => " PHRASES ",
-                PhraseEditor         => " EDIT MIDI ",
-            },
-            help: match state.focused() {
-                Transport(PlayPause) => &[
-                    ("", "⏎", " play/pause"),
-                    ("", "✣", " navigate"),
-                ],
-                Transport(Bpm) => &[
-                    ("", ".,", " inc/dec"),
-                    ("", "><", " fine"),
-                ],
-                Transport(Sync) => &[
-                    ("", ".,", " inc/dec"),
-                ],
-                Transport(Quant) => &[
-                    ("", ".,", " inc/dec"),
-                ],
-                Transport(Clock) => &[
-                    ("", ".,", " by beat"),
-                    ("", "<>", " by time"),
-                ],
-                PhraseList => &[
-                    ("", "↕",  " pick"),
-                    ("", ".,", " move"),
-                    ("", "⏎",  " play"),
-                    ("", "e",  " edit"),
-                ],
-                PhraseEditor => &[
-                    ("", "✣", " cursor"),
-                    ("", "Ctrl-✣", " scroll"),
-                ],
-                _ => default_help,
-            }
+            mode: " SEQUENCER ",
+            help: &[
+                ("",   "SPACE",  " play/pause"),
+                ("",   "✣",      " cursor"),
+                ("",   "Ctrl-✣", " scroll"),
+                ("",   ".,",     " length"),
+                ("",   "><",     " triplet"),
+                ("",   "[]",     " phrase"),
+                ("",   "{}",     " order"),
+                ("en", "q",      "ueue"),
+                ("",   "e",      "dit"),
+                ("",   "a",      "dd note"),
+                ("",   "A",      "dd phrase"),
+                ("",   "D",      "uplicate phrase"),
+            ]
         }
     }
 }

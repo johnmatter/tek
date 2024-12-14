@@ -214,7 +214,7 @@ impl Handle<Tui> for TransportTui {
     }
 }
 
-pub trait TransportControl<T>: HasClock + HasFocus<Item = T> {
+pub trait TransportControl<T>: HasClock + {
     fn transport_focused (&self) -> Option<TransportFocus>;
 }
 
