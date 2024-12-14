@@ -37,11 +37,7 @@ impl std::fmt::Debug for TransportTui {
     }
 }
 
-impl HasClock for TransportTui {
-    fn clock (&self) -> &ClockModel {
-        &self.clock
-    }
-}
+has_clock!(|self:TransportTui|&self.clock);
 
 impl Audio for TransportTui {
     fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {

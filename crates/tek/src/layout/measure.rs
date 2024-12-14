@@ -1,5 +1,23 @@
 use crate::*;
 
+pub trait HasSize<E: Engine> {
+    fn size (&self) -> &Measure<E>;
+}
+
+#[macro_export] macro_rules! implementor {
+    ($name:ident => $Trait:ident) => {
+        #[macro_export] macro_rules! $name {
+            (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
+                impl $(<$($L),*$($T $(: $U)?),*>)? $Trait for $Struct $(<$($L),*$($T),*>)? {
+                    fn clock (&$self) -> &ClockModel { $cb }
+                }
+            }
+        }
+    }
+}
+
+implementor!(has_size => HasSize);
+
 impl<E: Engine> LayoutDebug<E> for E {}
 
 pub trait LayoutDebug<E: Engine> {

@@ -83,14 +83,13 @@ impl Command<PhraseEditorModel> for PhraseCommand {
             SetTimeScroll(x) => { state.set_time_start(x); },
             SetNoteScroll(x) => { state.set_note_lo(x); },
             SetNoteLength(x) => { state.set_note_len(x); },
-            SetTimeCursor(x) => { state.set_time_point(x); },
+            SetTimeCursor(x) => {
+                state.set_time_point(x);
+                state.autoscroll();
+            },
             SetNoteCursor(note) => {
-                let note  = 127.min(note);
-                let start = state.note_lo();
-                state.set_note_point(note);
-                if note < start {
-                    state.set_note_lo(note)
-                }
+                state.set_note_point(note.min(127));
+                state.autoscroll();
             },
             _ => todo!("{:?}", self)
         }
@@ -122,6 +121,10 @@ pub trait PhraseViewMode: Render<Tui> + MIDIRange + MIDIPoint + Debug + Send + S
         self.redraw();
     }
 }
+
+impl MIDIViewport<Tui> for PhraseEditorModel {}
+
+has_size!(|self:PhraseEditorModel|&self.size);
 
 impl MIDIRange for PhraseEditorModel {
     fn time_zoom (&self) -> usize { self.mode.time_zoom() }
@@ -191,25 +194,6 @@ impl PhraseEditorModel {
         if redraw {
             self.mode.redraw();
         }
-    }
-    /// Make sure cursor is within range
-    fn autoscroll (
-        range: &impl MIDIRange,
-        point: &impl MIDIPoint,
-        height: usize
-    ) -> (usize, (usize, usize)) {
-        let note_point = point.note_point();
-        let mut note_lo = range.note_lo();
-        let mut note_hi = 127.min((note_lo + height).saturating_sub(2));
-        if note_point > note_hi {
-            note_lo += note_point - note_hi;
-            note_hi = note_point;
-            range.set_note_lo(note_lo);
-        }
-        (note_point, (note_lo, note_hi))
-    }
-    /// Make sure best usage of screen space is achieved by default
-    fn autozoom (&self) {
     }
 }
 

@@ -70,11 +70,7 @@ impl From<(&ClockModel, &Arc<RwLock<Phrase>>)> for PhrasePlayerModel {
     }
 }
 
-impl HasClock for PhrasePlayerModel {
-    fn clock (&self) -> &ClockModel {
-        &self.clock
-    }
-}
+has_clock!(|self:PhrasePlayerModel|&self.clock);
 
 impl HasMidiIns for PhrasePlayerModel {
     fn midi_ins (&self) -> &Vec<Port<jack::MidiIn>> {

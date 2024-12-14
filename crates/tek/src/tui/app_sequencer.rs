@@ -176,26 +176,32 @@ pub fn to_sequencer_command (state: &SequencerTui, input: &TuiInput) -> Option<S
 
 render!(|self: SequencerTui|lay!([self.size, Tui::split_up(false, 1,
     Tui::fill_xy(SequencerStatusBar::from(self)),
-    Tui::split_right(false, if self.size.w() > 60 { 20 } else if self.size.w() > 40 { 15 } else { 10 },
-        Tui::fixed_x(20, Tui::split_down(false, 4, col!([
-            PhraseSelector::play_phrase(&self.player),
-            PhraseSelector::next_phrase(&self.player),
-        ]), Tui::split_up(false, 2,
-            PhraseSelector::edit_phrase(self.editor.phrase()),
-            PhraseListView::from(self),
+    Tui::split_right(false, if self.size.w() > 60 {
+        20
+    } else if self.size.w() > 40 {
+        15
+    } else {
+        10
+    },
+    Tui::fixed_x(20, Tui::split_down(false, 4, col!([
+        PhraseSelector::play_phrase(&self.player),
+        PhraseSelector::next_phrase(&self.player),
+    ]), Tui::split_up(false, 2,
+        PhraseSelector::edit_phrase(self.editor.phrase()),
+        PhraseListView::from(self),
+    ))),
+    col!([
+        Tui::fixed_y(2, TransportView::from((
+            self,
+            self.player.play_phrase().as_ref().map(|(_,p)|p.as_ref().map(|p|p.read().unwrap().color)).flatten().clone(),
+            if let SequencerFocus::Transport(_) = self.focus {
+                true
+            } else {
+                false
+            }
         ))),
-        col!([
-            Tui::fixed_y(2, TransportView::from((
-                self,
-                self.player.play_phrase().as_ref().map(|(_,p)|p.as_ref().map(|p|p.read().unwrap().color)).flatten().clone(),
-                if let SequencerFocus::Transport(_) = self.focus {
-                    true
-                } else {
-                    false
-                }
-            ))),
-            Tui::fill_xy(&self.editor)
-        ]),
+        Tui::fill_xy(&self.editor)
+    ]),
     )
 )]));
 
@@ -275,11 +281,7 @@ impl TransportControl<SequencerFocus> for SequencerTui {
     }
 }
 
-impl HasClock for SequencerTui {
-    fn clock (&self) -> &ClockModel {
-        &self.clock
-    }
-}
+has_clock!(|self:SequencerTui|&self.clock);
 
 impl HasPhrases for SequencerTui {
     fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>> {
