@@ -9,9 +9,9 @@ pub struct PianoHorizontal {
     /// Width and height of notes area at last render
     size:   Measure<Tui>,
     /// The display window
-    range:  MIDIRangeModel,
+    range:  MidiRangeModel,
     /// The note cursor
-    point:  MIDIPointModel,
+    point:  MidiPointModel,
     /// The highlight color palette
     color:  ItemPalette,
 }
@@ -19,7 +19,7 @@ pub struct PianoHorizontal {
 impl PianoHorizontal {
     pub fn new (phrase: Option<&Arc<RwLock<Phrase>>>) -> Self {
         let size = Measure::new();
-        let mut range = MIDIRangeModel::from((24, true));
+        let mut range = MidiRangeModel::from((24, true));
         range.time_axis = size.x.clone();
         range.note_axis = size.y.clone();
         let phrase = phrase.map(|p|p.clone());
@@ -28,7 +28,7 @@ impl PianoHorizontal {
             .unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(64))));
         Self {
             buffer: Default::default(),
-            point:  MIDIPointModel::default(),
+            point:  MidiPointModel::default(),
             size,
             range,
             phrase,
@@ -243,7 +243,7 @@ impl PianoHorizontal {
 
 has_size!(<Tui>|self:PianoHorizontal|&self.size);
 
-impl MIDIRange for PianoHorizontal {
+impl MidiRange for PianoHorizontal {
     fn time_zoom (&self) -> usize { self.range.time_zoom() }
     fn set_time_zoom (&self, x: usize) { self.range.set_time_zoom(x); }
     fn time_lock (&self) -> bool { self.range.time_lock() }
@@ -255,7 +255,7 @@ impl MIDIRange for PianoHorizontal {
     fn note_axis (&self) -> usize { self.range.note_lo() }
     fn note_hi (&self) -> usize { self.note_lo() + self.note_axis() }
 }
-impl MIDIPoint for PianoHorizontal {
+impl MidiPoint for PianoHorizontal {
     fn note_len (&self) -> usize { self.point.note_len()}
     fn set_note_len (&self, x: usize) { self.point.set_note_len(x) }
     fn note_point (&self) -> usize { self.point.note_point() }

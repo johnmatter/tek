@@ -117,7 +117,7 @@ impl Default for PhraseEditorModel {
 
 render!(|self: PhraseEditorModel|self.mode);
 
-pub trait PhraseViewMode: Render<Tui> + HasSize<Tui> + MIDIRange + MIDIPoint + Debug + Send + Sync {
+pub trait PhraseViewMode: Render<Tui> + HasSize<Tui> + MidiRange + MidiPoint + Debug + Send + Sync {
     fn buffer_size (&self, phrase: &Phrase) -> (usize, usize);
     fn redraw (&mut self);
     fn phrase (&self) -> &Option<Arc<RwLock<Phrase>>>;
@@ -128,11 +128,11 @@ pub trait PhraseViewMode: Render<Tui> + HasSize<Tui> + MIDIRange + MIDIPoint + D
     }
 }
 
-impl MIDIViewport<Tui> for PhraseEditorModel {}
+impl MidiViewport<Tui> for PhraseEditorModel {}
 
 has_size!(<Tui>|self:PhraseEditorModel|self.mode.size());
 
-impl MIDIRange for PhraseEditorModel {
+impl MidiRange for PhraseEditorModel {
     fn time_zoom (&self) -> usize { self.mode.time_zoom() }
     fn set_time_zoom (&self, x: usize) { self.mode.set_time_zoom(x); }
     fn time_lock (&self) -> bool { self.mode.time_lock() }
@@ -144,7 +144,7 @@ impl MIDIRange for PhraseEditorModel {
     fn note_axis (&self) -> usize { self.mode.note_lo() }
     fn note_hi (&self) -> usize { self.note_lo() + self.note_axis() }
 }
-impl MIDIPoint for PhraseEditorModel {
+impl MidiPoint for PhraseEditorModel {
     fn note_len (&self) -> usize { self.mode.note_len()}
     fn set_note_len (&self, x: usize) { self.mode.set_note_len(x) }
     fn note_point (&self) -> usize { self.mode.note_point() }

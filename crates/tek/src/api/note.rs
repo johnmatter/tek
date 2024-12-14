@@ -1,7 +1,7 @@
 use crate::*;
 use Ordering::Relaxed;
 
-pub trait MIDIViewport<E: Engine>: MIDIRange + MIDIPoint + HasSize<E> {
+pub trait MidiViewport<E: Engine>: MidiRange + MidiPoint + HasSize<E> {
     /// Make sure cursor is within range
     fn autoscroll (&self) {
         let note_lo    = self.note_lo();
@@ -20,7 +20,7 @@ pub trait MIDIViewport<E: Engine>: MIDIRange + MIDIPoint + HasSize<E> {
 }
 
 #[derive(Debug, Clone)]
-pub struct MIDIRangeModel {
+pub struct MidiRangeModel {
     /// Length of visible time axis
     pub time_axis:  Arc<AtomicUsize>,
     /// Earliest time displayed
@@ -34,7 +34,7 @@ pub struct MIDIRangeModel {
     // Lowest note displayed
     pub note_lo:    Arc<AtomicUsize>,
 }
-impl From<(usize, bool)> for MIDIRangeModel {
+impl From<(usize, bool)> for MidiRangeModel {
     fn from ((time_zoom, time_lock): (usize, bool)) -> Self {
         Self {
             note_axis:  Arc::new(0.into()),
@@ -46,7 +46,7 @@ impl From<(usize, bool)> for MIDIRangeModel {
         }
     }
 }
-pub trait MIDIRange {
+pub trait MidiRange {
     fn time_zoom      (&self) -> usize;
     fn set_time_zoom  (&self, x: usize);
     fn time_lock      (&self) -> bool;
@@ -58,7 +58,7 @@ pub trait MIDIRange {
     fn note_axis      (&self) -> usize;
     fn note_hi (&self) -> usize { self.note_lo() + self.note_axis() }
 }
-impl MIDIRange for MIDIRangeModel {
+impl MidiRange for MidiRangeModel {
     fn time_zoom (&self) -> usize { self.time_zoom.load(Relaxed) }
     fn set_time_zoom (&self, x: usize) { self.time_zoom.store(x, Relaxed); }
     fn time_lock (&self) -> bool { self.time_lock.load(Relaxed) }
@@ -71,7 +71,7 @@ impl MIDIRange for MIDIRangeModel {
 }
 
 #[derive(Debug, Clone)]
-pub struct MIDIPointModel {
+pub struct MidiPointModel {
     /// Time coordinate of cursor
     pub time_point: Arc<AtomicUsize>,
     /// Note coordinate of cursor
@@ -79,7 +79,7 @@ pub struct MIDIPointModel {
     /// Length of note that will be inserted, in pulses
     pub note_len:   Arc<AtomicUsize>,
 }
-impl Default for MIDIPointModel {
+impl Default for MidiPointModel {
     fn default () -> Self {
         Self {
             time_point: Arc::new(0.into()),
@@ -88,7 +88,7 @@ impl Default for MIDIPointModel {
         }
     }
 }
-pub trait MIDIPoint {
+pub trait MidiPoint {
     fn note_len       (&self) -> usize;
     fn set_note_len   (&self, x: usize);
     fn note_point     (&self) -> usize;
@@ -97,7 +97,7 @@ pub trait MIDIPoint {
     fn set_time_point (&self, x: usize);
     fn note_end (&self) -> usize { self.note_point() + self.note_len() }
 }
-impl MIDIPoint for MIDIPointModel {
+impl MidiPoint for MidiPointModel {
     fn note_len (&self) -> usize { self.note_len.load(Relaxed)}
     fn set_note_len (&self, x: usize) { self.note_len.store(x, Relaxed) }
     fn note_point (&self) -> usize { self.note_point.load(Relaxed) }
