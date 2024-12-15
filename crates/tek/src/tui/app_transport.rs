@@ -117,8 +117,8 @@ render!(|self: TransportView|{
     Tui::bg(self.bg, Tui::fill_x(row!([
         //PlayPause(self.started), " ",
         col!([
-            Field("Beat", self.beat.as_str()),
-            Field("BPM ", self.bpm.as_str()),
+            Field(" Beat", self.beat.as_str()),
+            Field(" BPM ", self.bpm.as_str()),
         ]),
         "  ",
         col!([

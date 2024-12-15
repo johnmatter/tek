@@ -141,7 +141,8 @@ impl MidiRange for PhraseEditorModel {
     fn set_time_start (&self, x: usize) { self.mode.set_time_start(x); }
     fn set_note_lo (&self, x: usize) { self.mode.set_note_lo(x); }
     fn note_lo (&self) -> usize { self.mode.note_lo() }
-    fn note_axis (&self) -> usize { self.mode.note_lo() }
+    fn note_axis (&self) -> usize { self.mode.note_axis() }
+    fn time_axis (&self) -> usize { self.mode.time_axis() }
     fn note_hi (&self) -> usize { self.note_lo() + self.note_axis() }
 }
 impl MidiPoint for PhraseEditorModel {
@@ -232,24 +233,29 @@ render!(|self:PhraseEditStatus<'a>|row!(|add|{
     } else {
         (ItemPalette::from(TuiTheme::g(64)), String::new(), 0)
     };
-    let bg = color.base.rgb;
+    let bg = color.darker.rgb;
     let fg = color.lightest.rgb;
-    let mut field = |name:&str, value:String|add(&Tui::fixed_xy(8, 2,
-        Tui::bg(bg, Tui::fg(fg, col!([
-            name, Tui::bold(true, &value)
-        ])))));
-
-    field("Edit",     format!("{name}"))?;
-    field("Length",   format!("{length}"))?;
-    field("TimePt",   format!("{}", self.0.time_point()))?;
-    field("TimeZoom", format!("{}", self.0.time_zoom()))?;
-    field("TimeLock", format!("{}", self.0.time_lock()))?;
-    field("TimeStrt", format!("{}", self.0.time_start()))?;
-    field("NoteLen",  format!("{}", self.0.note_len()))?;
-    field("NoteLo",   format!("{}", self.0.note_lo()))?;
-    field("NoteAxis", format!("{}", self.0.note_axis()))?;
-    field("NoteHi",   format!("{}", self.0.note_hi()))?;
-    field("NotePt",   format!("{}", self.0.note_point()))?;
-
-    Ok(())
+    add(&Tui::fill_x(Tui::bg(bg, row!(|add|{
+        add(&Tui::fixed_xy(16, 3, col!(![
+            row!(![" Edit   ",   Tui::bold(true, format!("{name}"))]),
+            row!(![" Length ",   Tui::bold(true, format!("{length}"))]),
+            row!(![" Loop   ",   Tui::bold(true, format!("on"))]),
+        ])))?;
+        add(&Tui::fixed_xy(12, 3, col!(![
+            row!(!["Time ",     Tui::bold(true, format!("{}", self.0.time_point()))]),
+            row!(!["Note ",     Tui::bold(true, format!("{}", self.0.note_point()))]),
+            row!(!["Len  ",     Tui::bold(true, format!("{}", self.0.note_len()))]),
+        ])))?;
+        add(&Tui::fixed_xy(20, 3, col!(![
+            row!(!["TimeRange ", Tui::bold(true, format!("{}-{}", self.0.time_start(), self.0.time_end()))]),
+            row!(!["TimeAxis  ", Tui::bold(true, format!("{}", self.0.time_axis()))]),
+            row!(!["TimeZoom  ", Tui::bold(true, format!("{} {}", self.0.time_zoom(), self.0.time_lock()))]),
+        ])))?;
+        add(&Tui::fixed_xy(20, 3, col!(![
+            row!(!["NoteRange", Tui::bold(true, format!("{}-{}", self.0.note_lo(), self.0.note_hi()))]),
+            row!(!["NoteAxis ", Tui::bold(true, format!("{}", self.0.note_axis()))]),
+            ""
+        ])))?;
+        Ok(())
+    }))))
 }));

@@ -48,36 +48,38 @@ render!(|self: PianoHorizontal|{
     let time_point = self.point.time_point();
     let note_point = self.point.note_point();
     let note_len   = self.point.note_len();
-    Tui::bg(bg, Tui::split_s(false, 1,
-        Tui::debug(Tui::fill_x(Tui::push_x(5, Tui::bg(fg.darkest.rgb, Tui::fg(fg.lightest.rgb,
-            PianoHorizontalTimeline {
-                time_start,
-                time_zoom,
-            }
-        ))))),
-        Tui::fill_xy(Split::right(true, 5, Tui::debug(lay!([
-            self.size,
-            PianoHorizontalNotes {
-                source: &self.buffer,
-                time_start,
+    lay!([
+        &self.size,
+        Tui::fill_xy(Tui::bg(bg, Tui::split_s(false, 1,
+            Tui::fill_x(Tui::push_x(5, Tui::bg(fg.darkest.rgb, Tui::fg(fg.lightest.rgb,
+                PianoHorizontalTimeline {
+                    time_start,
+                    time_zoom,
+                }
+            )))),
+            Tui::split_e(true, 5, Tui::debug(lay!([
+                PianoHorizontalNotes {
+                    source: &self.buffer,
+                    time_start,
+                    note_hi,
+                },
+                PianoHorizontalCursor {
+                    time_zoom,
+                    time_point,
+                    time_start,
+                    note_point: note_point,
+                    note_len:   note_len,
+                    note_hi:    note_hi,
+                    note_lo:    note_lo,
+                },
+            ])), PianoHorizontalKeys {
+                color: self.color,
+                note_lo,
                 note_hi,
-            },
-            PianoHorizontalCursor {
-                time_zoom,
-                time_point,
-                time_start,
-                note_point: note_point,
-                note_len:   note_len,
-                note_hi:    note_hi,
-                note_lo:    note_lo,
-            },
-        ])), PianoHorizontalKeys {
-            color: self.color,
-            note_lo,
-            note_hi,
-            note_point: Some(note_point),
-        }))
-    ))
+                note_point: Some(note_point),
+            }),
+        )))
+    ])
 });
 
 pub struct PianoHorizontalTimeline {
@@ -252,7 +254,8 @@ impl MidiRange for PianoHorizontal {
     fn set_time_start (&self, x: usize) { self.range.set_time_start(x); }
     fn set_note_lo (&self, x: usize) { self.range.set_note_lo(x); }
     fn note_lo (&self) -> usize { self.range.note_lo() }
-    fn note_axis (&self) -> usize { self.range.note_lo() }
+    fn note_axis (&self) -> usize { self.range.note_axis() }
+    fn time_axis (&self) -> usize { self.range.time_axis() }
     fn note_hi (&self) -> usize { self.note_lo() + self.note_axis() }
 }
 impl MidiPoint for PianoHorizontal {

@@ -173,7 +173,7 @@ audio!(|self:SequencerTui,client,scope|{
     Control::Continue
 });
 
-render!(|self: SequencerTui|lay!([self.size, Tui::split_n(false, 4,
+render!(|self: SequencerTui|lay!([self.size, Tui::split_n(false, 5,
     Tui::fill_xy(col!([
         PhraseEditStatus(&self.editor),
         SequencerStatusBar::from(self),
