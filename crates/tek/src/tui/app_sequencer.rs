@@ -74,7 +74,17 @@ impl Command<SequencerTui> for SequencerCommand {
     fn execute (self, state: &mut SequencerTui) -> Perhaps<Self> {
         Ok(match self {
             Self::Focus(cmd)   => cmd.execute(state)?.map(Focus),
-            Self::Phrases(cmd) => cmd.execute(&mut state.phrases)?.map(Phrases),
+            Self::Phrases(cmd) => {
+                match cmd {
+                    // autoselect: automatically load selected phrase in editor
+                    PhrasesCommand::Select(_) => {
+                        let undo = cmd.execute(&mut state.phrases)?.map(Phrases);
+                        Editor(Show(Some(state.phrases.phrase().clone()))).execute(state)?;
+                        undo
+                    },
+                    _ => cmd.execute(&mut state.phrases)?.map(Phrases)
+                }
+            },
             Self::Editor(cmd)  => cmd.execute(&mut state.editor)?.map(Editor),
             Self::Clock(cmd)   => cmd.execute(state)?.map(Clock),
             Self::Enqueue(phrase) => {
@@ -370,8 +380,8 @@ render!(|self: SequencerStatusBar|Tui::fixed_y(2, row!([
                 command
             ])]);
             let double = |(b1, c1), (b2, c2)|col!([
-                row!([" ", Tui::fg(TuiTheme::yellow(), b1), " ", c1, " "]),
-                row!([" ", Tui::fg(TuiTheme::yellow(), b2), " ", c2, " "]),
+                row!(["  ", Tui::fg(TuiTheme::yellow(), b1), " ", c1,]),
+                row!(["  ", Tui::fg(TuiTheme::yellow(), b2), " ", c2,]),
             ]);
             Tui::bg(bg, Tui::fg(fg, row!([
                 single("SPACE", "play/pause"),

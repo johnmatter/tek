@@ -236,26 +236,28 @@ render!(|self:PhraseEditStatus<'a>|row!(|add|{
     let bg = color.darker.rgb;
     let fg = color.lightest.rgb;
     add(&Tui::fill_x(Tui::bg(bg, row!(|add|{
-        add(&Tui::fixed_xy(16, 3, col!(![
+        add(&Tui::fixed_xy(26, 3, col!(![
             row!(![" Edit   ",   Tui::bold(true, format!("{name}"))]),
             row!(![" Length ",   Tui::bold(true, format!("{length}"))]),
-            row!(![" Loop   ",   Tui::bold(true, format!("on"))]),
-        ])))?;
-        add(&Tui::fixed_xy(12, 3, col!(![
-            row!(!["Time ",     Tui::bold(true, format!("{}", self.0.time_point()))]),
-            row!(!["Note ",     Tui::bold(true, format!("{}", self.0.note_point()))]),
-            row!(!["Len  ",     Tui::bold(true, format!("{}", self.0.note_len()))]),
-        ])))?;
-        add(&Tui::fixed_xy(20, 3, col!(![
-            row!(!["TimeRange ", Tui::bold(true, format!("{}-{}", self.0.time_start(), self.0.time_end()))]),
-            row!(!["TimeAxis  ", Tui::bold(true, format!("{}", self.0.time_axis()))]),
-            row!(!["TimeZoom  ", Tui::bold(true, format!("{} {}", self.0.time_zoom(), self.0.time_lock()))]),
-        ])))?;
-        add(&Tui::fixed_xy(20, 3, col!(![
-            row!(!["NoteRange", Tui::bold(true, format!("{}-{}", self.0.note_lo(), self.0.note_hi()))]),
-            row!(!["NoteAxis ", Tui::bold(true, format!("{}", self.0.note_axis()))]),
-            ""
-        ])))?;
+            row!(![" Loop   ",   Tui::bold(true, format!("on"))])])))?;
+        add(&Tui::fixed_xy(25, 3, col!(![
+            row!(!["Time ", Tui::bold(true, format!("{}", self.0.time_point()))]),
+            row!(!["View ", Tui::bold(true, format!("{}-{} ({}*{})",
+                self.0.time_start(),
+                self.0.time_end(),
+                self.0.time_axis(),
+                self.0.time_zoom()))])])))?;
+        add(&Tui::fixed_xy(25, 3, col!(![
+            row!(!["Note ", Tui::bold(true, format!("{:4} ({:3}) {:4}",
+                to_note_name(self.0.note_point()),
+                self.0.note_point(),
+                self.0.note_len()))]),
+            row!(!["View ", Tui::bold(true, format!("{}-{} ({})",
+                to_note_name(self.0.note_lo()),
+                to_note_name(self.0.note_hi()),
+                self.0.note_axis()))])])))?;
+        add(&Tui::fixed_xy(16, 3, col!(![
+            row!(!["TimeLock ", Tui::bold(true, format!("{}", self.0.time_lock()))])])))?;
         Ok(())
     }))))
 }));
