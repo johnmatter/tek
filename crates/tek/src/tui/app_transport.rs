@@ -114,18 +114,8 @@ render!(|self: TransportView|{
         Tui::bold(true, Tui::fg(Color::Rgb(220, 220, 220), self.1)),
     ]));
 
-    struct PlayPause(bool);
-    render!(|self: PlayPause|Tui::bg(
-        if self.0{Color::Rgb(0,128,0)}else{Color::Rgb(128,64,0)},
-        Tui::outset_x(1, Tui::fixed_x(9, col!(|add|if self.0 {
-            add(&Tui::fg(Color::Rgb(0, 255, 0), col!(["▶ PLAYING", "▒ ▒ ▒ ▒ ▒"])))
-        } else {
-            add(&Tui::fg(Color::Rgb(255, 128, 0), col!(["▒ ▒ ▒ ▒ ▒", "⏹ STOPPED"])))
-        })))
-    ));
-
     Tui::bg(self.bg, Tui::fill_x(row!([
-        PlayPause(self.started), " ",
+        //PlayPause(self.started), " ",
         col!([
             Field("Beat", self.beat.as_str()),
             Field("BPM ", self.bpm.as_str()),
@@ -138,6 +128,16 @@ render!(|self: TransportView|{
     ])))
 
 });
+
+pub struct PlayPause(pub bool);
+render!(|self: PlayPause|Tui::bg(
+    if self.0{Color::Rgb(0,128,0)}else{Color::Rgb(128,64,0)},
+    Tui::outset_x(1, Tui::fixed_x(9, col!(|add|if self.0 {
+        add(&Tui::fg(Color::Rgb(0, 255, 0), col!(["▶ PLAYING", "▒ ▒ ▒ ▒ ▒"])))
+    } else {
+        add(&Tui::fg(Color::Rgb(255, 128, 0), col!(["▒ ▒ ▒ ▒ ▒", "⏹ STOPPED"])))
+    })))
+));
 
 impl HasFocus for TransportTui {
     type Item = TransportFocus;
