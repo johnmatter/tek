@@ -88,13 +88,9 @@ impl InputToCommand<Tui, SequencerTui> for SequencerCommand {
             // Toggle visibility of phrase pool column
             key_pat!(Tab) => ShowPool(!state.show_pool),
             // Enqueue currently edited phrase
-            key_pat!(Char('q')) => Enqueue(Some(
-                state.phrases.phrases[state.phrases.phrase.load(Ordering::Relaxed)].clone()
-            )),
+            key_pat!(Char('q')) => Enqueue(Some(state.phrases.phrase().clone())),
             // 0: Enqueue phrase 0 (stop all)
-            key_pat!(Char('0')) => Enqueue(Some(
-                state.phrases.phrases[0].clone()
-            )),
+            key_pat!(Char('0')) => Enqueue(Some(state.phrases.phrases()[0].clone())),
             // E: Toggle between editing currently playing or other phrase
             key_pat!(Char('e')) => if let Some((_, Some(playing_phrase))) = state.player.play_phrase() {
                 let editing_phrase  = state.editor.phrase().as_ref().map(|p|p.read().unwrap().clone());
@@ -153,7 +149,7 @@ render!(|self: SequencerTui|{
     let w           = self.size.w();
     let phrase_w    = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
     let pool_w      = if self.show_pool { phrase_w } else { 0 };
-    let pool        = Tui::fill_y(Tui::at_e(PhraseListView::from(self)));
+    let pool        = Tui::fill_y(Tui::at_e(PhraseListView(&self.phrases)));
     let with_pool   = move|x|Tui::split_w(false, pool_w, pool, x);
     let with_status = |x|Tui::split_n(false, 2, SequencerStatusBar::from(self), x);
     let with_bar    = |x|Tui::split_n(false, 3, PhraseEditStatus(&self.editor), x);
@@ -167,6 +163,10 @@ render!(|self: SequencerTui|{
     let toolbar     = row!([play, playing, next, transport]);
     with_size(with_status(col!([ toolbar, editor, ])))
 });
+
+has_clock!(|self:SequencerTui|&self.clock);
+has_phrases!(|self:SequencerTui|self.phrases.phrases);
+has_editor!(|self:SequencerTui|self.editor);
 
 pub struct PhraseSelector {
     pub(crate) title: &'static str,
@@ -234,10 +234,6 @@ impl PhraseSelector {
         Self { title: "Editing:", time, name, color }
     }
 }
-
-has_clock!(|self:SequencerTui|&self.clock);
-has_phrases!(|self:SequencerTui|self.phrases.phrases);
-has_editor!(|self:SequencerTui|self.editor);
 
 impl HasPhraseList for SequencerTui {
     fn phrases_focused (&self) -> bool {

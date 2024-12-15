@@ -5,17 +5,20 @@ use crate::{
     tui::file_browser::FileBrowserCommand as Browse,
     api::PhrasePoolCommand as Pool,
 };
+use Ordering::Relaxed;
 
 #[derive(Debug)]
 pub struct PhraseListModel {
     /// Collection of phrases
     pub(crate) phrases: Vec<Arc<RwLock<Phrase>>>,
     /// Selected phrase
-    pub(crate) phrase:  AtomicUsize,
-    /// Scroll offset
-    pub scroll:         usize,
+    pub(crate) phrase: AtomicUsize,
     /// Mode switch
-    pub(crate) mode:    Option<PhraseListMode>,
+    pub(crate) mode: Option<PhraseListMode>,
+    /// Rendered size
+    size: Measure<Tui>,
+    /// Scroll offset
+    scroll: usize,
 }
 
 /// Modes for phrase pool
@@ -167,6 +170,7 @@ impl Default for PhraseListModel {
             phrase:  0.into(),
             scroll:  0,
             mode:    None,
+            size:    Measure::new(),
         }
     }
 }
@@ -175,7 +179,7 @@ impl From<&Arc<RwLock<Phrase>>> for PhraseListModel {
     fn from (phrase: &Arc<RwLock<Phrase>>) -> Self {
         let mut model = Self::default();
         model.phrases.push(phrase.clone());
-        model.phrase.store(1, Ordering::Relaxed);
+        model.phrase.store(1, Relaxed);
         model
     }
 }
@@ -185,10 +189,10 @@ has_phrase!(|self:PhraseListModel|self.phrases[self.phrase_index()]);
 
 impl PhraseListModel {
     pub(crate) fn phrase_index (&self) -> usize {
-        self.phrase.load(Ordering::Relaxed)
+        self.phrase.load(Relaxed)
     }
     pub(crate) fn set_phrase_index (&self, value: usize) {
-        self.phrase.store(value, Ordering::Relaxed);
+        self.phrase.store(value, Relaxed);
     }
     pub(crate) fn phrases_mode (&self) -> &Option<PhraseListMode> {
         &self.mode
@@ -205,35 +209,15 @@ pub trait HasPhraseList: HasPhrases {
     fn phrase_index (&self) -> usize;
 }
 
-pub struct PhraseListView<'a> {
-    pub(crate) title:   &'static str,
-    pub(crate) focused: bool,
-    pub(crate) entered: bool,
-    pub(crate) phrases: &'a Vec<Arc<RwLock<Phrase>>>,
-    pub(crate) index:   usize,
-    pub(crate) mode:    &'a Option<PhraseListMode>
-}
-
-impl<'a, T: HasPhraseList> From<&'a T> for PhraseListView<'a> {
-    fn from (state: &'a T) -> Self {
-        Self {
-            title:     "Pool:",
-            focused:   state.phrases_focused(),
-            entered:   state.phrases_entered(),
-            phrases:   state.phrases(),
-            index:     state.phrase_index(),
-            mode:      state.phrases_mode(),
-        }
-    }
-}
+pub struct PhraseListView<'a>(pub(crate) &'a PhraseListModel);
 
 // TODO: Display phrases always in order of appearance
 render!(|self: PhraseListView<'a>|{
-    let Self { title, focused, entered, phrases, index, mode } = self;
-    let bg           = TuiTheme::g(32);
-    let title_color  = TuiTheme::ti1();
-    let upper_left   = format!("{title}");
-    let upper_right  = format!("({})", phrases.len());
+    let PhraseListModel { phrases, mode, .. } = self.0;
+    let bg          = TuiTheme::g(32);
+    let title_color = TuiTheme::ti1();
+    let upper_left  = "Pool:";
+    let upper_right = format!("({})", phrases.len());
     Tui::bg(bg, lay!(move|add|{
         //add(&Lozenge(Style::default().bg(border_bg).fg(border_color)))?;
         add(&Tui::inset_xy(0, 1, Tui::fill_xy(col!(move|add|match mode {
@@ -244,7 +228,7 @@ render!(|self: PhraseListView<'a>|{
                     let Phrase { ref name, color, length, .. } = *phrase.read().unwrap();
                     let mut length = PhraseLength::new(length, None);
                     if let Some(PhraseListMode::Length(phrase, new_length, focus)) = mode {
-                        if *focused && i == *phrase {
+                        if i == *phrase {
                             length.pulses = *new_length;
                             length.focus  = Some(*focus);
                         }
@@ -257,14 +241,14 @@ render!(|self: PhraseListView<'a>|{
                         Tui::bold(true, {
                             let mut row2 = format!(" {name}");
                             if let Some(PhraseListMode::Rename(phrase, _)) = mode {
-                                if *focused && i == *phrase {
+                                if i == *phrase {
                                     row2 = format!("{row2}▄"); 
                                 }
                             };
                             row2
                         }),
                     ]))))?;
-                    if *entered && i == *index {
+                    if i == self.0.phrase_index() {
                         add(&CORNERS)?;
                     }
                     Ok(())
@@ -272,6 +256,7 @@ render!(|self: PhraseListView<'a>|{
             })
         }))))?;
         add(&Tui::fill_x(Tui::at_nw(Tui::push_x(1, Tui::fg(title_color, upper_left.to_string())))))?;
-        add(&Tui::fill_x(Tui::at_ne(Tui::pull_x(1, Tui::fg(title_color, upper_right.to_string())))))
+        add(&Tui::fill_x(Tui::at_ne(Tui::pull_x(1, Tui::fg(title_color, upper_right.to_string())))))?;
+        add(&self.0.size)
     }))
 });

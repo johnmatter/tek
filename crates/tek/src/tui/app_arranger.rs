@@ -196,9 +196,7 @@ fn to_arranger_command (state: &ArrangerTui, input: &TuiInput) -> Option<Arrange
         return None
     }
     Some(match input.event() {
-        key_pat!(Char('e')) => Cmd::Editor(PhraseCommand::Show(Some(
-            state.phrases.phrases[state.phrases.phrase.load(Ordering::Relaxed)].clone()
-        ))),
+        key_pat!(Char('e')) => Cmd::Editor(PhraseCommand::Show(Some(state.phrases.phrase().clone()))),
         // WSAD navigation, Q launches, E edits, PgUp/Down pool, Arrows editor
         _ => match state.focused() {
             ArrangerFocus::Transport(_) => {
@@ -327,46 +325,39 @@ has_clock!(|self:ArrangerTrack|self.player.clock());
 has_phrases!(|self:ArrangerTui|self.phrases.phrases);
 has_editor!(|self:ArrangerTui|self.editor);
 has_player!(|self:ArrangerTrack|self.player);
-// Layout for standalone arranger app.
 render!(|self: ArrangerTui|{
     let arranger_focused = self.arranger_focused();
-    let border = Lozenge(Style::default().bg(TuiTheme::border_bg()).fg(TuiTheme::border_fg(arranger_focused)));
     let transport_focused = if let ArrangerFocus::Transport(_) = self.focus.inner() {
         true
     } else {
         false
     };
-    col!([
-        TransportView::from((self, None, transport_focused)),
-        col!([
-            Tui::fixed_y(self.splits[0], lay!([
-                border.wrap(Tui::grow_y(1, Layers::new(move |add|{
-                    match self.mode {
-                        ArrangerMode::Horizontal =>
-                            add(&arranger_content_horizontal(self))?,
-                        ArrangerMode::Vertical(factor) =>
-                            add(&arranger_content_vertical(self, factor))?
-                    };
-                    add(&self.size)
-                }))),
-                self.size,
-                Tui::push_x(1, Tui::fg(
-                    TuiTheme::title_fg(arranger_focused),
-                    format!("[{}] Arranger", if self.entered {
-                        "■"
-                    } else {
-                        " "
-                    })
-                ))
-            ])),
-            Split::right(
-                false,
-                self.splits[1],
-                PhraseListView::from(self),
-                &self.editor,
-            )
-        ])
-    ])
+    let transport = TransportView::from((self, None, transport_focused));
+    let with_transport = move|x|col!([transport, x]);
+    let border = Lozenge(Style::default()
+        .bg(TuiTheme::border_bg())
+        .fg(TuiTheme::border_fg(arranger_focused)));
+    let arranger = move||border.wrap(Tui::grow_y(1, lay!(|add|{
+        match self.mode {
+            ArrangerMode::Horizontal => add(&arranger_content_horizontal(self))?,
+            ArrangerMode::Vertical(factor) => add(&arranger_content_vertical(self, factor))?
+        };
+        add(&self.size)
+    })));
+    with_transport(col!([
+        Tui::fixed_y(self.splits[0], lay!([
+            arranger(),
+            Tui::push_x(1, Tui::fg(
+                TuiTheme::title_fg(arranger_focused),
+                format!("[{}] Arranger", if self.entered {
+                    "■"
+                } else {
+                    " "
+                })
+            ))
+        ])),
+        Split::right(false, self.splits[1], PhraseListView(&self.phrases), &self.editor),
+    ]))
 });
 audio!(|self: ArrangerTui, client, scope|{
     // Start profiling cycle
