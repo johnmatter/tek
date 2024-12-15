@@ -188,7 +188,7 @@ render!(|self: SequencerTui|lay!([self.size, Tui::split_n(false, 5,
         PhraseEditStatus(&self.editor),
         SequencerStatusBar::from(self),
     ])),
-    Tui::split_e(false, if self.size.w() > 60 {
+    Tui::split_w(false, if self.size.w() > 60 {
         20
     } else if self.size.w() > 40 {
         15

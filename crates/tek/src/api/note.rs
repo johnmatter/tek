@@ -6,12 +6,12 @@ pub trait MidiViewport<E: Engine>: MidiRange + MidiPoint + HasSize<E> {
     fn autoscroll (&self) {
         let note_lo    = self.note_lo();
         let note_axis  = self.note_axis();
-        let note_hi    = (note_lo + note_axis).min(127);
+        let note_hi    = self.note_hi().saturating_sub(1);
         let note_point = self.note_point().min(127);
         if note_point < note_lo {
             self.set_note_lo(note_point);
         } else if note_point > note_hi {
-            self.set_note_lo(note_lo + note_point - note_hi);
+            self.set_note_lo((note_lo + note_point).saturating_sub(note_hi));
         }
     }
     /// Make sure best usage of screen space is achieved by default
@@ -57,7 +57,7 @@ pub trait MidiRange {
     fn set_note_lo    (&self, x: usize);
     fn note_axis      (&self) -> usize;
     fn time_axis      (&self) -> usize;
-    fn note_hi (&self) -> usize { self.note_lo() + self.note_axis() }
+    fn note_hi (&self) -> usize { self.note_lo() + self.note_axis().saturating_sub(1) }
     fn time_end (&self) -> usize { self.time_start() + self.time_axis() * self.time_zoom() }
 }
 impl MidiRange for MidiRangeModel {

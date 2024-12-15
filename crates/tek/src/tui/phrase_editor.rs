@@ -143,8 +143,8 @@ impl MidiRange for PhraseEditorModel {
     fn note_lo (&self) -> usize { self.mode.note_lo() }
     fn note_axis (&self) -> usize { self.mode.note_axis() }
     fn time_axis (&self) -> usize { self.mode.time_axis() }
-    fn note_hi (&self) -> usize { self.note_lo() + self.note_axis() }
 }
+
 impl MidiPoint for PhraseEditorModel {
     fn note_len (&self) -> usize { self.mode.note_len()}
     fn set_note_len (&self, x: usize) { self.mode.set_note_len(x) }
@@ -153,6 +153,7 @@ impl MidiPoint for PhraseEditorModel {
     fn time_point (&self) -> usize { self.mode.time_point() }
     fn set_time_point (&self, x: usize) { self.mode.set_time_point(x) }
 }
+
 impl PhraseViewMode for PhraseEditorModel {
     fn buffer_size (&self, phrase: &Phrase) -> (usize, usize) {
         self.mode.buffer_size(phrase)
@@ -221,7 +222,7 @@ impl From<Option<Arc<RwLock<Phrase>>>> for PhraseEditorModel {
 impl std::fmt::Debug for PhraseEditorModel {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
         f.debug_struct("PhraseEditorModel")
-            .field("point", &self)
+            .field("mode", &self.mode)
             .finish()
     }
 }
