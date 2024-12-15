@@ -20,12 +20,12 @@ pub struct SequencerCli {
 impl SequencerCli {
     fn run (&self) -> Usually<()> {
         Tui::run(JackClient::new("tek_sequencer")?.activate_with(|jack|{
-            let mut app = SequencerTui::try_from(jack)?;
+            let midi_in  = jack.read().unwrap().register_port("in", MidiIn::default())?;
+            let midi_out = jack.read().unwrap().register_port("out", MidiOut::default())?;
+            let mut app  = SequencerTui::try_from(jack)?;
             //app.editor.view_mode.set_time_zoom(1);
             // TODO: create from arguments
-            let midi_in = app.jack.read().unwrap().register_port("in", MidiIn::default())?;
             app.player.midi_ins.push(midi_in);
-            let midi_out = app.jack.read().unwrap().register_port("out", MidiOut::default())?;
             app.player.midi_outs.push(midi_out);
             if let Some(_) = self.name.as_ref() {
                 // TODO: sequencer.name = Arc::new(RwLock::new(name.clone()));
