@@ -149,33 +149,24 @@ audio!(|self:SequencerTui, client, scope|{
     Control::Continue
 });
 
-render!(|self: SequencerTui|lay!([self.size, Tui::split_n(false, 5,
-    Tui::fill_xy(col!([
-        PhraseEditStatus(&self.editor),
-        SequencerStatusBar::from(self),
-    ])),
-    Tui::split_w(false, if !self.show_pool{
-        0
-    } else if self.size.w() > 60 {
-        20
-    } else if self.size.w() > 40 {
-        15
-    } else {
-        10
-    }, Tui::fixed_x(20, col!([
-        PhraseSelector::play_phrase(&self.player),
-        PhraseSelector::next_phrase(&self.player),
-        PhraseListView::from(self),
-    ])), col!([
-        Tui::fixed_y(2, TransportView::from((
-            self,
-            self.player.play_phrase().as_ref().map(|(_,p)|p.as_ref().map(|p|p.read().unwrap().color)).flatten().clone(),
-            true
-        ))),
-        Tui::fill_xy(&self.editor)
-    ]),
-    )
-)]));
+render!(|self: SequencerTui|{
+    let w           = self.size.w();
+    let phrase_w    = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
+    let pool_w      = if self.show_pool { phrase_w } else { 0 };
+    let pool        = Tui::fill_y(Tui::at_e(PhraseListView::from(self)));
+    let with_pool   = move|x|Tui::split_w(false, pool_w, pool, x);
+    let with_status = |x|Tui::split_n(false, 2, SequencerStatusBar::from(self), x);
+    let with_bar    = |x|Tui::split_n(false, 3, PhraseEditStatus(&self.editor), x);
+    let with_size   = |x|lay!([self.size, x]);
+    let editor      = with_bar(with_pool(Tui::fill_xy(&self.editor)));
+    let color       = self.player.play_phrase().as_ref().map(|(_,p)|p.as_ref().map(|p|p.read().unwrap().color)).flatten().clone();
+    let play        = Tui::fixed_xy(11, 2, PlayPause(self.clock.is_rolling()));
+    let playing     = Tui::fixed_xy(14, 2, PhraseSelector::play_phrase(&self.player));
+    let next        = Tui::fixed_xy(14, 2, PhraseSelector::next_phrase(&self.player));
+    let transport   = Tui::fixed_y(2, TransportView::from((self, color, true)));
+    let toolbar     = row!([play, playing, next, transport]);
+    with_size(with_status(col!([ toolbar, editor, ])))
+});
 
 pub struct PhraseSelector {
     pub(crate) title: &'static str,
@@ -305,32 +296,29 @@ impl From<&SequencerTui> for SequencerStatusBar {
     }
 }
 
-render!(|self: SequencerStatusBar|Tui::fixed_y(2, row!([
-    Tui::fixed_xy(11, 2, PlayPause(self.playing)),
-    lay!([
-        {
-            let single = |binding, command|row!([" ", col!([
-                Tui::fg(TuiTheme::yellow(), binding),
-                command
-            ])]);
-            let double = |(b1, c1), (b2, c2)|col!([
-                row!(["  ", Tui::fg(TuiTheme::yellow(), b1), " ", c1,]),
-                row!(["  ", Tui::fg(TuiTheme::yellow(), b2), " ", c2,]),
-            ]);
-            Tui::bg(TuiTheme::g(50), Tui::fg(TuiTheme::g(255), row!([
-                single("SPACE", "play/pause"),
-                double(("  ✣", "cursor"),  ("C-✣", "scroll"), ),
-                double((",.",  "note"),    ("<>",  "triplet"),),
-                double(("[]",  "phrase"),  ("{}",  "order"),  ),
-                double(("q",   "enqueue"), ("e",   "edit"),   ),
-            ])))
-        },
-        Tui::fill_xy(Tui::at_se({
-            Tui::bg(TuiTheme::g(25), row!([
-                Tui::fg(TuiTheme::orange(), &self.cpu),
-                Tui::fg(TuiTheme::orange(), &self.res),
-                Tui::fg(TuiTheme::orange(), &self.size),
-            ]))
-        })),
-    ])
+render!(|self: SequencerStatusBar|Tui::fixed_y(2, lay!([
+    {
+        let single = |binding, command|row!([" ", col!([
+            Tui::fg(TuiTheme::yellow(), binding),
+            command
+        ])]);
+        let double = |(b1, c1), (b2, c2)|col!([
+            row!(["  ", Tui::fg(TuiTheme::yellow(), b1), " ", c1,]),
+            row!(["  ", Tui::fg(TuiTheme::yellow(), b2), " ", c2,]),
+        ]);
+        Tui::bg(TuiTheme::g(50), Tui::fg(TuiTheme::g(255), row!([
+            single("SPACE", "play/pause"),
+            double(("  ✣", "cursor"),  ("C-✣", "scroll"), ),
+            double((",.",  "note"),    ("<>",  "triplet"),),
+            double(("[]",  "phrase"),  ("{}",  "order"),  ),
+            double(("q",   "enqueue"), ("e",   "edit"),   ),
+        ])))
+    },
+    Tui::fill_xy(Tui::at_se({
+        Tui::bg(TuiTheme::g(25), row!([
+            Tui::fg(TuiTheme::orange(), &self.cpu),
+            Tui::fg(TuiTheme::orange(), &self.res),
+            Tui::fg(TuiTheme::orange(), &self.size),
+        ]))
+    })),
 ])));

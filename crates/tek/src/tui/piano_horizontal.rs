@@ -98,7 +98,7 @@ render!(|self: PianoHorizontalKeys|render(|to|Ok({
     let [x, y0, _, _] = to.area().xywh();
     let key_style  = Some(Style::default().fg(Color::Rgb(192, 192, 192)).bg(Color::Rgb(0, 0, 0)));
     let off_style = Some(Style::default().fg(TuiTheme::g(160)));
-    let on_style  = Some(Style::default().fg(TuiTheme::g(255)).bg(self.color.base.rgb).bold());
+    let on_style  = Some(Style::default().fg(TuiTheme::g(255)).bg(self.color.light.rgb).bold());
     for (y, note) in (self.note_lo..self.note_hi).rev().enumerate().map(|(y, n)|(y0 + y as u16, n)) {
         let key = match note % 12 {
             11 => "████▌",

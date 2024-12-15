@@ -234,7 +234,7 @@ render!(|self:PhraseEditStatus<'a>|row!(|add|{
     } else {
         (ItemPalette::from(TuiTheme::g(64)), String::new(), 0)
     };
-    let bg = color.darker.rgb;
+    let bg = color.base.rgb;
     let fg = color.lightest.rgb;
     add(&Tui::fill_x(Tui::bg(bg, row!(|add|{
         add(&Tui::fixed_xy(26, 3, col!(![

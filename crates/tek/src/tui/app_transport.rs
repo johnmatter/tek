@@ -62,21 +62,17 @@ pub struct TransportView {
 impl<T: HasClock> From<(&T, Option<ItemPalette>, bool)> for TransportView {
     fn from ((state, color, focused): (&T, Option<ItemPalette>, bool)) -> Self {
         let clock = state.clock();
-        let sr  = format!("{:.1}k", clock.timebase.sr.get() / 1000.0);
-        let bpm = format!("{:.3}",  clock.timebase.bpm.get());
-        let ppq = format!("{:.0}",  clock.timebase.ppq.get());
-        let color = color.unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(32))));
-        let bg  = if focused { color.light.rgb } else { color.dark.rgb };
+        let sr    = format!("{:.1}k", clock.timebase.sr.get() / 1000.0);
+        let bpm   = format!("{:.3}",  clock.timebase.bpm.get());
+        let ppq   = format!("{:.0}",  clock.timebase.ppq.get());
+        let color = color.unwrap_or(ItemPalette::from(TuiTheme::g(32)));
+        let bg    = color.dark.rgb;
         if let Some(started) = clock.started.read().unwrap().as_ref() {
             let current_sample = (clock.global.sample.get() - started.sample.get())/1000.;
             let current_usec   = clock.global.usec.get() - started.usec.get();
             let current_second = current_usec/1000000.;
             Self {
-                bg,
-                focused,
-                sr,
-                bpm,
-                ppq,
+                bg, focused, sr, bpm, ppq,
                 started: true,
                 global_sample:  format!("{:.0}k", started.sample.get()/1000.),
                 global_second:  format!("{:.1}s", started.usec.get()/1000.),
@@ -88,11 +84,7 @@ impl<T: HasClock> From<(&T, Option<ItemPalette>, bool)> for TransportView {
             }
         } else {
             Self {
-                bg,
-                focused,
-                sr,
-                bpm,
-                ppq,
+                bg, focused, sr, bpm, ppq,
                 started: false,
                 global_sample:  format!("{:.0}k", clock.global.sample.get()/1000.),
                 global_second:  format!("{:.1}s", clock.global.usec.get()/1000000.),
