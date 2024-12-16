@@ -136,7 +136,7 @@ impl MidiViewport<Tui> for PhraseEditorModel {}
 
 impl MidiRange for PhraseEditorModel {
     fn time_zoom (&self) -> usize { self.mode.time_zoom() }
-    fn set_time_zoom (&self, x: usize) { self.mode.set_time_zoom(x); }
+    fn set_time_zoom (&mut self, x: usize) { self.mode.set_time_zoom(x); }
     fn time_lock (&self) -> bool { self.mode.time_lock() }
     fn set_time_lock (&self, x: bool) { self.mode.set_time_lock(x); }
     fn time_start (&self) -> usize { self.mode.time_start() }

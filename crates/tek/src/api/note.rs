@@ -48,7 +48,7 @@ impl From<(usize, bool)> for MidiRangeModel {
 }
 pub trait MidiRange {
     fn time_zoom      (&self) -> usize;
-    fn set_time_zoom  (&self, x: usize);
+    fn set_time_zoom  (&mut self, x: usize);
     fn time_lock      (&self) -> bool;
     fn set_time_lock  (&self, x: bool);
     fn time_start     (&self) -> usize;
@@ -62,7 +62,7 @@ pub trait MidiRange {
 }
 impl MidiRange for MidiRangeModel {
     fn time_zoom (&self) -> usize { self.time_zoom.load(Relaxed) }
-    fn set_time_zoom (&self, x: usize) { self.time_zoom.store(x, Relaxed); }
+    fn set_time_zoom (&mut self, x: usize) { self.time_zoom.store(x, Relaxed); }
     fn time_lock (&self) -> bool { self.time_lock.load(Relaxed) }
     fn set_time_lock (&self, x: bool) { self.time_lock.store(x, Relaxed); }
     fn time_start (&self) -> usize { self.time_start.load(Relaxed) }

@@ -257,7 +257,10 @@ has_size!(<Tui>|self:PianoHorizontal|&self.size);
 
 impl MidiRange for PianoHorizontal {
     fn time_zoom (&self) -> usize { self.range.time_zoom() }
-    fn set_time_zoom (&self, x: usize) { self.range.set_time_zoom(x); }
+    fn set_time_zoom (&mut self, x: usize) {
+        self.range.set_time_zoom(x);
+        self.redraw();
+    }
     fn time_lock (&self) -> bool { self.range.time_lock() }
     fn set_time_lock (&self, x: bool) { self.range.set_time_lock(x); }
     fn time_start (&self) -> usize { self.range.time_start() }
