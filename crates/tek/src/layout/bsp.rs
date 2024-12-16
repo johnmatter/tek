@@ -17,15 +17,15 @@ pub enum Bsp<E: Engine, X: Render<E>, Y: Render<E>> {
     Null(PhantomData<E>),
 }
 
-render!(|self:Bsp<E: Engine, X: Render<E>, Y: Render<E>>|match self {
-    Bsp::Null(_) => { () },
-    Bsp::N(a, b) => { todo!("") },
-    Bsp::S(a, b) => { todo!("") },
-    Bsp::E(a, b) => { todo!("") },
-    Bsp::W(a, b) => { todo!("") },
-    Bsp::A(a, b) => { todo!("") },
-    Bsp::B(a, b) => { todo!("") },
-});
+render!(|self:Bsp<E: Engine, X: Render<E>, Y: Render<E>>|render(|to|{Ok(match self {
+    Bsp::Null(_) => (),
+    Bsp::N(a, b) => (),
+    Bsp::S(a, b) => (),
+    Bsp::E(a, b) => (),
+    Bsp::W(a, b) => (),
+    Bsp::A(a, b) => (),
+    Bsp::B(a, b) => (),
+})}));
 
 impl<E: Engine, X: Render<E>, Y: Render<E>> Bsp<E, X, Y> {
     pub fn new (x: X)       -> Self { Self::A(Some(x), None)    }
