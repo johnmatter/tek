@@ -61,11 +61,11 @@ impl From<Color> for ItemPalette {
 impl From<ItemColor> for ItemPalette {
     fn from (base: ItemColor) -> Self {
         let mut light      = base.okhsl.clone();
-        light.lightness    = (light.lightness * 1.33).min(Okhsl::<f32>::max_lightness());
+        light.lightness    = (light.lightness * 4. / 3.).min(Okhsl::<f32>::max_lightness());
         let mut lighter    = light.clone();
-        lighter.lightness  = (lighter.lightness * 1.33).min(Okhsl::<f32>::max_lightness());
+        lighter.lightness  = (lighter.lightness * 5. / 3.).min(Okhsl::<f32>::max_lightness());
         let mut lightest   = lighter.clone();
-        lightest.lightness = (lightest.lightness * 1.33).min(Okhsl::<f32>::max_lightness());
+        lightest.lightness = (lightest.lightness * 4. / 3.).min(Okhsl::<f32>::max_lightness());
 
         let mut dark       = base.okhsl.clone();
         dark.lightness     = (dark.lightness  * 0.75).max(Okhsl::<f32>::min_lightness());

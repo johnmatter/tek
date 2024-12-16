@@ -7,6 +7,9 @@ impl Tui {
     pub(crate) fn bg <W: Render<Tui>> (color: Color, w: W) -> Background<W> {
         Background(color, w)
     }
+    pub(crate) fn fg_bg <W: Render<Tui>> (fg: Color, bg: Color, w: W) -> Background<Foreground<W>> {
+        Background(bg, Foreground(fg, w))
+    }
     pub(crate) fn bold <W: Render<Tui>> (on: bool, w: W) -> Bold<W> {
         Bold(on, w)
     }

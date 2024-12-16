@@ -42,18 +42,18 @@ audio!(|self:TransportTui,client,scope|ClockAudio(self).process(client, scope));
 render!(|self: TransportTui|TransportView::from((self, None, true)));
 
 pub struct TransportView {
-    bg: Color,
-    focused: bool,
+    color:          ItemPalette,
+    focused:        bool,
 
-    sr:  String,
-    bpm: String,
-    ppq: String,
-    beat: String,
+    sr:             String,
+    bpm:            String,
+    ppq:            String,
+    beat:           String,
 
-    global_sample: String,
-    global_second: String,
+    global_sample:  String,
+    global_second:  String,
 
-    started: bool,
+    started:        bool,
 
     current_sample: f64,
     current_second: f64,
@@ -66,13 +66,12 @@ impl<T: HasClock> From<(&T, Option<ItemPalette>, bool)> for TransportView {
         let bpm   = format!("{:.3}",  clock.timebase.bpm.get());
         let ppq   = format!("{:.0}",  clock.timebase.ppq.get());
         let color = color.unwrap_or(ItemPalette::from(TuiTheme::g(32)));
-        let bg    = color.dark.rgb;
         if let Some(started) = clock.started.read().unwrap().as_ref() {
             let current_sample = (clock.global.sample.get() - started.sample.get())/1000.;
             let current_usec   = clock.global.usec.get() - started.usec.get();
             let current_second = current_usec/1000000.;
             Self {
-                bg, focused, sr, bpm, ppq,
+                color, focused, sr, bpm, ppq,
                 started: true,
                 global_sample:  format!("{:.0}k", started.sample.get()/1000.),
                 global_second:  format!("{:.1}s", started.usec.get()/1000.),
@@ -84,7 +83,7 @@ impl<T: HasClock> From<(&T, Option<ItemPalette>, bool)> for TransportView {
             }
         } else {
             Self {
-                bg, focused, sr, bpm, ppq,
+                color, focused, sr, bpm, ppq,
                 started: false,
                 global_sample:  format!("{:.0}k", clock.global.sample.get()/1000.),
                 global_second:  format!("{:.1}s", clock.global.usec.get()/1000000.),
@@ -99,23 +98,25 @@ impl<T: HasClock> From<(&T, Option<ItemPalette>, bool)> for TransportView {
 
 render!(|self: TransportView|{
 
-    struct Field<'a>(&'a str, &'a str);
+    let color = self.color;
+
+    struct Field<'a>(&'a str, &'a str, &'a ItemPalette);
     render!(|self: Field<'a>|row!([
-        Tui::fg(Color::Rgb(200, 200, 200), self.0),
-        " ",
-        Tui::bold(true, Tui::fg(Color::Rgb(220, 220, 220), self.1)),
+        Tui::bg(Color::Reset, Tui::bold(true,
+            Tui::fg(self.2.lighter.rgb, self.0))),
+        Tui::fg(self.2.lighter.rgb, format!("{:>10}", self.1)),
     ]));
 
-    Tui::bg(self.bg, Tui::fill_x(row!([
+    Tui::bg(color.base.rgb, Tui::fill_x(row!([
         //PlayPause(self.started), " ",
         col!([
-            Field(" Beat", self.beat.as_str()),
-            Field(" BPM ", self.bpm.as_str()),
+            Field(" Beat|", self.beat.as_str(), &color),
+            Field("  BPM|", self.bpm.as_str(),  &color),
         ]),
         "  ",
         col!([
-            Field("Time  ", format!("{:.1}s", self.current_second).as_str()),
-            Field("Sample", format!("{:.0}k", self.current_sample).as_str()),
+            Field(" Time|", format!("{:.1}s", self.current_second).as_str(), &color),
+            Field(" Smpl|", format!("{:.1}k", self.current_sample).as_str(), &color),
         ]),
     ])))
 
@@ -124,11 +125,17 @@ render!(|self: TransportView|{
 pub struct PlayPause(pub bool);
 render!(|self: PlayPause|Tui::bg(
     if self.0{Color::Rgb(0,128,0)}else{Color::Rgb(128,64,0)},
-    Tui::outset_x(1, Tui::fixed_x(9, col!(|add|if self.0 {
-        add(&Tui::fg(Color::Rgb(0, 255, 0), col!(["▶ PLAYING", "▒ ▒ ▒ ▒ ▒"])))
+    Tui::fixed_x(5, col!(|add|if self.0 {
+        add(&Tui::fg(Color::Rgb(0, 255, 0), col!([
+            " 🭍🭑🬽 ",
+            " 🭞🭜🭘 "
+        ])))
     } else {
-        add(&Tui::fg(Color::Rgb(255, 128, 0), col!(["▒ ▒ ▒ ▒ ▒", "⏹ STOPPED"])))
-    })))
+        add(&Tui::fg(Color::Rgb(255, 128, 0), col!([
+            " ▗▄▖ ",
+            " ▝▀▘ "
+        ])))
+    }))
 ));
 
 impl HasFocus for TransportTui {

@@ -86,7 +86,7 @@ impl Default for MidiPointModel {
     fn default () -> Self {
         Self {
             time_point: Arc::new(0.into()),
-            note_point: Arc::new(0.into()),
+            note_point: Arc::new(36.into()),
             note_len:   Arc::new(24.into()),
         }
     }

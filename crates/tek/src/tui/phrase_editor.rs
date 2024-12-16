@@ -107,15 +107,19 @@ impl Command<PhraseEditorModel> for PhraseCommand {
 pub struct PhraseEditorModel {
     /// Renders the phrase
     pub mode: Box<dyn PhraseViewMode>,
+
+    pub size: Measure<Tui>
 }
 
 impl Default for PhraseEditorModel {
     fn default () -> Self {
-        Self { mode: Box::new(PianoHorizontal::new(None)) }
+        Self { mode: Box::new(PianoHorizontal::new(None)), size: Measure::new() }
     }
 }
 
-render!(|self: PhraseEditorModel|self.mode);
+has_size!(<Tui>|self:PhraseEditorModel|&self.size);
+render!(|self: PhraseEditorModel|&self.mode);
+//render!(|self: PhraseEditorModel|lay!(|add|{add(&self.size)?;add(self.mode)}));//bollocks
 
 pub trait PhraseViewMode: Render<Tui> + HasSize<Tui> + MidiRange + MidiPoint + Debug + Send + Sync {
     fn buffer_size (&self, phrase: &Phrase) -> (usize, usize);
@@ -129,8 +133,6 @@ pub trait PhraseViewMode: Render<Tui> + HasSize<Tui> + MidiRange + MidiPoint + D
 }
 
 impl MidiViewport<Tui> for PhraseEditorModel {}
-
-has_size!(<Tui>|self:PhraseEditorModel|self.mode.size());
 
 impl MidiRange for PhraseEditorModel {
     fn time_zoom (&self) -> usize { self.mode.time_zoom() }

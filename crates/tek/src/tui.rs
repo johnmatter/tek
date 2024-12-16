@@ -173,14 +173,16 @@ impl Tui {
     }
 }
 
-struct Field(&'static str, String);
+///////////////////////////////////////////////////////////////////////////////////////////////////
 
-render!(|self: Field|{
-    Tui::to_east("│", Tui::to_east(
-        Tui::bold(true, self.0),
-        Tui::bg(Color::Rgb(0, 0, 0), self.1.as_str()),
-    ))
-});
+//struct Field(&'static str, String);
+
+//render!(|self: Field|{
+    //Tui::to_east("│", Tui::to_east(
+        //Tui::bold(true, self.0),
+        //Tui::bg(Color::Rgb(0, 0, 0), self.1.as_str()),
+    //))
+//});
 
 //pub struct TransportView {
     //pub(crate) state:    Option<TransportState>,
