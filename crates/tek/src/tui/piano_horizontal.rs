@@ -47,7 +47,7 @@ render!(|self: PianoHorizontal|{
     let notes    = move||PianoHorizontalNotes    { range, buffer };
     let cursor   = move||PianoHorizontalCursor   { range, point };
     let keys_width = 5;
-    Tui::fill_xy(Tui::bg(color.dark.rgb, Bsp::s(
+    Tui::fill_xy(Tui::bg(color.darker.rgb, Bsp::s(
         Tui::fill_x(Tui::push_x(keys_width, timeline())),
         Bsp::w(
             Tui::shrink_x(keys_width, Tui::fill_xy(

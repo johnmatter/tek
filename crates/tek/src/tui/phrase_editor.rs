@@ -107,13 +107,14 @@ impl Command<PhraseEditorModel> for PhraseCommand {
 pub struct PhraseEditorModel {
     /// Renders the phrase
     pub mode: Box<dyn PhraseViewMode>,
-
     pub size: Measure<Tui>
 }
 
 impl Default for PhraseEditorModel {
     fn default () -> Self {
-        Self { mode: Box::new(PianoHorizontal::new(None)), size: Measure::new() }
+        let mut mode = Box::new(PianoHorizontal::new(None));
+        mode.redraw();
+        Self { mode, size: Measure::new() }
     }
 }
 
