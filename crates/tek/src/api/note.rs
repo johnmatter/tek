@@ -57,7 +57,7 @@ pub trait MidiRange {
     fn set_note_lo    (&self, x: usize);
     fn note_axis      (&self) -> usize;
     fn time_axis      (&self) -> usize;
-    fn note_hi (&self) -> usize { self.note_lo() + self.note_axis().saturating_sub(1) }
+    fn note_hi (&self) -> usize { self.note_lo() + self.note_axis() }
     fn time_end (&self) -> usize { self.time_start() + self.time_axis() * self.time_zoom() }
 }
 impl MidiRange for MidiRangeModel {

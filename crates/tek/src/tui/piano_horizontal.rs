@@ -65,11 +65,11 @@ pub struct PianoHorizontalTimeline<'a> {
     color: ItemPalette,
     range: &'a MidiRangeModel,
 }
-render!(|self: PianoHorizontalTimeline<'a>|Tui::fg_bg(
+render!(|self: PianoHorizontalTimeline<'a>|Tui::fixed_y(1, Tui::fg_bg(
     self.color.lightest.rgb,
     self.color.darkest.rgb,
     format!("{}*{}", self.range.time_start(), self.range.time_zoom()).as_str()
-));
+)));
 
 pub struct PianoHorizontalKeys<'a> {
     color: ItemPalette,
@@ -81,11 +81,10 @@ render!(|self: PianoHorizontalKeys<'a>|render(|to|Ok({
     let note_lo     = self.range.note_lo();
     let note_hi     = self.range.note_hi();
     let note_point  = self.point.note_point();
-    let [x, y0, ..] = to.area().xywh();
+    let [x, y0, w, h] = to.area().xywh();
     let key_style   = Some(Style::default().fg(Color::Rgb(192, 192, 192)).bg(Color::Rgb(0, 0, 0)));
     let off_style   = Some(Style::default().fg(TuiTheme::g(160)));
     let on_style    = Some(Style::default().fg(TuiTheme::g(255)).bg(self.color.light.rgb).bold());
-
     for (y, note) in (note_lo..note_hi).rev().enumerate().map(|(y, n)|(y0 + y as u16, n)) {
         let key = match note % 12 {
             11 => "████▌",
@@ -116,8 +115,10 @@ render!(|self: PianoHorizontalKeys<'a>|render(|to|Ok({
         to.blit(&format!("XYU"),               x, y0,   None);
         to.blit(&format!("x={x}"),             x, y0+1, None);
         to.blit(&format!("y0={y0}"),           x, y0+2, None);
-        to.blit(&format!("note_lo={note_lo}"), x, y0+3, None);
-        to.blit(&format!("note_hi={note_hi}"), x, y0+4, None);
+        to.blit(&format!("w={w}"),             x, y0+3, None);
+        to.blit(&format!("h={h}"),             x, y0+4, None);
+        to.blit(&format!("note_lo={note_lo}"), x, y0+5, None);
+        to.blit(&format!("note_hi={note_hi}"), x, y0+6, None);
     }
 })));
 
@@ -135,16 +136,17 @@ render!(|self: PianoHorizontalCursor<'a>|render(|to|Ok({
     let time_start = self.range.time_start();
     let time_zoom  = self.range.time_zoom();
     let style = Some(Style::default().fg(Color::Rgb(0,255,0)));
-    for (y, note) in (note_lo..=note_hi).rev().enumerate() {
+    for (input_y, output_y, note) in (note_lo..note_hi).rev().enumerate().map(|(y, n)|(y, y0 + y as u16, n)) {
         if note == note_point {
             for x in 0..w {
+                let output_x = x0 + x as u16;
                 let time_1 = time_start + x as usize * time_zoom;
                 let time_2 = time_1 + time_zoom;
                 if time_1 <= time_point && time_point < time_2 {
-                    to.blit(&"█", x0 + x as u16, y0 + y as u16, style);
+                    to.blit(&"█", output_x, output_y, style);
                     let tail = note_len as u16 / time_zoom as u16;
-                    for x_tail in (x0 + x + 1)..(x0 + x + tail) {
-                        to.blit(&"▂", x_tail, y0 + y as u16, style);
+                    for x_tail in (output_x + 1)..(output_x + tail) {
+                        to.blit(&"▂", x_tail, output_y, style);
                     }
                     break
                 }
@@ -160,37 +162,59 @@ pub struct PianoHorizontalNotes<'a> {
 }
 render!(|self: PianoHorizontalNotes<'a>|render(|to|Ok({
     let note_hi    = self.range.note_hi();
+    let note_lo    = self.range.note_lo();
     let time_start = self.range.time_start();
     let source     = &self.buffer;
     let [x0, y0, w, h] = to.area().xywh();
-    let debug = false;
-    if debug {
-        to.blit(&format!("KYP"),                     x0, y0,   None);
-        to.blit(&format!("x0={x0}"),                 x0, y0+1, None);
-        to.blit(&format!("y0={y0}"),                 x0, y0+2, None);
-        to.blit(&format!("note_lo={note_hi}"),       x0, y0+3, None);
-        to.blit(&format!("time_start={time_start}"), x0, y0+4, None);
-        return Ok(());
+    if h as usize != self.range.note_axis() {
+        panic!("area height mismatch");
     }
-    for (x, target_x) in (x0..x0+w).enumerate() {
-        for (y, target_y) in (y0..y0+h).enumerate() {
-            if y > note_hi {
-                break
-            }
-            let source_x = time_start + x;
-            let source_y = note_hi    - y;
-            // TODO: enable loop rollover:
-            //let source_x = (time_start + x) % source.width.max(1);
-            //let source_y = (note_hi    - y) % source.height.max(1);
-            let in_x = source_x < source.width;
-            let in_y = source_y < source.height;
-            if in_x && in_y {
-                let target_cell = to.buffer.get_mut(target_x, target_y);
-                if let Some(source_cell) = source.get(source_x, source_y) {
-                    *target_cell = source_cell.clone();
-                }
+    for (input_x, output_x) in (x0..x0+w).enumerate() {
+        for (input_y, output_y, note) in (note_lo..note_hi).rev().enumerate().map(|(y, n)|(y, y0 + y as u16, n)) {
+            if input_x % 10 == 0 {
+                to.blit(&format!("{input_y} {note}"), output_x, output_y, None);
             }
         }
+
+        //for (input_y, output_y) in (y0..=y0+h).enumerate() {
+            //if note_hi < input_y {
+                //continue
+            //}
+            //if note_hi > 127 {
+                //continue
+            //}
+            //let note = note_hi - input_y;
+            //if input_x % 4 == 0 {
+                //to.blit(&format!("{note}"), output_x, output_y, None);
+            //}
+            ////if y >= note_hi {
+                ////break
+            ////}
+            ////let source_x = time_start + x;
+            ////let source_y = note_hi    - y;
+            ////// TODO: enable loop rollover:
+            //////let source_x = (time_start + x) % source.width.max(1);
+            //////let source_y = (note_hi    - y) % source.height.max(1);
+            ////let in_x = source_x < source.width;
+            ////let in_y = source_y < source.height;
+            ////if in_x && in_y {
+                ////let output_cell = to.buffer.get_mut(output_x, output_y);
+                ////if let Some(source_cell) = source.get(source_x, source_y) {
+                    //*output_cell = source_cell.clone();
+                ////}
+            ////}
+        //}
+    }
+    let debug = true;
+    if debug {
+        let x0=20+x0;
+        to.blit(&format!("KYP                     "), x0, y0,   None);
+        to.blit(&format!("x0={x0}                 "), x0, y0+1, None);
+        to.blit(&format!("y0={y0}                 "), x0, y0+2, None);
+        to.blit(&format!("note_lo={note_lo}, {}   ", to_note_name(note_lo)), x0, y0+3, None);
+        to.blit(&format!("note_hi={note_hi}, {}   ", to_note_name(note_hi)), x0, y0+4, None);
+        to.blit(&format!("time_start={time_start} "), x0, y0+5, None);
+        return Ok(());
     }
 })));
 

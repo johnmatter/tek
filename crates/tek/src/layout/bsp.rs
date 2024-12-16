@@ -60,7 +60,7 @@ impl<E: Engine, X: Render<E>, Y: Render<E>> Render<E> for Bsp<E, X, Y> {
                 let s_b = b.min_size(s)?.unwrap_or(n);
                 let s_y = s_a.h().into();
                 to.render_in(to.area().clip_h(s_y).into(), a)?;
-                to.render_in(to.area().push_y(s_y).into(), b)?;
+                to.render_in(to.area().push_y(s_y).shrink_y(s_y).into(), b)?;
             },
             Self::W(a, b) => {
                 let n   = [0.into(), 0.into()].into();

@@ -163,19 +163,19 @@ audio!(|self:SequencerTui, client, scope|{
 });
 
 render!(|self: SequencerTui|{
-    let w           = self.size.w();
-    let phrase_w    = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
-    let pool_w      = if self.show_pool { phrase_w } else { 0 };
-    let pool        = Tui::fill_y(Tui::at_e(PhraseListView(&self.phrases)));
-    let with_pool   = move|x|Tui::split_w(false, pool_w, pool, x);
-    let with_status = |x|Tui::split_n(false, 2, SequencerStatusBar::from(self), x);
-    let with_bar    = |x|Tui::split_n(false, 3, PhraseEditStatus(&self.editor), x);
-    let with_size   = |x|lay!([self.size, x]);
-    let editor      = with_bar(with_pool(Tui::fill_xy(&self.editor)));
-    let color       = self.player.play_phrase().as_ref().map(|(_,p)|p.as_ref().map(|p|p.read().unwrap().color)).flatten().clone();
-    let play        = Tui::fixed_xy(5, 2, PlayPause(self.clock.is_rolling()));
-    let transport   = Tui::fixed_y(2, TransportView::from((self, color, true)));
-    let toolbar     = row!([play, col!([
+    let w            = self.size.w();
+    let phrase_w     = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
+    let pool_w       = if self.show_pool { phrase_w } else { 0 };
+    let pool         = Tui::fill_y(Tui::at_e(PhraseListView(&self.phrases)));
+    let with_pool    = move|x|Tui::split_w(false, pool_w, pool, x);
+    let with_status  = |x|Tui::split_n(false, 2, SequencerStatusBar::from(self), x);
+    let with_editbar = |x|x;//Tui::split_n(false, 3, PhraseEditStatus(&self.editor), x);
+    let with_size    = |x|lay!([self.size, x]);
+    let editor       = with_editbar(with_pool(Tui::fill_xy(&self.editor)));
+    let color        = self.player.play_phrase().as_ref().map(|(_,p)|p.as_ref().map(|p|p.read().unwrap().color)).flatten().clone();
+    let play         = Tui::fixed_xy(5, 2, PlayPause(self.clock.is_rolling()));
+    let transport    = Tui::fixed_y(2, TransportView::from((self, color, true)));
+    let toolbar      = row!([play, col!([
         PhraseSelector::play_phrase(&self.player),
         PhraseSelector::next_phrase(&self.player),
     ]), transport]);
@@ -186,76 +186,6 @@ has_size!(<Tui>|self:SequencerTui|&self.size);
 has_clock!(|self:SequencerTui|&self.clock);
 has_phrases!(|self:SequencerTui|self.phrases.phrases);
 has_editor!(|self:SequencerTui|self.editor);
-
-pub struct PhraseSelector {
-    pub(crate) title: &'static str,
-    pub(crate) name:  String,
-    pub(crate) color: ItemPalette,
-    pub(crate) time:  String,
-}
-
-// TODO: Display phrases always in order of appearance
-render!(|self: PhraseSelector|Tui::fixed_xy(24, 1, row!([
-    Tui::fg(self.color.lighter.rgb, Tui::bold(true, &self.title)),
-    Tui::fg_bg(self.color.lighter.rgb, self.color.base.rgb, row!([
-        format!("{:8}", &self.name[0..8.min(self.name.len())]),
-        Tui::bg(self.color.dark.rgb, &self.time),
-    ])),
-])));
-
-impl PhraseSelector {
-    // beats elapsed
-    pub fn play_phrase <T: HasPlayPhrase + HasClock> (state: &T) -> Self {
-        let (name, color) = if let Some((_, Some(phrase))) = state.play_phrase() {
-            let Phrase { ref name, color, .. } = *phrase.read().unwrap();
-            (name.clone(), color)
-        } else {
-            ("".to_string(), ItemPalette::from(TuiTheme::g(64)))
-        };
-        let time = if let Some(elapsed) = state.pulses_since_start_looped() {
-            format!("+{:>}", state.clock().timebase.format_beats_0(elapsed))
-        } else {
-            String::from("        ")
-        };
-        Self { title: "  Now|", time, name, color, }
-    }
-    // beats until switchover
-    pub fn next_phrase <T: HasPlayPhrase> (state: &T) -> Self {
-        let (time, name, color) = if let Some((t, Some(phrase))) = state.next_phrase() {
-            let Phrase { ref name, color, .. } = *phrase.read().unwrap();
-            let time = {
-                let target  = t.pulse.get();
-                let current = state.clock().playhead.pulse.get();
-                if target > current {
-                    let remaining = target - current;
-                    format!("-{:>}", state.clock().timebase.format_beats_0(remaining))
-                } else {
-                    String::new()
-                }
-            };
-            (time, name.clone(), color)
-        } else if let Some((_, Some(phrase))) = state.play_phrase() {
-            let phrase = phrase.read().unwrap();
-            if phrase.loop_on {
-                ("       ".into(), phrase.name.clone(), phrase.color.clone())
-            } else {
-                ("       ".into(), "        ".into(), TuiTheme::g(64).into())
-            }
-        } else {
-            ("        ".into(), "        ".into(), TuiTheme::g(64).into())
-        };
-        Self { title: " Next|", time, name, color, }
-    }
-    pub fn edit_phrase (phrase: &Option<Arc<RwLock<Phrase>>>) -> Self {
-        let (time, name, color) = if let Some(phrase) = phrase {
-            let phrase = phrase.read().unwrap();
-            (format!("{}", phrase.length), phrase.name.clone(), phrase.color)
-        } else {
-            ("".to_string(), "       ".to_string(), ItemPalette::from(TuiTheme::g(64)))
-        };
-        Self { title: "Editing:", time, name, color }
-    }
-}
 
 impl HasPhraseList for SequencerTui {
     fn phrases_focused (&self) -> bool {
