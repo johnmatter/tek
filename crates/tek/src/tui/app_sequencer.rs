@@ -169,7 +169,7 @@ render!(|self: SequencerTui|{
     let pool         = Tui::fill_y(Tui::at_e(PhraseListView(&self.phrases)));
     let with_pool    = move|x|Tui::split_w(false, pool_w, pool, x);
     let with_status  = |x|Tui::split_n(false, 2, SequencerStatusBar::from(self), x);
-    let with_editbar = |x|x;//Tui::split_n(false, 3, PhraseEditStatus(&self.editor), x);
+    let with_editbar = |x|Tui::split_n(false, 3, PhraseEditStatus(&self.editor), x);
     let with_size    = |x|lay!([self.size, x]);
     let editor       = with_editbar(with_pool(Tui::fill_xy(&self.editor)));
     let color        = self.player.play_phrase().as_ref().map(|(_,p)|p.as_ref().map(|p|p.read().unwrap().color)).flatten().clone();
