@@ -170,8 +170,8 @@ render!(|self: PianoHorizontalNotes<'a>|render(|to|Ok({
         to.blit(&format!("y0={y0}"),                 x0, y0+2, None);
         to.blit(&format!("note_lo={note_hi}"),       x0, y0+3, None);
         to.blit(&format!("time_start={time_start}"), x0, y0+4, None);
+        return Ok(());
     }
-    return Ok(());
     for (x, target_x) in (x0..x0+w).enumerate() {
         for (y, target_y) in (y0..y0+h).enumerate() {
             if y > note_hi {
