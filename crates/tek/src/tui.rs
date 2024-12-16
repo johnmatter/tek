@@ -4,6 +4,7 @@ mod tui_input;  pub(crate) use tui_input::*;
 mod tui_style;  pub(crate) use tui_style::*;
 mod tui_theme;  pub(crate) use tui_theme::*;
 mod tui_output; pub(crate) use tui_output::*;
+mod tui_border; pub(crate) use tui_border::*;
 
 ////////////////////////////////////////////////////////
 
