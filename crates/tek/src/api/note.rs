@@ -6,7 +6,7 @@ pub trait MidiViewport<E: Engine>: MidiRange + MidiPoint + HasSize<E> {
     fn autoscroll (&self) {
         let note_lo    = self.note_lo();
         let note_axis  = self.note_axis();
-        let note_hi    = self.note_hi().saturating_sub(1);
+        let note_hi    = self.note_hi();
         let note_point = self.note_point().min(127);
         if note_point < note_lo {
             self.set_note_lo(note_point);
@@ -57,7 +57,7 @@ pub trait MidiRange {
     fn set_note_lo    (&self, x: usize);
     fn note_axis      (&self) -> usize;
     fn time_axis      (&self) -> usize;
-    fn note_hi (&self) -> usize { self.note_lo() + self.note_axis() }
+    fn note_hi (&self) -> usize { (self.note_lo() + self.note_axis().saturating_sub(1)).min(127) }
     fn time_end (&self) -> usize { self.time_start() + self.time_axis() * self.time_zoom() }
 }
 impl MidiRange for MidiRangeModel {
@@ -67,8 +67,8 @@ impl MidiRange for MidiRangeModel {
     fn set_time_lock (&self, x: bool) { self.time_lock.store(x, Relaxed); }
     fn time_start (&self) -> usize { self.time_start.load(Relaxed) }
     fn set_time_start (&self, x: usize) { self.time_start.store(x, Relaxed); }
-    fn note_lo (&self) -> usize { self.note_lo.load(Relaxed) }
-    fn set_note_lo (&self, x: usize) { self.note_lo.store(x, Relaxed); }
+    fn note_lo (&self) -> usize { self.note_lo.load(Relaxed).min(127) }
+    fn set_note_lo (&self, x: usize) { self.note_lo.store(x.min(127), Relaxed); }
     fn note_axis (&self) -> usize { self.note_axis.load(Relaxed) }
     fn time_axis (&self) -> usize { self.time_axis.load(Relaxed) }
 }
@@ -103,8 +103,8 @@ pub trait MidiPoint {
 impl MidiPoint for MidiPointModel {
     fn note_len (&self) -> usize { self.note_len.load(Relaxed)}
     fn set_note_len (&self, x: usize) { self.note_len.store(x, Relaxed) }
-    fn note_point (&self) -> usize { self.note_point.load(Relaxed) }
-    fn set_note_point (&self, x: usize) { self.note_point.store(x, Relaxed) }
+    fn note_point (&self) -> usize { self.note_point.load(Relaxed).min(127) }
+    fn set_note_point (&self, x: usize) { self.note_point.store(x.min(127), Relaxed) }
     fn time_point (&self) -> usize { self.time_point.load(Relaxed) }
     fn set_time_point (&self, x: usize) { self.time_point.store(x, Relaxed) }
 }

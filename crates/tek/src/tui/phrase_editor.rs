@@ -87,7 +87,7 @@ impl Command<PhraseEditorModel> for PhraseCommand {
             SetTimeZoom(x)   => { state.set_time_zoom(x); },
             SetTimeLock(x)   => { state.set_time_lock(x); },
             SetTimeScroll(x) => { state.set_time_start(x); },
-            SetNoteScroll(x) => { state.set_note_lo(x); },
+            SetNoteScroll(x) => { state.set_note_lo(x.min(127)); },
             SetNoteLength(x) => { state.set_note_len(x); },
             SetTimeCursor(x) => {
                 state.set_time_point(x);
