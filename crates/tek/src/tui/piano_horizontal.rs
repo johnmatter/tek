@@ -6,7 +6,7 @@ pub struct PianoHorizontal {
     phrase: Option<Arc<RwLock<Phrase>>>,
     /// Buffer where the whole phrase is rerendered on change
     buffer: BigBuffer,
-    /// Width and height of notes area at last render
+    /// Size of actual notes area
     size:   Measure<Tui>,
     /// The display window
     range:  MidiRangeModel,
@@ -39,7 +39,7 @@ impl PianoHorizontal {
 
 render!(|self: PianoHorizontal|{
     let bg         = TuiTheme::g(32);
-    let fg         = self.color;
+    let color      = self.color;
     let note_lo    = self.range.note_lo();
     let note_hi    = self.range.note_hi();
     let time_lock  = self.range.time_lock();
@@ -48,45 +48,47 @@ render!(|self: PianoHorizontal|{
     let time_point = self.point.time_point();
     let note_point = self.point.note_point();
     let note_len   = self.point.note_len();
-    lay!([
-        &self.size,
-        Tui::fill_xy(Tui::bg(bg, Tui::split_s(false, 1,
-            Tui::fill_x(Tui::push_x(5, Tui::bg(fg.darkest.rgb, Tui::fg(fg.lightest.rgb,
-                PianoHorizontalTimeline {
-                    time_start,
-                    time_zoom,
-                }
-            )))),
-            Tui::split_e(true, 5, Tui::debug(lay!([
-                PianoHorizontalNotes {
-                    source: &self.buffer,
-                    time_start,
-                    note_hi,
-                },
-                PianoHorizontalCursor {
-                    time_zoom,
-                    time_point,
-                    time_start,
-                    note_point: note_point,
-                    note_len:   note_len,
-                    note_hi:    note_hi,
-                    note_lo:    note_lo,
-                },
-            ])), PianoHorizontalKeys {
-                color: self.color,
-                note_lo,
-                note_hi,
-                note_point: Some(note_point),
-            }),
-        )))
-    ])
+    let timeline   = move||PianoHorizontalTimeline {
+        color,
+        time_start,
+        time_zoom,
+    };
+    let notes      = move||PianoHorizontalNotes {
+        source: &self.buffer,
+        time_start,
+        note_hi,
+    };
+    let cursor     = move||PianoHorizontalCursor {
+        time_zoom,
+        time_point,
+        time_start,
+        note_point: note_point,
+        note_len:   note_len,
+        note_hi:    note_hi,
+        note_lo:    note_lo,
+    };
+    let keys       = move||PianoHorizontalKeys {
+        color: self.color,
+        note_lo,
+        note_hi,
+        note_point: Some(note_point),
+    };
+    Tui::fill_xy(Tui::bg(bg, Tui::split_s(false, 1,
+        Tui::fill_x(Tui::push_x(5, timeline())),
+        Tui::split_e(true, 5, Tui::debug(lay!([&self.size, notes(), cursor()])), keys()),
+    )))
 });
 
 pub struct PianoHorizontalTimeline {
+    color:      ItemPalette,
     time_start: usize,
     time_zoom:  usize,
 }
-render!(|self: PianoHorizontalTimeline|format!("{}*{}", self.time_start, self.time_zoom).as_str());
+render!(|self: PianoHorizontalTimeline|Tui::fg_bg(
+    self.color.lightest.rgb,
+    self.color.darkest.rgb,
+    format!("{}*{}", self.time_start, self.time_zoom).as_str()
+));
 
 pub struct PianoHorizontalKeys {
     color:      ItemPalette,

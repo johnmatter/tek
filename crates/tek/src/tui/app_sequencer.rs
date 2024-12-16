@@ -184,10 +184,10 @@ pub struct PhraseSelector {
 // TODO: Display phrases always in order of appearance
 render!(|self: PhraseSelector|Tui::fixed_xy(24, 1, row!([
     Tui::fg(self.color.lighter.rgb, Tui::bold(true, &self.title)),
-    Tui::bg(self.color.base.rgb, Tui::fg(self.color.lighter.rgb, row!([
+    Tui::fg_bg(self.color.lighter.rgb, self.color.base.rgb, row!([
         format!("{:8}", &self.name[0..8.min(self.name.len())]),
         Tui::bg(self.color.dark.rgb, &self.time),
-    ]))),
+    ])),
 ])));
 
 impl PhraseSelector {
@@ -311,19 +311,19 @@ render!(|self: SequencerStatusBar|Tui::fixed_y(2, lay!([
             row!(["  ", Tui::fg(TuiTheme::yellow(), b1), " ", c1,]),
             row!(["  ", Tui::fg(TuiTheme::yellow(), b2), " ", c2,]),
         ]);
-        Tui::bg(TuiTheme::g(50), Tui::fg(TuiTheme::g(255), row!([
+        Tui::fg_bg(TuiTheme::g(255), TuiTheme::g(50), row!([
             single("SPACE", "play/pause"),
             double(("  ✣", "cursor"),  ("C-✣", "scroll"), ),
             double((",.",  "note"),    ("<>",  "triplet"),),
             double(("[]",  "phrase"),  ("{}",  "order"),  ),
             double(("q",   "enqueue"), ("e",   "edit"),   ),
-        ])))
+        ]))
     },
     Tui::fill_xy(Tui::at_se({
-        Tui::bg(TuiTheme::g(25), row!([
-            Tui::fg(TuiTheme::orange(), &self.cpu),
-            Tui::fg(TuiTheme::orange(), &self.res),
-            Tui::fg(TuiTheme::orange(), &self.size),
+        Tui::fg_bg(TuiTheme::orange(), TuiTheme::g(25), row!([
+            &self.cpu,
+            &self.res,
+            &self.size,
         ]))
     })),
 ])));

@@ -102,21 +102,21 @@ render!(|self: TransportView|{
 
     struct Field<'a>(&'a str, &'a str, &'a ItemPalette);
     render!(|self: Field<'a>|row!([
-        Tui::bg(Color::Reset, Tui::bold(true,
-            Tui::fg(self.2.lighter.rgb, self.0))),
-        Tui::fg(self.2.lighter.rgb, format!("{:>10}", self.1)),
+        Tui::fg_bg(self.2.lightest.rgb, self.2.darkest.rgb, Tui::bold(true, self.0)),
+        Tui::fg_bg(self.2.lighter.rgb,  self.2.darkest.rgb, "│"),
+        Tui::fg_bg(self.2.lighter.rgb,  self.2.base.rgb,    format!("{:>10}", self.1)),
     ]));
 
     Tui::bg(color.base.rgb, Tui::fill_x(row!([
         //PlayPause(self.started), " ",
         col!([
-            Field(" Beat|", self.beat.as_str(), &color),
-            Field("  BPM|", self.bpm.as_str(),  &color),
+            Field(" Beat", self.beat.as_str(), &color),
+            Field("  BPM", self.bpm.as_str(),  &color),
         ]),
         "  ",
         col!([
-            Field(" Time|", format!("{:.1}s", self.current_second).as_str(), &color),
-            Field(" Smpl|", format!("{:.1}k", self.current_sample).as_str(), &color),
+            Field(" Time", format!("{:.1}s", self.current_second).as_str(), &color),
+            Field(" Smpl", format!("{:.1}k", self.current_sample).as_str(), &color),
         ]),
     ])))
 
@@ -128,12 +128,12 @@ render!(|self: PlayPause|Tui::bg(
     Tui::fixed_x(5, col!(|add|if self.0 {
         add(&Tui::fg(Color::Rgb(0, 255, 0), col!([
             " 🭍🭑🬽 ",
-            " 🭞🭜🭘 "
+            " 🭞🭜🭘 ",
         ])))
     } else {
         add(&Tui::fg(Color::Rgb(255, 128, 0), col!([
             " ▗▄▖ ",
-            " ▝▀▘ "
+            " ▝▀▘ ",
         ])))
     }))
 ));
@@ -168,8 +168,8 @@ impl FocusWrap<TransportFocus> for TransportFocus {
     fn wrap <'a, W: Render<Tui>> (self, focus: TransportFocus, content: &'a W)
         -> impl Render<Tui> + 'a
     {
-        let focused   = focus == self;
-        let corners   = focused.then_some(CORNERS);
+        let focused = focus == self;
+        let corners = focused.then_some(CORNERS);
         //let highlight = focused.then_some(Tui::bg(Color::Rgb(60, 70, 50)));
         lay!([corners, /*highlight,*/ *content])
     }
@@ -179,8 +179,8 @@ impl FocusWrap<TransportFocus> for Option<TransportFocus> {
     fn wrap <'a, W: Render<Tui>> (self, focus: TransportFocus, content: &'a W)
         -> impl Render<Tui> + 'a
     {
-        let focused   = Some(focus) == self;
-        let corners   = focused.then_some(CORNERS);
+        let focused = Some(focus) == self;
+        let corners = focused.then_some(CORNERS);
         //let highlight = focused.then_some(Background(Color::Rgb(60, 70, 50)));
         lay!([corners, /*highlight,*/ *content])
     }

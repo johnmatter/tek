@@ -231,34 +231,43 @@ impl std::fmt::Debug for PhraseEditorModel {
 
 pub struct PhraseEditStatus<'a>(pub &'a PhraseEditorModel);
 render!(|self:PhraseEditStatus<'a>|row!(|add|{
-    let (color, name, length) = if let Some(phrase) = self.0.phrase().as_ref().map(|p|p.read().unwrap()) {
-        (phrase.color, phrase.name.clone(), phrase.length)
+    let (color, name, length, looped) = if let Some(phrase) = self.0.phrase().as_ref().map(|p|p.read().unwrap()) {
+        (phrase.color, phrase.name.clone(), phrase.length, phrase.loop_on)
     } else {
-        (ItemPalette::from(TuiTheme::g(64)), String::new(), 0)
+        (ItemPalette::from(TuiTheme::g(64)), String::new(), 0, false)
     };
     let bg = color.base.rgb;
     let fg = color.lightest.rgb;
-    add(&Tui::fill_x(Tui::bg(bg, row!(|add|{
+    let field = move|x, y|row!([
+        Tui::fg_bg(color.lightest.rgb, Color::Reset, Tui::bold(true, x)),
+        Tui::fg_bg(color.lighter.rgb,  Color::Reset, Tui::bold(true, "│")),
+        &y
+    ]);
+    add(&Tui::fill_x(Tui::fg_bg(fg, bg, row!(|add|{
         add(&Tui::fixed_xy(26, 3, col!(![
-            row!(![" Edit   ",   Tui::bold(true, format!("{name}"))]),
-            row!(![" Length ",   Tui::bold(true, format!("{length}"))]),
-            row!(![" Loop   ",   Tui::bold(true, format!("on"))])])))?;
+            field("   Edit", format!("{name}")),
+            field(" Length", format!("{length}")),
+            field("   Loop", format!("{looped}")),
+        ])))?;
         add(&Tui::fixed_xy(25, 3, col!(![
-            row!(!["Time ", Tui::bold(true, format!("{}", self.0.time_point()))]),
-            row!(!["View ", Tui::bold(true, format!("{}-{} ({}*{})",
+            field(" Time", format!("{}",
+                self.0.time_point())),
+            field(" View", format!("{}-{} ({}*{})",
                 self.0.time_start(),
                 self.0.time_end(),
                 self.0.time_axis(),
-                self.0.time_zoom()))])])))?;
+                self.0.time_zoom()))
+        ])))?;
         add(&Tui::fixed_xy(25, 3, col!(![
-            row!(!["Note ", Tui::bold(true, format!("{:4} ({:3}) {:4}",
+            field(" Note", format!("{:4} ({:3}) {:4}",
                 to_note_name(self.0.note_point()),
                 self.0.note_point(),
-                self.0.note_len()))]),
-            row!(!["View ", Tui::bold(true, format!("{}-{} ({})",
+                self.0.note_len())),
+            field(" View", format!("{}-{} ({})",
                 to_note_name(self.0.note_lo()),
                 to_note_name(self.0.note_hi()),
-                self.0.note_axis()))])])))?;
+                self.0.note_axis()))
+        ])))?;
         add(&Tui::fixed_xy(16, 3, col!(![
             row!(!["TimeLock ", Tui::bold(true, format!("{}", self.0.time_lock()))])])))?;
         Ok(())
