@@ -15,39 +15,6 @@ pub fn widget <E: Engine, T: Render<E>> (w: &T) -> &dyn Render<E> {
     w as &dyn Render<E>
 }
 
-/// A [Render] that contains other [Render]s
-pub trait Content<E: Engine>: Send + Sync {
-    fn content (&self) -> impl Render<E>;
-}
-
-//impl<E: Engine, C: Content<E>> Render<E> for &C {
-    //fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
-        //self.content().min_size(to)
-    //}
-    //fn render (&self, to: &mut E::Output) -> Usually<()> {
-        //match self.min_size(to.area().wh().into())? {
-            //Some(wh) => to.render_in(to.area().clip(wh).into(), &self.content()),
-            //None => Ok(())
-        //}
-    //}
-//}
-
-/*
-
-/// Every struct that has [Content] is a renderable [Render].
-impl<E: Engine, C: Content<E>> Render<E> for C {
-    fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
-        self.content().min_size(to)
-    }
-    fn render (&self, to: &mut E::Output) -> Usually<()> {
-        match self.min_size(to.area().wh().into())? {
-            Some(wh) => to.render_in(to.area().clip(wh).into(), &self.content()),
-            None => Ok(())
-        }
-    }
-}
-*/
-
 /// A renderable component
 pub trait Render<E: Engine>: Send + Sync {
     /// Minimum size to use
