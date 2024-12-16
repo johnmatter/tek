@@ -27,11 +27,11 @@ pub enum Align<L> {
     /// Draw at upper left corner of contaier
     NW(L),
     /// Draw at center of upper edge of container
-    N(L), 
+    N(L),
     /// Draw at right left corner of contaier
     NE(L),
     /// Draw at center of left edge of container
-    W(L), 
+    W(L),
     /// Draw at center of right edge of container
     E(L),
     /// Draw at lower left corner of container

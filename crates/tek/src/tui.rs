@@ -259,7 +259,7 @@ impl Tui {
             //selected.wrap(TransportFocus::Bpm, &Outset::X(1u16, {
                 //row! {
                     //"BPM ",
-                    //format!("{}.{:03}", *bpm as usize, (bpm * 1000.0) % 1000.0) 
+                    //format!("{}.{:03}", *bpm as usize, (bpm * 1000.0) % 1000.0)
                 //}
             //})),
             //selected.wrap(TransportFocus::Sync, &Outset::X(1u16, row! {

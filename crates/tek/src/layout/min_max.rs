@@ -7,7 +7,7 @@ pub trait LayoutMinMax<E: Engine> {
         Min::X(x, w)
     }
     fn min_y <W: Render<E>> (y: E::Unit, w: W) -> Min<E, W> {
-        Min::Y(y, w) 
+        Min::Y(y, w)
     }
     fn min_xy <W: Render<E>> (x: E::Unit, y: E::Unit, w: W) -> Min<E, W> {
         Min::XY(x, y, w)

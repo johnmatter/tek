@@ -134,7 +134,7 @@ impl AddSampleModal {
             voices: voices.clone(),
             _search: None
         })
-    } 
+    }
     fn rescan (&mut self) -> Usually<()> {
         scan(&self.dir).map(|(subdirs, files)|{
             self.subdirs = subdirs;

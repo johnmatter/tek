@@ -242,7 +242,7 @@ render!(|self: PhraseListView<'a>|{
                             let mut row2 = format!(" {name}");
                             if let Some(PhraseListMode::Rename(phrase, _)) = mode {
                                 if i == *phrase {
-                                    row2 = format!("{row2}▄"); 
+                                    row2 = format!("{row2}▄");
                                 }
                             };
                             row2
@@ -310,7 +310,7 @@ impl PhraseSelector {
             (time, name.clone(), color)
         } else if let Some((_, Some(phrase))) = state.play_phrase() {
             let phrase = phrase.read().unwrap();
-            if phrase.loop_on {
+            if phrase.looped {
                 ("       ".into(), phrase.name.clone(), phrase.color.clone())
             } else {
                 ("       ".into(), "        ".into(), TuiTheme::g(64).into())

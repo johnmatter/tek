@@ -1288,7 +1288,7 @@ impl ArrangerSelection {
         match self {
             Clip(_, s) => Some(*s),
             Scene(s)   => Some(*s),
-            _ => None 
+            _ => None
         }
     }
 }

@@ -233,7 +233,7 @@ impl std::fmt::Debug for PhraseEditorModel {
 pub struct PhraseEditStatus<'a>(pub &'a PhraseEditorModel);
 render!(|self:PhraseEditStatus<'a>|row!(|add|{
     let (color, name, length, looped) = if let Some(phrase) = self.0.phrase().as_ref().map(|p|p.read().unwrap()) {
-        (phrase.color, phrase.name.clone(), phrase.length, phrase.loop_on)
+        (phrase.color, phrase.name.clone(), phrase.length, phrase.looped)
     } else {
         (ItemPalette::from(TuiTheme::g(64)), String::new(), 0, false)
     };

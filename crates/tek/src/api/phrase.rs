@@ -117,7 +117,7 @@ pub struct Phrase {
     /// Notes in phrase
     pub notes:       PhraseData,
     /// Whether to loop the phrase or play it once
-    pub loop_on:     bool,
+    pub looped:      bool,
     /// Start of loop
     pub loop_start:  usize,
     /// Length of loop
@@ -134,7 +134,7 @@ pub type PhraseData = Vec<Vec<MidiMessage>>;
 impl Phrase {
     pub fn new (
         name:    impl AsRef<str>,
-        loop_on: bool,
+        looped:  bool,
         length:  usize,
         notes:   Option<PhraseData>,
         color:   Option<ItemPalette>,
@@ -145,7 +145,7 @@ impl Phrase {
             ppq:         PPQ,
             length,
             notes:       notes.unwrap_or(vec![Vec::with_capacity(16);length]),
-            loop_on,
+            looped,
             loop_start:  0,
             loop_length: length,
             percussive:  true,
@@ -161,7 +161,7 @@ impl Phrase {
         clone.uuid = uuid::Uuid::new_v4();
         clone
     }
-    pub fn toggle_loop (&mut self) { self.loop_on = !self.loop_on; }
+    pub fn toggle_loop (&mut self) { self.looped = !self.looped; }
     pub fn record_event (&mut self, pulse: usize, message: MidiMessage) {
         if pulse >= self.length { panic!("extend phrase first") }
         self.notes[pulse].push(message);
@@ -180,7 +180,16 @@ impl Phrase {
 
 impl Default for Phrase {
     fn default () -> Self {
-        Self::new("null", false, 0, None, Some(ItemColor::from(Color::Rgb(0, 0, 0)).into()))
+        Self::new(
+            "Stop",
+            false,
+            1,
+            Some(vec![vec![MidiMessage::Controller {
+                controller: 123.into(),
+                value: 0.into()
+            }]]),
+            Some(ItemColor::from(Color::Rgb(32, 32, 32)).into())
+        )
     }
 }
 
