@@ -20,6 +20,13 @@ pub struct GrooveboxTui {
     pub split:     u16,
 }
 
+pub enum GrooveboxCommand {
+    Sequencer(SequencerCommand),
+    Sampler(SamplerCommand),
+}
+
 render!(|self:GrooveboxTui|Bsp::s(Tui::fixed_y(self.split, &self.sequencer), &self.sampler));
 audio!(|self:GrooveboxTui,_client,_process|Control::Continue);
-handle!(<Tui>|self:GrooveboxTui,input|Ok(None));
+handle!(<Tui>|self:GrooveboxTui,input|GrooveboxCommand::execute_with_state(self, input));
+command!(|self:GrooveboxCommand,state:GrooveboxTui|todo!());
+input_to_command!(GrooveboxCommand: <Tui>|state:GrooveboxTui,input|todo!());

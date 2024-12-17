@@ -54,100 +54,88 @@ pub enum SequencerCommand {
     ShowPool(bool),
 }
 
-impl Command<SequencerTui> for SequencerCommand {
-    fn execute (self, state: &mut SequencerTui) -> Perhaps<Self> {
-        Ok(match self {
-            Self::Phrases(cmd) => {
-                let mut default = |cmd: PhrasesCommand|cmd.execute(&mut state.phrases).map(|x|x.map(Phrases));
-                match cmd {
-                    // autoselect: automatically load selected phrase in editor
-                    PhrasesCommand::Select(_) => {
-                        let undo = default(cmd)?;
-                        state.editor.set_phrase(Some(state.phrases.phrase()));
-                        undo
-                    },
-                    // update color in all places simultaneously
-                    PhrasesCommand::Phrase(SetColor(index, _)) => {
-                        let undo = default(cmd)?;
-                        state.editor.set_phrase(Some(state.phrases.phrase()));
-                        undo
-                    },
-                    _ => default(cmd)?
-                }
-            },
-            Self::Editor(cmd)  => {
-                let default = ||cmd.execute(&mut state.editor).map(|x|x.map(Editor));
-                match cmd {
-                    _ => default()?
-                }
-            },
-            Self::Clock(cmd)   => cmd.execute(state)?.map(Clock),
-            Self::Enqueue(phrase) => {
-                state.player.enqueue_next(phrase.as_ref());
-                None
-            },
-            Self::ShowPool(value) => {
-                state.show_pool = value;
-                None
-            }
-        })
+handle!(<Tui>|self:SequencerTui,input|SequencerCommand::execute_with_state(self, input));
+input_to_command!(SequencerCommand: <Tui>|state:SequencerTui,input|Some(match input.event() {
+    // Transport: Play/pause
+    key_pat!(Char(' ')) => Clock(if state.clock().is_stopped() {
+        Play(None) } else { Pause(None) }),
+    // Transport: Play from start or rewind to start
+    key_pat!(Shift-Char(' ')) => Clock(if state.clock().is_stopped() {
+        Play(Some(0)) } else { Pause(Some(0)) }),
+    // TODO: u: undo
+    key_pat!(Char('u')) => { todo!("undo") },
+    // TODO: Shift-U: redo
+    key_pat!(Char('U')) => { todo!("redo") },
+    // TODO: k: toggle on-screen keyboard
+    key_pat!(Ctrl-Char('k')) => { todo!("keyboard") },
+    // Tab: Toggle visibility of phrase pool column
+    key_pat!(Tab) => ShowPool(!state.show_pool),
+    // q: Enqueue currently edited phrase
+    key_pat!(Char('q')) => Enqueue(Some(state.phrases.phrase().clone())),
+    // 0: Enqueue phrase 0 (stop all)
+    key_pat!(Char('0')) => Enqueue(Some(state.phrases.phrases()[0].clone())),
+    // e: Toggle between editing currently playing or other phrase
+    key_pat!(Char('e')) => if let Some((_, Some(playing))) = state.player.play_phrase() {
+        let editing  = state.editor.phrase().as_ref().map(|p|p.read().unwrap().clone());
+        let selected = state.phrases.phrase().clone();
+        Editor(Show(Some(if Some(selected.read().unwrap().clone()) != editing {
+            selected
+        } else {
+            playing.clone()
+        })))
+    } else {
+        return None
+    },
+    // For the rest, use the default keybindings of the components.
+    // The ones defined above supersede them.
+    _ => if let Some(command) = PhraseCommand::input_to_command(&state.editor, input) {
+        Editor(command)
+    } else if let Some(command) = PhrasesCommand::input_to_command(&state.phrases, input) {
+        Phrases(command)
+    } else {
+        return None
     }
-}
-
-impl InputToCommand<Tui, SequencerTui> for SequencerCommand {
-    fn input_to_command (state: &SequencerTui, input: &TuiInput) -> Option<Self> {
-        Some(match input.event() {
-            // TODO: u: undo
-            key_pat!(Char('u')) => { todo!("undo") },
-            // TODO: Shift-U: redo
-            key_pat!(Char('U')) => { todo!("redo") },
-            // TODO: k: toggle on-screen keyboard
-            key_pat!(Ctrl-Char('k')) => { todo!("keyboard") },
-            // Tab: Toggle visibility of phrase pool column
-            key_pat!(Tab) => ShowPool(!state.show_pool),
-            // q: Enqueue currently edited phrase
-            key_pat!(Char('q')) => Enqueue(Some(state.phrases.phrase().clone())),
-            // 0: Enqueue phrase 0 (stop all)
-            key_pat!(Char('0')) => Enqueue(Some(state.phrases.phrases()[0].clone())),
-            // e: Toggle between editing currently playing or other phrase
-            key_pat!(Char('e')) => if let Some((_, Some(playing))) = state.player.play_phrase() {
-                let editing  = state.editor.phrase().as_ref().map(|p|p.read().unwrap().clone());
-                let selected = state.phrases.phrase().clone();
-                Editor(Show(Some(if Some(selected.read().unwrap().clone()) != editing {
-                    selected
-                } else {
-                    playing.clone()
-                })))
-            } else {
-                return None
+}));
+command!(|self: SequencerCommand, state: SequencerTui|match self {
+    Self::Phrases(cmd) => {
+        let mut default = |cmd: PhrasesCommand|cmd.execute(&mut state.phrases).map(|x|x.map(Phrases));
+        match cmd {
+            // autoselect: automatically load selected phrase in editor
+            PhrasesCommand::Select(_) => {
+                let undo = default(cmd)?;
+                state.editor.set_phrase(Some(state.phrases.phrase()));
+                undo
             },
-
-            // Transport: Play/pause
-            key_pat!(Char(' ')) => Clock(if state.clock().is_stopped() {
-                Play(None) } else { Pause(None) }),
-
-            // Transport: Play from start or rewind to start
-            key_pat!(Shift-Char(' ')) => Clock(if state.clock().is_stopped() {
-                Play(Some(0)) } else { Pause(Some(0)) }),
-
-            // For the rest, use the default keybindings of the components.
-            // The ones defined above supersede them.
-            _ => if let Some(command) = PhraseCommand::input_to_command(&state.editor, input) {
-                Editor(command)
-            } else if let Some(command) = PhrasesCommand::input_to_command(&state.phrases, input) {
-                Phrases(command)
-            } else {
-                return None
-            }
-        })
+            // update color in all places simultaneously
+            PhrasesCommand::Phrase(SetColor(index, _)) => {
+                let undo = default(cmd)?;
+                state.editor.set_phrase(Some(state.phrases.phrase()));
+                undo
+            },
+            _ => default(cmd)?
+        }
+    },
+    Self::Editor(cmd)  => {
+        let default = ||cmd.execute(&mut state.editor).map(|x|x.map(Editor));
+        match cmd {
+            _ => default()?
+        }
+    },
+    Self::Clock(cmd)   => cmd.execute(state)?.map(Clock),
+    Self::Enqueue(phrase) => {
+        state.player.enqueue_next(phrase.as_ref());
+        None
+    },
+    Self::ShowPool(value) => {
+        state.show_pool = value;
+        None
     }
-}
+});
 
 has_size!(<Tui>|self:SequencerTui|&self.size);
 has_clock!(|self:SequencerTui|&self.clock);
 has_phrases!(|self:SequencerTui|self.phrases.phrases);
 has_editor!(|self:SequencerTui|self.editor);
-handle!(<Tui>|self:SequencerTui,i|SequencerCommand::execute_with_state(self, i));
 render!(|self: SequencerTui|{
     let w            = self.size.w();
     let phrase_w     = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };

@@ -8,6 +8,9 @@ use symphonia::core::probe::Hint;
 use symphonia::core::audio::SampleBuffer;
 use symphonia::default::get_codecs;
 
+pub enum SamplerCommand {
+}
+
 impl TryFrom<&Arc<RwLock<JackClient>>> for SamplerTui {
     type Error = Box<dyn std::error::Error>;
     fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
@@ -65,52 +68,53 @@ render!(|self: SamplerTui|{
         })),
 
         col!([
-            "",
-            row!([
-                " ", Tui::bold(true, "Sampler."), " Voices: ",
+            Tui::push_x(2, row!([
+                Tui::bold(true, "Sampler"), "|Voices: ",
                 &format!("{}", self.state.voices.read().unwrap().len()),
-            ]),
-            " ",
+            ])),
             Tui::either(self.state.unmapped.len() > 0,
                 col!((index, sample) in self.state.unmapped.iter().enumerate() =>
-                    { &format!("| Unmapped #{index}") }), " · No unmapped samples."),
-            " ",
+                    { &format!("| Unmapped #{index}") }), "· No unmapped samples."),
             Tui::either(self.state.mapped.len() > 0,
                 col!((index, sample) in self.state.unmapped.iter().enumerate() =>
-                    { &format!("| Mapped #{index}") }), " · No mapped samples."),
+                    { &format!("| Mapped #{index}") }), "· No mapped samples."),
         ])
-
-            //render(|to|{
-                //let [x, y, w, h] = to.area();
-                //let style = Style::default().gray();
-                //let voice = self.state.voices.read().unwrap().len();
-                //let title = format!(" {} ({voice} voice(s) playing now)", self.state.name);
-                //to.blit(&title, x+1, y, Some(style.white().bold().not_dim()));
-
-                //let mut width = title.len() + 2;
-                //let mut y1 = 1;
-                //let mut j = 0;
-                //for (note, sample) in self.state.mapped.iter()
-                    //.map(|(note, sample)|(Some(note), sample))
-                    //.chain(self.state.unmapped.iter().map(|sample|(None, sample)))
-                //{
-                    //if y1 >= h {
-                        //break
-                    //}
-                    //let active = j == self.cursor.0;
-                    //width = width.max(
-                        //draw_sample(to, x, y + y1, note, &*sample.read().unwrap(), active)?
-                    //);
-                    //y1 = y1 + 1;
-                    //j = j + 1;
-                //}
-                //let h = ((2 + y1) as u16).min(h);
-                ////Ok(Some([x, y, (width as u16).min(to.area().w()), h]))
-                //Ok(())
-            //}),
-        //])
-
     ]))
+});
+
+handle!(<Tui>|self:SamplerTui,from|{
+    let cursor   = &mut self.cursor;
+    let unmapped = &mut self.state.unmapped;
+    let mapped   = &self.state.mapped;
+    let voices   = &self.state.voices;
+    match from.event() {
+        key_pat!(KeyCode::Up) => cursor.0 = if cursor.0 == 0 {
+            mapped.len() + unmapped.len() - 1
+        } else {
+            cursor.0 - 1
+        },
+        key_pat!(KeyCode::Down) => {
+            cursor.0 = (cursor.0 + 1) % (mapped.len() + unmapped.len());
+        },
+        key_pat!(KeyCode::Char('p')) => if let Some(sample) = self.sample() {
+            voices.write().unwrap().push(Sample::play(sample, 0, &100.into()));
+        },
+        key_pat!(KeyCode::Char('a')) => {
+            let sample = Arc::new(RwLock::new(Sample::new("", 0, 0, vec![])));
+            *self.modal.lock().unwrap() = Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
+            unmapped.push(sample);
+        },
+        key_pat!(KeyCode::Char('r')) => if let Some(sample) = self.sample() {
+            *self.modal.lock().unwrap() = Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
+        },
+        key_pat!(KeyCode::Enter) => if let Some(sample) = self.sample() {
+            self.editing = Some(sample.clone());
+        },
+        _ => {
+            return Ok(None)
+        }
+    }
+    Ok(Some(true))
 });
 
 impl SamplerTui {
@@ -255,41 +259,6 @@ impl AddSampleModal {
 fn read_sample_data (_: &str) -> Usually<(usize, Vec<Vec<f32>>)> {
     todo!();
 }
-
-handle!(<Tui>|self:SamplerTui,from|{
-    let cursor   = &mut self.cursor;
-    let unmapped = &mut self.state.unmapped;
-    let mapped   = &self.state.mapped;
-    let voices   = &self.state.voices;
-    match from.event() {
-        key_pat!(KeyCode::Up) => cursor.0 = if cursor.0 == 0 {
-            mapped.len() + unmapped.len() - 1
-        } else {
-            cursor.0 - 1
-        },
-        key_pat!(KeyCode::Down) => {
-            cursor.0 = (cursor.0 + 1) % (mapped.len() + unmapped.len());
-        },
-        key_pat!(KeyCode::Char('p')) => if let Some(sample) = self.sample() {
-            voices.write().unwrap().push(Sample::play(sample, 0, &100.into()));
-        },
-        key_pat!(KeyCode::Char('a')) => {
-            let sample = Arc::new(RwLock::new(Sample::new("", 0, 0, vec![])));
-            *self.modal.lock().unwrap() = Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
-            unmapped.push(sample);
-        },
-        key_pat!(KeyCode::Char('r')) => if let Some(sample) = self.sample() {
-            *self.modal.lock().unwrap() = Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
-        },
-        key_pat!(KeyCode::Enter) => if let Some(sample) = self.sample() {
-            self.editing = Some(sample.clone());
-        },
-        _ => {
-            return Ok(None)
-        }
-    }
-    Ok(Some(true))
-});
 
 fn scan (dir: &PathBuf) -> Usually<(Vec<OsString>, Vec<OsString>)> {
     let (mut subdirs, mut files) = std::fs::read_dir(dir)?

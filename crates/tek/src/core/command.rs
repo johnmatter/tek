@@ -1,5 +1,25 @@
 use crate::*;
 
+#[macro_export] macro_rules! command {
+    (|$self:ident:$Command:ty,$state:ident:$State:ty|$handler:expr) => {
+        impl Command<$State> for $Command {
+            fn execute ($self, $state: &mut $State) -> Perhaps<Self> {
+                Ok($handler)
+            }
+        }
+    }
+}
+
+#[macro_export] macro_rules! input_to_command {
+    ($Command:ty: <$Engine:ty>|$state:ident:$State:ty,$input:ident|$handler:expr) => {
+        impl InputToCommand<$Engine, $State> for $Command {
+            fn input_to_command ($state: &$State, $input: &<$Engine as Engine>::Input) -> Option<Self> {
+                $handler
+            }
+        }
+    }
+}
+
 #[derive(Clone)]
 pub enum NextPrev {
     Next,
@@ -65,7 +85,7 @@ impl<E: Engine, S, C: Command<S>> Menu<E, S, C> {
         self
     }
     pub fn cmd (mut self, hotkey: &'static str, text: &'static str, command: C) -> Self {
-        self.items.push(MenuItem::cmd(hotkey, text, command));
+     self.items.push(MenuItem::cmd(hotkey, text, command));
         self
     }
     pub fn off (mut self, hotkey: &'static str, text: &'static str) -> Self {
