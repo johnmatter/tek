@@ -214,7 +214,7 @@ render!(|self: PhraseListView<'a>|{
     let upper_right = format!("({})", phrases.len());
     Tui::bg(bg, lay!(move|add|{
         //add(&Lozenge(Style::default().bg(border_bg).fg(border_color)))?;
-        add(&Tui::inset_xy(0, 1, Tui::fill_xy(col!(move|add|match mode {
+        add(&Tui::inset_xy(0, 1, Fill::wh(col!(move|add|match mode {
             Some(PhraseListMode::Import(_, ref file_picker)) => add(file_picker),
             Some(PhraseListMode::Export(_, ref file_picker)) => add(file_picker),
             _ => Ok(for (i, phrase) in phrases.iter().enumerate() {
@@ -227,10 +227,10 @@ render!(|self: PhraseListView<'a>|{
                             length.focus  = Some(*focus);
                         }
                     }
-                    add(&Tui::bg(color.base.rgb, Tui::fill_x(col!([
-                        Tui::fill_x(lay!(|add|{
-                            add(&Tui::fill_x(Tui::at_w(format!(" {i}"))))?;
-                            add(&Tui::fill_x(Tui::at_e(Tui::pull_x(1, length.clone()))))
+                    add(&Tui::bg(color.base.rgb, Fill::w(col!([
+                        Fill::w(lay!(|add|{
+                            add(&Fill::w(Tui::at_w(format!(" {i}"))))?;
+                            add(&Fill::w(Tui::at_e(Tui::pull_x(1, length.clone()))))
                         })),
                         Tui::bold(true, {
                             let mut row2 = format!(" {name}");
@@ -249,8 +249,8 @@ render!(|self: PhraseListView<'a>|{
                 }))?;
             })
         }))))?;
-        add(&Tui::fill_x(Tui::at_nw(Tui::push_x(1, Tui::fg(title_color, upper_left.to_string())))))?;
-        add(&Tui::fill_x(Tui::at_ne(Tui::pull_x(1, Tui::fg(title_color, upper_right.to_string())))))?;
+        add(&Fill::w(Tui::at_nw(Tui::push_x(1, Tui::fg(title_color, upper_left.to_string())))))?;
+        add(&Fill::w(Tui::at_ne(Tui::pull_x(1, Tui::fg(title_color, upper_right.to_string())))))?;
         add(&self.0.size)
     }))
 });

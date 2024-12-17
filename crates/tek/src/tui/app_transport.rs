@@ -108,7 +108,7 @@ render!(|self: TransportView|{
         Tui::fg_bg(self.2.lighter.rgb,  self.2.base.rgb,    format!("{:>10}", self.1)),
     ]));
 
-    Tui::bg(color.base.rgb, Tui::fill_x(row!([
+    Tui::bg(color.base.rgb, Fill::w(row!([
         //PlayPause(self.started), " ",
         col!([
             Field(" Beat", self.beat.as_str(), &color),

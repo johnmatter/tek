@@ -1,19 +1,5 @@
 use crate::*;
 
-impl<E: Engine> LayoutFill<E> for E {}
-
-pub trait LayoutFill<E: Engine> {
-    fn fill_x <W: Render<E>> (fill: W) -> Fill<E, W> {
-        Fill::X(fill)
-    }
-    fn fill_y <W: Render<E>> (fill: W) -> Fill<E, W> {
-        Fill::Y(fill)
-    }
-    fn fill_xy <W: Render<E>> (fill: W) -> Fill<E, W> {
-        Fill::XY(fill)
-    }
-}
-
 pub enum Fill<E: Engine, W: Render<E>> {
     X(W),
     Y(W),
@@ -29,6 +15,15 @@ impl<E: Engine, W: Render<E>> Fill<E, W> {
             Self::XY(inner) => &inner,
             _ => unreachable!(),
         }
+    }
+    pub fn w (fill: W) -> Self {
+        Self::X(fill)
+    }
+    pub fn h (fill: W) -> Self {
+        Self::Y(fill)
+    }
+    pub fn wh (fill: W) -> Self {
+        Self::XY(fill)
     }
 }
 

@@ -66,9 +66,9 @@ pub enum SamplerFocus {
 
 audio!(|self: SamplerTui, _client, _scope|Control::Continue);
 render!(|self: SamplerTui|{
-    Tui::fill_xy(lay!([
+    Fill::wh(lay!([
 
-        Tui::fill_xy(render(|to|{ // border
+        Fill::wh(render(|to|{ // border
             let [x, y, w, h] = to.area();
             let green = Some(Style::default().fg(Color::Green));
             to.blit(&"🭚", x, y, green);

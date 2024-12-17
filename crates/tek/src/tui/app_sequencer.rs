@@ -140,13 +140,13 @@ render!(|self: SequencerTui|{
     let w            = self.size.w();
     let phrase_w     = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
     let pool_w       = if self.show_pool { phrase_w } else { 0 };
-    let pool         = Tui::fill_y(Tui::at_e(PhraseListView(&self.phrases)));
+    let pool         = Fill::h(Tui::at_e(PhraseListView(&self.phrases)));
     let with_pool    = move|x|Tui::split_w(false, pool_w, pool, x);
     let status       = SequencerStatusBar::from(self);
     let with_status  = |x|Tui::split_n(false, if self.status { 2 } else { 0 }, status, x);
     let with_editbar = |x|Tui::split_n(false, 3, PhraseEditStatus(&self.editor), x);
     let with_size    = |x|lay!([self.size, x]);
-    let editor       = with_editbar(with_pool(Tui::fill_xy(&self.editor)));
+    let editor       = with_editbar(with_pool(Fill::wh(&self.editor)));
     let color        = self.player.play_phrase().as_ref().map(|(_,p)|p.as_ref().map(|p|p.read().unwrap().color)).flatten().clone();
     let play         = Fixed::wh(5, 2, PlayPause(self.clock.is_rolling()));
     let transport    = Fixed::h(2, TransportView::from((self, color, true)));
@@ -244,7 +244,7 @@ render!(|self: SequencerStatusBar|Fixed::h(2, lay!([
             double(("q",   "enqueue"), ("e",   "edit"),    ),
         ]))
     },
-    Tui::fill_xy(Tui::at_se({
+    Fill::wh(Tui::at_se({
         Tui::fg_bg(TuiTheme::orange(), TuiTheme::g(25), row!([
             &self.cpu,
             &self.res,

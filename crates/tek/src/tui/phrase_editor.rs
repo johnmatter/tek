@@ -244,7 +244,7 @@ render!(|self:PhraseEditStatus<'a>|row!(|add|{
         Tui::fg_bg(color.lighter.rgb,  Color::Reset, Tui::bold(true, "│")),
         &y
     ]);
-    add(&Tui::fill_x(Tui::fg_bg(fg, bg, row!(|add|{
+    add(&Fill::w(Tui::fg_bg(fg, bg, row!(|add|{
         add(&Fixed::wh(26, 3, col!(![
             field("   Edit", format!("{name}")),
             field(" Length", format!("{length}")),

@@ -66,17 +66,17 @@ render!(|self: PianoHorizontal|{
     let notes    = move||PianoHorizontalNotes(&self);
     let cursor   = move||PianoHorizontalCursor(&self);
     let keys_width = 5;
-    Tui::fill_xy(Tui::bg(color.darker.rgb,
+    Fill::wh(Tui::bg(color.darker.rgb,
         Bsp::s(
             Fixed::h(1, Bsp::e(
                 Fixed::w(keys_width, ""),
-                Tui::fill_x(timeline()),
+                Fill::w(timeline()),
             )),
             Bsp::e(
                 Fixed::w(keys_width, keys()),
-                Tui::fill_xy(lay!([&self.size, Tui::fill_xy(lay!([
-                    Tui::fill_xy(notes()),
-                    Tui::fill_xy(cursor()),
+                Fill::wh(lay!([&self.size, Fill::wh(lay!([
+                    Fill::wh(notes()),
+                    Fill::wh(cursor()),
                 ]))])),
             ),
         )

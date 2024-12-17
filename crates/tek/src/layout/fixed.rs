@@ -20,13 +20,13 @@ impl<E: Engine, T: Render<E>> Fixed<E, T> {
             _ => unreachable!(),
         }
     }
-    pub fn w (x: E::Unit, w: T) -> Fixed<E, T> {
+    pub fn w (x: E::Unit, w: T) -> Self {
         Self::X(x, w)
     }
-    pub fn h (y: E::Unit, w: T) -> Fixed<E, T> {
+    pub fn h (y: E::Unit, w: T) -> Self {
         Self::Y(y, w)
     }
-    pub fn wh (x: E::Unit, y: E::Unit, w: T) -> Fixed<E, T> {
+    pub fn wh (x: E::Unit, y: E::Unit, w: T) -> Self {
         Self::XY(x, y, w)
     }
 }
