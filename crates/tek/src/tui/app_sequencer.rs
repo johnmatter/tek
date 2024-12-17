@@ -136,7 +136,7 @@ has_size!(<Tui>|self:SequencerTui|&self.size);
 has_clock!(|self:SequencerTui|&self.clock);
 has_phrases!(|self:SequencerTui|self.phrases.phrases);
 has_editor!(|self:SequencerTui|self.editor);
-render!(|self: SequencerTui|{
+render!(<Tui>|self: SequencerTui|{
     let w            = self.size.w();
     let phrase_w     = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
     let pool_w       = if self.show_pool { phrase_w } else { 0 };
@@ -225,7 +225,7 @@ impl From<&SequencerTui> for SequencerStatusBar {
     }
 }
 
-render!(|self: SequencerStatusBar|Fixed::h(2, lay!([
+render!(<Tui>|self: SequencerStatusBar|Fixed::h(2, lay!([
     {
         let single = |binding, command|row!([" ", col!([
             Tui::fg(TuiTheme::yellow(), binding),

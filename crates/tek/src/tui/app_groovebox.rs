@@ -26,7 +26,7 @@ pub enum GrooveboxCommand {
     Sampler(SamplerCommand),
 }
 
-render!(|self:GrooveboxTui|Bsp::n(
+render!(<Tui>|self:GrooveboxTui|Bsp::n(
     Fixed::h(2, SequencerStatusBar::from(&self.sequencer)),
     Bsp::s(Fixed::h(self.split, &self.sequencer), &self.sampler),
 ));

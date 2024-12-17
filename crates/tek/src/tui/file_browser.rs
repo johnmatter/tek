@@ -15,7 +15,7 @@ pub struct FileBrowser {
     pub size:   Measure<Tui>
 }
 
-render!(|self: FileBrowser|{
+render!(<Tui>|self: FileBrowser|{
     Stack::down(|add|{
         let mut i = 0;
         for (_, name) in self.dirs.iter() {

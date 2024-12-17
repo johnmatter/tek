@@ -40,7 +40,7 @@ impl std::fmt::Debug for TransportTui {
 has_clock!(|self:TransportTui|&self.clock);
 audio!(|self:TransportTui,client,scope|ClockAudio(self).process(client, scope));
 handle!(<Tui>|self:TransportTui,from|TransportCommand::execute_with_state(self, from));
-render!(|self: TransportTui|TransportView::from((self, None, true)));
+render!(<Tui>|self: TransportTui|TransportView::from((self, None, true)));
 
 pub struct TransportView {
     color:          ItemPalette,
@@ -97,12 +97,12 @@ impl<T: HasClock> From<(&T, Option<ItemPalette>, bool)> for TransportView {
 }
 
 
-render!(|self: TransportView|{
+render!(<Tui>|self: TransportView|{
 
     let color = self.color;
 
     struct Field<'a>(&'a str, &'a str, &'a ItemPalette);
-    render!(|self: Field<'a>|row!([
+    render!(<Tui>|self: Field<'a>|row!([
         Tui::fg_bg(self.2.lightest.rgb, self.2.darkest.rgb, Tui::bold(true, self.0)),
         Tui::fg_bg(self.2.lighter.rgb,  self.2.darkest.rgb, "│"),
         Tui::fg_bg(self.2.lighter.rgb,  self.2.base.rgb,    format!("{:>10}", self.1)),
@@ -124,7 +124,7 @@ render!(|self: TransportView|{
 });
 
 pub struct PlayPause(pub bool);
-render!(|self: PlayPause|Tui::bg(
+render!(<Tui>|self: PlayPause|Tui::bg(
     if self.0{Color::Rgb(0,128,0)}else{Color::Rgb(128,64,0)},
     Fixed::w(5, col!(|add|if self.0 {
         add(&Tui::fg(Color::Rgb(0, 255, 0), col!([
@@ -200,7 +200,7 @@ impl StatusBar for TransportStatusBar {
     }
 }
 
-render!(|self: TransportStatusBar|"todo");
+render!(<Tui>|self: TransportStatusBar|"todo");
 
 pub trait TransportControl<T>: HasClock + {
     fn transport_focused (&self) -> Option<TransportFocus>;

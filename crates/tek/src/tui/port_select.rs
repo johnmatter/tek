@@ -4,4 +4,4 @@ pub struct PortSelector {
     pub(crate) title: &'static str,
 }
 
-render!(|self: PortSelector|{});
+render!(<Tui>|self: PortSelector|{});

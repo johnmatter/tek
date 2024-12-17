@@ -206,7 +206,7 @@ pub trait HasPhraseList: HasPhrases {
 pub struct PhraseListView<'a>(pub(crate) &'a PhraseListModel);
 
 // TODO: Display phrases always in order of appearance
-render!(|self: PhraseListView<'a>|{
+render!(<Tui>|self: PhraseListView<'a>|{
     let PhraseListModel { phrases, mode, .. } = self.0;
     let bg          = TuiTheme::g(32);
     let title_color = TuiTheme::ti1();
@@ -263,7 +263,7 @@ pub struct PhraseSelector {
 }
 
 // TODO: Display phrases always in order of appearance
-render!(|self: PhraseSelector|Fixed::wh(24, 1, row!([
+render!(<Tui>|self: PhraseSelector|Fixed::wh(24, 1, row!([
     Tui::fg(self.color.lightest.rgb, Tui::bold(true, &self.title)),
     Tui::fg_bg(self.color.lighter.rgb, self.color.base.rgb, row!([
         format!("{:8}", &self.name[0..8.min(self.name.len())]),

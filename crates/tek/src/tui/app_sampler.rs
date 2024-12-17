@@ -65,7 +65,7 @@ pub enum SamplerFocus {
 }
 
 audio!(|self: SamplerTui, _client, _scope|Control::Continue);
-render!(|self: SamplerTui|{
+render!(<Tui>|self: SamplerTui|{
     Fill::wh(lay!([
 
         Fill::wh(render(|to|{ // border

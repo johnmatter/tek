@@ -60,7 +60,7 @@ has_clock!(|self:ArrangerTui|&self.clock);
 has_phrases!(|self:ArrangerTui|self.phrases.phrases);
 has_editor!(|self:ArrangerTui|self.editor);
 handle!(<Tui>|self: ArrangerTui, input|ArrangerCommand::execute_with_state(self, input));
-render!(|self: ArrangerTui|{
+render!(<Tui>|self: ArrangerTui|{
     let arranger_focused = self.arranger_focused();
     let transport_focused = if let ArrangerFocus::Transport(_) = self.focus.inner() {
         true
@@ -506,7 +506,7 @@ impl StatusBar for ArrangerStatus {
     }
 }
 
-render!(|self: ArrangerStatus|{
+render!(<Tui>|self: ArrangerStatus|{
 
     let label = match self {
         Self::Transport     => "TRANSPORT",
@@ -674,7 +674,7 @@ impl From<&ArrangerTui> for ArrangerVerticalColumnSeparator {
         }
     }
 }
-render!(|self: ArrangerVerticalColumnSeparator|render(move|to: &mut TuiOutput|{
+render!(<Tui>|self: ArrangerVerticalColumnSeparator|render(move|to: &mut TuiOutput|{
     let style = Some(Style::default().fg(self.sep_fg));
     Ok(for x in self.cols.iter().map(|col|col.1) {
         let x = self.scenes_w + to.area().x() + x as u16;
@@ -697,7 +697,7 @@ impl From<(&ArrangerTui, usize)> for ArrangerVerticalRowSeparator {
     }
 }
 
-render!(|self: ArrangerVerticalRowSeparator|render(move|to: &mut TuiOutput|{
+render!(<Tui>|self: ArrangerVerticalRowSeparator|render(move|to: &mut TuiOutput|{
     Ok(for y in self.rows.iter().map(|row|row.1) {
         let y = to.area().y() + (y / PPQ) as u16 + 1;
         if y >= to.buffer.area.height { break }
@@ -731,7 +731,7 @@ impl From<(&ArrangerTui, usize)> for ArrangerVerticalCursor {
         }
     }
 }
-render!(|self: ArrangerVerticalCursor|render(move|to: &mut TuiOutput|{
+render!(<Tui>|self: ArrangerVerticalCursor|render(move|to: &mut TuiOutput|{
     let area     = to.area();
     let focused  = self.focused;
     let selected = self.selected;
@@ -810,7 +810,7 @@ impl<'a> From<&'a ArrangerTui> for ArrangerVerticalHeader<'a> {
         }
     }
 }
-render!(|self: ArrangerVerticalHeader<'a>|row!(
+render!(<Tui>|self: ArrangerVerticalHeader<'a>|row!(
     (track, w) in self.tracks.iter().zip(self.cols.iter().map(|col|col.0)) => {
         // name and width of track
         let name   = track.name().read().unwrap();
@@ -877,7 +877,7 @@ impl<'a> From<(&'a ArrangerTui, usize)> for ArrangerVerticalContent<'a> {
         }
     }
 }
-render!(|self: ArrangerVerticalContent<'a>|Fixed::h(
+render!(<Tui>|self: ArrangerVerticalContent<'a>|Fixed::h(
     (self.size.h() as u16).saturating_sub(self.header_h),
     col!((scene, pulses) in self.scenes.iter().zip(self.rows.iter().map(|row|row.0)) => {
         let height = 1.max((pulses / PPQ) as u16);

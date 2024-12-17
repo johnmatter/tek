@@ -119,8 +119,8 @@ impl Default for PhraseEditorModel {
 }
 
 has_size!(<Tui>|self:PhraseEditorModel|&self.size);
-render!(|self: PhraseEditorModel|&self.mode);
-//render!(|self: PhraseEditorModel|lay!(|add|{add(&self.size)?;add(self.mode)}));//bollocks
+render!(<Tui>|self: PhraseEditorModel|&self.mode);
+//render!(<Tui>|self: PhraseEditorModel|lay!(|add|{add(&self.size)?;add(self.mode)}));//bollocks
 
 pub trait PhraseViewMode: Render<Tui> + HasSize<Tui> + MidiRange + MidiPoint + Debug + Send + Sync {
     fn buffer_size (&self, phrase: &Phrase) -> (usize, usize);
@@ -231,7 +231,7 @@ impl std::fmt::Debug for PhraseEditorModel {
 }
 
 pub struct PhraseEditStatus<'a>(pub &'a PhraseEditorModel);
-render!(|self:PhraseEditStatus<'a>|row!(|add|{
+render!(<Tui>|self:PhraseEditStatus<'a>|row!(|add|{
     let (color, name, length, looped) = if let Some(phrase) = self.0.phrase().as_ref().map(|p|p.read().unwrap()) {
         (phrase.color, phrase.name.clone(), phrase.length, phrase.looped)
     } else {

@@ -2,7 +2,7 @@ use crate::*;
 
 pub struct Bordered<S: BorderStyle, W: Render<Tui>>(pub S, pub W);
 
-render!(|self: Bordered<S: BorderStyle, W: Render<Tui>>|{
+render!(<Tui>|self: Bordered<S: BorderStyle, W: Render<Tui>>|{
     Fill::wh(lay!([Border(self.0), Tui::inset_xy(1, 1, widget(&self.1))]))
 });
 

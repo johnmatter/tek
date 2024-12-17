@@ -59,32 +59,24 @@ impl PianoHorizontal {
     }
 }
 
-render!(|self: PianoHorizontal|{
+render!(<Tui>|self: PianoHorizontal|{
     let color    = self.color;
     let keys     = move||PianoHorizontalKeys(&self);
     let timeline = move||PianoHorizontalTimeline(&self);
     let notes    = move||PianoHorizontalNotes(&self);
     let cursor   = move||PianoHorizontalCursor(&self);
     let keys_width = 5;
-    Fill::wh(Tui::bg(color.darker.rgb,
-        Bsp::s(
-            Fixed::h(1, Bsp::e(
-                Fixed::w(keys_width, ""),
-                Fill::w(timeline()),
-            )),
-            Bsp::e(
-                Fixed::w(keys_width, keys()),
-                Fill::wh(lay!([&self.size, Fill::wh(lay!([
-                    Fill::wh(notes()),
-                    Fill::wh(cursor()),
-                ]))])),
-            ),
-        )
-    ))
+    Tui::bg(color.darker.rgb, Fill::wh(Bsp::s(
+        Fixed::h(1, Bsp::e(Fixed::w(keys_width, ""), Fill::w(timeline()),)),
+        Bsp::e(
+            Fixed::w(keys_width, keys()),
+            Fill::wh(lay!([&self.size, Fill::wh(lay!([Fill::wh(notes()), Fill::wh(cursor()),]))])),
+        ),
+    )))
 });
 
 pub struct PianoHorizontalTimeline<'a>(&'a PianoHorizontal);
-render!(|self: PianoHorizontalTimeline<'a>|render(|to|{
+render!(<Tui>|self: PianoHorizontalTimeline<'a>|render(|to|{
     let [x, y, w, h] = to.area();
     let style = Some(Style::default().dim());
     let length = self.0.phrase.as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
@@ -103,7 +95,7 @@ render!(|self: PianoHorizontalTimeline<'a>|render(|to|{
 //));
 
 pub struct PianoHorizontalKeys<'a>(&'a PianoHorizontal);
-render!(|self: PianoHorizontalKeys<'a>|render(|to|Ok({
+render!(<Tui>|self: PianoHorizontalKeys<'a>|render(|to|Ok({
     let color       = self.0.color;
     let note_lo     = self.0.note_lo();
     let note_hi     = self.0.note_hi();
@@ -136,7 +128,7 @@ render!(|self: PianoHorizontalKeys<'a>|render(|to|Ok({
 })));
 
 pub struct PianoHorizontalCursor<'a>(&'a PianoHorizontal);
-render!(|self: PianoHorizontalCursor<'a>|render(|to|Ok({
+render!(<Tui>|self: PianoHorizontalCursor<'a>|render(|to|Ok({
     let note_hi    = self.0.note_hi();
     let note_len   = self.0.note_len();
     let note_lo    = self.0.note_lo();
@@ -167,7 +159,7 @@ render!(|self: PianoHorizontalCursor<'a>|render(|to|Ok({
 })));
 
 pub struct PianoHorizontalNotes<'a>(&'a PianoHorizontal);
-render!(|self: PianoHorizontalNotes<'a>|render(|to|Ok({
+render!(<Tui>|self: PianoHorizontalNotes<'a>|render(|to|Ok({
     let time_start = self.0.time_start();
     let note_hi    = self.0.note_hi();
     let note_lo    = self.0.note_lo();

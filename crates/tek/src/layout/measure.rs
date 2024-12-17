@@ -84,7 +84,7 @@ impl Measure<Tui> {
 }
 
 pub struct ShowMeasure<'a>(&'a Measure<Tui>);
-render!(|self: ShowMeasure<'a>|render(|to|Ok({
+render!(<Tui>|self: ShowMeasure<'a>|render(|to|Ok({
     let w = self.0.w();
     let h = self.0.h();
     to.blit(&format!(" {w} x {h} "), to.area.x(), to.area.y(), Some(
