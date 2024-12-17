@@ -10,11 +10,8 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
     fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
         let clock = ClockModel::from(jack);
         let phrase = Arc::new(RwLock::new(Phrase::new(
-            "New",
-            true,
-            4 * clock.timebase.ppq.get() as usize,
-            None,
-            Some(ItemColor::random().into())
+            "New", true, 4 * clock.timebase.ppq.get() as usize,
+            None, Some(ItemColor::random().into())
         )));
         Ok(Self {
             _jack:     jack.clone(),
@@ -27,6 +24,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SequencerTui {
             note_buf:  vec![],
             perf:      PerfModel::default(),
             show_pool: true,
+            status:    true,
         })
 
     }
@@ -41,6 +39,7 @@ pub struct SequencerTui {
     pub(crate) editor:    PhraseEditorModel,
     pub(crate) size:      Measure<Tui>,
     pub(crate) show_pool: bool,
+    pub(crate) status:    bool,
     pub(crate) note_buf:  Vec<u8>,
     pub(crate) midi_buf:  Vec<Vec<Vec<u8>>>,
     pub(crate) perf:      PerfModel,
@@ -155,7 +154,8 @@ render!(|self: SequencerTui|{
     let pool_w       = if self.show_pool { phrase_w } else { 0 };
     let pool         = Tui::fill_y(Tui::at_e(PhraseListView(&self.phrases)));
     let with_pool    = move|x|Tui::split_w(false, pool_w, pool, x);
-    let with_status  = |x|Tui::split_n(false, 2, SequencerStatusBar::from(self), x);
+    let status       = SequencerStatusBar::from(self);
+    let with_status  = |x|Tui::split_n(false, if self.status { 2 } else { 0 }, status, x);
     let with_editbar = |x|Tui::split_n(false, 3, PhraseEditStatus(&self.editor), x);
     let with_size    = |x|lay!([self.size, x]);
     let editor       = with_editbar(with_pool(Tui::fill_xy(&self.editor)));

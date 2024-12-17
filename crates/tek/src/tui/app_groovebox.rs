@@ -4,10 +4,12 @@ use super::*;
 impl TryFrom<&Arc<RwLock<JackClient>>> for GrooveboxTui {
     type Error = Box<dyn std::error::Error>;
     fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
+        let mut sequencer = SequencerTui::try_from(jack)?;
+        sequencer.status = false;
         Ok(Self {
-            sequencer: SequencerTui::try_from(jack)?,
-            sampler:   SamplerTui::try_from(jack)?,
-            split:     20
+            sequencer,
+            sampler: SamplerTui::try_from(jack)?,
+            split:   16
         })
     }
 }
@@ -18,6 +20,6 @@ pub struct GrooveboxTui {
     pub split:     u16,
 }
 
-render!(|self:GrooveboxTui|Bsp::n(Tui::fixed_y(self.split, &self.sampler), &self.sequencer));
+render!(|self:GrooveboxTui|Bsp::s(Tui::fixed_y(self.split, &self.sequencer), &self.sampler));
 audio!(|self:GrooveboxTui,_client,_process|Control::Continue);
 handle!(<Tui>|self:GrooveboxTui,input|Ok(None));

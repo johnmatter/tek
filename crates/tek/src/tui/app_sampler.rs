@@ -52,10 +52,18 @@ pub enum SamplerFocus {
 
 audio!(|self: SamplerTui, _client, _scope|Control::Continue);
 render!(|self: SamplerTui|render(|to|{
-    let [x, y, _, height] = to.area();
+    let [x, y, w, h] = to.area();
+    let style = Some(Style::default().fg(Color::Green));
+    to.blit(&"🭚",  x, y, style);
+    to.blit(&"🭥", x + w.saturating_sub(1), y, style);
+    to.blit(&"🬿", x, y + h.saturating_sub(1), style);
+    to.blit(&"🭊",  x + w.saturating_sub(1), y + h.saturating_sub(1), style);
+
     let style = Style::default().gray();
-    let title = format!(" {} ({})", self.state.name, self.state.voices.read().unwrap().len());
+    let voice = self.state.voices.read().unwrap().len();
+    let title = format!(" {} ({voice})", self.state.name);
     to.blit(&title, x+1, y, Some(style.white().bold().not_dim()));
+
     let mut width = title.len() + 2;
     let mut y1 = 1;
     let mut j = 0;
@@ -63,7 +71,7 @@ render!(|self: SamplerTui|render(|to|{
         .map(|(note, sample)|(Some(note), sample))
         .chain(self.state.unmapped.iter().map(|sample|(None, sample)))
     {
-        if y1 >= height {
+        if y1 >= h {
             break
         }
         let active = j == self.cursor.0;
@@ -73,8 +81,8 @@ render!(|self: SamplerTui|render(|to|{
         y1 = y1 + 1;
         j = j + 1;
     }
-    let height = ((2 + y1) as u16).min(height);
-    //Ok(Some([x, y, (width as u16).min(to.area().w()), height]))
+    let h = ((2 + y1) as u16).min(h);
+    //Ok(Some([x, y, (width as u16).min(to.area().w()), h]))
     Ok(())
 }));
 

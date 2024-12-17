@@ -61,43 +61,37 @@ impl<E: Engine, X: Render<E>, Y: Render<E>> Render<E> for Bsp<E, X, Y> {
         }))
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
+        let n = [0.into(), 0.into()].into();
+        let s = to.area().wh().into();
         Ok(match self {
             Self::Null(_) => {},
             Self::S(a, b) => {
-                let n   = [0.into(), 0.into()].into();
-                let s   = to.area().wh().into();
                 let s_a = a.min_size(s)?.unwrap_or(n);
-                let s_b = b.min_size(s)?.unwrap_or(n);
-                let s_y = s_a.h().into();
-                to.render_in(to.area().clip_h(s_y).into(), a)?;
-                to.render_in(to.area().push_y(s_y).shrink_y(s_y).into(), b)?;
+                //let s_b = b.min_size(s)?.unwrap_or(n);
+                let h = s_a.h().into();
+                to.render_in(to.area().clip_h(h).into(), a)?;
+                to.render_in(to.area().push_y(h).shrink_y(h).into(), b)?;
             },
             Self::E(a, b) => {
-                let n   = [0.into(), 0.into()].into();
-                let s   = to.area().wh().into();
                 let s_a = a.min_size(s)?.unwrap_or(n);
-                let s_b = b.min_size(s)?.unwrap_or(n);
-                let s_x = s_a.w().into();
-                to.render_in(to.area().clip_w(s_x).into(), a)?;
-                to.render_in(to.area().push_x(s_x).shrink_x(s_x).into(), b)?;
+                //let s_b = b.min_size(s)?.unwrap_or(n);
+                let w = s_a.w().into();
+                to.render_in(to.area().clip_w(w).into(), a)?;
+                to.render_in(to.area().push_x(w).shrink_x(w).into(), b)?;
             },
             Self::W(a, b) => {
-                let n   = [0.into(), 0.into()].into();
-                let s   = to.area().wh().into();
                 let s_a = a.min_size(s)?.unwrap_or(n);
-                let s_b = b.min_size(s)?.unwrap_or(n);
-                let s_x = (to.area().w() - s_a.w()).into();
-                to.render_in(to.area().push_x(s_x).into(), a)?;
-                to.render_in(to.area().shrink_x(s_x).into(), b)?;
+                //let s_b = b.min_size(s)?.unwrap_or(n);
+                let w = (to.area().w() - s_a.w()).into();
+                to.render_in(to.area().push_x(w).into(),   a)?;
+                to.render_in(to.area().shrink_x(w).into(), b)?;
             },
             Self::N(a, b) => {
-                let n   = [0.into(), 0.into()].into();
-                let s   = to.area().wh().into();
                 let s_a = a.min_size(s)?.unwrap_or(n);
-                let s_b = b.min_size(s)?.unwrap_or(n);
-                let s_y = (to.area().h() - s_a.h()).into();
-                to.render_in(to.area().push_y(s_y).into(), a)?;
-                to.render_in(to.area().shrink_y(s_y).into(), b)?;
+                //let s_b = b.min_size(s)?.unwrap_or(n);
+                let h = to.area().h() - s_a.h();
+                to.render_in(to.area().push_y(h).into(),   a)?;
+                to.render_in(to.area().shrink_y(h).into(), b)?;
             },
             _ => todo!()
         })
