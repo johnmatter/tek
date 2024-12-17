@@ -229,8 +229,8 @@ render!(|self: PhraseListView<'a>|{
                     }
                     add(&Tui::bg(color.base.rgb, Fill::w(col!([
                         Fill::w(lay!(|add|{
-                            add(&Fill::w(Tui::at_w(format!(" {i}"))))?;
-                            add(&Fill::w(Tui::at_e(Tui::pull_x(1, length.clone()))))
+                            add(&Fill::w(Align::w(format!(" {i}"))))?;
+                            add(&Fill::w(Align::e(Tui::pull_x(1, length.clone()))))
                         })),
                         Tui::bold(true, {
                             let mut row2 = format!(" {name}");
@@ -249,8 +249,8 @@ render!(|self: PhraseListView<'a>|{
                 }))?;
             })
         }))))?;
-        add(&Fill::w(Tui::at_nw(Tui::push_x(1, Tui::fg(title_color, upper_left.to_string())))))?;
-        add(&Fill::w(Tui::at_ne(Tui::pull_x(1, Tui::fg(title_color, upper_right.to_string())))))?;
+        add(&Fill::w(Align::nw(Tui::push_x(1, Tui::fg(title_color, upper_left.to_string())))))?;
+        add(&Fill::w(Align::ne(Tui::pull_x(1, Tui::fg(title_color, upper_right.to_string())))))?;
         add(&self.0.size)
     }))
 });

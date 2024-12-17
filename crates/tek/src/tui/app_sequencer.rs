@@ -140,7 +140,7 @@ render!(|self: SequencerTui|{
     let w            = self.size.w();
     let phrase_w     = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
     let pool_w       = if self.show_pool { phrase_w } else { 0 };
-    let pool         = Fill::h(Tui::at_e(PhraseListView(&self.phrases)));
+    let pool         = Fill::h(Align::e(PhraseListView(&self.phrases)));
     let with_pool    = move|x|Tui::split_w(false, pool_w, pool, x);
     let status       = SequencerStatusBar::from(self);
     let with_status  = |x|Tui::split_n(false, if self.status { 2 } else { 0 }, status, x);
@@ -244,7 +244,7 @@ render!(|self: SequencerStatusBar|Fixed::h(2, lay!([
             double(("q",   "enqueue"), ("e",   "edit"),    ),
         ]))
     },
-    Fill::wh(Tui::at_se({
+    Fill::wh(Align::se({
         Tui::fg_bg(TuiTheme::orange(), TuiTheme::g(25), row!([
             &self.cpu,
             &self.res,

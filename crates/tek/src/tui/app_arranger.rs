@@ -645,7 +645,7 @@ pub fn arranger_content_vertical (
     factor: usize
 ) -> impl Render<Tui> + use<'_> {
     lay!([
-        Tui::at_se(Fill::wh(Tui::pull_x(1, Tui::fg(TuiTheme::title_fg(view.arranger_focused()),
+        Align::se(Fill::wh(Tui::pull_x(1, Tui::fg(TuiTheme::title_fg(view.arranger_focused()),
             format!("{}x{}", view.size.w(), view.size.h()))
         ))),
         Tui::bg(view.color.rgb, lay!(![
