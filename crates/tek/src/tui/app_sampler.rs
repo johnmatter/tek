@@ -9,6 +9,7 @@ use symphonia::core::audio::SampleBuffer;
 use symphonia::default::get_codecs;
 
 pub enum SamplerCommand {
+    Import
 }
 
 impl TryFrom<&Arc<RwLock<JackClient>>> for SamplerTui {

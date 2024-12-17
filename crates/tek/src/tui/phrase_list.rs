@@ -99,14 +99,12 @@ command!(|self:PhrasesCommand, state:PhraseListModel|{
     }
 });
 
-input_to_command!(PhrasesCommand:<Tui>|state:PhraseListModel,input|{
-    Some(match state.phrases_mode() {
-        Some(PhraseListMode::Rename(..)) => Self::Rename(Rename::input_to_command(state, input)?),
-        Some(PhraseListMode::Length(..)) => Self::Length(Length::input_to_command(state, input)?),
-        Some(PhraseListMode::Import(..)) => Self::Import(Browse::input_to_command(state, input)?),
-        Some(PhraseListMode::Export(..)) => Self::Export(Browse::input_to_command(state, input)?),
-        _ => to_phrases_command(state, input)?
-    })
+input_to_command!(PhrasesCommand:<Tui>|state:PhraseListModel,input|match state.phrases_mode() {
+    Some(PhraseListMode::Rename(..)) => Self::Rename(Rename::input_to_command(state, input)?),
+    Some(PhraseListMode::Length(..)) => Self::Length(Length::input_to_command(state, input)?),
+    Some(PhraseListMode::Import(..)) => Self::Import(Browse::input_to_command(state, input)?),
+    Some(PhraseListMode::Export(..)) => Self::Export(Browse::input_to_command(state, input)?),
+    _ => to_phrases_command(state, input)?
 });
 
 fn to_phrases_command (state: &PhraseListModel, input: &TuiInput) -> Option<PhrasesCommand> {

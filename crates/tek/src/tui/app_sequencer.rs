@@ -55,7 +55,7 @@ pub enum SequencerCommand {
 }
 
 handle!(<Tui>|self:SequencerTui,input|SequencerCommand::execute_with_state(self, input));
-input_to_command!(SequencerCommand: <Tui>|state:SequencerTui,input|Some(match input.event() {
+input_to_command!(SequencerCommand: <Tui>|state:SequencerTui,input|match input.event() {
     // Transport: Play/pause
     key_pat!(Char(' ')) => Clock(if state.clock().is_stopped() {
         Play(None) } else { Pause(None) }),
@@ -95,7 +95,7 @@ input_to_command!(SequencerCommand: <Tui>|state:SequencerTui,input|Some(match in
     } else {
         return None
     }
-}));
+});
 command!(|self: SequencerCommand, state: SequencerTui|match self {
     Self::Phrases(cmd) => {
         let mut default = |cmd: PhrasesCommand|cmd.execute(&mut state.phrases).map(|x|x.map(Phrases));

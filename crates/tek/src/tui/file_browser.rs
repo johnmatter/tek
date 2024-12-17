@@ -139,7 +139,7 @@ command!(|self: FileBrowserCommand, state: PhraseListModel|{
 
 input_to_command!(FileBrowserCommand:<Tui>|state:PhraseListModel,from|{
     if let Some(PhraseListMode::Import(_index, browser)) = state.phrases_mode() {
-        Some(match from.event() {
+        match from.event() {
             key_pat!(Up)    => Select(
                 browser.index.overflowing_sub(1).0.min(browser.len().saturating_sub(1))
             ),
@@ -153,9 +153,9 @@ input_to_command!(FileBrowserCommand:<Tui>|state:PhraseListModel,from|{
             key_pat!(Backspace) => { todo!() },
             key_pat!(Esc)       => Self::Cancel,
             _ => return None
-        })
+        }
     } else if let Some(PhraseListMode::Export(_index, browser)) = state.phrases_mode() {
-        Some(match from.event() {
+        match from.event() {
             key_pat!(Up)    => Select(browser.index.overflowing_sub(1).0.min(browser.len())),
             key_pat!(Down)  => Select(browser.index.saturating_add(1) % browser.len()),
             key_pat!(Right) => Chdir(browser.cwd.clone()),
@@ -165,7 +165,7 @@ input_to_command!(FileBrowserCommand:<Tui>|state:PhraseListModel,from|{
             key_pat!(Backspace) => { todo!() },
             key_pat!(Esc)       => Self::Cancel,
             _ => return None
-        })
+        }
     } else {
         unreachable!()
     }
@@ -173,7 +173,7 @@ input_to_command!(FileBrowserCommand:<Tui>|state:PhraseListModel,from|{
 
 input_to_command!(PhraseLengthCommand:<Tui>|state:PhraseListModel,from|{
     if let Some(PhraseListMode::Length(_, length, _)) = state.phrases_mode() {
-        Some(match from.event() {
+        match from.event() {
             key_pat!(Up)    => Self::Inc,
             key_pat!(Down)  => Self::Dec,
             key_pat!(Right) => Self::Next,
@@ -181,7 +181,7 @@ input_to_command!(PhraseLengthCommand:<Tui>|state:PhraseListModel,from|{
             key_pat!(Enter) => Self::Set(*length),
             key_pat!(Esc)   => Self::Cancel,
             _ => return None
-        })
+        }
     } else {
         unreachable!()
     }

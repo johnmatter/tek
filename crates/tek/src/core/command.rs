@@ -14,7 +14,7 @@ use crate::*;
     ($Command:ty: <$Engine:ty>|$state:ident:$State:ty,$input:ident|$handler:expr) => {
         impl InputToCommand<$Engine, $State> for $Command {
             fn input_to_command ($state: &$State, $input: &<$Engine as Engine>::Input) -> Option<Self> {
-                $handler
+                Some($handler)
             }
         }
     }

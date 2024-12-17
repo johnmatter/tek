@@ -1,5 +1,6 @@
 use crate::*;
 use super::*;
+use KeyCode::Char;
 
 impl TryFrom<&Arc<RwLock<JackClient>>> for GrooveboxTui {
     type Error = Box<dyn std::error::Error>;
@@ -28,5 +29,9 @@ pub enum GrooveboxCommand {
 render!(|self:GrooveboxTui|Bsp::s(Tui::fixed_y(self.split, &self.sequencer), &self.sampler));
 audio!(|self:GrooveboxTui,_client,_process|Control::Continue);
 handle!(<Tui>|self:GrooveboxTui,input|GrooveboxCommand::execute_with_state(self, input));
+input_to_command!(GrooveboxCommand: <Tui>|state:GrooveboxTui,input|match input.event() {
+    // load sample
+    key_pat!(Char('l')) => GrooveboxCommand::Sampler(SamplerCommand::Import),
+    _ => GrooveboxCommand::Sequencer(SequencerCommand::input_to_command(&state.sequencer, input)?),
+});
 command!(|self:GrooveboxCommand,state:GrooveboxTui|todo!());
-input_to_command!(GrooveboxCommand: <Tui>|state:GrooveboxTui,input|todo!());
