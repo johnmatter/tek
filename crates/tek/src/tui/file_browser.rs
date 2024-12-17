@@ -95,100 +95,94 @@ pub enum FileBrowserCommand {
     Filter(String),
 }
 
-impl Command<PhraseListModel> for FileBrowserCommand {
-    fn execute (self, state: &mut PhraseListModel) -> Perhaps<Self> {
-        let mode = state.phrases_mode_mut();
-        match mode {
-            Some(Import(index, ref mut browser)) => match self {
-                Cancel => {
-                    *mode = None;
-                },
-                Chdir(cwd) => {
-                    *mode = Some(Import(*index, FileBrowser::new(Some(cwd))?));
-                },
-                Select(index) => {
-                    browser.index = index;
-                },
-                Confirm => {
-                    if browser.is_file() {
-                        let index = *index;
-                        let path  = browser.path();
-                        *mode = None;
-                        PhrasePoolCommand::Import(index, path).execute(state)?;
-                    } else if browser.is_dir() {
-                        *mode = Some(Import(*index, browser.chdir()?));
-                    }
-                },
-                _ => todo!(),
+command!(|self: FileBrowserCommand, state: PhraseListModel|{
+    let mode = state.phrases_mode_mut();
+    match mode {
+        Some(Import(index, ref mut browser)) => match self {
+            Cancel => {
+                *mode = None;
             },
-            Some(PhraseListMode::Export(index, ref mut browser)) => match self {
-                Cancel => {
-                    *mode = None;
-                },
-                Chdir(cwd) => {
-                    *mode = Some(PhraseListMode::Export(*index, FileBrowser::new(Some(cwd))?));
-                },
-                Select(index) => {
-                    browser.index = index;
-                },
-                _ => unreachable!()
+            Chdir(cwd) => {
+                *mode = Some(Import(*index, FileBrowser::new(Some(cwd))?));
             },
-            _ => unreachable!(),
-        };
-        Ok(None)
-    }
-}
+            Select(index) => {
+                browser.index = index;
+            },
+            Confirm => {
+                if browser.is_file() {
+                    let index = *index;
+                    let path  = browser.path();
+                    *mode = None;
+                    PhrasePoolCommand::Import(index, path).execute(state)?;
+                } else if browser.is_dir() {
+                    *mode = Some(Import(*index, browser.chdir()?));
+                }
+            },
+            _ => todo!(),
+        },
+        Some(PhraseListMode::Export(index, ref mut browser)) => match self {
+            Cancel => {
+                *mode = None;
+            },
+            Chdir(cwd) => {
+                *mode = Some(PhraseListMode::Export(*index, FileBrowser::new(Some(cwd))?));
+            },
+            Select(index) => {
+                browser.index = index;
+            },
+            _ => unreachable!()
+        },
+        _ => unreachable!(),
+    };
+    None
+});
 
-impl InputToCommand<Tui, PhraseListModel> for FileBrowserCommand {
-    fn input_to_command (state: &PhraseListModel, from: &TuiInput) -> Option<Self> {
-        if let Some(PhraseListMode::Import(_index, browser)) = state.phrases_mode() {
-            Some(match from.event() {
-                key_pat!(Up)    => Select(
-                    browser.index.overflowing_sub(1).0.min(browser.len().saturating_sub(1))
-                ),
-                key_pat!(Down)  => Select(
-                    browser.index.saturating_add(1) % browser.len()
-                ),
-                key_pat!(Right) => Chdir(browser.cwd.clone()),
-                key_pat!(Left)  => Chdir(browser.cwd.clone()),
-                key_pat!(Enter) => Confirm,
-                key_pat!(Char(_))   => { todo!() },
-                key_pat!(Backspace) => { todo!() },
-                key_pat!(Esc)       => Self::Cancel,
-                _ => return None
-            })
-        } else if let Some(PhraseListMode::Export(_index, browser)) = state.phrases_mode() {
-            Some(match from.event() {
-                key_pat!(Up)    => Select(browser.index.overflowing_sub(1).0.min(browser.len())),
-                key_pat!(Down)  => Select(browser.index.saturating_add(1) % browser.len()),
-                key_pat!(Right) => Chdir(browser.cwd.clone()),
-                key_pat!(Left)  => Chdir(browser.cwd.clone()),
-                key_pat!(Enter) => Confirm,
-                key_pat!(Char(_))   => { todo!() },
-                key_pat!(Backspace) => { todo!() },
-                key_pat!(Esc)       => Self::Cancel,
-                _ => return None
-            })
-        } else {
-            unreachable!()
-        }
+input_to_command!(FileBrowserCommand:<Tui>|state:PhraseListModel,from|{
+    if let Some(PhraseListMode::Import(_index, browser)) = state.phrases_mode() {
+        Some(match from.event() {
+            key_pat!(Up)    => Select(
+                browser.index.overflowing_sub(1).0.min(browser.len().saturating_sub(1))
+            ),
+            key_pat!(Down)  => Select(
+                browser.index.saturating_add(1) % browser.len()
+            ),
+            key_pat!(Right) => Chdir(browser.cwd.clone()),
+            key_pat!(Left)  => Chdir(browser.cwd.clone()),
+            key_pat!(Enter) => Confirm,
+            key_pat!(Char(_))   => { todo!() },
+            key_pat!(Backspace) => { todo!() },
+            key_pat!(Esc)       => Self::Cancel,
+            _ => return None
+        })
+    } else if let Some(PhraseListMode::Export(_index, browser)) = state.phrases_mode() {
+        Some(match from.event() {
+            key_pat!(Up)    => Select(browser.index.overflowing_sub(1).0.min(browser.len())),
+            key_pat!(Down)  => Select(browser.index.saturating_add(1) % browser.len()),
+            key_pat!(Right) => Chdir(browser.cwd.clone()),
+            key_pat!(Left)  => Chdir(browser.cwd.clone()),
+            key_pat!(Enter) => Confirm,
+            key_pat!(Char(_))   => { todo!() },
+            key_pat!(Backspace) => { todo!() },
+            key_pat!(Esc)       => Self::Cancel,
+            _ => return None
+        })
+    } else {
+        unreachable!()
     }
-}
+});
 
-impl InputToCommand<Tui, PhraseListModel> for PhraseLengthCommand {
-    fn input_to_command (state: &PhraseListModel, from: &TuiInput) -> Option<Self> {
-        if let Some(PhraseListMode::Length(_, length, _)) = state.phrases_mode() {
-            Some(match from.event() {
-                key_pat!(Up)    => Self::Inc,
-                key_pat!(Down)  => Self::Dec,
-                key_pat!(Right) => Self::Next,
-                key_pat!(Left)  => Self::Prev,
-                key_pat!(Enter) => Self::Set(*length),
-                key_pat!(Esc)   => Self::Cancel,
-                _ => return None
-            })
-        } else {
-            unreachable!()
-        }
+input_to_command!(PhraseLengthCommand:<Tui>|state:PhraseListModel,from|{
+    if let Some(PhraseListMode::Length(_, length, _)) = state.phrases_mode() {
+        Some(match from.event() {
+            key_pat!(Up)    => Self::Inc,
+            key_pat!(Down)  => Self::Dec,
+            key_pat!(Right) => Self::Next,
+            key_pat!(Left)  => Self::Prev,
+            key_pat!(Enter) => Self::Set(*length),
+            key_pat!(Esc)   => Self::Cancel,
+            _ => return None
+        })
+    } else {
+        unreachable!()
     }
-}
+});

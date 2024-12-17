@@ -218,23 +218,16 @@ pub enum TransportCommand {
     Clock(ClockCommand),
 }
 
-impl Command<TransportTui> for TransportCommand {
-    fn execute (self, state: &mut TransportTui) -> Perhaps<Self> {
-        Ok(match self {
-            Self::Focus(cmd) => cmd.execute(state)?.map(Self::Focus),
-            Self::Clock(cmd) => cmd.execute(state)?.map(Self::Clock),
-        })
-    }
-}
+command!(|self:TransportCommand,state:TransportTui|match self {
+    //Self::Focus(cmd) => cmd.execute(state)?.map(Self::Focus),
+    Self::Clock(cmd) => cmd.execute(state)?.map(Self::Clock),
+    _ => unreachable!(),
+});
 
-impl Command<TransportTui> for FocusCommand<TransportFocus> {
-    fn execute (self, state: &mut TransportTui) -> Perhaps<FocusCommand<TransportFocus>> {
-        if let FocusCommand::Set(to) = self {
-            state.set_focused(to);
-        }
-        Ok(None)
-    }
-}
+//command!(|self:TransportFocus,state:TransportTui|{
+    //if let FocusCommand::Set(to) = self { state.set_focused(to); }
+    //Ok(None)
+//});
 
 impl InputToCommand<Tui, TransportTui> for TransportCommand {
     fn input_to_command (state: &TransportTui, input: &TuiInput) -> Option<Self> {
@@ -262,34 +255,10 @@ where
             Pause(Some(0))
         }),
         _ => match state.transport_focused().unwrap() {
-            TransportFocus::Bpm => match input.event() {
-                key_pat!(Char(',')) => Clock(SetBpm(state.clock().bpm().get() - 1.0)),
-                key_pat!(Char('.')) => Clock(SetBpm(state.clock().bpm().get() + 1.0)),
-                key_pat!(Char('<')) => Clock(SetBpm(state.clock().bpm().get() - 0.001)),
-                key_pat!(Char('>')) => Clock(SetBpm(state.clock().bpm().get() + 0.001)),
-                _ => return None,
-            },
-            TransportFocus::Quant => match input.event() {
-                key_pat!(Char(',')) => Clock(SetQuant(state.clock().quant.prev())),
-                key_pat!(Char('.')) => Clock(SetQuant(state.clock().quant.next())),
-                key_pat!(Char('<')) => Clock(SetQuant(state.clock().quant.prev())),
-                key_pat!(Char('>')) => Clock(SetQuant(state.clock().quant.next())),
-                _ => return None,
-            },
-            TransportFocus::Sync => match input.event() {
-                key_pat!(Char(',')) => Clock(SetSync(state.clock().sync.prev())),
-                key_pat!(Char('.')) => Clock(SetSync(state.clock().sync.next())),
-                key_pat!(Char('<')) => Clock(SetSync(state.clock().sync.prev())),
-                key_pat!(Char('>')) => Clock(SetSync(state.clock().sync.next())),
-                _ => return None,
-            },
-            TransportFocus::Clock => match input.event() {
-                key_pat!(Char(',')) => todo!("transport seek bar"),
-                key_pat!(Char('.')) => todo!("transport seek bar"),
-                key_pat!(Char('<')) => todo!("transport seek beat"),
-                key_pat!(Char('>')) => todo!("transport seek beat"),
-                _ => return None,
-            },
+            TransportFocus::Bpm   => to_bpm_command(input,   state.clock().bpm().get())?,
+            TransportFocus::Quant => to_quant_command(input, &state.clock().quant)?,
+            TransportFocus::Sync  => to_sync_command(input,  &state.clock().sync)?,
+            TransportFocus::Clock => to_seek_command(input)?,
             TransportFocus::PlayPause => match input.event() {
                 key_pat!(Enter) => Clock(
                     if state.clock().is_stopped() {
@@ -308,5 +277,45 @@ where
                 _ => return None,
             },
         }
+    })
+}
+
+fn to_bpm_command (input: &TuiInput, bpm: f64) -> Option<TransportCommand> {
+    Some(match input.event() {
+        key_pat!(Char(',')) => Clock(SetBpm(bpm - 1.0)),
+        key_pat!(Char('.')) => Clock(SetBpm(bpm + 1.0)),
+        key_pat!(Char('<')) => Clock(SetBpm(bpm - 0.001)),
+        key_pat!(Char('>')) => Clock(SetBpm(bpm + 0.001)),
+        _ => return None,
+    })
+}
+
+fn to_quant_command (input: &TuiInput, quant: &Quantize) -> Option<TransportCommand> {
+    Some(match input.event() {
+        key_pat!(Char(',')) => Clock(SetQuant(quant.prev())),
+        key_pat!(Char('.')) => Clock(SetQuant(quant.next())),
+        key_pat!(Char('<')) => Clock(SetQuant(quant.prev())),
+        key_pat!(Char('>')) => Clock(SetQuant(quant.next())),
+        _ => return None,
+    })
+}
+
+fn to_sync_command (input: &TuiInput, sync: &LaunchSync) -> Option<TransportCommand> {
+    Some(match input.event() {
+        key_pat!(Char(',')) => Clock(SetSync(sync.prev())),
+        key_pat!(Char('.')) => Clock(SetSync(sync.next())),
+        key_pat!(Char('<')) => Clock(SetSync(sync.prev())),
+        key_pat!(Char('>')) => Clock(SetSync(sync.next())),
+        _ => return None,
+    })
+}
+
+fn to_seek_command (input: &TuiInput) -> Option<TransportCommand> {
+    Some(match input.event() {
+        key_pat!(Char(',')) => todo!("transport seek bar"),
+        key_pat!(Char('.')) => todo!("transport seek bar"),
+        key_pat!(Char('<')) => todo!("transport seek beat"),
+        key_pat!(Char('>')) => todo!("transport seek beat"),
+        _ => return None,
     })
 }
