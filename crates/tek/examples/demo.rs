@@ -1,5 +1,4 @@
-use tek_core::*;
-use tek_core::jack::*;
+use tek::*;
 
 fn main () -> Usually<()> {
     Tui::run(Arc::new(RwLock::new(Demo::new())))?;

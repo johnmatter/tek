@@ -1,10 +1,21 @@
 use crate::*;
 
-mod tui_input;  pub(crate) use tui_input::*;
-mod tui_style;  pub(crate) use tui_style::*;
-mod tui_theme;  pub(crate) use tui_theme::*;
-mod tui_output; pub(crate) use tui_output::*;
-mod tui_border; pub(crate) use tui_border::*;
+mod tui_input;
+pub(crate) use tui_input::*;
+pub use tui_input::TuiInput;
+
+mod tui_output;
+pub(crate) use tui_output::*;
+pub use tui_output::TuiOutput;
+
+////////////////////////////////////////////////////////
+
+mod tui_style;
+pub(crate) use tui_style::*;
+mod tui_theme;
+pub(crate) use tui_theme::*;
+mod tui_border;
+pub(crate) use tui_border::*;
 
 ////////////////////////////////////////////////////////
 
