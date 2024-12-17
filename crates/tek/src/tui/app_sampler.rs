@@ -11,6 +11,16 @@ use symphonia::default::get_codecs;
 pub enum SamplerCommand {
     Import
 }
+input_to_command!(SamplerCommand: <Tui>|state:SamplerTui,input|match input.event() {
+    _ => return None
+});
+command!(|self:SamplerCommand,state:SamplerTui|match self {
+    SamplerCommand::Import => {
+        None
+    },
+    _ => todo!()
+});
+
 
 impl TryFrom<&Arc<RwLock<JackClient>>> for SamplerTui {
     type Error = Box<dyn std::error::Error>;

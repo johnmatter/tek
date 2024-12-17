@@ -126,7 +126,7 @@ render!(|self: TransportView|{
 pub struct PlayPause(pub bool);
 render!(|self: PlayPause|Tui::bg(
     if self.0{Color::Rgb(0,128,0)}else{Color::Rgb(128,64,0)},
-    Tui::fixed_x(5, col!(|add|if self.0 {
+    Fixed::w(5, col!(|add|if self.0 {
         add(&Tui::fg(Color::Rgb(0, 255, 0), col!([
             " 🭍🭑🬽 ",
             " 🭞🭜🭘 ",

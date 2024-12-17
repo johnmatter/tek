@@ -245,12 +245,12 @@ render!(|self:PhraseEditStatus<'a>|row!(|add|{
         &y
     ]);
     add(&Tui::fill_x(Tui::fg_bg(fg, bg, row!(|add|{
-        add(&Tui::fixed_xy(26, 3, col!(![
+        add(&Fixed::wh(26, 3, col!(![
             field("   Edit", format!("{name}")),
             field(" Length", format!("{length}")),
             field("   Loop", format!("{looped}")),
         ])))?;
-        add(&Tui::fixed_xy(25, 3, col!(![
+        add(&Fixed::wh(25, 3, col!(![
             field(" Time", format!("{}",
                 self.0.time_point())),
             field(" View", format!("{}-{} ({}*{})",
@@ -259,7 +259,7 @@ render!(|self:PhraseEditStatus<'a>|row!(|add|{
                 self.0.time_axis(),
                 self.0.time_zoom()))
         ])))?;
-        add(&Tui::fixed_xy(25, 3, col!(![
+        add(&Fixed::wh(25, 3, col!(![
             field(" Note", format!("{:4} ({:3}) {:4}",
                 to_note_name(self.0.note_point()),
                 self.0.note_point(),
@@ -269,7 +269,7 @@ render!(|self:PhraseEditStatus<'a>|row!(|add|{
                 to_note_name(self.0.note_hi()),
                 self.0.note_axis()))
         ])))?;
-        add(&Tui::fixed_xy(16, 3, col!(![
+        add(&Fixed::wh(16, 3, col!(![
             row!(!["TimeLock ", Tui::bold(true, format!("{}", self.0.time_lock()))])])))?;
         Ok(())
     }))))

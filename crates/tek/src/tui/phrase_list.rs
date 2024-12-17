@@ -263,7 +263,7 @@ pub struct PhraseSelector {
 }
 
 // TODO: Display phrases always in order of appearance
-render!(|self: PhraseSelector|Tui::fixed_xy(24, 1, row!([
+render!(|self: PhraseSelector|Fixed::wh(24, 1, row!([
     Tui::fg(self.color.lightest.rgb, Tui::bold(true, &self.title)),
     Tui::fg_bg(self.color.lighter.rgb, self.color.base.rgb, row!([
         format!("{:8}", &self.name[0..8.min(self.name.len())]),

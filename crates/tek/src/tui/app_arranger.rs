@@ -80,7 +80,7 @@ render!(|self: ArrangerTui|{
         add(&self.size)
     })));
     with_transport(col!([
-        Tui::fixed_y(self.splits[0], lay!([
+        Fixed::h(self.splits[0], lay!([
             arranger(),
             Tui::push_x(1, Tui::fg(
                 TuiTheme::title_fg(arranger_focused),
@@ -877,16 +877,16 @@ impl<'a> From<(&'a ArrangerTui, usize)> for ArrangerVerticalContent<'a> {
         }
     }
 }
-render!(|self: ArrangerVerticalContent<'a>|Tui::fixed_y(
+render!(|self: ArrangerVerticalContent<'a>|Fixed::h(
     (self.size.h() as u16).saturating_sub(self.header_h),
     col!((scene, pulses) in self.scenes.iter().zip(self.rows.iter().map(|row|row.0)) => {
         let height = 1.max((pulses / PPQ) as u16);
         let playing = scene.is_playing(self.tracks);
-        Tui::fixed_y(height, row!([
+        Fixed::h(height, row!([
             if playing { "▶ " } else { "  " },
             Tui::bold(true, scene.name.read().unwrap().as_str()),
             row!((track, w) in self.cols.iter().map(|col|col.0).enumerate() => {
-                Tui::fixed_xy(w as u16, height, Layers::new(move |add|{
+                Fixed::wh(w as u16, height, Layers::new(move |add|{
                     let mut bg = TuiTheme::border_bg();
                     match (self.tracks.get(track), scene.clips.get(track)) {
                         (Some(track), Some(Some(phrase))) => {
@@ -900,7 +900,7 @@ render!(|self: ArrangerVerticalContent<'a>|Tui::fixed_y(
                                     bg = color.light.rgb
                                 }
                             };
-                            add(&Tui::fixed_x(w as u16, Tui::push_x(1, &name.as_str()[0..max_w])))?;
+                            add(&Fixed::w(w as u16, Tui::push_x(1, &name.as_str()[0..max_w])))?;
                         },
                         _ => {}
                     };

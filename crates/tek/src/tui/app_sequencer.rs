@@ -148,8 +148,8 @@ render!(|self: SequencerTui|{
     let with_size    = |x|lay!([self.size, x]);
     let editor       = with_editbar(with_pool(Tui::fill_xy(&self.editor)));
     let color        = self.player.play_phrase().as_ref().map(|(_,p)|p.as_ref().map(|p|p.read().unwrap().color)).flatten().clone();
-    let play         = Tui::fixed_xy(5, 2, PlayPause(self.clock.is_rolling()));
-    let transport    = Tui::fixed_y(2, TransportView::from((self, color, true)));
+    let play         = Fixed::wh(5, 2, PlayPause(self.clock.is_rolling()));
+    let transport    = Fixed::h(2, TransportView::from((self, color, true)));
     let toolbar      = row!([play, col!([
         PhraseSelector::play_phrase(&self.player),
         PhraseSelector::next_phrase(&self.player),
@@ -225,7 +225,7 @@ impl From<&SequencerTui> for SequencerStatusBar {
     }
 }
 
-render!(|self: SequencerStatusBar|Tui::fixed_y(2, lay!([
+render!(|self: SequencerStatusBar|Fixed::h(2, lay!([
     {
         let single = |binding, command|row!([" ", col!([
             Tui::fg(TuiTheme::yellow(), binding),

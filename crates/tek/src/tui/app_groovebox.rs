@@ -26,7 +26,10 @@ pub enum GrooveboxCommand {
     Sampler(SamplerCommand),
 }
 
-render!(|self:GrooveboxTui|Bsp::s(Tui::fixed_y(self.split, &self.sequencer), &self.sampler));
+render!(|self:GrooveboxTui|Bsp::n(
+    Fixed::h(2, SequencerStatusBar::from(&self.sequencer)),
+    Bsp::s(Fixed::h(self.split, &self.sequencer), &self.sampler),
+));
 audio!(|self:GrooveboxTui,_client,_process|Control::Continue);
 handle!(<Tui>|self:GrooveboxTui,input|GrooveboxCommand::execute_with_state(self, input));
 input_to_command!(GrooveboxCommand: <Tui>|state:GrooveboxTui,input|match input.event() {
@@ -34,4 +37,9 @@ input_to_command!(GrooveboxCommand: <Tui>|state:GrooveboxTui,input|match input.e
     key_pat!(Char('l')) => GrooveboxCommand::Sampler(SamplerCommand::Import),
     _ => GrooveboxCommand::Sequencer(SequencerCommand::input_to_command(&state.sequencer, input)?),
 });
-command!(|self:GrooveboxCommand,state:GrooveboxTui|todo!());
+command!(|self:GrooveboxCommand,state:GrooveboxTui|match self {
+    GrooveboxCommand::Sequencer(command) =>
+        command.execute(&mut state.sequencer)?.map(GrooveboxCommand::Sequencer),
+    GrooveboxCommand::Sampler(command) =>
+        command.execute(&mut state.sampler)?.map(GrooveboxCommand::Sampler),
+});

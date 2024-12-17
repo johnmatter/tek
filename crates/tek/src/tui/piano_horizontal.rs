@@ -68,12 +68,12 @@ render!(|self: PianoHorizontal|{
     let keys_width = 5;
     Tui::fill_xy(Tui::bg(color.darker.rgb,
         Bsp::s(
-            Tui::fixed_y(1, Bsp::e(
-                Tui::fixed_x(keys_width, ""),
+            Fixed::h(1, Bsp::e(
+                Fixed::w(keys_width, ""),
                 Tui::fill_x(timeline()),
             )),
             Bsp::e(
-                Tui::fixed_x(keys_width, keys()),
+                Fixed::w(keys_width, keys()),
                 Tui::fill_xy(lay!([&self.size, Tui::fill_xy(lay!([
                     Tui::fill_xy(notes()),
                     Tui::fill_xy(cursor()),

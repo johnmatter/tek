@@ -1,21 +1,7 @@
 use crate::*;
 
-impl<E: Engine> LayoutFixed<E> for E {}
-
-pub trait LayoutFixed<E: Engine> {
-    fn fixed_x <W: Render<E>> (x: E::Unit, w: W) -> Fixed<E, W> {
-        Fixed::X(x, w)
-    }
-    fn fixed_y <W: Render<E>> (y: E::Unit, w: W) -> Fixed<E, W> {
-        Fixed::Y(y, w)
-    }
-    fn fixed_xy <W: Render<E>> (x: E::Unit, y: E::Unit, w: W) -> Fixed<E, W> {
-        Fixed::XY(x, y, w)
-    }
-}
-
 /// Enforce fixed size of drawing area
-pub enum Fixed<E: Engine, T> {
+pub enum Fixed<E: Engine, T: Render<E>> {
     _Unused(PhantomData<E>),
     /// Enforce fixed width
     X(E::Unit, T),
@@ -25,7 +11,7 @@ pub enum Fixed<E: Engine, T> {
     XY(E::Unit, E::Unit, T),
 }
 
-impl<E: Engine, T> Fixed<E, T> {
+impl<E: Engine, T: Render<E>> Fixed<E, T> {
     pub fn inner (&self) -> &T {
         match self {
             Self::X(_, i) => i,
@@ -34,7 +20,17 @@ impl<E: Engine, T> Fixed<E, T> {
             _ => unreachable!(),
         }
     }
+    pub fn w (x: E::Unit, w: T) -> Fixed<E, T> {
+        Self::X(x, w)
+    }
+    pub fn h (y: E::Unit, w: T) -> Fixed<E, T> {
+        Self::Y(y, w)
+    }
+    pub fn wh (x: E::Unit, y: E::Unit, w: T) -> Fixed<E, T> {
+        Self::XY(x, y, w)
+    }
 }
+
 impl<E: Engine, T: Render<E>> Render<E> for Fixed<E, T> {
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         Ok(match self {
