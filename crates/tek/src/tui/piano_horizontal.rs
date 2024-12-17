@@ -239,10 +239,11 @@ impl PianoHorizontal {
         for (x, time_start) in (0..phrase.length).step_by(zoom).enumerate() {
 
             for (y, note) in (0..127).rev().enumerate() {
-                let cell = buf.get_mut(x, note).unwrap();
-                if notes_on[note] {
-                    cell.set_char('▂');
-                    cell.set_style(style);
+                if let Some(cell) = buf.get_mut(x, note) {
+                    if notes_on[note] {
+                        cell.set_char('▂');
+                        cell.set_style(style);
+                    }
                 }
             }
 

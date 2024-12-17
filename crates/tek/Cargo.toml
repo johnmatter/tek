@@ -40,6 +40,10 @@ name = "tek_sequencer"
 path = "src/cli/cli_sequencer.rs"
 
 [[bin]]
+name = "tek_groovebox"
+path = "src/cli/cli_groovebox.rs"
+
+[[bin]]
 name = "tek_transport"
 path = "src/cli/cli_transport.rs"
 

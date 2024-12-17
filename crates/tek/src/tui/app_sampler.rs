@@ -221,42 +221,40 @@ fn read_sample_data (_: &str) -> Usually<(usize, Vec<Vec<f32>>)> {
     todo!();
 }
 
-impl Handle<Tui> for SamplerTui {
-    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        let cursor   = &mut self.cursor;
-        let unmapped = &mut self.state.unmapped;
-        let mapped   = &self.state.mapped;
-        let voices   = &self.state.voices;
-        match from.event() {
-            key_pat!(KeyCode::Up) => cursor.0 = if cursor.0 == 0 {
-                mapped.len() + unmapped.len() - 1
-            } else {
-                cursor.0 - 1
-            },
-            key_pat!(KeyCode::Down) => {
-                cursor.0 = (cursor.0 + 1) % (mapped.len() + unmapped.len());
-            },
-            key_pat!(KeyCode::Char('p')) => if let Some(sample) = self.sample() {
-                voices.write().unwrap().push(Sample::play(sample, 0, &100.into()));
-            },
-            key_pat!(KeyCode::Char('a')) => {
-                let sample = Arc::new(RwLock::new(Sample::new("", 0, 0, vec![])));
-                *self.modal.lock().unwrap() = Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
-                unmapped.push(sample);
-            },
-            key_pat!(KeyCode::Char('r')) => if let Some(sample) = self.sample() {
-                *self.modal.lock().unwrap() = Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
-            },
-            key_pat!(KeyCode::Enter) => if let Some(sample) = self.sample() {
-                self.editing = Some(sample.clone());
-            },
-            _ => {
-                return Ok(None)
-            }
+handle!(<Tui>|self:SamplerTui,from|{
+    let cursor   = &mut self.cursor;
+    let unmapped = &mut self.state.unmapped;
+    let mapped   = &self.state.mapped;
+    let voices   = &self.state.voices;
+    match from.event() {
+        key_pat!(KeyCode::Up) => cursor.0 = if cursor.0 == 0 {
+            mapped.len() + unmapped.len() - 1
+        } else {
+            cursor.0 - 1
+        },
+        key_pat!(KeyCode::Down) => {
+            cursor.0 = (cursor.0 + 1) % (mapped.len() + unmapped.len());
+        },
+        key_pat!(KeyCode::Char('p')) => if let Some(sample) = self.sample() {
+            voices.write().unwrap().push(Sample::play(sample, 0, &100.into()));
+        },
+        key_pat!(KeyCode::Char('a')) => {
+            let sample = Arc::new(RwLock::new(Sample::new("", 0, 0, vec![])));
+            *self.modal.lock().unwrap() = Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
+            unmapped.push(sample);
+        },
+        key_pat!(KeyCode::Char('r')) => if let Some(sample) = self.sample() {
+            *self.modal.lock().unwrap() = Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
+        },
+        key_pat!(KeyCode::Enter) => if let Some(sample) = self.sample() {
+            self.editing = Some(sample.clone());
+        },
+        _ => {
+            return Ok(None)
         }
-        Ok(Some(true))
     }
-}
+    Ok(Some(true))
+});
 
 fn scan (dir: &PathBuf) -> Usually<(Vec<OsString>, Vec<OsString>)> {
     let (mut subdirs, mut files) = std::fs::read_dir(dir)?

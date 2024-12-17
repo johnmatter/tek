@@ -56,9 +56,94 @@ pub struct ArrangerTui {
     pub perf:       PerfModel,
 }
 
-impl Handle<Tui> for ArrangerTui {
-    fn handle (&mut self, i: &TuiInput) -> Perhaps<bool> {
-        ArrangerCommand::execute_with_state(self, i)
+has_clock!(|self:ArrangerTui|&self.clock);
+has_phrases!(|self:ArrangerTui|self.phrases.phrases);
+has_editor!(|self:ArrangerTui|self.editor);
+handle!(<Tui>|self: ArrangerTui, input|ArrangerCommand::execute_with_state(self, input));
+render!(|self: ArrangerTui|{
+    let arranger_focused = self.arranger_focused();
+    let transport_focused = if let ArrangerFocus::Transport(_) = self.focus.inner() {
+        true
+    } else {
+        false
+    };
+    let transport = TransportView::from((self, None, transport_focused));
+    let with_transport = move|x|col!([transport, x]);
+    let border = Lozenge(Style::default()
+        .bg(TuiTheme::border_bg())
+        .fg(TuiTheme::border_fg(arranger_focused)));
+    let arranger = move||border.wrap(Tui::grow_y(1, lay!(|add|{
+        match self.mode {
+            ArrangerMode::Horizontal => add(&arranger_content_horizontal(self))?,
+            ArrangerMode::Vertical(factor) => add(&arranger_content_vertical(self, factor))?
+        };
+        add(&self.size)
+    })));
+    with_transport(col!([
+        Tui::fixed_y(self.splits[0], lay!([
+            arranger(),
+            Tui::push_x(1, Tui::fg(
+                TuiTheme::title_fg(arranger_focused),
+                format!("[{}] Arranger", if self.entered {
+                    "■"
+                } else {
+                    " "
+                })
+            ))
+        ])),
+        Split::right(false, self.splits[1], PhraseListView(&self.phrases), &self.editor),
+    ]))
+});
+audio!(|self: ArrangerTui, client, scope|{
+    // Start profiling cycle
+    let t0 = self.perf.get_t0();
+    // Update transport clock
+    if ClockAudio(self).process(client, scope) == Control::Quit {
+        return Control::Quit
+    }
+    // Update MIDI sequencers
+    let tracks   = &mut self.tracks;
+    let note_buf = &mut self.note_buf;
+    let midi_buf = &mut self.midi_buf;
+    if TracksAudio(tracks, note_buf, midi_buf, Default::default())
+        .process(client, scope) == Control::Quit {
+            return Control::Quit
+        }
+    // FIXME: one of these per playing track
+    //self.now.set(0.);
+    //if let ArrangerSelection::Clip(t, s) = self.selected {
+        //let phrase = self.scenes().get(s).map(|scene|scene.clips.get(t));
+        //if let Some(Some(Some(phrase))) = phrase {
+            //if let Some(track) = self.tracks().get(t) {
+                //if let Some((ref started_at, Some(ref playing))) = track.player.play_phrase {
+                    //let phrase = phrase.read().unwrap();
+                    //if *playing.read().unwrap() == *phrase {
+                        //let pulse = self.current().pulse.get();
+                        //let start = started_at.pulse.get();
+                        //let now   = (pulse - start) % phrase.length as f64;
+                        //self.now.set(now);
+                    //}
+                //}
+            //}
+        //}
+    //}
+    // End profiling cycle
+    self.perf.update(t0, scope);
+    return Control::Continue
+});
+
+impl HasPhraseList for ArrangerTui {
+    fn phrases_focused (&self) -> bool {
+        self.focused() == ArrangerFocus::Phrases
+    }
+    fn phrases_entered (&self) -> bool {
+        self.entered() && self.phrases_focused()
+    }
+    fn phrases_mode (&self) -> &Option<PhraseListMode> {
+        &self.phrases.mode
+    }
+    fn phrase_index (&self) -> usize {
+        self.phrases.phrase.load(Ordering::Relaxed)
     }
 }
 
@@ -320,97 +405,8 @@ impl TransportControl<ArrangerFocus> for ArrangerTui {
         }
     }
 }
-has_clock!(|self:ArrangerTui|&self.clock);
 has_clock!(|self:ArrangerTrack|self.player.clock());
-has_phrases!(|self:ArrangerTui|self.phrases.phrases);
-has_editor!(|self:ArrangerTui|self.editor);
 has_player!(|self:ArrangerTrack|self.player);
-render!(|self: ArrangerTui|{
-    let arranger_focused = self.arranger_focused();
-    let transport_focused = if let ArrangerFocus::Transport(_) = self.focus.inner() {
-        true
-    } else {
-        false
-    };
-    let transport = TransportView::from((self, None, transport_focused));
-    let with_transport = move|x|col!([transport, x]);
-    let border = Lozenge(Style::default()
-        .bg(TuiTheme::border_bg())
-        .fg(TuiTheme::border_fg(arranger_focused)));
-    let arranger = move||border.wrap(Tui::grow_y(1, lay!(|add|{
-        match self.mode {
-            ArrangerMode::Horizontal => add(&arranger_content_horizontal(self))?,
-            ArrangerMode::Vertical(factor) => add(&arranger_content_vertical(self, factor))?
-        };
-        add(&self.size)
-    })));
-    with_transport(col!([
-        Tui::fixed_y(self.splits[0], lay!([
-            arranger(),
-            Tui::push_x(1, Tui::fg(
-                TuiTheme::title_fg(arranger_focused),
-                format!("[{}] Arranger", if self.entered {
-                    "■"
-                } else {
-                    " "
-                })
-            ))
-        ])),
-        Split::right(false, self.splits[1], PhraseListView(&self.phrases), &self.editor),
-    ]))
-});
-audio!(|self: ArrangerTui, client, scope|{
-    // Start profiling cycle
-    let t0 = self.perf.get_t0();
-    // Update transport clock
-    if ClockAudio(self).process(client, scope) == Control::Quit {
-        return Control::Quit
-    }
-    // Update MIDI sequencers
-    let tracks   = &mut self.tracks;
-    let note_buf = &mut self.note_buf;
-    let midi_buf = &mut self.midi_buf;
-    if TracksAudio(tracks, note_buf, midi_buf, Default::default())
-        .process(client, scope) == Control::Quit {
-            return Control::Quit
-        }
-    // FIXME: one of these per playing track
-    //self.now.set(0.);
-    //if let ArrangerSelection::Clip(t, s) = self.selected {
-        //let phrase = self.scenes().get(s).map(|scene|scene.clips.get(t));
-        //if let Some(Some(Some(phrase))) = phrase {
-            //if let Some(track) = self.tracks().get(t) {
-                //if let Some((ref started_at, Some(ref playing))) = track.player.play_phrase {
-                    //let phrase = phrase.read().unwrap();
-                    //if *playing.read().unwrap() == *phrase {
-                        //let pulse = self.current().pulse.get();
-                        //let start = started_at.pulse.get();
-                        //let now   = (pulse - start) % phrase.length as f64;
-                        //self.now.set(now);
-                    //}
-                //}
-            //}
-        //}
-    //}
-    // End profiling cycle
-    self.perf.update(t0, scope);
-    return Control::Continue
-});
-
-impl HasPhraseList for ArrangerTui {
-    fn phrases_focused (&self) -> bool {
-        self.focused() == ArrangerFocus::Phrases
-    }
-    fn phrases_entered (&self) -> bool {
-        self.entered() && self.phrases_focused()
-    }
-    fn phrases_mode (&self) -> &Option<PhraseListMode> {
-        &self.phrases.mode
-    }
-    fn phrase_index (&self) -> usize {
-        self.phrases.phrase.load(Ordering::Relaxed)
-    }
-}
 
 /// Sections in the arranger app that may be focused
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]

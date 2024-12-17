@@ -144,24 +144,11 @@ impl InputToCommand<Tui, SequencerTui> for SequencerCommand {
     }
 }
 
-audio!(|self:SequencerTui, client, scope|{
-    // Start profiling cycle
-    let t0 = self.perf.get_t0();
-    // Update transport clock
-    if Control::Quit == ClockAudio(self).process(client, scope) {
-        return Control::Quit
-    }
-    // Update MIDI sequencer
-    if Control::Quit == PlayerAudio(
-        &mut self.player, &mut self.note_buf, &mut self.midi_buf
-    ).process(client, scope) {
-        return Control::Quit
-    }
-    // End profiling cycle
-    self.perf.update(t0, scope);
-    Control::Continue
-});
-
+has_size!(<Tui>|self:SequencerTui|&self.size);
+has_clock!(|self:SequencerTui|&self.clock);
+has_phrases!(|self:SequencerTui|self.phrases.phrases);
+has_editor!(|self:SequencerTui|self.editor);
+handle!(<Tui>|self:SequencerTui,i|SequencerCommand::execute_with_state(self, i));
 render!(|self: SequencerTui|{
     let w            = self.size.w();
     let phrase_w     = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
@@ -181,11 +168,23 @@ render!(|self: SequencerTui|{
     ]), transport]);
     with_size(with_status(col!([ toolbar, editor, ])))
 });
-
-has_size!(<Tui>|self:SequencerTui|&self.size);
-has_clock!(|self:SequencerTui|&self.clock);
-has_phrases!(|self:SequencerTui|self.phrases.phrases);
-has_editor!(|self:SequencerTui|self.editor);
+audio!(|self:SequencerTui, client, scope|{
+    // Start profiling cycle
+    let t0 = self.perf.get_t0();
+    // Update transport clock
+    if Control::Quit == ClockAudio(self).process(client, scope) {
+        return Control::Quit
+    }
+    // Update MIDI sequencer
+    if Control::Quit == PlayerAudio(
+        &mut self.player, &mut self.note_buf, &mut self.midi_buf
+    ).process(client, scope) {
+        return Control::Quit
+    }
+    // End profiling cycle
+    self.perf.update(t0, scope);
+    Control::Continue
+});
 
 impl HasPhraseList for SequencerTui {
     fn phrases_focused (&self) -> bool {
@@ -199,12 +198,6 @@ impl HasPhraseList for SequencerTui {
     }
     fn phrase_index (&self) -> usize {
         self.phrases.phrase.load(Ordering::Relaxed)
-    }
-}
-
-impl Handle<Tui> for SequencerTui {
-    fn handle (&mut self, i: &TuiInput) -> Perhaps<bool> {
-        SequencerCommand::execute_with_state(self, i)
     }
 }
 

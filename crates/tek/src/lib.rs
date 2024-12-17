@@ -18,10 +18,10 @@ pub(crate) use ratatui::{
 
 pub(crate) use jack;
 pub(crate) use jack::{
-    Client, ProcessScope, Control, CycleTimes,
-    Port, PortSpec, MidiIn, MidiOut, AudioOut, Unowned,
-    Transport, TransportState, MidiIter, RawMidi,
     contrib::ClosureProcessHandler,
+    Client, ProcessScope, Control, CycleTimes,
+    Port, PortSpec, MidiIn, MidiOut, AudioIn, AudioOut, Unowned,
+    Transport, TransportState, MidiIter, RawMidi,
 };
 
 pub(crate) use midly;

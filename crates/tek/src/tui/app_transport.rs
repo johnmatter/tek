@@ -39,6 +39,7 @@ impl std::fmt::Debug for TransportTui {
 
 has_clock!(|self:TransportTui|&self.clock);
 audio!(|self:TransportTui,client,scope|ClockAudio(self).process(client, scope));
+handle!(<Tui>|self:TransportTui,from|TransportCommand::execute_with_state(self, from));
 render!(|self: TransportTui|TransportView::from((self, None, true)));
 
 pub struct TransportView {
@@ -200,12 +201,6 @@ impl StatusBar for TransportStatusBar {
 }
 
 render!(|self: TransportStatusBar|"todo");
-
-impl Handle<Tui> for TransportTui {
-    fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
-        TransportCommand::execute_with_state(self, from)
-    }
-}
 
 pub trait TransportControl<T>: HasClock + {
     fn transport_focused (&self) -> Option<TransportFocus>;

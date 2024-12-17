@@ -12,7 +12,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for GrooveboxTui {
     }
 }
 
-struct GrooveboxTui {
+pub struct GrooveboxTui {
     pub sequencer: SequencerTui,
     pub sampler:   SamplerTui,
     pub focus:     GrooveboxFocus,
@@ -30,3 +30,7 @@ pub enum GrooveboxFocus {
     /// The sample player is focused
     Sampler
 }
+
+render!(|self:GrooveboxTui|"are we groovy yet?");
+audio!(|self:GrooveboxTui,_client,_process|Control::Continue);
+handle!(<Tui>|self:GrooveboxTui,input|Ok(None));
