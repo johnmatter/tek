@@ -1,4 +1,6 @@
 use crate::*;
+use ClockCommand::{Play, Pause};
+use KeyCode::{Char, Down, Right, Delete};
 /// Root view for standalone `tek_arranger`
 pub struct ArrangerTui {
     pub jack:       Arc<RwLock<JackClient>>,
@@ -42,10 +44,6 @@ from_jack!(|jack| ArrangerTui Self {
     note_buf:   vec![],
     perf:       PerfModel::default(),
 });
-has_clock!(|self: ArrangerTui|&self.clock);
-has_phrases!(|self: ArrangerTui|self.phrases.phrases);
-has_editor!(|self: ArrangerTui|self.editor);
-handle!(<Tui>|self: ArrangerTui, input|ArrangerCommand::execute_with_state(self, input));
 render!(<Tui>|self: ArrangerTui|{
     let arranger = ||lay!(|add|{
         let color = self.color;
@@ -112,10 +110,15 @@ audio!(|self: ArrangerTui, client, scope|{
     self.perf.update(t0, scope);
     return Control::Continue
 });
+has_clock!(|self: ArrangerTui|&self.clock);
+has_phrases!(|self: ArrangerTui|self.phrases.phrases);
+has_editor!(|self: ArrangerTui|self.editor);
+handle!(<Tui>|self: ArrangerTui, input|ArrangerCommand::execute_with_state(self, input));
 #[derive(Clone, Debug)] pub enum ArrangerCommand {
     Undo,
     Redo,
     Clear,
+    StopAll,
     Color(ItemPalette),
     Clock(ClockCommand),
     Scene(ArrangerSceneCommand),
@@ -126,35 +129,60 @@ audio!(|self: ArrangerTui, client, scope|{
     Phrases(PhrasesCommand),
     Editor(PhraseCommand),
 }
-input_to_command!(ArrangerCommand: <Tui>|state:ArrangerTui,input|to_arranger_command(state, input)?);
-fn to_arranger_command (state: &ArrangerTui, input: &TuiInput) -> Option<ArrangerCommand> {
-    use ArrangerSelection::*;
-    use ArrangerCommand as Cmd;
-    use KeyCode::Char;
+input_to_command!(ArrangerCommand: <Tui>|state:ArrangerTui,input|{
+    use ArrangerSelection as Selected;
+    use ArrangerCommand::*;
     // WSAD navigation, Q launches, E edits, PgUp/Down pool, Arrows editor
-    Some(match input.event() {
-        key_pat!(Char('e')) => Cmd::Editor(PhraseCommand::Show(Some(state.phrases.phrase().clone()))),
-        key_pat!(Char('l')) => Cmd::Clip(ArrangerClipCommand::SetLoop(false)),
-        key_pat!(Char('+')) => Cmd::Zoom(0), // TODO
-        key_pat!(Char('=')) => Cmd::Zoom(0), // TODO
-        key_pat!(Char('_')) => Cmd::Zoom(0), // TODO
-        key_pat!(Char('-')) => Cmd::Zoom(0), // TODO
-        key_pat!(Char('`')) => { todo!("toggle state mode") },
-        key_pat!(Ctrl-Char('a')) => Cmd::Scene(ArrangerSceneCommand::Add),
-        key_pat!(Ctrl-Char('t')) => Cmd::Track(ArrangerTrackCommand::Add),
+    match input.event() {
+        // Transport: Play/pause
+        key_pat!(Char(' ')) =>
+            Clock(if state.clock().is_stopped() { Play(None) } else { Pause(None) }),
+        // Transport: Play from start or rewind to start
+        key_pat!(Shift-Char(' ')) =>
+            Clock(if state.clock().is_stopped() { Play(Some(0)) } else { Pause(Some(0)) }),
+        // TODO: u: undo
+        key_pat!(Char('u')) =>
+            { todo!("undo") },
+        // TODO: Shift-U: redo
+        key_pat!(Char('U')) =>
+            { todo!("redo") },
+        // TODO: k: toggle on-screen keyboard
+        key_pat!(Ctrl-Char('k')) =>
+            { todo!("keyboard") },
+        key_pat!(Char('e')) =>
+            Editor(PhraseCommand::Show(Some(state.phrases.phrase().clone()))),
+        key_pat!(Char('l')) =>
+            Clip(ArrangerClipCommand::SetLoop(false)),
+        key_pat!(Ctrl-Char('a')) =>
+            Scene(ArrangerSceneCommand::Add),
+        key_pat!(Ctrl-Char('t')) =>
+            Track(ArrangerTrackCommand::Add),
+        key_pat!(Char('0')) => match state.selected() {
+            Selected::Mix        => StopAll,
+            Selected::Track(t)   => return None,
+            Selected::Scene(s)   => return None,
+            Selected::Clip(t, s) => return None,
+        },
+        key_pat!(Char('q')) => match state.selected() {
+            Selected::Mix        => return None,
+            Selected::Track(t)   => return None,
+            Selected::Scene(s)   => return None,
+            Selected::Clip(t, s) => return None,
+        },
         _ => match state.selected() {
-            Mix        => to_arranger_mix_command(input)?,
-            Track(t)   => to_arranger_track_command(input, t)?,
-            Scene(s)   => to_arranger_scene_command(input, s)?,
-            Clip(t, s) => to_arranger_clip_command(input, t, s)?,
+            Selected::Mix        => to_arranger_mix_command(input)?,
+            Selected::Track(t)   => to_arranger_track_command(input, t)?,
+            Selected::Scene(s)   => to_arranger_scene_command(input, s)?,
+            Selected::Clip(t, s) => to_arranger_clip_command(input, t, s)?,
         }
-    })
-}
+    }
+});
 fn to_arranger_mix_command (input: &TuiInput) -> Option<ArrangerCommand> {
-    use KeyCode::{Char, Down, Right, Delete};
     use ArrangerCommand   as Cmd;
     use ArrangerSelection as Select;
     Some(match input.event() {
+        // 0: Enqueue phrase 0 (stop all)
+        key_pat!(Char('0')) => Cmd::StopAll,
         key_pat!(Char('s')) => Cmd::Select(Select::Scene(0)),
         key_pat!(Char('d')) => Cmd::Select(Select::Track(0)),
         key_pat!(Char(',')) => Cmd::Zoom(0),
