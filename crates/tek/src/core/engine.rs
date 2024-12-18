@@ -1,10 +1,5 @@
 use crate::*;
 
-/// Entry point for main loop
-pub trait App<T: Engine> {
-    fn run (self, context: T) -> Usually<T>;
-}
-
 /// Platform backend.
 pub trait Engine: Send + Sync + Sized {
     /// Input event type
