@@ -76,20 +76,6 @@ audio!(|self:SequencerTui, client, scope|{
     self.perf.update(t0, scope);
     Control::Continue
 });
-impl HasPhraseList for SequencerTui {
-    fn phrases_focused (&self) -> bool {
-        true
-    }
-    fn phrases_entered (&self) -> bool {
-        true
-    }
-    fn phrases_mode (&self) -> &Option<PhraseListMode> {
-        &self.phrases.mode
-    }
-    fn phrase_index (&self) -> usize {
-        self.phrases.phrase.load(Ordering::Relaxed)
-    }
-}
 has_size!(<Tui>|self:SequencerTui|&self.size);
 has_clock!(|self:SequencerTui|&self.clock);
 has_phrases!(|self:SequencerTui|self.phrases.phrases);

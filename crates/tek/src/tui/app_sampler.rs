@@ -54,7 +54,9 @@ pub enum SamplerCommand {
     NoteOff(u7)
 }
 input_to_command!(SamplerCommand:<Tui>|state:SamplerTui,input|match state.mode {
-    Some(SamplerMode::Import(..)) => Self::Import(FileBrowserCommand::input_to_command(state, input)?),
+    Some(SamplerMode::Import(..)) => Self::Import(
+        FileBrowserCommand::input_to_command(state, input)?
+    ),
     _ => match input.event() {
         // load sample
         key_pat!(Char('l')) => Self::Import(FileBrowserCommand::Begin),

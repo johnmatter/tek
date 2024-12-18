@@ -2,7 +2,6 @@ use crate::*;
 use KeyCode::{Up, Down, Right, Left, Enter, Esc, Char, Backspace};
 use FileBrowserCommand::*;
 use super::phrase_list::PhraseListMode::{Import, Export};
-
 /// Browses for phrase to import/export
 #[derive(Debug, Clone)]
 pub struct FileBrowser {
@@ -14,7 +13,16 @@ pub struct FileBrowser {
     pub scroll: usize,
     pub size:   Measure<Tui>
 }
-
+/// Commands supported by [FileBrowser]
+#[derive(Debug, Clone, PartialEq)]
+pub enum FileBrowserCommand {
+    Begin,
+    Cancel,
+    Confirm,
+    Select(usize),
+    Chdir(PathBuf),
+    Filter(String),
+}
 render!(<Tui>|self: FileBrowser|{
     Stack::down(|add|{
         let mut i = 0;
@@ -34,7 +42,6 @@ render!(<Tui>|self: FileBrowser|{
         Ok(())
     })
 });
-
 impl FileBrowser {
     pub fn new (cwd: Option<PathBuf>) -> Usually<Self> {
         let cwd = if let Some(cwd) = cwd { cwd } else { std::env::current_dir()? };
@@ -83,106 +90,3 @@ impl FileBrowser {
         Self::new(Some(self.path()))
     }
 }
-
-/// Commands supported by [FileBrowser]
-#[derive(Debug, Clone, PartialEq)]
-pub enum FileBrowserCommand {
-    Begin,
-    Cancel,
-    Confirm,
-    Select(usize),
-    Chdir(PathBuf),
-    Filter(String),
-}
-
-command!(|self: FileBrowserCommand, state: PhraseListModel|{
-    let mode = state.phrases_mode_mut();
-    match mode {
-        Some(Import(index, ref mut browser)) => match self {
-            Cancel => {
-                *mode = None;
-            },
-            Chdir(cwd) => {
-                *mode = Some(Import(*index, FileBrowser::new(Some(cwd))?));
-            },
-            Select(index) => {
-                browser.index = index;
-            },
-            Confirm => {
-                if browser.is_file() {
-                    let index = *index;
-                    let path  = browser.path();
-                    *mode = None;
-                    PhrasePoolCommand::Import(index, path).execute(state)?;
-                } else if browser.is_dir() {
-                    *mode = Some(Import(*index, browser.chdir()?));
-                }
-            },
-            _ => todo!(),
-        },
-        Some(PhraseListMode::Export(index, ref mut browser)) => match self {
-            Cancel => {
-                *mode = None;
-            },
-            Chdir(cwd) => {
-                *mode = Some(PhraseListMode::Export(*index, FileBrowser::new(Some(cwd))?));
-            },
-            Select(index) => {
-                browser.index = index;
-            },
-            _ => unreachable!()
-        },
-        _ => unreachable!(),
-    };
-    None
-});
-
-input_to_command!(FileBrowserCommand:<Tui>|state:PhraseListModel,from|{
-    if let Some(PhraseListMode::Import(_index, browser)) = state.phrases_mode() {
-        match from.event() {
-            key_pat!(Up)    => Select(
-                browser.index.overflowing_sub(1).0.min(browser.len().saturating_sub(1))
-            ),
-            key_pat!(Down)  => Select(
-                browser.index.saturating_add(1) % browser.len()
-            ),
-            key_pat!(Right) => Chdir(browser.cwd.clone()),
-            key_pat!(Left)  => Chdir(browser.cwd.clone()),
-            key_pat!(Enter) => Confirm,
-            key_pat!(Char(_))   => { todo!() },
-            key_pat!(Backspace) => { todo!() },
-            key_pat!(Esc)       => Self::Cancel,
-            _ => return None
-        }
-    } else if let Some(PhraseListMode::Export(_index, browser)) = state.phrases_mode() {
-        match from.event() {
-            key_pat!(Up)    => Select(browser.index.overflowing_sub(1).0.min(browser.len())),
-            key_pat!(Down)  => Select(browser.index.saturating_add(1) % browser.len()),
-            key_pat!(Right) => Chdir(browser.cwd.clone()),
-            key_pat!(Left)  => Chdir(browser.cwd.clone()),
-            key_pat!(Enter) => Confirm,
-            key_pat!(Char(_))   => { todo!() },
-            key_pat!(Backspace) => { todo!() },
-            key_pat!(Esc)       => Self::Cancel,
-            _ => return None
-        }
-    } else {
-        unreachable!()
-    }
-});
-
-input_to_command!(PhraseLengthCommand:<Tui>|state:PhraseListModel,from|{
-    if let Some(PhraseListMode::Length(_, length, _)) = state.phrases_mode() {
-        match from.event() {
-            key_pat!(Up)    => Self::Inc,
-            key_pat!(Down)  => Self::Dec,
-            key_pat!(Right) => Self::Next,
-            key_pat!(Left)  => Self::Prev,
-            key_pat!(Enter) => Self::Set(*length),
-            key_pat!(Esc)   => Self::Cancel,
-            _ => return None
-        }
-    } else {
-        unreachable!()
-    }
-});

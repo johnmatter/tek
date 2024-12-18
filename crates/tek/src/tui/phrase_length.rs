@@ -2,7 +2,6 @@ use crate::*;
 use super::phrase_list::{PhraseListModel, PhraseListMode};
 use PhraseLengthFocus::*;
 use PhraseLengthCommand::*;
-
 /// Displays and edits phrase length.
 #[derive(Clone)]
 pub struct PhraseLength {
@@ -15,7 +14,6 @@ pub struct PhraseLength {
     /// Selected subdivision
     pub focus:  Option<PhraseLengthFocus>,
 }
-
 impl PhraseLength {
     pub fn new (pulses: usize, focus: Option<PhraseLengthFocus>) -> Self {
         Self { ppq: PPQ, bpb: 4, pulses, focus }
@@ -39,7 +37,6 @@ impl PhraseLength {
         format!("{:>02}", self.ticks())
     }
 }
-
 /// Focused field of `PhraseLength`
 #[derive(Copy, Clone, Debug)]
 pub enum PhraseLengthFocus {
@@ -50,7 +47,6 @@ pub enum PhraseLengthFocus {
     /// Editing the number of ticks
     Tick,
 }
-
 impl PhraseLengthFocus {
     pub fn next (&mut self) {
         *self = match self {
@@ -67,7 +63,6 @@ impl PhraseLengthFocus {
         }
     }
 }
-
 render!(<Tui>|self: PhraseLength|{
     let bars  = ||self.bars_string();
     let beats = ||self.beats_string();
@@ -83,7 +78,6 @@ render!(<Tui>|self: PhraseLength|{
             add(&row!([" ", bars(), ".", beats(), "[", ticks()])),
     })
 });
-
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum PhraseLengthCommand {
     Begin,
@@ -94,36 +88,48 @@ pub enum PhraseLengthCommand {
     Inc,
     Dec,
 }
-
-impl Command<PhraseListModel> for PhraseLengthCommand {
-    fn execute (self, state: &mut PhraseListModel) -> Perhaps<Self> {
-        match state.phrases_mode_mut().clone() {
-            Some(PhraseListMode::Length(phrase, ref mut length, ref mut focus)) => match self {
-                Cancel => { *state.phrases_mode_mut() = None; },
-                Prev => { focus.prev() },
-                Next => { focus.next() },
-                Inc => match focus {
-                    Bar  => { *length += 4 * PPQ },
-                    Beat => { *length += PPQ },
-                    Tick => { *length += 1 },
-                },
-                Dec => match focus {
-                    Bar  => { *length = length.saturating_sub(4 * PPQ) },
-                    Beat => { *length = length.saturating_sub(PPQ) },
-                    Tick => { *length = length.saturating_sub(1) },
-                },
-                Set(length) => {
-                    let mut phrase = state.phrases()[phrase].write().unwrap();
-                    let old_length = phrase.length;
-                    phrase.length = length;
-                    std::mem::drop(phrase);
-                    *state.phrases_mode_mut() = None;
-                    return Ok(Some(Self::Set(old_length)))
-                },
-                _ => unreachable!()
+command!(|self:PhraseLengthCommand,state:PhraseListModel|{
+    match state.phrases_mode_mut().clone() {
+        Some(PhraseListMode::Length(phrase, ref mut length, ref mut focus)) => match self {
+            Cancel => { *state.phrases_mode_mut() = None; },
+            Prev => { focus.prev() },
+            Next => { focus.next() },
+            Inc => match focus {
+                Bar  => { *length += 4 * PPQ },
+                Beat => { *length += PPQ },
+                Tick => { *length += 1 },
+            },
+            Dec => match focus {
+                Bar  => { *length = length.saturating_sub(4 * PPQ) },
+                Beat => { *length = length.saturating_sub(PPQ) },
+                Tick => { *length = length.saturating_sub(1) },
+            },
+            Set(length) => {
+                let mut phrase = state.phrases()[phrase].write().unwrap();
+                let old_length = phrase.length;
+                phrase.length = length;
+                std::mem::drop(phrase);
+                *state.phrases_mode_mut() = None;
+                return Ok(Some(Self::Set(old_length)))
             },
             _ => unreachable!()
-        };
-        Ok(None)
+        },
+        _ => unreachable!()
+    };
+    None
+});
+input_to_command!(PhraseLengthCommand:<Tui>|state:PhraseListModel,from|{
+    if let Some(PhraseListMode::Length(_, length, _)) = state.phrases_mode() {
+        match from.event() {
+            key_pat!(Up)    => Self::Inc,
+            key_pat!(Down)  => Self::Dec,
+            key_pat!(Right) => Self::Next,
+            key_pat!(Left)  => Self::Prev,
+            key_pat!(Enter) => Self::Set(*length),
+            key_pat!(Esc)   => Self::Cancel,
+            _ => return None
+        }
+    } else {
+        unreachable!()
     }
-}
+});

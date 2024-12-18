@@ -1,7 +1,6 @@
 use crate::*;
 use crate::api::ArrangerTrackCommand;
 use crate::api::ArrangerSceneCommand;
-
 /// Root view for standalone `tek_arranger`
 pub struct ArrangerTui {
     pub jack:       Arc<RwLock<JackClient>>,
@@ -55,10 +54,8 @@ has_editor!(|self:ArrangerTui|self.editor);
 handle!(<Tui>|self: ArrangerTui, input|ArrangerCommand::execute_with_state(self, input));
 render!(<Tui>|self: ArrangerTui|{
     let arranger_focused = self.arranger_focused();
-    let transport_focused = if let ArrangerFocus::Transport(_) = self.focus.inner() {
-        true
-    } else {
-        false
+    let transport_focused = match self.focus.inner() {
+        ArrangerFocus::Transport(_) => true, _ => false
     };
     let transport = TransportView::from((self, None, transport_focused));
     let with_transport = move|x|col!([transport, x]);
@@ -72,20 +69,8 @@ render!(<Tui>|self: ArrangerTui|{
         };
         add(&self.size)
     })));
-    with_transport(col!([
-        Fixed::h(self.splits[0], lay!([
-            arranger(),
-            Tui::push_x(1, Tui::fg(
-                TuiTheme::title_fg(arranger_focused),
-                format!("[{}] Arranger", if self.entered {
-                    "■"
-                } else {
-                    " "
-                })
-            ))
-        ])),
-        Split::right(false, self.splits[1], PhraseListView(&self.phrases), &self.editor),
-    ]))
+    let with_pool = |x|Split::right(false, self.splits[1], PhraseListView(&self.phrases), x);
+    with_transport(col!([Fixed::h(self.splits[0], arranger()), with_pool(&self.editor),]))
 });
 audio!(|self: ArrangerTui, client, scope|{
     // Start profiling cycle
@@ -124,23 +109,7 @@ audio!(|self: ArrangerTui, client, scope|{
     self.perf.update(t0, scope);
     return Control::Continue
 });
-
-impl HasPhraseList for ArrangerTui {
-    fn phrases_focused (&self) -> bool {
-        self.focused() == ArrangerFocus::Phrases
-    }
-    fn phrases_entered (&self) -> bool {
-        self.entered() && self.phrases_focused()
-    }
-    fn phrases_mode (&self) -> &Option<PhraseListMode> {
-        &self.phrases.mode
-    }
-    fn phrase_index (&self) -> usize {
-        self.phrases.phrase.load(Ordering::Relaxed)
-    }
-}
-#[derive(Clone, Debug)]
-pub enum ArrangerCommand {
+#[derive(Clone, Debug)] pub enum ArrangerCommand {
     Focus(FocusCommand<ArrangerFocus>),
     Undo,
     Redo,
@@ -384,8 +353,6 @@ impl TransportControl<ArrangerFocus> for ArrangerTui {
         }
     }
 }
-has_clock!(|self:ArrangerTrack|self.player.clock());
-has_player!(|self:ArrangerTrack|self.player);
 
 /// Sections in the arranger app that may be focused
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
@@ -809,8 +776,7 @@ impl HasScenes<ArrangerScene> for ArrangerTui {
     }
 }
 
-#[derive(Default, Debug, Clone)]
-pub struct ArrangerScene {
+#[derive(Default, Debug, Clone)] pub struct ArrangerScene {
     /// Name of scene
     pub(crate) name:  Arc<RwLock<String>>,
     /// Clips in scene, one per track
@@ -818,7 +784,6 @@ pub struct ArrangerScene {
     /// Identifying color of scene
     pub(crate) color: ItemColor,
 }
-
 impl ArrangerSceneApi for ArrangerScene {
     fn name (&self) -> &Arc<RwLock<String>> {
         &self.name
@@ -830,7 +795,6 @@ impl ArrangerSceneApi for ArrangerScene {
         self.color
     }
 }
-
 impl HasTracks<ArrangerTrack> for ArrangerTui {
     fn tracks (&self) -> &Vec<ArrangerTrack> {
         &self.tracks
@@ -839,7 +803,6 @@ impl HasTracks<ArrangerTrack> for ArrangerTui {
         &mut self.tracks
     }
 }
-
 impl ArrangerTracksApi<ArrangerTrack> for ArrangerTui {
     fn track_add (&mut self, name: Option<&str>, color: Option<ItemColor>)
         -> Usually<&mut ArrangerTrack>
@@ -863,8 +826,7 @@ impl ArrangerTracksApi<ArrangerTrack> for ArrangerTui {
     }
 }
 
-#[derive(Debug)]
-pub struct ArrangerTrack {
+#[derive(Debug)] pub struct ArrangerTrack {
     /// Name of track
     pub(crate) name:    Arc<RwLock<String>>,
     /// Preferred width of track column
@@ -874,7 +836,8 @@ pub struct ArrangerTrack {
     /// MIDI player state
     pub(crate) player:  PhrasePlayerModel,
 }
-
+has_clock!(|self:ArrangerTrack|self.player.clock());
+has_player!(|self:ArrangerTrack|self.player);
 impl ArrangerTrackApi for ArrangerTrack {
     /// Name of track
     fn name (&self) -> &Arc<RwLock<String>> {
@@ -893,7 +856,6 @@ impl ArrangerTrackApi for ArrangerTrack {
         self.color
     }
 }
-
 #[derive(PartialEq, Clone, Copy, Debug)]
 /// Represents the current user selection in the arranger
 pub enum ArrangerSelection {

@@ -156,7 +156,6 @@ fn to_phrases_command (state: &PhraseListModel, input: &TuiInput) -> Option<Phra
         _ => return None
     })
 }
-
 impl Default for PhraseListModel {
     fn default () -> Self {
         Self {
@@ -168,7 +167,6 @@ impl Default for PhraseListModel {
         }
     }
 }
-
 impl From<&Arc<RwLock<Phrase>>> for PhraseListModel {
     fn from (phrase: &Arc<RwLock<Phrase>>) -> Self {
         let mut model = Self::default();
@@ -177,10 +175,8 @@ impl From<&Arc<RwLock<Phrase>>> for PhraseListModel {
         model
     }
 }
-
 has_phrases!(|self:PhraseListModel|self.phrases);
 has_phrase!(|self:PhraseListModel|self.phrases[self.phrase_index()]);
-
 impl PhraseListModel {
     pub(crate) fn phrase_index (&self) -> usize {
         self.phrase.load(Relaxed)
@@ -195,16 +191,7 @@ impl PhraseListModel {
         &mut self.mode
     }
 }
-
-pub trait HasPhraseList: HasPhrases {
-    fn phrases_focused (&self) -> bool;
-    fn phrases_entered (&self) -> bool;
-    fn phrases_mode (&self) -> &Option<PhraseListMode>;
-    fn phrase_index (&self) -> usize;
-}
-
 pub struct PhraseListView<'a>(pub(crate) &'a PhraseListModel);
-
 // TODO: Display phrases always in order of appearance
 render!(<Tui>|self: PhraseListView<'a>|{
     let PhraseListModel { phrases, mode, .. } = self.0;
@@ -254,14 +241,12 @@ render!(<Tui>|self: PhraseListView<'a>|{
         add(&self.0.size)
     }))
 });
-
 pub struct PhraseSelector {
     pub(crate) title: &'static str,
     pub(crate) name:  String,
     pub(crate) color: ItemPalette,
     pub(crate) time:  String,
 }
-
 // TODO: Display phrases always in order of appearance
 render!(<Tui>|self: PhraseSelector|Fixed::wh(24, 1, row!([
     Tui::fg(self.color.lightest.rgb, Tui::bold(true, &self.title)),
@@ -270,7 +255,6 @@ render!(<Tui>|self: PhraseSelector|Fixed::wh(24, 1, row!([
         Tui::bg(self.color.dark.rgb, &self.time),
     ])),
 ])));
-
 impl PhraseSelector {
     // beats elapsed
     pub fn play_phrase <T: HasPlayPhrase + HasClock> (state: &T) -> Self {
@@ -314,13 +298,69 @@ impl PhraseSelector {
         };
         Self { title: " Next|", time, name, color, }
     }
-    pub fn edit_phrase (phrase: &Option<Arc<RwLock<Phrase>>>) -> Self {
-        let (time, name, color) = if let Some(phrase) = phrase {
-            let phrase = phrase.read().unwrap();
-            (format!("{}", phrase.length), phrase.name.clone(), phrase.color)
-        } else {
-            ("".to_string(), "       ".to_string(), ItemPalette::from(TuiTheme::g(64)))
-        };
-        Self { title: "Editing:", time, name, color }
-    }
 }
+command!(|self: FileBrowserCommand, state: PhraseListModel|{
+    use PhraseListMode::*;
+    use FileBrowserCommand::*;
+    let mode = &mut state.mode;
+    match mode {
+        Some(Import(index, ref mut browser)) => match self {
+            Cancel => { *mode = None; },
+            Chdir(cwd) => { *mode = Some(Import(*index, FileBrowser::new(Some(cwd))?)); },
+            Select(index) => { browser.index = index; },
+            Confirm => if browser.is_file() {
+                let index = *index;
+                let path  = browser.path();
+                *mode = None;
+                PhrasePoolCommand::Import(index, path).execute(state)?;
+            } else if browser.is_dir() {
+                *mode = Some(Import(*index, browser.chdir()?));
+            },
+            _ => todo!(),
+        },
+        Some(Export(index, ref mut browser)) => match self {
+            Cancel => { *mode = None; },
+            Chdir(cwd) => { *mode = Some(Export(*index, FileBrowser::new(Some(cwd))?)); },
+            Select(index) => { browser.index = index; },
+            _ => unreachable!()
+        },
+        _ => unreachable!(),
+    };
+    None
+});
+input_to_command!(FileBrowserCommand:<Tui>|state:PhraseListModel,from|{
+    use PhraseListMode::*;
+    use FileBrowserCommand::*;
+    use KeyCode::{Up, Down, Left, Right, Enter, Esc, Backspace, Char};
+    if let Some(PhraseListMode::Import(_index, browser)) = &state.mode {
+        match from.event() {
+            key_pat!(Up)        => Select(browser.index.overflowing_sub(1).0
+                                    .min(browser.len().saturating_sub(1))),
+            key_pat!(Down)      => Select(browser.index.saturating_add(1)
+                                    % browser.len()),
+            key_pat!(Right)     => Chdir(browser.cwd.clone()),
+            key_pat!(Left)      => Chdir(browser.cwd.clone()),
+            key_pat!(Enter)     => Confirm,
+            key_pat!(Char(_))   => { todo!() },
+            key_pat!(Backspace) => { todo!() },
+            key_pat!(Esc)       => Cancel,
+            _ => return None
+        }
+    } else if let Some(PhraseListMode::Export(_index, browser)) = &state.mode {
+        match from.event() {
+            key_pat!(Up)        => Select(browser.index.overflowing_sub(1).0
+                                    .min(browser.len())),
+            key_pat!(Down)      => Select(browser.index.saturating_add(1)
+                                    % browser.len()),
+            key_pat!(Right)     => Chdir(browser.cwd.clone()),
+            key_pat!(Left)      => Chdir(browser.cwd.clone()),
+            key_pat!(Enter)     => Confirm,
+            key_pat!(Char(_))   => { todo!() },
+            key_pat!(Backspace) => { todo!() },
+            key_pat!(Esc)       => Cancel,
+            _ => return None
+        }
+    } else {
+        unreachable!()
+    }
+});
