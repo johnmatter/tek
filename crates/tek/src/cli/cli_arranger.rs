@@ -23,6 +23,7 @@ impl ArrangerCli {
     fn run (&self) -> Usually<()> {
         Tui::run(JackClient::new("tek_arranger")?.activate_with(|jack|{
             let mut app = ArrangerTui::try_from(jack)?;
+            app.color = ItemPalette::random();
             if let Some(name) = self.name.as_ref() {
                 *app.name.write().unwrap() = name.clone();
             }

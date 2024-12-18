@@ -25,6 +25,15 @@ mod app_sampler;   pub(crate) use app_sampler::*;
 mod app_groovebox; pub(crate) use app_groovebox::*;
 mod app_arranger;  pub(crate) use app_arranger::*;
 
+///////////////////////////////////////////////////////
+
+mod arranger_clip;   pub(crate) use arranger_clip::*;
+mod arranger_scene;  pub(crate) use arranger_scene::*;
+mod arranger_select; pub(crate) use arranger_select::*;
+mod arranger_track;  pub(crate) use arranger_track::*;
+mod arranger_mode_h; pub(crate) use arranger_mode_h::*;
+mod arranger_mode_v; pub(crate) use arranger_mode_v::*;
+
 ////////////////////////////////////////////////////////
 
 mod status_bar;       pub(crate) use status_bar::*;

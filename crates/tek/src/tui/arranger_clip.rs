@@ -1,0 +1,23 @@
+use crate::*;
+
+pub fn to_arranger_clip_command (input: &TuiInput, t: usize, s: usize) -> Option<ArrangerCommand> {
+    use KeyCode::{Char, Up, Down, Left, Right, Delete};
+    use ArrangerCommand     as Cmd;
+    use ArrangerSelection   as Select;
+    use ArrangerClipCommand as Clip;
+    Some(match input.event() {
+        key_pat!(Char('w')) => Cmd::Select(if s > 0 { Select::Clip(t, s - 1) } else { Select::Track(t) }),
+        key_pat!(Char('s')) => Cmd::Select(Select::Clip(t, s + 1)),
+        key_pat!(Char('a')) => Cmd::Select(if t > 0 { Select::Clip(t - 1, s) } else { Select::Scene(s) }),
+        key_pat!(Char('d')) => Cmd::Select(Select::Clip(t + 1, s)),
+        key_pat!(Char(',')) => Cmd::Clip(Clip::Set(t, s, None)),
+        key_pat!(Char('.')) => Cmd::Clip(Clip::Set(t, s, None)),
+        key_pat!(Char('<')) => Cmd::Clip(Clip::Set(t, s, None)),
+        key_pat!(Char('>')) => Cmd::Clip(Clip::Set(t, s, None)),
+        key_pat!(Delete)    => Cmd::Clip(Clip::Set(t, s, None)),
+        //key_pat!(Char('c')) => Cmd::Clip(Clip::Color(t, s, ItemPalette::random())),
+        //key_pat!(Char('g')) => Cmd::Clip(Clip(Clip::Get(t, s))),
+        //key_pat!(Char('s')) => Cmd::Clip(Clip(Clip::Set(t, s))),
+        _ => return None
+    })
+}
