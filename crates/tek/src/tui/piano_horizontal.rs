@@ -60,19 +60,18 @@ impl PianoHorizontal {
 }
 
 render!(<Tui>|self: PianoHorizontal|{
-    let color    = self.color;
     let keys     = move||PianoHorizontalKeys(&self);
     let timeline = move||PianoHorizontalTimeline(&self);
     let notes    = move||PianoHorizontalNotes(&self);
     let cursor   = move||PianoHorizontalCursor(&self);
     let keys_width = 5;
-    Tui::bg(color.darker.rgb, Fill::wh(Bsp::s(
+    Fill::wh(Bsp::s(
         Fixed::h(1, Bsp::e(Fixed::w(keys_width, ""), Fill::w(timeline()),)),
         Bsp::e(
             Fixed::w(keys_width, keys()),
             Fill::wh(lay!([&self.size, Fill::wh(lay!([Fill::wh(notes()), Fill::wh(cursor()),]))])),
         ),
-    )))
+    ))
 });
 
 pub struct PianoHorizontalTimeline<'a>(&'a PianoHorizontal);

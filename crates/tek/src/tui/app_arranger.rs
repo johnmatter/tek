@@ -44,7 +44,7 @@ from_jack!(|jack| ArrangerTui {
 render!(<Tui>|self: ArrangerTui|{
     let arranger = ||lay!(|add|{
         let color = self.color;
-        add(&Fill::wh(Lozenge(Style::default().bg(color.light.rgb).fg(color.darker.rgb))))?;
+        //add(&Fill::wh(Lozenge(Style::default().bg(color.light.rgb).fg(color.darker.rgb))))?;
         add(&self.size)?;
         match self.mode {
             ArrangerMode::H => todo!("horizontal arranger"),
@@ -64,11 +64,20 @@ render!(<Tui>|self: ArrangerTui|{
             ])),
         }
     });
-    let with_pool = |x|Split::left(false, self.splits[1], PhraseListView(&self.phrases), x);
-    let play = Fixed::wh(5, 2, PlayPause(self.clock.is_rolling()));
-    let transport = TransportView::from((self, None, true));
+    let with_pool      = |x|Split::left(false, self.splits[1], PhraseListView(&self.phrases), x);
+    let play           = Fixed::wh(5, 2, PlayPause(self.clock.is_rolling()));
+    let transport      = TransportView::from((self, None, true));
     let with_transport = |x|col!([row!(![&play, &transport]), &x]);
-    with_transport(with_pool(col!([Fixed::h(self.splits[0], arranger()), &self.editor])))
+    let color          = self.color;
+    let with_frame     = |x|lay!([
+        Fill::wh(Tui::bg(color.darkest.rgb, " ")),
+        Fill::wh(Lozenge(Style::default().bg(color.light.rgb).fg(color.darker.rgb))),
+        x
+    ]);
+    with_transport(with_pool(with_frame(row!([
+        Fixed::w(30, arranger()),
+        Fill::wh(&self.editor)
+    ]))))
 });
 audio!(|self: ArrangerTui, client, scope|{
     // Start profiling cycle
@@ -217,7 +226,15 @@ command!(|self:ArrangerCommand,state:ArrangerTui|{
         _ => { todo!() }
     }
 });
-command!(|self:ArrangerSceneCommand,_state:ArrangerTui|None);
+command!(|self:ArrangerSceneCommand,state:ArrangerTui|match self {
+    //Self::Delete(index) => { state.scene_del(index); },
+    Self::SetColor(index, color) => {
+        let old = state.scenes[index].color;
+        state.scenes[index].color = color;
+        Some(Self::SetColor(index, old))
+    },
+    _ => None
+});
 command!(|self:ArrangerTrackCommand,_state:ArrangerTui|None);
 command!(|self:ArrangerClipCommand, _state:ArrangerTui|None);
 #[derive(Clone, Debug)]

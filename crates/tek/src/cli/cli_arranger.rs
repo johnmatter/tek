@@ -17,7 +17,7 @@ pub struct ArrangerCli {
     transport: bool,
 
     /// Number of tracks
-    #[arg(short = 'x', long, default_value_t = 8)]
+    #[arg(short = 'x', long, default_value_t = 4)]
     tracks: usize,
 
     /// Number of scenes
