@@ -1,5 +1,11 @@
 use crate::*;
 
+pub enum Cond<E: Engine, A: Render<E>, B: Render<E>> {
+    _Unused(E),
+    When(bool, A),
+    Either(bool, A, B)
+}
+
 impl<E: Engine, R: Render<E>> LayoutCond<E> for R {}
 
 pub trait LayoutCond<E: Engine>: Render<E> + Sized {

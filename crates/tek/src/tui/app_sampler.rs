@@ -8,8 +8,44 @@ use symphonia::core::probe::Hint;
 use symphonia::core::audio::SampleBuffer;
 use symphonia::default::get_codecs;
 
+pub struct SamplerTui {
+    pub state:   Sampler,
+    pub cursor:  (usize, usize),
+    pub editing: Option<Arc<RwLock<Sample>>>,
+    pub mode:    Option<SamplerMode>,
+}
+pub enum SamplerMode {
+    // Load sample from path
+    Import(usize, FileBrowser),
+}
+from_jack!(|jack|SamplerTui{
+    let midi_in = jack.read().unwrap().client().register_port("in", MidiIn::default())?;
+    let audio_outs = vec![
+        jack.read().unwrap().client().register_port("outL", AudioOut::default())?,
+        jack.read().unwrap().client().register_port("outR", AudioOut::default())?,
+    ];
+    Self {
+        cursor:  (0, 0),
+        editing: None,
+        mode:    None,
+        state: Sampler {
+            jack:        jack.clone(),
+            name:        "Sampler".into(),
+            mapped:      BTreeMap::new(),
+            unmapped:    vec![],
+            voices:      Arc::new(RwLock::new(vec![])),
+            buffer:      vec![vec![0.0;16384];2],
+            output_gain: 0.5,
+            midi_in,
+            audio_outs,
+        },
+    }
+});
+handle!(<Tui>|self:SamplerTui,input|SamplerCommand::execute_with_state(self, input));
 pub enum SamplerCommand {
     Import(FileBrowserCommand),
+    SelectNote(usize),
+    SelectField(usize),
     SetName(String),
     SetNote(u7, Arc<RwLock<Sample>>),
     SetGain(f32),
@@ -18,7 +54,34 @@ pub enum SamplerCommand {
 }
 input_to_command!(SamplerCommand:<Tui>|state:SamplerTui,input|match state.mode {
     Some(SamplerMode::Import(..)) => Self::Import(FileBrowserCommand::input_to_command(state, input)?),
-    _ => return None
+    _ => todo!()
+    //_ => match input.event() {
+        //key_pat!(KeyCode::Up) => state.cursor.0 = if state.cursor.0 == 0 {
+            //mapped.len() + unmapped.len() - 1
+        //} else {
+            //state.cursor.0 - 1
+        //},
+        //key_pat!(KeyCode::Down) => {
+            //state.cursor.0 = (state.cursor.0 + 1) % (mapped.len() + unmapped.len());
+        //},
+        //key_pat!(KeyCode::Char('p')) => if let Some(sample) = self.sample() {
+            //voices.write().unwrap().push(Sample::play(sample, 0, &100.into()));
+        //},
+        //key_pat!(KeyCode::Char('a')) => {
+            //let sample = Arc::new(RwLock::new(Sample::new("", 0, 0, vec![])));
+            //self.mode = None;//Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
+            //unmapped.push(sample);
+        //},
+        //key_pat!(KeyCode::Char('r')) => if let Some(sample) = self.sample() {
+            //self.mode = None;//Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
+        //},
+        //key_pat!(KeyCode::Enter) => if let Some(sample) = self.sample() {
+            //self.editing = Some(sample.clone());
+        //},
+        //_ => {
+            //return Ok(None)
+        //}
+    //}
 });
 input_to_command!(FileBrowserCommand:<Tui>|state:SamplerTui,input|match input {
     _ => return None
@@ -35,44 +98,21 @@ command!(|self:SamplerCommand,state:SamplerTui|match self {
 command!(|self:FileBrowserCommand,state:SamplerTui|match self {
     _ => todo!()
 });
-
-impl TryFrom<&Arc<RwLock<JackClient>>> for SamplerTui {
-    type Error = Box<dyn std::error::Error>;
-    fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
-        let midi_in = jack.read().unwrap().client().register_port("in", MidiIn::default())?;
-        let audio_outs = vec![
-            jack.read().unwrap().client().register_port("outL", AudioOut::default())?,
-            jack.read().unwrap().client().register_port("outR", AudioOut::default())?,
-        ];
-        Ok(Self {
-            cursor:  (0, 0),
-            editing: None,
-            mode:    None,
-            state: Sampler {
-                jack:        jack.clone(),
-                name:        "Sampler".into(),
-                mapped:      BTreeMap::new(),
-                unmapped:    vec![],
-                voices:      Arc::new(RwLock::new(vec![])),
-                buffer:      vec![vec![0.0;16384];2],
-                output_gain: 0.5,
-                midi_in,
-                audio_outs,
-            },
-        })
+impl SamplerTui {
+    /// Immutable reference to sample at cursor.
+    pub fn sample (&self) -> Option<&Arc<RwLock<Sample>>> {
+        for (i, sample) in self.state.mapped.values().enumerate() {
+            if i == self.cursor.0 {
+                return Some(sample)
+            }
+        }
+        for (i, sample) in self.state.unmapped.iter().enumerate() {
+            if i + self.state.mapped.len() == self.cursor.0 {
+                return Some(sample)
+            }
+        }
+        None
     }
-}
-
-pub struct SamplerTui {
-    pub state:   Sampler,
-    pub cursor:  (usize, usize),
-    pub editing: Option<Arc<RwLock<Sample>>>,
-    pub mode:    Option<SamplerMode>,
-}
-
-enum SamplerMode {
-    // Load sample from path
-    Import(usize, FileBrowser),
 }
 
 audio!(|self: SamplerTui, _client, scope|{
@@ -82,6 +122,7 @@ audio!(|self: SamplerTui, _client, scope|{
     self.state.write_output_buffer(scope);
     Control::Continue
 });
+
 render!(<Tui>|self: SamplerTui|Tui::min_y(10, Fill::wh(lay!([
 
     Fill::wh(render(|to|{ // border
@@ -112,58 +153,6 @@ render!(<Tui>|self: SamplerTui|Tui::min_y(10, Fill::wh(lay!([
     }),
 
 ]))));
-
-handle!(<Tui>|self:SamplerTui,from|{
-    let cursor   = &mut self.cursor;
-    let unmapped = &mut self.state.unmapped;
-    let mapped   = &self.state.mapped;
-    let voices   = &self.state.voices;
-    match from.event() {
-        key_pat!(KeyCode::Up) => cursor.0 = if cursor.0 == 0 {
-            mapped.len() + unmapped.len() - 1
-        } else {
-            cursor.0 - 1
-        },
-        key_pat!(KeyCode::Down) => {
-            cursor.0 = (cursor.0 + 1) % (mapped.len() + unmapped.len());
-        },
-        key_pat!(KeyCode::Char('p')) => if let Some(sample) = self.sample() {
-            voices.write().unwrap().push(Sample::play(sample, 0, &100.into()));
-        },
-        key_pat!(KeyCode::Char('a')) => {
-            let sample = Arc::new(RwLock::new(Sample::new("", 0, 0, vec![])));
-            self.mode = None;//Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
-            unmapped.push(sample);
-        },
-        key_pat!(KeyCode::Char('r')) => if let Some(sample) = self.sample() {
-            self.mode = None;//Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
-        },
-        key_pat!(KeyCode::Enter) => if let Some(sample) = self.sample() {
-            self.editing = Some(sample.clone());
-        },
-        _ => {
-            return Ok(None)
-        }
-    }
-    Ok(Some(true))
-});
-
-impl SamplerTui {
-    /// Immutable reference to sample at cursor.
-    pub fn sample (&self) -> Option<&Arc<RwLock<Sample>>> {
-        for (i, sample) in self.state.mapped.values().enumerate() {
-            if i == self.cursor.0 {
-                return Some(sample)
-            }
-        }
-        for (i, sample) in self.state.unmapped.iter().enumerate() {
-            if i + self.state.mapped.len() == self.cursor.0 {
-                return Some(sample)
-            }
-        }
-        None
-    }
-}
 
 pub struct AddSampleModal {
     exited:  bool,

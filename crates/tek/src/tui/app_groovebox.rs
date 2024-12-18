@@ -11,7 +11,7 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for GrooveboxTui {
             sequencer,
             sampler: SamplerTui::try_from(jack)?,
             split:   16,
-            focus:   GrooveboxFocus::Sequencer,
+            focus:   GrooveboxFocus::Sampler,
         })
     }
 }
