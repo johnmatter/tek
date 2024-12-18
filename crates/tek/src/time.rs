@@ -38,6 +38,7 @@ pub const NOTE_DURATIONS: [(usize, &str);26] = [
     (3456, "9/1"),
     (6144, "16/1"),
 ];
+
 /// Returns the next shorter length
 pub fn prev_note_length (pulses: usize) -> usize {
     for i in 1..=16 { let length = NOTE_DURATIONS[16-i].0; if length < pulses { return length } }

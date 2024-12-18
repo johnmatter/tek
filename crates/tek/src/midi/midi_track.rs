@@ -15,7 +15,7 @@ impl<T: ArrangerTrackApi> HasTracks<T> for Vec<T> {
 }
 
 pub trait ArrangerTracksApi<T: ArrangerTrackApi>: HasTracks<T> {
-    fn track_add (&mut self, name: Option<&str>, color: Option<ItemColor>)-> Usually<&mut T>;
+    fn track_add (&mut self, name: Option<&str>, color: Option<ItemPalette>)-> Usually<&mut T>;
     fn track_del (&mut self, index: usize);
     fn track_default_name (&self) -> String {
         format!("Track {}", self.tracks().len() + 1)
@@ -41,7 +41,7 @@ pub trait ArrangerTrackApi: HasPlayer + Send + Sync + Sized {
     /// Preferred width of track column
     fn width_mut (&mut self) -> &mut usize;
     /// Identifying color of track
-    fn color (&self) -> ItemColor;
+    fn color (&self) -> ItemPalette;
 
     fn longest_name (tracks: &[Self]) -> usize {
         tracks.iter().map(|s|s.name().read().unwrap().len()).fold(0, usize::max)

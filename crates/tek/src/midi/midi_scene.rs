@@ -3,7 +3,7 @@ use crate::*;
 pub trait HasScenes<S: ArrangerSceneApi> {
     fn scenes (&self) -> &Vec<S>;
     fn scenes_mut (&mut self) -> &mut Vec<S>;
-    fn scene_add (&mut self, name: Option<&str>, color: Option<ItemColor>) -> Usually<&mut S>;
+    fn scene_add (&mut self, name: Option<&str>, color: Option<ItemPalette>) -> Usually<&mut S>;
     fn scene_del (&mut self, index: usize) {
         self.scenes_mut().remove(index);
     }
@@ -42,7 +42,7 @@ pub enum ArrangerSceneCommand {
 pub trait ArrangerSceneApi: Sized {
     fn name  (&self) -> &Arc<RwLock<String>>;
     fn clips (&self) -> &Vec<Option<Arc<RwLock<Phrase>>>>;
-    fn color (&self) -> ItemColor;
+    fn color (&self) -> ItemPalette;
 
     fn ppqs (scenes: &[Self], factor: usize) -> Vec<(usize, usize)> {
         let mut total = 0;

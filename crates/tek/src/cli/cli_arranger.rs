@@ -29,18 +29,16 @@ impl ArrangerCli {
             let track_color_1 = ItemColor::random();
             let track_color_2 = ItemColor::random();
             for i in 0..self.tracks {
-                let _track = app.track_add(
-                    None,
-                    Some(track_color_1.mix(track_color_2, i as f32 / self.tracks as f32))
-                )?;
+                let _track = app.track_add(None, Some(
+                    track_color_1.mix(track_color_2, i as f32 / self.tracks as f32).into()
+                ))?;
             }
             let scene_color_1 = ItemColor::random();
             let scene_color_2 = ItemColor::random();
             for i in 0..self.scenes {
-                let _scene = app.scene_add(
-                    None,
-                    Some(scene_color_1.mix(scene_color_2, i as f32 / self.scenes as f32))
-                )?;
+                let _scene = app.scene_add(None, Some(
+                    scene_color_1.mix(scene_color_2, i as f32 / self.scenes as f32).into()
+                ))?;
             }
             Ok(app)
         })?)?;
