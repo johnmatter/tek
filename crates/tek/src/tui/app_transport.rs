@@ -1,5 +1,5 @@
 use crate::*;
-use crate::api::ClockCommand::{Play, Pause, SetBpm, SetQuant, SetSync};
+use ClockCommand::{Play, Pause, SetBpm, SetQuant, SetSync};
 use TransportCommand::{Focus, Clock};
 use FocusCommand::{Next, Prev};
 use KeyCode::{Enter, Left, Right, Char};

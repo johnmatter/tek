@@ -1,3 +1,7 @@
+pub(crate) mod perf;  pub(crate) use perf::*;
+pub(crate) mod clock; pub(crate) use clock::*;
+pub(crate) use self::clock::ClockCommand;
+
 use crate::*;
 use std::iter::Iterator;
 

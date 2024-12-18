@@ -1,4 +1,5 @@
-use crate::{*, api::ClockCommand::{Play, Pause}};
+use crate::*;
+use ClockCommand::{Play, Pause};
 use KeyCode::{Tab, BackTab, Char};
 use SequencerCommand::*;
 use PhraseCommand::*;
