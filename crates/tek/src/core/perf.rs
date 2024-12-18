@@ -29,7 +29,7 @@ impl PerfModel {
             None
         }
     }
-    pub fn update (&self, t0: Option<u64>, scope: &jack::ProcessScope) {
+    pub fn update (&self, t0: Option<u64>, scope: &ProcessScope) {
         if let Some(t0) = t0 {
             let t1 = self.clock.raw();
             self.used.store(
