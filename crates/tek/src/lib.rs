@@ -1,5 +1,4 @@
 pub mod core;   pub(crate) use self::core::*;
-pub mod layout; pub(crate) use self::layout::*;
 pub mod api;    pub(crate) use self::api::*;
 pub mod tui;    pub(crate) use self::tui::*;
 pub mod edn;    pub(crate) use self::edn::*;
