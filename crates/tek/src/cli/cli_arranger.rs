@@ -9,24 +9,32 @@ pub fn main () -> Usually<()> {
 #[command(version, about, long_about = None)]
 pub struct ArrangerCli {
     /// Name of JACK client
-    #[arg(short, long)]                            name:      Option<String>,
+    #[arg(short, long)]
+    name: Option<String>,
+
     /// Whether to include a transport toolbar (default: true)
-    #[arg(short, long, default_value_t = true)]    transport: bool,
+    #[arg(short, long, default_value_t = true)]
+    transport: bool,
+
     /// Number of tracks
-    #[arg(short = 'x', long, default_value_t = 8)] tracks:    usize,
+    #[arg(short = 'x', long, default_value_t = 8)]
+    tracks: usize,
+
     /// Number of scenes
-    #[arg(short, long, default_value_t = 8)]       scenes:    usize,
+    #[arg(short, long, default_value_t = 8)]
+    scenes:    usize,
 }
 
 impl ArrangerCli {
     /// Run the arranger TUI from CLI arguments.
     fn run (&self) -> Usually<()> {
-        Tui::run(JackClient::new("tek_arranger")?.activate_with(|jack|{
+        let mut client_name = String::from("tek_arranger");
+        if let Some(name) = self.name.as_ref() {
+            client_name = name.clone();
+        }
+        Tui::run(JackClient::new(client_name.as_str())?.activate_with(|jack|{
             let mut app = ArrangerTui::try_from(jack)?;
             app.color = ItemPalette::random();
-            if let Some(name) = self.name.as_ref() {
-                *app.name.write().unwrap() = name.clone();
-            }
             let track_color_1 = ItemColor::random();
             let track_color_2 = ItemColor::random();
             for i in 0..self.tracks {

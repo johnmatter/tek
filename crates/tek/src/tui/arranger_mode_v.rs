@@ -162,8 +162,7 @@ render!(<Tui>|self: ArrangerVHeader<'a>|row!(
         // name and width of track
         let name   = track.name().read().unwrap();
         let max_w  = w.saturating_sub(1).min(name.len()).max(2);
-        let name   = format!("▎{}", &name[0..max_w]);
-        let name   = Tui::bold(true, Tui::fg(track.color.lightest.rgb, name));
+        let name   = Tui::bold(true, Tui::fg(track.color.lightest.rgb, format!("▎{}", &name[0..max_w])));
         // beats elapsed
         let elapsed = if let Some((_, Some(phrase))) = track.player.play_phrase().as_ref() {
             let length  = phrase.read().unwrap().length;

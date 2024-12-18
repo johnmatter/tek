@@ -1,48 +1,45 @@
 use crate::*;
 use ClockCommand::{Play, Pause};
-use KeyCode::{Char, Down, Right, Delete};
+use KeyCode::{Char, Delete};
 /// Root view for standalone `tek_arranger`
 pub struct ArrangerTui {
-    pub jack:       Arc<RwLock<JackClient>>,
+    jack:       Arc<RwLock<JackClient>>,
     pub clock:      ClockModel,
     pub phrases:    PhraseListModel,
     pub tracks:     Vec<ArrangerTrack>,
     pub scenes:     Vec<ArrangerScene>,
-    pub name:       Arc<RwLock<String>>,
     pub splits:     [u16;2],
     pub selected:   ArrangerSelection,
     pub mode:       ArrangerMode,
     pub color:      ItemPalette,
     pub size:       Measure<Tui>,
-    pub cursor:     (usize, usize),
-    pub menu_bar:   Option<MenuBar<Tui, Self, ArrangerCommand>>,
-    pub status_bar: Option<ArrangerStatus>,
-    pub history:    Vec<ArrangerCommand>,
     pub note_buf:   Vec<u8>,
     pub midi_buf:   Vec<Vec<Vec<u8>>>,
     pub editor:     PhraseEditorModel,
     pub perf:       PerfModel,
 }
-from_jack!(|jack| ArrangerTui Self {
-    jack:       jack.clone(),
-    clock:      ClockModel::from(jack),
-    phrases:    PhraseListModel::default(),
-    editor:     PhraseEditorModel::default(),
-    selected:   ArrangerSelection::Clip(0, 0),
-    scenes:     vec![],
-    tracks:     vec![],
-    color:      TuiTheme::bg().into(),
-    history:    vec![],
-    mode:       ArrangerMode::V(1),
-    name:       Arc::new(RwLock::new(String::new())),
-    size:       Measure::new(),
-    cursor:     (0, 0),
-    splits:     [16, 20],
-    menu_bar:   None,
-    status_bar: None,
-    midi_buf:   vec![vec![];65536],
-    note_buf:   vec![],
-    perf:       PerfModel::default(),
+from_jack!(|jack| ArrangerTui {
+    let clock = ClockModel::from(jack);
+    let phrase = Arc::new(RwLock::new(Phrase::new(
+        "New", true, 4 * clock.timebase.ppq.get() as usize,
+        None, Some(ItemColor::random().into())
+    )));
+    Self {
+        clock,
+        phrases:    PhraseListModel::from(&phrase),
+        editor:     PhraseEditorModel::from(&phrase),
+        selected:   ArrangerSelection::Clip(0, 0),
+        scenes:     vec![],
+        tracks:     vec![],
+        color:      TuiTheme::bg().into(),
+        mode:       ArrangerMode::V(1),
+        size:       Measure::new(),
+        splits:     [16, 20],
+        midi_buf:   vec![vec![];65536],
+        note_buf:   vec![],
+        perf:       PerfModel::default(),
+        jack:       jack.clone(),
+    }
 });
 render!(<Tui>|self: ArrangerTui|{
     let arranger = ||lay!(|add|{
@@ -67,11 +64,11 @@ render!(<Tui>|self: ArrangerTui|{
             ])),
         }
     });
-    let with_pool = |x|Split::right(false, self.splits[1], PhraseListView(&self.phrases), x);
+    let with_pool = |x|Split::left(false, self.splits[1], PhraseListView(&self.phrases), x);
     let play = Fixed::wh(5, 2, PlayPause(self.clock.is_rolling()));
     let transport = TransportView::from((self, None, true));
     let with_transport = |x|col!([row!(![&play, &transport]), &x]);
-    with_transport(col!([Fixed::h(self.splits[0], arranger()), with_pool(&self.editor),]))
+    with_transport(with_pool(col!([Fixed::h(self.splits[0], arranger()), &self.editor])))
 });
 audio!(|self: ArrangerTui, client, scope|{
     // Start profiling cycle
