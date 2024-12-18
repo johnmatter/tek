@@ -1,6 +1,18 @@
 use crate::*;
 
-/// Trait for things that have a JACK process callback.
+/// Implement [TryFrom<&Arc<RwLock<JackClient>>>]: create app state from wrapped JACK handle.
+#[macro_export] macro_rules! from_jack {
+    (|$jack:ident|$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)? $cb:expr) => {
+        impl $(<$($L),*$($T $(: $U)?),*>)? TryFrom<&Arc<RwLock<JackClient>>> for $Struct $(<$($L),*$($T),*>)? {
+            type Error = Box<dyn std::error::Error>;
+            fn try_from ($jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
+                Ok($cb)
+            }
+        }
+    };
+}
+
+/// Trait for thing that has a JACK process callback.
 pub trait Audio: Send + Sync {
     fn process (&mut self, _: &Client, _: &ProcessScope) -> Control {
         Control::Continue
@@ -16,6 +28,7 @@ pub trait Audio: Send + Sync {
     }
 }
 
+/// Implement [Audio]: provide JACK callbacks.
 #[macro_export] macro_rules! audio {
     (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?,$c:ident,$s:ident|$cb:expr) => {
         impl $(<$($L),*$($T $(: $U)?),*>)? Audio for $Struct $(<$($L),*$($T),*>)? {
@@ -24,17 +37,7 @@ pub trait Audio: Send + Sync {
     }
 }
 
-#[macro_export] macro_rules! from_jack {
-    (|$jack:ident|$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)? $cb:expr) => {
-        impl $(<$($L),*$($T $(: $U)?),*>)? TryFrom<&Arc<RwLock<JackClient>>> for $Struct $(<$($L),*$($T),*>)? {
-            type Error = Box<dyn std::error::Error>;
-            fn try_from ($jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
-                Ok($cb)
-            }
-        }
-    };
-}
-
+/// Trait for thing that may receive MIDI.
 pub trait HasMidiIns {
     fn midi_ins (&self) -> &Vec<Port<MidiIn>>;
     fn midi_ins_mut (&mut self) -> &mut Vec<Port<MidiIn>>;
@@ -43,13 +46,15 @@ pub trait HasMidiIns {
     }
 }
 
+/// Trait for thing that may output MIDI.
 pub trait HasMidiOuts {
     fn midi_outs (&self) -> &Vec<Port<MidiOut>>;
     fn midi_outs_mut (&mut self) -> &mut Vec<Port<MidiOut>>;
-    fn midi_note (&mut self) -> &mut Vec<u8>;
     fn has_midi_outs (&self) -> bool {
         self.midi_outs().len() > 0
     }
+    /// Buffer for serializing a MIDI event. FIXME rename
+    fn midi_note (&mut self) -> &mut Vec<u8>;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////

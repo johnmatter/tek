@@ -3,7 +3,6 @@ use crate::api::ClockCommand::{Play, Pause, SetBpm, SetQuant, SetSync};
 use TransportCommand::{Focus, Clock};
 use FocusCommand::{Next, Prev};
 use KeyCode::{Enter, Left, Right, Char};
-
 /// Transport clock app.
 pub struct TransportTui {
     pub jack:   Arc<RwLock<JackClient>>,
@@ -12,21 +11,17 @@ pub struct TransportTui {
     pub cursor: (usize, usize),
     pub focus:  FocusState<TransportFocus>,
 }
-
-/// Create app state from JACK handle.
-impl TryFrom<&Arc<RwLock<JackClient>>> for TransportTui {
-    type Error = Box<dyn std::error::Error>;
-    fn try_from (jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
-        Ok(Self {
-            jack:   jack.clone(),
-            clock:  ClockModel::from(jack),
-            size:   Measure::new(),
-            cursor: (0, 0),
-            focus:  FocusState::Entered(TransportFocus::PlayPause)
-        })
-    }
-}
-
+from_jack!(|jack|TransportTui Self {
+    jack:   jack.clone(),
+    clock:  ClockModel::from(jack),
+    size:   Measure::new(),
+    cursor: (0, 0),
+    focus:  FocusState::Entered(TransportFocus::PlayPause)
+});
+has_clock!(|self:TransportTui|&self.clock);
+audio!(|self:TransportTui,client,scope|ClockAudio(self).process(client, scope));
+handle!(<Tui>|self:TransportTui,from|TransportCommand::execute_with_state(self, from));
+render!(<Tui>|self: TransportTui|TransportView::from((self, None, true)));
 impl std::fmt::Debug for TransportTui {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
         f.debug_struct("TransportTui")
@@ -36,12 +31,6 @@ impl std::fmt::Debug for TransportTui {
             .finish()
     }
 }
-
-has_clock!(|self:TransportTui|&self.clock);
-audio!(|self:TransportTui,client,scope|ClockAudio(self).process(client, scope));
-handle!(<Tui>|self:TransportTui,from|TransportCommand::execute_with_state(self, from));
-render!(<Tui>|self: TransportTui|TransportView::from((self, None, true)));
-
 pub struct TransportView {
     color:          ItemPalette,
     focused:        bool,
@@ -186,21 +175,6 @@ impl FocusWrap<TransportFocus> for Option<TransportFocus> {
         lay!([corners, /*highlight,*/ *content])
     }
 }
-
-#[derive(Copy, Clone)]
-pub struct TransportStatusBar;
-
-impl StatusBar for TransportStatusBar {
-    type State = ();
-    fn hotkey_fg () -> Color {
-        TuiTheme::HOTKEY_FG
-    }
-    fn update (&mut self, _: &()) {
-        todo!()
-    }
-}
-
-render!(<Tui>|self: TransportStatusBar|"todo");
 
 pub trait TransportControl<T>: HasClock + {
     fn transport_focused (&self) -> Option<TransportFocus>;

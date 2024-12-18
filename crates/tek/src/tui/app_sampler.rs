@@ -1,5 +1,6 @@
 use crate::*;
 use super::*;
+use KeyCode::Char;
 use std::fs::File;
 use symphonia::core::codecs::CODEC_TYPE_NULL;
 use symphonia::core::errors::Error;
@@ -54,8 +55,11 @@ pub enum SamplerCommand {
 }
 input_to_command!(SamplerCommand:<Tui>|state:SamplerTui,input|match state.mode {
     Some(SamplerMode::Import(..)) => Self::Import(FileBrowserCommand::input_to_command(state, input)?),
-    _ => todo!()
-    //_ => match input.event() {
+    _ => match input.event() {
+        // load sample
+        key_pat!(Char('l')) => Self::Import(FileBrowserCommand::Begin),
+        _ => return None
+    }
         //key_pat!(KeyCode::Up) => state.cursor.0 = if state.cursor.0 == 0 {
             //mapped.len() + unmapped.len() - 1
         //} else {
