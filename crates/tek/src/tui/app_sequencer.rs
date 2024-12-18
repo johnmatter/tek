@@ -154,7 +154,7 @@ render!(<Tui>|self: SequencerTui|{
         PhraseSelector::play_phrase(&self.player),
         PhraseSelector::next_phrase(&self.player),
     ]), transport]);
-    with_size(with_status(col!([ toolbar, editor, ])))
+    Tui::min_y(15, with_size(with_status(col!([ toolbar, editor, ]))))
 });
 audio!(|self:SequencerTui, client, scope|{
     // Start profiling cycle

@@ -9,18 +9,32 @@ use symphonia::core::audio::SampleBuffer;
 use symphonia::default::get_codecs;
 
 pub enum SamplerCommand {
-    Import
+    Import(FileBrowserCommand),
+    SetName(String),
+    SetNote(u7, Arc<RwLock<Sample>>),
+    SetGain(f32),
+    NoteOn(u7, u7),
+    NoteOff(u7)
 }
-input_to_command!(SamplerCommand: <Tui>|state:SamplerTui,input|match input.event() {
+input_to_command!(SamplerCommand:<Tui>|state:SamplerTui,input|match state.mode {
+    Some(SamplerMode::Import(..)) => Self::Import(FileBrowserCommand::input_to_command(state, input)?),
+    _ => return None
+});
+input_to_command!(FileBrowserCommand:<Tui>|state:SamplerTui,input|match input {
     _ => return None
 });
 command!(|self:SamplerCommand,state:SamplerTui|match self {
-    SamplerCommand::Import => {
+    SamplerCommand::Import(FileBrowserCommand::Begin) => {
+        let voices = &state.state.voices;
+        let sample = Arc::new(RwLock::new(Sample::new("", 0, 0, vec![])));
+        state.mode = Some(SamplerMode::Import(0, FileBrowser::new(None)?));
         None
     },
     _ => todo!()
 });
-
+command!(|self:FileBrowserCommand,state:SamplerTui|match self {
+    _ => todo!()
+});
 
 impl TryFrom<&Arc<RwLock<JackClient>>> for SamplerTui {
     type Error = Box<dyn std::error::Error>;
@@ -31,10 +45,9 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SamplerTui {
             jack.read().unwrap().client().register_port("outR", AudioOut::default())?,
         ];
         Ok(Self {
-            focus:   SamplerFocus::_TODO,
             cursor:  (0, 0),
             editing: None,
-            modal:   Default::default(),
+            mode:    None,
             state: Sampler {
                 jack:        jack.clone(),
                 name:        "Sampler".into(),
@@ -51,47 +64,54 @@ impl TryFrom<&Arc<RwLock<JackClient>>> for SamplerTui {
 }
 
 pub struct SamplerTui {
-    pub focus:   SamplerFocus,
     pub state:   Sampler,
     pub cursor:  (usize, usize),
     pub editing: Option<Arc<RwLock<Sample>>>,
-    pub modal:   Arc<Mutex<Option<Box<dyn Exit + Send>>>>,
+    pub mode:    Option<SamplerMode>,
 }
 
-/// Sections that may be focused
-#[derive(Copy, Clone, PartialEq, Eq, Debug)]
-pub enum SamplerFocus {
-    _TODO
+enum SamplerMode {
+    // Load sample from path
+    Import(usize, FileBrowser),
 }
 
-audio!(|self: SamplerTui, _client, _scope|Control::Continue);
-render!(<Tui>|self: SamplerTui|{
-    Fill::wh(lay!([
-
-        Fill::wh(render(|to|{ // border
-            let [x, y, w, h] = to.area();
-            let green = Some(Style::default().fg(Color::Green));
-            to.blit(&"🭚", x, y, green);
-            to.blit(&"🭥", x + w.saturating_sub(1), y, green);
-            to.blit(&"🬿", x, y + h.saturating_sub(1), green);
-            to.blit(&"🭊", x + w.saturating_sub(1), y + h.saturating_sub(1), green);
-            Ok(())
-        })),
-
-        col!([
-            Tui::push_x(2, row!([
-                Tui::bold(true, "Sampler"), "|Voices: ",
-                &format!("{}", self.state.voices.read().unwrap().len()),
-            ])),
-            Tui::either(self.state.unmapped.len() > 0,
-                col!((index, sample) in self.state.unmapped.iter().enumerate() =>
-                    { &format!("| Unmapped #{index}") }), "· No unmapped samples."),
-            Tui::either(self.state.mapped.len() > 0,
-                col!((index, sample) in self.state.unmapped.iter().enumerate() =>
-                    { &format!("| Mapped #{index}") }), "· No mapped samples."),
-        ])
-    ]))
+audio!(|self: SamplerTui, _client, scope|{
+    self.state.process_midi_in(scope);
+    self.state.clear_output_buffer();
+    self.state.process_audio_out(scope);
+    self.state.write_output_buffer(scope);
+    Control::Continue
 });
+render!(<Tui>|self: SamplerTui|Tui::min_y(10, Fill::wh(lay!([
+
+    Fill::wh(render(|to|{ // border
+        let [x, y, w, h] = to.area();
+        let green = Some(Style::default().fg(Color::Green));
+        to.blit(&"🭚", x, y, green);
+        to.blit(&"🭥", x + w.saturating_sub(1), y, green);
+        to.blit(&"🬿", x, y + h.saturating_sub(1), green);
+        to.blit(&"🭊", x + w.saturating_sub(1), y + h.saturating_sub(1), green);
+        Ok(())
+    })),
+
+    col!(|add|{
+        add(&Tui::push_x(2, row!([
+            Tui::bold(true, "Sampler"), "|Voices: ",
+            &format!("{}", self.state.voices.read().unwrap().len()),
+        ])))?;
+        if let Some(SamplerMode::Import(_, browser)) = self.mode.as_ref() {
+            add(&browser)
+        } else {
+            add(&row!([
+                "  ",
+                col!(note in 35..=42 => {
+                    &format!("{note:>3} ---------------- +0.0dB")
+                }),
+            ]))
+        }
+    }),
+
+]))));
 
 handle!(<Tui>|self:SamplerTui,from|{
     let cursor   = &mut self.cursor;
@@ -112,11 +132,11 @@ handle!(<Tui>|self:SamplerTui,from|{
         },
         key_pat!(KeyCode::Char('a')) => {
             let sample = Arc::new(RwLock::new(Sample::new("", 0, 0, vec![])));
-            *self.modal.lock().unwrap() = Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
+            self.mode = None;//Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
             unmapped.push(sample);
         },
         key_pat!(KeyCode::Char('r')) => if let Some(sample) = self.sample() {
-            *self.modal.lock().unwrap() = Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
+            self.mode = None;//Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
         },
         key_pat!(KeyCode::Enter) => if let Some(sample) = self.sample() {
             self.editing = Some(sample.clone());

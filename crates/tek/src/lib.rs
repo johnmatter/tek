@@ -31,6 +31,9 @@ pub(crate) use api::*;
 pub mod tui;
 pub(crate) use tui::*;
 
+pub mod edn;
+pub(crate) use edn::*;
+
 testmod! { test }
 
 pub(crate) use clap::{self, Parser};

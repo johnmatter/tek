@@ -1,7 +1,6 @@
 pub(crate) mod audio;   pub(crate) use audio::*;
 pub(crate) mod color;   pub(crate) use color::*;
 pub(crate) mod command; pub(crate) use command::*;
-pub(crate) mod edn;     pub(crate) use edn::*;
 pub(crate) mod engine;  pub(crate) use engine::*;
 pub(crate) mod focus;   pub(crate) use focus::*;
 pub(crate) mod input;   pub(crate) use input::*;
