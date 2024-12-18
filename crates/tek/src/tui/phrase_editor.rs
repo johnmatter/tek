@@ -210,7 +210,9 @@ impl PhraseEditorModel {
 
 impl From<&Arc<RwLock<Phrase>>> for PhraseEditorModel {
     fn from (phrase: &Arc<RwLock<Phrase>>) -> Self {
-        Self::from(Some(phrase.clone()))
+        let mut model = Self::from(Some(phrase.clone()));
+        model.redraw();
+        model
     }
 }
 
@@ -218,6 +220,7 @@ impl From<Option<Arc<RwLock<Phrase>>>> for PhraseEditorModel {
     fn from (phrase: Option<Arc<RwLock<Phrase>>>) -> Self {
         let mut model = Self::default();
         *model.phrase_mut() = phrase;
+        model.redraw();
         model
     }
 }

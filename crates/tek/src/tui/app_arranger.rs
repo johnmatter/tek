@@ -34,7 +34,7 @@ from_jack!(|jack| ArrangerTui {
         color:      TuiTheme::bg().into(),
         mode:       ArrangerMode::V(1),
         size:       Measure::new(),
-        splits:     [16, 20],
+        splits:     [12, 20],
         midi_buf:   vec![vec![];65536],
         note_buf:   vec![],
         perf:       PerfModel::default(),
