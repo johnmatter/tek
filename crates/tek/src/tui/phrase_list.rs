@@ -1,9 +1,9 @@
 use super::*;
 use crate::{
+    PhrasePoolCommand as Pool,
     tui::phrase_rename::PhraseRenameCommand as Rename,
     tui::phrase_length::PhraseLengthCommand as Length,
     tui::file_browser::FileBrowserCommand as Browse,
-    api::PhrasePoolCommand as Pool,
 };
 use Ordering::Relaxed;
 

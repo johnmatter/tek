@@ -1,3 +1,4 @@
+pub(crate) mod lv2; pub(crate) use lv2::*;
 use crate::*;
 
 /// A plugin device.
@@ -14,6 +15,26 @@ pub struct Plugin {
     pub midi_outs:  Vec<Port<MidiOut>>,
     pub audio_ins:  Vec<Port<AudioIn>>,
     pub audio_outs: Vec<Port<AudioOut>>,
+}
+
+/// Supported plugin formats.
+#[derive(Default)]
+pub enum PluginKind {
+    #[default] None,
+    LV2(LV2Plugin),
+    VST2 { instance: ::vst::host::PluginInstance },
+    VST3,
+}
+
+impl Debug for PluginKind {
+    fn fmt (&self, f: &mut Formatter<'_>) -> std::result::Result<(), Error> {
+        write!(f, "{}", match self {
+            Self::None     => "(none)",
+            Self::LV2(_)   => "LV2",
+            Self::VST2{..} => "VST2",
+            Self::VST3     => "VST3",
+        })
+    }
 }
 impl Plugin {
     pub fn new_lv2 (
@@ -62,7 +83,7 @@ impl From<&Arc<RwLock<Plugin>>> for PluginAudio {
     }
 }
 
-audio!(|self: PluginAudio, _, _|{
+audio!(|self: PluginAudio, client_, _scope|{
     let state = &mut*self.0.write().unwrap();
     match state.plugin.as_mut() {
         Some(PluginKind::LV2(LV2Plugin {

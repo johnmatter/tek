@@ -1,6 +1,4 @@
 use crate::*;
-use crate::api::ArrangerTrackCommand;
-use crate::api::ArrangerSceneCommand;
 /// Root view for standalone `tek_arranger`
 pub struct ArrangerTui {
     pub jack:       Arc<RwLock<JackClient>>,
