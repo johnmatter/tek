@@ -114,7 +114,7 @@ impl ArrangerTui {
         Ok(&mut self.scenes_mut()[index])
     }
     fn scene_default_name (&self) -> String {
-        format!("S{:3>0}", self.scenes().len() + 1)
+        format!("S{:3>}", self.scenes().len() + 1)
     }
     pub fn selected_scene (&self) -> Option<&ArrangerScene> {
         self.selected.scene().map(|s|self.scenes().get(s)).flatten()

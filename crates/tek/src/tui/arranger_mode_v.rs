@@ -198,8 +198,8 @@ render!(<Tui>|self: ArrangerVHeader<'a>|row!(
             .unwrap_or("(none)".into()));
         Tui::push_x(self.scenes_w,
             Tui::bg(track.color().base.rgb,
-            Tui::min_xy(w as u16, self.header_h,
-            col!([name, timer]))))
+                Tui::min_xy(w as u16, self.header_h,
+                col!([name, timer]))))
     }
 ));
 
