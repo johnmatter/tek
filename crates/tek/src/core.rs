@@ -10,3 +10,13 @@ pub use self::{
     input::Handle,
     output::Render
 };
+
+/// Prototypal case of implementor macro.
+/// Saves 4loc per data pats.
+#[macro_export] macro_rules! from {
+    (|$self:ident: $Source:ty| $Target:ty = $cb:expr) => {
+        impl From<$Source> for $Target {
+            fn from (state: $Source) -> Self { $cb }
+        }
+    };
+}
