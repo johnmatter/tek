@@ -48,7 +48,7 @@ pub trait ArrangerTrackApi: HasPlayer + Send + Sync + Sized {
         tracks.iter().map(|s|s.name().read().unwrap().len()).fold(0, usize::max)
     }
 
-    const MIN_WIDTH: usize = 3;
+    const MIN_WIDTH: usize = 6;
 
     fn width_inc (&mut self) {
         *self.width_mut() += 1;

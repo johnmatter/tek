@@ -46,16 +46,16 @@ from_jack!(|jack| ArrangerTui {
 render!(<Tui>|self: ArrangerTui|{
     let arranger = ||lay!(|add|{
         let color = self.color;
-        add(&Fill::wh(Tui::bg(color.darkest.rgb, "x")))?;
+        add(&Fill::wh(Tui::bg(color.darkest.rgb, ())))?;
         add(&Fill::wh(Lozenge(Style::default().fg(color.light.rgb).bg(color.darker.rgb))))?;
         match self.mode {
             ArrangerMode::H => todo!("horizontal arranger"),
             ArrangerMode::V(factor) => add(&lay!(![
-                ArrangerVColumnSeparator::from(self),
-                ArrangerVRowSeparator::from((self, factor)),
+                ArrangerVColSep::from(self),
+                ArrangerVRowSep::from((self, factor)),
                 col!(![
-                    ArrangerVHeader::from(self),
-                    ArrangerVContent::from((self, factor)),
+                    ArrangerVHead::from(self),
+                    ArrangerVBody::from((self, factor)),
                 ]),
                 ArrangerVCursor::from((self, factor)),
             ])),
