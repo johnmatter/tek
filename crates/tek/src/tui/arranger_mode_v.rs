@@ -1,5 +1,4 @@
 use crate::*;
-
 pub struct ArrangerVColSep {
     cols: Vec<(usize, usize)>,
     scenes_w: u16,
@@ -19,21 +18,14 @@ render!(<Tui>|self: ArrangerVColSep|render(move|to: &mut TuiOutput|{
         }
     })
 }));
-
 pub struct ArrangerVRowSep {
     rows: Vec<(usize, usize)>,
     sep_fg: Color,
 }
-
-impl From<(&ArrangerTui, usize)> for ArrangerVRowSep {
-    fn from ((state, factor): (&ArrangerTui, usize)) -> Self {
-        Self {
-            rows:    ArrangerScene::ppqs(state.scenes(), factor),
-            sep_fg:  TuiTheme::separator_fg(false),
-        }
-    }
-}
-
+from!(|args:(&ArrangerTui, usize)|ArrangerVRowSep = Self {
+    rows:   ArrangerScene::ppqs(args.0.scenes(), args.1),
+    sep_fg: TuiTheme::separator_fg(false),
+});
 render!(<Tui>|self: ArrangerVRowSep|render(move|to: &mut TuiOutput|{
     Ok(for y in self.rows.iter().map(|row|row.1) {
         let y = to.area().y() + (y / PPQ) as u16 + 1;
@@ -47,7 +39,6 @@ render!(<Tui>|self: ArrangerVRowSep|render(move|to: &mut TuiOutput|{
         }
     })
 }));
-
 pub struct ArrangerVCursor {
     cols:     Vec<(usize, usize)>,
     rows:     Vec<(usize, usize)>,
@@ -56,20 +47,14 @@ pub struct ArrangerVCursor {
     scenes_w: u16,
     header_h: u16,
 }
-
-impl From<(&ArrangerTui, usize)> for ArrangerVCursor {
-    fn from ((state, factor): (&ArrangerTui, usize)) -> Self {
-        Self {
-            cols:     track_widths(state.tracks()),
-            rows:     ArrangerScene::ppqs(state.scenes(), factor),
-            focused:  true,
-            selected: state.selected,
-            scenes_w: 3 + ArrangerScene::longest_name(state.scenes()) as u16,
-            header_h: 3,
-        }
-    }
-}
-
+from!(|args:(&ArrangerTui, usize)|ArrangerVCursor = Self {
+    cols:     track_widths(state.tracks()),
+    rows:     ArrangerScene::ppqs(args.0.scenes(), args.1),
+    focused:  true,
+    selected: state.selected,
+    scenes_w: 3 + ArrangerScene::longest_name(state.scenes()) as u16,
+    header_h: 3,
+});
 render!(<Tui>|self: ArrangerVCursor|render(move|to: &mut TuiOutput|{
     let area     = to.area();
     let focused  = self.focused;

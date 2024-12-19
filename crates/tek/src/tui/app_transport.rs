@@ -147,12 +147,7 @@ pub enum TransportFocus {
     Clock,
     Quant,
 }
-
-impl From<&TransportTui> for Option<TransportFocus> {
-    fn from (state: &TransportTui) -> Self {
-        Some(state.focus.inner())
-    }
-}
+from!(|state: &TransportTui|Option<TransportTui> = Some(state.focus.inner()));
 
 impl FocusWrap<TransportFocus> for TransportFocus {
     fn wrap <'a, W: Render<Tui>> (self, focus: TransportFocus, content: &'a W)
