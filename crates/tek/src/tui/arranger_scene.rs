@@ -73,14 +73,14 @@ pub enum ArrangerSceneCommand {
     SetZoom(usize),
     SetColor(usize, ItemPalette),
 }
-pub fn to_arranger_scene_command (input: &TuiInput, s: usize) -> Option<ArrangerCommand> {
+pub fn to_arranger_scene_command (input: &TuiInput, s: usize, len: usize) -> Option<ArrangerCommand> {
     use KeyCode::{Char, Up, Down, Right, Enter, Delete};
     use ArrangerCommand      as Cmd;
     use ArrangerSelection    as Select;
     use ArrangerSceneCommand as Scene;
     Some(match input.event() {
         key_pat!(Char('w')) => Cmd::Select(if s > 0 { Select::Scene(s - 1) } else { Select::Mix }),
-        key_pat!(Char('s')) => Cmd::Select(Select::Scene(s + 1)),
+        key_pat!(Char('s')) => Cmd::Select(Select::Scene((s + 1) % len)),
         key_pat!(Char('d')) => Cmd::Select(Select::Clip(0, s)),
         key_pat!(Char(',')) => Cmd::Scene(Scene::Swap(s, s - 1)),
         key_pat!(Char('.')) => Cmd::Scene(Scene::Swap(s, s + 1)),

@@ -86,14 +86,14 @@ impl<'a, T: ArrangerTrackApi, H: HasTracks<T>> Audio for TracksAudio<'a, T, H> {
         Control::Continue
     }
 }
-pub fn to_arranger_track_command (input: &TuiInput, t: usize) -> Option<ArrangerCommand> {
+pub fn to_arranger_track_command (input: &TuiInput, t: usize, len: usize) -> Option<ArrangerCommand> {
     use ArrangerCommand::*;
     use ArrangerSelection as Selected;
     use ArrangerTrackCommand as Tracks;
     Some(match input.event() {
         key_pat!(Char('s')) => Select(Selected::Clip(t, 0)),
         key_pat!(Char('a')) => Select(if t > 0 { Selected::Track(t - 1) } else { Selected::Mix }),
-        key_pat!(Char('d')) => Select(Selected::Track(t + 1)),
+        key_pat!(Char('d')) => Select(Selected::Track((t + 1) % len)),
         key_pat!(Char(',')) => Track(Tracks::Swap(t, t - 1)),
         key_pat!(Char('.')) => Track(Tracks::Swap(t, t + 1)),
         key_pat!(Char('<')) => Track(Tracks::Swap(t, t - 1)),

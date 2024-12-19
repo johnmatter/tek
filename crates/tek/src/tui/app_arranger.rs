@@ -1,22 +1,23 @@
 use crate::*;
 use ClockCommand::{Play, Pause};
-use KeyCode::{Char, Delete};
+use KeyCode::{Char, Delete, Tab};
 /// Root view for standalone `tek_arranger`
 pub struct ArrangerTui {
-    jack:       Arc<RwLock<JackClient>>,
-    pub clock:      ClockModel,
-    pub phrases:    PhraseListModel,
-    pub tracks:     Vec<ArrangerTrack>,
-    pub scenes:     Vec<ArrangerScene>,
-    pub splits:     [u16;2],
-    pub selected:   ArrangerSelection,
-    pub mode:       ArrangerMode,
-    pub color:      ItemPalette,
-    pub size:       Measure<Tui>,
-    pub note_buf:   Vec<u8>,
-    pub midi_buf:   Vec<Vec<Vec<u8>>>,
-    pub editor:     PhraseEditorModel,
-    pub perf:       PerfModel,
+    jack:          Arc<RwLock<JackClient>>,
+    pub clock:     ClockModel,
+    pub phrases:   PhraseListModel,
+    pub tracks:    Vec<ArrangerTrack>,
+    pub scenes:    Vec<ArrangerScene>,
+    pub splits:    [u16;2],
+    pub selected:  ArrangerSelection,
+    pub mode:      ArrangerMode,
+    pub color:     ItemPalette,
+    pub size:      Measure<Tui>,
+    pub note_buf:  Vec<u8>,
+    pub midi_buf:  Vec<Vec<Vec<u8>>>,
+    pub editor:    PhraseEditorModel,
+    pub perf:      PerfModel,
+    pub show_pool: bool,
 }
 from_jack!(|jack| ArrangerTui {
     let clock = ClockModel::from(jack);
@@ -26,19 +27,20 @@ from_jack!(|jack| ArrangerTui {
     )));
     Self {
         clock,
-        phrases:  PhraseListModel::from(&phrase),
-        editor:   PhraseEditorModel::from(&phrase),
-        selected: ArrangerSelection::Clip(0, 0),
-        scenes:   vec![],
-        tracks:   vec![],
-        color:    TuiTheme::bg().into(),
-        mode:     ArrangerMode::V(1),
-        size:     Measure::new(),
-        splits:   [12, 20],
-        midi_buf: vec![vec![];65536],
-        note_buf: vec![],
-        perf:     PerfModel::default(),
-        jack:     jack.clone(),
+        phrases:   PhraseListModel::from(&phrase),
+        editor:    PhraseEditorModel::from(&phrase),
+        selected:  ArrangerSelection::Clip(0, 0),
+        scenes:    vec![],
+        tracks:    vec![],
+        color:     TuiTheme::bg().into(),
+        mode:      ArrangerMode::V(1),
+        size:      Measure::new(),
+        splits:    [12, 20],
+        midi_buf:  vec![vec![];65536],
+        note_buf:  vec![],
+        perf:      PerfModel::default(),
+        show_pool: false,
+        jack:      jack.clone(),
     }
 });
 render!(<Tui>|self: ArrangerTui|{
@@ -62,7 +64,11 @@ render!(<Tui>|self: ArrangerTui|{
     let play           = Fixed::wh(5, 2, PlayPause(self.clock.is_rolling()));
     let transport      = TransportView::from((self, None, true));
     let with_transport = |x|col!([row!(![&play, &transport]), &x]);
-    let with_pool      = |x|Split::left(false, self.splits[1], PhraseListView(&self.phrases), x);
+    let with_pool      = |x|Split::left(false, if self.show_pool {
+        self.splits[1]
+    } else {
+        0
+    }, PhraseListView(&self.phrases), x);
     with_transport(with_pool(col!([
         &self.size,
         Fill::w(Fixed::h(20, arranger())),
@@ -124,6 +130,7 @@ handle!(<Tui>|self: ArrangerTui, input|ArrangerCommand::execute_with_state(self,
     Zoom(usize),
     Phrases(PhrasesCommand),
     Editor(PhraseCommand),
+    ShowPool(bool)
 }
 input_to_command!(ArrangerCommand: <Tui>|state:ArrangerTui,input|{
     use ArrangerSelection as Selected;
@@ -163,11 +170,18 @@ input_to_command!(ArrangerCommand: <Tui>|state:ArrangerTui,input|{
             Selected::Scene(s)   => return None,
             Selected::Clip(t, s) => return None,
         },
+        // Tab: Toggle visibility of phrase pool column
+        key_pat!(Tab) =>
+            ShowPool(!state.show_pool),
         _ => match state.selected() {
             Selected::Mix        => to_arranger_mix_command(input),
-            Selected::Track(t)   => to_arranger_track_command(input, t),
-            Selected::Scene(s)   => to_arranger_scene_command(input, s),
-            Selected::Clip(t, s) => to_arranger_clip_command(input, t, s),
+            Selected::Track(t)   => to_arranger_track_command(input,
+                t, state.tracks.len()),
+            Selected::Scene(s)   => to_arranger_scene_command(input,
+                s, state.scenes.len()),
+            Selected::Clip(t, s) => to_arranger_clip_command(input,
+                t, state.tracks.len(),
+                s, state.scenes.len()),
         }.or_else(||if let Some(command) = PhraseCommand::input_to_command(&state.editor, input) {
             Some(Editor(command))
         } else if let Some(command) = PhrasesCommand::input_to_command(&state.phrases, input) {
@@ -212,6 +226,10 @@ command!(|self:ArrangerCommand,state:ArrangerTui|{
             let old = state.color;
             state.color = palette;
             Some(Color(old))
+        },
+        ShowPool(show) => {
+            state.show_pool = show;
+            None
         },
         _ => { todo!() }
     }

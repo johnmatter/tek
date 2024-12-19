@@ -1,5 +1,4 @@
 use crate::*;
-use Ordering::Relaxed;
 use KeyCode::{Char, Up, Down, Left, Right};
 use PhraseCommand::*;
 
@@ -64,8 +63,8 @@ impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
             key_pat!(Char('_'))      => SetTimeZoom(next_note_length(time_zoom())),
             key_pat!(Char('='))      => SetTimeZoom(prev_note_length(time_zoom())),
             key_pat!(Char('+'))      => SetTimeZoom(prev_note_length(time_zoom())),
-            key_pat!(Char('a'))      => AppendNote,
-            key_pat!(Char('s'))      => PutNote,
+            key_pat!(Enter)          => PutNote,
+            key_pat!(Ctrl-Enter)     => AppendNote,
             key_pat!(Char(','))      => SetNoteLength(prev_note_length(note_len())), // TODO: no 3plet
             key_pat!(Char('.'))      => SetNoteLength(next_note_length(note_len())),
             key_pat!(Char('<'))      => SetNoteLength(prev_note_length(note_len())), // TODO: 3plet

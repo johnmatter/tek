@@ -81,12 +81,16 @@ render!(<Tui>|self: ArrangerVCursor|render(move|to: &mut TuiOutput|{
     let focused  = self.focused;
     let selected = self.selected;
     let get_track_area = |t: usize| [
-        self.scenes_w + area.x() + self.cols[t].1 as u16, area.y(),
-        self.cols[t].0 as u16, area.h(),
+        self.scenes_w + area.x() + self.cols[t].1 as u16,
+        area.y(),
+        self.cols[t].0 as u16,
+        area.h(),
     ];
     let get_scene_area = |s: usize| [
-        area.x(), self.header_h + area.y() + (self.rows[s].1 / PPQ) as u16,
-        area.w(), (self.rows[s].0 / PPQ) as u16
+        area.x(),
+        self.header_h + area.y() + (self.rows[s].1 / PPQ) as u16,
+        area.w(),
+        (self.rows[s].0 / PPQ) as u16
     ];
     let get_clip_area = |t: usize, s: usize| [
         self.scenes_w + area.x() + self.cols[t].1 as u16,

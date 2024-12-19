@@ -1,6 +1,6 @@
 use crate::*;
 
-pub fn to_arranger_clip_command (input: &TuiInput, t: usize, s: usize) -> Option<ArrangerCommand> {
+pub fn to_arranger_clip_command (input: &TuiInput, t: usize, len_t: usize, s: usize, len_s: usize) -> Option<ArrangerCommand> {
     use KeyCode::{Char, Up, Down, Left, Right, Delete};
     use ArrangerCommand     as Cmd;
     use ArrangerSelection   as Select;
