@@ -74,7 +74,7 @@ pub enum ArrangerSceneCommand {
     SetColor(usize, ItemPalette),
 }
 pub fn to_arranger_scene_command (input: &TuiInput, s: usize, len: usize) -> Option<ArrangerCommand> {
-    use KeyCode::{Char, Up, Down, Right, Enter, Delete};
+    use KeyCode::{Char, Delete};
     use ArrangerCommand      as Cmd;
     use ArrangerSelection    as Select;
     use ArrangerSceneCommand as Scene;

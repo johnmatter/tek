@@ -329,7 +329,7 @@ command!(|self: FileBrowserCommand, state: PhraseListModel|{
     None
 });
 input_to_command!(FileBrowserCommand:<Tui>|state:PhraseListModel,from|{
-    use PhraseListMode::*;
+    
     use FileBrowserCommand::*;
     use KeyCode::{Up, Down, Left, Right, Enter, Esc, Backspace, Char};
     if let Some(PhraseListMode::Import(_index, browser)) = &state.mode {

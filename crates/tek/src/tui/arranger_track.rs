@@ -1,5 +1,5 @@
 use crate::*;
-use KeyCode::{Char, Down, Left, Right, Delete};
+use KeyCode::{Char, Delete};
 
 pub trait HasTracks<T: ArrangerTrackApi>: Send + Sync {
     fn tracks (&self) -> &Vec<T>;

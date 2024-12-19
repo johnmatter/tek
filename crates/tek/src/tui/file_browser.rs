@@ -1,7 +1,4 @@
 use crate::*;
-use KeyCode::{Up, Down, Right, Left, Enter, Esc, Char, Backspace};
-use FileBrowserCommand::*;
-use super::phrase_list::PhraseListMode::{Import, Export};
 /// Browses for phrase to import/export
 #[derive(Debug, Clone)]
 pub struct FileBrowser {

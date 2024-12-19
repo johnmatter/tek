@@ -11,7 +11,6 @@ pub use tui_output::TuiOutput;
 ////////////////////////////////////////////////////////
 
 mod tui_style;
-pub(crate) use tui_style::*;
 mod tui_theme;
 pub(crate) use tui_theme::*;
 mod tui_border;
@@ -22,7 +21,7 @@ pub(crate) use tui_border::*;
 mod app_transport; pub(crate) use app_transport::*;
 mod app_sequencer; pub(crate) use app_sequencer::*;
 mod app_sampler;   pub(crate) use app_sampler::*;
-mod app_groovebox; pub(crate) use app_groovebox::*;
+mod app_groovebox; 
 mod app_arranger;  pub(crate) use app_arranger::*;
 
 ///////////////////////////////////////////////////////
@@ -31,7 +30,7 @@ mod arranger_clip;   pub(crate) use arranger_clip::*;
 mod arranger_scene;  pub(crate) use arranger_scene::*;
 mod arranger_select; pub(crate) use arranger_select::*;
 mod arranger_track;  pub(crate) use arranger_track::*;
-mod arranger_mode_h; pub(crate) use arranger_mode_h::*;
+mod arranger_mode_h; 
 mod arranger_mode_v; pub(crate) use arranger_mode_v::*;
 
 ////////////////////////////////////////////////////////
@@ -43,7 +42,7 @@ mod piano_horizontal; pub(crate) use piano_horizontal::*;
 mod phrase_length;    pub(crate) use phrase_length::*;
 mod phrase_rename;    pub(crate) use phrase_rename::*;
 mod phrase_list;      pub(crate) use phrase_list::*;
-mod port_select;      pub(crate) use port_select::*;
+mod port_select;      
 
 ////////////////////////////////////////////////////////
 

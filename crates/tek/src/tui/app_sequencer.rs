@@ -1,6 +1,6 @@
 use crate::*;
 use ClockCommand::{Play, Pause};
-use KeyCode::{Tab, BackTab, Char};
+use KeyCode::{Tab, Char};
 use SequencerCommand::*;
 use PhraseCommand::*;
 use PhrasePoolCommand::*;

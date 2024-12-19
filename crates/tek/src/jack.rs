@@ -1,9 +1,8 @@
-use crate::*;
 
-pub(crate) mod activate;   pub(crate) use self::activate::*;
+pub(crate) mod activate;   
 pub(crate) mod audio;      pub(crate) use self::audio::*;
 pub(crate) mod client;     pub(crate) use self::client::*;
-pub(crate) mod from_jack;  pub(crate) use self::from_jack::*;
+pub(crate) mod from_jack;  
 pub(crate) mod jack_event; pub(crate) use self::jack_event::*;
 pub(crate) mod ports;      pub(crate) use self::ports::*;
 

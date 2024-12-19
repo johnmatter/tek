@@ -130,8 +130,8 @@ where
             },
 
             Direction::Left => {
-                let mut w: E::Unit = 0.into();
-                let mut h: E::Unit = 0.into();
+                let w: E::Unit = 0.into();
+                let h: E::Unit = 0.into();
                 (self.0)(&mut |component: &dyn Render<E>| {
                     if w < to.w() {
                         todo!();

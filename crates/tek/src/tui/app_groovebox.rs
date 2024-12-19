@@ -1,6 +1,5 @@
 use crate::*;
 use super::*;
-use KeyCode::Char;
 pub struct GrooveboxTui {
     pub sequencer: SequencerTui,
     pub sampler:   SamplerTui,
