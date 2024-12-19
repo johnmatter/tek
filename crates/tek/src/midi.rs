@@ -101,7 +101,6 @@ pub struct PhrasePlayerModel {
     /// MIDI output buffer
     pub note_buf:           Vec<u8>,
 }
-
 impl std::fmt::Debug for PhrasePlayerModel {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
         f.debug_struct("PhrasePlayerModel")
@@ -111,34 +110,26 @@ impl std::fmt::Debug for PhrasePlayerModel {
             .finish()
     }
 }
-
-impl From<&ClockModel> for PhrasePlayerModel {
-    fn from (clock: &ClockModel) -> Self {
-        Self {
-            clock:       clock.clone(),
-            midi_ins:    vec![],
-            midi_outs:   vec![],
-            note_buf:    vec![0;8],
-            reset:       true,
-            recording:   false,
-            monitoring:  false,
-            overdub:     false,
-            play_phrase: None,
-            next_phrase: None,
-            notes_in:    RwLock::new([false;128]).into(),
-            notes_out:   RwLock::new([false;128]).into(),
-        }
-    }
-}
-
-impl From<(&ClockModel, &Arc<RwLock<Phrase>>)> for PhrasePlayerModel {
-    fn from ((clock, phrase): (&ClockModel, &Arc<RwLock<Phrase>>)) -> Self {
-        let mut model = Self::from(clock);
-        model.play_phrase = Some((Moment::zero(&clock.timebase), Some(phrase.clone())));
-        model
-    }
-}
-
+from!(|clock: &ClockModel| PhrasePlayerModel = Self {
+    clock:       clock.clone(),
+    midi_ins:    vec![],
+    midi_outs:   vec![],
+    note_buf:    vec![0;8],
+    reset:       true,
+    recording:   false,
+    monitoring:  false,
+    overdub:     false,
+    play_phrase: None,
+    next_phrase: None,
+    notes_in:    RwLock::new([false;128]).into(),
+    notes_out:   RwLock::new([false;128]).into(),
+});
+from!(|state: (&ClockModel, &Arc<RwLock<Phrase>>)|PhrasePlayerModel = {
+    let (clock, phrase) = state;
+    let mut model = Self::from(clock);
+    model.play_phrase = Some((Moment::zero(&clock.timebase), Some(phrase.clone())));
+    model
+});
 has_clock!(|self:PhrasePlayerModel|&self.clock);
 
 impl HasMidiIns for PhrasePlayerModel {

@@ -1,6 +1,5 @@
 use crate::*;
 use Ordering::Relaxed;
-
 pub trait MidiViewport<E: Engine>: MidiRange + MidiPoint + HasSize<E> {
     /// Make sure cursor is within range
     fn autoscroll (&self) {
@@ -17,8 +16,11 @@ pub trait MidiViewport<E: Engine>: MidiRange + MidiPoint + HasSize<E> {
     /// Make sure best usage of screen space is achieved by default
     fn autozoom (&self) {
     }
+    fn autozoom_n (&self) {
+    }
+    fn autozoom_t (&self) {
+    }
 }
-
 #[derive(Debug, Clone)]
 pub struct MidiRangeModel {
     /// Length of visible time axis
@@ -34,18 +36,14 @@ pub struct MidiRangeModel {
     // Lowest note displayed
     pub note_lo:    Arc<AtomicUsize>,
 }
-impl From<(usize, bool)> for MidiRangeModel {
-    fn from ((time_zoom, time_lock): (usize, bool)) -> Self {
-        Self {
-            note_axis:  Arc::new(0.into()),
-            note_lo:    Arc::new(0.into()),
-            time_axis:  Arc::new(0.into()),
-            time_start: Arc::new(0.into()),
-            time_zoom:  Arc::new(time_zoom.into()),
-            time_lock:  Arc::new(time_lock.into()),
-        }
-    }
-}
+from!(|data:(usize, bool)|MidiRangeModel = Self {
+    note_axis:  Arc::new(0.into()),
+    note_lo:    Arc::new(0.into()),
+    time_axis:  Arc::new(0.into()),
+    time_start: Arc::new(0.into()),
+    time_zoom:  Arc::new(data.0.into()),
+    time_lock:  Arc::new(data.1.into()),
+});
 pub trait MidiRange {
     fn time_zoom      (&self) -> usize;
     fn set_time_zoom  (&mut self, x: usize);

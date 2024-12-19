@@ -5,7 +5,7 @@ pub struct ArrangerVColSep {
     scenes_w: u16,
     sep_fg: Color,
 }
-from!(|source:&ArrangerTui|ArrangerVColSep = Self {
+from!(|state:&ArrangerTui|ArrangerVColSep = Self {
     cols:     track_widths(state.tracks()),
     scenes_w: 3 + ArrangerScene::longest_name(state.scenes()) as u16,
     sep_fg:   TuiTheme::separator_fg(false),
@@ -139,7 +139,7 @@ pub struct ArrangerVHead<'a> {
     timebase: &'a Arc<Timebase>,
     current:  &'a Arc<Moment>,
 }
-from!(<'a>|state: &'a ArrangerTui|ArrangerVHead<'a>, { // A
+from!(<'a>|state: &'a ArrangerTui|ArrangerVHead<'a> = Self { // A
     tracks:   &state.tracks,
     cols:     track_widths(state.tracks()),
     focused:  true,
@@ -149,22 +149,6 @@ from!(<'a>|state: &'a ArrangerTui|ArrangerVHead<'a>, { // A
     timebase: state.clock().timebase(),
     current:  &state.clock().playhead,
 });
-
-impl<'a> From<&'a ArrangerTui> for ArrangerVHead<'a> { // B
-    fn from (state: &'a ArrangerTui) -> Self {
-        Self {
-            tracks:   &state.tracks,
-            cols:     track_widths(state.tracks()),
-            focused:  true,
-            selected: state.selected,
-            scenes_w: 3 + ArrangerScene::longest_name(state.scenes()) as u16,
-            header_h: 3,
-            timebase: state.clock().timebase(),
-            current:  &state.clock().playhead,
-        }
-    }
-}
-
 render!(<Tui>|self: ArrangerVHead<'a>|row!(
     (track, w) in self.tracks.iter().zip(self.cols.iter().map(|col|col.0)) => {
 

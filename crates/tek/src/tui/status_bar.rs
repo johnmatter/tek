@@ -41,23 +41,19 @@ impl Bar for SequencerStatus {
         todo!()
     }
 }
-
-impl From<&SequencerTui> for SequencerStatus {
-    fn from (state: &SequencerTui) -> Self {
-        let samples = state.clock.chunk.load(Ordering::Relaxed);
-        let rate    = state.clock.timebase.sr.get() as f64;
-        let buffer  = samples as f64 / rate;
-        let width   = state.size.w();
-        Self {
-            width,
-            playing: state.clock.is_rolling(),
-            cpu:  state.perf.percentage().map(|cpu|format!("│{cpu:.01}%")),
-            size: format!("{}x{}│", width, state.size.h()),
-            res:  format!("│{}s│{:.1}kHz│{:.1}ms│", samples, rate / 1000., buffer * 1000.),
-        }
+from!(|state:&SequencerTui|SequencerStatus = {
+    let samples = state.clock.chunk.load(Ordering::Relaxed);
+    let rate    = state.clock.timebase.sr.get() as f64;
+    let buffer  = samples as f64 / rate;
+    let width   = state.size.w();
+    Self {
+        width,
+        playing: state.clock.is_rolling(),
+        cpu:  state.perf.percentage().map(|cpu|format!("│{cpu:.01}%")),
+        size: format!("{}x{}│", width, state.size.h()),
+        res:  format!("│{}s│{:.1}kHz│{:.1}ms│", samples, rate / 1000., buffer * 1000.),
     }
-}
-
+});
 render!(<Tui>|self: SequencerStatus|Fixed::h(2, lay!([
     {
         let single = |binding, command|row!([" ", col!([

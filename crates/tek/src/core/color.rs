@@ -25,13 +25,10 @@ pub struct ItemPalette {
     pub darkest:  ItemColor,
 }
 /// Adds TUI RGB representation to an OKHSL value.
-impl From<Okhsl<f32>> for ItemColor {
-    fn from (okhsl: Okhsl<f32>) -> Self { Self { okhsl, rgb: okhsl_to_rgb(okhsl) } }
-}
+from!(|okhsl: Okhsl<f32>|ItemColor = Self { okhsl, rgb: okhsl_to_rgb(okhsl) });
 /// Adds OKHSL representation to a TUI RGB value.
-impl From<Color> for ItemColor {
-    fn from (rgb: Color) -> Self { Self { rgb, okhsl: rgb_to_okhsl(rgb) } }
-}
+from!(|rgb: Color|ItemColor = Self { rgb, okhsl: rgb_to_okhsl(rgb) });
+// A single color within item theme parameters, in OKHSL and RGB representations.
 impl ItemColor {
     pub fn random () -> Self {
         let mut rng = thread_rng();

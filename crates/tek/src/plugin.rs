@@ -76,13 +76,7 @@ impl Plugin {
 }
 
 pub struct PluginAudio(Arc<RwLock<Plugin>>);
-
-impl From<&Arc<RwLock<Plugin>>> for PluginAudio {
-    fn from (model: &Arc<RwLock<Plugin>>) -> Self {
-        Self(model.clone())
-    }
-}
-
+from!(|model: &Arc<RwLock<Plugin>>| PluginAudio = Self(model.clone()));
 audio!(|self: PluginAudio, client_, _scope|{
     let state = &mut*self.0.write().unwrap();
     match state.plugin.as_mut() {
