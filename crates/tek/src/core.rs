@@ -1,3 +1,5 @@
+pub(crate) use std::error::Error;
+
 pub(crate) mod color;   pub(crate) use color::*;
 pub(crate) mod command; pub(crate) use command::*;
 pub(crate) mod engine;  pub(crate) use engine::*;
@@ -19,4 +21,27 @@ pub use self::{
             fn from ($state:$Source) -> Self { $cb }
         }
     };
+}
+
+pub trait Gettable<T> {
+    fn get (&self) -> T;
+}
+
+pub trait Mutable<T>: Gettable<T> {
+    fn set (&mut self, value: T);
+}
+
+pub trait InteriorMutable<T>: Gettable<T> {
+    fn set (&self, value: T);
+}
+
+/// Standard result type.
+pub type Usually<T> = Result<T, Box<dyn Error>>;
+
+/// Standard optional result type.
+pub type Perhaps<T> = Result<Option<T>, Box<dyn Error>>;
+
+/// Define test modules.
+#[macro_export] macro_rules! testmod {
+    ($($name:ident)*) => { $(#[cfg(test)] mod $name;)* };
 }

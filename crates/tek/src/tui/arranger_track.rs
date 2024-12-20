@@ -1,6 +1,37 @@
 use crate::*;
 use KeyCode::{Char, Delete};
 
+#[derive(Debug)] pub struct ArrangerTrack {
+    /// Name of track
+    pub(crate) name:    Arc<RwLock<String>>,
+    /// Preferred width of track column
+    pub(crate) width:   usize,
+    /// Identifying color of track
+    pub(crate) color:   ItemPalette,
+    /// MIDI player state
+    pub(crate) player:  PhrasePlayerModel,
+}
+has_clock!(|self:ArrangerTrack|self.player.clock());
+has_player!(|self:ArrangerTrack|self.player);
+impl ArrangerTrackApi for ArrangerTrack {
+    /// Name of track
+    fn name (&self) -> &Arc<RwLock<String>> {
+        &self.name
+    }
+    /// Preferred width of track column
+    fn width (&self) -> usize {
+        self.width
+    }
+    /// Preferred width of track column
+    fn width_mut (&mut self) -> &mut usize {
+        &mut self.width
+    }
+    /// Identifying color of track
+    fn color (&self) -> ItemPalette {
+        self.color
+    }
+}
+
 pub trait HasTracks<T: ArrangerTrackApi>: Send + Sync {
     fn tracks (&self) -> &Vec<T>;
     fn tracks_mut (&mut self) -> &mut Vec<T>;
@@ -134,33 +165,3 @@ impl ArrangerTracksApi<ArrangerTrack> for ArrangerTui {
     }
 }
 
-#[derive(Debug)] pub struct ArrangerTrack {
-    /// Name of track
-    pub(crate) name:    Arc<RwLock<String>>,
-    /// Preferred width of track column
-    pub(crate) width:   usize,
-    /// Identifying color of track
-    pub(crate) color:   ItemPalette,
-    /// MIDI player state
-    pub(crate) player:  PhrasePlayerModel,
-}
-has_clock!(|self:ArrangerTrack|self.player.clock());
-has_player!(|self:ArrangerTrack|self.player);
-impl ArrangerTrackApi for ArrangerTrack {
-    /// Name of track
-    fn name (&self) -> &Arc<RwLock<String>> {
-        &self.name
-    }
-    /// Preferred width of track column
-    fn width (&self) -> usize {
-        self.width
-    }
-    /// Preferred width of track column
-    fn width_mut (&mut self) -> &mut usize {
-        &mut self.width
-    }
-    /// Identifying color of track
-    fn color (&self) -> ItemPalette {
-        self.color
-    }
-}
