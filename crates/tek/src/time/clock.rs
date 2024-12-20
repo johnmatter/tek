@@ -63,25 +63,23 @@ pub struct ClockModel {
     pub chunk:     Arc<AtomicUsize>,
 }
 
-impl From<&Arc<RwLock<JackClient>>> for ClockModel {
-    fn from (jack: &Arc<RwLock<JackClient>>) -> Self {
-        let jack      = jack.read().unwrap();
-        let chunk     = jack.client().buffer_size();
-        let transport = jack.client().transport();
-        let timebase  = Arc::new(Timebase::default());
-        Self {
-            quant:     Arc::new(24.into()),
-            sync:      Arc::new(384.into()),
-            transport: Arc::new(transport),
-            chunk:     Arc::new((chunk as usize).into()),
-            global:    Arc::new(Moment::zero(&timebase)),
-            playhead:  Arc::new(Moment::zero(&timebase)),
-            offset:    Arc::new(Moment::zero(&timebase)),
-            started:   RwLock::new(None).into(),
-            timebase,
-        }
+from!(|jack: &Arc<RwLock<JackClient>>| ClockModel = {
+    let jack      = jack.read().unwrap();
+    let chunk     = jack.client().buffer_size();
+    let transport = jack.client().transport();
+    let timebase  = Arc::new(Timebase::default());
+    Self {
+        quant:     Arc::new(24.into()),
+        sync:      Arc::new(384.into()),
+        transport: Arc::new(transport),
+        chunk:     Arc::new((chunk as usize).into()),
+        global:    Arc::new(Moment::zero(&timebase)),
+        playhead:  Arc::new(Moment::zero(&timebase)),
+        offset:    Arc::new(Moment::zero(&timebase)),
+        started:   RwLock::new(None).into(),
+        timebase,
     }
-}
+});
 
 impl std::fmt::Debug for ClockModel {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {

@@ -65,18 +65,6 @@ pub(crate) use ratatui::{
     backend::{Backend, CrosstermBackend, ClearType}
 };
 
-pub use ::jack as libjack;
-pub(crate) use ::jack::{
-    contrib::ClosureProcessHandler,
-    Client, AsyncClient, ClientOptions, ClientStatus,
-    ProcessScope, Control, CycleTimes,
-    Port, PortId,
-    PortSpec, MidiIn, MidiOut, AudioOut, Unowned,
-    Transport, TransportState, MidiIter, RawMidi,
-    Frames,
-    NotificationHandler,
-};
-
 pub use ::midly;
 pub(crate) use ::midly::{
     Smf,

@@ -207,22 +207,18 @@ impl PhraseEditorModel {
     }
 }
 
-impl From<&Arc<RwLock<Phrase>>> for PhraseEditorModel {
-    fn from (phrase: &Arc<RwLock<Phrase>>) -> Self {
-        let mut model = Self::from(Some(phrase.clone()));
-        model.redraw();
-        model
-    }
-}
+from!(|phrase: &Arc<RwLock<Phrase>>|PhraseEditorModel = {
+    let mut model = Self::from(Some(phrase.clone()));
+    model.redraw();
+    model
+});
 
-impl From<Option<Arc<RwLock<Phrase>>>> for PhraseEditorModel {
-    fn from (phrase: Option<Arc<RwLock<Phrase>>>) -> Self {
-        let mut model = Self::default();
-        *model.phrase_mut() = phrase;
-        model.redraw();
-        model
-    }
-}
+from!(|phrase: Option<Arc<RwLock<Phrase>>>|PhraseEditorModel = {
+    let mut model = Self::default();
+    *model.phrase_mut() = phrase;
+    model.redraw();
+    model
+});
 
 impl std::fmt::Debug for PhraseEditorModel {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {

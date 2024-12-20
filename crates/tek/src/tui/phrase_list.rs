@@ -167,7 +167,7 @@ impl Default for PhraseListModel {
         }
     }
 }
-from!(|phrase:<&Arc<RwLock<Phrase>>>| PhraseListModel = {
+from!(|phrase:&Arc<RwLock<Phrase>>|PhraseListModel = {
     let mut model = Self::default();
     model.phrases.push(phrase.clone());
     model.phrase.store(1, Relaxed);

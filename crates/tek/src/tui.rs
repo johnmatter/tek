@@ -21,7 +21,7 @@ pub(crate) use tui_border::*;
 mod app_transport; pub(crate) use app_transport::*;
 mod app_sequencer; pub(crate) use app_sequencer::*;
 mod app_sampler;   pub(crate) use app_sampler::*;
-mod app_groovebox; 
+mod app_groovebox; pub(crate) use app_groovebox::*;
 mod app_arranger;  pub(crate) use app_arranger::*;
 
 ///////////////////////////////////////////////////////

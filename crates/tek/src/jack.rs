@@ -1,10 +1,31 @@
-
-pub(crate) mod activate;   
+pub use ::jack as libjack;
+pub(crate) mod activate;   pub(crate) use self::activate::*;
 pub(crate) mod audio;      pub(crate) use self::audio::*;
 pub(crate) mod client;     pub(crate) use self::client::*;
-pub(crate) mod from_jack;  
 pub(crate) mod jack_event; pub(crate) use self::jack_event::*;
 pub(crate) mod ports;      pub(crate) use self::ports::*;
+pub(crate) use ::jack::{
+    contrib::ClosureProcessHandler,
+    Client, AsyncClient, ClientOptions, ClientStatus,
+    ProcessScope, Control, CycleTimes,
+    Port, PortId,
+    PortSpec, MidiIn, MidiOut, AudioIn, AudioOut, Unowned,
+    Transport, TransportState, MidiIter, RawMidi,
+    Frames,
+    NotificationHandler,
+};
+
+/// Implement [TryFrom<&Arc<RwLock<JackClient>>>]: create app state from wrapped JACK handle.
+#[macro_export] macro_rules! from_jack {
+    (|$jack:ident|$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)? $cb:expr) => {
+        impl $(<$($L),*$($T $(: $U)?),*>)? TryFrom<&Arc<RwLock<JackClient>>> for $Struct $(<$($L),*$($T),*>)? {
+            type Error = Box<dyn std::error::Error>;
+            fn try_from ($jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
+                Ok($cb)
+            }
+        }
+    };
+}
 
 ////////////////////////////////////////////////////////////////////////////////////
 

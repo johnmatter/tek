@@ -50,41 +50,35 @@ impl ItemColor {
         self.okhsl.mix(other.okhsl, distance).into()
     }
 }
-impl From<Color> for ItemPalette {
-    fn from (base: Color) -> Self {
-        Self::from(ItemColor::from(base))
-    }
-}
-impl From<ItemColor> for ItemPalette {
-    fn from (base: ItemColor) -> Self {
-        let mut light      = base.okhsl.clone();
-        light.lightness    = (light.lightness    * 1.3).min(Okhsl::<f32>::max_lightness());
-        let mut lighter    = light.clone();
-        lighter.lightness  = (lighter.lightness  * 1.3).min(Okhsl::<f32>::max_lightness());
-        let mut lightest   = lighter.clone();
-        lightest.lightness = (lightest.lightness * 1.3).min(Okhsl::<f32>::max_lightness());
+from!(|base: Color|ItemPalette = Self::from(ItemColor::from(base)));
+from!(|base: ItemColor|ItemPalette = {
+    let mut light      = base.okhsl.clone();
+    light.lightness    = (light.lightness    * 1.3).min(Okhsl::<f32>::max_lightness());
+    let mut lighter    = light.clone();
+    lighter.lightness  = (lighter.lightness  * 1.3).min(Okhsl::<f32>::max_lightness());
+    let mut lightest   = lighter.clone();
+    lightest.lightness = (lightest.lightness * 1.3).min(Okhsl::<f32>::max_lightness());
 
-        let mut dark       = base.okhsl.clone();
-        dark.lightness     = (dark.lightness     * 0.75).max(Okhsl::<f32>::min_lightness());
-        dark.saturation    = (dark.saturation    * 0.75).max(Okhsl::<f32>::min_saturation());
-        let mut darker     = dark.clone();
-        darker.lightness   = (darker.lightness   * 0.66).max(Okhsl::<f32>::min_lightness());
-        darker.saturation  = (darker.saturation  * 0.66).max(Okhsl::<f32>::min_saturation());
-        let mut darkest    = darker.clone();
-        darkest.lightness  = (darkest.lightness  * 0.50).max(Okhsl::<f32>::min_lightness());
-        darkest.saturation = (darkest.saturation * 0.50).max(Okhsl::<f32>::min_saturation());
+    let mut dark       = base.okhsl.clone();
+    dark.lightness     = (dark.lightness     * 0.75).max(Okhsl::<f32>::min_lightness());
+    dark.saturation    = (dark.saturation    * 0.75).max(Okhsl::<f32>::min_saturation());
+    let mut darker     = dark.clone();
+    darker.lightness   = (darker.lightness   * 0.66).max(Okhsl::<f32>::min_lightness());
+    darker.saturation  = (darker.saturation  * 0.66).max(Okhsl::<f32>::min_saturation());
+    let mut darkest    = darker.clone();
+    darkest.lightness  = (darkest.lightness  * 0.50).max(Okhsl::<f32>::min_lightness());
+    darkest.saturation = (darkest.saturation * 0.50).max(Okhsl::<f32>::min_saturation());
 
-        Self {
-            base,
-            light:    light.into(),
-            lighter:  lighter.into(),
-            lightest: lightest.into(),
-            dark:     dark.into(),
-            darker:   darker.into(),
-            darkest:  darkest.into(),
-        }
+    Self {
+        base,
+        light:    light.into(),
+        lighter:  lighter.into(),
+        lightest: lightest.into(),
+        dark:     dark.into(),
+        darker:   darker.into(),
+        darkest:  darkest.into(),
     }
-}
+});
 impl ItemPalette {
     pub fn random () -> Self {
         ItemColor::random().into()

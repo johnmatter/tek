@@ -1,5 +1,7 @@
 use crate::*;
-
+pub type DynamicAsyncClient = AsyncClient<DynamicNotifications, DynamicAudioHandler>;
+pub type DynamicAudioHandler = ClosureProcessHandler<(), BoxedAudioHandler>;
+pub type BoxedAudioHandler = Box<dyn FnMut(&Client, &ProcessScope) -> Control + Send>;
 /// Wraps [Client] or [DynamicAsyncClient] in place.
 #[derive(Debug)]
 pub enum JackClient {
@@ -10,7 +12,17 @@ pub enum JackClient {
     /// After activation. Must not be dropped for JACK thread to persist.
     Active(DynamicAsyncClient),
 }
-
+from!(|jack: JackClient|Client = match jack {
+    JackClient::Inactive(client) => client,
+    JackClient::Activating       => panic!("jack client still activating"),
+    JackClient::Active(_)        => panic!("jack client already activated"),
+});
+impl JackClient {
+    pub fn new (name: &str) -> Usually<Self> {
+        let (client, _) = Client::new(name, ClientOptions::NO_START_SERVER)?;
+        Ok(Self::Inactive(client))
+    }
+}
 impl AudioEngine for JackClient {
     fn client(&self) -> &Client {
         match self {
@@ -34,28 +46,5 @@ impl AudioEngine for JackClient {
         let frames = ClosureProcessHandler::new(frame as BoxedAudioHandler);
         *state.write().unwrap() = Self::Active(client.activate_async(events, frames)?);
         Ok(state)
-    }
-}
-
-pub type DynamicAsyncClient = AsyncClient<DynamicNotifications, DynamicAudioHandler>;
-
-pub type DynamicAudioHandler = ClosureProcessHandler<(), BoxedAudioHandler>;
-
-pub type BoxedAudioHandler = Box<dyn FnMut(&Client, &ProcessScope) -> Control + Send>;
-
-impl JackClient {
-    pub fn new (name: &str) -> Usually<Self> {
-        let (client, _) = Client::new(name, ClientOptions::NO_START_SERVER)?;
-        Ok(Self::Inactive(client))
-    }
-}
-
-impl From<JackClient> for Client {
-    fn from (jack: JackClient) -> Client {
-        match jack {
-            JackClient::Inactive(client) => client,
-            JackClient::Activating       => panic!("jack client still activating"),
-            JackClient::Active(_)        => panic!("jack client already activated"),
-        }
     }
 }

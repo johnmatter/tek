@@ -91,11 +91,7 @@ impl BigBuffer {
     }
 }
 
-impl From<(usize, usize)> for BigBuffer { // cuteness overload
-    fn from ((width, height): (usize, usize)) -> Self {
-        Self::new(width, height)
-    }
-}
+from!(|size:(usize, usize)| BigBuffer = Self::new(size.0, size.1));
 
 pub fn buffer_update (buf: &mut Buffer, area: [u16;4], callback: &impl Fn(&mut Cell, u16, u16)) {
     for row in 0..area.h() {

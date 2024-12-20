@@ -48,11 +48,11 @@ pub struct ArrangerVCursor {
     header_h: u16,
 }
 from!(|args:(&ArrangerTui, usize)|ArrangerVCursor = Self {
-    cols:     track_widths(state.tracks()),
+    cols:     track_widths(args.0.tracks()),
     rows:     ArrangerScene::ppqs(args.0.scenes(), args.1),
     focused:  true,
-    selected: state.selected,
-    scenes_w: 3 + ArrangerScene::longest_name(state.scenes()) as u16,
+    selected: args.0.selected(),
+    scenes_w: 3 + ArrangerScene::longest_name(args.0.scenes()) as u16,
     header_h: 3,
 });
 render!(<Tui>|self: ArrangerVCursor|render(move|to: &mut TuiOutput|{

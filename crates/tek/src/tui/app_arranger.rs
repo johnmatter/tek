@@ -27,8 +27,8 @@ from_jack!(|jack| ArrangerTui {
     )));
     Self {
         clock,
-        phrases:   PhraseListModel::from(&phrase),
-        editor:    PhraseEditorModel::from(&phrase),
+        phrases:   (&phrase).into(),
+        editor:    (&phrase).into(),
         selected:  ArrangerSelection::Clip(0, 0),
         scenes:    vec![],
         tracks:    vec![],
@@ -282,13 +282,13 @@ fn any_size <E: Engine> (_: E::Size) -> Perhaps<E::Size>{
     Ok(Some([0.into(),0.into()].into()))
 }
 impl ArrangerTui {
-    fn selected (&self) -> ArrangerSelection {
+    pub fn selected (&self) -> ArrangerSelection {
         self.selected
     }
-    fn selected_mut (&mut self) -> &mut ArrangerSelection {
+    pub fn selected_mut (&mut self) -> &mut ArrangerSelection {
         &mut self.selected
     }
-    fn activate (&mut self) -> Usually<()> {
+    pub fn activate (&mut self) -> Usually<()> {
         if let ArrangerSelection::Scene(s) = self.selected {
             for (t, track) in self.tracks.iter_mut().enumerate() {
                 let phrase = self.scenes[s].clips[t].clone();
@@ -305,15 +305,15 @@ impl ArrangerTui {
         };
         Ok(())
     }
-    fn selected_phrase (&self) -> Option<Arc<RwLock<Phrase>>> {
+    pub fn selected_phrase (&self) -> Option<Arc<RwLock<Phrase>>> {
         self.selected_scene()?.clips.get(self.selected.track()?)?.clone()
     }
-    fn toggle_loop (&mut self) {
+    pub fn toggle_loop (&mut self) {
         if let Some(phrase) = self.selected_phrase() {
             phrase.write().unwrap().toggle_loop()
         }
     }
-    fn randomize_color (&mut self) {
+    pub fn randomize_color (&mut self) {
         match self.selected {
             ArrangerSelection::Mix        => {
                 self.color = ItemPalette::random()

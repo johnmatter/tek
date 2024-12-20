@@ -9,14 +9,14 @@ pub struct TransportTui {
     pub clock:  ClockModel,
     pub size:   Measure<Tui>,
     pub cursor: (usize, usize),
-    pub focus:  FocusState<TransportFocus>,
+    pub focus:  TransportFocus,
 }
 from_jack!(|jack|TransportTui Self {
     jack:   jack.clone(),
     clock:  ClockModel::from(jack),
     size:   Measure::new(),
     cursor: (0, 0),
-    focus:  FocusState::Entered(TransportFocus::PlayPause)
+    focus:  TransportFocus::PlayPause
 });
 has_clock!(|self:TransportTui|&self.clock);
 audio!(|self:TransportTui,client,scope|ClockAudio(self).process(client, scope));
@@ -131,10 +131,10 @@ render!(<Tui>|self: PlayPause|Tui::bg(
 impl HasFocus for TransportTui {
     type Item = TransportFocus;
     fn focused (&self) -> Self::Item {
-        self.focus.inner()
+        self.focus
     }
     fn set_focused (&mut self, to: Self::Item) {
-        self.focus.set_inner(to)
+        self.focus = to
     }
 }
 
@@ -147,8 +147,6 @@ pub enum TransportFocus {
     Clock,
     Quant,
 }
-from!(|state: &TransportTui|Option<TransportTui> = Some(state.focus.inner()));
-
 impl FocusWrap<TransportFocus> for TransportFocus {
     fn wrap <'a, W: Render<Tui>> (self, focus: TransportFocus, content: &'a W)
         -> impl Render<Tui> + 'a
@@ -177,7 +175,7 @@ pub trait TransportControl<T>: HasClock + {
 
 impl TransportControl<TransportFocus> for TransportTui {
     fn transport_focused (&self) -> Option<TransportFocus> {
-        Some(self.focus.inner())
+        Some(self.focus)
     }
 }
 
