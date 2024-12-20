@@ -9,6 +9,13 @@ pub struct GrooveboxTui {
 from_jack!(|jack|GrooveboxTui {
     let mut sequencer = SequencerTui::try_from(jack)?;
     sequencer.status = false;
+    let midi_in_1   = jack.read().unwrap().register_port("in1",  MidiIn::default())?;
+    let midi_out    = jack.read().unwrap().register_port("out",  MidiOut::default())?;
+    let midi_in_2   = jack.read().unwrap().register_port("in2",  MidiIn::default())?;
+    let audio_in_1  = jack.read().unwrap().register_port("inL",  AudioIn::default())?;
+    let audio_in_2  = jack.read().unwrap().register_port("inR",  AudioIn::default())?;
+    let audio_out_1 = jack.read().unwrap().register_port("out1", AudioOut::default())?;
+    let audio_out_2 = jack.read().unwrap().register_port("out2", AudioOut::default())?;
     Self {
         sequencer,
         sampler: SamplerTui::try_from(jack)?,
