@@ -1,6 +1,7 @@
 use crate::*;
 
 pub const DEFAULT_PPQ: f64 = 96.0;
+
 /// FIXME: remove this and use PPQ from timebase everywhere:
 pub const PPQ: usize = 96;
 
@@ -11,6 +12,34 @@ impl_time_unit!(PulsesPerQuaver);
 /// Timestamp in MIDI pulses
 #[derive(Debug, Default)] pub struct Pulse(AtomicF64);
 impl_time_unit!(Pulse);
+
+/// Tempo in beats per minute
+#[derive(Debug, Default)] pub struct BeatsPerMinute(AtomicF64);
+impl_time_unit!(BeatsPerMinute);
+
+/// Quantization setting for launching clips
+#[derive(Debug, Default)] pub struct LaunchSync(AtomicF64);
+impl_time_unit!(LaunchSync);
+impl LaunchSync {
+    pub fn next (&self) -> f64 {
+        next_note_length(self.get() as usize) as f64
+    }
+    pub fn prev (&self) -> f64 {
+        prev_note_length(self.get() as usize) as f64
+    }
+}
+
+/// Quantization setting for notes
+#[derive(Debug, Default)] pub struct Quantize(AtomicF64);
+impl_time_unit!(Quantize);
+impl Quantize {
+    pub fn next (&self) -> f64 {
+        next_note_length(self.get() as usize) as f64
+    }
+    pub fn prev (&self) -> f64 {
+        prev_note_length(self.get() as usize) as f64
+    }
+}
 
 /// Iterator that emits subsequent ticks within a range.
 pub struct TicksIterator {

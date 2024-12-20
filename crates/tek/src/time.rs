@@ -1,13 +1,9 @@
-pub(crate) mod bpm;      pub(crate) use bpm::*;
 pub(crate) mod clock;    pub(crate) use clock::*;
 pub(crate) mod moment;   pub(crate) use moment::*;
 pub(crate) mod perf;     pub(crate) use perf::*;
-pub(crate) mod ppq;      pub(crate) use ppq::*;
-pub(crate) mod quant;    pub(crate) use quant::*;
+pub(crate) mod pulse;    pub(crate) use pulse::*;
 pub(crate) mod sr;       pub(crate) use sr::*;
-pub(crate) mod timebase; pub(crate) use timebase::*;
 pub(crate) mod unit;     pub(crate) use unit::*;
-pub(crate) mod usec;     pub(crate) use usec::*;
 
 /// (pulses, name), assuming 96 PPQ
 pub const NOTE_DURATIONS: [(usize, &str);26] = [

@@ -24,15 +24,18 @@ pub use self::{
 }
 
 pub trait Gettable<T> {
+    /// Returns current value
     fn get (&self) -> T;
 }
 
 pub trait Mutable<T>: Gettable<T> {
-    fn set (&mut self, value: T);
+    /// Sets new value, returns old
+    fn set (&mut self, value: T) -> T;
 }
 
 pub trait InteriorMutable<T>: Gettable<T> {
-    fn set (&self, value: T);
+    /// Sets new value, returns old
+    fn set (&self, value: T) -> T;
 }
 
 /// Standard result type.
