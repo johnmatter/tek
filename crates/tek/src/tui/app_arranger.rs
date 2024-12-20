@@ -64,12 +64,10 @@ render!(<Tui>|self: ArrangerTui|{
     let play           = Fixed::wh(5, 2, PlayPause(self.clock.is_rolling()));
     let transport      = TransportView::from((self, None, true));
     let with_transport = |x|col!([row!(![&play, &transport]), &x]);
-    let with_pool      = |x|Split::left(false, if self.show_pool {
-        self.splits[1]
-    } else {
-        0
-    }, PhraseListView(&self.phrases), x);
-    with_transport(with_pool(col!([
+    let with_pool      = |x|Split::left(false,
+        if self.show_pool { self.splits[1] } else { 0 },
+        PhraseListView(&self.phrases), x);
+    with_pool(with_transport(col!([
         &self.size,
         Fill::w(Fixed::h(20, arranger())),
         Fill::w(Fixed::h(25, &self.editor)),

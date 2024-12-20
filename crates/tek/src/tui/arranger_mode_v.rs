@@ -188,7 +188,7 @@ render!(<Tui>|self: ArrangerVCursor|render(move|to: &mut TuiOutput|{
             area
         },
     };
-    let bg = TuiTheme::border_bg();
+    let bg = Color::Rgb(0, 255, 0);
     if let Some([x, y, width, height]) = track_area {
         to.fill_fg([x,         y, 1, height], bg);
         to.fill_fg([x + width, y, 1, height], bg);

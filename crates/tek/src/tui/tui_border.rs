@@ -44,6 +44,12 @@ pub trait BorderStyle: Send + Sync + Copy {
     const S:  &'static str = "";
     const SW: &'static str = "";
     const W:  &'static str = "";
+
+    const N0: &'static str = "";
+    const S0: &'static str = "";
+    const W0: &'static str = "";
+    const E0: &'static str = "";
+
     fn n (&self) -> &str { Self::N }
     fn s (&self) -> &str { Self::S }
     fn e (&self) -> &str { Self::E }
@@ -67,20 +73,10 @@ pub trait BorderStyle: Send + Sync + Copy {
         let style = style.or_else(||self.style_horizontal());
         let [x, x2, y, y2] = area.lrtb();
         for x in x..x2.saturating_sub(1) {
-            self.draw_north(to, x, y, style);
-            self.draw_south(to, x, y2.saturating_sub(1), style);
+            to.blit(&Self::N, x, y, style);
+            to.blit(&Self::S, x, y2.saturating_sub(1), style)
         }
         Ok(area)
-    }
-    #[inline] fn draw_north (
-        &self, to: &mut TuiOutput, x: u16, y: u16, style: Option<Style>
-    ) -> () {
-        to.blit(&Self::N, x, y, style)
-    }
-    #[inline] fn draw_south (
-        &self, to: &mut TuiOutput, x: u16, y: u16, style: Option<Style>
-    ) -> () {
-        to.blit(&Self::S, x, y, style)
     }
     #[inline] fn draw_vertical (
         &self, to: &mut TuiOutput, style: Option<Style>
@@ -88,9 +84,15 @@ pub trait BorderStyle: Send + Sync + Copy {
         let area = to.area();
         let style = style.or_else(||self.style_vertical());
         let [x, x2, y, y2] = area.lrtb();
-        for y in y..y2.saturating_sub(1) {
-            to.blit(&Self::W, x, y, style);
-            to.blit(&Self::E, x2.saturating_sub(1), y, style);
+        let h = y2 - y;
+        if h > 1 {
+            for y in y..y2.saturating_sub(1) {
+                to.blit(&Self::W, x, y, style);
+                to.blit(&Self::E, x2.saturating_sub(1), y, style);
+            }
+        } else if h > 0 {
+            to.blit(&Self::W0, x, y, style);
+            to.blit(&Self::E0, x2.saturating_sub(1), y, style);
         }
         Ok(area)
     }
@@ -100,7 +102,7 @@ pub trait BorderStyle: Send + Sync + Copy {
         let area = to.area();
         let style = style.or_else(||self.style_corners());
         let [x, y, width, height] = area.xywh();
-        if width > 0 && height > 0 {
+        if width > 1 && height > 1 {
             to.blit(&Self::NW, x, y, style);
             to.blit(&Self::NE, x + width - 1, y, style);
             to.blit(&Self::SW, x, y + height - 1, style);
@@ -198,7 +200,12 @@ border! {
     Brackets {
         "⎡" "" "⎤"
         ""     ""
-        "⎣" "" "⎦" fn style (&self) -> Option<Style> { Some(self.0) }
+        "⎣" "" "⎦"
+        const W0: &'static str = "[";
+        const E0: &'static str = "]";
+        const N0: &'static str = "⎴";
+        const S0: &'static str = "⎵";
+        fn style (&self) -> Option<Style> { Some(self.0) }
     }
 }
 

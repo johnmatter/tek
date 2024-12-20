@@ -24,9 +24,7 @@ pub struct ItemPalette {
     pub darker:   ItemColor,
     pub darkest:  ItemColor,
 }
-/// Adds TUI RGB representation to an OKHSL value.
 from!(|okhsl: Okhsl<f32>|ItemColor = Self { okhsl, rgb: okhsl_to_rgb(okhsl) });
-/// Adds OKHSL representation to a TUI RGB value.
 from!(|rgb: Color|ItemColor = Self { rgb, okhsl: rgb_to_okhsl(rgb) });
 // A single color within item theme parameters, in OKHSL and RGB representations.
 impl ItemColor {
