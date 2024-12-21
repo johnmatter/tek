@@ -2,7 +2,7 @@ use crate::*;
 const HEADER_H:        u16 = 3;
 const SCENES_W_OFFSET: u16 = 3;
 impl ArrangerTui {
-    pub fn render_mode_v (state: &ArrangerTui, factor: usize) -> impl Render<Tui> {
+    pub fn render_mode_v (state: &ArrangerTui, factor: usize) -> impl Render<Tui> + use<'_> {
         lay!([
             ArrangerVColSep::from(state), ArrangerVRowSep::from((state, factor)),
             col!([ArrangerVHead::from(state), ArrangerVBody::from((state, factor))]),
