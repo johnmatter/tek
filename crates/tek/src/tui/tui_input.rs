@@ -60,6 +60,37 @@ impl Input<Tui> for TuiInput {
     };
 }
 
+pub struct EventMap<'a, const N: usize, E, T, U>(pub [(E, &'a dyn Fn(T) -> U); N]);
+
+impl<'a, const N: usize, E: PartialEq, T, U> EventMap<'a, N, E, T, U> {
+    pub fn handle (&self, context: T, event: E) -> Option<U> {
+        for (binding, handler) in self.0.iter() {
+            if event == *binding {
+                return Some(handler(context))
+            }
+        }
+        return None
+    }
+}
+
+#[macro_export] macro_rules! event_map {
+    ($events:expr) => {
+        EventMap($events)
+    };
+    (|$state:ident|{$([$char:expr] = [$handler:expr]),*}) => {
+        EventMap([$((&$char, &|$state|$handler),),*])
+    }
+}
+
+#[macro_export] macro_rules! kexp {
+    (Ctrl-Alt-$code:ident) => { key_event_expr!($code, KeyModifiers::CONTROL | KeyModifiers::ALT) };
+    (Ctrl-$code:ident)     => { key_event_expr!($code, KeyModifiers::CONTROL) };
+    (Alt-$code:ident)      => { key_event_expr!($code, KeyModifiers::ALT) };
+    (Shift-$code:ident)    => { key_event_expr!($code, KeyModifiers::SHIFT) };
+    ($code:ident)          => { key_event_expr!($code) };
+    ($code:expr)           => { key_event_expr!($code) };
+}
+
 #[macro_export] macro_rules! key_expr {
     (Ctrl-Alt-$code:ident) => { key_event_expr!($code, KeyModifiers::CONTROL | KeyModifiers::ALT) };
     (Ctrl-$code:ident)     => { key_event_expr!($code, KeyModifiers::CONTROL) };
@@ -69,7 +100,7 @@ impl Input<Tui> for TuiInput {
 }
 
 #[macro_export] macro_rules! key_event_expr {
-    ($code:ident, $modifiers: expr) => {
+    ($code:expr, $modifiers: expr) => {
         TuiEvent::Input(crossterm::event::Event::Key(KeyEvent {
             code:      $code,
             modifiers: $modifiers,
@@ -77,7 +108,7 @@ impl Input<Tui> for TuiInput {
             state:     KeyEventState::NONE
         }))
     };
-    ($code:ident) => {
+    ($code:expr) => {
         TuiEvent::Input(crossterm::event::Event::Key(KeyEvent {
             code:      $code,
             modifiers: KeyModifiers::NONE,
@@ -148,16 +179,3 @@ pub type KeyBinding<T> = (KeyCode, KeyModifiers, &'static str, &'static str, Key
 pub type KeyMap<T> = [KeyBinding<T>];
 
 */
-
-pub struct EventMap<'a, const N: usize, E, T, U>(pub [(E, &'a dyn Fn(T) -> U); N]);
-
-impl<'a, const N: usize, E, T, U> EventMap<'a, N, E, T, U> {
-    pub fn handle (&self, context: T, event: E) -> Option<U> {
-        for (binding, handler) in self.0.iter() {
-            if event == binding {
-                return Some(handler(context))
-            }
-        }
-        return None
-    }
-}
