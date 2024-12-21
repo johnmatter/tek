@@ -6,6 +6,8 @@ status:
   cloc --by-file src/
   git status
 
+amend:
+  git commit --amend
 push:
   git push -u codeberg main
   git push -u origin main
