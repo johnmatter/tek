@@ -40,8 +40,8 @@ pub struct PianoHorizontal {
 
 impl PianoHorizontal {
     pub fn new (phrase: Option<&Arc<RwLock<Phrase>>>) -> Self {
-        let size = Measure::new();
-        let mut range = MidiRangeModel::from((24, true));
+        let size        = Measure::new();
+        let mut range   = MidiRangeModel::from((24, true));
         range.time_axis = size.x.clone();
         range.note_axis = size.y.clone();
         let phrase = phrase.map(|p|p.clone());
@@ -80,7 +80,7 @@ render!(<Tui>|self: PianoHorizontalTimeline<'a>|render(|to|{
     let style = Some(Style::default().dim());
     let length = self.0.phrase.as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
     for (area_x, screen_x) in (0..w).map(|d|(d, d+x)) {
-        let t = area_x as usize * self.0.time_zoom();
+        let t = area_x as usize * self.0.time_zoom().get();
         if t < length {
             to.blit(&"|", screen_x, y, style);
         }
@@ -96,7 +96,7 @@ render!(<Tui>|self: PianoHorizontalTimeline<'a>|render(|to|{
 pub struct PianoHorizontalKeys<'a>(&'a PianoHorizontal);
 render!(<Tui>|self: PianoHorizontalKeys<'a>|render(|to|Ok({
     let color       = self.0.color;
-    let note_lo     = self.0.note_lo();
+    let note_lo     = self.0.note_lo().get();
     let note_hi     = self.0.note_hi();
     let note_point  = self.0.note_point();
     let [x, y0, w, h] = to.area().xywh();
@@ -130,11 +130,11 @@ pub struct PianoHorizontalCursor<'a>(&'a PianoHorizontal);
 render!(<Tui>|self: PianoHorizontalCursor<'a>|render(|to|Ok({
     let note_hi    = self.0.note_hi();
     let note_len   = self.0.note_len();
-    let note_lo    = self.0.note_lo();
+    let note_lo    = self.0.note_lo().get();
     let note_point = self.0.note_point();
     let time_point = self.0.time_point();
-    let time_start = self.0.time_start();
-    let time_zoom  = self.0.time_zoom();
+    let time_start = self.0.time_start().get();
+    let time_zoom  = self.0.time_zoom().get();
     let [x0, y0, w, _] = to.area().xywh();
     let style = Some(Style::default().fg(Color::Rgb(0,255,0)));
     for (area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
@@ -159,13 +159,13 @@ render!(<Tui>|self: PianoHorizontalCursor<'a>|render(|to|Ok({
 
 pub struct PianoHorizontalNotes<'a>(&'a PianoHorizontal);
 render!(<Tui>|self: PianoHorizontalNotes<'a>|render(|to|Ok({
-    let time_start = self.0.time_start();
+    let time_start = self.0.time_start().get();
+    let note_lo    = self.0.note_lo().get();
     let note_hi    = self.0.note_hi();
-    let note_lo    = self.0.note_lo();
     let note_point = self.0.note_point();
     let source     = &self.0.buffer;
     let [x0, y0, w, h] = to.area().xywh();
-    if h as usize != self.0.note_axis() {
+    if h as usize != self.0.note_axis().get() {
         panic!("area height mismatch");
     }
     for (area_x, screen_x) in (x0..x0+w).enumerate() {
@@ -264,19 +264,13 @@ impl PianoHorizontal {
 has_size!(<Tui>|self:PianoHorizontal|&self.size);
 
 impl MidiRange for PianoHorizontal {
-    fn time_zoom (&self) -> usize { self.range.time_zoom() }
-    fn set_time_zoom (&mut self, x: usize) {
-        self.range.set_time_zoom(x);
-        self.redraw();
-    }
-    fn time_lock (&self) -> bool { self.range.time_lock() }
-    fn set_time_lock (&self, x: bool) { self.range.set_time_lock(x); }
-    fn time_start (&self) -> usize { self.range.time_start() }
-    fn set_time_start (&self, x: usize) { self.range.set_time_start(x); }
-    fn set_note_lo (&self, x: usize) { self.range.set_note_lo(x); }
-    fn note_lo (&self) -> usize { self.range.note_lo() }
-    fn note_axis (&self) -> usize { self.range.note_axis() }
-    fn time_axis (&self) -> usize { self.range.time_axis() }
+    fn time_len   (&self) -> &AtomicUsize { self.range.time_len()   }
+    fn time_zoom  (&self) -> &AtomicUsize { self.range.time_zoom()  }
+    fn time_lock  (&self) -> &AtomicBool  { self.range.time_lock()  }
+    fn time_start (&self) -> &AtomicUsize { self.range.time_start() }
+    fn note_lo    (&self) -> &AtomicUsize { self.range.note_lo()    }
+    fn note_axis  (&self) -> &AtomicUsize { self.range.note_axis()  }
+    fn time_axis  (&self) -> &AtomicUsize { self.range.time_axis()  }
 }
 impl MidiPoint for PianoHorizontal {
     fn note_len (&self) -> usize { self.point.note_len()}
@@ -295,15 +289,16 @@ impl PhraseViewMode for PianoHorizontal {
     }
     /// Determine the required space to render the phrase.
     fn buffer_size (&self, phrase: &Phrase) -> (usize, usize) {
-        (phrase.length / self.range.time_zoom(), 128)
+        (phrase.length / self.range.time_zoom().get(), 128)
     }
     fn redraw (&mut self) {
         let buffer = if let Some(phrase) = self.phrase.as_ref() {
             let phrase     = phrase.read().unwrap();
             let buf_size   = self.buffer_size(&phrase);
             let mut buffer = BigBuffer::from(buf_size);
-            let note_len   = self.point.note_len();
-            let time_zoom  = self.range.time_zoom();
+            let note_len   = self.note_len();
+            let time_zoom  = self.time_zoom().get();
+            self.time_len().set(phrase.length);
             PianoHorizontal::draw_bg(&mut buffer, &phrase, time_zoom, note_len);
             PianoHorizontal::draw_fg(&mut buffer, &phrase, time_zoom);
             buffer

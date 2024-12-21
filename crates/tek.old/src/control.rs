@@ -78,19 +78,19 @@ pub const KEYMAP_GLOBAL: &'static [KeyBinding<App>] = keymap!(App {
         Ok(true)
     }],
     [Char('+'), NONE, "quant_inc", "quantize coarser", |app: &mut App| {
-        app.transport.quant = next_note_length(app.transport.quant);
+        app.transport.quant = Note::next(app.transport.quant);
         Ok(true)
     }],
     [Char('_'), NONE, "quant_dec", "quantize finer",   |app: &mut App| {
-        app.transport.quant = prev_note_length(app.transport.quant);
+        app.transport.quant = Note::prev(app.transport.quant);
         Ok(true)
     }],
     [Char('='), NONE, "zoom_in",  "show fewer ticks per block",  |app: &mut App| {
-        app.arranger.sequencer_mut().map(|s|s.time_axis.scale_mut(&prev_note_length));
+        app.arranger.sequencer_mut().map(|s|s.time_axis.scale_mut(&Note::prev));
         Ok(true)
     }],
     [Char('-'), NONE, "zoom_out", "show more ticks per block", |app: &mut App| {
-        app.arranger.sequencer_mut().map(|s|s.time_axis.scale_mut(&next_note_length));
+        app.arranger.sequencer_mut().map(|s|s.time_axis.scale_mut(&Note::next));
         Ok(true)
     }],
     [Char('x'), NONE, "extend", "double the current clip",   |app: &mut App| {

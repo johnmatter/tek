@@ -22,10 +22,10 @@ impl_time_unit!(BeatsPerMinute);
 impl_time_unit!(LaunchSync);
 impl LaunchSync {
     pub fn next (&self) -> f64 {
-        next_note_length(self.get() as usize) as f64
+        Note::next(self.get() as usize) as f64
     }
     pub fn prev (&self) -> f64 {
-        prev_note_length(self.get() as usize) as f64
+        Note::prev(self.get() as usize) as f64
     }
 }
 
@@ -34,10 +34,10 @@ impl LaunchSync {
 impl_time_unit!(Quantize);
 impl Quantize {
     pub fn next (&self) -> f64 {
-        next_note_length(self.get() as usize) as f64
+        Note::next(self.get() as usize) as f64
     }
     pub fn prev (&self) -> f64 {
-        prev_note_length(self.get() as usize) as f64
+        Note::prev(self.get() as usize) as f64
     }
 }
 

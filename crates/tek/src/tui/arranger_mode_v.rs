@@ -1,19 +1,6 @@
 use crate::*;
-
 const HEADER_H:        u16 = 3;
 const SCENES_W_OFFSET: u16 = 3;
-
-fn tracks_with_widths (tracks: &[ArrangerTrack])
-    -> impl Iterator<Item = (usize, &ArrangerTrack, usize, usize)>
-{
-    let mut x = 0;
-    tracks.iter().enumerate().map(move |(index, track)|{
-        let data = (index, track, x, x + track.width);
-        x += track.width;
-        data
-    })
-}
-
 pub struct ArrangerVHead<'a> {
     scenes_w: u16,
     timebase: &'a Arc<Timebase>,

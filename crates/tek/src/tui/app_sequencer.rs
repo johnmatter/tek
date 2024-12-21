@@ -29,13 +29,13 @@ from_jack!(|jack|SequencerTui {
         phrases:   PhraseListModel::from(&phrase),
         editor:    PhraseEditorModel::from(&phrase),
         player:    PhrasePlayerModel::from((&clock, &phrase)),
-        clock,
         size:      Measure::new(),
         midi_buf:  vec![vec![];65536],
         note_buf:  vec![],
         perf:      PerfModel::default(),
         show_pool: true,
         status:    true,
+        clock,
     }
 });
 render!(<Tui>|self: SequencerTui|{
@@ -91,11 +91,13 @@ handle!(<Tui>|self:SequencerTui,input|SequencerCommand::execute_with_state(self,
 }
 input_to_command!(SequencerCommand: <Tui>|state:SequencerTui,input|match input.event() {
     // Transport: Play/pause
-    key_pat!(Char(' ')) => Clock(if state.clock().is_stopped() {
-        Play(None) } else { Pause(None) }),
+    key_pat!(Char(' ')) => Clock(
+        if state.clock().is_stopped() { Play(None) } else { Pause(None) }
+    ),
     // Transport: Play from start or rewind to start
-    key_pat!(Shift-Char(' ')) => Clock(if state.clock().is_stopped() {
-        Play(Some(0)) } else { Pause(Some(0)) }),
+    key_pat!(Shift-Char(' ')) => Clock(
+        if state.clock().is_stopped() { Play(Some(0)) } else { Pause(Some(0)) }
+    ),
     // TODO: u: undo
     key_pat!(Char('u')) => { todo!("undo") },
     // TODO: Shift-U: redo
@@ -151,13 +153,13 @@ command!(|self: SequencerCommand, state: SequencerTui|match self {
             _ => default(cmd)?
         }
     },
-    Self::Editor(cmd)  => {
+    Self::Editor(cmd) => {
         let default = ||cmd.execute(&mut state.editor).map(|x|x.map(Editor));
         match cmd {
             _ => default()?
         }
     },
-    Self::Clock(cmd)   => cmd.execute(state)?.map(Clock),
+    Self::Clock(cmd) => cmd.execute(state)?.map(Clock),
     Self::Enqueue(phrase) => {
         state.player.enqueue_next(phrase.as_ref());
         None

@@ -33,10 +33,12 @@ pub enum PhraseCommand {
 impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
     fn input_to_command (state: &PhraseEditorModel, from: &TuiInput) -> Option<Self> {
         let length     = ||state.phrase().as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
-        let note_lo    = ||state.note_lo();
-        let time_start = ||state.time_start();
-        let time_zoom  = ||state.time_zoom();
-        let time_lock  = ||state.time_lock();
+
+        let note_lo    = ||state.note_lo().get();
+        let time_start = ||state.time_start().get();
+        let time_zoom  = ||state.time_zoom().get();
+        let time_lock  = ||state.time_lock().get();
+
         let note_point = ||state.note_point();
         let time_point = ||state.time_point();
         let note_len   = ||state.note_len();
@@ -59,16 +61,16 @@ impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
             key_pat!(Right)          => SetTimeCursor((time_point() + note_len()) % length()),
             key_pat!(Char('`'))      => ToggleDirection,
             key_pat!(Char('z'))      => SetTimeLock(!time_lock()),
-            key_pat!(Char('-'))      => SetTimeZoom(next_note_length(time_zoom())),
-            key_pat!(Char('_'))      => SetTimeZoom(next_note_length(time_zoom())),
-            key_pat!(Char('='))      => SetTimeZoom(prev_note_length(time_zoom())),
-            key_pat!(Char('+'))      => SetTimeZoom(prev_note_length(time_zoom())),
+            key_pat!(Char('-'))      => SetTimeZoom(Note::next(time_zoom())),
+            key_pat!(Char('_'))      => SetTimeZoom(Note::next(time_zoom())),
+            key_pat!(Char('='))      => SetTimeZoom(Note::prev(time_zoom())),
+            key_pat!(Char('+'))      => SetTimeZoom(Note::prev(time_zoom())),
             key_pat!(Enter)          => PutNote,
             key_pat!(Ctrl-Enter)     => AppendNote,
-            key_pat!(Char(','))      => SetNoteLength(prev_note_length(note_len())), // TODO: no 3plet
-            key_pat!(Char('.'))      => SetNoteLength(next_note_length(note_len())),
-            key_pat!(Char('<'))      => SetNoteLength(prev_note_length(note_len())), // TODO: 3plet
-            key_pat!(Char('>'))      => SetNoteLength(next_note_length(note_len())),
+            key_pat!(Char(','))      => SetNoteLength(Note::prev(note_len())), // TODO: no 3plet
+            key_pat!(Char('.'))      => SetNoteLength(Note::next(note_len())),
+            key_pat!(Char('<'))      => SetNoteLength(Note::prev(note_len())), // TODO: 3plet
+            key_pat!(Char('>'))      => SetNoteLength(Note::next(note_len())),
             // TODO: key_pat!(Char('/')) => // toggle 3plet
             // TODO: key_pat!(Char('?')) => // toggle dotted
             _ => return None
@@ -80,20 +82,16 @@ impl Command<PhraseEditorModel> for PhraseCommand {
     fn execute (self, state: &mut PhraseEditorModel) -> Perhaps<Self> {
         use PhraseCommand::*;
         match self {
-            Show(phrase)     => { state.set_phrase(phrase.as_ref()); },
-            PutNote          => { state.put_note(false); },
-            AppendNote       => { state.put_note(true); },
-            SetTimeZoom(x)   => { state.set_time_zoom(x); },
-            SetTimeLock(x)   => { state.set_time_lock(x); },
-            SetTimeScroll(x) => { state.set_time_start(x); },
-            SetNoteScroll(x) => { state.set_note_lo(x.min(127)); },
-            SetNoteLength(x) => { state.set_note_len(x); },
-            SetTimeCursor(x) => {
-                state.set_time_point(x);
-            },
-            SetNoteCursor(note) => {
-                state.set_note_point(note.min(127));
-            },
+            Show(phrase)        => { state.set_phrase(phrase.as_ref());   },
+            PutNote             => { state.put_note(false);               },
+            AppendNote          => { state.put_note(true);                },
+            SetTimeZoom(x)      => { state.time_zoom().set(x); state.redraw(); },
+            SetTimeLock(x)      => { state.time_lock().set(x);            },
+            SetTimeScroll(x)    => { state.time_start().set(x);           },
+            SetNoteScroll(x)    => { state.note_lo().set(x.min(127));     },
+            SetNoteLength(x)    => { state.set_note_len(x);               },
+            SetTimeCursor(x)    => { state.set_time_point(x);             },
+            SetNoteCursor(note) => { state.set_note_point(note.min(127)); },
             _ => todo!("{:?}", self)
         }
         Ok(None)
@@ -118,6 +116,7 @@ impl Default for PhraseEditorModel {
 has_size!(<Tui>|self:PhraseEditorModel|&self.size);
 render!(<Tui>|self: PhraseEditorModel|{
     self.autoscroll();
+    self.autozoom();
     &self.mode
 });
 //render!(<Tui>|self: PhraseEditorModel|lay!(|add|{add(&self.size)?;add(self.mode)}));//bollocks
@@ -133,19 +132,16 @@ pub trait PhraseViewMode: Render<Tui> + HasSize<Tui> + MidiRange + MidiPoint + D
     }
 }
 
-impl MidiViewport<Tui> for PhraseEditorModel {}
+impl MidiView<Tui> for PhraseEditorModel {}
 
 impl MidiRange for PhraseEditorModel {
-    fn time_zoom (&self) -> usize { self.mode.time_zoom() }
-    fn set_time_zoom (&mut self, x: usize) { self.mode.set_time_zoom(x); }
-    fn time_lock (&self) -> bool { self.mode.time_lock() }
-    fn set_time_lock (&self, x: bool) { self.mode.set_time_lock(x); }
-    fn time_start (&self) -> usize { self.mode.time_start() }
-    fn set_time_start (&self, x: usize) { self.mode.set_time_start(x); }
-    fn set_note_lo (&self, x: usize) { self.mode.set_note_lo(x); }
-    fn note_lo (&self) -> usize { self.mode.note_lo() }
-    fn note_axis (&self) -> usize { self.mode.note_axis() }
-    fn time_axis (&self) -> usize { self.mode.time_axis() }
+    fn time_len   (&self) -> &AtomicUsize { self.mode.time_len()   }
+    fn time_zoom  (&self) -> &AtomicUsize { self.mode.time_zoom()  }
+    fn time_lock  (&self) -> &AtomicBool  { self.mode.time_lock()  }
+    fn time_start (&self) -> &AtomicUsize { self.mode.time_start() }
+    fn note_lo    (&self) -> &AtomicUsize { self.mode.note_lo()    }
+    fn note_axis  (&self) -> &AtomicUsize { self.mode.note_axis()  }
+    fn time_axis  (&self) -> &AtomicUsize { self.mode.time_axis()  }
 }
 
 impl MidiPoint for PhraseEditorModel {
@@ -253,10 +249,10 @@ render!(<Tui>|self:PhraseEditStatus<'a>|row!(|add|{
             field(" Time", format!("{}",
                 self.0.time_point())),
             field(" View", format!("{}-{} ({}*{})",
-                self.0.time_start(),
+                self.0.time_start().get(),
                 self.0.time_end(),
-                self.0.time_axis(),
-                self.0.time_zoom()))
+                self.0.time_axis().get(),
+                self.0.time_zoom().get()))
         ])))?;
         add(&Fixed::wh(25, 3, col!(![
             field(" Note", format!("{:4} ({:3}) {:4}",
@@ -264,12 +260,12 @@ render!(<Tui>|self:PhraseEditStatus<'a>|row!(|add|{
                 self.0.note_point(),
                 self.0.note_len())),
             field(" View", format!("{}-{} ({})",
-                to_note_name(self.0.note_lo()),
+                to_note_name(self.0.note_lo().get()),
                 to_note_name(self.0.note_hi()),
-                self.0.note_axis()))
+                self.0.note_axis().get()))
         ])))?;
         add(&Fixed::wh(16, 3, col!(![
-            row!(!["TimeLock ", Tui::bold(true, format!("{}", self.0.time_lock()))])])))?;
+            row!(!["TimeLock ", Tui::bold(true, format!("{}", self.0.time_lock().get()))])])))?;
         Ok(())
     }))))
 }));
