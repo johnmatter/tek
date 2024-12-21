@@ -90,11 +90,9 @@ impl Command<PhraseEditorModel> for PhraseCommand {
             SetNoteLength(x) => { state.set_note_len(x); },
             SetTimeCursor(x) => {
                 state.set_time_point(x);
-                state.autoscroll();
             },
             SetNoteCursor(note) => {
                 state.set_note_point(note.min(127));
-                state.autoscroll();
             },
             _ => todo!("{:?}", self)
         }
@@ -118,7 +116,10 @@ impl Default for PhraseEditorModel {
 }
 
 has_size!(<Tui>|self:PhraseEditorModel|&self.size);
-render!(<Tui>|self: PhraseEditorModel|&self.mode);
+render!(<Tui>|self: PhraseEditorModel|{
+    self.autoscroll();
+    &self.mode
+});
 //render!(<Tui>|self: PhraseEditorModel|lay!(|add|{add(&self.size)?;add(self.mode)}));//bollocks
 
 pub trait PhraseViewMode: Render<Tui> + HasSize<Tui> + MidiRange + MidiPoint + Debug + Send + Sync {
