@@ -147,7 +147,7 @@ impl ClockModel {
     }
     /// Update chunk size
     pub fn set_chunk (&self, n_frames: usize) {
-        self.chunk.store(n_frames, Ordering::Relaxed);
+        self.chunk.store(n_frames, Relaxed);
     }
     pub fn update_from_scope (&self, scope: &ProcessScope) -> Usually<()> {
         // Store buffer length

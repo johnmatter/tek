@@ -50,11 +50,11 @@ impl<E: Engine> std::fmt::Debug for Measure<E> {
 }
 
 impl<E: Engine> Measure<E> {
-    pub fn w (&self) -> usize { self.x.load(Ordering::Relaxed) }
-    pub fn h (&self) -> usize { self.y.load(Ordering::Relaxed) }
+    pub fn w (&self) -> usize { self.x.load(Relaxed) }
+    pub fn h (&self) -> usize { self.y.load(Relaxed) }
     pub fn wh (&self) -> [usize;2] { [self.w(), self.h()] }
-    pub fn set_w (&self, w: impl Into<usize>) { self.x.store(w.into(), Ordering::Relaxed) }
-    pub fn set_h (&self, h: impl Into<usize>) { self.y.store(h.into(), Ordering::Relaxed) }
+    pub fn set_w (&self, w: impl Into<usize>) { self.x.store(w.into(), Relaxed) }
+    pub fn set_h (&self, h: impl Into<usize>) { self.y.store(h.into(), Relaxed) }
     pub fn set_wh (&self, w: impl Into<usize>, h: impl Into<usize>) { self.set_w(w); self.set_h(h); }
     pub fn format (&self) -> String { format!("{}x{}", self.w(), self.h()) }
     pub fn new () -> Self {

@@ -1,5 +1,4 @@
 use crate::*;
-use Ordering::Relaxed;
 pub struct Note;
 impl Note {
     /// (pulses, name), assuming 96 PPQ

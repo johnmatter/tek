@@ -5,7 +5,6 @@ use crate::{
     tui::phrase_length::PhraseLengthCommand as Length,
     tui::file_browser::FileBrowserCommand as Browse,
 };
-use Ordering::Relaxed;
 
 #[derive(Debug)]
 pub struct PhraseListModel {

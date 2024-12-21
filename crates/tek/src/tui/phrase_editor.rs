@@ -37,35 +37,38 @@ impl InputToCommand<Tui, PhraseEditorModel> for PhraseCommand {
 }
 
 impl PhraseEditorModel {
+    fn phrase_length (&self) -> usize {
+        self.phrase().as_ref().map(|p|p.read().unwrap().length).unwrap_or(1)
+    }
     fn to_editor_command (&self, from: &TuiInput) -> Option<PhraseCommand> {
         event_map!([
-            (kexp!(Ctrl-Alt-Up),    &|state: &Self|SetNoteScroll(state.note_point() + 3)),
-            (kexp!(Ctrl-Alt-Down),  &|state: &Self|SetNoteScroll(state.note_point().saturating_sub(3))),
-            (kexp!(Ctrl-Alt-Left),  &|state: &Self|SetTimeScroll(state.time_point().saturating_sub(state.time_zoom().get()))),
-            (kexp!(Ctrl-Alt-Right), &|state: &Self|SetTimeScroll((state.time_point() + state.time_zoom().get()) % state.phrase_length().get())),
-            (kexp!(Ctrl-Up),        &|state: &Self|SetNoteScroll(state.note_lo().get() + 1)),
-            (kexp!(Ctrl-Down),      &|state: &Self|SetNoteScroll(state.note_lo().get().saturating_sub(1))),
-            (kexp!(Ctrl-Left),      &|state: &Self|SetTimeScroll(state.time_start().get().saturating_sub(state.note_len()))),
-            (kexp!(Ctrl-Right),     &|state: &Self|SetTimeScroll(state.time_start().get() + state.note_len())),
-            (kexp!(Alt-Up),         &|state: &Self|SetNoteCursor(state.note_point().get() + 3)),
-            (kexp!(Alt-Down),       &|state: &Self|SetNoteCursor(state.note_point().get().saturating_sub(3))),
-            (kexp!(Alt-Left),       &|state: &Self|SetTimeCursor(state.time_point().get().saturating_sub(state.time_zoom()))),
-            (kexp!(Alt-Right),      &|state: &Self|SetTimeCursor((state.time_point().get() + state.time_zoom().get()) % state.phrase_length().get())),
-            (kexp!(Up),             &|state: &Self|SetNoteCursor(state.note_point().get() + 1)),
-            (kexp!(Down),           &|state: &Self|SetNoteCursor(state.note_point().get().saturating_sub(1))),
-            (kexp!(Left),           &|state: &Self|SetTimeCursor(state.time_point().get().saturating_sub(state.note_len()))),
-            (kexp!(Right),          &|state: &Self|SetTimeCursor((state.time_point().get() + state.note_len().get()) % state.phrase_length().get())),
-            (kexp!(Char('z')),      &|state: &Self|SetTimeLock(!state.time_lock().get())),
-            (kexp!(Char('-')),      &|state: &Self|SetTimeZoom(Note::next(state.time_zoom().get()))),
-            (kexp!(Char('_')),      &|state: &Self|SetTimeZoom(Note::next(state.time_zoom().get()))),
-            (kexp!(Char('=')),      &|state: &Self|SetTimeZoom(Note::prev(state.time_zoom().get()))),
-            (kexp!(Char('+')),      &|state: &Self|SetTimeZoom(Note::prev(state.time_zoom().get()))),
-            (kexp!(Enter),          &|state: &Self|PutNote),
-            (kexp!(Ctrl-Enter),     &|state: &Self|AppendNote),
-            (kexp!(Char(',')),      &|state: &Self|SetNoteLength(Note::prev(state.note_len().get()))), // TODO: no 3plet
-            (kexp!(Char('.')),      &|state: &Self|SetNoteLength(Note::next(state.note_len().get()))),
-            (kexp!(Char('<')),      &|state: &Self|SetNoteLength(Note::prev(state.note_len().get()))), // TODO: 3plet
-            (kexp!(Char('>')),      &|state: &Self|SetNoteLength(Note::next(state.note_len().get()))),
+            (kexp!(Ctrl-Alt-Up),    &|s: &Self|SetNoteScroll(s.note_point() + 3)),
+            (kexp!(Ctrl-Alt-Down),  &|s: &Self|SetNoteScroll(s.note_point().saturating_sub(3))),
+            (kexp!(Ctrl-Alt-Left),  &|s: &Self|SetTimeScroll(s.time_point().saturating_sub(s.time_zoom().get()))),
+            (kexp!(Ctrl-Alt-Right), &|s: &Self|SetTimeScroll((s.time_point() + s.time_zoom().get()) % s.phrase_length())),
+            (kexp!(Ctrl-Up),        &|s: &Self|SetNoteScroll(s.note_lo().get() + 1)),
+            (kexp!(Ctrl-Down),      &|s: &Self|SetNoteScroll(s.note_lo().get().saturating_sub(1))),
+            (kexp!(Ctrl-Left),      &|s: &Self|SetTimeScroll(s.time_start().get().saturating_sub(s.note_len()))),
+            (kexp!(Ctrl-Right),     &|s: &Self|SetTimeScroll(s.time_start().get() + s.note_len())),
+            (kexp!(Alt-Up),         &|s: &Self|SetNoteCursor(s.note_point() + 3)),
+            (kexp!(Alt-Down),       &|s: &Self|SetNoteCursor(s.note_point().saturating_sub(3))),
+            (kexp!(Alt-Left),       &|s: &Self|SetTimeCursor(s.time_point().saturating_sub(s.time_zoom().get()))),
+            (kexp!(Alt-Right),      &|s: &Self|SetTimeCursor((s.time_point() + s.time_zoom().get()) % s.phrase_length())),
+            (kexp!(Up),             &|s: &Self|SetNoteCursor(s.note_point() + 1)),
+            (kexp!(Down),           &|s: &Self|SetNoteCursor(s.note_point().saturating_sub(1))),
+            (kexp!(Left),           &|s: &Self|SetTimeCursor(s.time_point().saturating_sub(s.note_len()))),
+            (kexp!(Right),          &|s: &Self|SetTimeCursor((s.time_point() + s.note_len()) % s.phrase_length())),
+            (kexp!(Char('z')),      &|s: &Self|SetTimeLock(!s.time_lock().get())),
+            (kexp!(Char('-')),      &|s: &Self|SetTimeZoom(Note::next(s.time_zoom().get()))),
+            (kexp!(Char('_')),      &|s: &Self|SetTimeZoom(Note::next(s.time_zoom().get()))),
+            (kexp!(Char('=')),      &|s: &Self|SetTimeZoom(Note::prev(s.time_zoom().get()))),
+            (kexp!(Char('+')),      &|s: &Self|SetTimeZoom(Note::prev(s.time_zoom().get()))),
+            (kexp!(Enter),          &|s: &Self|PutNote),
+            (kexp!(Ctrl-Enter),     &|s: &Self|AppendNote),
+            (kexp!(Char(',')),      &|s: &Self|SetNoteLength(Note::prev(s.note_len()))), // TODO: no 3plet
+            (kexp!(Char('.')),      &|s: &Self|SetNoteLength(Note::next(s.note_len()))),
+            (kexp!(Char('<')),      &|s: &Self|SetNoteLength(Note::prev(s.note_len()))), // TODO: 3plet
+            (kexp!(Char('>')),      &|s: &Self|SetNoteLength(Note::next(s.note_len()))),
             //key_pat!(Char('`'))       -> ToggleDirection,
             //// TODO: key_pat!(Char('/')) => // toggle 3plet
             //// TODO: key_pat!(Char('?')) => // toggle dotted

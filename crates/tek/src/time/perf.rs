@@ -34,18 +34,18 @@ impl PerfModel {
             let t1 = self.clock.raw();
             self.used.store(
                 self.clock.delta_as_nanos(t0, t1) as f64,
-                Ordering::Relaxed,
+                Relaxed,
             );
             self.period.store(
                 scope.cycle_times().unwrap().period_usecs as f64,
-                Ordering::Relaxed,
+                Relaxed,
             );
         }
     }
     pub fn percentage (&self) -> Option<f64> {
-        let period = self.period.load(Ordering::Relaxed) * 1000.0;
+        let period = self.period.load(Relaxed) * 1000.0;
         if period > 0.0 {
-            let used = self.used.load(Ordering::Relaxed);
+            let used = self.used.load(Relaxed);
             Some(100.0 * used / period)
         } else {
             None

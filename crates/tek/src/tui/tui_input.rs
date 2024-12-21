@@ -1,5 +1,4 @@
 use crate::*;
-use Ordering::Relaxed;
 use ::crossterm::event::*;
 
 pub struct TuiInput {
@@ -7,7 +6,7 @@ pub struct TuiInput {
     pub(crate) event: TuiEvent,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum TuiEvent {
     /// Terminal input
     Input(Event),
@@ -63,9 +62,9 @@ impl Input<Tui> for TuiInput {
 pub struct EventMap<'a, const N: usize, E, T, U>(pub [(E, &'a dyn Fn(T) -> U); N]);
 
 impl<'a, const N: usize, E: PartialEq, T, U> EventMap<'a, N, E, T, U> {
-    pub fn handle (&self, context: T, event: E) -> Option<U> {
+    pub fn handle (&self, context: T, event: &E) -> Option<U> {
         for (binding, handler) in self.0.iter() {
-            if event == *binding {
+            if event == binding {
                 return Some(handler(context))
             }
         }

@@ -33,12 +33,12 @@ pub trait TimeUnit: InteriorMutable<f64> {}
 #[macro_export] macro_rules! impl_time_unit {
     ($T:ident) => {
         impl Gettable<f64> for $T {
-            fn get (&self) -> f64 { self.0.load(Ordering::Relaxed) }
+            fn get (&self) -> f64 { self.0.load(Relaxed) }
         }
         impl InteriorMutable<f64> for $T {
             fn set (&self, value: f64) -> f64 {
                 let old = self.get();
-                self.0.store(value, Ordering::Relaxed);
+                self.0.store(value, Relaxed);
                 old
             }
         }

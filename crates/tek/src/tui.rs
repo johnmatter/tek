@@ -67,7 +67,7 @@ impl crate::core::Engine for Tui {
     type Handled = bool;
     type Output  = TuiOutput;
     fn exited (&self) -> bool {
-        self.exited.fetch_and(true, Ordering::Relaxed)
+        self.exited.fetch_and(true, Relaxed)
     }
     fn setup (&mut self) -> Usually<()> {
         let better_panic_handler = Settings::auto().verbosity(Verbosity::Full).create_panic_handler();
@@ -115,14 +115,14 @@ impl Tui {
         let exited = engine.read().unwrap().exited.clone();
         let state  = state.clone();
         spawn(move || loop {
-            if exited.fetch_and(true, Ordering::Relaxed) {
+            if exited.fetch_and(true, Relaxed) {
                 break
             }
             if ::crossterm::event::poll(poll).is_ok() {
                 let event = TuiEvent::Input(::crossterm::event::read().unwrap());
                 match event {
                     key_pat!(Ctrl-KeyCode::Char('c')) => {
-                        exited.store(true, Ordering::Relaxed);
+                        exited.store(true, Relaxed);
                     },
                     _ => {
                         let exited = exited.clone();
@@ -143,7 +143,7 @@ impl Tui {
         let size   = engine.read().unwrap().backend.size().expect("get size failed");
         let mut buffer = Buffer::empty(size);
         spawn(move || loop {
-            if exited.fetch_and(true, Ordering::Relaxed) {
+            if exited.fetch_and(true, Relaxed) {
                 break
             }
             let size = engine.read().unwrap().backend.size()

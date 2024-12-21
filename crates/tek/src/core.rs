@@ -53,14 +53,14 @@ pub trait InteriorMutable<T>: Gettable<T> {
 }
 
 impl Gettable<bool> for AtomicBool {
-    fn get (&self) -> bool { self.load(Ordering::Relaxed) }
+    fn get (&self) -> bool { self.load(Relaxed) }
 }
 impl InteriorMutable<bool> for AtomicBool {
-    fn set (&self, value: bool) -> bool { self.swap(value, Ordering::Relaxed) }
+    fn set (&self, value: bool) -> bool { self.swap(value, Relaxed) }
 }
 impl Gettable<usize> for AtomicUsize {
-    fn get (&self) -> usize { self.load(Ordering::Relaxed) }
+    fn get (&self) -> usize { self.load(Relaxed) }
 }
 impl InteriorMutable<usize> for AtomicUsize {
-    fn set (&self, value: usize) -> usize { self.swap(value, Ordering::Relaxed) }
+    fn set (&self, value: usize) -> usize { self.swap(value, Relaxed) }
 }
