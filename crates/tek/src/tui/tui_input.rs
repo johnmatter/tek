@@ -82,7 +82,7 @@ impl<'a, const N: usize, E: PartialEq, T, U> EventMap<'a, N, E, T, U> {
 }
 
 #[macro_export] macro_rules! kexp {
-    (Ctrl-Alt-$code:ident) => { key_event_expr!($code, KeyModifiers::CONTROL | KeyModifiers::ALT) };
+    (Ctrl-Alt-$code:ident) => { key_event_expr!($code, KeyModifiers::from_bits(0b0000_0110).unwrap()) };
     (Ctrl-$code:ident)     => { key_event_expr!($code, KeyModifiers::CONTROL) };
     (Alt-$code:ident)      => { key_event_expr!($code, KeyModifiers::ALT) };
     (Shift-$code:ident)    => { key_event_expr!($code, KeyModifiers::SHIFT) };
