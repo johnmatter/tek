@@ -42,7 +42,7 @@ impl ArrangerScene {
     }
     /// Returns true if all phrases in the scene are
     /// currently playing on the given collection of tracks.
-    pub fn is_playing <T: ArrangerTrackApi> (&self, tracks: &[T]) -> bool {
+    pub fn is_playing (&self, tracks: &[ArrangerTrack]) -> bool {
         self.clips().iter().any(|clip|clip.is_some()) && self.clips().iter().enumerate()
             .all(|(track_index, clip)|match clip {
                 Some(clip) => tracks

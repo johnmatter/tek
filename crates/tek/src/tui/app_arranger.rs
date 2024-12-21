@@ -77,17 +77,16 @@ audio!(|self: ArrangerTui, client, scope|{
     // Start profiling cycle
     let t0 = self.perf.get_t0();
     // Update transport clock
-    if ClockAudio(self).process(client, scope) == Control::Quit {
+    if Control::Quit == ClockAudio(self).process(client, scope) {
         return Control::Quit
     }
     // Update MIDI sequencers
     let tracks   = &mut self.tracks;
     let note_buf = &mut self.note_buf;
     let midi_buf = &mut self.midi_buf;
-    if TracksAudio(tracks, note_buf, midi_buf, Default::default())
-        .process(client, scope) == Control::Quit {
-            return Control::Quit
-        }
+    if Control::Quit == TracksAudio(tracks, note_buf, midi_buf).process(client, scope) {
+        return Control::Quit
+    }
     // FIXME: one of these per playing track
     //self.now.set(0.);
     //if let ArrangerSelection::Clip(t, s) = self.selected {
