@@ -120,7 +120,7 @@ render!(<Tui>|self: ArrangerTui|{
     });
     with_size(with_status(with_editbar(with_pool(with_transport(col!([
         Fill::w(Fixed::h(20, arranger())),
-        Fill::w(Fixed::h(25, &self.editor)),
+        Fill::wh(&self.editor),
     ]))))))
 });
 audio!(|self: ArrangerTui, client, scope|{

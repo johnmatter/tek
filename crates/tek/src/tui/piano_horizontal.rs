@@ -241,7 +241,7 @@ impl PianoHorizontal {
             }
 
             let time_end = time_start + zoom;
-            for time in time_start..time_end {
+            for time in time_start..time_end.min(phrase.length) {
                 for event in phrase.notes[time].iter() {
                     match event {
                         MidiMessage::NoteOn { key, .. } => {
