@@ -1,6 +1,48 @@
 use crate::*;
 const HEADER_H:        u16 = 3;
 const SCENES_W_OFFSET: u16 = 3;
+impl ArrangerTui {
+    pub fn render_mode_v (state: &ArrangerTui, factor: usize) -> impl Render<Tui> {
+        lay!([
+            ArrangerVColSep::from(state), ArrangerVRowSep::from((state, factor)),
+            col!([ArrangerVHead::from(state), ArrangerVBody::from((state, factor))]),
+            ArrangerVCursor::from((state, factor)),
+        ])
+    }
+}
+pub struct ArrangerVColSep { fg: Color, cols: Vec<(usize, usize)>, scenes_w: u16, }
+from!(|state:&ArrangerTui|ArrangerVColSep = Self {
+    fg:       TuiTheme::separator_fg(false),
+    cols:     ArrangerTrack::widths(state.tracks()),
+    scenes_w: SCENES_W_OFFSET + ArrangerScene::longest_name(state.scenes()) as u16,
+});
+render!(<Tui>|self: ArrangerVColSep|render(move|to: &mut TuiOutput|{
+    let style = Some(Style::default().fg(self.fg));
+    Ok(for x in self.cols.iter().map(|col|col.1) {
+        let x = self.scenes_w + to.area().x() + x as u16;
+        for y in to.area().y()..to.area().y2() {
+            to.blit(&"▎", x, y, style);
+        }
+    })
+}));
+pub struct ArrangerVRowSep { fg: Color, rows: Vec<(usize, usize)>, }
+from!(|args:(&ArrangerTui, usize)|ArrangerVRowSep = Self {
+    fg:   TuiTheme::separator_fg(false),
+    rows: ArrangerScene::ppqs(args.0.scenes(), args.1),
+});
+render!(<Tui>|self: ArrangerVRowSep|render(move|to: &mut TuiOutput|{
+    Ok(for y in self.rows.iter().map(|row|row.1) {
+        let y = to.area().y() + (y / PPQ) as u16 + 1;
+        if y >= to.buffer.area.height { break }
+        for x in to.area().x()..to.area().x2().saturating_sub(2) {
+            if x < to.buffer.area.x && y < to.buffer.area.y {
+                let cell = to.buffer.get_mut(x, y);
+                cell.modifier = Modifier::UNDERLINED;
+                cell.underline_color = self.fg;
+            }
+        }
+    })
+}));
 pub struct ArrangerVHead<'a> {
     scenes_w: u16,
     timebase: &'a Arc<Timebase>,
@@ -46,74 +88,34 @@ impl<'a> ArrangerVHead<'a> {
     }
     /// beats elapsed
     fn format_elapsed (track: &ArrangerTrack, timebase: &Arc<Timebase>) -> impl Render<Tui> {
+        let mut result = String::new();
         if let Some((_, Some(phrase))) = track.player.play_phrase().as_ref() {
             let length  = phrase.read().unwrap().length;
             let elapsed = track.player.pulses_since_start().unwrap();
             let elapsed = timebase.format_beats_1_short(
                 (elapsed as usize % length) as f64
             );
-            format!("+{elapsed:>}")
-        } else {
-            String::new()
+            result = format!("+{elapsed:>}")
         }
+        result
     }
     /// beats until switchover
     fn format_until_next (track: &ArrangerTrack, current: &Arc<Moment>)
         -> Option<impl Render<Tui>>
     {
         let timebase = &current.timebase;
-        track.player.next_phrase().as_ref().map(|(t, _)|{
+        let mut result = String::new();
+        if let Some((t, _)) = track.player.next_phrase().as_ref() {
             let target  = t.pulse.get();
             let current = current.pulse.get();
             if target > current {
                 let remaining = target - current;
-                format!("-{:>}", timebase.format_beats_0_short(remaining))
-            } else {
-                String::new()
+                result = format!("-{:>}", timebase.format_beats_0_short(remaining))
             }
-        })
+        }
+        Some(result)
     }
 }
-pub struct ArrangerVColSep {
-    cols: Vec<(usize, usize)>,
-    scenes_w: u16,
-    sep_fg: Color,
-}
-from!(|state:&ArrangerTui|ArrangerVColSep = Self {
-    cols:     ArrangerTrack::widths(state.tracks()),
-    scenes_w: SCENES_W_OFFSET + ArrangerScene::longest_name(state.scenes()) as u16,
-    sep_fg:   TuiTheme::separator_fg(false),
-});
-render!(<Tui>|self: ArrangerVColSep|render(move|to: &mut TuiOutput|{
-    let style = Some(Style::default().fg(self.sep_fg));
-    Ok(for x in self.cols.iter().map(|col|col.1) {
-        let x = self.scenes_w + to.area().x() + x as u16;
-        for y in to.area().y()..to.area().y2() {
-            to.blit(&"▎", x, y, style);
-        }
-    })
-}));
-pub struct ArrangerVRowSep {
-    rows: Vec<(usize, usize)>,
-    sep_fg: Color,
-}
-from!(|args:(&ArrangerTui, usize)|ArrangerVRowSep = Self {
-    rows:   ArrangerScene::ppqs(args.0.scenes(), args.1),
-    sep_fg: TuiTheme::separator_fg(false),
-});
-render!(<Tui>|self: ArrangerVRowSep|render(move|to: &mut TuiOutput|{
-    Ok(for y in self.rows.iter().map(|row|row.1) {
-        let y = to.area().y() + (y / PPQ) as u16 + 1;
-        if y >= to.buffer.area.height { break }
-        for x in to.area().x()..to.area().x2().saturating_sub(2) {
-            if x < to.buffer.area.x && y < to.buffer.area.y {
-                let cell = to.buffer.get_mut(x, y);
-                cell.modifier = Modifier::UNDERLINED;
-                cell.underline_color = self.sep_fg;
-            }
-        }
-    })
-}));
 pub struct ArrangerVCursor {
     cols:     Vec<(usize, usize)>,
     rows:     Vec<(usize, usize)>,
@@ -139,9 +141,9 @@ render!(<Tui>|self: ArrangerVCursor|render(move|to: &mut TuiOutput|{
         area.w(), (self.rows[s].0 / PPQ) as u16
     ];
     let get_clip_area = |t: usize, s: usize| [
-        self.scenes_w + area.x() + self.cols[t].1 as u16,
+        (self.scenes_w + area.x() + self.cols[t].1 as u16).saturating_sub(1),
         HEADER_H + area.y() + (self.rows[s].1/PPQ) as u16,
-        self.cols[t].0 as u16,
+        self.cols[t].0 as u16 + 2,
         (self.rows[s].0 / PPQ) as u16
     ];
     let mut track_area: Option<[u16;4]> = None;
@@ -177,21 +179,20 @@ render!(<Tui>|self: ArrangerVCursor|render(move|to: &mut TuiOutput|{
         to.render_in(if let Some(clip_area) = clip_area { clip_area }
         else if let Some(track_area) = track_area { track_area.clip_h(HEADER_H) }
         else if let Some(scene_area) = scene_area { scene_area.clip_w(self.scenes_w) }
-        else { area.clip_w(self.scenes_w).clip_h(HEADER_H) }, &CORNERS)?
+        else { area.clip_w(self.scenes_w).clip_h(HEADER_H) }, &RETICLE)?
     })
 }));
-
 pub struct ArrangerVBody<'a> {
-    size:     &'a Measure<Tui>,
-    scenes:   &'a Vec<ArrangerScene>,
-    tracks:   &'a Vec<ArrangerTrack>,
-    rows:     Vec<(usize, usize)>,
+    size:   &'a Measure<Tui>,
+    scenes: &'a Vec<ArrangerScene>,
+    tracks: &'a Vec<ArrangerTrack>,
+    rows:   Vec<(usize, usize)>,
 }
 from!(<'a>|args:(&'a ArrangerTui, usize)|ArrangerVBody<'a> = Self {
-    size:     &args.0.size,
-    scenes:   &args.0.scenes,
-    tracks:   &args.0.tracks,
-    rows:     ArrangerScene::ppqs(args.0.scenes(), args.1),
+    size:   &args.0.size,
+    scenes: &args.0.scenes,
+    tracks: &args.0.tracks,
+    rows:   ArrangerScene::ppqs(args.0.scenes(), args.1),
 });
 render!(<Tui>|self: ArrangerVBody<'a>|Fixed::h(
     (self.size.h() as u16).saturating_sub(HEADER_H),

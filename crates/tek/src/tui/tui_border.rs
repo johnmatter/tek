@@ -206,10 +206,28 @@ border! {
         const N0: &'static str = "⎴";
         const S0: &'static str = "⎵";
         fn style (&self) -> Option<Style> { Some(self.0) }
+    },
+    Reticle {
+        "⎡" "" "⎤"
+        ""     ""
+        "⎣" "" "⎦"
+        const W0: &'static str = "╟";
+        const E0: &'static str = "╢";
+        const N0: &'static str = "┯";
+        const S0: &'static str = "┷";
+        fn style (&self) -> Option<Style> { Some(self.0) }
     }
 }
 
 pub const CORNERS: Brackets = Brackets(Style {
+    fg:              Some(Color::Rgb(96, 255, 32)),
+    bg:              None,
+    underline_color: None,
+    add_modifier:    Modifier::empty(),
+    sub_modifier:    Modifier::DIM
+});
+
+pub const RETICLE: Reticle = Reticle(Style {
     fg:              Some(Color::Rgb(96, 255, 32)),
     bg:              None,
     underline_color: None,

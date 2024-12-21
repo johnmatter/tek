@@ -19,6 +19,57 @@ pub struct ArrangerTui {
     pub perf:      PerfModel,
     pub show_pool: bool,
 }
+impl ArrangerTui {
+    pub fn selected (&self) -> ArrangerSelection {
+        self.selected
+    }
+    pub fn selected_mut (&mut self) -> &mut ArrangerSelection {
+        &mut self.selected
+    }
+    pub fn activate (&mut self) -> Usually<()> {
+        if let ArrangerSelection::Scene(s) = self.selected {
+            for (t, track) in self.tracks.iter_mut().enumerate() {
+                let phrase = self.scenes[s].clips[t].clone();
+                if track.player.play_phrase.is_some() || phrase.is_some() {
+                    track.player.enqueue_next(phrase.as_ref());
+                }
+            }
+            if self.clock().is_stopped() {
+                self.clock().play_from(Some(0))?;
+            }
+        } else if let ArrangerSelection::Clip(t, s) = self.selected {
+            let phrase = self.scenes()[s].clips[t].clone();
+            self.tracks_mut()[t].player.enqueue_next(phrase.as_ref());
+        };
+        Ok(())
+    }
+    pub fn selected_phrase (&self) -> Option<Arc<RwLock<Phrase>>> {
+        self.selected_scene()?.clips.get(self.selected.track()?)?.clone()
+    }
+    pub fn toggle_loop (&mut self) {
+        if let Some(phrase) = self.selected_phrase() {
+            phrase.write().unwrap().toggle_loop()
+        }
+    }
+    pub fn randomize_color (&mut self) {
+        match self.selected {
+            ArrangerSelection::Mix        => {
+                self.color = ItemPalette::random()
+            },
+            ArrangerSelection::Track(t)   => {
+                self.tracks_mut()[t].color = ItemPalette::random()
+            },
+            ArrangerSelection::Scene(s)   => {
+                self.scenes_mut()[s].color = ItemPalette::random()
+            },
+            ArrangerSelection::Clip(t, s) => {
+                if let Some(phrase) = &self.scenes_mut()[s].clips[t] {
+                    phrase.write().unwrap().color = ItemPalette::random();
+                }
+            }
+        }
+    }
+}
 from_jack!(|jack| ArrangerTui {
     let clock = ClockModel::from(jack);
     let phrase = Arc::new(RwLock::new(Phrase::new(
@@ -43,23 +94,20 @@ from_jack!(|jack| ArrangerTui {
         jack:      jack.clone(),
     }
 });
+impl ArrangerTui {
+    fn render_mode (state: &Self) -> impl Render<Tui> {
+        match state.mode {
+            ArrangerMode::H => todo!("horizontal arranger"),
+            ArrangerMode::V(factor) => Self::render_mode_v(state, factor),
+        }
+    }
+}
 render!(<Tui>|self: ArrangerTui|{
     let arranger = ||lay!(|add|{
         let color = self.color;
         add(&Fill::wh(Tui::bg(color.darkest.rgb, ())))?;
         add(&Fill::wh(Lozenge(Style::default().fg(color.light.rgb).bg(color.darker.rgb))))?;
-        match self.mode {
-            ArrangerMode::H => todo!("horizontal arranger"),
-            ArrangerMode::V(factor) => add(&lay!(![
-                ArrangerVColSep::from(self),
-                ArrangerVRowSep::from((self, factor)),
-                col!(![
-                    ArrangerVHead::from(self),
-                    ArrangerVBody::from((self, factor)),
-                ]),
-                ArrangerVCursor::from((self, factor)),
-            ])),
-        }
+        add(&Self::render_mode(self))
     });
     let play           = Fixed::wh(5, 2, PlayPause(self.clock.is_rolling()));
     let transport      = TransportView::from((self, None, true));
@@ -261,6 +309,7 @@ pub enum ArrangerMode {
     /// Tracks are rows
     H,
 }
+render!(<Tui>|self: ArrangerMode|{});
 
 /// Arranger display mode can be cycled
 impl ArrangerMode {
@@ -278,57 +327,6 @@ impl ArrangerMode {
 
 fn any_size <E: Engine> (_: E::Size) -> Perhaps<E::Size>{
     Ok(Some([0.into(),0.into()].into()))
-}
-impl ArrangerTui {
-    pub fn selected (&self) -> ArrangerSelection {
-        self.selected
-    }
-    pub fn selected_mut (&mut self) -> &mut ArrangerSelection {
-        &mut self.selected
-    }
-    pub fn activate (&mut self) -> Usually<()> {
-        if let ArrangerSelection::Scene(s) = self.selected {
-            for (t, track) in self.tracks.iter_mut().enumerate() {
-                let phrase = self.scenes[s].clips[t].clone();
-                if track.player.play_phrase.is_some() || phrase.is_some() {
-                    track.player.enqueue_next(phrase.as_ref());
-                }
-            }
-            if self.clock().is_stopped() {
-                self.clock().play_from(Some(0))?;
-            }
-        } else if let ArrangerSelection::Clip(t, s) = self.selected {
-            let phrase = self.scenes()[s].clips[t].clone();
-            self.tracks_mut()[t].player.enqueue_next(phrase.as_ref());
-        };
-        Ok(())
-    }
-    pub fn selected_phrase (&self) -> Option<Arc<RwLock<Phrase>>> {
-        self.selected_scene()?.clips.get(self.selected.track()?)?.clone()
-    }
-    pub fn toggle_loop (&mut self) {
-        if let Some(phrase) = self.selected_phrase() {
-            phrase.write().unwrap().toggle_loop()
-        }
-    }
-    pub fn randomize_color (&mut self) {
-        match self.selected {
-            ArrangerSelection::Mix        => {
-                self.color = ItemPalette::random()
-            },
-            ArrangerSelection::Track(t)   => {
-                self.tracks_mut()[t].color = ItemPalette::random()
-            },
-            ArrangerSelection::Scene(s)   => {
-                self.scenes_mut()[s].color = ItemPalette::random()
-            },
-            ArrangerSelection::Clip(t, s) => {
-                if let Some(phrase) = &self.scenes_mut()[s].clips[t] {
-                    phrase.write().unwrap().color = ItemPalette::random();
-                }
-            }
-        }
-    }
 }
 
 //impl<T: ArrangerApi> Command<T> for ArrangerClipCommand {

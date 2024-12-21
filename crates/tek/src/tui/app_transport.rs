@@ -34,21 +34,16 @@ impl std::fmt::Debug for TransportTui {
 pub struct TransportView {
     color:          ItemPalette,
     focused:        bool,
-
     sr:             String,
     bpm:            String,
     ppq:            String,
     beat:           String,
-
     global_sample:  String,
     global_second:  String,
-
     started:        bool,
-
     current_sample: f64,
     current_second: f64,
 }
-
 impl<T: HasClock> From<(&T, Option<ItemPalette>, bool)> for TransportView {
     fn from ((state, color, focused): (&T, Option<ItemPalette>, bool)) -> Self {
         let clock = state.clock();
@@ -84,19 +79,14 @@ impl<T: HasClock> From<(&T, Option<ItemPalette>, bool)> for TransportView {
         }
     }
 }
-
-
 render!(<Tui>|self: TransportView|{
-
     let color = self.color;
-
     struct Field<'a>(&'a str, &'a str, &'a ItemPalette);
     render!(<Tui>|self: Field<'a>|row!([
         Tui::fg_bg(self.2.lightest.rgb, self.2.darkest.rgb, Tui::bold(true, self.0)),
         Tui::fg_bg(self.2.lighter.rgb,  self.2.darkest.rgb, "│"),
         Tui::fg_bg(self.2.lighter.rgb,  self.2.base.rgb,    format!("{:>10}", self.1)),
     ]));
-
     Tui::bg(color.base.rgb, Fill::w(row!([
         //PlayPause(self.started), " ",
         col!([
@@ -109,9 +99,7 @@ render!(<Tui>|self: TransportView|{
             Field(" Smpl", format!("{:.1}k", self.current_sample).as_str(), &color),
         ]),
     ])))
-
 });
-
 pub struct PlayPause(pub bool);
 render!(<Tui>|self: PlayPause|Tui::bg(
     if self.0{Color::Rgb(0,128,0)}else{Color::Rgb(128,64,0)},
@@ -127,7 +115,6 @@ render!(<Tui>|self: PlayPause|Tui::bg(
         ])))
     }))
 ));
-
 impl HasFocus for TransportTui {
     type Item = TransportFocus;
     fn focused (&self) -> Self::Item {
@@ -137,7 +124,6 @@ impl HasFocus for TransportTui {
         self.focus = to
     }
 }
-
 /// Which item of the transport toolbar is focused
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum TransportFocus {
@@ -157,7 +143,6 @@ impl FocusWrap<TransportFocus> for TransportFocus {
         lay!([corners, /*highlight,*/ *content])
     }
 }
-
 impl FocusWrap<TransportFocus> for Option<TransportFocus> {
     fn wrap <'a, W: Render<Tui>> (self, focus: TransportFocus, content: &'a W)
         -> impl Render<Tui> + 'a
@@ -168,41 +153,34 @@ impl FocusWrap<TransportFocus> for Option<TransportFocus> {
         lay!([corners, /*highlight,*/ *content])
     }
 }
-
 pub trait TransportControl<T>: HasClock + {
     fn transport_focused (&self) -> Option<TransportFocus>;
 }
-
 impl TransportControl<TransportFocus> for TransportTui {
     fn transport_focused (&self) -> Option<TransportFocus> {
         Some(self.focus)
     }
 }
-
 #[derive(Clone, Debug, PartialEq)]
 pub enum TransportCommand {
     Focus(FocusCommand<TransportFocus>),
     Clock(ClockCommand),
 }
-
 command!(|self:TransportCommand,state:TransportTui|match self {
     //Self::Focus(cmd) => cmd.execute(state)?.map(Self::Focus),
     Self::Clock(cmd) => cmd.execute(state)?.map(Self::Clock),
     _ => unreachable!(),
 });
-
 //command!(|self:TransportFocus,state:TransportTui|{
     //if let FocusCommand::Set(to) = self { state.set_focused(to); }
     //Ok(None)
 //});
-
 impl InputToCommand<Tui, TransportTui> for TransportCommand {
     fn input_to_command (state: &TransportTui, input: &TuiInput) -> Option<Self> {
         to_transport_command(state, input)
             .or_else(||to_focus_command(input).map(TransportCommand::Focus))
     }
 }
-
 pub fn to_transport_command <T, U> (state: &T, input: &TuiInput) -> Option<TransportCommand>
 where
     T: TransportControl<U>,
@@ -246,7 +224,6 @@ where
         }
     })
 }
-
 fn to_bpm_command (input: &TuiInput, bpm: f64) -> Option<TransportCommand> {
     Some(match input.event() {
         key_pat!(Char(',')) => Clock(SetBpm(bpm - 1.0)),
@@ -256,7 +233,6 @@ fn to_bpm_command (input: &TuiInput, bpm: f64) -> Option<TransportCommand> {
         _ => return None,
     })
 }
-
 fn to_quant_command (input: &TuiInput, quant: &Quantize) -> Option<TransportCommand> {
     Some(match input.event() {
         key_pat!(Char(',')) => Clock(SetQuant(quant.prev())),
@@ -266,7 +242,6 @@ fn to_quant_command (input: &TuiInput, quant: &Quantize) -> Option<TransportComm
         _ => return None,
     })
 }
-
 fn to_sync_command (input: &TuiInput, sync: &LaunchSync) -> Option<TransportCommand> {
     Some(match input.event() {
         key_pat!(Char(',')) => Clock(SetSync(sync.prev())),
@@ -276,7 +251,6 @@ fn to_sync_command (input: &TuiInput, sync: &LaunchSync) -> Option<TransportComm
         _ => return None,
     })
 }
-
 fn to_seek_command (input: &TuiInput) -> Option<TransportCommand> {
     Some(match input.event() {
         key_pat!(Char(',')) => todo!("transport seek bar"),
