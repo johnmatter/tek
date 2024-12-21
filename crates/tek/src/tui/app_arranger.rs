@@ -64,14 +64,15 @@ render!(<Tui>|self: ArrangerTui|{
     let play           = Fixed::wh(5, 2, PlayPause(self.clock.is_rolling()));
     let transport      = TransportView::from((self, None, true));
     let with_transport = |x|col!([row!(![&play, &transport]), &x]);
-    let with_pool      = |x|Split::left(false,
-        if self.show_pool { self.splits[1] } else { 0 },
-        PhraseListView(&self.phrases), x);
-    with_pool(with_transport(col!([
-        &self.size,
+    let pool_size      = if self.show_pool { self.splits[1] } else { 0 };
+    let with_pool      = |x|Split::left(false, pool_size, PhraseListView(&self.phrases), x);
+    let status         = SequencerStatus::from(self);
+    let with_status    = |x|Tui::split_n(false, 2, status, x);
+    let with_size      = |x|lay!([&self.size, x]);
+    with_size(with_status(with_pool(with_transport(col!([
         Fill::w(Fixed::h(20, arranger())),
         Fill::w(Fixed::h(25, &self.editor)),
-    ])))
+    ])))))
 });
 audio!(|self: ArrangerTui, client, scope|{
     // Start profiling cycle

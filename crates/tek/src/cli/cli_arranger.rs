@@ -18,7 +18,7 @@ pub struct ArrangerCli {
 
     /// Number of tracks
     #[arg(short = 'x', long, default_value_t = 4)]
-    tracks: usize,
+    tracks:    usize,
 
     /// Number of scenes
     #[arg(short, long, default_value_t = 8)]
@@ -38,9 +38,10 @@ impl ArrangerCli {
             let track_color_1 = ItemColor::random();
             let track_color_2 = ItemColor::random();
             for i in 0..self.tracks {
-                let _track = app.track_add(None, Some(
+                let track = app.track_add(None, Some(
                     track_color_1.mix(track_color_2, i as f32 / self.tracks as f32).into()
                 ))?;
+                track.width = 8;
             }
             let scene_color_1 = ItemColor::random();
             let scene_color_2 = ItemColor::random();
