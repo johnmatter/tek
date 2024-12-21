@@ -197,6 +197,16 @@ border! {
         ""     ""
         "🭼" "" "🭿" fn style (&self) -> Option<Style> { Some(self.0) }
     },
+    CornersOuter {
+        "🭽" "▔" "🭾"
+        "▏"     "▕"
+        "🭼" "▁" "🭿"
+        const W0: &'static str = "[";
+        const E0: &'static str = "]";
+        const N0: &'static str = "⎴";
+        const S0: &'static str = "⎵";
+        fn style (&self) -> Option<Style> { Some(self.0) }
+    },
     Brackets {
         "⎡" "" "⎤"
         ""     ""

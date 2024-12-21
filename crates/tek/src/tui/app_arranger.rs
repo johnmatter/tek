@@ -115,7 +115,7 @@ render!(<Tui>|self: ArrangerTui|{
     let arranger       = ||lay!(|add|{
         let color = self.color;
         add(&Fill::wh(Tui::bg(color.darkest.rgb, ())))?;
-        add(&Fill::wh(Lozenge(Style::default().fg(color.light.rgb).bg(color.darker.rgb))))?;
+        add(&Fill::wh(CornersOuter(Style::default().fg(color.dark.rgb).bg(color.darkest.rgb))))?;
         add(&Self::render_mode(self))
     });
     with_size(with_status(with_editbar(with_pool(with_transport(col!([
