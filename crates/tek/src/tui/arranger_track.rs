@@ -102,11 +102,11 @@ impl ArrangerTrack {
 pub enum ArrangerTrackCommand {
     Add,
     Delete(usize),
-    RandomColor,
     Stop,
     Swap(usize, usize),
     SetSize(usize),
     SetZoom(usize),
+    SetColor(usize, ItemPalette),
 }
 
 /// Hosts the JACK callback for a collection of tracks
@@ -140,6 +140,7 @@ pub fn to_arranger_track_command (input: &TuiInput, t: usize, len: usize) -> Opt
         key_pat!(Char('s')) => Select(Selected::Clip(t, 0)),
         key_pat!(Char('a')) => Select(if t > 0 { Selected::Track(t - 1) } else { Selected::Mix }),
         key_pat!(Char('d')) => Select(Selected::Track((t + 1) % len)),
+        key_pat!(Char('c')) => Track(Tracks::SetColor(t, ItemPalette::random())),
         key_pat!(Char(',')) => Track(Tracks::Swap(t, t - 1)),
         key_pat!(Char('.')) => Track(Tracks::Swap(t, t + 1)),
         key_pat!(Char('<')) => Track(Tracks::Swap(t, t - 1)),

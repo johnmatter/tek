@@ -179,7 +179,7 @@ handle!(<Tui>|self: ArrangerTui, input|ArrangerCommand::execute_with_state(self,
     Editor(PhraseCommand),
     ShowPool(bool)
 }
-input_to_command!(ArrangerCommand: <Tui>|state:ArrangerTui,input|{
+input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|{
     use ArrangerSelection as Selected;
     use ArrangerCommand::*;
     // WSAD navigation, Q launches, E edits, PgUp/Down pool, Arrows editor
@@ -308,8 +308,17 @@ command!(|self:ArrangerSceneCommand,state:ArrangerTui|match self {
     },
     _ => None
 });
-command!(|self:ArrangerTrackCommand,_state:ArrangerTui|None);
-command!(|self:ArrangerClipCommand, _state:ArrangerTui|None);
+command!(|self: ArrangerTrackCommand, state: ArrangerTui|match self {
+    Self::SetColor(index, color) => {
+        let old = state.tracks[index].color;
+        state.tracks[index].color = color;
+        Some(Self::SetColor(index, old))
+    },
+    _ => None
+});
+command!(|self:ArrangerClipCommand, _state:ArrangerTui|match self {
+    _ => None
+});
 #[derive(Clone, Debug)]
 pub enum ArrangerClipCommand {
     Play,
