@@ -190,7 +190,6 @@ input_to_command!(ArrangerCommand: <Tui>|state:ArrangerTui,input|{
         key_pat!(Char('U')) => { todo!("redo") },
         // TODO: k: toggle on-screen keyboard
         key_pat!(Ctrl-Char('k')) => { todo!("keyboard") },
-
         // Transport: Play/pause
         key_pat!(Char(' ')) =>
             Clock(if state.clock().is_stopped() { Play(None) } else { Pause(None) }),
@@ -258,12 +257,12 @@ fn to_arranger_mix_command (input: &TuiInput) -> Option<ArrangerCommand> {
 command!(|self:ArrangerCommand,state:ArrangerTui|{
     use ArrangerCommand::*;
     match self {
-        Scene(cmd)   => cmd.execute(state)?.map(Scene),
-        Track(cmd)   => cmd.execute(state)?.map(Track),
-        Clip(cmd)    => cmd.execute(state)?.map(Clip),
-        Editor(cmd)  => cmd.execute(&mut state.editor)?.map(Editor),
-        Clock(cmd)   => cmd.execute(state)?.map(Clock),
-        Zoom(_)      => { todo!(); },
+        Scene(cmd)  => cmd.execute(state)?.map(Scene),
+        Track(cmd)  => cmd.execute(state)?.map(Track),
+        Clip(cmd)   => cmd.execute(state)?.map(Clip),
+        Editor(cmd) => cmd.execute(&mut state.editor)?.map(Editor),
+        Clock(cmd)  => cmd.execute(state)?.map(Clock),
+        Zoom(_)     => { todo!(); },
         Select(selected) => {
             *state.selected_mut() = selected;
             None

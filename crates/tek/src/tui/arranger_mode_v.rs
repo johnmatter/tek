@@ -123,12 +123,14 @@ impl<'a> ArrangerVHead<'a> {
 pub struct ArrangerVCursor {
     cols:     Vec<(usize, usize)>,
     rows:     Vec<(usize, usize)>,
+    color:    ItemPalette,
     selected: ArrangerSelection,
     scenes_w: u16,
 }
 from!(|args:(&ArrangerTui, usize)|ArrangerVCursor = Self {
     cols:     ArrangerTrack::widths(args.0.tracks()),
     rows:     ArrangerScene::ppqs(args.0.scenes(), args.1),
+    color:    args.0.color,
     selected: args.0.selected(),
     scenes_w: SCENES_W_OFFSET + ArrangerScene::longest_name(args.0.scenes()) as u16,
 });
@@ -170,7 +172,7 @@ render!(<Tui>|self: ArrangerVCursor|render(move|to: &mut TuiOutput|{
             area
         },
     };
-    let bg = Color::Rgb(0, 255, 0);
+    let bg = self.color.lighter.rgb;//Color::Rgb(0, 255, 0);
     if let Some([x, y, width, height]) = track_area {
         to.fill_fg([x,         y, 1, height], bg);
         to.fill_fg([x + width, y, 1, height], bg);
@@ -198,8 +200,7 @@ from!(<'a>|args:(&'a ArrangerTui, usize)|ArrangerVClips<'a> = Self {
     tracks: &args.0.tracks,
     rows:   ArrangerScene::ppqs(args.0.scenes(), args.1),
 });
-render!(<Tui>|self: ArrangerVClips<'a>|Fixed::h(
-    (self.size.h() as u16).saturating_sub(HEADER_H),
+render!(<Tui>|self: ArrangerVClips<'a>|Fill::wh(
     col!((scene, pulses) in self.scenes.iter().zip(self.rows.iter().map(|row|row.0)) => {
         Self::format_scene(&self.tracks, scene, pulses)
     })
