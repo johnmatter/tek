@@ -10,16 +10,13 @@ pub fn main () -> Usually<()> {
 pub struct ArrangerCli {
     /// Name of JACK client
     #[arg(short, long)]
-    name: Option<String>,
-
+    name:      Option<String>,
     /// Whether to include a transport toolbar (default: true)
     #[arg(short, long, default_value_t = true)]
     transport: bool,
-
     /// Number of tracks
     #[arg(short = 'x', long, default_value_t = 4)]
     tracks:    usize,
-
     /// Number of scenes
     #[arg(short, long, default_value_t = 8)]
     scenes:    usize,
