@@ -104,7 +104,7 @@ from!(|state:&ArrangerTui|ArrangerStatus = {
 });
 render!(<Tui>|self: ArrangerStatus|Fixed::h(2, lay!([
     Self::help(),
-    Fill::wh(Align::se({Tui::fg_bg(TuiTheme::orange(), TuiTheme::g(25), self.stats())})),
+    Fill::wh(Align::se(Tui::fg_bg(TuiTheme::orange(), TuiTheme::g(25), self.stats()))),
 ])));
 impl ArrangerStatus {
     fn help () -> impl Render<Tui> {
@@ -120,9 +120,10 @@ impl ArrangerStatus {
             single("SPACE", "play/pause"),
             single(" Ctrl", " scroll"),
             single(" wsad", " cell"),
+            double(("p", "put"), ("g", "get")),
             double(("q", "enqueue"), ("e", "edit")),
             single(" ▲▼▶◀", " note"),
-            double(("a", "append"), ("s", "set note"),),
+            double(("a", "append"), ("s", "set"),),
             double((",.", "length"), ("<>", "triplet"),),
             double(("[]", "phrase"), ("{}", "order"),),
         ]))

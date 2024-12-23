@@ -6,6 +6,7 @@ pub(crate) mod midi_note;   pub(crate) use midi_note::*;
 pub(crate) mod midi_out;    pub(crate) use midi_out::*;
 pub(crate) mod midi_phrase; pub(crate) use midi_phrase::*;
 pub(crate) mod midi_play;   pub(crate) use midi_play::*;
+pub(crate) mod midi_pool;   pub(crate) use midi_pool::*;
 pub(crate) mod midi_rec;    pub(crate) use midi_rec::*;
 
 /// Add "all notes off" to the start of a buffer.
