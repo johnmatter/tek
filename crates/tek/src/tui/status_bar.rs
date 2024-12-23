@@ -1,26 +1,33 @@
 use crate::*;
 
-pub trait Bar: Render<Tui> {
-    type State: Send + Sync;
-    fn hotkey_fg () -> Color where Self: Sized;
-    fn update (&mut self, state: &Self::State) where Self: Sized;
-    fn command (commands: &[[impl Render<Tui>;3]])
-        -> impl Render<Tui> + '_
-    where
-        Self: Sized
-    {
-        let hotkey_fg = Self::hotkey_fg();
-        row!([a, b, c] in commands.iter() => {
-            row!([a, Tui::fg(hotkey_fg, Tui::bold(true, b)), c])
-        })
-    }
-
-    fn with <'a> (state: &'a Self::State, content: impl Render<Tui>) -> impl Render<Tui>
-        where Self: Sized, &'a Self::State: Into<Self>
-    {
-        Bsp::n(state.into(), content)
-    }
-}
+pub struct PhraseEditStatus<'a>(pub &'a PhraseEditorModel);
+render!(<Tui>|self:PhraseEditStatus<'a>|{
+    let (color, name, length, looped) = if let Some(phrase) = self.0.phrase().as_ref().map(|p|p.read().unwrap()) {
+        (phrase.color, phrase.name.clone(), phrase.length, phrase.looped)
+    } else {
+        (ItemPalette::from(TuiTheme::g(64)), String::new(), 0, false)
+    };
+    let bg = color.darkest.rgb;
+    let fg = color.lightest.rgb;
+    let field = move|x, y|row!([
+        Tui::fg_bg(color.lighter.rgb, color.darker.rgb, Tui::bold(true, x)),
+        Tui::fg_bg(color.light.rgb, color.darker.rgb, Tui::bold(true, "│")),
+        Fill::w(Tui::fg_bg(color.lightest.rgb, color.dark.rgb, &y)),
+    ]);
+    Fill::w(Tui::fg_bg(fg, bg, row!([
+        Fixed::wh(26, 3, col!(![
+            field("   Edit", format!("{name}")),
+            field(" Length", format!("{length}")),
+            field("   Loop", format!("{looped}"))])),
+        Fixed::wh(30, 3, col!(![
+            field(" Time", format!("{}/{}-{} ({}*{}) {}",
+                self.0.time_point(), self.0.time_start().get(), self.0.time_end(),
+                self.0.time_axis().get(), self.0.time_zoom().get(),
+                if self.0.time_lock().get() { "[lock]" } else { "      " })),
+            field(" Note", format!("{} ({}) {} | {}-{} ({})",
+                to_note_name(self.0.note_point()), self.0.note_point(), self.0.note_len(),
+                to_note_name(self.0.note_lo().get()), to_note_name(self.0.note_hi()),
+                self.0.note_axis().get()))]))])))});
 
 /// Status bar for sequencer app
 #[derive(Clone)]
@@ -60,25 +67,16 @@ impl SequencerStatus {
         ]);
         Tui::fg_bg(TuiTheme::g(255), TuiTheme::g(50), row!([
             single("SPACE", "play/pause"),
-            double(("▲▼▶◀", "cursor"),  ("C-✣", "scroll"),  ),
-            double(("a",    "append"),  ("s",   "set note"),),
-            double((",.",   "length"),  ("<>",  "triplet"), ),
-            double(("[]",   "phrase"),  ("{}",  "order"),   ),
-            double(("q",    "enqueue"), ("e",   "edit"),    ),
-            double(("c",    "color"),   ("",   ""),),
+            double(("▲▼▶◀", "cursor"),  ("Ctrl", "scroll"),  ),
+            double(("a",    "append"),  ("s",    "set note"),),
+            double((",.",   "length"),  ("<>",   "triplet"), ),
+            double(("[]",   "phrase"),  ("{}",   "order"),   ),
+            double(("q",    "enqueue"), ("e",    "edit"),    ),
+            double(("c",    "color"),   ("",     ""),),
         ]))
     }
     fn stats <'a> (&'a self) -> impl Render<Tui> + use<'a> {
         row!([&self.cpu, &self.res, &self.size])
-    }
-}
-impl Bar for SequencerStatus {
-    type State = SequencerTui;
-    fn hotkey_fg () -> Color {
-        TuiTheme::HOTKEY_FG
-    }
-    fn update (&mut self, _: &SequencerTui) {
-        todo!()
     }
 }
 
@@ -131,14 +129,5 @@ impl ArrangerStatus {
     }
     fn stats <'a> (&'a self) -> impl Render<Tui> + use<'a> {
         row!([&self.cpu, &self.res, &self.size])
-    }
-}
-impl Bar for ArrangerStatus {
-    type State = ArrangerTui;
-    fn hotkey_fg () -> Color {
-        TuiTheme::HOTKEY_FG
-    }
-    fn update (&mut self, _: &ArrangerTui) {
-        todo!()
     }
 }

@@ -216,6 +216,18 @@ input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|{
             Selected::Scene(s)   => return None,
             Selected::Clip(t, s) => return None,
         },
+        key_pat!(Char('g')) => match state.selected() {
+            Selected::Mix        => return None,
+            Selected::Track(t)   => return None,
+            Selected::Scene(s)   => return None,
+            Selected::Clip(t, s) => return None,
+        },
+        key_pat!(Char('p')) => match state.selected() {
+            Selected::Mix        => return None,
+            Selected::Track(t)   => return None,
+            Selected::Scene(s)   => return None,
+            Selected::Clip(t, s) => return None,
+        },
         // Tab: Toggle visibility of phrase pool column
         key_pat!(Tab) =>
             ShowPool(!state.show_pool),
