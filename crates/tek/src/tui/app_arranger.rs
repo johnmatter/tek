@@ -108,7 +108,7 @@ render!(<Tui>|self: ArrangerTui|{
     let with_transport = |x|col!([row!(![&play, &transport]), &x]);
     let pool_size      = if self.show_pool { self.splits[1] } else { 0 };
     let with_pool      = |x|Split::left(false, pool_size, PhraseListView(&self.phrases), x);
-    let status         = SequencerStatus::from(self);
+    let status         = ArrangerStatus::from(self);
     let with_editbar   = |x|Tui::split_n(false, 3, PhraseEditStatus(&self.editor), x);
     let with_status    = |x|Tui::split_n(false, 2, status, x);
     let with_size      = |x|lay!([&self.size, x]);

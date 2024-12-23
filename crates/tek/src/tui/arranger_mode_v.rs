@@ -139,7 +139,7 @@ from!(|args:(&ArrangerTui, usize)|ArrangerVCursor = Self {
     scenes_w: SCENES_W_OFFSET + ArrangerScene::longest_name(args.0.scenes()) as u16,
     color:    args.0.color,
     reticle:  Reticle(Style {
-        fg:              Some(args.0.color.lightest.rgb),
+        fg:              Some(args.0.color.lighter.rgb),
         bg:              None,
         underline_color: None,
         add_modifier:    Modifier::empty(),
