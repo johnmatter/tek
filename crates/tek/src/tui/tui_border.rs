@@ -197,7 +197,7 @@ border! {
         ""     ""
         "🭼" "" "🭿" fn style (&self) -> Option<Style> { Some(self.0) }
     },
-    CornersOuter {
+    Outer {
         "🭽" "▔" "🭾"
         "▏"     "▕"
         "🭼" "▁" "🭿"
