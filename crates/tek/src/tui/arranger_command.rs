@@ -20,9 +20,37 @@ use KeyCode::{Char, Delete, Tab};
     PutClip(usize, usize, Option<Arc<RwLock<Phrase>>>),
     EnqueueClip(usize, usize),
     EnqueueScene(usize),
-    StopTrack(usize),
     StopAll,
 }
+#[derive(Clone, Debug)]
+pub enum ArrangerTrackCommand {
+    Add,
+    Delete(usize),
+    Stop(usize),
+    Swap(usize, usize),
+    SetSize(usize),
+    SetZoom(usize),
+    SetColor(usize, ItemPalette),
+}
+#[derive(Clone, Debug)]
+pub enum ArrangerSceneCommand {
+    Add,
+    Delete(usize),
+    Swap(usize, usize),
+    SetSize(usize),
+    SetZoom(usize),
+    SetColor(usize, ItemPalette),
+}
+#[derive(Clone, Debug)]
+pub enum ArrangerClipCommand {
+    Play,
+    Get(usize, usize),
+    Set(usize, usize, Option<Arc<RwLock<Phrase>>>),
+    Edit(Option<Arc<RwLock<Phrase>>>),
+    SetLoop(bool),
+    SetColor(ItemPalette),
+}
+
 input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|{
     use ArrangerSelection    as Selected;
     use ArrangerSceneCommand as Scene;
@@ -186,10 +214,6 @@ command!(|self:ArrangerCommand,state:ArrangerTui|match self {
         }
         None
     },
-    Self::StopTrack(track) => {
-        state.tracks[track].player.enqueue_next(None);
-        None
-    },
     Self::StopAll => {
         for track in 0..state.tracks.len() {
             state.tracks[track].player.enqueue_next(None);
@@ -197,16 +221,30 @@ command!(|self:ArrangerCommand,state:ArrangerTui|match self {
         None
     },
 });
-
-#[derive(Clone, Debug)]
-pub enum ArrangerClipCommand {
-    Play,
-    Get(usize, usize),
-    Set(usize, usize, Option<Arc<RwLock<Phrase>>>),
-    Edit(Option<Arc<RwLock<Phrase>>>),
-    SetLoop(bool),
-    SetColor(ItemPalette),
-}
+command!(|self: ArrangerTrackCommand, state: ArrangerTui|match self {
+    Self::SetColor(index, color) => {
+        let old = state.tracks[index].color;
+        state.tracks[index].color = color;
+        Some(Self::SetColor(index, old))
+    },
+    Self::Stop(track) => {
+        state.tracks[track].player.enqueue_next(None);
+        None
+    },
+    _ => None
+});
+command!(|self:ArrangerSceneCommand,state:ArrangerTui|match self {
+    Self::Delete(index) => {
+        state.scene_del(index);
+        None
+    },
+    Self::SetColor(index, color) => {
+        let old = state.scenes[index].color;
+        state.scenes[index].color = color;
+        Some(Self::SetColor(index, old))
+    },
+    _ => None
+});
 command!(|self:ArrangerClipCommand, _state:ArrangerTui|match self {
     _ => None
 });

@@ -1,22 +1,33 @@
 use crate::*;
-#[derive(Clone, Debug)]
-pub enum ArrangerSceneCommand {
-    Add,
-    Delete(usize),
-    Swap(usize, usize),
-    SetSize(usize),
-    SetZoom(usize),
-    SetColor(usize, ItemPalette),
+
+impl ArrangerTui {
+    pub fn scene_add (&mut self, name: Option<&str>, color: Option<ItemPalette>)
+        -> Usually<&mut ArrangerScene>
+    {
+        let name = name.map_or_else(||self.scene_default_name(), |x|x.to_string());
+        let scene = ArrangerScene {
+            name:  Arc::new(name.into()),
+            clips: vec![None;self.tracks.len()],
+            color: color.unwrap_or_else(||ItemPalette::random()),
+        };
+        self.scenes.push(scene);
+        let index = self.scenes.len() - 1;
+        Ok(&mut self.scenes[index])
+    }
+    pub fn scene_del (&mut self, index: usize) {
+        todo!("delete scene");
+    }
+    fn scene_default_name (&self) -> String {
+        format!("S{:3>}", self.scenes.len() + 1)
+    }
+    pub fn selected_scene (&self) -> Option<&ArrangerScene> {
+        self.selected.scene().map(|s|self.scenes.get(s)).flatten()
+    }
+    pub fn selected_scene_mut (&mut self) -> Option<&mut ArrangerScene> {
+        self.selected.scene().map(|s|self.scenes.get_mut(s)).flatten()
+    }
 }
-command!(|self:ArrangerSceneCommand,state:ArrangerTui|match self {
-    //Self::Delete(index) => { state.scene_del(index); },
-    Self::SetColor(index, color) => {
-        let old = state.scenes[index].color;
-        state.scenes[index].color = color;
-        Some(Self::SetColor(index, old))
-    },
-    _ => None
-});
+
 #[derive(Default, Debug, Clone)] pub struct ArrangerScene {
     /// Name of scene
     pub(crate) name:  Arc<RwLock<String>>,
@@ -25,6 +36,7 @@ command!(|self:ArrangerSceneCommand,state:ArrangerTui|match self {
     /// Identifying color of scene
     pub(crate) color: ItemPalette,
 }
+
 impl ArrangerScene {
     pub fn name (&self) -> &Arc<RwLock<String>> {
         &self.name
@@ -78,35 +90,5 @@ impl ArrangerScene {
     }
     pub fn clip (&self, index: usize) -> Option<&Arc<RwLock<Phrase>>> {
         match self.clips().get(index) { Some(Some(clip)) => Some(clip), _ => None }
-    }
-}
-impl ArrangerTui {
-    pub fn scenes (&self) -> &Vec<ArrangerScene> {
-        &self.scenes
-    }
-    pub fn scenes_mut (&mut self) -> &mut Vec<ArrangerScene> {
-        &mut self.scenes
-    }
-    pub fn scene_add (&mut self, name: Option<&str>, color: Option<ItemPalette>)
-        -> Usually<&mut ArrangerScene>
-    {
-        let name = name.map_or_else(||self.scene_default_name(), |x|x.to_string());
-        let scene = ArrangerScene {
-            name:  Arc::new(name.into()),
-            clips: vec![None;self.tracks().len()],
-            color: color.unwrap_or_else(||ItemPalette::random()),
-        };
-        self.scenes_mut().push(scene);
-        let index = self.scenes().len() - 1;
-        Ok(&mut self.scenes_mut()[index])
-    }
-    fn scene_default_name (&self) -> String {
-        format!("S{:3>}", self.scenes().len() + 1)
-    }
-    pub fn selected_scene (&self) -> Option<&ArrangerScene> {
-        self.selected.scene().map(|s|self.scenes().get(s)).flatten()
-    }
-    pub fn selected_scene_mut (&mut self) -> Option<&mut ArrangerScene> {
-        self.selected.scene().map(|s|self.scenes_mut().get_mut(s)).flatten()
     }
 }

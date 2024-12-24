@@ -36,8 +36,8 @@ impl ArrangerTui {
                 self.clock().play_from(Some(0))?;
             }
         } else if let ArrangerSelection::Clip(t, s) = self.selected {
-            let phrase = self.scenes()[s].clips[t].clone();
-            self.tracks_mut()[t].player.enqueue_next(phrase.as_ref());
+            let phrase = self.scenes[s].clips[t].clone();
+            self.tracks[t].player.enqueue_next(phrase.as_ref());
         };
         Ok(())
     }
@@ -51,19 +51,11 @@ impl ArrangerTui {
     }
     pub fn randomize_color (&mut self) {
         match self.selected {
-            ArrangerSelection::Mix        => {
-                self.color = ItemPalette::random()
-            },
-            ArrangerSelection::Track(t)   => {
-                self.tracks_mut()[t].color = ItemPalette::random()
-            },
-            ArrangerSelection::Scene(s)   => {
-                self.scenes_mut()[s].color = ItemPalette::random()
-            },
-            ArrangerSelection::Clip(t, s) => {
-                if let Some(phrase) = &self.scenes_mut()[s].clips[t] {
-                    phrase.write().unwrap().color = ItemPalette::random();
-                }
+            ArrangerSelection::Mix        => { self.color = ItemPalette::random() },
+            ArrangerSelection::Track(t)   => { self.tracks[t].color = ItemPalette::random() },
+            ArrangerSelection::Scene(s)   => { self.scenes[s].color = ItemPalette::random() },
+            ArrangerSelection::Clip(t, s) => if let Some(phrase) = &self.scenes[s].clips[t] {
+                phrase.write().unwrap().color = ItemPalette::random();
             }
         }
     }
@@ -138,7 +130,7 @@ audio!(|self: ArrangerTui, client, scope|{
     // FIXME: one of these per playing track
     //self.now.set(0.);
     //if let ArrangerSelection::Clip(t, s) = self.selected {
-        //let phrase = self.scenes().get(s).map(|scene|scene.clips.get(t));
+        //let phrase = self.scenes.get(s).map(|scene|scene.clips.get(t));
         //if let Some(Some(Some(phrase))) = phrase {
             //if let Some(track) = self.tracks().get(t) {
                 //if let Some((ref started_at, Some(ref playing))) = track.player.play_phrase {

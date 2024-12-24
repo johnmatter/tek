@@ -9,10 +9,10 @@ pub struct ArrangerVHead<'a> {
 }
 
 from!(<'a>|state: &'a ArrangerTui|ArrangerVHead<'a> = Self { // A
-    tracks:   state.tracks(),
+    tracks:   &state.tracks,
     timebase: state.clock().timebase(),
     current:  &state.clock().playhead,
-    scenes_w: SCENES_W_OFFSET + ArrangerScene::longest_name(state.scenes()) as u16,
+    scenes_w: SCENES_W_OFFSET + ArrangerScene::longest_name(&state.scenes) as u16,
 });
 
 render!(<Tui>|self: ArrangerVHead<'a>|Tui::push_x(self.scenes_w, row!(

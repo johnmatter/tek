@@ -9,8 +9,8 @@ pub struct ArrangerVColSep {
 
 from!(|state:&ArrangerTui|ArrangerVColSep = Self {
     fg:       TuiTheme::separator_fg(false),
-    cols:     ArrangerTrack::widths(state.tracks()),
-    scenes_w: SCENES_W_OFFSET + ArrangerScene::longest_name(state.scenes()) as u16,
+    cols:     ArrangerTrack::widths(&state.tracks),
+    scenes_w: SCENES_W_OFFSET + ArrangerScene::longest_name(&state.scenes) as u16,
 });
 
 render!(<Tui>|self: ArrangerVColSep|render(move|to: &mut TuiOutput|{
@@ -30,7 +30,7 @@ pub struct ArrangerVRowSep {
 
 from!(|args:(&ArrangerTui, usize)|ArrangerVRowSep = Self {
     fg:   TuiTheme::separator_fg(false),
-    rows: ArrangerScene::ppqs(args.0.scenes(), args.1),
+    rows: ArrangerScene::ppqs(&args.0.scenes, args.1),
 });
 
 render!(<Tui>|self: ArrangerVRowSep|render(move|to: &mut TuiOutput|{

@@ -12,7 +12,7 @@ from!(<'a>|args:(&'a ArrangerTui, usize)|ArrangerVClips<'a> = Self {
     size:   &args.0.size,
     scenes: &args.0.scenes,
     tracks: &args.0.tracks,
-    rows:   ArrangerScene::ppqs(args.0.scenes(), args.1),
+    rows:   ArrangerScene::ppqs(&args.0.scenes, args.1),
 });
 
 render!(<Tui>|self: ArrangerVClips<'a>|Fill::wh(

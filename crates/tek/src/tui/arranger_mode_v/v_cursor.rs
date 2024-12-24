@@ -11,10 +11,10 @@ pub struct ArrangerVCursor {
 }
 
 from!(|args:(&ArrangerTui, usize)|ArrangerVCursor = Self {
-    cols:     ArrangerTrack::widths(args.0.tracks()),
-    rows:     ArrangerScene::ppqs(args.0.scenes(), args.1),
+    cols:     ArrangerTrack::widths(&args.0.tracks),
+    rows:     ArrangerScene::ppqs(&args.0.scenes, args.1),
     selected: args.0.selected(),
-    scenes_w: SCENES_W_OFFSET + ArrangerScene::longest_name(args.0.scenes()) as u16,
+    scenes_w: SCENES_W_OFFSET + ArrangerScene::longest_name(&args.0.scenes) as u16,
     color:    args.0.color,
     reticle:  Reticle(Style {
         fg:              Some(args.0.color.lighter.rgb),
