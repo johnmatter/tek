@@ -53,7 +53,7 @@ from!(|state:&SequencerTui|SequencerStatus = {
 });
 render!(<Tui>|self: SequencerStatus|Fixed::h(2, lay!([
     Self::help(),
-    Fill::wh(Align::se({Tui::fg_bg(TuiTheme::orange(), TuiTheme::g(25), self.stats())})),
+    Fill::wh(Align::se(Tui::fg_bg(TuiTheme::orange(), TuiTheme::g(25), self.stats()))),
 ])));
 impl SequencerStatus {
     fn help () -> impl Render<Tui> {

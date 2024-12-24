@@ -52,3 +52,8 @@ impl ArrangerCli {
         Ok(())
     }
 }
+
+#[test] fn verify_arranger_cli () {
+    use clap::CommandFactory;
+    ArrangerCli::command().debug_assert();
+}

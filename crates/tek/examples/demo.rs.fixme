@@ -106,11 +106,12 @@ impl Content for Demo<Tui> {
 
 impl Handle<Tui> for Demo<Tui> {
     fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
+        use KeyCode::{PageUp, PageDown};
         match from.event() {
-            key!(KeyCode::PageUp) => {
+            key_expr!(PageUp) => {
                 self.index = (self.index + 1) % self.items.len();
             },
-            key!(KeyCode::PageDown) => {
+            key_expr!(PageDown) => {
                 self.index = if self.index > 1 {
                     self.index - 1
                 } else {

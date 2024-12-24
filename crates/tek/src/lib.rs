@@ -1,4 +1,4 @@
-pub mod core;  pub(crate) use self::core::*;
+pub mod core;  pub use self::core::*;
 pub mod time;  pub(crate) use self::time::*;
 pub mod space; pub(crate) use self::space::*;
 pub mod tui;   pub(crate) use self::tui::*;

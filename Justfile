@@ -45,9 +45,15 @@ groovebox-release:
 sequencer:
   reset
   cargo run --bin tek_sequencer
+sequencer-ext:
+  reset
+  cargo run --bin tek_sequencer -- -i "Midi-Bridge:nanoKEY Studio 2:(capture_0) nanoKEY Studio nanoKEY Studio _" -o "Midi-Bridge:Komplete Audio 6 1:(playback_0) Komplete Audio 6 MIDI 1"
 sequencer-release:
   reset
   cargo run --release --bin tek_sequencer
+sequencer-release-ext:
+  reset
+  cargo run --release --bin tek_sequencer -- -i "Midi-Bridge:nanoKEY Studio 2:(capture_0) nanoKEY Studio nanoKEY Studio _" -o "Midi-Bridge:Komplete Audio 6 1:(playback_0) Komplete Audio 6 MIDI 1"
 
 mixer:
   reset
