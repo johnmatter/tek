@@ -3,32 +3,11 @@ use crate::*;
 pub enum ArrangerSceneCommand {
     Add,
     Delete(usize),
-    RandomColor,
     Play(usize),
     Swap(usize, usize),
     SetSize(usize),
     SetZoom(usize),
     SetColor(usize, ItemPalette),
-}
-pub fn to_arranger_scene_command (input: &TuiInput, s: usize, len: usize) -> Option<ArrangerCommand> {
-    use KeyCode::{Char, Delete};
-    use ArrangerCommand      as Cmd;
-    use ArrangerSelection    as Select;
-    use ArrangerSceneCommand as Scene;
-    Some(match input.event() {
-        key_pat!(Char('w')) => Cmd::Select(if s > 0 { Select::Scene(s - 1) } else { Select::Mix }),
-        key_pat!(Char('s')) => Cmd::Select(Select::Scene((s + 1).min(len.saturating_sub(1)))),
-        key_pat!(Char('d')) => Cmd::Select(Select::Clip(0, s)),
-        key_pat!(Char(',')) => Cmd::Scene(Scene::Swap(s, s - 1)),
-        key_pat!(Char('.')) => Cmd::Scene(Scene::Swap(s, s + 1)),
-        key_pat!(Char('<')) => Cmd::Scene(Scene::Swap(s, s - 1)),
-        key_pat!(Char('>')) => Cmd::Scene(Scene::Swap(s, s + 1)),
-        key_pat!(Char('q')) => Cmd::Scene(Scene::Play(s)),
-        key_pat!(Char('c')) => Cmd::Scene(Scene::SetColor(s, ItemPalette::random())),
-        key_pat!(Delete)    => Cmd::Scene(Scene::Delete(s)),
-        //key_pat!(Char('c')) => Cmd::Track(Scene::Color(s, ItemPalette::random())),
-        _ => return None
-    })
 }
 command!(|self:ArrangerSceneCommand,state:ArrangerTui|match self {
     //Self::Delete(index) => { state.scene_del(index); },
