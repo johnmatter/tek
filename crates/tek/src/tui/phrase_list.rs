@@ -196,9 +196,9 @@ render!(<Tui>|self: PhraseListView<'a>|{
     let title_color = TuiTheme::ti1();
     let upper_left  = "Pool:";
     let upper_right = format!("({})", phrases.len());
-    let color = ItemPalette::from(Color::Rgb(128,0,0));
+    let color       = self.0.phrase().read().unwrap().color;
     Tui::bg(bg, lay!(move|add|{
-        add(&Fill::wh(Outer(Style::default().fg(color.light.rgb).bg(bg))))?;
+        add(&Fill::wh(Outer(Style::default().fg(color.base.rgb).bg(bg))))?;
         //add(&Lozenge(Style::default().bg(border_bg).fg(border_color)))?;
         add(&Tui::inset_xy(0, 1, Fill::wh(col!(move|add|match mode {
             Some(PhraseListMode::Import(_, ref file_picker)) => add(file_picker),

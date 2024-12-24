@@ -247,7 +247,9 @@ impl<'a> ArrangerVClips<'a> {
                         bg = color.light.rgb
                     }
                 };
-                add(&Fixed::w(w as u16, Tui::push_x(1, &name.as_str()[0..max_w])))?;
+                add(&Tui::push_x(1, Tui::bg(bg,
+                    Tui::push_x(1, Fixed::w(w as u16, &name.as_str()[0..max_w])))
+                ))?;
             }
             //add(&Background(bg))
             Ok(())

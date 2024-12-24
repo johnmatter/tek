@@ -6,7 +6,6 @@ use KeyCode::{Char, Delete, Tab};
     Undo,
     Redo,
     Clear,
-    StopAll,
     Color(ItemPalette),
     Clock(ClockCommand),
     Scene(ArrangerSceneCommand),
@@ -17,7 +16,12 @@ use KeyCode::{Char, Delete, Tab};
     Phrases(PhrasesCommand),
     Editor(PhraseCommand),
     ShowPool(bool),
-    Put(usize, usize, Option<Arc<RwLock<Phrase>>>),
+    GetClip(usize, usize),
+    PutClip(usize, usize, Option<Arc<RwLock<Phrase>>>),
+    EnqueueClip(usize, usize),
+    EnqueueScene(usize),
+    StopTrack(usize),
+    StopAll,
 }
 input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|{
     use ArrangerSelection    as Selected;
@@ -69,8 +73,8 @@ input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|{
                     key_pat!(Char('<')) => Some(Self::Clip(Clip::Set(t, s, None))),
                     key_pat!(Char('>')) => Some(Self::Clip(Clip::Set(t, s, None))),
                     key_pat!(Char('g')) => Some(Self::Phrases(PhrasesCommand::Select(0))),
-                    key_pat!(Char('p')) => Some(Self::Put(t, s, Some(state.phrases.phrase().clone()))),
-                    key_pat!(Char('q')) => { todo!("enqueue") },
+                    key_pat!(Char('p')) => Some(Self::PutClip(t, s, Some(state.phrases.phrase().clone()))),
+                    key_pat!(Char('q')) => Some(Self::EnqueueClip(t, s)),
                     key_pat!(Delete)    => Some(Self::Clip(Clip::Set(t, s, None))),
                     //key_pat!(Char('c')) => Cmd::Clip(Clip::Color(t, s, ItemPalette::random())),
                     //key_pat!(Char('g')) => Cmd::Clip(Clip(Clip::Get(t, s))),
@@ -85,8 +89,8 @@ input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|{
                     key_pat!(Char('.')) => Some(Self::Scene(Scene::Swap(s, s + 1))),
                     key_pat!(Char('<')) => Some(Self::Scene(Scene::Swap(s, s - 1))),
                     key_pat!(Char('>')) => Some(Self::Scene(Scene::Swap(s, s + 1))),
-                    key_pat!(Char('q')) => Some(Self::Scene(Scene::Play(s))),
                     key_pat!(Char('c')) => Some(Self::Scene(Scene::SetColor(s, ItemPalette::random()))),
+                    key_pat!(Char('q')) => Some(Self::EnqueueScene(s)),
                     key_pat!(Delete)    => Some(Self::Scene(Scene::Delete(s))),
                     //key_pat!(Char('c')) => Cmd::Track(Scene::Color(s, ItemPalette::random())),
                     _ => None
@@ -123,58 +127,75 @@ input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|{
         })?
     }
 });
-command!(|self:ArrangerCommand,state:ArrangerTui|{
-    use ArrangerCommand::*;
-    match self {
-        Scene(cmd)  => cmd.execute(state)?.map(Scene),
-        Track(cmd)  => cmd.execute(state)?.map(Track),
-        Clip(cmd)   => cmd.execute(state)?.map(Clip),
-        Editor(cmd) => cmd.execute(&mut state.editor)?.map(Editor),
-        Clock(cmd)  => cmd.execute(state)?.map(Clock),
-        Zoom(_)     => { todo!(); },
-        Select(selected) => {
-            *state.selected_mut() = selected;
-            None
-        },
-        Color(palette) => {
-            let old = state.color;
-            state.color = palette;
-            Some(Color(old))
-        },
-        ShowPool(show) => {
-            state.show_pool = show;
-            None
-        },
-        Phrases(cmd) => {
-            let mut default = |cmd: PhrasesCommand|cmd
-                .execute(&mut state.phrases)
-                .map(|x|x.map(Phrases));
-            match cmd {
-                // autoselect: automatically load selected phrase in editor
-                PhrasesCommand::Select(_) => {
-                    let undo = default(cmd)?;
-                    state.editor.set_phrase(Some(state.phrases.phrase()));
-                    undo
-                },
-                // update color in all places simultaneously
-                PhrasesCommand::Phrase(PhrasePoolCommand::SetColor(index, _)) => {
-                    let undo = default(cmd)?;
-                    state.editor.set_phrase(Some(state.phrases.phrase()));
-                    undo
-                },
-                _ => default(cmd)?
-            }
-        },
-        Undo => { todo!() },
-        Redo => { todo!() },
-        Clear => { todo!() },
-        StopAll => { todo!() },
-        Put(track, scene, phrase) => {
-            let old = state.scenes[scene].clips[track].clone();
-            state.scenes[scene].clips[track] = phrase;
-            Some(Put(track, scene, old))
-        },
-    }
+command!(|self:ArrangerCommand,state:ArrangerTui|match self {
+    Self::Scene(cmd)  => cmd.execute(state)?.map(Self::Scene),
+    Self::Track(cmd)  => cmd.execute(state)?.map(Self::Track),
+    Self::Clip(cmd)   => cmd.execute(state)?.map(Self::Clip),
+    Self::Editor(cmd) => cmd.execute(&mut state.editor)?.map(Self::Editor),
+    Self::Clock(cmd)  => cmd.execute(state)?.map(Self::Clock),
+    Self::Zoom(_)     => { todo!(); },
+    Self::Select(selected) => {
+        *state.selected_mut() = selected;
+        None
+    },
+    Self::Color(palette) => {
+        let old = state.color;
+        state.color = palette;
+        Some(Self::Color(old))
+    },
+    Self::ShowPool(show) => {
+        state.show_pool = show;
+        None
+    },
+    Self::Phrases(cmd) => {
+        let mut default = |cmd: PhrasesCommand|{
+            cmd.execute(&mut state.phrases).map(|x|x.map(Self::Phrases))
+        };
+        match cmd {
+            // autoselect: automatically load selected phrase in editor
+            PhrasesCommand::Select(_) => {
+                let undo = default(cmd)?;
+                state.editor.set_phrase(Some(state.phrases.phrase()));
+                undo
+            },
+            // update color in all places simultaneously
+            PhrasesCommand::Phrase(PhrasePoolCommand::SetColor(index, _)) => {
+                let undo = default(cmd)?;
+                state.editor.set_phrase(Some(state.phrases.phrase()));
+                undo
+            },
+            _ => default(cmd)?
+        }
+    },
+    Self::Undo => { todo!() },
+    Self::Redo => { todo!() },
+    Self::Clear => { todo!() },
+    Self::GetClip(track, scene) => { todo!() },
+    Self::PutClip(track, scene, phrase) => {
+        let old = state.scenes[scene].clips[track].clone();
+        state.scenes[scene].clips[track] = phrase;
+        Some(Self::PutClip(track, scene, old))
+    },
+    Self::EnqueueClip(track, scene) => {
+        state.tracks[track].player.enqueue_next(state.scenes[scene].clips[track].as_ref());
+        None
+    },
+    Self::EnqueueScene(scene) => {
+        for track in 0..state.tracks.len() {
+            state.tracks[track].player.enqueue_next(state.scenes[scene].clips[track].as_ref());
+        }
+        None
+    },
+    Self::StopTrack(track) => {
+        state.tracks[track].player.enqueue_next(None);
+        None
+    },
+    Self::StopAll => {
+        for track in 0..state.tracks.len() {
+            state.tracks[track].player.enqueue_next(None);
+        }
+        None
+    },
 });
 
 #[derive(Clone, Debug)]

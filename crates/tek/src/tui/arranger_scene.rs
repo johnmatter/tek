@@ -3,7 +3,6 @@ use crate::*;
 pub enum ArrangerSceneCommand {
     Add,
     Delete(usize),
-    Play(usize),
     Swap(usize, usize),
     SetSize(usize),
     SetZoom(usize),
