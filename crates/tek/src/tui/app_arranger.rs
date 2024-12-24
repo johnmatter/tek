@@ -177,7 +177,8 @@ handle!(<Tui>|self: ArrangerTui, input|ArrangerCommand::execute_with_state(self,
     Zoom(usize),
     Phrases(PhrasesCommand),
     Editor(PhraseCommand),
-    ShowPool(bool)
+    ShowPool(bool),
+    Put(usize, usize, Option<Arc<RwLock<Phrase>>>),
 }
 input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|{
     use ArrangerSelection as Selected;
@@ -205,25 +206,10 @@ input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|{
         key_pat!(Ctrl-Char('t')) =>
             Self::Track(ArrangerTrackCommand::Add),
         key_pat!(Char('0')) => match state.selected() {
-            Selected::Mix        => StopAll,
-            Selected::Track(t)   => return None,
-            Selected::Scene(s)   => return None,
-            Selected::Clip(t, s) => return None,
-        },
-        key_pat!(Char('g')) => if let Selected::Clip(t, s) = state.selected() {
-            Self::Phrases(PhrasesCommand::Select(0))
-        } else {
-            return None
-        },
-        key_pat!(Char('p')) => if let Selected::Clip(t, s) = state.selected() {
-            Self::Clip(ArrangerClipCommand::Select(0))
-        } else {
-            return None
-        },
-        key_pat!(Char('q')) => if let Selected::Clip(t, s) = state.selected() {
-            todo!("enqueue clip")
-        } else {
-            return None
+            Selected::Mix          => StopAll,
+            Selected::Track(_t)    => return None,
+            Selected::Scene(_s)    => return None,
+            Selected::Clip(_t, _s) => return None,
         },
         // Tab: Toggle visibility of phrase pool column
         key_pat!(Tab) =>
@@ -232,10 +218,23 @@ input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|{
             let t_len = state.tracks.len();
             let s_len = state.scenes.len();
             match state.selected() {
-                Selected::Mix        => to_arranger_mix_command(input),
-                Selected::Track(t)   => to_arranger_track_command(input, t, t_len),
+                Selected::Clip(t, s) => match input.event() {
+                    key_pat!(Char('g')) => Some(Self::Phrases(PhrasesCommand::Select(0))),
+                    key_pat!(Char('p')) => Some(Self::Put(t, s, Some(state.phrases.phrase().clone()))),
+                    key_pat!(Char('q')) => { todo!("enqueue") },
+                    _ => to_arranger_clip_command(input, t, t_len, s, s_len)
+                },
                 Selected::Scene(s)   => to_arranger_scene_command(input, s, s_len),
-                Selected::Clip(t, s) => to_arranger_clip_command(input, t, t_len, s, s_len),
+                Selected::Track(t)   => to_arranger_track_command(input, t, t_len),
+                Selected::Mix        => match input.event() {
+                    // 0: Enqueue phrase 0 (stop all)
+                    key_pat!(Char('0')) => Some(Self::StopAll),
+                    key_pat!(Char('s')) => Some(Self::Select(Selected::Scene(0))),
+                    key_pat!(Char('d')) => Some(Self::Select(Selected::Track(0))),
+                    key_pat!(Delete)    => Some(Self::Clear),
+                    key_pat!(Char('c')) => Some(Self::Color(ItemPalette::random())),
+                    _ => None
+                },
             }
         }.or_else(||if let Some(command) = PhraseCommand::input_to_command(&state.editor, input) {
             Some(Self::Editor(command))
@@ -246,23 +245,6 @@ input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|{
         })?
     }
 });
-fn to_arranger_mix_command (input: &TuiInput) -> Option<ArrangerCommand> {
-    use ArrangerCommand   as Cmd;
-    use ArrangerSelection as Select;
-    Some(match input.event() {
-        // 0: Enqueue phrase 0 (stop all)
-        key_pat!(Char('0')) => Cmd::StopAll,
-        key_pat!(Char('s')) => Cmd::Select(Select::Scene(0)),
-        key_pat!(Char('d')) => Cmd::Select(Select::Track(0)),
-        key_pat!(Char(',')) => Cmd::Zoom(0),
-        key_pat!(Char('.')) => Cmd::Zoom(0),
-        key_pat!(Char('<')) => Cmd::Zoom(0),
-        key_pat!(Char('>')) => Cmd::Zoom(0),
-        key_pat!(Delete)    => Cmd::Clear,
-        key_pat!(Char('c')) => Cmd::Color(ItemPalette::random()),
-        _ => return None
-    })
-}
 command!(|self:ArrangerCommand,state:ArrangerTui|{
     use ArrangerCommand::*;
     match self {
@@ -305,38 +287,17 @@ command!(|self:ArrangerCommand,state:ArrangerTui|{
                 _ => default(cmd)?
             }
         },
-        _ => { todo!() }
+        Undo => { todo!() },
+        Redo => { todo!() },
+        Clear => { todo!() },
+        StopAll => { todo!() },
+        Put(track, scene, phrase) => {
+            let old = state.scenes[scene].clips[track].clone();
+            state.scenes[scene].clips[track] = phrase;
+            Some(Put(track, scene, old))
+        },
     }
 });
-command!(|self:ArrangerSceneCommand,state:ArrangerTui|match self {
-    //Self::Delete(index) => { state.scene_del(index); },
-    Self::SetColor(index, color) => {
-        let old = state.scenes[index].color;
-        state.scenes[index].color = color;
-        Some(Self::SetColor(index, old))
-    },
-    _ => None
-});
-command!(|self: ArrangerTrackCommand, state: ArrangerTui|match self {
-    Self::SetColor(index, color) => {
-        let old = state.tracks[index].color;
-        state.tracks[index].color = color;
-        Some(Self::SetColor(index, old))
-    },
-    _ => None
-});
-command!(|self:ArrangerClipCommand, _state:ArrangerTui|match self {
-    _ => None
-});
-#[derive(Clone, Debug)]
-pub enum ArrangerClipCommand {
-    Play,
-    Get(usize, usize),
-    Set(usize, usize, Option<Arc<RwLock<Phrase>>>),
-    Edit(Option<Arc<RwLock<Phrase>>>),
-    SetLoop(bool),
-    RandomColor,
-}
 
 /// Display mode of arranger
 #[derive(Clone, PartialEq)]

@@ -1,4 +1,44 @@
 use crate::*;
+#[derive(Clone, Debug)]
+pub enum ArrangerSceneCommand {
+    Add,
+    Delete(usize),
+    RandomColor,
+    Play(usize),
+    Swap(usize, usize),
+    SetSize(usize),
+    SetZoom(usize),
+    SetColor(usize, ItemPalette),
+}
+pub fn to_arranger_scene_command (input: &TuiInput, s: usize, len: usize) -> Option<ArrangerCommand> {
+    use KeyCode::{Char, Delete};
+    use ArrangerCommand      as Cmd;
+    use ArrangerSelection    as Select;
+    use ArrangerSceneCommand as Scene;
+    Some(match input.event() {
+        key_pat!(Char('w')) => Cmd::Select(if s > 0 { Select::Scene(s - 1) } else { Select::Mix }),
+        key_pat!(Char('s')) => Cmd::Select(Select::Scene((s + 1).min(len.saturating_sub(1)))),
+        key_pat!(Char('d')) => Cmd::Select(Select::Clip(0, s)),
+        key_pat!(Char(',')) => Cmd::Scene(Scene::Swap(s, s - 1)),
+        key_pat!(Char('.')) => Cmd::Scene(Scene::Swap(s, s + 1)),
+        key_pat!(Char('<')) => Cmd::Scene(Scene::Swap(s, s - 1)),
+        key_pat!(Char('>')) => Cmd::Scene(Scene::Swap(s, s + 1)),
+        key_pat!(Char('q')) => Cmd::Scene(Scene::Play(s)),
+        key_pat!(Char('c')) => Cmd::Scene(Scene::SetColor(s, ItemPalette::random())),
+        key_pat!(Delete)    => Cmd::Scene(Scene::Delete(s)),
+        //key_pat!(Char('c')) => Cmd::Track(Scene::Color(s, ItemPalette::random())),
+        _ => return None
+    })
+}
+command!(|self:ArrangerSceneCommand,state:ArrangerTui|match self {
+    //Self::Delete(index) => { state.scene_del(index); },
+    Self::SetColor(index, color) => {
+        let old = state.scenes[index].color;
+        state.scenes[index].color = color;
+        Some(Self::SetColor(index, old))
+    },
+    _ => None
+});
 #[derive(Default, Debug, Clone)] pub struct ArrangerScene {
     /// Name of scene
     pub(crate) name:  Arc<RwLock<String>>,
@@ -62,37 +102,6 @@ impl ArrangerScene {
         match self.clips().get(index) { Some(Some(clip)) => Some(clip), _ => None }
     }
 }
-#[derive(Clone, Debug)]
-pub enum ArrangerSceneCommand {
-    Add,
-    Delete(usize),
-    RandomColor,
-    Play(usize),
-    Swap(usize, usize),
-    SetSize(usize),
-    SetZoom(usize),
-    SetColor(usize, ItemPalette),
-}
-pub fn to_arranger_scene_command (input: &TuiInput, s: usize, len: usize) -> Option<ArrangerCommand> {
-    use KeyCode::{Char, Delete};
-    use ArrangerCommand      as Cmd;
-    use ArrangerSelection    as Select;
-    use ArrangerSceneCommand as Scene;
-    Some(match input.event() {
-        key_pat!(Char('w')) => Cmd::Select(if s > 0 { Select::Scene(s - 1) } else { Select::Mix }),
-        key_pat!(Char('s')) => Cmd::Select(Select::Scene((s + 1).min(len.saturating_sub(1)))),
-        key_pat!(Char('d')) => Cmd::Select(Select::Clip(0, s)),
-        key_pat!(Char(',')) => Cmd::Scene(Scene::Swap(s, s - 1)),
-        key_pat!(Char('.')) => Cmd::Scene(Scene::Swap(s, s + 1)),
-        key_pat!(Char('<')) => Cmd::Scene(Scene::Swap(s, s - 1)),
-        key_pat!(Char('>')) => Cmd::Scene(Scene::Swap(s, s + 1)),
-        key_pat!(Char('q')) => Cmd::Scene(Scene::Play(s)),
-        key_pat!(Char('c')) => Cmd::Scene(Scene::SetColor(s, ItemPalette::random())),
-        key_pat!(Delete)    => Cmd::Scene(Scene::Delete(s)),
-        //key_pat!(Char('c')) => Cmd::Track(Scene::Color(s, ItemPalette::random())),
-        _ => return None
-    })
-}
 impl ArrangerTui {
     pub fn scenes (&self) -> &Vec<ArrangerScene> {
         &self.scenes
@@ -123,65 +132,3 @@ impl ArrangerTui {
         self.selected.scene().map(|s|self.scenes_mut().get_mut(s)).flatten()
     }
 }
-//impl Command<ArrangerModel> for ArrangerSceneCommand {
-//}
-            //Edit(phrase)   => { state.state.phrase = phrase.clone() },
-            //ToggleViewMode => { state.state.mode.to_next(); },
-            //Delete         => { state.state.delete(); },
-            //Activate       => { state.state.activate(); },
-            //ZoomIn         => { state.state.zoom_in(); },
-            //ZoomOut        => { state.state.zoom_out(); },
-            //MoveBack       => { state.state.move_back(); },
-            //MoveForward    => { state.state.move_forward(); },
-            //RandomColor    => { state.state.randomize_color(); },
-            //Put            => { state.state.phrase_put(); },
-            //Get            => { state.state.phrase_get(); },
-            //AddScene       => { state.state.scene_add(None, None)?; },
-            //AddTrack       => { state.state.track_add(None, None)?; },
-            //ToggleLoop     => { state.state.toggle_loop() },
-    //pub fn zoom_in (&mut self) {
-        //if let ArrangerEditorMode::V(factor) = self.mode {
-            //self.mode = ArrangerEditorMode::V(factor + 1)
-        //}
-    //}
-    //pub fn zoom_out (&mut self) {
-        //if let ArrangerEditorMode::V(factor) = self.mode {
-            //self.mode = ArrangerEditorMode::V(factor.saturating_sub(1))
-        //}
-    //}
-    //pub fn move_back (&mut self) {
-        //match self.selected {
-            //ArrangerEditorFocus::Scene(s) => {
-                //if s > 0 {
-                    //self.scenes.swap(s, s - 1);
-                    //self.selected = ArrangerEditorFocus::Scene(s - 1);
-                //}
-            //},
-            //ArrangerEditorFocus::Track(t) => {
-                //if t > 0 {
-                    //self.tracks.swap(t, t - 1);
-                    //self.selected = ArrangerEditorFocus::Track(t - 1);
-                    //// FIXME: also swap clip order in scenes
-                //}
-            //},
-            //_ => todo!("arrangement: move forward")
-        //}
-    //}
-    //pub fn move_forward (&mut self) {
-        //match self.selected {
-            //ArrangerEditorFocus::Scene(s) => {
-                //if s < self.scenes.len().saturating_sub(1) {
-                    //self.scenes.swap(s, s + 1);
-                    //self.selected = ArrangerEditorFocus::Scene(s + 1);
-                //}
-            //},
-            //ArrangerEditorFocus::Track(t) => {
-                //if t < self.tracks.len().saturating_sub(1) {
-                    //self.tracks.swap(t, t + 1);
-                    //self.selected = ArrangerEditorFocus::Track(t + 1);
-                    //// FIXME: also swap clip order in scenes
-                //}
-            //},
-            //_ => todo!("arrangement: move forward")
-        //}
-    //}
