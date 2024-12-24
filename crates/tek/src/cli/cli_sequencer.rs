@@ -32,25 +32,10 @@ impl SequencerCli {
             let jack     = jack.read().unwrap();
             let midi_in  = jack.register_port("in", MidiIn::default())?;
             let midi_out = jack.register_port("out", MidiOut::default())?;
-            for port in self.midi_from.iter() {
-                if let Some(port) = jack.port_by_name(&port) {
-                    jack.client().connect_ports(&port, &midi_in)?;
-                } else {
-                    panic!("Missing MIDI output: {port}");
-                }
-            }
-            for port in self.midi_to.iter() {
-                if let Some(port) = jack.port_by_name(&port) {
-                    jack.client().connect_ports(&midi_out, &port)?;
-                } else {
-                    panic!("Missing MIDI output: {port}");
-                }
-            }
+            connect_from(&jack, &midi_in,  &self.midi_from)?;
+            connect_to(&jack, &midi_out, &self.midi_to)?;
             app.player.midi_ins.push(midi_in);
             app.player.midi_outs.push(midi_out);
-            if let Some(_) = self.name.as_ref() {
-                // TODO: sequencer.name = Arc::new(RwLock::new(name.clone()));
-            }
             if let Some(_) = self.length {
                 // TODO: if let Some(phrase) = sequencer.phrase.as_mut() {
                     //phrase.write().unwrap().length = length;
@@ -60,6 +45,28 @@ impl SequencerCli {
         })?)?;
         Ok(())
     }
+}
+
+fn connect_from (jack: &JackClient, input: &Port<MidiIn>, ports: &[String]) -> Usually<()> {
+    for port in ports.iter() {
+        if let Some(port) = jack.port_by_name(&port) {
+            jack.client().connect_ports(&port, &input)?;
+        } else {
+            panic!("Missing MIDI output: {port}");
+        }
+    }
+    Ok(())
+}
+
+fn connect_to (jack: &JackClient, output: &Port<MidiOut>, ports: &[String]) -> Usually<()> {
+    for port in ports.iter() {
+        if let Some(port) = jack.port_by_name(&port) {
+            jack.client().connect_ports(&output, &port)?;
+        } else {
+            panic!("Missing MIDI output: {port}");
+        }
+    }
+    Ok(())
 }
 
 #[test] fn verify_sequencer_cli () {

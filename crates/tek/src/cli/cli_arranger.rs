@@ -32,25 +32,35 @@ impl ArrangerCli {
         Tui::run(JackClient::new(client_name.as_str())?.activate_with(|jack|{
             let mut app = ArrangerTui::try_from(jack)?;
             app.color = ItemPalette::random();
-            let track_color_1 = ItemColor::random();
-            let track_color_2 = ItemColor::random();
-            for i in 0..self.tracks {
-                let track = app.track_add(None, Some(
-                    track_color_1.mix(track_color_2, i as f32 / self.tracks as f32).into()
-                ))?;
-                track.width = 8;
-            }
-            let scene_color_1 = ItemColor::random();
-            let scene_color_2 = ItemColor::random();
-            for i in 0..self.scenes {
-                let _scene = app.scene_add(None, Some(
-                    scene_color_1.mix(scene_color_2, i as f32 / self.scenes as f32).into()
-                ))?;
-            }
+            add_tracks(&mut app, self.tracks)?;
+            add_scenes(&mut app, self.scenes)?;
             Ok(app)
         })?)?;
         Ok(())
     }
+}
+
+fn add_tracks (app: &mut ArrangerTui, n: usize) -> Usually<()> {
+    let track_color_1 = ItemColor::random();
+    let track_color_2 = ItemColor::random();
+    for i in 0..n {
+        let track = app.track_add(None, Some(
+            track_color_1.mix(track_color_2, i as f32 / n as f32).into()
+        ))?;
+        track.width = 8;
+    }
+    Ok(())
+}
+
+fn add_scenes (app: &mut ArrangerTui, n: usize) -> Usually<()> {
+    let scene_color_1 = ItemColor::random();
+    let scene_color_2 = ItemColor::random();
+    for i in 0..n {
+        let _scene = app.scene_add(None, Some(
+            scene_color_1.mix(scene_color_2, i as f32 / n as f32).into()
+        ))?;
+    }
+    Ok(())
 }
 
 #[test] fn verify_arranger_cli () {

@@ -28,8 +28,8 @@ impl<'a> ArrangerVClips<'a> {
         let height = 1.max((pulses / PPQ) as u16);
         let playing = scene.is_playing(tracks);
         Fixed::h(height, row!([
-            if playing { "▶ " } else { "  " },
-            Tui::bold(true, scene.name.read().unwrap().as_str()),
+            Tui::bg(scene.color.base.rgb, if playing { "▶ " } else { "  " }),
+            Tui::fg_bg(scene.color.lightest.rgb, scene.color.base.rgb, Tui::grow_x(1, Tui::bold(true, scene.name.read().unwrap().as_str()))),
             row!((index, track, x1, x2) in ArrangerTrack::with_widths(tracks) => {
                 Self::format_clip(scene, index, track, (x2 - x1) as u16, height)
             })])
@@ -51,9 +51,9 @@ impl<'a> ArrangerVClips<'a> {
                         bg = color.light.rgb
                     }
                 };
-                add(&Tui::push_x(1, Tui::bg(bg,
+                add(&Tui::bg(bg,
                     Tui::push_x(1, Fixed::w(w as u16, &name.as_str()[0..max_w])))
-                ))?;
+                )?;
             }
             //add(&Background(bg))
             Ok(())

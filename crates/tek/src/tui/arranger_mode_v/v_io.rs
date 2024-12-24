@@ -11,7 +11,7 @@ from!(<'a>|args: &'a ArrangerTui|ArrangerVIns<'a> = Self {
     tracks: &args.tracks,
 });
 
-render!(<Tui>|self: ArrangerVIns<'a>|"");
+render!(<Tui>|self: ArrangerVIns<'a>|());
 
 pub struct ArrangerVOuts<'a> {
     size:   &'a Measure<Tui>,
@@ -23,4 +23,4 @@ from!(<'a>|args: &'a ArrangerTui|ArrangerVOuts<'a> = Self {
     tracks: &args.tracks,
 });
 
-render!(<Tui>|self: ArrangerVOuts<'a>|"");
+render!(<Tui>|self: ArrangerVOuts<'a>|());
