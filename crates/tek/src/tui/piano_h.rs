@@ -1,26 +1,13 @@
 use crate::*;
 use super::*;
 
-fn note_y_iter (note_lo: usize, note_hi: usize, y0: u16) -> impl Iterator<Item=(usize, u16, usize)> {
-    (note_lo..=note_hi).rev().enumerate().map(move|(y, n)|(y, y0 + y as u16, n))
-}
+mod piano_h_cursor; use self::piano_h_cursor::*;
+mod piano_h_keys;   use self::piano_h_keys::*;
+mod piano_h_notes;  use self::piano_h_notes::*;
+mod piano_h_time;   use self::piano_h_time::*;
 
-fn to_key (note: usize) -> &'static str {
-    match note % 12 {
-        11 => "████▌",
-        10 => "     ",
-        9  => "████▌",
-        8  => "     ",
-        7  => "████▌",
-        6  => "     ",
-        5  => "████▌",
-        4  => "████▌",
-        3  => "     ",
-        2  => "████▌",
-        1  => "     ",
-        0  => "████▌",
-        _  => unreachable!(),
-    }
+pub(crate) fn note_y_iter (note_lo: usize, note_hi: usize, y0: u16) -> impl Iterator<Item=(usize, u16, usize)> {
+    (note_lo..=note_hi).rev().enumerate().map(move|(y, n)|(y, y0 + y as u16, n))
 }
 
 /// A phrase, rendered as a horizontal piano roll.
@@ -75,133 +62,6 @@ render!(<Tui>|self: PianoHorizontal|{
         ),
     )))
 });
-
-pub struct PianoHorizontalTimeline<'a>(&'a PianoHorizontal);
-render!(<Tui>|self: PianoHorizontalTimeline<'a>|render(|to|{
-    let [x, y, w, h] = to.area();
-    let style = Some(Style::default().dim());
-    let length = self.0.phrase.as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
-    for (area_x, screen_x) in (0..w).map(|d|(d, d+x)) {
-        let t = area_x as usize * self.0.time_zoom().get();
-        if t < length {
-            to.blit(&"|", screen_x, y, style);
-        }
-    }
-    Ok(())
-}));
-    //Tui::fg_bg(
-    //self.0.color.lightest.rgb,
-    //self.0.color.darkest.rgb,
-    //format!("{}*{}", self.0.time_start(), self.0.time_zoom()).as_str()
-//));
-
-pub struct PianoHorizontalKeys<'a>(&'a PianoHorizontal);
-render!(<Tui>|self: PianoHorizontalKeys<'a>|render(|to|Ok({
-    let color       = self.0.color;
-    let note_lo     = self.0.note_lo().get();
-    let note_hi     = self.0.note_hi();
-    let note_point  = self.0.note_point();
-    let [x, y0, w, h] = to.area().xywh();
-    let key_style   = Some(Style::default().fg(Color::Rgb(192, 192, 192)).bg(Color::Rgb(0, 0, 0)));
-    let off_style   = Some(Style::default().fg(TuiTheme::g(160)));
-    let on_style    = Some(Style::default().fg(TuiTheme::g(255)).bg(color.light.rgb).bold());
-    for (area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
-        to.blit(&to_key(note), x, screen_y, key_style);
-        if note > 127 {
-            continue
-        }
-        if note == note_point {
-            to.blit(&format!("{:<5}", to_note_name(note)), x, screen_y, on_style)
-        } else {
-            to.blit(&to_note_name(note), x, screen_y, off_style)
-        };
-    }
-    //let debug = false;
-    //if debug {
-        //to.blit(&format!("XYU"),               x, y0,   None);
-        //to.blit(&format!("x={x}"),             x, y0+1, None);
-        //to.blit(&format!("y0={y0}"),           x, y0+2, None);
-        //to.blit(&format!("w={w}"),             x, y0+3, None);
-        //to.blit(&format!("h={h}"),             x, y0+4, None);
-        //to.blit(&format!("note_lo={note_lo}"), x, y0+5, None);
-        //to.blit(&format!("note_hi={note_hi}"), x, y0+6, None);
-    //}
-})));
-
-pub struct PianoHorizontalCursor<'a>(&'a PianoHorizontal);
-render!(<Tui>|self: PianoHorizontalCursor<'a>|render(|to|Ok({
-    let style = Some(Style::default().fg(self.0.color.lightest.rgb));
-    let note_hi    = self.0.note_hi();
-    let note_len   = self.0.note_len();
-    let note_lo    = self.0.note_lo().get();
-    let note_point = self.0.note_point();
-    let time_point = self.0.time_point();
-    let time_start = self.0.time_start().get();
-    let time_zoom  = self.0.time_zoom().get();
-    let [x0, y0, w, _] = to.area().xywh();
-    for (area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
-        if note == note_point {
-            for x in 0..w {
-                let screen_x = x0 + x as u16;
-                let time_1 = time_start + x as usize * time_zoom;
-                let time_2 = time_1 + time_zoom;
-                if time_1 <= time_point && time_point < time_2 {
-                    to.blit(&"█", screen_x, screen_y, style);
-                    let tail = note_len as u16 / time_zoom as u16;
-                    for x_tail in (screen_x + 1)..(screen_x + tail) {
-                        to.blit(&"▂", x_tail, screen_y, style);
-                    }
-                    break
-                }
-            }
-            break
-        }
-    }
-})));
-
-pub struct PianoHorizontalNotes<'a>(&'a PianoHorizontal);
-render!(<Tui>|self: PianoHorizontalNotes<'a>|render(|to|Ok({
-    let time_start = self.0.time_start().get();
-    let note_lo    = self.0.note_lo().get();
-    let note_hi    = self.0.note_hi();
-    let note_point = self.0.note_point();
-    let source     = &self.0.buffer;
-    let [x0, y0, w, h] = to.area().xywh();
-    if h as usize != self.0.note_axis().get() {
-        panic!("area height mismatch");
-    }
-    for (area_x, screen_x) in (x0..x0+w).enumerate() {
-        for (area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
-            //if area_x % 10 == 0 {
-                //to.blit(&format!("{area_y} {note}"), screen_x, screen_y, None);
-            //}
-            let source_x = time_start + area_x;
-            let source_y = note_hi    - area_y;
-            ////// TODO: enable loop rollover:
-            //////let source_x = (time_start + area_x) % source.width.max(1);
-            //////let source_y = (note_hi    - area_y) % source.height.max(1);
-            let is_in_x = source_x < source.width;
-            let is_in_y = source_y < source.height;
-            if is_in_x && is_in_y {
-                if let Some(source_cell) = source.get(source_x, source_y) {
-                    *to.buffer.get_mut(screen_x, screen_y) = source_cell.clone();
-                }
-            }
-        }
-    }
-    //let debug = true;
-    //if debug {
-        //let x0=20+x0;
-        //to.blit(&format!("KYP                     "), x0, y0,   None);
-        //to.blit(&format!("x0={x0}                 "), x0, y0+1, None);
-        //to.blit(&format!("y0={y0}                 "), x0, y0+2, None);
-        //to.blit(&format!("note_lo={note_lo}, {}   ", to_note_name(note_lo)), x0, y0+3, None);
-        //to.blit(&format!("note_hi={note_hi}, {}   ", to_note_name(note_hi)), x0, y0+4, None);
-        //to.blit(&format!("note_point={note_point}, {}   ", to_note_name(note_point)), x0, y0+5, None);
-        //to.blit(&format!("time_start={time_start} "), x0, y0+6, None);
-        //return Ok(());
-    //}
-})));
 
 impl PianoHorizontal {
     /// Draw the piano roll foreground using full blocks on note on and half blocks on legato: █▄ █▄ █▄

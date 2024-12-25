@@ -1,51 +1,42 @@
 use crate::*;
 
-mod tui_input;
-pub(crate) use tui_input::*;
-pub use tui_input::TuiInput;
+mod tui_input;  pub(crate) use self::tui_input::*;
+mod tui_output; pub(crate) use self::tui_output::*;
 
-mod tui_output;
-pub(crate) use tui_output::*;
-pub use tui_output::TuiOutput;
+pub use self::tui_input::TuiInput;
+pub use self::tui_output::TuiOutput;
 
 ////////////////////////////////////////////////////////
 
 mod tui_style;
-mod tui_theme;
-pub(crate) use tui_theme::*;
-mod tui_border;
-pub(crate) use tui_border::*;
+mod tui_theme;  pub(crate) use self::tui_theme::*;
+mod tui_border; pub(crate) use self::tui_border::*;
 
 ////////////////////////////////////////////////////////
 
-mod app_transport; pub(crate) use app_transport::*;
-mod app_sequencer; pub(crate) use app_sequencer::*;
-mod app_sampler;   pub(crate) use app_sampler::*;
-mod app_groovebox; pub(crate) use app_groovebox::*;
-mod app_arranger;  pub(crate) use app_arranger::*;
+mod app_transport; pub(crate) use self::app_transport::*;
+mod app_sequencer; pub(crate) use self::app_sequencer::*;
+mod app_sampler;   pub(crate) use self::app_sampler::*;
+mod app_groovebox; pub(crate) use self::app_groovebox::*;
+mod app_arranger;  pub(crate) use self::app_arranger::*;
 
 ///////////////////////////////////////////////////////
 
-mod arranger_command; pub(crate) use arranger_command::*;
-mod arranger_scene;   pub(crate) use arranger_scene::*;
-mod arranger_select;  pub(crate) use arranger_select::*;
-mod arranger_track;   pub(crate) use arranger_track::*;
-mod arranger_mode_h;
-mod arranger_mode_v;  pub(crate) use arranger_mode_v::*;
+mod arranger_command; pub(crate) use self::arranger_command::*;
+mod arranger_scene;   pub(crate) use self::arranger_scene::*;
+mod arranger_select;  pub(crate) use self::arranger_select::*;
+mod arranger_track;   pub(crate) use self::arranger_track::*;
+mod arranger_mode;    pub(crate) use self::arranger_mode::*;
+mod arranger_v;       pub(crate) use self::arranger_v::*;
+mod arranger_h;
 
 ////////////////////////////////////////////////////////
 
-mod pool;             pub(crate) use pool::*;
-
-mod phrase_editor;    pub(crate) use phrase_editor::*;
-
-mod status_bar;       pub(crate) use status_bar::*;
-
-mod file_browser;     pub(crate) use file_browser::*;
-
-mod piano_horizontal; pub(crate) use piano_horizontal::*;
-
-mod port_select;
+mod pool;          pub(crate) use self::pool::*;
+mod phrase_editor; pub(crate) use self::phrase_editor::*;
+mod status;        pub(crate) use self::status::*;
+mod file_browser;  pub(crate) use self::file_browser::*;
+mod piano_h;       pub(crate) use self::piano_h::*;
 
 ////////////////////////////////////////////////////////
 
