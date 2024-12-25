@@ -5,14 +5,11 @@ pub(crate) mod client;     pub(crate) use self::client::*;
 pub(crate) mod jack_event; pub(crate) use self::jack_event::*;
 pub(crate) mod ports;      pub(crate) use self::ports::*;
 pub(crate) use ::jack::{
-    contrib::ClosureProcessHandler,
+    contrib::ClosureProcessHandler, NotificationHandler,
     Client, AsyncClient, ClientOptions, ClientStatus,
-    ProcessScope, Control, CycleTimes,
-    Port, PortId,
-    PortSpec, MidiIn, MidiOut, AudioIn, AudioOut, Unowned,
-    Transport, TransportState, MidiIter, RawMidi,
-    Frames,
-    NotificationHandler,
+    ProcessScope, Control, CycleTimes, Frames,
+    Port, PortId, PortSpec, Unowned, MidiIn, MidiOut, AudioIn, AudioOut,
+    Transport, TransportState, MidiIter, MidiWriter, RawMidi,
 };
 
 /// Implement [TryFrom<&Arc<RwLock<JackClient>>>]: create app state from wrapped JACK handle.

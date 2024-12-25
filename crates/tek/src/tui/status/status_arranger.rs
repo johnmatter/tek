@@ -1,5 +1,4 @@
 use crate::*;
-use super::*;
 
 /// Status bar for arranger app
 #[derive(Clone)]

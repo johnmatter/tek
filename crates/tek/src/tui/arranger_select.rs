@@ -24,11 +24,11 @@ impl ArrangerSelection {
             Self::Mix => format!("Everything"),
             Self::Track(t)  => match tracks.get(*t) {
                 Some(track) => format!("T{t}: {}", &track.name.read().unwrap()),
-                None        => format!("T??"),
+                None        => "T??".into(),
             },
             Self::Scene(s)  => match scenes.get(*s) {
                 Some(scene) => format!("S{s}: {}", &scene.name.read().unwrap()),
-                None        => format!("S??"),
+                None        => "S??".into(),
             },
             Self::Clip(t, s) => match (tracks.get(*t), scenes.get(*s)) {
                 (Some(_), Some(scene)) => match scene.clip(*t) {

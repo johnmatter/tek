@@ -31,8 +31,7 @@ impl PianoHorizontal {
         let mut range   = MidiRangeModel::from((24, true));
         range.time_axis = size.x.clone();
         range.note_axis = size.y.clone();
-        let phrase = phrase.map(|p|p.clone());
-        let color = phrase.as_ref()
+        let color       = phrase.as_ref()
             .map(|p|p.read().unwrap().color)
             .unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(64))));
         Self {
@@ -40,7 +39,7 @@ impl PianoHorizontal {
             point:  MidiPointModel::default(),
             size,
             range,
-            phrase,
+            phrase: phrase.map(|p|p.clone()),
             color
         }
     }

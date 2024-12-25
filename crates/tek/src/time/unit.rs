@@ -48,12 +48,12 @@ pub trait TimeUnit: InteriorMutable<f64> {}
         impl_op!($T, Mul, mul, |a, b|{a * b});
         impl_op!($T, Div, div, |a, b|{a / b});
         impl_op!($T, Rem, rem, |a, b|{a % b});
-        impl From<f64>   for $T  { fn from (value: f64)   -> Self { Self(value.into()) } }
-        impl From<usize> for $T  { fn from (value: usize) -> Self { Self((value as f64).into()) } }
-        impl Into<f64>   for $T  { fn into (self) -> f64   { self.get() } }
-        impl Into<usize> for $T  { fn into (self) -> usize { self.get() as usize } }
-        impl Into<f64>   for &$T { fn into (self) -> f64   { self.get() } }
-        impl Into<usize> for &$T { fn into (self) -> usize { self.get() as usize } }
+        impl From<f64>   for $T    { fn from (value: f64)   -> Self { Self(value.into()) } }
+        impl From<usize> for $T    { fn from (value: usize) -> Self { Self((value as f64).into()) } }
+        impl From<$T>    for f64   { fn from (value: $T)    -> Self { value.get() } }
+        impl From<$T>    for usize { fn from (value: $T)    -> Self { value.get() as usize } }
+        impl From<&$T>   for f64   { fn from (value: &$T)   -> Self { value.get() } }
+        impl From<&$T>   for usize { fn from (value: &$T)   -> Self { value.get() as usize } }
         impl Clone for $T { fn clone (&self) -> Self { Self(self.get().into()) } }
     }
 }

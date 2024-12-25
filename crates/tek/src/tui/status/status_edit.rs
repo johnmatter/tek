@@ -1,5 +1,4 @@
 use crate::*;
-use super::*;
 
 pub struct PhraseEditStatus<'a>(pub &'a PhraseEditorModel);
 render!(<Tui>|self:PhraseEditStatus<'a>|{

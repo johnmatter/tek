@@ -1,5 +1,4 @@
 use crate::*;
-use KeyCode::{Char, Delete};
 
 impl ArrangerTui {
     pub fn track_next_name (&self) -> String {

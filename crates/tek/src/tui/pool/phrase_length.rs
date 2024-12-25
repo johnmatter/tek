@@ -2,6 +2,7 @@ use crate::*;
 use super::*;
 use PhraseLengthFocus::*;
 use PhraseLengthCommand::*;
+use KeyCode::{Up, Down, Left, Right, Enter, Esc};
 
 /// Displays and edits phrase length.
 #[derive(Clone)]

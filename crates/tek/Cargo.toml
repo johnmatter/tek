@@ -28,8 +28,9 @@ uuid = { version = "1.10.0", features = [ "v4" ] }
 wavers = "1.4.3"
 #winit = { version = "0.30.4", features = [ "x11" ] }
 
-[dev-dependencies]
-#tek_app = { version = "0.1.0", path = "../tek_app" }
+[lib]
+name = "tek_lib"
+path = "src/lib.rs"
 
 [[bin]]
 name = "tek_arranger"

@@ -98,7 +98,6 @@ impl<E: Engine, X: Render<E>, Y: Render<E>> Render<E> for Bsp<E, X, Y> {
     }
 }
 
-#[cfg(test)]
-mod test {
-    use super::*;
+#[cfg(test)] #[test] fn test_bsp () {
+    // TODO
 }

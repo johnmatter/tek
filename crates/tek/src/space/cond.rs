@@ -57,17 +57,9 @@ pub struct Either<E: Engine, A: Render<E>, B: Render<E>>(
 
 impl<E: Engine, A: Render<E>, B: Render<E>> Render<E> for Either<E, A, B> {
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
-        if self.1 {
-            return self.2.min_size(to)
-        } else {
-            return self.3.min_size(to)
-        }
+        if self.1 { self.2.min_size(to) } else { self.3.min_size(to) }
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
-        if self.1 {
-            return self.2.render(to)
-        } else {
-            return self.3.render(to)
-        }
+        if self.1 { self.2.render(to) } else { self.3.render(to) }
     }
 }

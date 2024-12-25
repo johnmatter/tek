@@ -90,11 +90,7 @@ impl<E: Engine, T: Render<E>> Render<E> for Align<E, T> {
             let inner_area = outer_area.clip(inner_size);
             if let Some(aligned) = align(&self, outer_area.into(), inner_area.into()) {
                 to.render_in(aligned, self.inner())?
-            } else {
-                ()
             }
-        } else {
-            ()
         })
     }
 }

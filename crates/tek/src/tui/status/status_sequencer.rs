@@ -1,5 +1,4 @@
 use crate::*;
-use super::*;
 
 /// Status bar for sequencer app
 #[derive(Clone)]

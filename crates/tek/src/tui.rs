@@ -14,11 +14,11 @@ mod tui_border; pub(crate) use self::tui_border::*;
 
 ////////////////////////////////////////////////////////
 
-mod app_transport; pub(crate) use self::app_transport::*;
-mod app_sequencer; pub(crate) use self::app_sequencer::*;
-mod app_sampler;   pub(crate) use self::app_sampler::*;
-mod app_groovebox; pub(crate) use self::app_groovebox::*;
-mod app_arranger;  pub(crate) use self::app_arranger::*;
+mod app_transport; #[allow(unused)] pub(crate) use self::app_transport::*;
+mod app_sequencer; #[allow(unused)] pub(crate) use self::app_sequencer::*;
+mod app_sampler;   #[allow(unused)] pub(crate) use self::app_sampler::*;
+mod app_groovebox; #[allow(unused)] pub(crate) use self::app_groovebox::*;
+mod app_arranger;  #[allow(unused)] pub(crate) use self::app_arranger::*;
 
 ///////////////////////////////////////////////////////
 
