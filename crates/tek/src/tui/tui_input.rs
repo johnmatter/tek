@@ -59,7 +59,10 @@ impl Input<Tui> for TuiInput {
     };
 }
 
-pub struct EventMap<'a, const N: usize, E, T, U>(pub [(E, &'a dyn Fn(T) -> U); N]);
+pub struct EventMap<'a, const N: usize, E, T, U>(
+    pub [(E, &'a dyn Fn(T) -> U); N],
+    pub Option<&'a dyn Fn(T) -> U>,
+);
 
 impl<'a, const N: usize, E: PartialEq, T, U> EventMap<'a, N, E, T, U> {
     pub fn handle (&self, context: T, event: &E) -> Option<U> {
@@ -74,11 +77,11 @@ impl<'a, const N: usize, E: PartialEq, T, U> EventMap<'a, N, E, T, U> {
 
 #[macro_export] macro_rules! event_map {
     ($events:expr) => {
-        EventMap($events)
+        EventMap($events, None)
     };
-    (|$state:ident|{$([$char:expr] = [$handler:expr]),*}) => {
-        EventMap([$((&$char, &|$state|$handler),),*])
-    }
+    ($events:expr, $default: expr) => {
+        EventMap($events, $default)
+    };
 }
 
 #[macro_export] macro_rules! kexp {
