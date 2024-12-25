@@ -15,7 +15,6 @@ pub struct ArrangerTui {
     pub midi_buf:  Vec<Vec<Vec<u8>>>,
     pub editor:    PhraseEditorModel,
     pub perf:      PerfModel,
-    pub show_pool: bool,
 }
 impl ArrangerTui {
     pub fn selected (&self) -> ArrangerSelection {
@@ -80,7 +79,6 @@ from_jack!(|jack| ArrangerTui {
         midi_buf:  vec![vec![];65536],
         note_buf:  vec![],
         perf:      PerfModel::default(),
-        show_pool: false,
         jack:      jack.clone(),
     }
 });
@@ -96,7 +94,7 @@ render!(<Tui>|self: ArrangerTui|{
     let play           = Fixed::wh(5, 2, PlayPause(self.clock.is_rolling()));
     let transport      = TransportView::from((self, Some(ItemPalette::from(TuiTheme::g(96))), true));
     let with_transport = |x|col!([row!(![&play, &transport]), &x]);
-    let pool_size      = if self.show_pool { self.splits[1] } else { 0 };
+    let pool_size      = if self.phrases.visible { self.splits[1] } else { 0 };
     let with_pool      = |x|Split::left(false, pool_size, PoolView(&self.phrases), x);
     let status         = ArrangerStatus::from(self);
     let with_editbar   = |x|Tui::split_n(false, 3, PhraseEditStatus(&self.editor), x);

@@ -65,7 +65,7 @@ input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|match input.e
         Self::Track(ArrangerTrackCommand::Add),
     // Tab: Toggle visibility of phrase pool column
     key_pat!(Tab) =>
-        Self::Phrases(PhrasesCommand::Show(!state.show_pool)),
+        Self::Phrases(PhrasesCommand::Show(!state.phrases.visible)),
     _ => to_arrangement_command(state, input).or_else(||{
         if let Some(command) = PhraseCommand::input_to_command(&state.editor, input) {
             Some(Self::Editor(command))
