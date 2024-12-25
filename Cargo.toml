@@ -8,3 +8,6 @@ members = [
   #"crates/tek_cli",
   #"crates/tek_layout"
 ]
+
+[profile.release]
+lto = true
