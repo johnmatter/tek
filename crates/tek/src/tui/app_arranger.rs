@@ -3,7 +3,7 @@ use crate::*;
 pub struct ArrangerTui {
     jack:          Arc<RwLock<JackClient>>,
     pub clock:     ClockModel,
-    pub phrases:   PhraseListModel,
+    pub phrases:   PoolModel,
     pub tracks:    Vec<ArrangerTrack>,
     pub scenes:    Vec<ArrangerScene>,
     pub splits:    [u16;2],
@@ -97,7 +97,7 @@ render!(<Tui>|self: ArrangerTui|{
     let transport      = TransportView::from((self, Some(ItemPalette::from(TuiTheme::g(96))), true));
     let with_transport = |x|col!([row!(![&play, &transport]), &x]);
     let pool_size      = if self.show_pool { self.splits[1] } else { 0 };
-    let with_pool      = |x|Split::left(false, pool_size, PhraseListView(&self.phrases), x);
+    let with_pool      = |x|Split::left(false, pool_size, PoolView(&self.phrases), x);
     let status         = ArrangerStatus::from(self);
     let with_editbar   = |x|Tui::split_n(false, 3, PhraseEditStatus(&self.editor), x);
     let with_status    = |x|Tui::split_n(false, 2, status, x);

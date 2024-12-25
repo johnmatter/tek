@@ -8,11 +8,11 @@ pub enum PhraseRenameCommand {
     Set(String),
 }
 
-impl Command<PhraseListModel> for PhraseRenameCommand {
-    fn execute (self, state: &mut PhraseListModel) -> Perhaps<Self> {
+impl Command<PoolModel> for PhraseRenameCommand {
+    fn execute (self, state: &mut PoolModel) -> Perhaps<Self> {
         use PhraseRenameCommand::*;
         match state.phrases_mode_mut().clone() {
-            Some(PhraseListMode::Rename(phrase, ref mut old_name)) => match self {
+            Some(PoolMode::Rename(phrase, ref mut old_name)) => match self {
                 Set(s) => {
                     state.phrases()[phrase].write().unwrap().name = s.into();
                     return Ok(Some(Self::Set(old_name.clone())))
@@ -33,10 +33,10 @@ impl Command<PhraseListModel> for PhraseRenameCommand {
     }
 }
 
-impl InputToCommand<Tui, PhraseListModel> for PhraseRenameCommand {
-    fn input_to_command (state: &PhraseListModel, from: &TuiInput) -> Option<Self> {
+impl InputToCommand<Tui, PoolModel> for PhraseRenameCommand {
+    fn input_to_command (state: &PoolModel, from: &TuiInput) -> Option<Self> {
         use KeyCode::{Char, Backspace, Enter, Esc};
-        if let Some(PhraseListMode::Rename(_, ref old_name)) = state.phrases_mode() {
+        if let Some(PoolMode::Rename(_, ref old_name)) = state.phrases_mode() {
             Some(match from.event() {
                 key_pat!(Char(c)) => {
                     let mut new_name = old_name.clone();

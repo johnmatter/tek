@@ -1,5 +1,5 @@
 use crate::*;
-use super::phrase_list::{PhraseListModel, PhraseListMode};
+use super::pool::{PoolModel, PoolMode};
 use PhraseLengthFocus::*;
 use PhraseLengthCommand::*;
 /// Displays and edits phrase length.
@@ -88,9 +88,9 @@ pub enum PhraseLengthCommand {
     Inc,
     Dec,
 }
-command!(|self:PhraseLengthCommand,state:PhraseListModel|{
+command!(|self:PhraseLengthCommand,state:PoolModel|{
     match state.phrases_mode_mut().clone() {
-        Some(PhraseListMode::Length(phrase, ref mut length, ref mut focus)) => match self {
+        Some(PoolMode::Length(phrase, ref mut length, ref mut focus)) => match self {
             Cancel => { *state.phrases_mode_mut() = None; },
             Prev => { focus.prev() },
             Next => { focus.next() },
@@ -118,8 +118,8 @@ command!(|self:PhraseLengthCommand,state:PhraseListModel|{
     };
     None
 });
-input_to_command!(PhraseLengthCommand:<Tui>|state:PhraseListModel,from|{
-    if let Some(PhraseListMode::Length(_, length, _)) = state.phrases_mode() {
+input_to_command!(PhraseLengthCommand:<Tui>|state:PoolModel,from|{
+    if let Some(PoolMode::Length(_, length, _)) = state.phrases_mode() {
         match from.event() {
             key_pat!(Up)    => Self::Inc,
             key_pat!(Down)  => Self::Dec,

@@ -8,7 +8,7 @@ use PhrasePoolCommand::*;
 pub struct SequencerTui {
     _jack: Arc<RwLock<JackClient>>,
     pub(crate) clock:     ClockModel,
-    pub(crate) phrases:   PhraseListModel,
+    pub(crate) phrases:   PoolModel,
     pub(crate) player:    PhrasePlayerModel,
     pub(crate) editor:    PhraseEditorModel,
     pub(crate) size:      Measure<Tui>,
@@ -26,7 +26,7 @@ from_jack!(|jack|SequencerTui {
     )));
     Self {
         _jack:     jack.clone(),
-        phrases:   PhraseListModel::from(&phrase),
+        phrases:   PoolModel::from(&phrase),
         editor:    PhraseEditorModel::from(&phrase),
         player:    PhrasePlayerModel::from((&clock, &phrase)),
         size:      Measure::new(),
@@ -42,7 +42,7 @@ render!(<Tui>|self: SequencerTui|{
     let w            = self.size.w();
     let phrase_w     = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
     let pool_w       = if self.show_pool { phrase_w } else { 0 };
-    let pool         = Fill::h(Align::e(PhraseListView(&self.phrases)));
+    let pool         = Fill::h(Align::e(PoolView(&self.phrases)));
     let with_pool    = move|x|Tui::split_w(false, pool_w, pool, x);
     let status       = SequencerStatus::from(self);
     let with_status  = |x|Tui::split_n(false, if self.status { 2 } else { 0 }, status, x);

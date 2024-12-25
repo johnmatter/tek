@@ -47,10 +47,8 @@ pub enum ArrangerClipCommand {
 }
 
 input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|match input.event() {
-    // TODO: u: undo
-    key_pat!(Char('u')) => { todo!("undo") },
-    // TODO: Shift-U: redo
-    key_pat!(Char('U')) => { todo!("redo") },
+    key_pat!(Char('u')) => Self::History(-1),
+    key_pat!(Char('U')) => Self::History(1),
     // TODO: k: toggle on-screen keyboard
     key_pat!(Ctrl-Char('k')) => { todo!("keyboard") },
     // Transport: Play/pause
