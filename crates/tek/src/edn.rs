@@ -1,3 +1,5 @@
+#![allow(unused)]
+
 use crate::*;
 pub use clojure_reader::edn::Edn;
 //pub use clojure_reader::{edn::{read, Edn}, error::Error as EdnError};
@@ -49,9 +51,9 @@ impl crate::Sampler {
             unmapped:    Default::default(),
             voices:      Default::default(),
             buffer:      Default::default(),
-            midi_in:     midi_in,
             audio_outs:  vec![],
-            output_gain: 0.
+            output_gain: 0.,
+            midi_in,
         })
     }
 }

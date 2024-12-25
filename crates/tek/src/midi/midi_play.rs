@@ -27,11 +27,40 @@ pub trait MidiPlaybackApi: HasPlayPhrase + HasClock + HasMidiOuts {
         // If a phrase is playing, write a chunk of MIDI events from it to the output buffer.
         // If no phrase is playing, prepare for switchover immediately.
         self.play_phrase().as_ref().map_or(true, |(started, phrase)|{
-            self.play_phrase_chunk(scope, note_buf, out, started, phrase)
+            self.play_chunk(scope, note_buf, out, started, phrase)
         })
     }
 
-    fn play_phrase_chunk (
+    /// Handle switchover from current to next playing phrase.
+    fn switchover (
+        &mut self, scope: &ProcessScope, note_buf: &mut Vec<u8>, out: &mut [Vec<Vec<u8>>]
+    ) {
+        if !self.clock().is_rolling() {
+            return
+        }
+        let sample0 = scope.last_frame_time() as usize;
+        //let samples = scope.n_frames() as usize;
+        if let Some((start_at, phrase)) = &self.next_phrase() {
+            let start  = start_at.sample.get() as usize;
+            let sample = self.clock().started.read().unwrap()
+                .as_ref().unwrap().sample.get() as usize;
+            // If it's time to switch to the next phrase:
+            if start <= sample0.saturating_sub(sample) {
+                // Samples elapsed since phrase was supposed to start
+                let skipped = sample0 - start;
+                // Switch over to enqueued phrase
+                let started = Moment::from_sample(&self.clock().timebase(), start as f64);
+                // Launch enqueued phrase
+                *self.play_phrase_mut() = Some((started, phrase.clone()));
+                // Unset enqueuement (TODO: where to implement looping?)
+                *self.next_phrase_mut() = None;
+                // Fill in remaining ticks of chunk from next phrase.
+                self.play(scope, note_buf, out);
+            }
+        }
+    }
+
+    fn play_chunk (
         &self,
         scope:    &ProcessScope,
         note_buf: &mut Vec<u8>,
@@ -96,38 +125,6 @@ pub trait MidiPlaybackApi: HasPlayPhrase + HasClock + HasMidiOuts {
                 // Update the list of currently held notes.
                 update_keys(&mut*notes, &message);
             }
-        }
-    }
-
-    /// Handle switchover from current to next playing phrase.
-    fn switchover (
-        &mut self, scope: &ProcessScope, note_buf: &mut Vec<u8>, out: &mut [Vec<Vec<u8>>]
-    ) {
-        if !self.clock().is_rolling() {
-            return
-        }
-        let sample0 = scope.last_frame_time() as usize;
-        //let samples = scope.n_frames() as usize;
-        if let Some((start_at, phrase)) = &self.next_phrase() {
-            let start  = start_at.sample.get() as usize;
-            let sample = self.clock().started.read().unwrap()
-                .as_ref().unwrap().sample.get() as usize;
-            // If it's time to switch to the next phrase:
-            if start <= sample0.saturating_sub(sample) {
-                // Samples elapsed since phrase was supposed to start
-                let skipped = sample0 - start;
-                // Switch over to enqueued phrase
-                let started = Moment::from_sample(&self.clock().timebase(), start as f64);
-                // Launch enqueued phrase
-                *self.play_phrase_mut() = Some((started, phrase.clone()));
-                // Unset enqueuement (TODO: where to implement looping?)
-                *self.next_phrase_mut() = None
-            }
-            // TODO fill in remaining ticks of chunk from next phrase.
-            // ?? just call self.play(scope) again, since enqueuement is off ???
-            self.play(scope, note_buf, out);
-            // ?? or must it be with modified scope ??
-            // likely not because start time etc
         }
     }
 
