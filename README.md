@@ -77,6 +77,16 @@ looking for an excuse to embed a
 * Samples
 * LV2 plugins
 
+### installation
+
+#### arch linux
+
+[tek](https://codeberg.org/unspeaker/tek) is available as a package in the AUR. You can install it using an AUR helper (e.g. `paru`):
+
+```sh
+paru -S tek
+```
+
 ### downloads
 
 See the [releases page](https://codeberg.org/unspeaker/tek/releases).
