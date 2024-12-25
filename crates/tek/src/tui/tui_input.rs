@@ -84,6 +84,14 @@ impl<'a, const N: usize, E: PartialEq, T, U> EventMap<'a, N, E, T, U> {
     };
 }
 
+#[macro_export] macro_rules! event_map_input_to_command {
+    ($Engine:ty: $Model:ty: $Command:ty: $EventMap:expr) => {
+        input_to_command!($Command: <$Engine>|state: $Model, input|{
+            event_map!($EventMap).handle(state, input.event())?
+        });
+    }
+}
+
 #[macro_export] macro_rules! kexp {
     (Ctrl-Alt-$code:ident) => { key_event_expr!($code, KeyModifiers::from_bits(0b0000_0110).unwrap()) };
     (Ctrl-$code:ident)     => { key_event_expr!($code, KeyModifiers::CONTROL) };
