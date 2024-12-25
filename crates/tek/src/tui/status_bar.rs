@@ -119,10 +119,10 @@ impl ArrangerStatus {
         Tui::fg_bg(TuiTheme::g(255), TuiTheme::g(50), row!([
             single("SPACE", "play/pause"),
             single(" Ctrl", " scroll"),
-            single(" wsad", " cell"),
+            single(" ▲▼▶◀", " cell"),
             double(("p", "put"), ("g", "get")),
             double(("q", "enqueue"), ("e", "edit")),
-            single(" ▲▼▶◀", " note"),
+            single(" wsad", " note"),
             double(("a", "append"), ("s", "set"),),
             double((",.", "length"), ("<>", "triplet"),),
             double(("[]", "phrase"), ("{}", "order"),),

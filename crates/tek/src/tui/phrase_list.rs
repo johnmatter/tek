@@ -8,6 +8,7 @@ use crate::{
 
 #[derive(Debug)]
 pub struct PhraseListModel {
+    pub(crate) visible: bool,
     /// Collection of phrases
     pub(crate) phrases: Vec<Arc<RwLock<Phrase>>>,
     /// Selected phrase
@@ -35,6 +36,7 @@ pub enum PhraseListMode {
 
 #[derive(Clone, PartialEq, Debug)]
 pub enum PhrasesCommand {
+    Show(bool),
     /// Update the contents of the phrase pool
     Phrase(Pool),
     /// Select a phrase from the phrase pool
@@ -52,7 +54,10 @@ pub enum PhrasesCommand {
 command!(|self:PhrasesCommand, state:PhraseListModel|{
     use PhrasesCommand::*;
     match self {
-        Phrase(command) => command.execute(state)?.map(Phrase),
+        Show(visible) => {
+            state.visible = visible;
+            Some(Self::Show(!visible))
+        }
         Rename(command) => match command {
             PhraseRenameCommand::Begin => {
                 let length = state.phrases()[state.phrase_index()].read().unwrap().length;
@@ -95,6 +100,7 @@ command!(|self:PhrasesCommand, state:PhraseListModel|{
             state.set_phrase_index(phrase);
             None
         },
+        Phrase(command) => command.execute(state)?.map(Phrase),
     }
 });
 
@@ -158,6 +164,7 @@ fn to_phrases_command (state: &PhraseListModel, input: &TuiInput) -> Option<Phra
 impl Default for PhraseListModel {
     fn default () -> Self {
         Self {
+            visible: true,
             phrases: vec![RwLock::new(Phrase::default()).into()],
             phrase:  0.into(),
             scroll:  0,
