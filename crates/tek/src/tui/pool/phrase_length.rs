@@ -1,7 +1,8 @@
 use crate::*;
-use super::pool::{PoolModel, PoolMode};
+use super::*;
 use PhraseLengthFocus::*;
 use PhraseLengthCommand::*;
+
 /// Displays and edits phrase length.
 #[derive(Clone)]
 pub struct PhraseLength {
@@ -14,6 +15,7 @@ pub struct PhraseLength {
     /// Selected subdivision
     pub focus:  Option<PhraseLengthFocus>,
 }
+
 impl PhraseLength {
     pub fn new (pulses: usize, focus: Option<PhraseLengthFocus>) -> Self {
         Self { ppq: PPQ, bpb: 4, pulses, focus }
@@ -37,6 +39,7 @@ impl PhraseLength {
         format!("{:>02}", self.ticks())
     }
 }
+
 /// Focused field of `PhraseLength`
 #[derive(Copy, Clone, Debug)]
 pub enum PhraseLengthFocus {
@@ -47,6 +50,7 @@ pub enum PhraseLengthFocus {
     /// Editing the number of ticks
     Tick,
 }
+
 impl PhraseLengthFocus {
     pub fn next (&mut self) {
         *self = match self {
@@ -63,6 +67,7 @@ impl PhraseLengthFocus {
         }
     }
 }
+
 render!(<Tui>|self: PhraseLength|{
     let bars  = ||self.bars_string();
     let beats = ||self.beats_string();
@@ -78,6 +83,7 @@ render!(<Tui>|self: PhraseLength|{
             add(&row!([" ", bars(), ".", beats(), "[", ticks()])),
     })
 });
+
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum PhraseLengthCommand {
     Begin,
@@ -88,6 +94,7 @@ pub enum PhraseLengthCommand {
     Inc,
     Dec,
 }
+
 command!(|self:PhraseLengthCommand,state:PoolModel|{
     match state.phrases_mode_mut().clone() {
         Some(PoolMode::Length(phrase, ref mut length, ref mut focus)) => match self {
@@ -118,6 +125,7 @@ command!(|self:PhraseLengthCommand,state:PoolModel|{
     };
     None
 });
+
 input_to_command!(PhraseLengthCommand:<Tui>|state:PoolModel,from|{
     if let Some(PoolMode::Length(_, length, _)) = state.phrases_mode() {
         match from.event() {

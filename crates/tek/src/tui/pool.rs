@@ -1,10 +1,12 @@
 use super::*;
-use crate::{
-    PhrasePoolCommand as Pool,
-    tui::phrase_rename::PhraseRenameCommand as Rename,
-    tui::phrase_length::PhraseLengthCommand as Length,
-    tui::file_browser::FileBrowserCommand as Browse,
-};
+use crate::PhrasePoolCommand as Pool;
+
+mod phrase_length; pub(crate) use phrase_length::*;
+mod phrase_rename; pub(crate) use phrase_rename::*;
+
+use PhraseRenameCommand as Rename;
+use PhraseLengthCommand as Length;
+use FileBrowserCommand as Browse;
 
 #[derive(Debug)]
 pub struct PoolModel {

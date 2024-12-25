@@ -35,13 +35,16 @@ mod arranger_mode_v;  pub(crate) use arranger_mode_v::*;
 
 ////////////////////////////////////////////////////////
 
-mod status_bar;       pub(crate) use status_bar::*;
-mod file_browser;     pub(crate) use file_browser::*;
-mod phrase_editor;    pub(crate) use phrase_editor::*;
-mod piano_horizontal; pub(crate) use piano_horizontal::*;
-mod phrase_length;    pub(crate) use phrase_length::*;
-mod phrase_rename;    pub(crate) use phrase_rename::*;
 mod pool;             pub(crate) use pool::*;
+
+mod phrase_editor;    pub(crate) use phrase_editor::*;
+
+mod status_bar;       pub(crate) use status_bar::*;
+
+mod file_browser;     pub(crate) use file_browser::*;
+
+mod piano_horizontal; pub(crate) use piano_horizontal::*;
+
 mod port_select;
 
 ////////////////////////////////////////////////////////

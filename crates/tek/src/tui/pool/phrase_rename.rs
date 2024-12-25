@@ -1,4 +1,5 @@
 use crate::*;
+use super::*;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum PhraseRenameCommand {
@@ -57,4 +58,3 @@ impl InputToCommand<Tui, PoolModel> for PhraseRenameCommand {
         }
     }
 }
-
