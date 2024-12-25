@@ -4,6 +4,7 @@
     pkg-config
     freetype
     libclang
+    cloc
     #bear
   ];
   buildInputs = [
