@@ -35,7 +35,7 @@ pub enum PoolMode {
 }
 
 #[derive(Clone, PartialEq, Debug)]
-pub enum PhrasesCommand {
+pub enum PoolCommand {
     Show(bool),
     /// Update the contents of the phrase pool
     Phrase(Pool),
@@ -51,8 +51,8 @@ pub enum PhrasesCommand {
     Export(Browse),
 }
 
-command!(|self:PhrasesCommand, state: PoolModel|{
-    use PhrasesCommand::*;
+command!(|self:PoolCommand, state: PoolModel|{
+    use PoolCommand::*;
     match self {
         Show(visible) => {
             state.visible = visible;
@@ -104,7 +104,7 @@ command!(|self:PhrasesCommand, state: PoolModel|{
     }
 });
 
-input_to_command!(PhrasesCommand:<Tui>|state: PoolModel,input|match state.phrases_mode() {
+input_to_command!(PoolCommand:<Tui>|state: PoolModel,input|match state.phrases_mode() {
     Some(PoolMode::Rename(..)) => Self::Rename(Rename::input_to_command(state, input)?),
     Some(PoolMode::Length(..)) => Self::Length(Length::input_to_command(state, input)?),
     Some(PoolMode::Import(..)) => Self::Import(Browse::input_to_command(state, input)?),
@@ -112,9 +112,9 @@ input_to_command!(PhrasesCommand:<Tui>|state: PoolModel,input|match state.phrase
     _ => to_phrases_command(state, input)?
 });
 
-fn to_phrases_command (state: &PoolModel, input: &TuiInput) -> Option<PhrasesCommand> {
+fn to_phrases_command (state: &PoolModel, input: &TuiInput) -> Option<PoolCommand> {
     use KeyCode::{Up, Down, Delete, Char};
-    use PhrasesCommand as Cmd;
+    use PoolCommand as Cmd;
     let index = state.phrase_index();
     let count = state.phrases().len();
     Some(match input.event() {

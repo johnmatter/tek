@@ -11,7 +11,7 @@ use KeyCode::{Char, Delete, Tab, Up, Down, Left, Right};
     Clip(ArrangerClipCommand),
     Select(ArrangerSelection),
     Zoom(usize),
-    Phrases(PhrasesCommand),
+    Phrases(PoolCommand),
     Editor(PhraseCommand),
     StopAll,
     Clear,
@@ -65,7 +65,7 @@ input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|match input.e
         Self::Track(ArrangerTrackCommand::Add),
     // Tab: Toggle visibility of phrase pool column
     key_pat!(Tab) =>
-        Self::Phrases(PhrasesCommand::Show(!state.phrases.visible)),
+        Self::Phrases(PoolCommand::Show(!state.phrases.visible)),
     _ => {
         use ArrangerCommand      as Cmd;
         use ArrangerSelection    as Selected;
@@ -76,7 +76,7 @@ input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|match input.e
         let s_len = state.scenes.len();
         match state.selected() {
             Selected::Clip(t, s) => match input.event() {
-                key_pat!(Char('g')) => Some(Cmd::Phrases(PhrasesCommand::Select(0))),
+                key_pat!(Char('g')) => Some(Cmd::Phrases(PoolCommand::Select(0))),
                 key_pat!(Char('q')) => Some(Cmd::Clip(Clip::Enqueue(t, s))),
                 key_pat!(Char(',')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
                 key_pat!(Char('.')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
@@ -155,7 +155,7 @@ input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|match input.e
         }
     }.or_else(||if let Some(command) = PhraseCommand::input_to_command(&state.editor, input) {
         Some(Self::Editor(command))
-    } else if let Some(command) = PhrasesCommand::input_to_command(&state.phrases, input) {
+    } else if let Some(command) = PoolCommand::input_to_command(&state.phrases, input) {
         Some(Self::Phrases(command))
     } else {
         None
@@ -171,7 +171,7 @@ fn to_arrangement_command (state: &ArrangerTui, input: &TuiInput) -> Option<Arra
     let s_len = state.scenes.len();
     match state.selected() {
         Selected::Clip(t, s) => match input.event() {
-            key_pat!(Char('g')) => Some(Cmd::Phrases(PhrasesCommand::Select(0))),
+            key_pat!(Char('g')) => Some(Cmd::Phrases(PoolCommand::Select(0))),
             key_pat!(Char('q')) => Some(Cmd::Clip(Clip::Enqueue(t, s))),
             key_pat!(Char(',')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
             key_pat!(Char('.')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
@@ -266,18 +266,18 @@ command!(|self: ArrangerCommand, state: ArrangerTui|match self {
         Some(Self::Color(old))
     },
     Self::Phrases(cmd) => {
-        let mut default = |cmd: PhrasesCommand|{
+        let mut default = |cmd: PoolCommand|{
             cmd.execute(&mut state.phrases).map(|x|x.map(Self::Phrases))
         };
         match cmd {
             // autoselect: automatically load selected phrase in editor
-            PhrasesCommand::Select(_) => {
+            PoolCommand::Select(_) => {
                 let undo = default(cmd)?;
                 state.editor.set_phrase(Some(state.phrases.phrase()));
                 undo
             },
             // reload phrase in editor to update color
-            PhrasesCommand::Phrase(PhrasePoolCommand::SetColor(index, _)) => {
+            PoolCommand::Phrase(PhrasePoolCommand::SetColor(index, _)) => {
                 let undo = default(cmd)?;
                 state.editor.set_phrase(Some(state.phrases.phrase()));
                 undo
