@@ -1,4 +1,5 @@
 use crate::*;
+use Direction::*;
 
 impl<E: Engine> LayoutSplit<E> for E {}
 
@@ -11,22 +12,22 @@ pub trait LayoutSplit<E: Engine> {
     fn split_n <A: Render<E>, B: Render<E>> (
         flip: bool, amount: E::Unit, a: A, b: B
     ) -> Split<E, A, B> {
-        Self::split(flip, Direction::Up, amount, a, b)
+        Self::split(flip, North, amount, a, b)
     }
     fn split_s <A: Render<E>, B: Render<E>> (
         flip: bool, amount: E::Unit, a: A, b: B
     ) -> Split<E, A, B> {
-        Self::split(flip, Direction::Down, amount, a, b)
+        Self::split(flip, South, amount, a, b)
     }
     fn split_w <A: Render<E>, B: Render<E>> (
         flip: bool, amount: E::Unit, a: A, b: B
     ) -> Split<E, A, B> {
-        Self::split(flip, Direction::Left, amount, a, b)
+        Self::split(flip, West, amount, a, b)
     }
     fn split_e <A: Render<E>, B: Render<E>> (
         flip: bool, amount: E::Unit, a: A, b: B
     ) -> Split<E, A, B> {
-        Self::split(flip, Direction::Right, amount, a, b)
+        Self::split(flip, East, amount, a, b)
     }
 }
 
@@ -40,16 +41,16 @@ impl<E: Engine, A: Render<E>, B: Render<E>> Split<E, A, B> {
         Self(flip, direction, proportion, a, b, Default::default())
     }
     pub fn up (flip: bool, proportion: E::Unit, a: A, b: B) -> Self {
-        Self(flip, Direction::Up, proportion, a, b, Default::default())
+        Self(flip, North, proportion, a, b, Default::default())
     }
     pub fn down (flip: bool, proportion: E::Unit, a: A, b: B) -> Self {
-        Self(flip, Direction::Down, proportion, a, b, Default::default())
+        Self(flip, South, proportion, a, b, Default::default())
     }
     pub fn left (flip: bool, proportion: E::Unit, a: A, b: B) -> Self {
-        Self(flip, Direction::Left, proportion, a, b, Default::default())
+        Self(flip, West, proportion, a, b, Default::default())
     }
     pub fn right (flip: bool, proportion: E::Unit, a: A, b: B) -> Self {
-        Self(flip, Direction::Right, proportion, a, b, Default::default())
+        Self(flip, East, proportion, a, b, Default::default())
     }
 }
 

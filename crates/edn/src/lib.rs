@@ -125,10 +125,10 @@ from_edn!("plugin/lv2" => |jack: &Arc<RwLock<JackClient>>, args| -> Plugin {
     Plugin::new_lv2(jack, &name, &path)
 });
 
-const SYM_NAME:    &'static str = ":name";
-const SYM_GAIN:    &'static str = ":gain";
-const SYM_SAMPLER: &'static str = "sampler";
-const SYM_LV2:     &'static str = "lv2";
+const SYM_NAME:    &str = ":name";
+const SYM_GAIN:    &str = ":gain";
+const SYM_SAMPLER: &str = "sampler";
+const SYM_LV2:     &str = "lv2";
 
 from_edn!("mixer/track" => |jack: &Arc<RwLock<JackClient>>, args| -> MixerTrack {
     let mut _gain = 0.0f64;
@@ -147,7 +147,7 @@ from_edn!("mixer/track" => |jack: &Arc<RwLock<JackClient>>, args| -> MixerTrack 
                 _gain = f64::from(*g);
             }
         },
-        Edn::List(args) => match args.get(0) {
+        Edn::List(args) => match args.first() {
             // Add a sampler device to the track
             Some(Edn::Symbol(SYM_SAMPLER)) => {
                 track.devices.push(
@@ -156,7 +156,7 @@ from_edn!("mixer/track" => |jack: &Arc<RwLock<JackClient>>, args| -> MixerTrack 
                 panic!(
                     "unsupported in track {}: {:?}; tek_mixer not compiled with feature \"sampler\"",
                     &track.name,
-                    args.get(0).unwrap()
+                    args.first().unwrap()
                 )
             },
             // Add a LV2 plugin to the track.
@@ -167,13 +167,13 @@ from_edn!("mixer/track" => |jack: &Arc<RwLock<JackClient>>, args| -> MixerTrack 
                 panic!(
                     "unsupported in track {}: {:?}; tek_mixer not compiled with feature \"plugin\"",
                     &track.name,
-                    args.get(0).unwrap()
+                    args.first().unwrap()
                 )
             },
             None =>
                 panic!("empty list track {}", &track.name),
             _ =>
-                panic!("unexpected in track {}: {:?}", &track.name, args.get(0).unwrap())
+                panic!("unexpected in track {}: {:?}", &track.name, args.first().unwrap())
         },
         _ => {}
     });

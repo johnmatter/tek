@@ -45,7 +45,7 @@ impl<E: Engine, H: Handle<E>> Handle<E> for Option<H> {
 
 impl<H, E: Engine> Handle<E> for Mutex<H> where H: Handle<E> {
     fn handle (&mut self, context: &E::Input) -> Perhaps<E::Handled> {
-        self.lock().unwrap().handle(context)
+        self.get_mut().unwrap().handle(context)
     }
 }
 

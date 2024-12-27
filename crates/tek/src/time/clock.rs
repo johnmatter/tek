@@ -185,7 +185,7 @@ impl ClockModel {
 /// Hosts the JACK callback for updating the temporal pointer and playback status.
 pub struct ClockAudio<'a, T: HasClock>(pub &'a mut T);
 
-impl<'a, T: HasClock> Audio for ClockAudio<'a, T> {
+impl<T: HasClock> Audio for ClockAudio<'_, T> {
     #[inline] fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
         self.0.clock().update_from_scope(scope).unwrap();
         Control::Continue

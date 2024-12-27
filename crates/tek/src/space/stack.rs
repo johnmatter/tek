@@ -1,4 +1,5 @@
 use crate::*;
+use Direction::*;
 
 #[macro_export] macro_rules! col {
     ([$($expr:expr),* $(,)?]) => {
@@ -58,13 +59,13 @@ impl<
         Self(build, direction, Default::default())
     }
     #[inline] pub fn right (build: F) -> Self {
-        Self::new(Direction::Right, build)
+        Self::new(East, build)
     }
     #[inline] pub fn down (build: F) -> Self {
-        Self::new(Direction::Down, build)
+        Self::new(South, build)
     }
     #[inline] pub fn up (build: F) -> Self {
-        Self::new(Direction::Up, build)
+        Self::new(North, build)
     }
 }
 
@@ -75,7 +76,7 @@ where
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         match self.1 {
 
-            Direction::Down => {
+            South => {
                 let mut w: E::Unit = 0.into();
                 let mut h: E::Unit = 0.into();
                 (self.0)(&mut |component: &dyn Render<E>| {
@@ -93,7 +94,7 @@ where
                 Ok(Some([w, h].into()))
             },
 
-            Direction::Right => {
+            East => {
                 let mut w: E::Unit = 0.into();
                 let mut h: E::Unit = 0.into();
                 (self.0)(&mut |component: &dyn Render<E>| {
@@ -111,7 +112,7 @@ where
                 Ok(Some([w, h].into()))
             },
 
-            Direction::Up => {
+            North => {
                 let mut w: E::Unit = 0.into();
                 let mut h: E::Unit = 0.into();
                 (self.0)(&mut |component: &dyn Render<E>| {
@@ -129,7 +130,7 @@ where
                 Ok(Some([w, h].into()))
             },
 
-            Direction::Left => {
+            West => {
                 let w: E::Unit = 0.into();
                 let h: E::Unit = 0.into();
                 (self.0)(&mut |component: &dyn Render<E>| {
@@ -148,7 +149,7 @@ where
         let mut w = 0.into();
         let mut h = 0.into();
         match self.1 {
-            Direction::Down => {
+            South => {
                 (self.0)(&mut |item| {
                     if h < area.h() {
                         let item = E::max_y(area.h() - h, E::push_y(h, item));
@@ -162,7 +163,7 @@ where
                     Ok(())
                 })?;
             },
-            Direction::Right => {
+            East => {
                 (self.0)(&mut |item| {
                     if w < area.w() {
                         let item = E::max_x(area.w() - w, E::push_x(w, item));
@@ -176,7 +177,7 @@ where
                     Ok(())
                 })?;
             },
-            Direction::Up => {
+            North => {
                 (self.0)(&mut |item| {
                     if h < area.h() {
                         let show = item.min_size([area.w(), area.h().minus(h)].into())?.map(|s|s.wh());

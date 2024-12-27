@@ -38,7 +38,7 @@ pub fn delegate <B, C: Command<S>, S> (
     wrap:  impl Fn(C)->B,
     state: &mut S,
 ) -> Perhaps<B> {
-    Ok(cmd.execute(state)?.map(|x|wrap(x)))
+    Ok(cmd.execute(state)?.map(wrap))
 }
 
 pub trait InputToCommand<E: Engine, S>: Command<S> + Sized {

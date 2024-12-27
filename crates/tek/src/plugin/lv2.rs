@@ -21,10 +21,8 @@ impl LV2Plugin {
                 min_block_length: 1,
                 max_block_length: 65536,
             });
-        let plugin = world
-            .iter_plugins()
-            .nth(0)
-            .expect(&format!("plugin not found: {uri}"));
+        let plugin = world.iter_plugins().nth(0)
+            .unwrap_or_else(||panic!("plugin not found: {uri}"));
         Ok(Self {
             instance: unsafe {
                 plugin

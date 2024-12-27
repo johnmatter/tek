@@ -75,7 +75,7 @@ impl<E: Engine> Render<E> for &dyn Render<E> {
     //}
 //}
 
-impl<'a, E: Engine> Render<E> for Box<dyn Render<E> + 'a> {
+impl<E: Engine> Render<E> for Box<dyn Render<E> + '_> {
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         (**self).min_size(to)
     }

@@ -19,18 +19,10 @@ impl<T: Copy + Debug + PartialEq> FocusState<T> {
             Self::Entered(_) => Self::Entered(inner),
         }
     }
-    pub fn is_focused (&self) -> bool {
-        if let Self::Focused(_) = self { true } else { false }
-    }
-    pub fn is_entered (&self) -> bool {
-        if let Self::Entered(_) = self { true } else { false }
-    }
-    pub fn to_focused (&mut self) {
-        *self = Self::Focused(self.inner())
-    }
-    pub fn to_entered (&mut self) {
-        *self = Self::Entered(self.inner())
-    }
+    pub fn is_focused (&self) -> bool { matches!(self, Self::Focused(_)) }
+    pub fn is_entered (&self) -> bool { matches!(self, Self::Entered(_)) }
+    pub fn focus (&mut self) { *self = Self::Focused(self.inner()) }
+    pub fn enter (&mut self) { *self = Self::Entered(self.inner()) }
 }
 
 #[derive(Copy, Clone, PartialEq, Debug)]
@@ -252,8 +244,7 @@ impl<T: FocusGrid + HasEnter> FocusOrder for T {
 }
 
 pub trait FocusWrap<T> {
-    fn wrap <'a, W: Render<Tui>> (self, focus: T, content: &'a W)
-        -> impl Render<Tui> + 'a;
+    fn wrap <W: Render<Tui>> (self, focus: T, content: &'_ W) -> impl Render<Tui> + '_;
 }
 
 pub fn to_focus_command <T: Send + Sync> (input: &TuiInput) -> Option<FocusCommand<T>> {
