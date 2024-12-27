@@ -1,7 +1,7 @@
 use crate::*;
 
-pub struct PhraseEditStatus<'a>(pub &'a PhraseEditorModel);
-render!(<Tui>|self:PhraseEditStatus<'a>|{
+pub struct MidiEditStatus<'a>(pub &'a MidiEditorModel);
+render!(<Tui>|self:MidiEditStatus<'a>|{
     let (color, name, length, looped) = if let Some(phrase) = self.0.phrase().as_ref().map(|p|p.read().unwrap()) {
         (phrase.color, phrase.name.clone(), phrase.length, phrase.looped)
     } else {

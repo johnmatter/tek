@@ -10,7 +10,7 @@ pub struct SequencerTui {
     pub(crate) clock:     ClockModel,
     pub(crate) phrases:   PoolModel,
     pub(crate) player:    MidiPlayer,
-    pub(crate) editor:    PhraseEditorModel,
+    pub(crate) editor:    MidiEditorModel,
     pub(crate) size:      Measure<Tui>,
     pub(crate) status:    bool,
     pub(crate) note_buf:  Vec<u8>,
@@ -19,14 +19,14 @@ pub struct SequencerTui {
 }
 from_jack!(|jack|SequencerTui {
     let clock = ClockModel::from(jack);
-    let phrase = Arc::new(RwLock::new(Phrase::new(
+    let phrase = Arc::new(RwLock::new(MidiClip::new(
         "New", true, 4 * clock.timebase.ppq.get() as usize,
         None, Some(ItemColor::random().into())
     )));
     Self {
         _jack:     jack.clone(),
         phrases:   PoolModel::from(&phrase),
-        editor:    PhraseEditorModel::from(&phrase),
+        editor:    MidiEditorModel::from(&phrase),
         player:    MidiPlayer::from((&clock, &phrase)),
         size:      Measure::new(),
         midi_buf:  vec![vec![];65536],
@@ -44,7 +44,7 @@ render!(<Tui>|self: SequencerTui|{
     let with_pool    = move|x|Tui::split_w(false, pool_w, pool, x);
     let status       = SequencerStatus::from(self);
     let with_status  = |x|Tui::split_n(false, if self.status { 2 } else { 0 }, status, x);
-    let with_editbar = |x|Tui::split_n(false, 3, PhraseEditStatus(&self.editor), x);
+    let with_editbar = |x|Tui::split_n(false, 3, MidiEditStatus(&self.editor), x);
     let with_size    = |x|lay!([self.size, x]);
     let editor       = with_editbar(with_pool(Fill::wh(&self.editor)));
     let color        = self.player.play_phrase().as_ref().map(|(_,p)|
@@ -85,7 +85,7 @@ handle!(<Tui>|self:SequencerTui,input|SequencerCommand::execute_with_state(self,
     Clock(ClockCommand),
     Phrases(PoolCommand),
     Editor(PhraseCommand),
-    Enqueue(Option<Arc<RwLock<Phrase>>>),
+    Enqueue(Option<Arc<RwLock<MidiClip>>>),
 }
 input_to_command!(SequencerCommand: <Tui>|state: SequencerTui, input|match input.event() {
     // TODO: k: toggle on-screen keyboard

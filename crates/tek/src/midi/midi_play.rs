@@ -66,7 +66,7 @@ pub trait MidiPlaybackApi: HasPlayPhrase + HasClock + HasMidiOuts {
         note_buf: &mut Vec<u8>,
         out:      &mut [Vec<Vec<u8>>],
         started:  &Moment,
-        phrase:   &Option<Arc<RwLock<Phrase>>>
+        phrase:   &Option<Arc<RwLock<MidiClip>>>
     ) -> bool {
         // First sample to populate. Greater than 0 means that the first
         // pulse of the phrase falls somewhere in the middle of the chunk.
@@ -97,7 +97,7 @@ pub trait MidiPlaybackApi: HasPlayPhrase + HasClock + HasMidiOuts {
     }
 
     fn play_pulse (
-        phrase:   &RwLock<Phrase>,
+        phrase:   &RwLock<MidiClip>,
         pulse:    usize,
         sample:   usize,
         note_buf: &mut Vec<u8>, 

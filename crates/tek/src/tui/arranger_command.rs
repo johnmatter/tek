@@ -39,9 +39,9 @@ pub enum ArrangerSceneCommand {
 #[derive(Clone, Debug)]
 pub enum ArrangerClipCommand {
     Get(usize, usize),
-    Put(usize, usize, Option<Arc<RwLock<Phrase>>>),
+    Put(usize, usize, Option<Arc<RwLock<MidiClip>>>),
     Enqueue(usize, usize),
-    Edit(Option<Arc<RwLock<Phrase>>>),
+    Edit(Option<Arc<RwLock<MidiClip>>>),
     SetLoop(usize, usize, bool),
     SetColor(usize, usize, ItemPalette),
 }

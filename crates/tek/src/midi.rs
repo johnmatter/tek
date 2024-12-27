@@ -80,9 +80,9 @@ pub struct MidiPlayer {
     /// State of clock and playhead
     pub(crate) clock:       ClockModel,
     /// Start time and phrase being played
-    pub(crate) play_phrase: Option<(Moment, Option<Arc<RwLock<Phrase>>>)>,
+    pub(crate) play_phrase: Option<(Moment, Option<Arc<RwLock<MidiClip>>>)>,
     /// Start time and next phrase
-    pub(crate) next_phrase: Option<(Moment, Option<Arc<RwLock<Phrase>>>)>,
+    pub(crate) next_phrase: Option<(Moment, Option<Arc<RwLock<MidiClip>>>)>,
     /// Play input through output.
     pub(crate) monitoring:  bool,
     /// Write input to sequence.
@@ -125,7 +125,7 @@ from!(|clock: &ClockModel| MidiPlayer = Self {
     notes_in:    RwLock::new([false;128]).into(),
     notes_out:   RwLock::new([false;128]).into(),
 });
-from!(|state: (&ClockModel, &Arc<RwLock<Phrase>>)|MidiPlayer = {
+from!(|state: (&ClockModel, &Arc<RwLock<MidiClip>>)|MidiPlayer = {
     let (clock, phrase) = state;
     let mut model = Self::from(clock);
     model.play_phrase = Some((Moment::zero(&clock.timebase), Some(phrase.clone())));
@@ -228,16 +228,16 @@ impl HasPlayPhrase for MidiPlayer {
     fn reset_mut (&mut self) -> &mut bool {
         &mut self.reset
     }
-    fn play_phrase (&self) -> &Option<(Moment, Option<Arc<RwLock<Phrase>>>)> {
+    fn play_phrase (&self) -> &Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
         &self.play_phrase
     }
-    fn play_phrase_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<Phrase>>>)> {
+    fn play_phrase_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
         &mut self.play_phrase
     }
-    fn next_phrase (&self) -> &Option<(Moment, Option<Arc<RwLock<Phrase>>>)> {
+    fn next_phrase (&self) -> &Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
         &self.next_phrase
     }
-    fn next_phrase_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<Phrase>>>)> {
+    fn next_phrase_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
         &mut self.next_phrase
     }
 }

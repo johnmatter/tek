@@ -12,7 +12,7 @@ pub(crate) fn note_y_iter (note_lo: usize, note_hi: usize, y0: u16) -> impl Iter
 
 /// A phrase, rendered as a horizontal piano roll.
 pub struct PianoHorizontal {
-    phrase: Option<Arc<RwLock<Phrase>>>,
+    phrase: Option<Arc<RwLock<MidiClip>>>,
     /// Buffer where the whole phrase is rerendered on change
     buffer: BigBuffer,
     /// Size of actual notes area
@@ -26,7 +26,7 @@ pub struct PianoHorizontal {
 }
 
 impl PianoHorizontal {
-    pub fn new (phrase: Option<&Arc<RwLock<Phrase>>>) -> Self {
+    pub fn new (phrase: Option<&Arc<RwLock<MidiClip>>>) -> Self {
         let size        = Measure::new();
         let mut range   = MidiRangeModel::from((24, true));
         range.time_axis = size.x.clone();
@@ -64,7 +64,7 @@ render!(<Tui>|self: PianoHorizontal|{
 
 impl PianoHorizontal {
     /// Draw the piano roll foreground using full blocks on note on and half blocks on legato: █▄ █▄ █▄
-    fn draw_bg (buf: &mut BigBuffer, phrase: &Phrase, zoom: usize, note_len: usize) {
+    fn draw_bg (buf: &mut BigBuffer, phrase: &MidiClip, zoom: usize, note_len: usize) {
         for (y, note) in (0..127).rev().enumerate() {
             for (x, time) in (0..buf.width).map(|x|(x, x*zoom)) {
                 let cell = buf.get_mut(x, y).unwrap();
@@ -85,7 +85,7 @@ impl PianoHorizontal {
         }
     }
     /// Draw the piano roll background using full blocks on note on and half blocks on legato: █▄ █▄ █▄
-    fn draw_fg (buf: &mut BigBuffer, phrase: &Phrase, zoom: usize) {
+    fn draw_fg (buf: &mut BigBuffer, phrase: &MidiClip, zoom: usize) {
         let style = Style::default().fg(phrase.color.base.rgb);//.bg(Color::Rgb(0, 0, 0));
         let mut notes_on = [false;128];
         for (x, time_start) in (0..phrase.length).step_by(zoom).enumerate() {
@@ -142,14 +142,14 @@ impl MidiPoint for PianoHorizontal {
     fn set_time_point (&self, x: usize) { self.point.set_time_point(x) }
 }
 impl PhraseViewMode for PianoHorizontal {
-    fn phrase (&self) -> &Option<Arc<RwLock<Phrase>>> {
+    fn phrase (&self) -> &Option<Arc<RwLock<MidiClip>>> {
         &self.phrase
     }
-    fn phrase_mut (&mut self) -> &mut Option<Arc<RwLock<Phrase>>> {
+    fn phrase_mut (&mut self) -> &mut Option<Arc<RwLock<MidiClip>>> {
         &mut self.phrase
     }
     /// Determine the required space to render the phrase.
-    fn buffer_size (&self, phrase: &Phrase) -> (usize, usize) {
+    fn buffer_size (&self, phrase: &MidiClip) -> (usize, usize) {
         (phrase.length / self.range.time_zoom().get(), 128)
     }
     fn redraw (&mut self) {
@@ -168,7 +168,7 @@ impl PhraseViewMode for PianoHorizontal {
         };
         self.buffer = buffer
     }
-    fn set_phrase (&mut self, phrase: Option<&Arc<RwLock<Phrase>>>) {
+    fn set_phrase (&mut self, phrase: Option<&Arc<RwLock<MidiClip>>>) {
         *self.phrase_mut() = phrase.map(|p|p.clone());
         self.color = phrase.map(|p|p.read().unwrap().color.clone())
             .unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(64))));

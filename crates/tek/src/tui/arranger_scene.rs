@@ -30,7 +30,7 @@ impl ArrangerTui {
     /// Name of scene
     pub(crate) name:  Arc<RwLock<String>>,
     /// Clips in scene, one per track
-    pub(crate) clips: Vec<Option<Arc<RwLock<Phrase>>>>,
+    pub(crate) clips: Vec<Option<Arc<RwLock<MidiClip>>>>,
     /// Identifying color of scene
     pub(crate) color: ItemPalette,
 }
@@ -38,7 +38,7 @@ impl ArrangerScene {
     pub fn name (&self) -> &Arc<RwLock<String>> {
         &self.name
     }
-    pub fn clips (&self) -> &Vec<Option<Arc<RwLock<Phrase>>>> {
+    pub fn clips (&self) -> &Vec<Option<Arc<RwLock<MidiClip>>>> {
         &self.clips
     }
     pub fn color (&self) -> ItemPalette {
@@ -85,7 +85,7 @@ impl ArrangerScene {
                 None => true
             })
     }
-    pub fn clip (&self, index: usize) -> Option<&Arc<RwLock<Phrase>>> {
+    pub fn clip (&self, index: usize) -> Option<&Arc<RwLock<MidiClip>>> {
         match self.clips().get(index) { Some(Some(clip)) => Some(clip), _ => None }
     }
 }

@@ -13,7 +13,7 @@ pub struct ArrangerTui {
     pub size:      Measure<Tui>,
     pub note_buf:  Vec<u8>,
     pub midi_buf:  Vec<Vec<Vec<u8>>>,
-    pub editor:    PhraseEditorModel,
+    pub editor:    MidiEditorModel,
     pub perf:      PerfModel,
 }
 impl ArrangerTui {
@@ -40,7 +40,7 @@ impl ArrangerTui {
         };
         Ok(())
     }
-    pub fn selected_phrase (&self) -> Option<Arc<RwLock<Phrase>>> {
+    pub fn selected_phrase (&self) -> Option<Arc<RwLock<MidiClip>>> {
         self.selected_scene()?.clips.get(self.selected.track()?)?.clone()
     }
     pub fn toggle_loop (&mut self) {
@@ -61,7 +61,7 @@ impl ArrangerTui {
 }
 from_jack!(|jack| ArrangerTui {
     let clock = ClockModel::from(jack);
-    let phrase = Arc::new(RwLock::new(Phrase::new(
+    let phrase = Arc::new(RwLock::new(MidiClip::new(
         "New", true, 4 * clock.timebase.ppq.get() as usize,
         None, Some(ItemColor::random().into())
     )));
@@ -97,7 +97,7 @@ render!(<Tui>|self: ArrangerTui|{
     let pool_size      = if self.phrases.visible { self.splits[1] } else { 0 };
     let with_pool      = |x|Split::left(false, pool_size, PoolView(&self.phrases), x);
     let status         = ArrangerStatus::from(self);
-    let with_editbar   = |x|Tui::split_n(false, 3, PhraseEditStatus(&self.editor), x);
+    let with_editbar   = |x|Tui::split_n(false, 3, MidiEditStatus(&self.editor), x);
     let with_status    = |x|Tui::split_n(false, 2, status, x);
     let with_size      = |x|lay!([&self.size, x]);
     let arranger       = ||lay!(|add|{

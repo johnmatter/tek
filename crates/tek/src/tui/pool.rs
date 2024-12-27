@@ -12,7 +12,7 @@ use FileBrowserCommand as Browse;
 pub struct PoolModel {
     pub(crate) visible: bool,
     /// Collection of phrases
-    pub(crate) phrases: Vec<Arc<RwLock<Phrase>>>,
+    pub(crate) phrases: Vec<Arc<RwLock<MidiClip>>>,
     /// Selected phrase
     pub(crate) phrase: AtomicUsize,
     /// Mode switch
@@ -149,10 +149,10 @@ fn to_phrases_command (state: &PoolModel, input: &TuiInput) -> Option<PoolComman
         } else {
             return None
         },
-        key_pat!(Char('a')) | key_pat!(Shift-Char('A')) => Cmd::Phrase(Pool::Add(count, Phrase::new(
+        key_pat!(Char('a')) | key_pat!(Shift-Char('A')) => Cmd::Phrase(Pool::Add(count, MidiClip::new(
             String::from("(new)"), true, 4 * PPQ, None, Some(ItemPalette::random())
         ))),
-        key_pat!(Char('i')) => Cmd::Phrase(Pool::Add(index + 1, Phrase::new(
+        key_pat!(Char('i')) => Cmd::Phrase(Pool::Add(index + 1, MidiClip::new(
             String::from("(new)"), true, 4 * PPQ, None, Some(ItemPalette::random())
         ))),
         key_pat!(Char('d')) | key_pat!(Shift-Char('D')) => {
@@ -167,7 +167,7 @@ impl Default for PoolModel {
     fn default () -> Self {
         Self {
             visible: true,
-            phrases: vec![RwLock::new(Phrase::default()).into()],
+            phrases: vec![RwLock::new(MidiClip::default()).into()],
             phrase:  0.into(),
             scroll:  0,
             mode:    None,
@@ -175,7 +175,7 @@ impl Default for PoolModel {
         }
     }
 }
-from!(|phrase:&Arc<RwLock<Phrase>>|PoolModel = {
+from!(|phrase:&Arc<RwLock<MidiClip>>|PoolModel = {
     let mut model = Self::default();
     model.phrases.push(phrase.clone());
     model.phrase.store(1, Relaxed);
@@ -214,7 +214,7 @@ render!(<Tui>|self: PoolView<'a>|{
             Some(PoolMode::Export(_, ref file_picker)) => add(file_picker),
             _ => Ok(for (i, phrase) in phrases.iter().enumerate() {
                 add(&lay!(|add|{
-                    let Phrase { ref name, color, length, .. } = *phrase.read().unwrap();
+                    let MidiClip { ref name, color, length, .. } = *phrase.read().unwrap();
                     let mut length = PhraseLength::new(length, None);
                     if let Some(PoolMode::Length(phrase, new_length, focus)) = mode {
                         if i == *phrase {
@@ -267,7 +267,7 @@ impl PhraseSelector {
     // beats elapsed
     pub fn play_phrase <T: HasPlayPhrase + HasClock> (state: &T) -> Self {
         let (name, color) = if let Some((_, Some(phrase))) = state.play_phrase() {
-            let Phrase { ref name, color, .. } = *phrase.read().unwrap();
+            let MidiClip { ref name, color, .. } = *phrase.read().unwrap();
             (name.clone(), color)
         } else {
             ("".to_string(), ItemPalette::from(TuiTheme::g(64)))
@@ -282,7 +282,7 @@ impl PhraseSelector {
     // beats until switchover
     pub fn next_phrase <T: HasPlayPhrase> (state: &T) -> Self {
         let (time, name, color) = if let Some((t, Some(phrase))) = state.next_phrase() {
-            let Phrase { ref name, color, .. } = *phrase.read().unwrap();
+            let MidiClip { ref name, color, .. } = *phrase.read().unwrap();
             let time = {
                 let target  = t.pulse.get();
                 let current = state.clock().playhead.pulse.get();

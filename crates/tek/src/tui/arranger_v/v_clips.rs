@@ -41,7 +41,7 @@ impl<'a> ArrangerVClips<'a> {
         Fixed::wh(w, h, Layers::new(move |add|{
             let mut bg = TuiTheme::border_bg();
             if let Some(Some(phrase)) = scene.clips.get(index) {
-                let name = &(phrase as &Arc<RwLock<Phrase>>).read().unwrap().name;
+                let name = &(phrase as &Arc<RwLock<MidiClip>>).read().unwrap().name;
                 let name = format!("{}", name);
                 let max_w = name.len().min((w as usize).saturating_sub(2));
                 let color = phrase.read().unwrap().color;

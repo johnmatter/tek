@@ -1,20 +1,20 @@
 use crate::*;
 
-pub trait HasPhrase {
-    fn phrase (&self) -> &Arc<RwLock<Phrase>>;
+pub trait HasMidiClip {
+    fn phrase (&self) -> &Arc<RwLock<MidiClip>>;
 }
 
 #[macro_export] macro_rules! has_phrase {
     (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
-        impl $(<$($L),*$($T $(: $U)?),*>)? HasPhrase for $Struct $(<$($L),*$($T),*>)? {
-            fn phrase (&$self) -> &Arc<RwLock<Phrase>> { &$cb }
+        impl $(<$($L),*$($T $(: $U)?),*>)? HasMidiClip for $Struct $(<$($L),*$($T),*>)? {
+            fn phrase (&$self) -> &Arc<RwLock<MidiClip>> { &$cb }
         }
     }
 }
 
 /// A MIDI sequence.
 #[derive(Debug, Clone)]
-pub struct Phrase {
+pub struct MidiClip {
     pub uuid:        uuid::Uuid,
     /// Name of phrase
     pub name:        String,
@@ -23,7 +23,7 @@ pub struct Phrase {
     /// Length of phrase in pulses
     pub length:      usize,
     /// Notes in phrase
-    pub notes:       PhraseData,
+    pub notes:       MidiData,
     /// Whether to loop the phrase or play it once
     pub looped:      bool,
     /// Start of loop
@@ -37,14 +37,14 @@ pub struct Phrase {
 }
 
 /// MIDI message structural
-pub type PhraseData = Vec<Vec<MidiMessage>>;
+pub type MidiData = Vec<Vec<MidiMessage>>;
 
-impl Phrase {
+impl MidiClip {
     pub fn new (
         name:    impl AsRef<str>,
         looped:  bool,
         length:  usize,
-        notes:   Option<PhraseData>,
+        notes:   Option<MidiData>,
         color:   Option<ItemPalette>,
     ) -> Self {
         Self {
@@ -86,7 +86,7 @@ impl Phrase {
     }
 }
 
-impl Default for Phrase {
+impl Default for MidiClip {
     fn default () -> Self {
         Self::new(
             "Stop",
@@ -101,10 +101,10 @@ impl Default for Phrase {
     }
 }
 
-impl PartialEq for Phrase {
+impl PartialEq for MidiClip {
     fn eq (&self, other: &Self) -> bool {
         self.uuid == other.uuid
     }
 }
 
-impl Eq for Phrase {}
+impl Eq for MidiClip {}

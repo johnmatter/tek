@@ -1,22 +1,22 @@
 use crate::*;
 
 pub trait HasPhrases {
-    fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>>;
-    fn phrases_mut (&mut self) -> &mut Vec<Arc<RwLock<Phrase>>>;
+    fn phrases (&self) -> &Vec<Arc<RwLock<MidiClip>>>;
+    fn phrases_mut (&mut self) -> &mut Vec<Arc<RwLock<MidiClip>>>;
 }
 
 #[macro_export] macro_rules! has_phrases {
     (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
         impl $(<$($L),*$($T $(: $U)?),*>)? HasPhrases for $Struct $(<$($L),*$($T),*>)? {
-            fn phrases (&$self) -> &Vec<Arc<RwLock<Phrase>>> { &$cb }
-            fn phrases_mut (&mut $self) -> &mut Vec<Arc<RwLock<Phrase>>> { &mut$cb }
+            fn phrases (&$self) -> &Vec<Arc<RwLock<MidiClip>>> { &$cb }
+            fn phrases_mut (&mut $self) -> &mut Vec<Arc<RwLock<MidiClip>>> { &mut$cb }
         }
     }
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum PhrasePoolCommand {
-    Add(usize, Phrase),
+    Add(usize, MidiClip),
     Delete(usize),
     Swap(usize, usize),
     Import(usize, PathBuf),
@@ -62,7 +62,7 @@ impl<T: HasPhrases> Command<T> for PhrasePoolCommand {
                         }
                     }
                 }
-                let mut phrase = Phrase::new("imported", true, t as usize + 1, None, None);
+                let mut phrase = MidiClip::new("imported", true, t as usize + 1, None, None);
                 for event in events.iter() {
                     phrase.notes[event.0 as usize].push(event.2);
                 }
