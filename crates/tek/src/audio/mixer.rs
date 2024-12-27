@@ -8,8 +8,30 @@ pub struct Mixer {
     pub selected_track:  usize,
     pub selected_column: usize,
 }
-pub struct MixerAudio {
-    model: Arc<RwLock<Mixer>>
+audio!(|self: Mixer, _client, _scope|Control::Continue);
+
+pub enum MixerTrackCommand {}
+
+/// A mixer track.
+#[derive(Debug)]
+pub struct MixerTrack {
+    pub name:    String,
+    /// Inputs of 1st device
+    pub audio_ins: Vec<Port<AudioIn>>,
+    /// Outputs of last device
+    pub audio_outs: Vec<Port<AudioOut>>,
+    /// Device chain
+    pub devices: Vec<Box<dyn MixerTrackDevice>>,
 }
-from!(|mode: &Arc<RwLock<Mixer>>| MixerAudio = Self { model: model.clone() });
-audio!(|self: MixerAudio, _, _|Control::Continue);
+
+//impl MixerTrackDevice for LV2Plugin {}
+
+pub trait MixerTrackDevice: Debug + Send + Sync {
+    fn boxed (self) -> Box<dyn MixerTrackDevice> where Self: Sized + 'static {
+        Box::new(self)
+    }
+}
+
+impl MixerTrackDevice for Sampler {}
+
+impl MixerTrackDevice for Plugin {}

@@ -1,5 +1,7 @@
-pub(crate) mod lv2; pub(crate) use lv2::*;
 use crate::*;
+
+pub mod lv2; pub(crate) use lv2::*;
+pub use self::lv2::LV2Plugin;
 
 /// A plugin device.
 #[derive(Debug)]
@@ -22,12 +24,12 @@ pub struct Plugin {
 pub enum PluginKind {
     #[default] None,
     LV2(LV2Plugin),
-    VST2 { instance: ::vst::host::PluginInstance },
+    VST2 { instance: () /*::vst::host::PluginInstance*/ },
     VST3,
 }
 
 impl Debug for PluginKind {
-    fn fmt (&self, f: &mut Formatter<'_>) -> std::result::Result<(), Error> {
+    fn fmt (&self, f: &mut Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
         write!(f, "{}", match self {
             Self::None     => "(none)",
             Self::LV2(_)   => "LV2",
@@ -77,7 +79,7 @@ impl Plugin {
 
 pub struct PluginAudio(Arc<RwLock<Plugin>>);
 from!(|model: &Arc<RwLock<Plugin>>| PluginAudio = Self(model.clone()));
-audio!(|self: PluginAudio, client_, _scope|{
+audio!(|self: PluginAudio, client, scope|{
     let state = &mut*self.0.write().unwrap();
     match state.plugin.as_mut() {
         Some(PluginKind::LV2(LV2Plugin {

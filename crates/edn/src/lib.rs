@@ -1,4 +1,4 @@
-use tek::{*, jack::*};
+use tek::{*, jack::*, plugin::*, audio::*};
 use std::sync::{Arc, RwLock};
 use std::collections::BTreeMap;
 
