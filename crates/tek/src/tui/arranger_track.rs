@@ -1,5 +1,4 @@
 use crate::*;
-
 impl ArrangerTui {
     pub fn track_next_name (&self) -> String {
         format!("T{}", self.tracks.len() + 1)
@@ -12,7 +11,7 @@ impl ArrangerTui {
             width:  name.len() + 2,
             name:   Arc::new(name.into()),
             color:  color.unwrap_or_else(||ItemPalette::random()),
-            player: PhrasePlayerModel::from(&self.clock),
+            player: MidiPlayer::from(&self.clock),
         };
         self.tracks.push(track);
         let index = self.tracks.len() - 1;
@@ -25,7 +24,6 @@ impl ArrangerTui {
         }
     }
 }
-
 #[derive(Debug)] pub struct ArrangerTrack {
     /// Name of track
     pub(crate) name:    Arc<RwLock<String>>,
@@ -34,12 +32,10 @@ impl ArrangerTui {
     /// Identifying color of track
     pub(crate) color:   ItemPalette,
     /// MIDI player state
-    pub(crate) player:  PhrasePlayerModel,
+    pub(crate) player:  MidiPlayer,
 }
-
 has_clock!(|self:ArrangerTrack|self.player.clock());
 has_player!(|self:ArrangerTrack|self.player);
-
 impl ArrangerTrack {
     pub fn widths (tracks: &[Self]) -> Vec<(usize, usize)> {
         let mut widths = vec![];
@@ -91,7 +87,6 @@ impl ArrangerTrack {
         }
     }
 }
-
 /// Hosts the JACK callback for a collection of tracks
 pub struct TracksAudio<'a>(
     // Track collection
@@ -101,7 +96,6 @@ pub struct TracksAudio<'a>(
     /// Note chunk buffer
     pub &'a mut Vec<Vec<Vec<u8>>>,
 );
-
 impl<'a> Audio for TracksAudio<'a> {
     #[inline] fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
         let model         = &mut self.0;

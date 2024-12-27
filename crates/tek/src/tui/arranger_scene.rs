@@ -1,5 +1,4 @@
 use crate::*;
-
 impl ArrangerTui {
     pub fn scene_add (&mut self, name: Option<&str>, color: Option<ItemPalette>)
         -> Usually<&mut ArrangerScene>
@@ -27,7 +26,6 @@ impl ArrangerTui {
         self.selected.scene().map(|s|self.scenes.get_mut(s)).flatten()
     }
 }
-
 #[derive(Default, Debug, Clone)] pub struct ArrangerScene {
     /// Name of scene
     pub(crate) name:  Arc<RwLock<String>>,
@@ -36,7 +34,6 @@ impl ArrangerTui {
     /// Identifying color of scene
     pub(crate) color: ItemPalette,
 }
-
 impl ArrangerScene {
     pub fn name (&self) -> &Arc<RwLock<String>> {
         &self.name

@@ -1,5 +1,4 @@
 use crate::*;
-
 #[derive(PartialEq, Clone, Copy, Debug)]
 /// Represents the current user selection in the arranger
 pub enum ArrangerSelection {
@@ -12,7 +11,6 @@ pub enum ArrangerSelection {
     /// A clip (track × scene) is selected.
     Clip(usize, usize),
 }
-
 /// Focus identification methods
 impl ArrangerSelection {
     pub fn description <E: Engine> (

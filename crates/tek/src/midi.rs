@@ -59,7 +59,7 @@ pub const MIDI_NOTE_NAMES: [&str; 128] = [
 
 pub trait MidiPlayerApi: MidiRecordApi + MidiPlaybackApi + Send + Sync {}
 
-impl MidiPlayerApi for PhrasePlayerModel {}
+impl MidiPlayerApi for MidiPlayer {}
 
 pub trait HasPlayer {
     fn player (&self) -> &impl MidiPlayerApi;
@@ -76,7 +76,7 @@ pub trait HasPlayer {
 }
 
 /// Contains state for playing a phrase
-pub struct PhrasePlayerModel {
+pub struct MidiPlayer {
     /// State of clock and playhead
     pub(crate) clock:       ClockModel,
     /// Start time and phrase being played
@@ -102,16 +102,16 @@ pub struct PhrasePlayerModel {
     /// MIDI output buffer
     pub note_buf:           Vec<u8>,
 }
-impl std::fmt::Debug for PhrasePlayerModel {
+impl std::fmt::Debug for MidiPlayer {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
-        f.debug_struct("PhrasePlayerModel")
+        f.debug_struct("MidiPlayer")
             .field("clock",       &self.clock)
             .field("play_phrase", &self.play_phrase)
             .field("next_phrase", &self.next_phrase)
             .finish()
     }
 }
-from!(|clock: &ClockModel| PhrasePlayerModel = Self {
+from!(|clock: &ClockModel| MidiPlayer = Self {
     clock:       clock.clone(),
     midi_ins:    vec![],
     midi_outs:   vec![],
@@ -125,15 +125,15 @@ from!(|clock: &ClockModel| PhrasePlayerModel = Self {
     notes_in:    RwLock::new([false;128]).into(),
     notes_out:   RwLock::new([false;128]).into(),
 });
-from!(|state: (&ClockModel, &Arc<RwLock<Phrase>>)|PhrasePlayerModel = {
+from!(|state: (&ClockModel, &Arc<RwLock<Phrase>>)|MidiPlayer = {
     let (clock, phrase) = state;
     let mut model = Self::from(clock);
     model.play_phrase = Some((Moment::zero(&clock.timebase), Some(phrase.clone())));
     model
 });
-has_clock!(|self:PhrasePlayerModel|&self.clock);
+has_clock!(|self: MidiPlayer|&self.clock);
 
-impl HasMidiIns for PhrasePlayerModel {
+impl HasMidiIns for MidiPlayer {
     fn midi_ins (&self) -> &Vec<Port<MidiIn>> {
         &self.midi_ins
     }
@@ -142,7 +142,7 @@ impl HasMidiIns for PhrasePlayerModel {
     }
 }
 
-impl HasMidiOuts for PhrasePlayerModel {
+impl HasMidiOuts for MidiPlayer {
     fn midi_outs (&self) -> &Vec<Port<MidiOut>> {
         &self.midi_outs
     }
@@ -191,7 +191,7 @@ impl<'a, T: MidiPlayerApi> Audio for PlayerAudio<'a, T> {
     }
 }
 
-impl MidiRecordApi for PhrasePlayerModel {
+impl MidiRecordApi for MidiPlayer {
     fn recording (&self) -> bool {
         self.recording
     }
@@ -215,13 +215,13 @@ impl MidiRecordApi for PhrasePlayerModel {
     }
 }
 
-impl MidiPlaybackApi for PhrasePlayerModel {
+impl MidiPlaybackApi for MidiPlayer {
     fn notes_out (&self) -> &Arc<RwLock<[bool; 128]>> {
         &self.notes_in
     }
 }
 
-impl HasPlayPhrase for PhrasePlayerModel {
+impl HasPlayPhrase for MidiPlayer {
     fn reset (&self) -> bool {
         self.reset
     }

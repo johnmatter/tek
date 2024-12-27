@@ -1,5 +1,4 @@
 use crate::*;
-
 /// Display mode of arranger
 #[derive(Clone, PartialEq)]
 pub enum ArrangerMode {
@@ -9,7 +8,6 @@ pub enum ArrangerMode {
     H,
 }
 render!(<Tui>|self: ArrangerMode|{});
-
 /// Arranger display mode can be cycled
 impl ArrangerMode {
     /// Cycle arranger display mode
@@ -23,7 +21,6 @@ impl ArrangerMode {
         }
     }
 }
-
 fn any_size <E: Engine> (_: E::Size) -> Perhaps<E::Size>{
     Ok(Some([0.into(),0.into()].into()))
 }
