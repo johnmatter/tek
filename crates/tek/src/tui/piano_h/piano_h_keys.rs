@@ -2,10 +2,14 @@ use crate::*;
 use super::note_y_iter;
 
 pub struct PianoHorizontalKeys<'a>(pub(crate) &'a PianoHorizontal);
-render!(<Tui>|self: PianoHorizontalKeys<'a>|render(|to|Ok(render_keys_v(to, self))));
-has_color!(|self: PianoHorizontalKeys<'a>|self.0.color);
+render!(<Tui>|self: PianoHorizontalKeys<'a>|render(|to|Ok(render_keys_v::<Tui, Self>(to, self))));
+has_color!(|self: PianoHorizontalKeys<'a>|self.0.color.base);
+impl<'a> NoteRange for PianoHorizontalKeys<'a> {
+    fn note_lo   (&self) -> &AtomicUsize { &self.0.note_lo()   }
+    fn note_axis (&self) -> &AtomicUsize { &self.0.note_axis() }
+}
 
-pub fn render_keys_v <E: Engine, T: HasColor + MidiRange> (to: &mut E::Output, state: &T) {
+pub fn render_keys_v <E: Engine, T: HasColor + NoteRange> (to: &mut E::Output, state: &T) {
     let color       = state.color();
     let note_lo     = state.note_lo().get();
     let note_hi     = state.note_hi();

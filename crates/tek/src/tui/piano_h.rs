@@ -130,14 +130,16 @@ impl PianoHorizontal {
 
 has_size!(<Tui>|self:PianoHorizontal|&self.size);
 
-impl MidiRange for PianoHorizontal {
+impl TimeRange for PianoHorizontal {
     fn time_len   (&self) -> &AtomicUsize { self.range.time_len()   }
     fn time_zoom  (&self) -> &AtomicUsize { self.range.time_zoom()  }
     fn time_lock  (&self) -> &AtomicBool  { self.range.time_lock()  }
     fn time_start (&self) -> &AtomicUsize { self.range.time_start() }
+    fn time_axis  (&self) -> &AtomicUsize { self.range.time_axis()  }
+}
+impl NoteRange for PianoHorizontal {
     fn note_lo    (&self) -> &AtomicUsize { self.range.note_lo()    }
     fn note_axis  (&self) -> &AtomicUsize { self.range.note_axis()  }
-    fn time_axis  (&self) -> &AtomicUsize { self.range.time_axis()  }
 }
 impl MidiPoint for PianoHorizontal {
     fn note_len (&self) -> usize { self.point.note_len()}

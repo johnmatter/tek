@@ -127,14 +127,17 @@ pub trait PhraseViewMode: Render<Tui> + HasSize<Tui> + MidiRange + MidiPoint + D
 
 impl MidiView<Tui> for MidiEditorModel {}
 
-impl MidiRange for MidiEditorModel {
+impl TimeRange for MidiEditorModel {
     fn time_len   (&self) -> &AtomicUsize { self.mode.time_len()   }
     fn time_zoom  (&self) -> &AtomicUsize { self.mode.time_zoom()  }
     fn time_lock  (&self) -> &AtomicBool  { self.mode.time_lock()  }
     fn time_start (&self) -> &AtomicUsize { self.mode.time_start() }
+    fn time_axis  (&self) -> &AtomicUsize { self.mode.time_axis()  }
+}
+
+impl NoteRange for MidiEditorModel {
     fn note_lo    (&self) -> &AtomicUsize { self.mode.note_lo()    }
     fn note_axis  (&self) -> &AtomicUsize { self.mode.note_axis()  }
-    fn time_axis  (&self) -> &AtomicUsize { self.mode.time_axis()  }
 }
 
 impl MidiPoint for MidiEditorModel {

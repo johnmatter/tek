@@ -21,7 +21,9 @@ pub struct SamplerTui {
     pub editing: Option<Arc<RwLock<Sample>>>,
     pub mode:    Option<SamplerMode>,
     /// Size of actual notes area
-    pub size: Measure<Tui>,
+    pub size:    Measure<Tui>,
+    /// Lowest note displayed
+    pub note_lo: AtomicUsize,
 }
 
 render!(<Tui>|self: SamplerTui|{
@@ -41,8 +43,12 @@ render!(<Tui>|self: SamplerTui|{
 });
 
 struct SamplerKeys<'a>(&'a SamplerTui);
-render!(<Tui>|self: SamplerKeys<'a>|render(|to|Ok(render_keys_v(to, self))));
 has_color!(|self: SamplerKeys<'a>|ItemColor::default());
+render!(<Tui>|self: SamplerKeys<'a>|render(|to|Ok(render_keys_v::<Tui, Self>(to, self))));
+impl<'a> NoteRange for SamplerKeys<'a> {
+    fn note_lo   (&self) -> &AtomicUsize { &self.0.note_lo }
+    fn note_axis (&self) -> &AtomicUsize { &self.0.size.y  }
+}
 
 pub enum SamplerMode {
     // Load sample from path
@@ -59,6 +65,7 @@ from_jack!(|jack|SamplerTui{
         editing: None,
         mode:    None,
         size:    Measure::new(),
+        note_lo: 36.into(),
         state: Sampler {
             jack:        jack.clone(),
             name:        "Sampler".into(),

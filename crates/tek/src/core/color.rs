@@ -10,7 +10,7 @@ pub trait HasColor {
 #[macro_export] macro_rules! has_color {
     (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
         impl $(<$($L),*$($T $(: $U)?),*>)? HasColor for $Struct $(<$($L),*$($T),*>)? {
-            fn color (&$self) -> ItemColor { &$cb }
+            fn color (&$self) -> ItemColor { $cb }
             fn color_mut (&mut $self) -> &mut ItemColor { &mut $cb }
         }
     }
