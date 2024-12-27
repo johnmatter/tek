@@ -52,11 +52,12 @@ render!(<Tui>|self: SequencerTui|{
                        ).flatten().clone();
     let play         = Fixed::wh(5, 2, PlayPause(self.clock.is_rolling()));
     let transport    = Fixed::h(2, TransportView::from((self, color, true)));
-    let toolbar      = row!([play, col!([
+    let toolbar      = row!([play, transport]);
+    let play_queue   = row!([
         PhraseSelector::play_phrase(&self.player),
         PhraseSelector::next_phrase(&self.player),
-    ]), transport]);
-    Tui::min_y(15, with_size(with_status(col!([ toolbar, editor, ]))))
+    ]);
+    Tui::min_y(15, with_size(with_status(col!([ toolbar, play_queue, editor, ]))))
 });
 audio!(|self:SequencerTui, client, scope|{
     // Start profiling cycle

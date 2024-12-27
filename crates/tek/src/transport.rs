@@ -99,10 +99,10 @@ render!(<Tui>|self: TransportView|{
         //PlayPause(self.started), " ",
         col!([
             Field(" Beat", self.beat.as_str(), &color),
-            Field("  BPM", self.bpm.as_str(),  &color),
+            Field(" Time", format!("{:.1}s", self.current_second).as_str(), &color),
         ]),
         col!([
-            Field(" Time", format!("{:.1}s", self.current_second).as_str(), &color),
+            Field("  BPM", self.bpm.as_str(),  &color),
             //Field(" Smpl", format!("{:.1}k", self.current_sample).as_str(), &color),
             Field(" Rate", format!("{}", self.sr).as_str(), &color),
             //Field(" CPU%", format!("{:.1}ms", self.perf).as_str(), &color),

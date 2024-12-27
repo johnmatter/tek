@@ -61,7 +61,6 @@ render!(<Tui>|self: PianoHorizontal|{
 
     let field = move|x, y|row!([
         Tui::fg_bg(color.lighter.rgb, color.darker.rgb, Tui::bold(true, x)),
-        Tui::fg_bg(color.light.rgb,   color.darker.rgb, Tui::bold(true, "│")),
         Tui::fg_bg(color.lighter.rgb, color.dark.rgb,   &y),
     ]);
 
@@ -79,10 +78,10 @@ render!(<Tui>|self: PianoHorizontal|{
 
     with_border(lay!([
         Tui::push_x(0, row!(![
-            "     ",
-            field(" Edit",   name.to_string()),
-            field(" Length", length.to_string()),
-            field(" Loop",   looped.to_string())
+            //"     ",
+            field("Edit:", name.to_string()), "  ",
+            field("Length:", length.to_string()), "  ",
+            field("Loop:", looped.to_string())
         ])),
         Tui::inset_xy(0, 1, Fill::wh(Bsp::s(
             Fixed::h(1, Bsp::e(
