@@ -1,5 +1,6 @@
 use crate::*;
-use super::*;
+use super::{*, piano_h::PianoHorizontalKeys};
+
 use KeyCode::Char;
 use std::fs::File;
 use symphonia::{
@@ -13,12 +14,36 @@ use symphonia::{
     },
     default::get_codecs,
 };
+
 pub struct SamplerTui {
     pub state:   Sampler,
     pub cursor:  (usize, usize),
     pub editing: Option<Arc<RwLock<Sample>>>,
     pub mode:    Option<SamplerMode>,
+    /// Size of actual notes area
+    pub size: Measure<Tui>,
 }
+
+render!(<Tui>|self: SamplerTui|{
+    let keys_width = 5;
+    let keys   = move||SamplerKeys(self);
+    let fg     = TuiTheme::g(200);
+    let bg     = TuiTheme::g(50);
+    let border = Fill::wh(Outer(Style::default().fg(fg).bg(bg)));
+    let with_border = |x|lay!([border, Tui::inset_xy(1, 1, &x)]);
+    with_border(Fill::wh(Bsp::s(
+        "kyp",
+        Bsp::e(
+            Fixed::w(keys_width, keys()),
+            Fill::wh(lay!([&self.size, Fill::wh("nymka")])),
+        ),
+    )))
+});
+
+struct SamplerKeys<'a>(&'a SamplerTui);
+render!(<Tui>|self: SamplerKeys<'a>|render(|to|Ok(render_keys_v(to, self))));
+has_color!(|self: SamplerKeys<'a>|ItemColor::default());
+
 pub enum SamplerMode {
     // Load sample from path
     Import(usize, FileBrowser),
@@ -33,6 +58,7 @@ from_jack!(|jack|SamplerTui{
         cursor:  (0, 0),
         editing: None,
         mode:    None,
+        size:    Measure::new(),
         state: Sampler {
             jack:        jack.clone(),
             name:        "Sampler".into(),
@@ -64,16 +90,10 @@ input_to_command!(SamplerCommand:<Tui>|state:SamplerTui,input|match state.mode {
     _ => match input.event() {
         // load sample
         key_pat!(Char('l')) => Self::Import(FileBrowserCommand::Begin),
+        key_pat!(KeyCode::Up) => { todo!() },
+        key_pat!(KeyCode::Down) => { todo!() },
         _ => return None
     }
-        //key_pat!(KeyCode::Up) => state.cursor.0 = if state.cursor.0 == 0 {
-            //mapped.len() + unmapped.len() - 1
-        //} else {
-            //state.cursor.0 - 1
-        //},
-        //key_pat!(KeyCode::Down) => {
-            //state.cursor.0 = (state.cursor.0 + 1) % (mapped.len() + unmapped.len());
-        //},
         //key_pat!(KeyCode::Char('p')) => if let Some(sample) = self.sample() {
             //voices.write().unwrap().push(Sample::play(sample, 0, &100.into()));
         //},
@@ -132,37 +152,6 @@ audio!(|self: SamplerTui, _client, scope|{
     self.state.write_output_buffer(scope);
     Control::Continue
 });
-
-render!(<Tui>|self: SamplerTui|Tui::min_y(10, Fill::wh(lay!([
-
-    Fill::wh(render(|to|{ // border
-        let [x, y, w, h] = to.area();
-        let green = Some(Style::default().fg(Color::Green));
-        to.blit(&"🭚", x, y, green);
-        to.blit(&"🭥", x + w.saturating_sub(1), y, green);
-        to.blit(&"🬿", x, y + h.saturating_sub(1), green);
-        to.blit(&"🭊", x + w.saturating_sub(1), y + h.saturating_sub(1), green);
-        Ok(())
-    })),
-
-    col!(|add|{
-        add(&Tui::push_x(2, row!([
-            Tui::bold(true, "Sampler"), "|Voices: ",
-            &format!("{}", self.state.voices.read().unwrap().len()),
-        ])))?;
-        if let Some(SamplerMode::Import(_, browser)) = self.mode.as_ref() {
-            add(&browser)
-        } else {
-            add(&row!([
-                "  ",
-                col!(note in 35..=42 => {
-                    &format!("{note:>3} ---------------- +0.0dB")
-                }),
-            ]))
-        }
-    }),
-
-]))));
 
 pub struct AddSampleModal {
     exited:  bool,

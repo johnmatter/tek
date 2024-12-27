@@ -2,6 +2,7 @@
 #[allow(unused_imports)] use clap::{self, Parser};
 #[allow(unused_imports)] use tek::{*, jack::*};
 
+#[allow(unused)]
 fn connect_from (jack: &JackClient, input: &Port<MidiIn>, ports: &[String]) -> Usually<()> {
     for port in ports.iter() {
         if let Some(port) = jack.port_by_name(port).as_ref() {
@@ -13,6 +14,7 @@ fn connect_from (jack: &JackClient, input: &Port<MidiIn>, ports: &[String]) -> U
     Ok(())
 }
 
+#[allow(unused)]
 fn connect_to (jack: &JackClient, output: &Port<MidiOut>, ports: &[String]) -> Usually<()> {
     for port in ports.iter() {
         if let Some(port) = jack.port_by_name(port).as_ref() {
@@ -22,9 +24,4 @@ fn connect_to (jack: &JackClient, output: &Port<MidiOut>, ports: &[String]) -> U
         }
     }
     Ok(())
-}
-
-#[test] fn verify_sequencer_cli () {
-    use clap::CommandFactory;
-    SequencerCli::command().debug_assert();
 }

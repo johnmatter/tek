@@ -42,3 +42,8 @@ impl SequencerCli {
         Ok(())
     }
 }
+
+#[test] fn verify_sequencer_cli () {
+    use clap::CommandFactory;
+    SequencerCli::command().debug_assert();
+}

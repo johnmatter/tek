@@ -41,3 +41,8 @@ impl GrooveboxCli {
         Ok(())
     }
 }
+
+#[test] fn verify_groovebox_cli () {
+    use clap::CommandFactory;
+    GrooveboxCli::command().debug_assert();
+}

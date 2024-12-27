@@ -1,9 +1,15 @@
 use crate::*;
 use super::*;
 
-mod piano_h_cursor; use self::piano_h_cursor::*;
-mod piano_h_keys;   use self::piano_h_keys::*;
+mod piano_h_cursor;
+use self::piano_h_cursor::*;
+
+mod piano_h_keys;
+pub(crate) use self::piano_h_keys::*;
+pub use self::piano_h_keys::render_keys_v;
+
 mod piano_h_notes;  use self::piano_h_notes::*;
+
 mod piano_h_time;   use self::piano_h_time::*;
 
 pub(crate) fn note_y_iter (note_lo: usize, note_hi: usize, y0: u16) -> impl Iterator<Item=(usize, u16, usize)> {
@@ -46,11 +52,11 @@ impl PianoHorizontal {
 }
 
 render!(<Tui>|self: PianoHorizontal|{
+    let keys_width = 5;
     let keys     = move||PianoHorizontalKeys(self);
     let timeline = move||PianoHorizontalTimeline(self);
     let notes    = move||PianoHorizontalNotes(self);
     let cursor   = move||PianoHorizontalCursor(self);
-    let keys_width = 5;
     let border = Fill::wh(Outer(Style::default().fg(self.color.dark.rgb).bg(self.color.darkest.rgb)));
     let with_border = |x|lay!([border, Tui::inset_xy(1, 1, &x)]);
     with_border(Fill::wh(Bsp::s(

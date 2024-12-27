@@ -2,11 +2,14 @@ use crate::*;
 use super::note_y_iter;
 
 pub struct PianoHorizontalKeys<'a>(pub(crate) &'a PianoHorizontal);
-render!(<Tui>|self: PianoHorizontalKeys<'a>|render(|to|Ok({
-    let color       = self.0.color;
-    let note_lo     = self.0.note_lo().get();
-    let note_hi     = self.0.note_hi();
-    let note_point  = self.0.note_point();
+render!(<Tui>|self: PianoHorizontalKeys<'a>|render(|to|Ok(render_keys_v(to, self))));
+has_color!(|self: PianoHorizontalKeys<'a>|self.0.color);
+
+pub fn render_keys_v <E: Engine, T: HasColor + MidiRange> (to: &mut E::Output, state: &T) {
+    let color       = state.color();
+    let note_lo     = state.note_lo().get();
+    let note_hi     = state.note_hi();
+    let note_point  = state.note_point();
     let [x, y0, w, h] = to.area().xywh();
     let key_style   = Some(Style::default().fg(Color::Rgb(192, 192, 192)).bg(Color::Rgb(0, 0, 0)));
     let off_style   = Some(Style::default().fg(TuiTheme::g(160)));
@@ -22,17 +25,7 @@ render!(<Tui>|self: PianoHorizontalKeys<'a>|render(|to|Ok({
             to.blit(&to_note_name(note), x, screen_y, off_style)
         };
     }
-    //let debug = false;
-    //if debug {
-        //to.blit(&format!("XYU"),               x, y0,   None);
-        //to.blit(&format!("x={x}"),             x, y0+1, None);
-        //to.blit(&format!("y0={y0}"),           x, y0+2, None);
-        //to.blit(&format!("w={w}"),             x, y0+3, None);
-        //to.blit(&format!("h={h}"),             x, y0+4, None);
-        //to.blit(&format!("note_lo={note_lo}"), x, y0+5, None);
-        //to.blit(&format!("note_hi={note_hi}"), x, y0+6, None);
-    //}
-})));
+}
 
 fn to_key (note: usize) -> &'static str {
     match note % 12 {
