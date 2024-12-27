@@ -9,7 +9,7 @@ use std::fmt::{Display, Debug};
 
 pub(crate) mod align;        
 pub(crate) mod bsp;          
-pub(crate) mod cond;         
+pub(crate) mod cond;         pub(crate) use cond::*;
 pub(crate) mod fill;         
 pub(crate) mod fixed;        pub(crate) use fixed::*;
 pub(crate) mod inset_outset; pub(crate) use inset_outset::*;

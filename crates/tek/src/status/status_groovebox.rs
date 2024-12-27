@@ -6,7 +6,6 @@ pub struct GrooveboxStatus {
     pub(crate) width:   usize,
     pub(crate) cpu:     Option<String>,
     pub(crate) size:    String,
-    pub(crate) res:     String,
     pub(crate) playing: bool,
 }
 from!(|state:&GrooveboxTui|GrooveboxStatus = {
@@ -19,7 +18,6 @@ from!(|state:&GrooveboxTui|GrooveboxStatus = {
         playing: state.sequencer.clock.is_rolling(),
         cpu:     state.sequencer.perf.percentage().map(|cpu|format!("│{cpu:.01}%")),
         size:    format!("{}x{}│", width, state.size.h()),
-        res:     format!("│{}s│{:.1}kHz│{:.1}ms│", samples, rate / 1000., buffer * 1000.),
     }
 });
 render!(<Tui>|self: GrooveboxStatus|Fixed::h(2, lay!([
@@ -47,6 +45,6 @@ impl GrooveboxStatus {
         ]))
     }
     fn stats (&self) -> impl Render<Tui> + use<'_> {
-        row!([&self.cpu, &self.res, &self.size])
+        row!([&self.cpu, &self.size])
     }
 }

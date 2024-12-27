@@ -7,15 +7,17 @@ use PhrasePoolCommand::*;
 /// Root view for standalone `tek_sequencer`.
 pub struct SequencerTui {
     _jack: Arc<RwLock<JackClient>>,
-    pub clock:    ClockModel,
-    pub phrases:  PoolModel,
-    pub player:   MidiPlayer,
-    pub editor:   MidiEditorModel,
-    pub size:     Measure<Tui>,
-    pub status:   bool,
-    pub note_buf: Vec<u8>,
-    pub midi_buf: Vec<Vec<Vec<u8>>>,
-    pub perf:     PerfModel,
+    pub transport: bool, 
+    pub selectors: bool, 
+    pub clock:     ClockModel,
+    pub phrases:   PoolModel,
+    pub player:    MidiPlayer,
+    pub editor:    MidiEditorModel,
+    pub size:      Measure<Tui>,
+    pub status:    bool,
+    pub note_buf:  Vec<u8>,
+    pub midi_buf:  Vec<Vec<Vec<u8>>>,
+    pub perf:      PerfModel,
 }
 from_jack!(|jack|SequencerTui {
     let clock = ClockModel::from(jack);
@@ -25,6 +27,8 @@ from_jack!(|jack|SequencerTui {
     )));
     Self {
         _jack:     jack.clone(),
+        transport: true,
+        selectors: true,
         phrases:   PoolModel::from(&phrase),
         editor:    MidiEditorModel::from(&phrase),
         player:    MidiPlayer::from((&clock, &phrase)),
@@ -40,7 +44,7 @@ render!(<Tui>|self: SequencerTui|{
     let w            = self.size.w();
     let phrase_w     = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
     let pool_w       = if self.phrases.visible { phrase_w } else { 0 };
-    let pool         = Fill::h(Align::e(PoolView(&self.phrases)));
+    let pool         = Tui::pull_y(1, Fill::h(Align::e(PoolView(&self.phrases))));
     let with_pool    = move|x|Tui::split_w(false, pool_w, pool, x);
     let status       = SequencerStatus::from(self);
     let with_status  = |x|Tui::split_n(false, if self.status { 2 } else { 0 }, status, x);
@@ -50,13 +54,14 @@ render!(<Tui>|self: SequencerTui|{
     let color        = self.player.play_phrase().as_ref().map(|(_,p)|
                            p.as_ref().map(|p|p.read().unwrap().color)
                        ).flatten().clone();
-    let play         = Fixed::wh(5, 2, PlayPause(self.clock.is_rolling()));
-    let transport    = Fixed::h(2, TransportView::from((self, color, true)));
-    let toolbar      = row!([play, transport]);
+    let toolbar      = row!([
+        Fixed::wh(5, 2, PlayPause(self.clock.is_rolling())),
+        Fixed::h(2, TransportView::from((self, color, true))),
+    ]).when(self.transport);
     let play_queue   = row!([
         PhraseSelector::play_phrase(&self.player),
         PhraseSelector::next_phrase(&self.player),
-    ]);
+    ]).when(self.selectors);;
     Tui::min_y(15, with_size(with_status(col!([ toolbar, play_queue, editor, ]))))
 });
 audio!(|self:SequencerTui, client, scope|{

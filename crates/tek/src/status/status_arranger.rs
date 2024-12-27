@@ -6,7 +6,6 @@ pub struct ArrangerStatus {
     pub(crate) width:   usize,
     pub(crate) cpu:     Option<String>,
     pub(crate) size:    String,
-    pub(crate) res:     String,
     pub(crate) playing: bool,
 }
 from!(|state:&ArrangerTui|ArrangerStatus = {
@@ -19,7 +18,6 @@ from!(|state:&ArrangerTui|ArrangerStatus = {
         playing: state.clock.is_rolling(),
         cpu:  state.perf.percentage().map(|cpu|format!("│{cpu:.01}%")),
         size: format!("{}x{}│", width, state.size.h()),
-        res:  format!("│{}s│{:.1}kHz│{:.1}ms│", samples, rate / 1000., buffer * 1000.),
     }
 });
 render!(<Tui>|self: ArrangerStatus|Fixed::h(2, lay!([
@@ -49,6 +47,6 @@ impl ArrangerStatus {
         ]))
     }
     fn stats (&self) -> impl Render<Tui> + use<'_> {
-        row!([&self.cpu, &self.res, &self.size])
+        row!([&self.cpu, &self.size])
     }
 }
