@@ -3,6 +3,7 @@ use super::*;
 use KeyCode::{Char, Delete, Tab, Up, Down, Left, Right};
 
 pub struct GrooveboxTui {
+    pub size:      Measure<Tui>,
     pub sequencer: SequencerTui,
     pub sampler:   SamplerTui,
     pub split:     u16,
@@ -24,6 +25,7 @@ from_jack!(|jack|GrooveboxTui {
         sampler: SamplerTui::try_from(jack)?,
         split:   16,
         focus:   GrooveboxFocus::Sequencer,
+        size:    Measure::new(),
     }
 });
 
@@ -34,13 +36,16 @@ pub enum GrooveboxFocus {
 
 audio!(|self:GrooveboxTui,_client,_process|Control::Continue);
 
-render!(<Tui>|self:GrooveboxTui|Bsp::n(
-    Fixed::h(2, SequencerStatus::from(&self.sequencer)),
-    Fill::h(Bsp::s(
-        Tui::min_y(30, &self.sequencer),
-        Fill::h(&self.sampler),
-    )),
-));
+render!(<Tui>|self:GrooveboxTui|Fill::wh(Bsp::n(
+    Fixed::h(2, GrooveboxStatus::from(self)),
+    Fill::h(lay!([
+        Fill::h(&self.size),
+        Fill::h(Bsp::s(
+            Tui::min_y(20, &self.sequencer),
+            Tui::min_y(20, &self.sampler),
+        ))
+    ])),
+)));
 
 pub enum GrooveboxCommand {
     Sequencer(SequencerCommand),

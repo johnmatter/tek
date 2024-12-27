@@ -24,6 +24,7 @@ pub struct SamplerTui {
     pub size:    Measure<Tui>,
     /// Lowest note displayed
     pub note_lo: AtomicUsize,
+    color: ItemColor
 }
 
 render!(<Tui>|self: SamplerTui|{
@@ -32,28 +33,18 @@ render!(<Tui>|self: SamplerTui|{
     let fg     = TuiTheme::g(200);
     let bg     = TuiTheme::g(50);
     let border = Fill::wh(Outer(Style::default().fg(fg).bg(bg)));
-    let with_border = |x|lay!([border, Tui::inset_xy(1, 1, &x)]);
-    with_border(Fill::wh(Bsp::s(
-        "kyp",
+    let with_border = |x|lay!([
+        border,
+        Tui::inset_xy(1, 1, Fill::wh(&x))
+    ]);
+    Tui::bg(bg, Fill::wh(with_border(Bsp::s(
+        "Sampler",
         Bsp::e(
             Fixed::w(keys_width, keys()),
-            Fill::wh(lay!([&self.size, Fill::wh("nymka")])),
+            Fill::wh(lay!([&self.size, Fill::wh("Sample")])),
         ),
-    )))
+    ))))
 });
-
-struct SamplerKeys<'a>(&'a SamplerTui);
-has_color!(|self: SamplerKeys<'a>|ItemColor::default());
-render!(<Tui>|self: SamplerKeys<'a>|render(|to|Ok(render_keys_v::<Tui, Self>(to, self))));
-impl<'a> NoteRange for SamplerKeys<'a> {
-    fn note_lo   (&self) -> &AtomicUsize { &self.0.note_lo }
-    fn note_axis (&self) -> &AtomicUsize { &self.0.size.y  }
-}
-
-pub enum SamplerMode {
-    // Load sample from path
-    Import(usize, FileBrowser),
-}
 from_jack!(|jack|SamplerTui{
     let midi_in = jack.read().unwrap().client().register_port("in", MidiIn::default())?;
     let audio_outs = vec![
@@ -66,6 +57,7 @@ from_jack!(|jack|SamplerTui{
         mode:    None,
         size:    Measure::new(),
         note_lo: 36.into(),
+        color:   ItemColor::default(),
         state: Sampler {
             jack:        jack.clone(),
             name:        "Sampler".into(),
@@ -79,6 +71,25 @@ from_jack!(|jack|SamplerTui{
         },
     }
 });
+
+struct SamplerKeys<'a>(&'a SamplerTui);
+has_color!(|self: SamplerKeys<'a>|self.0.color);
+render!(<Tui>|self: SamplerKeys<'a>|render(|to|Ok(render_keys_v(to, self))));
+impl<'a> NoteRange for SamplerKeys<'a> {
+    fn note_lo (&self) -> &AtomicUsize { &self.0.note_lo }
+    fn note_axis (&self) -> &AtomicUsize { &self.0.size.y  }
+}
+impl<'a> NotePoint for SamplerKeys<'a> {
+    fn note_len (&self) -> usize {0/*TODO*/}
+    fn set_note_len (&self, x: usize) {}
+    fn note_point (&self) -> usize {0/*TODO*/}
+    fn set_note_point (&self, x: usize) {}
+}
+
+pub enum SamplerMode {
+    // Load sample from path
+    Import(usize, FileBrowser),
+}
 handle!(<Tui>|self:SamplerTui,input|SamplerCommand::execute_with_state(self, input));
 pub enum SamplerCommand {
     Import(FileBrowserCommand),
