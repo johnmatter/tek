@@ -4,7 +4,7 @@ pub(crate) mod midi_in;     pub(crate) use midi_in::*;
 pub(crate) mod midi_launch; pub(crate) use midi_launch::*;
 pub(crate) mod midi_note;   pub(crate) use midi_note::*;
 pub(crate) mod midi_out;    pub(crate) use midi_out::*;
-pub(crate) mod midi_phrase; pub(crate) use midi_phrase::*;
+pub(crate) mod midi_clip;   pub(crate) use midi_clip::*;
 pub(crate) mod midi_play;   pub(crate) use midi_play::*;
 pub(crate) mod midi_pool;   pub(crate) use midi_pool::*;
 pub(crate) mod midi_rec;    pub(crate) use midi_rec::*;
