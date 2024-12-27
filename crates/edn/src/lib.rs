@@ -1,26 +1,9 @@
-use tek::{*, jack::*, plugin::*, audio::*};
+#[allow(unused_imports)] use tek::{*, jack::*, plugin::*, audio::*};
 use std::sync::{Arc, RwLock};
 use std::collections::BTreeMap;
 
 pub use clojure_reader::edn::Edn;
 //pub use clojure_reader::{edn::{read, Edn}, error::Error as EdnError};
-
-pub trait FromEdn<C>: Sized {
-    const ID: &'static str;
-    fn from_edn (context: C, expr: &[Edn<'_>]) -> Usually<Self>;
-}
-
-/// Implements the [FromEdn] trait.
-#[macro_export] macro_rules! from_edn {
-    (|$context:pat = $Context:ty, $id:expr, $args:ident| -> $T:ty $body:block) => {
-        impl FromEdn<$Context> for $T {
-            const ID: &'static str = $id;
-            fn from_edn <'e> ($context: $Context, $args: &[Edn<'e>]) -> Usually<Self> {
-                $body
-            }
-        }
-    }
-}
 
 /// EDN parsing helper.
 #[macro_export] macro_rules! edn {
@@ -34,7 +17,24 @@ pub trait FromEdn<C>: Sized {
     };
 }
 
-from_edn!(|jack = &Arc<RwLock<JackClient>>, "sampler", args| -> crate::Sampler {
+pub trait FromEdn<C>: Sized {
+    const ID: &'static str;
+    fn from_edn (context: C, expr: &[Edn<'_>]) -> Usually<Self>;
+}
+
+/// Implements the [FromEdn] trait.
+#[macro_export] macro_rules! from_edn {
+    ($id:expr => |$context:tt:$Context:ty, $args:ident| -> $T:ty $body:block) => {
+        impl FromEdn<$Context> for $T {
+            const ID: &'static str = $id;
+            fn from_edn <'e> ($context: $Context, $args: &[Edn<'e>]) -> Usually<Self> {
+                $body
+            }
+        }
+    }
+}
+
+from_edn!("sampler" => |jack: &Arc<RwLock<JackClient>>, args| -> crate::Sampler {
     let mut name = String::new();
     let mut dir  = String::new();
     let mut samples = BTreeMap::new();
@@ -76,7 +76,7 @@ from_edn!(|jack = &Arc<RwLock<JackClient>>, "sampler", args| -> crate::Sampler {
 
 type MidiSample = (Option<u7>, Arc<RwLock<crate::Sample>>);
 
-from_edn!(|(jack, dir) = (&Arc<RwLock<JackClient>>, &str), "sample", args| -> MidiSample {
+from_edn!("sample" => |(_jack, dir): (&Arc<RwLock<JackClient>>, &str), args| -> MidiSample {
     let mut name = String::new();
     let mut file = String::new();
     let mut midi = None;
@@ -108,80 +108,77 @@ from_edn!(|(jack, dir) = (&Arc<RwLock<JackClient>>, &str), "sample", args| -> Mi
     }))))
 });
 
-impl LV2Plugin {
-    pub fn from_edn <'e> (jack: &Arc<RwLock<JackClient>>, args: &[Edn<'e>]) -> Usually<Plugin> {
-        let mut name = String::new();
-        let mut path = String::new();
-        edn!(edn in args {
-            Edn::Map(map) => {
-                if let Some(Edn::Str(n)) = map.get(&Edn::Key(":name")) {
-                    name = String::from(*n);
-                }
-                if let Some(Edn::Str(p)) = map.get(&Edn::Key(":path")) {
-                    path = String::from(*p);
-                }
-            },
-            _ => panic!("unexpected in lv2 '{name}'"),
-        });
-        Plugin::new_lv2(jack, &name, &path)
-    }
-}
+from_edn!("plugin/lv2" => |jack: &Arc<RwLock<JackClient>>, args| -> Plugin {
+    let mut name = String::new();
+    let mut path = String::new();
+    edn!(edn in args {
+        Edn::Map(map) => {
+            if let Some(Edn::Str(n)) = map.get(&Edn::Key(":name")) {
+                name = String::from(*n);
+            }
+            if let Some(Edn::Str(p)) = map.get(&Edn::Key(":path")) {
+                path = String::from(*p);
+            }
+        },
+        _ => panic!("unexpected in lv2 '{name}'"),
+    });
+    Plugin::new_lv2(jack, &name, &path)
+});
 
-impl MixerTrack {
-    const SYM_NAME:    &'static str = ":name";
-    const SYM_GAIN:    &'static str = ":gain";
-    const SYM_SAMPLER: &'static str = "sampler";
-    const SYM_LV2:     &'static str = "lv2";
-    pub fn from_edn <'a, 'e> (jack: &Arc<RwLock<JackClient>>, args: &[Edn<'e>]) -> Usually<Self> {
-        let mut _gain = 0.0f64;
-        let mut track = MixerTrack {
-            name:       String::new(),
-            audio_ins:  vec![],
-            audio_outs: vec![],
-            devices:    vec![],
-        };
-        edn!(edn in args {
-            Edn::Map(map) => {
-                if let Some(Edn::Str(n)) = map.get(&Edn::Key(Self::SYM_NAME)) {
-                    track.name = n.to_string();
-                }
-                if let Some(Edn::Double(g)) = map.get(&Edn::Key(Self::SYM_GAIN)) {
-                    _gain = f64::from(*g);
-                }
+const SYM_NAME:    &'static str = ":name";
+const SYM_GAIN:    &'static str = ":gain";
+const SYM_SAMPLER: &'static str = "sampler";
+const SYM_LV2:     &'static str = "lv2";
+
+from_edn!("mixer/track" => |jack: &Arc<RwLock<JackClient>>, args| -> MixerTrack {
+    let mut _gain = 0.0f64;
+    let mut track = MixerTrack {
+        name:       String::new(),
+        audio_ins:  vec![],
+        audio_outs: vec![],
+        devices:    vec![],
+    };
+    edn!(edn in args {
+        Edn::Map(map) => {
+            if let Some(Edn::Str(n)) = map.get(&Edn::Key(SYM_NAME)) {
+                track.name = n.to_string();
+            }
+            if let Some(Edn::Double(g)) = map.get(&Edn::Key(SYM_GAIN)) {
+                _gain = f64::from(*g);
+            }
+        },
+        Edn::List(args) => match args.get(0) {
+            // Add a sampler device to the track
+            Some(Edn::Symbol(SYM_SAMPLER)) => {
+                track.devices.push(
+                    Box::new(Sampler::from_edn(jack, &args[1..])?) as Box<dyn MixerTrackDevice>
+                );
+                panic!(
+                    "unsupported in track {}: {:?}; tek_mixer not compiled with feature \"sampler\"",
+                    &track.name,
+                    args.get(0).unwrap()
+                )
             },
-            Edn::List(args) => match args.get(0) {
-                // Add a sampler device to the track
-                Some(Edn::Symbol(Self::SYM_SAMPLER)) => {
-                    track.devices.push(
-                        Box::new(Sampler::from_edn(jack, &args[1..])?) as Box<dyn MixerTrackDevice>
-                    );
-                    panic!(
-                        "unsupported in track {}: {:?}; tek_mixer not compiled with feature \"sampler\"",
-                        &track.name,
-                        args.get(0).unwrap()
-                    )
-                },
-                // Add a LV2 plugin to the track.
-                Some(Edn::Symbol(Self::SYM_LV2)) => {
-                    track.devices.push(
-                        Box::new(LV2Plugin::from_edn(jack, &args[1..])?) as Box<dyn MixerTrackDevice>
-                    );
-                    panic!(
-                        "unsupported in track {}: {:?}; tek_mixer not compiled with feature \"plugin\"",
-                        &track.name,
-                        args.get(0).unwrap()
-                    )
-                },
-                None =>
-                    panic!("empty list track {}", &track.name),
-                _ =>
-                    panic!("unexpected in track {}: {:?}", &track.name, args.get(0).unwrap())
+            // Add a LV2 plugin to the track.
+            Some(Edn::Symbol(SYM_LV2)) => {
+                track.devices.push(
+                    Box::new(Plugin::from_edn(jack, &args[1..])?) as Box<dyn MixerTrackDevice>
+                );
+                panic!(
+                    "unsupported in track {}: {:?}; tek_mixer not compiled with feature \"plugin\"",
+                    &track.name,
+                    args.get(0).unwrap()
+                )
             },
-            _ => {}
-        });
-        Ok(track)
-    }
-}
+            None =>
+                panic!("empty list track {}", &track.name),
+            _ =>
+                panic!("unexpected in track {}: {:?}", &track.name, args.get(0).unwrap())
+        },
+        _ => {}
+    });
+    Ok(track)
+});
 
 //impl ArrangerScene {
 

@@ -26,13 +26,13 @@ impl ArrangerTui {
 }
 #[derive(Debug)] pub struct ArrangerTrack {
     /// Name of track
-    pub(crate) name:    Arc<RwLock<String>>,
+    pub name:   Arc<RwLock<String>>,
     /// Preferred width of track column
-    pub(crate) width:   usize,
+    pub width:  usize,
     /// Identifying color of track
-    pub(crate) color:   ItemPalette,
+    pub color:  ItemPalette,
     /// MIDI player state
-    pub(crate) player:  MidiPlayer,
+    pub player: MidiPlayer,
 }
 has_clock!(|self:ArrangerTrack|self.player.clock());
 has_player!(|self:ArrangerTrack|self.player);

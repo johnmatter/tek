@@ -1,9 +1,9 @@
 #![allow(unused)]
 #![allow(clippy::unit_arg)]
 
-pub mod core;  pub use self::core::*;
+pub mod core; pub use self::core::*;
 
-pub mod time;  pub(crate) use self::time::*;
+pub mod time; pub(crate) use self::time::*;
 
 pub mod space; pub(crate) use self::space::*;
 
@@ -41,7 +41,7 @@ pub(crate) use crossterm::terminal::{EnterAlternateScreen, LeaveAlternateScreen,
 pub(crate) use crossterm::event::{KeyCode, KeyModifiers, KeyEvent, KeyEventKind, KeyEventState};
 
 pub use ::ratatui; pub(crate) use ratatui::{
-    prelude::{Style, Color, Buffer},
+    prelude::{Style, Buffer},
     style::{Stylize, Modifier},
     backend::{Backend, CrosstermBackend, ClearType}
 };

@@ -7,15 +7,15 @@ use PhrasePoolCommand::*;
 /// Root view for standalone `tek_sequencer`.
 pub struct SequencerTui {
     _jack: Arc<RwLock<JackClient>>,
-    pub(crate) clock:     ClockModel,
-    pub(crate) phrases:   PoolModel,
-    pub(crate) player:    MidiPlayer,
-    pub(crate) editor:    MidiEditorModel,
-    pub(crate) size:      Measure<Tui>,
-    pub(crate) status:    bool,
-    pub(crate) note_buf:  Vec<u8>,
-    pub(crate) midi_buf:  Vec<Vec<Vec<u8>>>,
-    pub(crate) perf:      PerfModel,
+    pub clock:    ClockModel,
+    pub phrases:  PoolModel,
+    pub player:   MidiPlayer,
+    pub editor:   MidiEditorModel,
+    pub size:     Measure<Tui>,
+    pub status:   bool,
+    pub note_buf: Vec<u8>,
+    pub midi_buf: Vec<Vec<Vec<u8>>>,
+    pub perf:     PerfModel,
 }
 from_jack!(|jack|SequencerTui {
     let clock = ClockModel::from(jack);

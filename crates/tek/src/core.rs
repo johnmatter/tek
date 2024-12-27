@@ -1,6 +1,9 @@
 pub(crate) use std::error::Error;
 
-pub(crate) mod color;   pub(crate) use color::*;
+pub(crate) mod color;
+pub(crate) use color::*;
+pub use color::*;
+
 pub(crate) mod command; pub(crate) use command::*;
 pub(crate) mod engine;  pub(crate) use engine::*;
 pub(crate) mod focus;   pub(crate) use focus::*;
