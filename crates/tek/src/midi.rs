@@ -11,6 +11,8 @@ pub(crate) mod midi_range;  pub(crate) use midi_range::*;
 pub(crate) mod midi_point;  pub(crate) use midi_point::*;
 pub(crate) mod midi_view;   pub(crate) use midi_view::*;
 
+pub(crate) mod midi_editor; pub(crate) use midi_editor::*;
+
 /// Trait for thing that may receive MIDI.
 pub trait HasMidiIns {
     fn midi_ins (&self) -> &Vec<Port<MidiIn>>;

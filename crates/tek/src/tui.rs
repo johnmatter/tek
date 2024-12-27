@@ -14,13 +14,8 @@ mod tui_border; pub(crate) use self::tui_border::*;
 
 ///////////////////////////////////////////////////////
 
-////////////////////////////////////////////////////////
-
-pub mod pool;          pub(crate) use self::pool::*;
-pub mod phrase_editor; pub(crate) use self::phrase_editor::*;
-pub mod status;        pub(crate) use self::status::*;
-pub mod file_browser;  pub(crate) use self::file_browser::*;
-pub mod piano_h;       pub(crate) use self::piano_h::*; 
+pub mod file_browser; pub(crate) use self::file_browser::*;
+pub mod piano_h;      pub(crate) use self::piano_h::*; 
 
 ////////////////////////////////////////////////////////
 
