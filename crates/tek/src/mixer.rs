@@ -1,14 +1,30 @@
 use crate::*;
 
-pub struct Mixer<E: Engine> {
+#[derive(Debug)]
+pub struct Mixer {
     /// JACK client handle (needs to not be dropped for standalone mode to work).
     pub jack:            Arc<RwLock<JackClient>>,
     pub name:            String,
-    pub tracks:          Vec<Track<E>>,
+    pub tracks:          Vec<MixerTrack>,
     pub selected_track:  usize,
     pub selected_column: usize,
 }
-impl<E: Engine> Mixer<E> {
+
+/// A mixer track.
+#[derive(Debug)]
+pub struct MixerTrack {
+    pub name:    String,
+    /// Inputs of 1st device
+    pub audio_ins: Vec<Port<AudioIn>>,
+    /// Outputs of last device
+    pub audio_outs: Vec<Port<AudioOut>>,
+    /// Device chain
+    pub devices: Vec<Box<dyn MixerTrackDevice>>,
+}
+
+audio!(|self: Mixer, _client, _scope|Control::Continue);
+
+impl Mixer {
     pub fn new (jack: &Arc<RwLock<JackClient>>, name: &str) -> Usually<Self> {
         Ok(Self {
             jack: jack.clone(),
@@ -19,57 +35,42 @@ impl<E: Engine> Mixer<E> {
         })
     }
     pub fn track_add (&mut self, name: &str, channels: usize) -> Usually<&mut Self> {
-        let track = Track::new(name)?;
+        let track = MixerTrack::new(name)?;
         self.tracks.push(track);
         Ok(self)
     }
-    pub fn track (&self) -> Option<&Track<E>> {
+    pub fn track (&self) -> Option<&MixerTrack> {
         self.tracks.get(self.selected_track)
     }
 }
 
-//pub const ACTIONS: [(&'static str, &'static str);2] = [
-    //("+/-",     "Adjust"),
-    //("Ins/Del", "Add/remove track"),
-//];
-
-
-/// A sequencer track.
-#[derive(Debug)]
-pub struct Track<E: Engine> {
-    pub name:    String,
-    /// Inputs and outputs of 1st and last device
-    pub ports:   JackPorts,
-    /// Device chain
-    pub devices: Vec<JackDevice<E>>,
-    /// Device selector
-    pub device:  usize,
-}
-
-impl<E: Engine> Track<E> {
+impl MixerTrack {
     pub fn new (name: &str) -> Usually<Self> {
         Ok(Self {
-            name:    name.to_string(),
-            ports:   JackPorts::default(),
-            devices: vec![],
-            device:  0,
+            name:       name.to_string(),
+            audio_ins:  vec![],
+            audio_outs: vec![],
+            devices:    vec![],
+            //ports:   JackPorts::default(),
+            //devices: vec![],
+            //device:  0,
         })
     }
-    fn get_device_mut (&self, i: usize) -> Option<RwLockWriteGuard<Box<dyn AudioComponent<E>>>> {
-        self.devices.get(i).map(|d|d.state.write().unwrap())
-    }
-    pub fn device_mut (&self) -> Option<RwLockWriteGuard<Box<dyn AudioComponent<E>>>> {
-        self.get_device_mut(self.device)
-    }
-    /// Add a device to the end of the chain.
-    pub fn append_device (&mut self, device: JackDevice<E>) -> Usually<&mut JackDevice<E>> {
-        self.devices.push(device);
-        let index = self.devices.len() - 1;
-        Ok(&mut self.devices[index])
-    }
-    pub fn add_device (&mut self, device: JackDevice<E>) {
-        self.devices.push(device);
-    }
+    //fn get_device_mut (&self, i: usize) -> Option<RwLockWriteGuard<Box<dyn AudioComponent<E>>>> {
+        //self.devices.get(i).map(|d|d.state.write().unwrap())
+    //}
+    //pub fn device_mut (&self) -> Option<RwLockWriteGuard<Box<dyn AudioComponent<E>>>> {
+        //self.get_device_mut(self.device)
+    //}
+    ///// Add a device to the end of the chain.
+    //pub fn append_device (&mut self, device: JackDevice<E>) -> Usually<&mut JackDevice<E>> {
+        //self.devices.push(device);
+        //let index = self.devices.len() - 1;
+        //Ok(&mut self.devices[index])
+    //}
+    //pub fn add_device (&mut self, device: JackDevice<E>) {
+        //self.devices.push(device);
+    //}
     //pub fn connect_first_device (&self) -> Usually<()> {
         //if let (Some(port), Some(device)) = (&self.midi_out, self.devices.get(0)) {
             //device.client.as_client().connect_ports(&port, &device.midi_ins()?[0])?;
@@ -88,14 +89,14 @@ impl<E: Engine> Track<E> {
     //}
 }
 
-pub struct TrackView<'a, E: Engine> {
-    pub chain:     Option<&'a Track<E>>,
+pub struct TrackView<'a> {
+    pub chain:     Option<&'a MixerTrack>,
     pub direction: Direction,
     pub focused:   bool,
     pub entered:   bool,
 }
 
-impl<'a> Render<Tui> for TrackView<'a, Tui> {
+impl<'a> Render<Tui> for TrackView<'a> {
     fn min_size (&self, area: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
     }
@@ -129,40 +130,40 @@ impl<'a> Render<Tui> for TrackView<'a, Tui> {
     }
 }
 
-impl Content<Tui> for Mixer<Tui> {
-    fn content (&self) -> impl Render<Tui> {
-        Stack::right(|add| {
-            for channel in self.tracks.iter() {
-                add(channel)?;
-            }
-            Ok(())
-        })
-    }
-}
+//impl Content<Tui> for Mixer<Tui> {
+    //fn content (&self) -> impl Render<Tui> {
+        //Stack::right(|add| {
+            //for channel in self.tracks.iter() {
+                //add(channel)?;
+            //}
+            //Ok(())
+        //})
+    //}
+//}
 
-impl Content<Tui> for Track<Tui> {
-    fn content (&self) -> impl Render<Tui> {
-        TrackView {
-            chain:     Some(&self),
-            direction: tek_core::Direction::Right,
-            focused:   true,
-            entered:   true,
-            //pub channels:          u8,
-            //pub input_ports:       Vec<Port<AudioIn>>,
-            //pub pre_gain_meter:    f64,
-            //pub gain:              f64,
-            //pub insert_ports:      Vec<Port<AudioOut>>,
-            //pub return_ports:      Vec<Port<AudioIn>>,
-            //pub post_gain_meter:   f64,
-            //pub post_insert_meter: f64,
-            //pub level:             f64,
-            //pub pan:               f64,
-            //pub output_ports:      Vec<Port<AudioOut>>,
-            //pub post_fader_meter:  f64,
-            //pub route:             String,
-        }
-    }
-}
+//impl Content<Tui> for Track<Tui> {
+    //fn content (&self) -> impl Render<Tui> {
+        //TrackView {
+            //chain:     Some(&self),
+            //direction: tek_core::Direction::Right,
+            //focused:   true,
+            //entered:   true,
+            ////pub channels:          u8,
+            ////pub input_ports:       Vec<Port<AudioIn>>,
+            ////pub pre_gain_meter:    f64,
+            ////pub gain:              f64,
+            ////pub insert_ports:      Vec<Port<AudioOut>>,
+            ////pub return_ports:      Vec<Port<AudioIn>>,
+            ////pub post_gain_meter:   f64,
+            ////pub post_insert_meter: f64,
+            ////pub level:             f64,
+            ////pub pan:               f64,
+            ////pub output_ports:      Vec<Port<AudioOut>>,
+            ////pub post_fader_meter:  f64,
+            ////pub route:             String,
+        //}
+    //}
+//}
 
 handle!(<Tui>|self:Mixer,engine|{
     if let TuiEvent::Input(crossterm::event::Event::Key(event)) = engine.event() {
@@ -212,18 +213,18 @@ handle!(<Tui>|self:Mixer,engine|{
     Ok(None)
 });
 
-handle!(<Tui>|self:Track<Tui>,from|{
+handle!(<Tui>|self:MixerTrack,from|{
     match from.event() {
         //,    NONE, "chain_cursor_up",   "move cursor up", || {
-        key!(KeyCode::Up) => {
+        key_pat!(KeyCode::Up) => {
             Ok(Some(true))
         },
         // ,  NONE, "chain_cursor_down", "move cursor down", || {
-        key!(KeyCode::Down) => {
+        key_pat!(KeyCode::Down) => {
             Ok(Some(true))
         },
         // Left,  NONE, "chain_cursor_left", "move cursor left", || {
-        key!(KeyCode::Left) => {
+        key_pat!(KeyCode::Left) => {
             //if let Some(track) = app.arranger.track_mut() {
                 //track.device = track.device.saturating_sub(1);
                 //return Ok(true)
@@ -231,7 +232,7 @@ handle!(<Tui>|self:Track<Tui>,from|{
             Ok(Some(true))
         },
         // , NONE, "chain_cursor_right", "move cursor right", || {
-        key!(KeyCode::Right) => {
+        key_pat!(KeyCode::Right) => {
             //if let Some(track) = app.arranger.track_mut() {
                 //track.device = (track.device + 1).min(track.devices.len().saturating_sub(1));
                 //return Ok(true)
@@ -239,10 +240,24 @@ handle!(<Tui>|self:Track<Tui>,from|{
             Ok(Some(true))
         },
         // , NONE, "chain_mode_switch", "switch the display mode", || {
-        key!(KeyCode::Char('`')) => {
+        key_pat!(KeyCode::Char('`')) => {
             //app.chain_mode = !app.chain_mode;
             Ok(Some(true))
         },
         _ => Ok(None)
     }
 });
+
+pub enum MixerTrackCommand {}
+
+//impl MixerTrackDevice for LV2Plugin {}
+
+pub trait MixerTrackDevice: Debug + Send + Sync {
+    fn boxed (self) -> Box<dyn MixerTrackDevice> where Self: Sized + 'static {
+        Box::new(self)
+    }
+}
+
+impl MixerTrackDevice for Sampler {}
+
+impl MixerTrackDevice for Plugin {}

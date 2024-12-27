@@ -12,40 +12,15 @@ mod tui_style;
 mod tui_theme;  pub(crate) use self::tui_theme::*;
 mod tui_border; pub(crate) use self::tui_border::*;
 
-////////////////////////////////////////////////////////
-
-mod app_transport; #[allow(unused)] pub(crate) use self::app_transport::*;
-pub use self::app_transport::TransportTui;
-
-mod app_sequencer; #[allow(unused)] pub(crate) use self::app_sequencer::*;
-pub use self::app_sequencer::SequencerTui;
-
-mod app_sampler;   #[allow(unused)] pub(crate) use self::app_sampler::*;
-pub use self::app_sampler::SamplerTui;
-
-mod app_groovebox; #[allow(unused)] pub(crate) use self::app_groovebox::*;
-pub use self::app_groovebox::GrooveboxTui;
-
-mod app_arranger;  #[allow(unused)] pub(crate) use self::app_arranger::*;
-pub use self::app_arranger::ArrangerTui;
-
 ///////////////////////////////////////////////////////
 
-mod arranger_command; pub(crate) use self::arranger_command::*;
-mod arranger_scene;   pub(crate) use self::arranger_scene::*;
-mod arranger_select;  pub(crate) use self::arranger_select::*;
-mod arranger_track;   pub(crate) use self::arranger_track::*;
-mod arranger_mode;    pub(crate) use self::arranger_mode::*;
-mod arranger_v;       #[allow(unused)] pub(crate) use self::arranger_v::*;
-mod arranger_h;
-
 ////////////////////////////////////////////////////////
 
-mod pool;          pub(crate) use self::pool::*;
-mod phrase_editor; pub(crate) use self::phrase_editor::*;
-mod status;        pub(crate) use self::status::*;
-mod file_browser;  pub(crate) use self::file_browser::*;
-mod piano_h;       pub(crate) use self::piano_h::*;
+pub mod pool;          pub(crate) use self::pool::*;
+pub mod phrase_editor; pub(crate) use self::phrase_editor::*;
+pub mod status;        pub(crate) use self::status::*;
+pub mod file_browser;  pub(crate) use self::file_browser::*;
+pub mod piano_h;       pub(crate) use self::piano_h::*; 
 
 ////////////////////////////////////////////////////////
 

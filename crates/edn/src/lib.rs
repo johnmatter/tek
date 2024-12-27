@@ -1,4 +1,4 @@
-#[allow(unused_imports)] use tek::{*, jack::*, plugin::*, audio::*};
+#[allow(unused_imports)] use tek::{*, jack::*, plugin::*};
 use std::sync::{Arc, RwLock};
 use std::collections::BTreeMap;
 

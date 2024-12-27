@@ -1,9 +1,6 @@
 include!("./lib.rs");
-use tek::tui::ArrangerTui;
-
-pub fn main () -> Usually<()> {
-    ArrangerCli::parse().run()
-}
+use tek::ArrangerTui;
+pub fn main () -> Usually<()> { ArrangerCli::parse().run() }
 
 /// Launches an interactive MIDI arranger.
 #[derive(Debug, Parser)]
