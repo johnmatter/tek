@@ -1,16 +1,27 @@
+use crate::*;
+
 pub use ::jack as libjack;
-pub(crate) mod activate;   #[allow(unused)] pub(crate) use self::activate::*;
-pub(crate) mod audio;      pub(crate) use self::audio::*;
-pub(crate) mod client;     pub(crate) use self::client::*;
-pub(crate) mod jack_event; pub(crate) use self::jack_event::*;
-pub(crate) mod ports;      pub(crate) use self::ports::*;
-pub(crate) use ::jack::{
+pub use ::jack::{
     contrib::ClosureProcessHandler, NotificationHandler,
     Client, AsyncClient, ClientOptions, ClientStatus,
     ProcessScope, Control, CycleTimes, Frames,
     Port, PortId, PortSpec, Unowned, MidiIn, MidiOut, AudioIn, AudioOut,
     Transport, TransportState, MidiIter, MidiWriter, RawMidi,
 };
+
+pub mod activate;
+pub(crate) use self::activate::*;
+pub use self::activate::JackActivate;
+
+pub mod client;
+pub(crate) use self::client::*;
+pub use self::client::JackClient;
+
+pub mod jack_event;
+pub(crate) use self::jack_event::*;
+
+pub mod ports;
+pub(crate) use self::ports::*;
 
 /// Implement [TryFrom<&Arc<RwLock<JackClient>>>]: create app state from wrapped JACK handle.
 #[macro_export] macro_rules! from_jack {
@@ -22,6 +33,83 @@ pub(crate) use ::jack::{
             }
         }
     };
+}
+
+/// Implement [Audio]: provide JACK callbacks.
+#[macro_export] macro_rules! audio {
+    (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?,$c:ident,$s:ident|$cb:expr) => {
+        impl $(<$($L),*$($T $(: $U)?),*>)? Audio for $Struct $(<$($L),*$($T),*>)? {
+            #[inline] fn process (&mut $self, $c: &Client, $s: &ProcessScope) -> Control { $cb }
+        }
+    }
+}
+
+/// Trait for thing that has a JACK process callback.
+pub trait Audio: Send + Sync {
+    fn process (&mut self, _: &Client, _: &ProcessScope) -> Control {
+        Control::Continue
+    }
+    fn callback (
+        state: &Arc<RwLock<Self>>, client: &Client, scope: &ProcessScope
+    ) -> Control where Self: Sized {
+        if let Ok(mut state) = state.write() {
+            state.process(client, scope)
+        } else {
+            Control::Quit
+        }
+    }
+}
+
+
+/// Trait for things that wrap a JACK client.
+pub trait AudioEngine {
+
+    fn transport (&self) -> Transport {
+        self.client().transport()
+    }
+
+    fn port_by_name (&self, name: &str) -> Option<Port<Unowned>> {
+        self.client().port_by_name(name)
+    }
+
+    fn register_port <PS: PortSpec> (&self, name: &str, spec: PS) -> Usually<Port<PS>> {
+        Ok(self.client().register_port(name, spec)?)
+    }
+
+    fn client (&self) -> &Client;
+
+    fn activate (
+        self,
+        process: impl FnMut(&Arc<RwLock<Self>>, &Client, &ProcessScope) -> Control + Send + 'static
+    ) -> Usually<Arc<RwLock<Self>>> where Self: Send + Sync + 'static;
+
+    fn thread_init (&self, _: &Client) {}
+
+    unsafe fn shutdown (&mut self, _status: ClientStatus, _reason: &str) {}
+
+    fn freewheel (&mut self, _: &Client, _enabled: bool) {}
+
+    fn client_registration (&mut self, _: &Client, _name: &str, _reg: bool) {}
+
+    fn port_registration (&mut self, _: &Client, _id: PortId, _reg: bool) {}
+
+    fn ports_connected (&mut self, _: &Client, _a: PortId, _b: PortId, _are: bool) {}
+
+    fn sample_rate (&mut self, _: &Client, _frames: Frames) -> Control {
+        Control::Continue
+    }
+
+    fn port_rename (&mut self, _: &Client, _id: PortId, _old: &str, _new: &str) -> Control {
+        Control::Continue
+    }
+
+    fn graph_reorder (&mut self, _: &Client) -> Control {
+        Control::Continue
+    }
+
+    fn xrun (&mut self, _: &Client) -> Control {
+        Control::Continue
+    }
 }
 
 ////////////////////////////////////////////////////////////////////////////////////

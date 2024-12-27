@@ -9,7 +9,6 @@ version = "0.2.0"
 atomic_float = "1.0.0"
 backtrace = "0.3.72"
 better-panic = "0.3.0"
-clap = { version = "4.5.4", features = [ "derive" ] }
 clojure-reader = "0.1.0"
 crossterm = "0.27"
 jack = "0.13"
@@ -29,37 +28,4 @@ wavers = "1.4.3"
 #winit = { version = "0.30.4", features = [ "x11" ] }
 
 [lib]
-name = "tek_lib"
 path = "src/lib.rs"
-
-[[bin]]
-name = "tek_arranger"
-path = "src/cli/cli_arranger.rs"
-
-[[bin]]
-name = "tek_sequencer"
-path = "src/cli/cli_sequencer.rs"
-
-[[bin]]
-name = "tek_groovebox"
-path = "src/cli/cli_groovebox.rs"
-
-[[bin]]
-name = "tek_transport"
-path = "src/cli/cli_transport.rs"
-
-[[bin]]
-name = "tek_sampler"
-path = "src/cli/cli_sampler.rs"
-
-#[[bin]]
-#name = "tek_mixer"
-#path = "src/cli_mixer.rs"
-
-#[[bin]]
-#name = "tek_track"
-#path = "src/cli_track.rs"
-
-#[[bin]]
-#name = "tek_plugin"
-#path = "src/cli_plugin.rs"

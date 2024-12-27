@@ -1,6 +1,5 @@
-#![allow(unused)]
-#![allow(clippy::unit_arg)]
-include!("../lib.rs");
+include!("./lib.rs");
+use tek::tui::ArrangerTui;
 
 pub fn main () -> Usually<()> {
     ArrangerCli::parse().run()

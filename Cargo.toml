@@ -2,11 +2,8 @@
 resolver = "2"
 members = [
   "crates/tek",
-  #"crates/tek_core",
-  #"crates/tek_api",
-  #"crates/tek_tui",
-  #"crates/tek_cli",
-  #"crates/tek_layout"
+  "crates/cli",
+  "crates/edn",
 ]
 
 [profile.release]

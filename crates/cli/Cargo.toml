@@ -1,0 +1,40 @@
+[package]
+name    = "tek_cli"
+edition = "2021"
+version = "0.2.0"
+
+[dependencies]
+tek  = { path = "../tek" }
+clap = { version = "4.5.4", features = [ "derive" ] }
+
+[[bin]]
+name = "tek_arranger"
+path = "src/cli_arranger.rs"
+
+[[bin]]
+name = "tek_sequencer"
+path = "src/cli_sequencer.rs"
+
+[[bin]]
+name = "tek_groovebox"
+path = "src/cli_groovebox.rs"
+
+[[bin]]
+name = "tek_transport"
+path = "src/cli_transport.rs"
+
+[[bin]]
+name = "tek_sampler"
+path = "src/cli_sampler.rs"
+
+#[[bin]]
+#name = "tek_mixer"
+#path = "src/cli_mixer.rs"
+
+#[[bin]]
+#name = "tek_track"
+#path = "src/cli_track.rs"
+
+#[[bin]]
+#name = "tek_plugin"
+#path = "src/cli_plugin.rs"

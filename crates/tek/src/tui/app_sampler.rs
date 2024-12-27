@@ -13,7 +13,6 @@ use symphonia::{
     },
     default::get_codecs,
 };
-
 pub struct SamplerTui {
     pub state:   Sampler,
     pub cursor:  (usize, usize),

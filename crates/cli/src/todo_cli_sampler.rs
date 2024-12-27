@@ -1,4 +1,4 @@
-use crate::*;
+include!("./lib.rs");
 
 pub fn main () -> Usually<()> {
     SamplerCli::parse().run()
