@@ -49,7 +49,6 @@ impl<E: Engine, T: Render<E>> Shrink<E, T> {
             Self::X(_, i) => i,
             Self::Y(_, i) => i,
             Self::XY(_, _, i) => i,
-            _ => unreachable!(),
         }
     }
 }

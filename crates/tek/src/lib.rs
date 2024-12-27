@@ -19,7 +19,8 @@ pub use ::atomic_float;
 pub(crate) use atomic_float::*;
 
 pub(crate) use std::sync::{Arc, Mutex, RwLock};
-pub(crate) use std::sync::atomic::{Ordering, AtomicBool, AtomicUsize};
+#[allow(unused)] pub(crate) use std::sync::atomic::Ordering;
+pub(crate) use std::sync::atomic::{AtomicBool, AtomicUsize};
 pub(crate) use std::collections::BTreeMap;
 pub(crate) use std::marker::PhantomData;
 pub(crate) use std::thread::{spawn, JoinHandle};

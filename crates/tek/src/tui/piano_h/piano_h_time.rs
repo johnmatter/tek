@@ -1,5 +1,4 @@
 use crate::*;
-use super::note_y_iter;
 
 pub struct PianoHorizontalTimeline<'a>(pub(crate) &'a PianoHorizontal);
 render!(<Tui>|self: PianoHorizontalTimeline<'a>|render(|to|{

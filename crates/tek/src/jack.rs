@@ -1,5 +1,5 @@
 pub use ::jack as libjack;
-pub(crate) mod activate;   pub(crate) use self::activate::*;
+pub(crate) mod activate;   #[allow(unused)] pub(crate) use self::activate::*;
 pub(crate) mod audio;      pub(crate) use self::audio::*;
 pub(crate) mod client;     pub(crate) use self::client::*;
 pub(crate) mod jack_event; pub(crate) use self::jack_event::*;

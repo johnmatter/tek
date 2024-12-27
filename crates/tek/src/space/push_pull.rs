@@ -68,7 +68,6 @@ impl<E: Engine, T: Render<E>> Render<E> for Push<E, T> {
                 Self::X(x, _)     => [area.x() + x, area.y(),     size.w(), size.h()],
                 Self::Y(y, _)     => [area.x(),     area.y() + y, size.w(), size.h()],
                 Self::XY(x, y, _) => [area.x() + x, area.y() + y, size.w(), size.h()],
-                _ => unreachable!(),
             }.into(), self.inner())).transpose()?.unwrap_or(()))
     }
 }

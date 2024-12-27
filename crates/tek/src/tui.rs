@@ -27,7 +27,7 @@ mod arranger_scene;   pub(crate) use self::arranger_scene::*;
 mod arranger_select;  pub(crate) use self::arranger_select::*;
 mod arranger_track;   pub(crate) use self::arranger_track::*;
 mod arranger_mode;    pub(crate) use self::arranger_mode::*;
-mod arranger_v;       pub(crate) use self::arranger_v::*;
+mod arranger_v;       #[allow(unused)] pub(crate) use self::arranger_v::*;
 mod arranger_h;
 
 ////////////////////////////////////////////////////////

@@ -39,8 +39,8 @@ impl<'a> ArrangerVClips<'a> {
         scene: &'a ArrangerScene, index: usize, track: &'a ArrangerTrack, w: u16, h: u16
     ) -> impl Render<Tui> + use<'a> {
         Fixed::wh(w, h, Layers::new(move |add|{
-            let mut bg = TuiTheme::border_bg();
             if let Some(Some(phrase)) = scene.clips.get(index) {
+                let mut bg = TuiTheme::border_bg();
                 let name = &(phrase as &Arc<RwLock<MidiClip>>).read().unwrap().name;
                 let name = format!("{}", name);
                 let max_w = name.len().min((w as usize).saturating_sub(2));
@@ -55,7 +55,6 @@ impl<'a> ArrangerVClips<'a> {
                     Tui::push_x(1, Fixed::w(w as u16, &name.as_str()[0..max_w])))
                 )?;
             }
-            //add(&Background(bg))
             Ok(())
         }))
     }

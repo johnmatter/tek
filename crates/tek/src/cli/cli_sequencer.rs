@@ -1,7 +1,6 @@
+#![allow(unused)]
 #![allow(clippy::unit_arg)]
-
 include!("../lib.rs");
-
 pub fn main () -> Usually<()> {
     SequencerCli::parse().run()
 }

@@ -1,3 +1,5 @@
+#![allow(unused)]
+#![allow(clippy::unit_arg)]
 include!("../lib.rs");
 pub fn main () -> Usually<()> {
     GrooveboxCli::parse().run()
@@ -10,14 +12,14 @@ pub struct GrooveboxCli;
 impl GrooveboxCli {
     fn run (&self) -> Usually<()> {
         Tui::run(JackClient::new("tek_groovebox")?.activate_with(|jack|{
-            let midi_in_1   = jack.read().unwrap().register_port("in1",  MidiIn::default())?;
+            let app = GrooveboxTui::try_from(jack)?;
             let midi_out    = jack.read().unwrap().register_port("out",  MidiOut::default())?;
+            let midi_in_1   = jack.read().unwrap().register_port("in1",  MidiIn::default())?;
             let midi_in_2   = jack.read().unwrap().register_port("in2",  MidiIn::default())?;
             let audio_in_1  = jack.read().unwrap().register_port("inL",  AudioIn::default())?;
             let audio_in_2  = jack.read().unwrap().register_port("inR",  AudioIn::default())?;
             let audio_out_1 = jack.read().unwrap().register_port("out1", AudioOut::default())?;
             let audio_out_2 = jack.read().unwrap().register_port("out2", AudioOut::default())?;
-            let mut app = GrooveboxTui::try_from(jack)?;
             Ok(app)
         })?)?;
         Ok(())
