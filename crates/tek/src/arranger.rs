@@ -10,20 +10,20 @@ mod arranger_h;
 
 /// Root view for standalone `tek_arranger`
 pub struct ArrangerTui {
-    jack:          Arc<RwLock<JackClient>>,
-    pub clock:     ClockModel,
-    pub phrases:   PoolModel,
-    pub tracks:    Vec<ArrangerTrack>,
-    pub scenes:    Vec<ArrangerScene>,
-    pub splits:    [u16;2],
-    pub selected:  ArrangerSelection,
-    pub mode:      ArrangerMode,
-    pub color:     ItemPalette,
-    pub size:      Measure<Tui>,
-    pub note_buf:  Vec<u8>,
-    pub midi_buf:  Vec<Vec<Vec<u8>>>,
-    pub editor:    MidiEditorModel,
-    pub perf:      PerfModel,
+    jack:         Arc<RwLock<JackClient>>,
+    pub clock:    ClockModel,
+    pub phrases:  PoolModel,
+    pub tracks:   Vec<ArrangerTrack>,
+    pub scenes:   Vec<ArrangerScene>,
+    pub splits:   [u16;2],
+    pub selected: ArrangerSelection,
+    pub mode:     ArrangerMode,
+    pub color:    ItemPalette,
+    pub size:     Measure<Tui>,
+    pub note_buf: Vec<u8>,
+    pub midi_buf: Vec<Vec<Vec<u8>>>,
+    pub editor:   MidiEditorModel,
+    pub perf:     PerfModel,
 }
 impl ArrangerTui {
     pub fn selected (&self) -> ArrangerSelection {

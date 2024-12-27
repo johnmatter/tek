@@ -10,6 +10,10 @@ pub struct PerfModel {
     period: AtomicF64,
 }
 
+pub trait HasPerf {
+    fn perf (&self) -> &PerfModel;
+}
+
 impl Default for PerfModel {
     fn default () -> Self {
         Self {
