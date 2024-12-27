@@ -5,6 +5,6 @@ pub trait HasMidiIns {
     fn midi_ins (&self) -> &Vec<Port<MidiIn>>;
     fn midi_ins_mut (&mut self) -> &mut Vec<Port<MidiIn>>;
     fn has_midi_ins (&self) -> bool {
-        self.midi_ins().len() > 0
+        !self.midi_ins().is_empty()
     }
 }

@@ -37,7 +37,7 @@ render!(<Tui>|self: ArrangerVHead<'a>|Tui::push_x(self.scenes_w, row!(
 
 impl<'a> ArrangerVHead<'a> {
     /// name and width of track
-    fn format_name (track: &ArrangerTrack, w: usize) -> impl Render<Tui> {
+    fn format_name (track: &ArrangerTrack, _w: usize) -> impl Render<Tui> {
         let name = track.name().read().unwrap().clone();
         Tui::bold(true, Tui::fg(track.color.lightest.rgb, name))
     }

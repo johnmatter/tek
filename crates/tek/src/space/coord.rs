@@ -19,7 +19,7 @@ pub trait Coordinate: Send + Sync + Copy
             0.into()
         }
     }
-    fn ZERO () -> Self {
+    fn zero () -> Self {
         0.into()
     }
 }

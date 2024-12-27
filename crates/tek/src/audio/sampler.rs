@@ -50,11 +50,11 @@ impl Sampler {
     pub fn process_midi_in (&mut self, scope: &ProcessScope) {
         let Sampler { midi_in, mapped, voices, .. } = self;
         for RawMidi { time, bytes } in midi_in.iter(scope) {
-            if let LiveEvent::Midi { message, .. } = LiveEvent::parse(bytes).unwrap() {
-                if let MidiMessage::NoteOn { ref key, ref vel } = message {
-                    if let Some(sample) = mapped.get(key) {
-                        voices.write().unwrap().push(Sample::play(sample, time as usize, vel));
-                    }
+            if let LiveEvent::Midi {
+                message: MidiMessage::NoteOn { ref key, ref vel }, ..
+            } = LiveEvent::parse(bytes).unwrap() {
+                if let Some(sample) = mapped.get(key) {
+                    voices.write().unwrap().push(Sample::play(sample, time as usize, vel));
                 }
             }
         }
@@ -85,7 +85,7 @@ impl Sampler {
                     return false
                 }
             }
-            return true
+            true
         });
     }
 
@@ -135,13 +135,13 @@ impl Iterator for Voice {
     type Item = [f32;2];
     fn next (&mut self) -> Option<Self::Item> {
         if self.after > 0 {
-            self.after = self.after - 1;
+            self.after -= 1;
             return Some([0.0, 0.0])
         }
         let sample = self.sample.read().unwrap();
         if self.position < sample.end {
             let position = self.position;
-            self.position = self.position + 1;
+            self.position += 1;
             return sample.channels[0].get(position).map(|_amplitude|[
                 sample.channels[0][position] * self.velocity,
                 sample.channels[0][position] * self.velocity,

@@ -46,7 +46,7 @@ impl ArrangerCli {
             let mut app = ArrangerTui::try_from(jack)?;
             let jack  = jack.read().unwrap();
             app.color = ItemPalette::random();
-            add_tracks(&jack, &mut app, &self)?;
+            add_tracks(&jack, &mut app, self)?;
             add_scenes(&mut app, self.scenes)?;
             Ok(app)
         })?)?;
@@ -82,9 +82,8 @@ fn add_tracks (jack: &JackClient, app: &mut ArrangerTui, cli: &ArrangerCli) -> U
                 panic!("Tried to connect track {track} or {n}. Pass -t {track} to increase number of tracks.")
             }
             if let Some(port) = split.next() {
-                if let Some(port) = jack.port_by_name(&port) {
-                    jack.client().connect_ports(&port, &app.tracks[track-1].player.midi_ins[0])?;
-                    //jack.client().connect_ports(&port, &app.tracks[track].player.midi_ins[0])?;
+                if let Some(port) = jack.port_by_name(port).as_ref() {
+                    jack.client().connect_ports(port, &app.tracks[track-1].player.midi_ins[0])?;
                 } else {
                     panic!("Missing MIDI output: {port}. Use jack_lsp to list all port names.");
                 }
@@ -106,8 +105,8 @@ fn add_tracks (jack: &JackClient, app: &mut ArrangerTui, cli: &ArrangerCli) -> U
                 panic!("Tried to connect track {track} or {n}. Pass -t {track} to increase number of tracks.")
             }
             if let Some(port) = split.next() {
-                if let Some(port) = jack.port_by_name(&port) {
-                    jack.client().connect_ports(&app.tracks[track-1].player.midi_outs[0], &port)?;
+                if let Some(port) = jack.port_by_name(port).as_ref() {
+                    jack.client().connect_ports(&app.tracks[track-1].player.midi_outs[0], port)?;
                 } else {
                     panic!("Missing MIDI input: {port}. Use jack_lsp to list all port names.");
                 }

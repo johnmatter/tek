@@ -27,9 +27,8 @@ pub trait HasPlayPhrase: HasClock {
     }
     fn enqueue_next (&mut self, phrase: Option<&Arc<RwLock<MidiClip>>>) {
         let start   = self.clock().next_launch_pulse() as f64;
-        let instant = Moment::from_pulse(&self.clock().timebase(), start);
-        let phrase  = phrase.map(|p|p.clone());
-        *self.next_phrase_mut() = Some((instant, phrase));
+        let instant = Moment::from_pulse(self.clock().timebase(), start);
+        *self.next_phrase_mut() = Some((instant, phrase.cloned()));
         *self.reset_mut() = true;
     }
 }

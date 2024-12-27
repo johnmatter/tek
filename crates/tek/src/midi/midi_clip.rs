@@ -76,13 +76,12 @@ impl MidiClip {
     }
     /// Check if a range `start..end` contains MIDI Note On `k`
     pub fn contains_note_on (&self, k: u7, start: usize, end: usize) -> bool {
-        //panic!("{:?} {start} {end}", &self);
         for events in self.notes[start.max(0)..end.min(self.notes.len())].iter() {
             for event in events.iter() {
                 if let MidiMessage::NoteOn {key,..} = event { if *key == k { return true } }
             }
         }
-        return false
+        false
     }
 }
 

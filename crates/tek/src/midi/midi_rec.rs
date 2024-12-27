@@ -33,12 +33,11 @@ pub trait MidiRecordApi: HasClock + HasPlayPhrase + HasMidiIns {
                                         let sample    = (sample0 + sample - start) as f64;
                                         let pulse     = timebase.samples_to_pulse(sample);
                                         let quantized = (pulse / quant).round() * quant;
-                                        let looped    = quantized as usize % length;
-                                        looped
+                                        quantized as usize % length
                                     }, message);
                                 }
                             }
-                            update_keys(&mut*notes_in.write().unwrap(), &message);
+                            update_keys(&mut notes_in.write().unwrap(), &message);
                         }
                     }
                 }
@@ -61,7 +60,7 @@ pub trait MidiRecordApi: HasClock + HasPlayPhrase + HasMidiIns {
             for (sample, event, bytes) in parse_midi_input(input.iter(scope)) {
                 if let LiveEvent::Midi { message, .. } = event {
                     midi_buf[sample].push(bytes.to_vec());
-                    update_keys(&mut*notes_in.write().unwrap(), &message);
+                    update_keys(&mut notes_in.write().unwrap(), &message);
                 }
             }
         }

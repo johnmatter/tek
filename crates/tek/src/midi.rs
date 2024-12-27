@@ -165,7 +165,7 @@ pub struct PlayerAudio<'a, T: MidiPlayerApi>(
 );
 
 /// JACK process callback for a sequencer's phrase player/recorder.
-impl<'a, T: MidiPlayerApi> Audio for PlayerAudio<'a, T> {
+impl<T: MidiPlayerApi> Audio for PlayerAudio<'_, T> {
     fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
         let model    = &mut self.0;
         let note_buf = &mut self.1;
@@ -217,7 +217,7 @@ impl MidiRecordApi for MidiPlayer {
 
 impl MidiPlaybackApi for MidiPlayer {
     fn notes_out (&self) -> &Arc<RwLock<[bool; 128]>> {
-        &self.notes_in
+        &self.notes_out
     }
 }
 

@@ -80,7 +80,7 @@ where
                 let mut h: E::Unit = 0.into();
                 (self.0)(&mut |component: &dyn Render<E>| {
                     let max = to.h().minus(h);
-                    if max > E::Unit::ZERO() {
+                    if max > E::Unit::zero() {
                         let item = E::max_y(max, E::push_y(h, component));
                         let size = item.min_size(to)?.map(|size|size.wh());
                         if let Some([width, height]) = size {
@@ -98,7 +98,7 @@ where
                 let mut h: E::Unit = 0.into();
                 (self.0)(&mut |component: &dyn Render<E>| {
                     let max = to.w().minus(w);
-                    if max > E::Unit::ZERO() {
+                    if max > E::Unit::zero() {
                         let item = E::max_x(max, E::push_x(h, component));
                         let size = item.min_size(to)?.map(|size|size.wh());
                         if let Some([width, height]) = size {
@@ -116,7 +116,7 @@ where
                 let mut h: E::Unit = 0.into();
                 (self.0)(&mut |component: &dyn Render<E>| {
                     let max = to.h().minus(h);
-                    if max > E::Unit::ZERO() {
+                    if max > E::Unit::zero() {
                         let item = E::max_y(to.h() - h, component);
                         let size = item.min_size(to)?.map(|size|size.wh());
                         if let Some([width, height]) = size {

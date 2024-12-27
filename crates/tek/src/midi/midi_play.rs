@@ -49,7 +49,7 @@ pub trait MidiPlaybackApi: HasPlayPhrase + HasClock + HasMidiOuts {
                 // Samples elapsed since phrase was supposed to start
                 let skipped = sample0 - start;
                 // Switch over to enqueued phrase
-                let started = Moment::from_sample(&self.clock().timebase(), start as f64);
+                let started = Moment::from_sample(self.clock().timebase(), start as f64);
                 // Launch enqueued phrase
                 *self.play_phrase_mut() = Some((started, phrase.clone()));
                 // Unset enqueuement (TODO: where to implement looping?)
@@ -123,7 +123,7 @@ pub trait MidiPlaybackApi: HasPlayPhrase + HasClock + HasMidiOuts {
                 // Append serialized message to output buffer.
                 out[sample].push(note_buf.clone());
                 // Update the list of currently held notes.
-                update_keys(&mut*notes, &message);
+                update_keys(&mut*notes, message);
             }
         }
     }
@@ -138,10 +138,11 @@ pub trait MidiPlaybackApi: HasPlayPhrase + HasClock + HasMidiOuts {
 
     /// Write a chunk of MIDI data from the output buffer to an output port.
     fn write_port (writer: &mut MidiWriter, samples: usize, out: &[Vec<Vec<u8>>]) {
-        for time in 0..samples {
-            for event in out[time].iter() {
-                writer.write(&RawMidi { time: time as u32, bytes: &event })
-                    .expect(&format!("{event:?}"));
+        for (time, events) in out.iter().enumerate().take(samples) {
+            for bytes in events.iter() {
+                writer.write(&RawMidi { time: time as u32, bytes }).unwrap_or_else(|_|{
+                    panic!("Failed to write MIDI data: {bytes:?}");
+                });
             }
         }
     }
