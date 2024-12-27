@@ -52,20 +52,55 @@ impl PianoHorizontal {
 }
 
 render!(<Tui>|self: PianoHorizontal|{
+
+    let (color, name, length, looped) = if let Some(phrase) = self.phrase().as_ref().map(|p|p.read().unwrap()) {
+        (phrase.color, phrase.name.clone(), phrase.length, phrase.looped)
+    } else {
+        (ItemPalette::from(TuiTheme::g(64)), String::new(), 0, false)
+    };
+
+    let field = move|x, y|row!([
+        Tui::fg_bg(color.lighter.rgb, color.darker.rgb, Tui::bold(true, x)),
+        Tui::fg_bg(color.light.rgb,   color.darker.rgb, Tui::bold(true, "│")),
+        Tui::fg_bg(color.lighter.rgb, color.dark.rgb,   &y),
+    ]);
+
     let keys_width = 5;
     let keys     = move||PianoHorizontalKeys(self);
+
     let timeline = move||PianoHorizontalTimeline(self);
+
     let notes    = move||PianoHorizontalNotes(self);
+
     let cursor   = move||PianoHorizontalCursor(self);
+
     let border = Fill::wh(Outer(Style::default().fg(self.color.dark.rgb).bg(self.color.darkest.rgb)));
-    let with_border = |x|lay!([border, Tui::inset_xy(1, 1, &x)]);
-    with_border(Fill::wh(Bsp::s(
-        Fixed::h(1, Bsp::e(Fixed::w(keys_width, ""), Fill::w(timeline()),)),
-        Bsp::e(
-            Fixed::w(keys_width, keys()),
-            Fill::wh(lay!([&self.size, Fill::wh(lay!([Fill::wh(notes()), Fill::wh(cursor()),]))])),
-        ),
-    )))
+    let with_border = |x|lay!([border, Tui::inset_xy(0, 0, &x)]);
+
+    with_border(lay!([
+        Tui::push_x(0, row!(![
+            "     ",
+            field(" Edit",   name.to_string()),
+            field(" Length", length.to_string()),
+            field(" Loop",   looped.to_string())
+        ])),
+        Tui::inset_xy(0, 1, Fill::wh(Bsp::s(
+            Fixed::h(1, Bsp::e(
+                Fixed::w(keys_width, ""),
+                Fill::w(timeline()),
+            )),
+            Bsp::e(
+                Fixed::w(keys_width, keys()),
+                Fill::wh(lay!([
+                    &self.size,
+                    Fill::wh(lay!([
+                        Fill::wh(notes()),
+                        Fill::wh(cursor()),
+                    ]))
+                ])),
+            ),
+        )))
+    ]))
 });
 
 impl PianoHorizontal {

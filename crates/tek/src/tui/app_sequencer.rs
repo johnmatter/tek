@@ -44,7 +44,7 @@ render!(<Tui>|self: SequencerTui|{
     let with_pool    = move|x|Tui::split_w(false, pool_w, pool, x);
     let status       = SequencerStatus::from(self);
     let with_status  = |x|Tui::split_n(false, if self.status { 2 } else { 0 }, status, x);
-    let with_editbar = |x|Tui::split_n(false, 3, MidiEditStatus(&self.editor), x);
+    let with_editbar = |x|Tui::split_n(false, 1, MidiEditStatus(&self.editor), x);
     let with_size    = |x|lay!([self.size, x]);
     let editor       = with_editbar(with_pool(Fill::wh(&self.editor)));
     let color        = self.player.play_phrase().as_ref().map(|(_,p)|

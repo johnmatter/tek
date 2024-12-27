@@ -24,27 +24,10 @@ pub struct SamplerTui {
     pub size:    Measure<Tui>,
     /// Lowest note displayed
     pub note_lo: AtomicUsize,
-    color: ItemColor
+    pub note_pt: AtomicUsize,
+    color:       ItemPalette
 }
 
-render!(<Tui>|self: SamplerTui|{
-    let keys_width = 5;
-    let keys   = move||SamplerKeys(self);
-    let fg     = TuiTheme::g(200);
-    let bg     = TuiTheme::g(50);
-    let border = Fill::wh(Outer(Style::default().fg(fg).bg(bg)));
-    let with_border = |x|lay!([
-        border,
-        Tui::inset_xy(1, 1, Fill::wh(&x))
-    ]);
-    Tui::bg(bg, Fill::wh(with_border(Bsp::s(
-        "Sampler",
-        Bsp::e(
-            Fixed::w(keys_width, keys()),
-            Fill::wh(lay!([&self.size, Fill::wh("Sample")])),
-        ),
-    ))))
-});
 from_jack!(|jack|SamplerTui{
     let midi_in = jack.read().unwrap().client().register_port("in", MidiIn::default())?;
     let audio_outs = vec![
@@ -57,7 +40,8 @@ from_jack!(|jack|SamplerTui{
         mode:    None,
         size:    Measure::new(),
         note_lo: 36.into(),
-        color:   ItemColor::default(),
+        note_pt: 36.into(),
+        color:   ItemPalette::from(Color::Rgb(64, 128, 32)),
         state: Sampler {
             jack:        jack.clone(),
             name:        "Sampler".into(),
@@ -72,8 +56,52 @@ from_jack!(|jack|SamplerTui{
     }
 });
 
+render!(<Tui>|self: SamplerTui|{
+    let keys_width  = 5;
+    let keys        = move||SamplerKeys(self);
+    let fg          = self.color.base.rgb;
+    let bg          = self.color.darkest.rgb;
+    let border      = Fill::wh(Outer(Style::default().fg(fg).bg(bg)));
+    let inset       = 0;
+    let with_border = |x|lay!([border, Tui::inset_xy(inset, inset, Fill::wh(&x))]);
+    let with_size   = |x|lay!([self.size, x]);
+    Tui::bg(bg, Fill::wh(with_border(Bsp::s(
+        Tui::push_x(1, Tui::fg(self.color.light.rgb, Tui::bold(true, "Sampler"))),
+        with_size(Tui::shrink_y(1, Bsp::e(
+            Fixed::w(keys_width, keys()),
+            Fill::wh(render(|to: &mut TuiOutput|Ok({
+                let x = to.area.x() + 1;
+                let rows = self.size.h() as u16;
+                let bg_base     = self.color.darkest.rgb;
+                let bg_selected = self.color.darker.rgb;
+                let style_empty = Style::default().fg(self.color.base.rgb);
+                let style_full  = Style::default().fg(self.color.lighter.rgb);
+                let note_hi     = self.note_hi();
+                let note_pt     = self.note_point();
+                for y in 0..rows {
+                    let note  = note_hi - y as usize;
+                    let bg    = if note == note_pt { bg_selected } else { bg_base };
+                    let style = Some(style_empty.bg(bg));
+                    to.blit(&" (no sample) ", x, to.area.y() + y, style)
+                }
+            })))
+        ))),
+    ))))
+});
+
+impl NoteRange for SamplerTui {
+    fn note_lo (&self) -> &AtomicUsize { &self.note_lo }
+    fn note_axis (&self) -> &AtomicUsize { &self.size.y  }
+}
+impl NotePoint for SamplerTui {
+    fn note_len (&self) -> usize {0/*TODO*/}
+    fn set_note_len (&self, x: usize) {}
+    fn note_point (&self) -> usize { self.note_pt.load(Relaxed) }
+    fn set_note_point (&self, x: usize) { self.note_pt.store(x, Relaxed); }
+}
+
 struct SamplerKeys<'a>(&'a SamplerTui);
-has_color!(|self: SamplerKeys<'a>|self.0.color);
+has_color!(|self: SamplerKeys<'a>|self.0.color.base);
 render!(<Tui>|self: SamplerKeys<'a>|render(|to|Ok(render_keys_v(to, self))));
 impl<'a> NoteRange for SamplerKeys<'a> {
     fn note_lo (&self) -> &AtomicUsize { &self.0.note_lo }
@@ -82,8 +110,8 @@ impl<'a> NoteRange for SamplerKeys<'a> {
 impl<'a> NotePoint for SamplerKeys<'a> {
     fn note_len (&self) -> usize {0/*TODO*/}
     fn set_note_len (&self, x: usize) {}
-    fn note_point (&self) -> usize {0/*TODO*/}
-    fn set_note_point (&self, x: usize) {}
+    fn note_point (&self) -> usize { self.0.note_point() }
+    fn set_note_point (&self, x: usize) { self.0.set_note_point(x); }
 }
 
 pub enum SamplerMode {
@@ -101,15 +129,19 @@ pub enum SamplerCommand {
     NoteOn(u7, u7),
     NoteOff(u7)
 }
-input_to_command!(SamplerCommand:<Tui>|state:SamplerTui,input|match state.mode {
+input_to_command!(SamplerCommand: <Tui>|state: SamplerTui, input|match state.mode {
     Some(SamplerMode::Import(..)) => Self::Import(
         FileBrowserCommand::input_to_command(state, input)?
     ),
     _ => match input.event() {
         // load sample
         key_pat!(Char('l')) => Self::Import(FileBrowserCommand::Begin),
-        key_pat!(KeyCode::Up) => { todo!() },
-        key_pat!(KeyCode::Down) => { todo!() },
+        key_pat!(KeyCode::Up) => {
+            Self::SelectNote(state.note_point().overflowing_add(1).0.min(127))
+        },
+        key_pat!(KeyCode::Down) => {
+            Self::SelectNote(state.note_point().overflowing_sub(1).0.min(127))
+        },
         _ => return None
     }
         //key_pat!(KeyCode::Char('p')) => if let Some(sample) = self.sample() {
@@ -135,11 +167,16 @@ input_to_command!(FileBrowserCommand:<Tui>|state:SamplerTui,input|match input {
     _ => return None
 });
 command!(|self:SamplerCommand,state:SamplerTui|match self {
-    SamplerCommand::Import(FileBrowserCommand::Begin) => {
+    Self::Import(FileBrowserCommand::Begin) => {
         let voices = &state.state.voices;
         let sample = Arc::new(RwLock::new(Sample::new("", 0, 0, vec![])));
         state.mode = Some(SamplerMode::Import(0, FileBrowser::new(None)?));
         None
+    },
+    Self::SelectNote(index) => {
+        let old = state.note_point();
+        state.set_note_point(index);
+        Some(Self::SelectNote(old))
     },
     _ => todo!()
 });
