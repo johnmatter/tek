@@ -55,13 +55,11 @@ pub enum GrooveboxCommand {
 handle!(<Tui>|self: GrooveboxTui, input|GrooveboxCommand::execute_with_state(self, input));
 
 input_to_command!(GrooveboxCommand: <Tui>|state: GrooveboxTui,input|match input.event() {
-    key_pat!(Up) |
-    key_pat!(Down) |
-    key_pat!(Left) |
-    key_pat!(Right) =>
-        GrooveboxCommand::Sampler(SamplerCommand::input_to_command(&state.sampler, input)?),
+    key_pat!(Up) | key_pat!(Down) | key_pat!(Left) | key_pat!(Right) |
+    key_pat!(Shift-Char('L')) =>
+        SamplerCommand::input_to_command(&state.sampler, input).map(Self::Sampler)?,
     _ =>
-        GrooveboxCommand::Sequencer(SequencerCommand::input_to_command(&state.sequencer, input)?),
+        SequencerCommand::input_to_command(&state.sequencer, input).map(Self::Sequencer)?,
 });
 
 command!(|self:GrooveboxCommand,state:GrooveboxTui|match self {

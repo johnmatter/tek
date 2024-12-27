@@ -62,27 +62,25 @@ render!(<Tui>|self: SamplerTui|{
     let fg          = self.color.base.rgb;
     let bg          = self.color.darkest.rgb;
     let border      = Fill::wh(Outer(Style::default().fg(fg).bg(bg)));
-    let inset       = 0;
-    let with_border = |x|lay!([border, Tui::inset_xy(inset, inset, Fill::wh(&x))]);
+    let with_border = |x|lay!([border, Fill::wh(&x)]);
     let with_size   = |x|lay!([self.size, x]);
     Tui::bg(bg, Fill::wh(with_border(Bsp::s(
-        Tui::push_x(1, Tui::fg(self.color.light.rgb, Tui::bold(true, "Sampler"))),
+        Tui::fg(self.color.light.rgb, Tui::bold(true, "Sampler")),
         with_size(Tui::shrink_y(1, Bsp::e(
             Fixed::w(keys_width, keys()),
             Fill::wh(render(|to: &mut TuiOutput|Ok({
-                let x = to.area.x() + 1;
-                let rows = self.size.h() as u16;
+                let x           = to.area.x();
                 let bg_base     = self.color.darkest.rgb;
                 let bg_selected = self.color.darker.rgb;
                 let style_empty = Style::default().fg(self.color.base.rgb);
                 let style_full  = Style::default().fg(self.color.lighter.rgb);
                 let note_hi     = self.note_hi();
                 let note_pt     = self.note_point();
-                for y in 0..rows {
+                for y in 0..self.size.h() {
                     let note  = note_hi - y as usize;
                     let bg    = if note == note_pt { bg_selected } else { bg_base };
                     let style = Some(style_empty.bg(bg));
-                    to.blit(&" (no sample) ", x, to.area.y() + y, style)
+                    to.blit(&" (no sample) ", x, to.area.y() + y as u16, style)
                 }
             })))
         ))),
@@ -135,7 +133,9 @@ input_to_command!(SamplerCommand: <Tui>|state: SamplerTui, input|match state.mod
     ),
     _ => match input.event() {
         // load sample
-        key_pat!(Char('l')) => Self::Import(FileBrowserCommand::Begin),
+        key_pat!(Shift-Char('L')) => {
+            Self::Import(FileBrowserCommand::Begin)
+        },
         key_pat!(KeyCode::Up) => {
             Self::SelectNote(state.note_point().overflowing_add(1).0.min(127))
         },

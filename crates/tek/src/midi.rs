@@ -1,13 +1,35 @@
 use crate::*;
 
-pub(crate) mod midi_in;     pub(crate) use midi_in::*;
-pub(crate) mod midi_launch; pub(crate) use midi_launch::*;
-pub(crate) mod midi_note;   pub(crate) use midi_note::*;
-pub(crate) mod midi_out;    pub(crate) use midi_out::*;
-pub(crate) mod midi_clip;   pub(crate) use midi_clip::*;
-pub(crate) mod midi_play;   pub(crate) use midi_play::*;
 pub(crate) mod midi_pool;   pub(crate) use midi_pool::*;
+pub(crate) mod midi_clip;   pub(crate) use midi_clip::*;
+pub(crate) mod midi_launch; pub(crate) use midi_launch::*;
+pub(crate) mod midi_play;   pub(crate) use midi_play::*;
 pub(crate) mod midi_rec;    pub(crate) use midi_rec::*;
+
+pub(crate) mod midi_note;   pub(crate) use midi_note::*;
+pub(crate) mod midi_range;  pub(crate) use midi_range::*;
+pub(crate) mod midi_point;  pub(crate) use midi_point::*;
+pub(crate) mod midi_view;   pub(crate) use midi_view::*;
+
+/// Trait for thing that may receive MIDI.
+pub trait HasMidiIns {
+    fn midi_ins (&self) -> &Vec<Port<MidiIn>>;
+    fn midi_ins_mut (&mut self) -> &mut Vec<Port<MidiIn>>;
+    fn has_midi_ins (&self) -> bool {
+        !self.midi_ins().is_empty()
+    }
+}
+
+/// Trait for thing that may output MIDI.
+pub trait HasMidiOuts {
+    fn midi_outs (&self) -> &Vec<Port<MidiOut>>;
+    fn midi_outs_mut (&mut self) -> &mut Vec<Port<MidiOut>>;
+    fn has_midi_outs (&self) -> bool {
+        !self.midi_outs().is_empty()
+    }
+    /// Buffer for serializing a MIDI event. FIXME rename
+    fn midi_note (&mut self) -> &mut Vec<u8>;
+}
 
 /// Add "all notes off" to the start of a buffer.
 pub fn all_notes_off (output: &mut [Vec<Vec<u8>>]) {
