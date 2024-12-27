@@ -10,7 +10,7 @@ impl ArrangerTui {
         let track = ArrangerTrack {
             width:  name.len() + 2,
             name:   Arc::new(name.into()),
-            color:  color.unwrap_or_else(||ItemPalette::random()),
+            color:  color.unwrap_or_else(ItemPalette::random),
             player: MidiPlayer::from(&self.clock),
         };
         self.tracks.push(track);
@@ -96,7 +96,7 @@ pub struct TracksAudio<'a>(
     /// Note chunk buffer
     pub &'a mut Vec<Vec<Vec<u8>>>,
 );
-impl<'a> Audio for TracksAudio<'a> {
+impl Audio for TracksAudio<'_> {
     #[inline] fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
         let model         = &mut self.0;
         let note_buffer   = &mut self.1;

@@ -15,7 +15,7 @@ impl Command<PoolModel> for PhraseRenameCommand {
         match state.phrases_mode_mut().clone() {
             Some(PoolMode::Rename(phrase, ref mut old_name)) => match self {
                 Set(s) => {
-                    state.phrases()[phrase].write().unwrap().name = s.into();
+                    state.phrases()[phrase].write().unwrap().name = s;
                     return Ok(Some(Self::Set(old_name.clone())))
                 },
                 Confirm => {

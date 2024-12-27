@@ -11,7 +11,7 @@ render!(<Tui>|self: ArrangerMode|{});
 /// Arranger display mode can be cycled
 impl ArrangerMode {
     /// Cycle arranger display mode
-    pub fn to_next (&mut self) {
+    pub fn next (&mut self) {
         *self = match self {
             Self::H    => Self::V(1),
             Self::V(1) => Self::V(2),

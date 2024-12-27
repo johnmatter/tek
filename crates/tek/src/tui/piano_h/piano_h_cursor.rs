@@ -15,7 +15,7 @@ render!(<Tui>|self: PianoHorizontalCursor<'a>|render(|to|Ok({
     for (area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
         if note == note_point {
             for x in 0..w {
-                let screen_x = x0 + x as u16;
+                let screen_x = x0 + x;
                 let time_1 = time_start + x as usize * time_zoom;
                 let time_2 = time_1 + time_zoom;
                 if time_1 <= time_point && time_point < time_2 {

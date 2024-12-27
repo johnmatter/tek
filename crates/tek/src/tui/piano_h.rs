@@ -37,19 +37,19 @@ impl PianoHorizontal {
         Self {
             buffer: Default::default(),
             point:  MidiPointModel::default(),
+            phrase: phrase.cloned(),
             size,
             range,
-            phrase: phrase.map(|p|p.clone()),
             color
         }
     }
 }
 
 render!(<Tui>|self: PianoHorizontal|{
-    let keys     = move||PianoHorizontalKeys(&self);
-    let timeline = move||PianoHorizontalTimeline(&self);
-    let notes    = move||PianoHorizontalNotes(&self);
-    let cursor   = move||PianoHorizontalCursor(&self);
+    let keys     = move||PianoHorizontalKeys(self);
+    let timeline = move||PianoHorizontalTimeline(self);
+    let notes    = move||PianoHorizontalNotes(self);
+    let cursor   = move||PianoHorizontalCursor(self);
     let keys_width = 5;
     let border = Fill::wh(Outer(Style::default().fg(self.color.dark.rgb).bg(self.color.darkest.rgb)));
     let with_border = |x|lay!([border, Tui::inset_xy(1, 1, &x)]);
@@ -169,8 +169,8 @@ impl PhraseViewMode for PianoHorizontal {
         self.buffer = buffer
     }
     fn set_phrase (&mut self, phrase: Option<&Arc<RwLock<MidiClip>>>) {
-        *self.phrase_mut() = phrase.map(|p|p.clone());
-        self.color = phrase.map(|p|p.read().unwrap().color.clone())
+        *self.phrase_mut() = phrase.cloned();
+        self.color = phrase.map(|p|p.read().unwrap().color)
             .unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(64))));
         self.redraw();
     }

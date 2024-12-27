@@ -42,7 +42,7 @@ pub trait MidiRecordApi: HasClock + HasPlayPhrase + HasMidiIns {
                     }
                 }
             }
-            if let Some((start_at, phrase)) = &self.next_phrase() {
+            if let Some((start_at, _clip)) = &self.next_phrase() {
                 // TODO switch to next phrase and record into it
             }
         }

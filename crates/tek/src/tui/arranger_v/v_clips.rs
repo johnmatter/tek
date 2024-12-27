@@ -17,7 +17,7 @@ from!(<'a>|args:(&'a ArrangerTui, usize)|ArrangerVClips<'a> = Self {
 
 render!(<Tui>|self: ArrangerVClips<'a>|Fill::wh(
     col!((scene, pulses) in self.scenes.iter().zip(self.rows.iter().map(|row|row.0)) => {
-        Self::format_scene(&self.tracks, scene, pulses)
+        Self::format_scene(self.tracks, scene, pulses)
     })
 ));
 
@@ -28,8 +28,10 @@ impl<'a> ArrangerVClips<'a> {
         let height = 1.max((pulses / PPQ) as u16);
         let playing = scene.is_playing(tracks);
         Fixed::h(height, row!([
-            Tui::bg(scene.color.base.rgb, if playing { "▶ " } else { "  " }),
-            Tui::fg_bg(scene.color.lightest.rgb, scene.color.base.rgb, Tui::grow_x(1, Tui::bold(true, scene.name.read().unwrap().as_str()))),
+            Tui::bg(scene.color.base.rgb,
+                if playing { "▶ " } else { "  " }),
+            Tui::fg_bg(scene.color.lightest.rgb, scene.color.base.rgb,
+                Tui::grow_x(1, Tui::bold(true, scene.name.read().unwrap().as_str()))),
             row!((index, track, x1, x2) in ArrangerTrack::with_widths(tracks) => {
                 Self::format_clip(scene, index, track, (x2 - x1) as u16, height)
             })])
@@ -41,8 +43,7 @@ impl<'a> ArrangerVClips<'a> {
         Fixed::wh(w, h, Layers::new(move |add|{
             if let Some(Some(phrase)) = scene.clips.get(index) {
                 let mut bg = TuiTheme::border_bg();
-                let name = &(phrase as &Arc<RwLock<MidiClip>>).read().unwrap().name;
-                let name = format!("{}", name);
+                let name = &(phrase as &Arc<RwLock<MidiClip>>).read().unwrap().name.to_string();
                 let max_w = name.len().min((w as usize).saturating_sub(2));
                 let color = phrase.read().unwrap().color;
                 bg = color.dark.rgb;
@@ -52,7 +53,7 @@ impl<'a> ArrangerVClips<'a> {
                     }
                 };
                 add(&Tui::bg(bg,
-                    Tui::push_x(1, Fixed::w(w as u16, &name.as_str()[0..max_w])))
+                    Tui::push_x(1, Fixed::w(w, &name.as_str()[0..max_w])))
                 )?;
             }
             Ok(())

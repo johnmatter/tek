@@ -16,9 +16,9 @@ render!(<Tui>|self:MidiEditStatus<'a>|{
     ]);
     Fill::w(Tui::fg_bg(fg, bg, row!([
         Fixed::wh(26, 3, col!(![
-            field("   Edit", format!("{name}")),
-            field(" Length", format!("{length}")),
-            field("   Loop", format!("{looped}"))])),
+            field("   Edit", name.to_string()),
+            field(" Length", length.to_string()),
+            field("   Loop", looped.to_string())])),
         Fixed::wh(30, 3, col!(![
             field(" Time", format!("{}/{}-{} ({}*{}) {}",
                 self.0.time_point(), self.0.time_start().get(), self.0.time_end(),

@@ -11,7 +11,7 @@ pub struct SequencerStatus {
 }
 from!(|state:&SequencerTui|SequencerStatus = {
     let samples = state.clock.chunk.load(Relaxed);
-    let rate    = state.clock.timebase.sr.get() as f64;
+    let rate    = state.clock.timebase.sr.get();
     let buffer  = samples as f64 / rate;
     let width   = state.size.w();
     Self {
@@ -46,7 +46,7 @@ impl SequencerStatus {
             double(("c",    "color"),   ("",     ""),),
         ]))
     }
-    fn stats <'a> (&'a self) -> impl Render<Tui> + use<'a> {
+    fn stats (&self) -> impl Render<Tui> + use<'_> {
         row!([&self.cpu, &self.res, &self.size])
     }
 }

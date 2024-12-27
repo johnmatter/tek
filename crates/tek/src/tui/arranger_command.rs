@@ -206,7 +206,7 @@ fn to_arrangement_command (state: &ArrangerTui, input: &TuiInput) -> Option<Arra
             key_pat!(Down) => Some(
                 Cmd::Select(Selected::Scene((s + 1).min(s_len.saturating_sub(1))))),
             key_pat!(Left) =>
-                return None,
+                None,
             key_pat!(Right) => Some(
                 Cmd::Select(Selected::Clip(0, s))),
 
@@ -221,7 +221,7 @@ fn to_arrangement_command (state: &ArrangerTui, input: &TuiInput) -> Option<Arra
             key_pat!(Char('c')) => Some(Cmd::Track(Track::SetColor(t, ItemPalette::random()))),
 
             key_pat!(Up) =>
-                return None,
+                None,
             key_pat!(Down) => Some(
                 Cmd::Select(Selected::Clip(t, 0))),
             key_pat!(Left) => Some(
@@ -237,11 +237,11 @@ fn to_arrangement_command (state: &ArrangerTui, input: &TuiInput) -> Option<Arra
             key_pat!(Char('c')) => Some(Cmd::Color(ItemPalette::random())),
 
             key_pat!(Up) =>
-                return None,
+                None,
             key_pat!(Down) => Some(
                 Cmd::Select(Selected::Scene(0))),
             key_pat!(Left) =>
-                return None,
+                None,
             key_pat!(Right) => Some(
                 Cmd::Select(Selected::Track(0))),
 

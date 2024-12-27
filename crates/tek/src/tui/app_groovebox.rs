@@ -37,13 +37,11 @@ pub enum GrooveboxCommand {
     Sampler(SamplerCommand),
 }
 handle!(<Tui>|self:GrooveboxTui,input|GrooveboxCommand::execute_with_state(self, input));
-input_to_command!(GrooveboxCommand: <Tui>|state:GrooveboxTui,input|match input.event() {
-    _ => match state.focus {
-        GrooveboxFocus::Sequencer => GrooveboxCommand::Sequencer(
-            SequencerCommand::input_to_command(&state.sequencer, input)?),
-        GrooveboxFocus::Sampler   => GrooveboxCommand::Sampler(
-            SamplerCommand::input_to_command(&state.sampler, input)?),
-    }
+input_to_command!(GrooveboxCommand: <Tui>|state:GrooveboxTui,input|match state.focus {
+    GrooveboxFocus::Sequencer => GrooveboxCommand::Sequencer(
+        SequencerCommand::input_to_command(&state.sequencer, input)?),
+    GrooveboxFocus::Sampler   => GrooveboxCommand::Sampler(
+        SamplerCommand::input_to_command(&state.sampler, input)?),
 });
 command!(|self:GrooveboxCommand,state:GrooveboxTui|match self {
     GrooveboxCommand::Sequencer(command) =>

@@ -47,7 +47,7 @@ pub trait MidiPlaybackApi: HasPlayPhrase + HasClock + HasMidiOuts {
             // If it's time to switch to the next phrase:
             if start <= sample0.saturating_sub(sample) {
                 // Samples elapsed since phrase was supposed to start
-                let skipped = sample0 - start;
+                let _skipped = sample0 - start;
                 // Switch over to enqueued phrase
                 let started = Moment::from_sample(self.clock().timebase(), start as f64);
                 // Launch enqueued phrase

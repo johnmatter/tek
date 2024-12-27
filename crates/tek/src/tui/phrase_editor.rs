@@ -28,10 +28,10 @@ pub enum PhraseCommand {
     SetTimeLock(bool),
     Show(Option<Arc<RwLock<MidiClip>>>),
 }
-event_map_input_to_command!(Tui: MidiEditorModel: PhraseCommand: MidiEditorModel::KEYS);
 
+event_map_input_to_command!(Tui: MidiEditorModel: PhraseCommand: MidiEditorModel::KEYS);
 impl MidiEditorModel {
-    const KEYS: [(TuiEvent, &'static dyn Fn(&Self)->PhraseCommand);31] = [
+    const KEYS: KeyMapping<31, Self> = [
         (kexp!(Ctrl-Alt-Up),    &|s: &Self|SetNoteScroll(s.note_point() + 3)),
         (kexp!(Ctrl-Alt-Down),  &|s: &Self|SetNoteScroll(s.note_point().saturating_sub(3))),
         (kexp!(Ctrl-Alt-Left),  &|s: &Self|SetTimeScroll(s.time_point().saturating_sub(s.time_zoom().get()))),
@@ -120,7 +120,7 @@ pub trait PhraseViewMode: Render<Tui> + HasSize<Tui> + MidiRange + MidiPoint + D
     fn phrase (&self) -> &Option<Arc<RwLock<MidiClip>>>;
     fn phrase_mut (&mut self) -> &mut Option<Arc<RwLock<MidiClip>>>;
     fn set_phrase (&mut self, phrase: Option<&Arc<RwLock<MidiClip>>>) {
-        *self.phrase_mut() = phrase.map(|p|p.clone());
+        *self.phrase_mut() = phrase.cloned();
         self.redraw();
     }
 }

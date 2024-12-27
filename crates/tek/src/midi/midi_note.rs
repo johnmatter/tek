@@ -46,9 +46,9 @@ pub trait MidiView<E: Engine>: MidiRange + MidiPoint + HasSize<E> {
     }
     /// Make sure range is within display
     fn autozoom (&self) {
-        let time_len      = self.time_len().get();
-        let time_axis     = self.time_axis().get();
-        let mut time_zoom = self.time_zoom().get();
+        let time_len  = self.time_len().get();
+        let time_axis = self.time_axis().get();
+        let time_zoom = self.time_zoom().get();
         //while time_len.div_ceil(time_zoom) > time_axis {
             //println!("\r{time_len} {time_zoom} {time_axis}");
             //time_zoom = Note::next(time_zoom);

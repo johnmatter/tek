@@ -6,7 +6,7 @@ pub use clojure_reader::edn::Edn;
 
 pub trait FromEdn<C>: Sized {
     const ID: &'static str;
-    fn from_edn <'e> (context: C, expr: &[Edn<'e>]) -> Usually<Self>;
+    fn from_edn (context: C, expr: &[Edn<'_>]) -> Usually<Self>;
 }
 
 /// Implements the [FromEdn] trait.
@@ -46,7 +46,7 @@ from_edn!(|jack = &Arc<RwLock<JackClient>>, "sampler", args| -> crate::Sampler {
                 dir = String::from(*n);
             }
         },
-        Edn::List(args) => match args.get(0) {
+        Edn::List(args) => match args.first() {
             Some(Edn::Symbol("sample")) => {
                 let (midi, sample) = MidiSample::from_edn((jack, &dir), &args[1..])?;
                 if let Some(midi) = midi {
@@ -62,7 +62,6 @@ from_edn!(|jack = &Arc<RwLock<JackClient>>, "sampler", args| -> crate::Sampler {
     let midi_in = jack.read().unwrap().client().register_port("in", MidiIn::default())?;
     Ok(Self {
         jack:        jack.clone(),
-        name:        name.into(),
         mapped:      samples,
         unmapped:    Default::default(),
         voices:      Default::default(),
@@ -70,6 +69,7 @@ from_edn!(|jack = &Arc<RwLock<JackClient>>, "sampler", args| -> crate::Sampler {
         audio_outs:  vec![],
         output_gain: 0.,
         midi_in,
+        name,
     })
 });
 

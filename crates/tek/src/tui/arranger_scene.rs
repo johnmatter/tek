@@ -7,7 +7,7 @@ impl ArrangerTui {
         let scene = ArrangerScene {
             name:  Arc::new(name.into()),
             clips: vec![None;self.tracks.len()],
-            color: color.unwrap_or_else(||ItemPalette::random()),
+            color: color.unwrap_or_else(ItemPalette::random),
         };
         self.scenes.push(scene);
         let index = self.scenes.len() - 1;
@@ -20,10 +20,10 @@ impl ArrangerTui {
         format!("S{:3>}", self.scenes.len() + 1)
     }
     pub fn selected_scene (&self) -> Option<&ArrangerScene> {
-        self.selected.scene().map(|s|self.scenes.get(s)).flatten()
+        self.selected.scene().and_then(|s|self.scenes.get(s))
     }
     pub fn selected_scene_mut (&mut self) -> Option<&mut ArrangerScene> {
-        self.selected.scene().map(|s|self.scenes.get_mut(s)).flatten()
+        self.selected.scene().and_then(|s|self.scenes.get_mut(s))
     }
 }
 #[derive(Default, Debug, Clone)] pub struct ArrangerScene {
@@ -49,7 +49,7 @@ impl ArrangerScene {
         if factor == 0 {
             scenes.iter().map(|scene|{
                 let pulses = scene.pulses().max(PPQ);
-                total = total + pulses;
+                total += pulses;
                 (pulses, total - pulses)
             }).collect()
         } else {

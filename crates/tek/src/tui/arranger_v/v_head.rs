@@ -29,13 +29,13 @@ render!(<Tui>|self: ArrangerVHead<'a>|Tui::push_x(self.scenes_w, row!(
             row(color, &Self::format_name(track, w)),
             row(color, &Self::format_input(track)?),
             row(color, &Self::format_output(track)?),
-            row(color, &Self::format_elapsed(track, &self.timebase)),
-            row(color, &Self::format_until_next(track, &self.current)),
+            row(color, &Self::format_elapsed(track, self.timebase)),
+            row(color, &Self::format_until_next(track, self.current)),
         ]))))
     }
 )));
 
-impl<'a> ArrangerVHead<'a> {
+impl ArrangerVHead<'_> {
     /// name and width of track
     fn format_name (track: &ArrangerTrack, _w: usize) -> impl Render<Tui> {
         let name = track.name().read().unwrap().clone();
@@ -43,12 +43,12 @@ impl<'a> ArrangerVHead<'a> {
     }
     /// input port
     fn format_input (track: &ArrangerTrack) -> Usually<impl Render<Tui>> {
-        Ok(format!(">{}", track.player.midi_ins().get(0).map(|port|port.short_name())
+        Ok(format!(">{}", track.player.midi_ins().first().map(|port|port.short_name())
             .transpose()?.unwrap_or("?".into())))
     }
     /// output port
     fn format_output (track: &ArrangerTrack) -> Usually<impl Render<Tui>> {
-        Ok(format!("<{}", track.player.midi_outs().get(0).map(|port|port.short_name())
+        Ok(format!("<{}", track.player.midi_outs().first().map(|port|port.short_name())
             .transpose()?.unwrap_or("?".into())))
     }
     /// beats elapsed

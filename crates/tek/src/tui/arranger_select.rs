@@ -13,13 +13,17 @@ pub enum ArrangerSelection {
 }
 /// Focus identification methods
 impl ArrangerSelection {
-    pub fn description <E: Engine> (
+    pub fn is_mix   (&self) -> bool { matches!(self, Self::Mix) }
+    pub fn is_track (&self) -> bool { matches!(self, Self::Track(_)) }
+    pub fn is_scene (&self) -> bool { matches!(self, Self::Scene(_)) }
+    pub fn is_clip  (&self) -> bool { matches!(self, Self::Clip(_, _)) }
+    pub fn description (
         &self,
-        tracks: &Vec<ArrangerTrack>,
-        scenes: &Vec<ArrangerScene>,
+        tracks: &[ArrangerTrack],
+        scenes: &[ArrangerScene],
     ) -> String {
         format!("Selected: {}", match self {
-            Self::Mix => format!("Everything"),
+            Self::Mix => "Everything".to_string(),
             Self::Track(t)  => match tracks.get(*t) {
                 Some(track) => format!("T{t}: {}", &track.name.read().unwrap()),
                 None        => "T??".into(),
@@ -36,18 +40,6 @@ impl ArrangerSelection {
                 _ => format!("T{t} S{s}: Empty"),
             }
         })
-    }
-    pub fn is_mix   (&self) -> bool {
-        match self { Self::Mix        => true, _ => false }
-    }
-    pub fn is_track (&self) -> bool {
-        match self { Self::Track(_)   => true, _ => false }
-    }
-    pub fn is_scene (&self) -> bool {
-        match self { Self::Scene(_)   => true, _ => false }
-    }
-    pub fn is_clip  (&self) -> bool {
-        match self { Self::Clip(_, _) => true, _ => false }
     }
     pub fn track (&self) -> Option<usize> {
         use ArrangerSelection::*;

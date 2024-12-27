@@ -297,7 +297,7 @@ impl PhraseSelector {
         } else if let Some((_, Some(phrase))) = state.play_phrase() {
             let phrase = phrase.read().unwrap();
             if phrase.looped {
-                ("       ".into(), phrase.name.clone(), phrase.color.clone())
+                ("       ".into(), phrase.name.clone(), phrase.color)
             } else {
                 ("       ".into(), "        ".into(), TuiTheme::g(64).into())
             }
