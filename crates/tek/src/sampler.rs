@@ -67,7 +67,7 @@ impl Sampler {
             unmapped:    vec![],
             voices:      Arc::new(RwLock::new(vec![])),
             buffer:      vec![vec![0.0;16384];2],
-            output_gain: 0.5,
+            output_gain: 1.,
             recording:   None,
         })
     }
@@ -97,6 +97,7 @@ pub enum SamplerCommand {
     RecordCancel,
     RecordFinish,
     SetSample(u7, Option<Arc<RwLock<Sample>>>),
+    SetStart(u7, usize),
     SetGain(f32),
     NoteOn(u7, u7),
     NoteOff(u7),
@@ -176,11 +177,14 @@ impl Sampler {
     pub fn process_midi_in (&mut self, scope: &ProcessScope) {
         let Sampler { midi_in, mapped, voices, .. } = self;
         for RawMidi { time, bytes } in midi_in.iter(scope) {
-            if let LiveEvent::Midi {
-                message: MidiMessage::NoteOn { ref key, ref vel }, ..
-            } = LiveEvent::parse(bytes).unwrap() {
-                if let Some(ref sample) = mapped[key.as_int() as usize] {
-                    voices.write().unwrap().push(Sample::play(sample, time as usize, vel));
+            if let LiveEvent::Midi { message, .. } = LiveEvent::parse(bytes).unwrap() {
+                match message {
+                    MidiMessage::NoteOn { ref key, ref vel } => {
+                        if let Some(ref sample) = mapped[key.as_int() as usize] {
+                            voices.write().unwrap().push(Sample::play(sample, time as usize, vel));
+                        }
+                    },
+                    _ => {}
                 }
             }
         }

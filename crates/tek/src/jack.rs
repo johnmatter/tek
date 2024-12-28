@@ -22,6 +22,7 @@ pub(crate) use self::jack_event::*;
 
 pub mod ports;
 pub(crate) use self::ports::*;
+pub use self::ports::RegisterPort;
 
 /// Implement [TryFrom<&Arc<RwLock<JackClient>>>]: create app state from wrapped JACK handle.
 #[macro_export] macro_rules! from_jack {
