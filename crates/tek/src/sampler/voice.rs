@@ -21,8 +21,8 @@ impl Iterator for Voice {
             let position = self.position;
             self.position += 1;
             return sample.channels[0].get(position).map(|_amplitude|[
-                sample.channels[0][position] * self.velocity,
-                sample.channels[0][position] * self.velocity,
+                sample.channels[0][position] * self.velocity * sample.gain,
+                sample.channels[0][position] * self.velocity * sample.gain,
             ])
         }
         None

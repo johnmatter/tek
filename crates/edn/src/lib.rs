@@ -93,7 +93,8 @@ from_edn!("sample" => |(_jack, dir): (&Arc<RwLock<JackClient>>, &str), args| -> 
         start,
         end,
         channels: data,
-        rate: None
+        rate: None,
+        gain: 1.0
     }))))
 });
 
