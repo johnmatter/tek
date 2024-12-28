@@ -16,10 +16,11 @@ pub trait MidiRecordApi: HasClock + HasPlayPhrase + HasMidiIns {
     fn monitor (&mut self, scope: &ProcessScope, midi_buf: &mut Vec<Vec<Vec<u8>>>) {
         // For highlighting keys and note repeat
         let notes_in = self.notes_in().clone();
+        let monitoring = self.monitoring();
         for input in self.midi_ins_mut().iter() {
             for (sample, event, bytes) in parse_midi_input(input.iter(scope)) {
                 if let LiveEvent::Midi { message, .. } = event {
-                    if self.monitoring() {
+                    if monitoring {
                         midi_buf[sample].push(bytes.to_vec());
                     }
                     update_keys(&mut notes_in.write().unwrap(), &message);
