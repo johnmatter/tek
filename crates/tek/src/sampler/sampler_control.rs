@@ -1,21 +1,24 @@
 use crate::*;
 use KeyCode::Char;
 
-handle!(<Tui>|self:SamplerTui,input|SamplerCommand::execute_with_state(self, input));
+handle!(<Tui>|self: SamplerTui, input|SamplerTuiCommand::execute_with_state(self, input));
 
-pub enum SamplerCommand {
+pub enum SamplerTuiCommand {
     Import(FileBrowserCommand),
     SelectNote(usize),
     SelectField(usize),
-    SetName(String),
-    SetNote(u7, Option<Arc<RwLock<Sample>>>),
+    Sample(SamplerCommand),
+}
+
+pub enum SamplerCommand {
+    Record(u7),
+    SetSample(u7, Option<Arc<RwLock<Sample>>>),
     SetGain(f32),
     NoteOn(u7, u7),
     NoteOff(u7),
-    Record(u7),
 }
 
-input_to_command!(SamplerCommand: <Tui>|state: SamplerTui, input|match state.mode {
+input_to_command!(SamplerTuiCommand: <Tui>|state: SamplerTui, input|match state.mode {
     Some(SamplerMode::Import(..)) => Self::Import(
         FileBrowserCommand::input_to_command(state, input)?
     ),
@@ -51,7 +54,8 @@ input_to_command!(SamplerCommand: <Tui>|state: SamplerTui, input|match state.mod
         //}
     //}
 });
-command!(|self:SamplerCommand,state:SamplerTui|match self {
+
+command!(|self: SamplerTuiCommand, state: SamplerTui|match self {
     Self::Import(FileBrowserCommand::Begin) => {
         let voices = &state.state.voices;
         let sample = Arc::new(RwLock::new(Sample::new("", 0, 0, vec![])));
@@ -63,10 +67,21 @@ command!(|self:SamplerCommand,state:SamplerTui|match self {
         state.set_note_point(index);
         Some(Self::SelectNote(old))
     },
+    Self::Sample(cmd) => cmd.execute(&mut state.state)?.map(Self::Sample),
+    _ => todo!()
+});
+
+command!(|self: SamplerCommand, state: Sampler|match self {
+    Self::SetSample(index, sample) => {
+        let i = index.as_int() as usize;
+        let old = state.mapped[i].clone();
+        state.mapped[i] = sample;
+        Some(Self::SetSample(index, old))
+    },
     Self::Record(index) => {
-        let old = state.state.mapped.get(&index).cloned();
-        
-        Some(Self::SetNote(index, old))
+        let i = index.as_int() as usize;
+        let old = state.mapped[i].clone();
+        Some(Self::SetSample(index, old))
     },
     _ => todo!()
 });

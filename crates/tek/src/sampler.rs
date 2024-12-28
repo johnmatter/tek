@@ -38,7 +38,7 @@ pub(crate) use self::sample_import::*;
 pub struct Sampler {
     pub jack:        Arc<RwLock<JackClient>>,
     pub name:        String,
-    pub mapped:      BTreeMap<u7, Arc<RwLock<Sample>>>,
+    pub mapped:      [Option<Arc<RwLock<Sample>>>;128],
     pub unmapped:    Vec<Arc<RwLock<Sample>>>,
     pub voices:      Arc<RwLock<Vec<Voice>>>,
     pub midi_in:     Port<MidiIn>,
@@ -63,7 +63,7 @@ impl Sampler {
             ],
             jack:        jack.clone(),
             name:        name.into(),
-            mapped:      BTreeMap::new(),
+            mapped:      [const { None };128],
             unmapped:    vec![],
             voices:      Arc::new(RwLock::new(vec![])),
             buffer:      vec![vec![0.0;16384];2],
@@ -86,9 +86,9 @@ pub struct SamplerTui {
 impl SamplerTui {
     /// Immutable reference to sample at cursor.
     pub fn sample (&self) -> Option<&Arc<RwLock<Sample>>> {
-        for (i, sample) in self.state.mapped.values().enumerate() {
+        for (i, sample) in self.state.mapped.iter().enumerate() {
             if i == self.cursor.0 {
-                return Some(sample)
+                return sample.as_ref()
             }
         }
         for (i, sample) in self.state.unmapped.iter().enumerate() {

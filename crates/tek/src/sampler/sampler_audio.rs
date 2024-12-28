@@ -37,7 +37,7 @@ impl Sampler {
             if let LiveEvent::Midi {
                 message: MidiMessage::NoteOn { ref key, ref vel }, ..
             } = LiveEvent::parse(bytes).unwrap() {
-                if let Some(sample) = mapped.get(key) {
+                if let Some(ref sample) = mapped[key.as_int() as usize] {
                     voices.write().unwrap().push(Sample::play(sample, time as usize, vel));
                 }
             }
