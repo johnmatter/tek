@@ -39,6 +39,7 @@ pub struct Sampler {
     pub jack:        Arc<RwLock<JackClient>>,
     pub name:        String,
     pub mapped:      [Option<Arc<RwLock<Sample>>>;128],
+    pub recording:   Option<(usize, Sample)>,
     pub unmapped:    Vec<Arc<RwLock<Sample>>>,
     pub voices:      Arc<RwLock<Vec<Voice>>>,
     pub midi_in:     Port<MidiIn>,
@@ -68,7 +69,37 @@ impl Sampler {
             voices:      Arc::new(RwLock::new(vec![])),
             buffer:      vec![vec![0.0;16384];2],
             output_gain: 0.5,
+            recording:   None,
         })
+    }
+    pub fn cancel_recording (&mut self) {
+        self.recording = None;
+    }
+    pub fn begin_recording (&mut self, index: usize) {
+        self.recording = Some(
+            (index, Sample::new("(new)", 0, 0, vec![vec![];self.audio_ins.len()]))
+        );
+    }
+    pub fn finish_recording (&mut self) -> Option<Arc<RwLock<Sample>>> {
+        let recording = self.recording.take();
+        if let Some((index, sample)) = recording {
+            let old = self.mapped[index].clone();
+            self.mapped[index] = Some(Arc::new(RwLock::new(sample)));
+            old
+        } else {
+            None
+        }
+    }
+    pub fn record_chunk (&mut self, chunks: &[&[f32]]) {
+        if let Some((_, sample)) = &mut self.recording {
+            if chunks.len() != sample.channels.len() {
+                panic!()
+            }
+            for (chunk, channel) in chunks.iter().zip(sample.channels.iter_mut()) {
+                channel.extend_from_slice(chunk)
+            }
+            sample.end += chunks[0].len();
+        }
     }
 }
 pub struct SamplerTui {

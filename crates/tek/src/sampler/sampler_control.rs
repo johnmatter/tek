@@ -11,7 +11,9 @@ pub enum SamplerTuiCommand {
 }
 
 pub enum SamplerCommand {
-    Record(u7),
+    RecordBegin(u7),
+    RecordCancel,
+    RecordFinish,
     SetSample(u7, Option<Arc<RwLock<Sample>>>),
     SetGain(f32),
     NoteOn(u7, u7),
@@ -78,10 +80,17 @@ command!(|self: SamplerCommand, state: Sampler|match self {
         state.mapped[i] = sample;
         Some(Self::SetSample(index, old))
     },
-    Self::Record(index) => {
-        let i = index.as_int() as usize;
-        let old = state.mapped[i].clone();
-        Some(Self::SetSample(index, old))
+    Self::RecordBegin(index) => {
+        state.begin_recording(index.as_int() as usize);
+        None
+    },
+    Self::RecordCancel => {
+        state.cancel_recording();
+        None
+    },
+    Self::RecordFinish => {
+        state.finish_recording();
+        None
     },
     _ => todo!()
 });
