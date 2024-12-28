@@ -1,8 +1,0 @@
-[package]
-name    = "tek_edn"
-edition = "2021"
-version = "0.2.0"
-
-[dependencies]
-tek = { path = "../tek" }
-clojure-reader = "0.1.0"

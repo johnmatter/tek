@@ -1,10 +1,67 @@
-[workspace]
-resolver = "2"
-members = [
-  "crates/tek",
-  "crates/cli",
-  "crates/edn",
-]
+[package]
+name = "tek"
+edition = "2021"
+version = "0.2.0"
+
+[dependencies]
+#no_deadlocks = "1.3.2"
+#vst3 = "0.1.0"
+atomic_float = "1.0.0"
+backtrace = "0.3.72"
+better-panic = "0.3.0"
+clojure-reader = "0.1.0"
+crossterm = "0.27"
+jack = { path = "./rust-jack" }
+livi = "0.7.4"
+midly = "0.5"
+once_cell = "1.19.0"
+palette = { version = "0.7.6", features = [ "random" ] }
+quanta = "0.12.3"
+rand = "0.8.5"
+ratatui = { version = "0.26.3", features = [ "unstable-widget-ref", "underline-color" ] }
+#suil-rs = { path = "../suil" }
+symphonia = { version = "0.5.4", features = [ "all" ] }
+toml = "0.8.12"
+uuid = { version = "1.10.0", features = [ "v4" ] }
+#vst = "0.4.0"
+wavers = "1.4.3"
+#winit = { version = "0.30.4", features = [ "x11" ] }
+clap = { version = "4.5.4", features = [ "derive" ] }
+
+[[bin]]
+name = "tek_arranger"
+path = "bin/cli_arranger.rs"
+
+[[bin]]
+name = "tek_sequencer"
+path = "bin/cli_sequencer.rs"
+
+[[bin]]
+name = "tek_groovebox"
+path = "bin/cli_groovebox.rs"
+
+[[bin]]
+name = "tek_transport"
+path = "bin/cli_transport.rs"
+
+[[bin]]
+name = "tek_sampler"
+path = "bin/cli_sampler.rs"
+
+#[[bin]]
+#name = "tek_mixer"
+#path = "src/cli_mixer.rs"
+
+#[[bin]]
+#name = "tek_track"
+#path = "src/cli_track.rs"
+
+#[[bin]]
+#name = "tek_plugin"
+#path = "src/cli_plugin.rs"
+
+[lib]
+path = "src/lib.rs"
 
 [profile.release]
 lto = true
