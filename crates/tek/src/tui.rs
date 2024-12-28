@@ -15,7 +15,6 @@ mod tui_border; pub(crate) use self::tui_border::*;
 ///////////////////////////////////////////////////////
 
 pub mod file_browser; pub(crate) use self::file_browser::*;
-pub mod piano_h;      pub(crate) use self::piano_h::*; 
 
 ////////////////////////////////////////////////////////
 

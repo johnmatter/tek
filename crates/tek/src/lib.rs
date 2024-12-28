@@ -15,6 +15,8 @@ pub use self::jack::*;
 
 pub mod midi; pub(crate) use self::midi::*;
 
+pub mod piano_h; pub(crate) use self::piano_h::*; 
+
 pub mod transport; pub(crate) use self::transport::*;
 pub use self::transport::TransportTui;
 
