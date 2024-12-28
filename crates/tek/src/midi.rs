@@ -126,6 +126,31 @@ pub struct MidiPlayer {
     /// MIDI output buffer
     pub note_buf:           Vec<u8>,
 }
+impl MidiPlayer {
+    pub fn new (jack: &Arc<RwLock<JackClient>>, name: &str) -> Usually<Self> {
+        Ok(Self {
+            clock:       ClockModel::from(jack),
+            play_phrase: None,
+            next_phrase: None,
+            recording:   false,
+            monitoring:  false,
+            overdub:     false,
+
+            notes_in:    RwLock::new([false;128]).into(),
+            midi_ins:    vec![
+                jack.midi_in(&format!("M/{name}"))?,
+            ],
+
+            midi_outs:   vec![
+                jack.midi_out(&format!("{name}/M"))?,
+            ],
+            notes_out:   RwLock::new([false;128]).into(),
+            reset:       true,
+
+            note_buf:    vec![0;8],
+        })
+    }
+}
 impl std::fmt::Debug for MidiPlayer {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
         f.debug_struct("MidiPlayer")

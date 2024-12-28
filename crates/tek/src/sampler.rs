@@ -43,6 +43,7 @@ pub struct Sampler {
     pub voices:      Arc<RwLock<Vec<Voice>>>,
     pub midi_in:     Port<MidiIn>,
     pub audio_ins:   Vec<Port<AudioIn>>,
+    pub input_meter: Vec<f32>,
     pub audio_outs:  Vec<Port<AudioOut>>,
     pub buffer:      Vec<Vec<f32>>,
     pub output_gain: f32
@@ -50,11 +51,12 @@ pub struct Sampler {
 impl Sampler {
     pub fn new (jack: &Arc<RwLock<JackClient>>, name: &str) -> Usually<Self> {
         Ok(Self {
-            midi_in: jack.midi_in(&format!("M->{name}"))?,
+            midi_in: jack.midi_in(&format!("M/{name}"))?,
             audio_ins:   vec![
                 jack.audio_in(&format!("L/{name}"))?,
                 jack.audio_in(&format!("R/{name}"))?
             ],
+            input_meter: vec![0.0;2],
             audio_outs:  vec![
                 jack.audio_out(&format!("{name}/L"))?,
                 jack.audio_out(&format!("{name}/R"))?,

@@ -8,51 +8,58 @@ use PhrasePoolCommand::*;
 
 pub struct GrooveboxTui {
     _jack: Arc<RwLock<JackClient>>,
-    pub clock:     ClockModel,
-    pub phrases:   PoolModel,
+
     pub player:    MidiPlayer,
+    pub pool:      PoolModel,
     pub editor:    MidiEditorModel,
+    pub sampler:   crate::sampler::Sampler,
+
     pub size:      Measure<Tui>,
     pub status:    bool,
     pub note_buf:  Vec<u8>,
     pub midi_buf:  Vec<Vec<Vec<u8>>>,
     pub perf:      PerfModel,
-    pub sampler:   SamplerTui,
 }
 
 from_jack!(|jack|GrooveboxTui {
-    let clock = ClockModel::from(jack);
+    let mut player = MidiPlayer::new(jack, "sequencer")?;
     let phrase = Arc::new(RwLock::new(MidiClip::new(
-        "New", true, 4 * clock.timebase.ppq.get() as usize,
+        "New", true, 4 * player.clock.timebase.ppq.get() as usize,
         None, Some(ItemColor::random().into())
     )));
-    let midi_in_1   = jack.read().unwrap().register_port("in1",  MidiIn::default())?;
-    let midi_out    = jack.read().unwrap().register_port("out",  MidiOut::default())?;
-    let midi_in_2   = jack.read().unwrap().register_port("in2",  MidiIn::default())?;
-    let audio_in_1  = jack.read().unwrap().register_port("inL",  AudioIn::default())?;
-    let audio_in_2  = jack.read().unwrap().register_port("inR",  AudioIn::default())?;
-    let audio_out_1 = jack.read().unwrap().register_port("out1", AudioOut::default())?;
-    let audio_out_2 = jack.read().unwrap().register_port("out2", AudioOut::default())?;
+    player.play_phrase = Some((Moment::zero(&player.clock.timebase), Some(phrase.clone())));
+    let pool    = crate::pool::PoolModel::from(&phrase);
+    let editor  = crate::midi::MidiEditorModel::from(&phrase);
+    let sampler = crate::sampler::Sampler::new(jack, "sampler")?;
     Self {
-        _jack:     jack.clone(),
-        phrases:   PoolModel::from(&phrase),
-        editor:    MidiEditorModel::from(&phrase),
-        player:    MidiPlayer::from((&clock, &phrase)),
-        sampler:   SamplerTui::try_from(jack)?,
-        size:      Measure::new(),
-        midi_buf:  vec![vec![];65536],
-        note_buf:  vec![],
-        perf:      PerfModel::default(),
-        status:    true,
-        clock,
+        _jack:    jack.clone(),
+        player,
+        pool,
+        editor,
+        sampler,
+        size:     Measure::new(),
+        midi_buf: vec![vec![];65536],
+        note_buf: vec![],
+        perf:     PerfModel::default(),
+        status:   true,
     }
 });
-audio!(|self:GrooveboxTui,_client,_process|Control::Continue);
-has_clock!(|self:GrooveboxTui|&self.clock);
+audio!(|self: GrooveboxTui, client, scope|{
+    let t0 = self.perf.get_t0();
+    if Control::Quit == ClockAudio(&mut self.player).process(client, scope) {
+        return Control::Quit
+    }
+    if Control::Quit == SamplerAudio(&mut self.sampler).process(client, scope) {
+        return Control::Quit
+    }
+    self.perf.update(t0, scope);
+    Control::Continue
+});
+has_clock!(|self:GrooveboxTui|&self.player.clock);
 render!(<Tui>|self:GrooveboxTui|{
     let w         = self.size.w();
     let phrase_w  = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
-    let pool_w    = if self.phrases.visible { phrase_w } else { 0 };
+    let pool_w    = if self.pool.visible { phrase_w } else { 0 };
     let sampler_w = 24;
     Fill::wh(lay!([
         &self.size,
@@ -69,12 +76,15 @@ render!(<Tui>|self:GrooveboxTui|{
                 PhraseSelector::next_phrase(&self.player),
             ]))),
             row!([
-                Tui::pull_y(1, Tui::shrink_y(0, Fill::h(Fixed::w(sampler_w, &self.sampler)))),
                 Tui::split_n(false, 1,
                     MidiEditStatus(&self.editor),
                     Tui::split_w(false, pool_w,
-                        Tui::pull_y(1, Fill::h(Align::e(PoolView(&self.phrases)))),
-                        Fill::wh(&self.editor)
+                        Tui::pull_y(1, Fill::h(Align::e(PoolView(&self.pool)))),
+                        col!([
+                            &format!("L/{:>+10.3}", self.sampler.input_meter[0]),
+                            &format!("R/{:>+10.3}", self.sampler.input_meter[1]),
+                            Fill::wh(&self.editor)
+                        ])
                     )
                 ),
             ]),
@@ -110,16 +120,16 @@ input_to_command!(GrooveboxCommand: <Tui>|state: GrooveboxTui, input|match input
     ),
 
     // Tab: Toggle visibility of phrase pool column
-    key_pat!(Tab)             => Pool(PoolCommand::Show(!state.phrases.visible)),
+    key_pat!(Tab)             => Pool(PoolCommand::Show(!state.pool.visible)),
     // q: Enqueue currently edited phrase
-    key_pat!(Char('q'))       => Enqueue(Some(state.phrases.phrase().clone())),
+    key_pat!(Char('q'))       => Enqueue(Some(state.pool.phrase().clone())),
     // 0: Enqueue phrase 0 (stop all)
-    key_pat!(Char('0'))       => Enqueue(Some(state.phrases.phrases()[0].clone())),
+    key_pat!(Char('0'))       => Enqueue(Some(state.pool.phrases()[0].clone())),
 
     // e: Toggle between editing currently playing or other phrase
     key_pat!(Char('e')) => if let Some((_, Some(playing))) = state.player.play_phrase() {
         let editing  = state.editor.phrase().as_ref().map(|p|p.read().unwrap().clone());
-        let selected = state.phrases.phrase().clone();
+        let selected = state.pool.phrase().clone();
         Editor(Show(Some(if Some(selected.read().unwrap().clone()) != editing {
             selected
         } else {
@@ -133,7 +143,7 @@ input_to_command!(GrooveboxCommand: <Tui>|state: GrooveboxTui, input|match input
     // The ones defined above supersede them.
     _ => if let Some(command) = PhraseCommand::input_to_command(&state.editor, input) {
         Editor(command)
-    } else if let Some(command) = PoolCommand::input_to_command(&state.phrases, input) {
+    } else if let Some(command) = PoolCommand::input_to_command(&state.pool, input) {
         Pool(command)
     } else {
         return None
@@ -143,19 +153,19 @@ input_to_command!(GrooveboxCommand: <Tui>|state: GrooveboxTui, input|match input
 command!(|self:GrooveboxCommand,state:GrooveboxTui|match self {
     Self::Pool(cmd) => {
         let mut default = |cmd: PoolCommand|cmd
-            .execute(&mut state.phrases)
+            .execute(&mut state.pool)
             .map(|x|x.map(Pool));
         match cmd {
             // autoselect: automatically load selected phrase in editor
             PoolCommand::Select(_) => {
                 let undo = default(cmd)?;
-                state.editor.set_phrase(Some(state.phrases.phrase()));
+                state.editor.set_phrase(Some(state.pool.phrase()));
                 undo
             },
             // update color in all places simultaneously
             PoolCommand::Phrase(SetColor(index, _)) => {
                 let undo = default(cmd)?;
-                state.editor.set_phrase(Some(state.phrases.phrase()));
+                state.editor.set_phrase(Some(state.pool.phrase()));
                 undo
             },
             _ => default(cmd)?

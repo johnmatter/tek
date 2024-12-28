@@ -29,15 +29,8 @@ pub struct GrooveboxCli {
 }
 impl GrooveboxCli {
     fn run (&self) -> Usually<()> {
-        Tui::run(JackClient::new("tek_groovebox")?.activate_with(|jack|{
-            let mut app  = tek::GrooveboxTui::try_from(jack)?;
-            let jack     = jack.read().unwrap();
-            let midi_in  = jack.register_port("i", MidiIn::default())?;
-            let midi_out = jack.register_port("o", MidiOut::default())?;
-            app.player.midi_ins.push(midi_in);
-            app.player.midi_outs.push(midi_out);
-            Ok(app)
-        })?)?;
+        Tui::run(JackClient::new("tek_groovebox")?
+            .activate_with(|jack|tek::GrooveboxTui::try_from(jack))?)?;
         Ok(())
     }
 }

@@ -1,14 +1,34 @@
 use crate::*;
 
-audio!(|self: SamplerTui, _client, scope|{
-    self.state.process_midi_in(scope);
-    self.state.clear_output_buffer();
-    self.state.process_audio_out(scope);
-    self.state.write_output_buffer(scope);
+audio!(|self: SamplerTui, client, scope|{
+    SamplerAudio(&mut self.state).process(client, scope)
+});
+
+pub struct SamplerAudio<'a>(pub &'a mut Sampler);
+
+audio!(|self: SamplerAudio<'a>, _client, scope|{
+    self.0.process_midi_in(scope);
+    self.0.clear_output_buffer();
+    self.0.process_audio_out(scope);
+    self.0.write_output_buffer(scope);
+    self.0.update_input_meter(scope);
     Control::Continue
 });
 
 impl Sampler {
+
+    pub fn update_input_meter (&mut self, scope: &ProcessScope) {
+        let Sampler { audio_ins, input_meter, .. } = self;
+        if audio_ins.len() != input_meter.len() {
+            *input_meter = vec![0.0;audio_ins.len()];
+        }
+        for (input, meter) in audio_ins.iter().zip(input_meter) {
+            let slice = input.as_slice(scope);
+            let total: f32 = slice.iter().map(|x|x.abs()).sum();
+            let count = slice.len() as f32;
+            *meter = 10. * (total / count).log10();
+        }
+    }
 
     /// Create [Voice]s from [Sample]s in response to MIDI input.
     pub fn process_midi_in (&mut self, scope: &ProcessScope) {
