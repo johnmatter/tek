@@ -44,6 +44,7 @@ from_jack!(|jack|GrooveboxTui {
         status:   true,
     }
 });
+has_clock!(|self: GrooveboxTui|self.player.clock());
 audio!(|self: GrooveboxTui, client, scope|{
     let t0 = self.perf.get_t0();
     if Control::Quit == ClockAudio(&mut self.player).process(client, scope) {
@@ -90,7 +91,6 @@ audio!(|self: GrooveboxTui, client, scope|{
     self.perf.update(t0, scope);
     Control::Continue
 });
-has_clock!(|self:GrooveboxTui|&self.player.clock);
 render!(<Tui>|self:GrooveboxTui|{
     let w         = self.size.w();
     let phrase_w  = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };

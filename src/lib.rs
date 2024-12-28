@@ -4,6 +4,7 @@
 pub mod core; pub use self::core::*;
 
 pub mod time; pub(crate) use self::time::*;
+pub use self::time::HasClock;
 
 pub mod space; pub(crate) use self::space::*;
 
