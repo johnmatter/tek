@@ -11,15 +11,12 @@ pub struct SequencerCli {
     /// Name of JACK client
     #[arg(short, long)]
     name:      Option<String>,
-
     /// Whether to include a transport toolbar (default: true)
     #[arg(short, long, default_value_t = true)]
     transport: bool,
-
     /// MIDI outs to connect to (multiple instances accepted)
     #[arg(short='i', long)]
     midi_from: Vec<String>,
-
     /// MIDI ins to connect to (multiple instances accepted)
     #[arg(short='o', long)]
     midi_to:   Vec<String>,
@@ -33,7 +30,7 @@ impl SequencerCli {
             let jack     = jack.read().unwrap();
             let midi_in  = jack.register_port("i", MidiIn::default())?;
             let midi_out = jack.register_port("o", MidiOut::default())?;
-            connect_from(&jack, &midi_in,  &self.midi_from)?;
+            connect_from(&jack, &midi_in, &self.midi_from)?;
             connect_to(&jack, &midi_out, &self.midi_to)?;
             app.player.midi_ins.push(midi_in);
             app.player.midi_outs.push(midi_out);
