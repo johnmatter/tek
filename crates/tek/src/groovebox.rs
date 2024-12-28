@@ -77,7 +77,7 @@ render!(<Tui>|self:GrooveboxTui|{
                 PhraseSelector::next_phrase(&self.player),
             ]))),
             row!([
-                Tui::split_n(false, 5,
+                Tui::split_n(false, 9,
                     col!([
                         row!(|add|{
                             if let Some(sample) = &self.sampler.mapped[note_pt] {
@@ -88,7 +88,7 @@ render!(<Tui>|self:GrooveboxTui|{
                         }),
                         lay!([
                             Outer(Style::default().fg(TuiTheme::g(128))),
-                            Fill::w(Fixed::h(4, if let Some((_, sample)) = &self.sampler.recording {
+                            Fill::w(Fixed::h(8, if let Some((_, sample)) = &self.sampler.recording {
                                 SampleViewer(Some(sample.clone()))
                             } else if let Some(sample) = &self.sampler.mapped[note_pt] {
                                 SampleViewer(Some(sample.clone()))

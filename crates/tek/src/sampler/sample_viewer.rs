@@ -18,18 +18,16 @@ render!(<Tui>|self: SampleViewer|render(|to|{
             let step   = length / width as f64;
             let mut t = start;
             while t < end {
-                points.push((t as f64, 0.));
-                points.push((t as f64, 1.));
-                points.push((t as f64, 0.5));
-                points.push((t as f64, 0.25));
-                points.push((t as f64, 0.125));
-                points.push((t as f64, 0.0625));
-                points.push((t as f64, 0.03125));
+                let chunk = &sample.channels[0][t as usize..((t + step) as usize).min(sample.end)];
+                let total: f32 = chunk.iter().map(|x|x.abs()).sum();
+                let count = chunk.len() as f32;
+                let meter = 10. * (total / count).log10();
+                points.push((t as f64, meter as f64));
                 t += step;
             }
             (
                 [sample.start as f64, sample.end as f64],
-                [0., 1.],
+                [-40., 0.],
                 points.as_slice()
             )
         } else {
