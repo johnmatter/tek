@@ -1,5 +1,27 @@
 use crate::*;
 
+pub trait RegisterPort {
+    fn midi_in   (&self, name: &str) -> Usually<Port<MidiIn>>;
+    fn midi_out  (&self, name: &str) -> Usually<Port<MidiOut>>;
+    fn audio_in  (&self, name: &str) -> Usually<Port<AudioIn>>;
+    fn audio_out (&self, name: &str) -> Usually<Port<AudioOut>>;
+}
+
+impl RegisterPort for &Arc<RwLock<JackClient>> {
+    fn midi_in (&self, name: &str) -> Usually<Port<MidiIn>> {
+        Ok(self.read().unwrap().client().register_port(name, MidiIn::default())?)
+    }
+    fn midi_out (&self, name: &str) -> Usually<Port<MidiOut>> {
+        Ok(self.read().unwrap().client().register_port(name, MidiOut::default())?)
+    }
+    fn audio_out (&self, name: &str) -> Usually<Port<AudioOut>> {
+        Ok(self.read().unwrap().client().register_port(name, AudioOut::default())?)
+    }
+    fn audio_in (&self, name: &str) -> Usually<Port<AudioIn>> {
+        Ok(self.read().unwrap().client().register_port(name, AudioIn::default())?)
+    }
+}
+
 /// Trait for things that may expose JACK ports.
 pub trait Ports {
     fn audio_ins(&self) -> Usually<Vec<&Port<Unowned>>> {

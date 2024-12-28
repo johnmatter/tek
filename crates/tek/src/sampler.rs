@@ -42,9 +42,32 @@ pub struct Sampler {
     pub unmapped:    Vec<Arc<RwLock<Sample>>>,
     pub voices:      Arc<RwLock<Vec<Voice>>>,
     pub midi_in:     Port<MidiIn>,
+    pub audio_ins:   Vec<Port<AudioIn>>,
     pub audio_outs:  Vec<Port<AudioOut>>,
     pub buffer:      Vec<Vec<f32>>,
     pub output_gain: f32
+}
+impl Sampler {
+    pub fn new (jack: &Arc<RwLock<JackClient>>, name: &str) -> Usually<Self> {
+        Ok(Self {
+            midi_in: jack.midi_in(&format!("M->{name}"))?,
+            audio_ins:   vec![
+                jack.audio_in(&format!("L/{name}"))?,
+                jack.audio_in(&format!("R/{name}"))?
+            ],
+            audio_outs:  vec![
+                jack.audio_out(&format!("{name}/L"))?,
+                jack.audio_out(&format!("{name}/R"))?,
+            ],
+            jack:        jack.clone(),
+            name:        name.into(),
+            mapped:      BTreeMap::new(),
+            unmapped:    vec![],
+            voices:      Arc::new(RwLock::new(vec![])),
+            buffer:      vec![vec![0.0;16384];2],
+            output_gain: 0.5,
+        })
+    }
 }
 pub struct SamplerTui {
     pub state:   Sampler,
@@ -75,11 +98,6 @@ impl SamplerTui {
     }
 }
 from_jack!(|jack|SamplerTui{
-    let midi_in = jack.read().unwrap().client().register_port("in", MidiIn::default())?;
-    let audio_outs = vec![
-        jack.read().unwrap().client().register_port("outL", AudioOut::default())?,
-        jack.read().unwrap().client().register_port("outR", AudioOut::default())?,
-    ];
     Self {
         cursor:  (0, 0),
         editing: None,
@@ -88,17 +106,7 @@ from_jack!(|jack|SamplerTui{
         note_lo: 36.into(),
         note_pt: 36.into(),
         color:   ItemPalette::from(Color::Rgb(64, 128, 32)),
-        state: Sampler {
-            jack:        jack.clone(),
-            name:        "Sampler".into(),
-            mapped:      BTreeMap::new(),
-            unmapped:    vec![],
-            voices:      Arc::new(RwLock::new(vec![])),
-            buffer:      vec![vec![0.0;16384];2],
-            output_gain: 0.5,
-            midi_in,
-            audio_outs,
-        },
+        state:   Sampler::new(jack, "sampler")?,
     }
 });
 render!(<Tui>|self: SamplerTui|{
