@@ -93,7 +93,7 @@ handle!(<Tui>|self:SequencerTui,input|SequencerCommand::execute_with_state(self,
 #[derive(Clone, Debug)] pub enum SequencerCommand {
     History(isize),
     Clock(ClockCommand),
-    Phrases(PoolCommand),
+    Pool(PoolCommand),
     Editor(PhraseCommand),
     Enqueue(Option<Arc<RwLock<MidiClip>>>),
 }
@@ -113,7 +113,7 @@ input_to_command!(SequencerCommand: <Tui>|state: SequencerTui, input|match input
     // Shift-U: redo
     key_pat!(Char('U')) => History( 1),
     // Tab: Toggle visibility of phrase pool column
-    key_pat!(Tab) => Phrases(PoolCommand::Show(!state.phrases.visible)),
+    key_pat!(Tab) => Pool(PoolCommand::Show(!state.phrases.visible)),
     // q: Enqueue currently edited phrase
     key_pat!(Char('q')) => Enqueue(Some(state.phrases.phrase().clone())),
     // 0: Enqueue phrase 0 (stop all)
@@ -135,16 +135,16 @@ input_to_command!(SequencerCommand: <Tui>|state: SequencerTui, input|match input
     _ => if let Some(command) = PhraseCommand::input_to_command(&state.editor, input) {
         Editor(command)
     } else if let Some(command) = PoolCommand::input_to_command(&state.phrases, input) {
-        Phrases(command)
+        Pool(command)
     } else {
         return None
     }
 });
 command!(|self: SequencerCommand, state: SequencerTui|match self {
-    Self::Phrases(cmd) => {
+    Self::Pool(cmd) => {
         let mut default = |cmd: PoolCommand|cmd
             .execute(&mut state.phrases)
-            .map(|x|x.map(Phrases));
+            .map(|x|x.map(Pool));
         match cmd {
             // autoselect: automatically load selected phrase in editor
             PoolCommand::Select(_) => {

@@ -9,14 +9,14 @@ pub struct GrooveboxStatus {
     pub(crate) playing: bool,
 }
 from!(|state:&GrooveboxTui|GrooveboxStatus = {
-    let samples = state.sequencer.clock.chunk.load(Relaxed);
-    let rate    = state.sequencer.clock.timebase.sr.get();
+    let samples = state.clock.chunk.load(Relaxed);
+    let rate    = state.clock.timebase.sr.get();
     let buffer  = samples as f64 / rate;
     let width   = state.size.w();
     Self {
         width,
-        playing: state.sequencer.clock.is_rolling(),
-        cpu:     state.sequencer.perf.percentage().map(|cpu|format!("│{cpu:.01}%")),
+        playing: state.clock.is_rolling(),
+        cpu:     state.perf.percentage().map(|cpu|format!("│{cpu:.01}%")),
         size:    format!("{}x{}│", width, state.size.h()),
     }
 });

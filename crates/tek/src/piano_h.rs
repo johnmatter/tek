@@ -29,6 +29,8 @@ pub struct PianoHorizontal {
     point:  MidiPointModel,
     /// The highlight color palette
     color:  ItemPalette,
+    /// Width of the keyboard
+    keys_width: u16,
 }
 
 impl PianoHorizontal {
@@ -46,7 +48,8 @@ impl PianoHorizontal {
             phrase: phrase.cloned(),
             size,
             range,
-            color
+            color,
+            keys_width: 5
         }
     }
 }
@@ -85,11 +88,11 @@ render!(<Tui>|self: PianoHorizontal|{
         ])),
         Tui::inset_xy(0, 1, Fill::wh(Bsp::s(
             Fixed::h(1, Bsp::e(
-                Fixed::w(keys_width, ""),
+                Fixed::w(self.keys_width, ""),
                 Fill::w(timeline()),
             )),
             Bsp::e(
-                Fixed::w(keys_width, keys()),
+                Fixed::w(self.keys_width, keys()),
                 Fill::wh(lay!([
                     &self.size,
                     Fill::wh(lay!([

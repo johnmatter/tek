@@ -34,8 +34,8 @@ impl GrooveboxCli {
             let jack     = jack.read().unwrap();
             let midi_in  = jack.register_port("i", MidiIn::default())?;
             let midi_out = jack.register_port("o", MidiOut::default())?;
-            app.sequencer.player.midi_ins.push(midi_in);
-            app.sequencer.player.midi_outs.push(midi_out);
+            app.player.midi_ins.push(midi_in);
+            app.player.midi_outs.push(midi_out);
             Ok(app)
         })?)?;
         Ok(())
