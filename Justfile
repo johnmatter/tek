@@ -80,7 +80,7 @@ groovebox-release-ext:
     -l "Komplete Audio 6 Pro:capture_AUX1" \
     -r "Komplete Audio 6 Pro:capture_AUX1" \
     -L "Komplete Audio 6 Pro:playback_AUX1" \
-    -R "Komplete Audio 6 Pro:playback_AUX1"
+    -R "Komplete Audio 6 Pro:playback_AUX2"
 
 sequencer:
   reset

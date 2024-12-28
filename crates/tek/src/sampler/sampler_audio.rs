@@ -11,22 +11,39 @@ audio!(|self: SamplerAudio<'a>, _client, scope|{
     self.0.clear_output_buffer();
     self.0.process_audio_out(scope);
     self.0.write_output_buffer(scope);
-    self.0.update_input_meter(scope);
+    self.0.process_audio_in(scope);
     Control::Continue
 });
 
 impl Sampler {
 
-    pub fn update_input_meter (&mut self, scope: &ProcessScope) {
-        let Sampler { audio_ins, input_meter, .. } = self;
+    pub fn process_audio_in (&mut self, scope: &ProcessScope) {
+        let Sampler { audio_ins, input_meter, recording, .. } = self;
         if audio_ins.len() != input_meter.len() {
             *input_meter = vec![0.0;audio_ins.len()];
         }
-        for (input, meter) in audio_ins.iter().zip(input_meter) {
-            let slice = input.as_slice(scope);
-            let total: f32 = slice.iter().map(|x|x.abs()).sum();
-            let count = slice.len() as f32;
-            *meter = 10. * (total / count).log10();
+        if let Some((_, sample)) = recording {
+            if sample.channels.len() != audio_ins.len() {
+                panic!("channel count mismatch");
+            }
+            let iterator = audio_ins.iter().zip(input_meter).zip(sample.channels.iter_mut());
+            let mut length = 0;
+            for ((input, meter), channel) in iterator {
+                let slice = input.as_slice(scope);
+                length = length.max(slice.len());
+                let total: f32 = slice.iter().map(|x|x.abs()).sum();
+                let count = slice.len() as f32;
+                *meter = 10. * (total / count).log10();
+                channel.extend_from_slice(slice);
+            }
+            sample.end += length;
+        } else {
+            for (input, meter) in audio_ins.iter().zip(input_meter) {
+                let slice = input.as_slice(scope);
+                let total: f32 = slice.iter().map(|x|x.abs()).sum();
+                let count = slice.len() as f32;
+                *meter = 10. * (total / count).log10();
+            }
         }
     }
 
