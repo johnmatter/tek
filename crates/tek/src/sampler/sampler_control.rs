@@ -8,10 +8,11 @@ pub enum SamplerCommand {
     SelectNote(usize),
     SelectField(usize),
     SetName(String),
-    SetNote(u7, Arc<RwLock<Sample>>),
+    SetNote(u7, Option<Arc<RwLock<Sample>>>),
     SetGain(f32),
     NoteOn(u7, u7),
-    NoteOff(u7)
+    NoteOff(u7),
+    Record(u7),
 }
 
 input_to_command!(SamplerCommand: <Tui>|state: SamplerTui, input|match state.mode {
@@ -61,6 +62,11 @@ command!(|self:SamplerCommand,state:SamplerTui|match self {
         let old = state.note_point();
         state.set_note_point(index);
         Some(Self::SelectNote(old))
+    },
+    Self::Record(index) => {
+        let old = state.state.mapped.get(&index).cloned();
+        
+        Some(Self::SetNote(index, old))
     },
     _ => todo!()
 });

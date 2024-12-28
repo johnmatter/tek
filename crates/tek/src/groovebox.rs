@@ -60,7 +60,7 @@ render!(<Tui>|self:GrooveboxTui|{
     let w         = self.size.w();
     let phrase_w  = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
     let pool_w    = if self.pool.visible { phrase_w } else { 0 };
-    let sampler_w = 24;
+    let sampler_w = 11;
     Fill::wh(lay!([
         &self.size,
         Fill::wh(Align::s(Fixed::h(2, GrooveboxStatus::from(self)))),
@@ -80,11 +80,17 @@ render!(<Tui>|self:GrooveboxTui|{
                     MidiEditStatus(&self.editor),
                     Tui::split_w(false, pool_w,
                         Tui::pull_y(1, Fill::h(Align::e(PoolView(&self.pool)))),
-                        col!([
-                            &format!("L/{:>+10.3}", self.sampler.input_meter[0]),
-                            &format!("R/{:>+10.3}", self.sampler.input_meter[1]),
-                            Fill::wh(&self.editor)
-                        ])
+                        Tui::split_e(false, sampler_w, Fill::wh(col!([
+                            &format!("L/{:>+9.3}", self.sampler.input_meter[0]),
+                            &format!("R/{:>+9.3}", self.sampler.input_meter[1]),
+                            Fill::wh(col!(note in (self.editor.note_lo().load(Relaxed)..=self.editor.note_hi()).rev() => {
+                                if self.sampler.mapped.contains_key(&u7::from(note as u8)) {
+                                    todo!()
+                                } else {
+                                    Tui::fg(TuiTheme::g(96), format!("{note:3} (none)"))
+                                }
+                            })),
+                        ])), Fill::h(&self.editor))
                     )
                 ),
             ]),
@@ -125,6 +131,10 @@ input_to_command!(GrooveboxCommand: <Tui>|state: GrooveboxTui, input|match input
     key_pat!(Char('q'))       => Enqueue(Some(state.pool.phrase().clone())),
     // 0: Enqueue phrase 0 (stop all)
     key_pat!(Char('0'))       => Enqueue(Some(state.pool.phrases()[0].clone())),
+
+    key_pat!(Shift-Char('R')) => Sampler(
+        SamplerCommand::Record(u7::from(state.editor.note_point() as u8))
+    ),
 
     // e: Toggle between editing currently playing or other phrase
     key_pat!(Char('e')) => if let Some((_, Some(playing))) = state.player.play_phrase() {

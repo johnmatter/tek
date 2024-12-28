@@ -60,6 +60,15 @@ arranger-release-ext:
 groovebox:
   reset
   cargo run --bin tek_groovebox
+groovebox-ext:
+  reset
+  cargo run --bin tek_groovebox -- -n tek \
+    -i "Midi-Bridge:nanoKEY Studio 1:(capture_0) nanoKEY Studio nanoKEY Studio _" \
+    -o "Midi-Bridge:Komplete Audio 6 0:(playback_0) Komplete Audio 6 MIDI 1" \
+    -l "Komplete Audio 6 Pro:capture_AUX1" \
+    -r "Komplete Audio 6 Pro:capture_AUX1" \
+    -L "Komplete Audio 6 Pro:playback_AUX1" \
+    -R "Komplete Audio 6 Pro:playback_AUX1"
 groovebox-release:
   reset
   cargo run --release --bin tek_groovebox
