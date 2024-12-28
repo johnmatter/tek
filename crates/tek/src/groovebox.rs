@@ -88,7 +88,13 @@ render!(<Tui>|self:GrooveboxTui|{
                         }),
                         lay!([
                             Outer(Style::default().fg(TuiTheme::g(128))),
-                            Fill::w(Fixed::h(4, SampleViewer(None))),
+                            Fill::w(Fixed::h(4, if let Some((_, sample)) = &self.sampler.recording {
+                                SampleViewer(Some(sample.clone()))
+                            } else if let Some(sample) = &self.sampler.mapped[note_pt] {
+                                SampleViewer(Some(sample.clone()))
+                            } else {
+                                SampleViewer(None)
+                            })),
                         ]),
                     ]),
                     Tui::split_w(false, pool_w,

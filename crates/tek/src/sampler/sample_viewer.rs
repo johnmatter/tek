@@ -2,12 +2,12 @@ use crate::*;
 use std::ops::Deref;
 use ratatui::{prelude::Rect, widgets::{Widget, canvas::{Canvas, Points}}};
 
-pub struct SampleViewer<'a>(pub Option<&'a Arc<RwLock<Sample>>>);
-render!(<Tui>|self: SampleViewer<'a>|render(|to|{
+pub struct SampleViewer(pub Option<Arc<RwLock<Sample>>>);
+render!(<Tui>|self: SampleViewer|render(|to|{
     let [x, y, width, height] = to.area();
     let area = Rect { x, y, width, height };
     let (x_bounds, y_bounds, coords): ([f64;2], [f64;2], &[(f64,f64)]) =
-        if let Some(sample) = self.0 {
+        if let Some(sample) = &self.0 {
             let sample = sample.read().unwrap();
             (
                 [sample.start as f64, sample.end as f64],
