@@ -26,7 +26,7 @@ render!(<Tui>|self: SampleViewer|render(|to|{
                 let x = t as f64;
                 let y = meter as f64;
                 lines.push(Line::new(x, min_db, x, y, Color::Green));
-                t += step;
+                t += step / 2.;
             }
             (
                 [sample.start as f64, sample.end as f64],
