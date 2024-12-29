@@ -34,11 +34,8 @@ pub struct ArrangerCli {
 impl ArrangerCli {
     /// Run the arranger TUI from CLI arguments.
     fn run (&self) -> Usually<()> {
-        let mut client_name = String::from("tek_arranger");
-        if let Some(name) = self.name.as_ref() {
-            client_name = name.clone();
-        }
-        Tui::run(JackConnection::new(client_name.as_str())?.activate_with(|jack|{
+        let name = self.name.as_deref().unwrap_or("tek_arranger");
+        Tui::run(JackConnection::new(name)?.activate_with(|jack|{
             let mut app = ArrangerTui::try_from(jack)?;
             let jack  = jack.read().unwrap();
             app.color = ItemPalette::random();

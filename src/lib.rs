@@ -40,7 +40,7 @@ pub mod plugin; pub(crate) use self::plugin::*;
 pub use self::plugin::*;
 
 pub mod groovebox; pub(crate) use self::groovebox::*;
-pub use self::groovebox::GrooveboxTui;
+pub use self::groovebox::Groovebox;
 
 pub mod pool; pub(crate) use self::pool::*;
 pub use self::pool::PoolModel;

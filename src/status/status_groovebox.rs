@@ -8,7 +8,7 @@ pub struct GrooveboxStatus {
     pub(crate) size:    String,
     pub(crate) playing: bool,
 }
-from!(|state:&GrooveboxTui|GrooveboxStatus = {
+from!(|state: &Groovebox|GrooveboxStatus = {
     let samples = state.clock().chunk.load(Relaxed);
     let rate    = state.clock().timebase.sr.get();
     let buffer  = samples as f64 / rate;
