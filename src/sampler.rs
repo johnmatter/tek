@@ -49,17 +49,24 @@ pub struct Sampler {
     pub output_gain: f32
 }
 impl Sampler {
-    pub fn new (jack: &Arc<RwLock<JackConnection>>, name: &str) -> Usually<Self> {
+    pub fn new (
+        jack:       &Arc<RwLock<JackConnection>>,
+        name:       impl AsRef<str>,
+        midi_from:  &[impl AsRef<str>],
+        audio_from: &[&[impl AsRef<str>];2],
+        audio_to:   &[&[impl AsRef<str>];2],
+    ) -> Usually<Self> {
+        let name = name.as_ref();
         Ok(Self {
-            midi_in: jack.midi_in(&format!("M/{name}"))?,
-            audio_ins:   vec![
-                jack.audio_in(&format!("L/{name}"))?,
-                jack.audio_in(&format!("R/{name}"))?
+            midi_in: jack.midi_in(&format!("M/{name}"), midi_from)?,
+            audio_ins: vec![
+                jack.audio_in(&format!("L/{name}"), audio_from[0])?,
+                jack.audio_in(&format!("R/{name}"), audio_from[1])?
             ],
             input_meter: vec![0.0;2],
-            audio_outs:  vec![
-                jack.audio_out(&format!("{name}/L"))?,
-                jack.audio_out(&format!("{name}/R"))?,
+            audio_outs: vec![
+                jack.audio_out(&format!("{name}/L"), audio_to[0])?,
+                jack.audio_out(&format!("{name}/R"), audio_to[1])?,
             ],
             jack:        jack.clone(),
             name:        name.into(),

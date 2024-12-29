@@ -11,7 +11,7 @@ pub struct SamplerTui {
     /// Lowest note displayed
     pub note_lo: AtomicUsize,
     pub note_pt: AtomicUsize,
-    color:       ItemPalette
+    pub color:   ItemPalette
 }
 
 impl SamplerTui {
@@ -31,18 +31,18 @@ impl SamplerTui {
     }
 }
 
-from_jack!(|jack|SamplerTui{
-    Self {
-        cursor:  (0, 0),
-        editing: None,
-        mode:    None,
-        size:    Measure::new(),
-        note_lo: 36.into(),
-        note_pt: 36.into(),
-        color:   ItemPalette::from(Color::Rgb(64, 128, 32)),
-        state:   Sampler::new(jack, "sampler")?,
-    }
-});
+//from_jack!(|jack|SamplerTui{
+    //Self {
+        //cursor:  (0, 0),
+        //editing: None,
+        //mode:    None,
+        //size:    Measure::new(),
+        //note_lo: 36.into(),
+        //note_pt: 36.into(),
+        //color:   ItemPalette::from(Color::Rgb(64, 128, 32)),
+        //state:   Sampler::new(jack, &"sampler", &[], &[&[], &[]], &[&[], &[]])?,
+    //}
+//});
 
 render!(<Tui>|self: SamplerTui|{
     let keys_width  = 5;

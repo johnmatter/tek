@@ -37,15 +37,13 @@ pub struct GrooveboxCli {
 impl GrooveboxCli {
     fn run (&self) -> Usually<()> {
         Tui::run(JackConnection::new("tek_groovebox")?.activate_with(|jack|{
-            let app = tek::GrooveboxTui::try_from(jack)?;
-            jack.read().unwrap().client().connect_ports(&app.player.midi_outs[0], &app.sampler.midi_in)?;
-            jack.connect_midi_from(&app.player.midi_ins[0],    &self.midi_from)?;
-            jack.connect_midi_from(&app.sampler.midi_in,       &self.midi_from)?;
-            jack.connect_midi_to(&app.player.midi_outs[0],     &self.midi_to)?;
-            jack.connect_audio_from(&app.sampler.audio_ins[0], &self.l_from)?;
-            jack.connect_audio_from(&app.sampler.audio_ins[1], &self.r_from)?;
-            jack.connect_audio_to(&app.sampler.audio_outs[0],  &self.l_to)?;
-            jack.connect_audio_to(&app.sampler.audio_outs[1],  &self.r_to)?;
+            let app = tek::GrooveboxTui::new(
+                jack,
+                &self.midi_from.as_slice(),
+                &self.midi_to.as_slice(),
+                &[&self.l_from.as_slice(), &self.r_from.as_slice()],
+                &[&self.l_to.as_slice(),   &self.r_to.as_slice()],
+            )?;
             if self.sync_lead {
                 jack.read().unwrap().client().register_timebase_callback(false, |mut state|{
                     app.clock().playhead.update_from_sample(state.position.frame() as f64);

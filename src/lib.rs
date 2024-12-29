@@ -7,6 +7,7 @@ pub mod time; pub(crate) use self::time::*;
 pub use self::time::HasClock;
 
 pub mod space; pub(crate) use self::space::*;
+pub use self::space::Measure;
 
 pub mod tui; pub(crate) use self::tui::*;
 pub use tui::*;

@@ -15,6 +15,7 @@ pub(crate) mod fixed;        pub(crate) use fixed::*;
 pub(crate) mod inset_outset; pub(crate) use inset_outset::*;
 pub(crate) mod layers;       pub(crate) use layers::*;
 pub(crate) mod measure;      pub(crate) use measure::*;
+pub use self::measure::Measure;
 pub(crate) mod min_max;      pub(crate) use min_max::*;
 pub(crate) mod push_pull;    pub(crate) use push_pull::*;
 pub(crate) mod scroll;       
