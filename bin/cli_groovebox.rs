@@ -46,12 +46,8 @@ impl GrooveboxCli {
             if self.sync {
                 jack.read().unwrap().client().register_timebase_callback(false, |state|{
                     let ::jack::contrib::TimebaseInfo { state, new_pos, nframes, mut position } = state;
-                    println!("\n\r{state:?} {new_pos} {nframes} {position:?}");
+                    app.clock().playhead.update_from_sample(position.frame() as f64);
                     position.bbt = Some(app.clock().bbt());
-                    println!("\r{:?}", position.bbt);
-                    if new_pos {
-                        app.clock().playhead.update_from_sample(position.frame() as f64)
-                    }
                     position
                 })?
             }
