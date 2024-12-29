@@ -82,7 +82,7 @@ pub struct ClockModel {
     pub chunk:     Arc<AtomicUsize>,
 }
 
-from!(|jack: &Arc<RwLock<JackClient>>| ClockModel = {
+from!(|jack: &Arc<RwLock<JackConnection>>| ClockModel = {
     let jack      = jack.read().unwrap();
     let chunk     = jack.client().buffer_size();
     let transport = jack.client().transport();

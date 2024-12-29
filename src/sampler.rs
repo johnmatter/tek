@@ -35,7 +35,7 @@ pub use self::sample_viewer::SampleViewer;
 /// The sampler plugin plays sounds.
 #[derive(Debug)]
 pub struct Sampler {
-    pub jack:        Arc<RwLock<JackClient>>,
+    pub jack:        Arc<RwLock<JackConnection>>,
     pub name:        String,
     pub mapped:      [Option<Arc<RwLock<Sample>>>;128],
     pub recording:   Option<(usize, Arc<RwLock<Sample>>)>,
@@ -49,7 +49,7 @@ pub struct Sampler {
     pub output_gain: f32
 }
 impl Sampler {
-    pub fn new (jack: &Arc<RwLock<JackClient>>, name: &str) -> Usually<Self> {
+    pub fn new (jack: &Arc<RwLock<JackConnection>>, name: &str) -> Usually<Self> {
         Ok(Self {
             midi_in: jack.midi_in(&format!("M/{name}"))?,
             audio_ins:   vec![

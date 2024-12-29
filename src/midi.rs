@@ -127,7 +127,7 @@ pub struct MidiPlayer {
     pub note_buf:           Vec<u8>,
 }
 impl MidiPlayer {
-    pub fn new (jack: &Arc<RwLock<JackClient>>, name: &str) -> Usually<Self> {
+    pub fn new (jack: &Arc<RwLock<JackConnection>>, name: &str) -> Usually<Self> {
         Ok(Self {
             clock:       ClockModel::from(jack),
             play_phrase: None,
@@ -324,7 +324,7 @@ impl HasPlayPhrase for MidiPlayer {
 ///// Methods used primarily by the process callback
 //impl MIDIPlayer {
     //pub fn new (
-        //jack:  &Arc<RwLock<JackClient>>,
+        //jack:  &Arc<RwLock<JackConnection>>,
         //clock: &Arc<Clock>,
         //name:  &str
     //) -> Usually<Self> {

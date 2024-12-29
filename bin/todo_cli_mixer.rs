@@ -13,7 +13,7 @@ pub fn main () -> Usually<()> {
 
 impl MixerCli {
     fn run (&self) -> Usually<()> {
-        Tui::run(JackClient::new("tek_mixer")?.activate_with(|jack|{
+        Tui::run(JackConnection::new("tek_mixer")?.activate_with(|jack|{
             let mut mixer = Mixer::new(jack, self.name.as_ref().map(|x|x.as_str()).unwrap_or("mixer"))?;
             for channel in 0..self.channels.unwrap_or(8) {
                 mixer.track_add(&format!("Track {}", channel + 1), 1)?;

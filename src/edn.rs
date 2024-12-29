@@ -33,7 +33,7 @@ pub trait FromEdn<C>: Sized {
     }
 }
 
-from_edn!("sampler" => |jack: &Arc<RwLock<JackClient>>, args| -> crate::Sampler {
+from_edn!("sampler" => |jack: &Arc<RwLock<JackConnection>>, args| -> crate::Sampler {
     let mut name = String::new();
     let mut dir  = String::new();
     let mut samples = BTreeMap::new();
@@ -64,7 +64,7 @@ from_edn!("sampler" => |jack: &Arc<RwLock<JackClient>>, args| -> crate::Sampler 
 
 type MidiSample = (Option<u7>, Arc<RwLock<crate::Sample>>);
 
-from_edn!("sample" => |(_jack, dir): (&Arc<RwLock<JackClient>>, &str), args| -> MidiSample {
+from_edn!("sample" => |(_jack, dir): (&Arc<RwLock<JackConnection>>, &str), args| -> MidiSample {
     let mut name = String::new();
     let mut file = String::new();
     let mut midi = None;
@@ -97,7 +97,7 @@ from_edn!("sample" => |(_jack, dir): (&Arc<RwLock<JackClient>>, &str), args| -> 
     }))))
 });
 
-from_edn!("plugin/lv2" => |jack: &Arc<RwLock<JackClient>>, args| -> Plugin {
+from_edn!("plugin/lv2" => |jack: &Arc<RwLock<JackConnection>>, args| -> Plugin {
     let mut name = String::new();
     let mut path = String::new();
     edn!(edn in args {
@@ -119,7 +119,7 @@ const SYM_GAIN:    &str = ":gain";
 const SYM_SAMPLER: &str = "sampler";
 const SYM_LV2:     &str = "lv2";
 
-from_edn!("mixer/track" => |jack: &Arc<RwLock<JackClient>>, args| -> MixerTrack {
+from_edn!("mixer/track" => |jack: &Arc<RwLock<JackConnection>>, args| -> MixerTrack {
     let mut _gain = 0.0f64;
     let mut track = MixerTrack {
         name:       String::new(),

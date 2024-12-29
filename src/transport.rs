@@ -5,7 +5,7 @@ use FocusCommand::{Next, Prev};
 use KeyCode::{Enter, Left, Right, Char};
 /// Transport clock app.
 pub struct TransportTui {
-    pub jack:   Arc<RwLock<JackClient>>,
+    pub jack:   Arc<RwLock<JackConnection>>,
     pub clock:  ClockModel,
     pub size:   Measure<Tui>,
     pub cursor: (usize, usize),

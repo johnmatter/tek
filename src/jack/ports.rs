@@ -11,7 +11,7 @@ pub trait RegisterPort {
     fn connect_audio_to   (&self, my_output: &Port<AudioOut>, ports: &[String]) -> Usually<()>;
 }
 
-impl RegisterPort for Arc<RwLock<JackClient>> {
+impl RegisterPort for Arc<RwLock<JackConnection>> {
     fn midi_in (&self, name: &str) -> Usually<Port<MidiIn>> {
         Ok(self.read().unwrap().client().register_port(name, MidiIn::default())?)
     }

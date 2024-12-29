@@ -13,7 +13,7 @@ pub fn main () -> Usually<()> {
 
 impl PluginCli {
     fn run (&self) -> Usually<()> {
-        Tui::run(JackClient::new("tek_plugin")?.activate_with(|jack|{
+        Tui::run(JackConnection::new("tek_plugin")?.activate_with(|jack|{
             let mut plugin = Plugin::new_lv2(
                 jack,
                 self.name.as_ref().map(|x|x.as_str()).unwrap_or("mixer"),

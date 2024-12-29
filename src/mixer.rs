@@ -3,7 +3,7 @@ use crate::*;
 #[derive(Debug)]
 pub struct Mixer {
     /// JACK client handle (needs to not be dropped for standalone mode to work).
-    pub jack:            Arc<RwLock<JackClient>>,
+    pub jack:            Arc<RwLock<JackConnection>>,
     pub name:            String,
     pub tracks:          Vec<MixerTrack>,
     pub selected_track:  usize,
@@ -25,7 +25,7 @@ pub struct MixerTrack {
 audio!(|self: Mixer, _client, _scope|Control::Continue);
 
 impl Mixer {
-    pub fn new (jack: &Arc<RwLock<JackClient>>, name: &str) -> Usually<Self> {
+    pub fn new (jack: &Arc<RwLock<JackConnection>>, name: &str) -> Usually<Self> {
         Ok(Self {
             jack: jack.clone(),
             name: name.into(),

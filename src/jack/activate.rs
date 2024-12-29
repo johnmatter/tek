@@ -3,15 +3,15 @@ use crate::*;
 pub trait JackActivate: Sized {
     fn activate_with <T: Audio + 'static> (
         self,
-        init: impl FnOnce(&Arc<RwLock<JackClient>>)->Usually<T>
+        init: impl FnOnce(&Arc<RwLock<JackConnection>>)->Usually<T>
     )
         -> Usually<Arc<RwLock<T>>>;
 }
 
-impl JackActivate for JackClient {
+impl JackActivate for JackConnection {
     fn activate_with <T: Audio + 'static> (
         self,
-        init: impl FnOnce(&Arc<RwLock<JackClient>>)->Usually<T>
+        init: impl FnOnce(&Arc<RwLock<JackConnection>>)->Usually<T>
     )
         -> Usually<Arc<RwLock<T>>>
     {

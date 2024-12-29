@@ -10,7 +10,7 @@ mod arranger_h;
 
 /// Root view for standalone `tek_arranger`
 pub struct ArrangerTui {
-    jack:         Arc<RwLock<JackClient>>,
+    jack:         Arc<RwLock<JackConnection>>,
     pub clock:    ClockModel,
     pub phrases:  PoolModel,
     pub tracks:   Vec<ArrangerTrack>,

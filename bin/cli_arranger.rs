@@ -38,7 +38,7 @@ impl ArrangerCli {
         if let Some(name) = self.name.as_ref() {
             client_name = name.clone();
         }
-        Tui::run(JackClient::new(client_name.as_str())?.activate_with(|jack|{
+        Tui::run(JackConnection::new(client_name.as_str())?.activate_with(|jack|{
             let mut app = ArrangerTui::try_from(jack)?;
             let jack  = jack.read().unwrap();
             app.color = ItemPalette::random();
@@ -50,7 +50,7 @@ impl ArrangerCli {
     }
 }
 
-fn add_tracks (jack: &JackClient, app: &mut ArrangerTui, cli: &ArrangerCli) -> Usually<()> {
+fn add_tracks (jack: &JackConnection, app: &mut ArrangerTui, cli: &ArrangerCli) -> Usually<()> {
     let n = cli.tracks;
     let track_color_1 = ItemColor::random();
     let track_color_2 = ItemColor::random();

@@ -7,7 +7,7 @@ use PhraseCommand::*;
 use PhrasePoolCommand::*;
 
 pub struct GrooveboxTui {
-    _jack: Arc<RwLock<JackClient>>,
+    _jack: Arc<RwLock<JackConnection>>,
 
     pub player:    MidiPlayer,
     pub pool:      PoolModel,

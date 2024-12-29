@@ -6,7 +6,7 @@ use PhraseCommand::*;
 use PhrasePoolCommand::*;
 /// Root view for standalone `tek_sequencer`.
 pub struct SequencerTui {
-    _jack: Arc<RwLock<JackClient>>,
+    _jack: Arc<RwLock<JackConnection>>,
     pub transport: bool, 
     pub selectors: bool, 
     pub clock:     ClockModel,

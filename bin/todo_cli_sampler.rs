@@ -13,7 +13,7 @@ pub fn main () -> Usually<()> {
 
 impl SamplerCli {
     fn run (&self) -> Usually<()> {
-        Tui::run(JackClient::new("tek_sampler")?.activate_with(|jack|{
+        Tui::run(JackConnection::new("tek_sampler")?.activate_with(|jack|{
             let mut plugin = Sampler::new(
                 jack,
                 self.name.as_ref().map(|x|x.as_str()).unwrap_or("mixer"),

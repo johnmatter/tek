@@ -15,7 +15,7 @@ pub use self::activate::JackActivate;
 
 pub mod client;
 pub(crate) use self::client::*;
-pub use self::client::JackClient;
+pub use self::client::JackConnection;
 
 pub mod jack_event;
 pub(crate) use self::jack_event::*;
@@ -24,12 +24,12 @@ pub mod ports;
 pub(crate) use self::ports::*;
 pub use self::ports::RegisterPort;
 
-/// Implement [TryFrom<&Arc<RwLock<JackClient>>>]: create app state from wrapped JACK handle.
+/// Implement [TryFrom<&Arc<RwLock<JackConnection>>>]: create app state from wrapped JACK handle.
 #[macro_export] macro_rules! from_jack {
     (|$jack:ident|$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)? $cb:expr) => {
-        impl $(<$($L),*$($T $(: $U)?),*>)? TryFrom<&Arc<RwLock<JackClient>>> for $Struct $(<$($L),*$($T),*>)? {
+        impl $(<$($L),*$($T $(: $U)?),*>)? TryFrom<&Arc<RwLock<JackConnection>>> for $Struct $(<$($L),*$($T),*>)? {
             type Error = Box<dyn std::error::Error>;
-            fn try_from ($jack: &Arc<RwLock<JackClient>>) -> Usually<Self> {
+            fn try_from ($jack: &Arc<RwLock<JackConnection>>) -> Usually<Self> {
                 Ok($cb)
             }
         }

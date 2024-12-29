@@ -4,7 +4,7 @@ pub type DynamicAudioHandler = ClosureProcessHandler<(), BoxedAudioHandler>;
 pub type BoxedAudioHandler = Box<dyn FnMut(&Client, &ProcessScope) -> Control + Send>;
 /// Wraps [Client] or [DynamicAsyncClient] in place.
 #[derive(Debug)]
-pub enum JackClient {
+pub enum JackConnection {
     /// Before activation.
     Inactive(Client),
     /// During activation.
@@ -12,18 +12,19 @@ pub enum JackClient {
     /// After activation. Must not be dropped for JACK thread to persist.
     Active(DynamicAsyncClient),
 }
-from!(|jack: JackClient|Client = match jack {
-    JackClient::Inactive(client) => client,
-    JackClient::Activating       => panic!("jack client still activating"),
-    JackClient::Active(_)        => panic!("jack client already activated"),
+from!(|jack: JackConnection|Client = match jack {
+    JackConnection::Inactive(client) => client,
+    JackConnection::Activating       => panic!("jack client still activating"),
+    JackConnection::Active(_)        => panic!("jack client already activated"),
 });
-impl JackClient {
+impl JackConnection {
     pub fn new (name: &str) -> Usually<Self> {
         let (client, _) = Client::new(name, ClientOptions::NO_START_SERVER)?;
         Ok(Self::Inactive(client))
     }
 }
-impl AudioEngine for JackClient {
+impl AudioEngine for JackConnection {
+    /// Return the internal [Client] handle that lets you call the JACK API.
     fn client(&self) -> &Client {
         match self {
             Self::Inactive(ref client) => client,
@@ -31,6 +32,10 @@ impl AudioEngine for JackClient {
             Self::Active(ref client)   => client.as_client(),
         }
     }
+    /// Bind a process callback to a `JackConnection::Inactive`,
+    /// turning it into a `JackConnection::Active`. Needs work.
+    /// Strange ownership situation between the callback and
+    /// the host object.
     fn activate(
         self,
         mut cb: impl FnMut(&Arc<RwLock<Self>>, &Client, &ProcessScope) -> Control + Send + 'static,

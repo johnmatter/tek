@@ -3,7 +3,7 @@
 #[allow(unused_imports)] use tek::{*, jack::*};
 
 #[allow(unused)]
-fn connect_from (jack: &JackClient, input: &Port<MidiIn>, ports: &[String]) -> Usually<()> {
+fn connect_from (jack: &JackConnection, input: &Port<MidiIn>, ports: &[String]) -> Usually<()> {
     for port in ports.iter() {
         if let Some(port) = jack.port_by_name(port).as_ref() {
             jack.client().connect_ports(port, input)?;
@@ -15,7 +15,7 @@ fn connect_from (jack: &JackClient, input: &Port<MidiIn>, ports: &[String]) -> U
 }
 
 #[allow(unused)]
-fn connect_to (jack: &JackClient, output: &Port<MidiOut>, ports: &[String]) -> Usually<()> {
+fn connect_to (jack: &JackConnection, output: &Port<MidiOut>, ports: &[String]) -> Usually<()> {
     for port in ports.iter() {
         if let Some(port) = jack.port_by_name(port).as_ref() {
             jack.client().connect_ports(output, port)?;
@@ -27,7 +27,7 @@ fn connect_to (jack: &JackClient, output: &Port<MidiOut>, ports: &[String]) -> U
 }
 
 #[allow(unused)]
-fn connect_audio_from (jack: &JackClient, input: &Port<AudioIn>, ports: &[String]) -> Usually<()> {
+fn connect_audio_from (jack: &JackConnection, input: &Port<AudioIn>, ports: &[String]) -> Usually<()> {
     for port in ports.iter() {
         if let Some(port) = jack.port_by_name(port).as_ref() {
             jack.client().connect_ports(port, input)?;
@@ -39,7 +39,7 @@ fn connect_audio_from (jack: &JackClient, input: &Port<AudioIn>, ports: &[String
 }
 
 #[allow(unused)]
-fn connect_audio_to (jack: &JackClient, output: &Port<AudioOut>, ports: &[String]) -> Usually<()> {
+fn connect_audio_to (jack: &JackConnection, output: &Port<AudioOut>, ports: &[String]) -> Usually<()> {
     for port in ports.iter() {
         if let Some(port) = jack.port_by_name(port).as_ref() {
             jack.client().connect_ports(output, port)?;

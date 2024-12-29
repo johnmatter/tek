@@ -8,7 +8,7 @@ pub fn main () -> Usually<()> { SamplerCli::parse().run() }
 }
 impl SamplerCli {
     fn run (&self) -> Usually<()> {
-        Tui::run(JackClient::new("tek_sampler")?.activate_with(|x|{
+        Tui::run(JackConnection::new("tek_sampler")?.activate_with(|x|{
             let sampler = tek::SamplerTui::try_from(x)?;
             Ok(sampler)
         })?)?;
