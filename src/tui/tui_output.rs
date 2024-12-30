@@ -121,15 +121,6 @@ pub fn half_block (lower: bool, upper: bool) -> Option<char> {
     }
 }
 
-impl Render<Tui> for () {
-    fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> {
-        Ok(None)
-    }
-    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
-        Ok(())
-    }
-}
-
 impl Render<Tui> for &str {
     fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> {
         // TODO: line breaks

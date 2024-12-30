@@ -3,13 +3,13 @@ use KeyCode::{Char, Up, Down, Left, Right, Enter};
 use PhraseCommand::*;
 
 pub trait HasEditor {
-    fn editor (&self) -> &MidiEditorModel;
+    fn editor (&self) -> &MidiEditor;
 }
 
 #[macro_export] macro_rules! has_editor {
     (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
         impl $(<$($L),*$($T $(: $U)?),*>)? HasEditor for $Struct $(<$($L),*$($T),*>)? {
-            fn editor (&$self) -> &MidiEditorModel { &$cb }
+            fn editor (&$self) -> &MidiEditor { &$cb }
         }
     }
 }
@@ -29,8 +29,8 @@ pub enum PhraseCommand {
     Show(Option<Arc<RwLock<MidiClip>>>),
 }
 
-event_map_input_to_command!(Tui: MidiEditorModel: PhraseCommand: MidiEditorModel::KEYS);
-impl MidiEditorModel {
+event_map_input_to_command!(Tui: MidiEditor: PhraseCommand: MidiEditor::KEYS);
+impl MidiEditor {
     const KEYS: KeyMapping<31, Self> = [
         (kexp!(Ctrl-Alt-Up),    &|s: &Self|SetNoteScroll(s.note_point() + 3)),
         (kexp!(Ctrl-Alt-Down),  &|s: &Self|SetNoteScroll(s.note_point().saturating_sub(3))),
@@ -71,8 +71,8 @@ impl MidiEditorModel {
     }
 }
 
-impl Command<MidiEditorModel> for PhraseCommand {
-    fn execute (self, state: &mut MidiEditorModel) -> Perhaps<Self> {
+impl Command<MidiEditor> for PhraseCommand {
+    fn execute (self, state: &mut MidiEditor) -> Perhaps<Self> {
         use PhraseCommand::*;
         match self {
             Show(phrase)        => { state.set_phrase(phrase.as_ref());   },
@@ -92,13 +92,13 @@ impl Command<MidiEditorModel> for PhraseCommand {
 }
 
 /// Contains state for viewing and editing a phrase
-pub struct MidiEditorModel {
+pub struct MidiEditor {
     /// Renders the phrase
     pub mode: Box<dyn PhraseViewMode>,
     pub size: Measure<Tui>
 }
 
-impl Default for MidiEditorModel {
+impl Default for MidiEditor {
     fn default () -> Self {
         let mut mode = Box::new(PianoHorizontal::new(None));
         mode.redraw();
@@ -106,13 +106,13 @@ impl Default for MidiEditorModel {
     }
 }
 
-has_size!(<Tui>|self:MidiEditorModel|&self.size);
-render!(<Tui>|self: MidiEditorModel|{
+has_size!(<Tui>|self: MidiEditor|&self.size);
+render!(<Tui>|self: MidiEditor|{
     self.autoscroll();
     self.autozoom();
     &self.mode
 });
-//render!(<Tui>|self: MidiEditorModel|lay!(|add|{add(&self.size)?;add(self.mode)}));//bollocks
+//render!(<Tui>|self: MidiEditor|lay!(|add|{add(&self.size)?;add(self.mode)}));//bollocks
 
 pub trait PhraseViewMode: Render<Tui> + HasSize<Tui> + MidiRange + MidiPoint + Debug + Send + Sync {
     fn buffer_size (&self, phrase: &MidiClip) -> (usize, usize);
@@ -125,9 +125,9 @@ pub trait PhraseViewMode: Render<Tui> + HasSize<Tui> + MidiRange + MidiPoint + D
     }
 }
 
-impl MidiView<Tui> for MidiEditorModel {}
+impl MidiView<Tui> for MidiEditor {}
 
-impl TimeRange for MidiEditorModel {
+impl TimeRange for MidiEditor {
     fn time_len   (&self) -> &AtomicUsize { self.mode.time_len()   }
     fn time_zoom  (&self) -> &AtomicUsize { self.mode.time_zoom()  }
     fn time_lock  (&self) -> &AtomicBool  { self.mode.time_lock()  }
@@ -135,24 +135,24 @@ impl TimeRange for MidiEditorModel {
     fn time_axis  (&self) -> &AtomicUsize { self.mode.time_axis()  }
 }
 
-impl NoteRange for MidiEditorModel {
+impl NoteRange for MidiEditor {
     fn note_lo    (&self) -> &AtomicUsize { self.mode.note_lo()    }
     fn note_axis  (&self) -> &AtomicUsize { self.mode.note_axis()  }
 }
 
-impl NotePoint for MidiEditorModel {
+impl NotePoint for MidiEditor {
     fn note_len (&self) -> usize { self.mode.note_len() }
     fn set_note_len (&self, x: usize) { self.mode.set_note_len(x) }
     fn note_point (&self) -> usize { self.mode.note_point() }
     fn set_note_point (&self, x: usize) { self.mode.set_note_point(x) }
 }
 
-impl TimePoint for MidiEditorModel {
+impl TimePoint for MidiEditor {
     fn time_point (&self) -> usize { self.mode.time_point() }
     fn set_time_point (&self, x: usize) { self.mode.set_time_point(x) }
 }
 
-impl PhraseViewMode for MidiEditorModel {
+impl PhraseViewMode for MidiEditor {
     fn buffer_size (&self, phrase: &MidiClip) -> (usize, usize) {
         self.mode.buffer_size(phrase)
     }
@@ -170,7 +170,7 @@ impl PhraseViewMode for MidiEditorModel {
     }
 }
 
-impl MidiEditorModel {
+impl MidiEditor {
     /// Put note at current position
     pub fn put_note (&mut self, advance: bool) {
         let mut redraw = false;
@@ -203,22 +203,22 @@ impl MidiEditorModel {
     }
 }
 
-from!(|phrase: &Arc<RwLock<MidiClip>>|MidiEditorModel = {
+from!(|phrase: &Arc<RwLock<MidiClip>>|MidiEditor = {
     let mut model = Self::from(Some(phrase.clone()));
     model.redraw();
     model
 });
 
-from!(|phrase: Option<Arc<RwLock<MidiClip>>>|MidiEditorModel = {
+from!(|phrase: Option<Arc<RwLock<MidiClip>>>|MidiEditor = {
     let mut model = Self::default();
     *model.phrase_mut() = phrase;
     model.redraw();
     model
 });
 
-impl std::fmt::Debug for MidiEditorModel {
+impl std::fmt::Debug for MidiEditor {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
-        f.debug_struct("MidiEditorModel")
+        f.debug_struct("MidiEditor")
             .field("mode", &self.mode)
             .finish()
     }

@@ -1,13 +1,24 @@
 use crate::*;
 
+/// Ad-hoc widget with custom rendering.
+pub fn render <E, F> (render: F) -> impl Render<E>
+    where E: Engine, F: Fn(&mut E::Output)->Usually<()>+Send+Sync
+{
+    Widget::new(|_|Ok(Some([0.into(),0.into()].into())), render)
+}
+
+/// Cast to dynamic pointer
+pub fn widget <E, T> (w: &T) -> &dyn Render<E>
+    where E: Engine, T: Render<E>
+{
+    w as &dyn Render<E>
+}
+
 #[macro_export] macro_rules! render {
     (|$self:ident:$Struct:ident$(<$($L:lifetime),*E$(,$T:ident$(:$U:path)?)*$(,)?>)?|$cb:expr) => {
         impl<E: Engine, $($($L),*$($T $(: $U)?),*)?> Render<E> for $Struct $(<$($L,)* E, $($T),*>)? {
-            fn min_size (&$self, to: <E as Engine>::Size) -> Perhaps<<E as Engine>::Size> {
-                $cb.min_size(to)
-            }
-            fn render (&$self, to: &mut <E as Engine>::Output) -> Usually<()> {
-                $cb.render(to)
+            fn content (&$self) -> Option<impl Render<$E>> {
+                Some($cb)
             }
         }
     };
@@ -22,11 +33,8 @@ use crate::*;
             $($($L),+)?
             $($($T),+)?
         >)? {
-            fn min_size (&$self, to: <$E as Engine>::Size) -> Perhaps<<$E as Engine>::Size> {
-                $cb.min_size(to)
-            }
-            fn render (&$self, to: &mut <$E as Engine>::Output) -> Usually<()> {
-                $cb.render(to)
+            fn content (&$self) -> Option<impl Render<$E>> {
+                Some($cb)
             }
         }
     }
@@ -42,19 +50,28 @@ pub trait Output<E: Engine> {
     fn render_in (&mut self, area: E::Area, widget: &dyn Render<E>) -> Usually<()>;
 }
 
-/// Cast to dynamic pointer
-pub fn widget <E: Engine, T: Render<E>> (w: &T) -> &dyn Render<E> {
-    w as &dyn Render<E>
-}
-
 /// A renderable component
-pub trait Render<E: Engine>: Send + Sync {
+pub trait Render<E: Engine>: Send + Sync where (): Render<E> {
+    fn content (&self) -> Option<impl Render<E>> where Self: Sized {
+        None::<()>
+    }
     /// Minimum size to use
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
-        Ok(Some(to))
+        self.content().map(|content|content.min_size(to)).unwrap_or(Ok(None))
     }
     /// Draw to output render target
-    fn render (&self, to: &mut E::Output) -> Usually<()>;
+    fn render (&self, to: &mut E::Output) -> Usually<()> {
+        self.content().map(|content|content.render(to)).unwrap_or(Ok(()))
+    }
+}
+
+impl<E: Engine> Render<E> for () {
+    fn min_size (&self, to: E::Size)  -> Perhaps<E::Size> {
+        Ok(None)
+    }
+    fn render (&self, to: &mut E::Output) -> Usually<()> {
+        Ok(())
+    }
 }
 
 impl<E: Engine, R: Render<E>> Render<E> for &R {

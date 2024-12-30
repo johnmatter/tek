@@ -1,26 +1,16 @@
 use crate::*;
 
-mod tui_input;  pub(crate) use self::tui_input::*;
-mod tui_output; pub(crate) use self::tui_output::*;
-
+mod tui_input; pub(crate) use self::tui_input::*;
 pub use self::tui_input::TuiInput;
+
+mod tui_output; pub(crate) use self::tui_output::*;
 pub use self::tui_output::TuiOutput;
 
-////////////////////////////////////////////////////////
-
 mod tui_style;
+
 mod tui_theme;  pub(crate) use self::tui_theme::*;
+
 mod tui_border; pub(crate) use self::tui_border::*;
-
-///////////////////////////////////////////////////////
-
-pub mod file_browser; pub(crate) use self::file_browser::*;
-
-////////////////////////////////////////////////////////
-
-pub fn render <F: Fn(&mut TuiOutput)->Usually<()>+Send+Sync> (render: F) -> impl Render<Tui> {
-    Widget::new(|_|Ok(Some([0u16,0u16])), render)
-}
 
 ////////////////////////////////////////////////////////
 
@@ -31,7 +21,7 @@ pub struct Tui {
     pub area:    [u16;4], // FIXME auto resize
 }
 
-impl crate::core::Engine for Tui {
+impl Engine for Tui {
     type Unit    = u16;
     type Size    = [Self::Unit;2];
     type Area    = [Self::Unit;4];

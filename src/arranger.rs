@@ -22,7 +22,7 @@ pub struct ArrangerTui {
     pub size:     Measure<Tui>,
     pub note_buf: Vec<u8>,
     pub midi_buf: Vec<Vec<Vec<u8>>>,
-    pub editor:   MidiEditorModel,
+    pub editor:   MidiEditor,
     pub perf:     PerfModel,
 }
 impl ArrangerTui {
@@ -99,27 +99,29 @@ impl ArrangerTui {
         }
     }
 }
-render!(<Tui>|self: ArrangerTui|{
-    let play           = PlayPause(self.clock.is_rolling());
-    let transport      = TransportView::new(self, Some(ItemPalette::from(TuiTheme::g(96))), true);
-    let with_transport = |x|col!([row!(![&play, &transport]), &x]);
-    let pool_size      = if self.phrases.visible { self.splits[1] } else { 0 };
-    let with_pool      = |x|Split::w(false, pool_size, PoolView(&self.phrases), x);
-    let status         = ArrangerStatus::from(self);
-    let with_editbar   = |x|Split::n(false, 1, MidiEditStatus(&self.editor), x);
-    let with_status    = |x|Split::n(false, 2, status, x);
-    let with_size      = |x|lay!([&self.size, x]);
-    let arranger       = ||lay!(|add|{
-        let color = self.color;
-        add(&Fill::wh(Tui::bg(color.darkest.rgb, ())))?;
-        add(&Fill::wh(Outer(Style::default().fg(color.dark.rgb).bg(color.darkest.rgb))))?;
-        add(&Self::render_mode(self))
-    });
-    with_size(with_status(with_editbar(with_pool(with_transport(col!([
-        Fill::w(Fixed::h(20, arranger())),
-        Fill::wh(&self.editor),
-    ]))))))
-});
+impl Render<Tui> for ArrangerTui {
+    fn content (&self) -> Option<impl Render<Tui>> {
+        let play           = PlayPause(self.clock.is_rolling());
+        let transport      = TransportView::new(self, Some(ItemPalette::from(TuiTheme::g(96))), true);
+        let with_transport = |x|col!([row!(![&play, &transport]), &x]);
+        let pool_size      = if self.phrases.visible { self.splits[1] } else { 0 };
+        let with_pool      = |x|Split::w(false, pool_size, PoolView(&self.phrases), x);
+        let status         = ArrangerStatus::from(self);
+        let with_editbar   = |x|Split::n(false, 1, MidiEditStatus(&self.editor), x);
+        let with_status    = |x|Split::n(false, 2, status, x);
+        let with_size      = |x|lay!([&self.size, x]);
+        let arranger       = ||lay!(|add|{
+            let color = self.color;
+            add(&Fill::wh(Tui::bg(color.darkest.rgb, ())))?;
+            add(&Fill::wh(Outer(Style::default().fg(color.dark.rgb).bg(color.darkest.rgb))))?;
+            add(&Self::render_mode(self))
+        });
+        Some(with_size(with_status(with_editbar(with_pool(with_transport(col!([
+            Fill::w(Fixed::h(20, arranger())),
+            Fill::wh(&self.editor),
+        ])))))))
+    }
+}
 audio!(|self: ArrangerTui, client, scope|{
     // Start profiling cycle
     let t0 = self.perf.get_t0();

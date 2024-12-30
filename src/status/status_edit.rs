@@ -1,6 +1,6 @@
 use crate::*;
 
-pub struct MidiEditStatus<'a>(pub &'a MidiEditorModel);
+pub struct MidiEditStatus<'a>(pub &'a MidiEditor);
 render!(<Tui>|self:MidiEditStatus<'a>|{
 
     let (color, name, length, looped) = if let Some(phrase) = self.0.phrase().as_ref().map(|p|p.read().unwrap()) {
