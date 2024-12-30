@@ -296,7 +296,7 @@ pub enum Pull<E: Engine, T: Render<E>> {
 by_axis!(+Pull);
 
 /// Shrink from each side
-pub enum Inset<E: Engine, T> {
+pub enum Padding<E: Engine, T> {
     /// Decrease width
     X(E::Unit, T),
     /// Decrease height
@@ -305,10 +305,10 @@ pub enum Inset<E: Engine, T> {
     XY(E::Unit, E::Unit, T),
 }
 
-by_axis!(+Inset);
+by_axis!(+Padding);
 
 /// Grow on each side
-pub enum Outset<E: Engine, T: Render<E>> {
+pub enum Margin<E: Engine, T: Render<E>> {
     /// Increase width
     X(E::Unit, T),
     /// Increase height
@@ -317,7 +317,7 @@ pub enum Outset<E: Engine, T: Render<E>> {
     XY(E::Unit, E::Unit, T),
 }
 
-by_axis!(+Outset);
+by_axis!(+Margin);
 
 /// A cardinal direction.
 #[derive(Copy, Clone, PartialEq)]

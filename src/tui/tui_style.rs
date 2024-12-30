@@ -91,6 +91,6 @@ impl Render<Tui> for Styled<&str> {
 //impl<S: BorderStyle, W: Render<Tui>> Content<Tui> for Bordered<S, W> {
     //fn content (&self) -> impl Render<Tui> {
         //let content: &dyn Render<Tui> = &self.1;
-        //lay! { content.inset_xy(1, 1), Border(self.0) }.fill_xy()
+        //lay! { content.padding_xy(1, 1), Border(self.0) }.fill_xy()
     //}
 //}

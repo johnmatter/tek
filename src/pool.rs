@@ -210,7 +210,7 @@ render!(<Tui>|self: PoolView<'a>|{
     Tui::bg(bg, lay!(move|add|{
         add(&Fill::wh(Outer(Style::default().fg(color.base.rgb).bg(bg))))?;
         //add(&Lozenge(Style::default().bg(border_bg).fg(border_color)))?;
-        add(&Inset::xy(0, 1, Fill::wh(col!(move|add|match mode {
+        add(&Padding::xy(0, 1, Fill::wh(col!(move|add|match mode {
             Some(PoolMode::Import(_, ref file_picker)) => add(file_picker),
             Some(PoolMode::Export(_, ref file_picker)) => add(file_picker),
             _ => Ok(for (i, phrase) in phrases.iter().enumerate() {

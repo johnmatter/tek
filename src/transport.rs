@@ -356,19 +356,19 @@ fn to_seek_command (input: &TuiInput) -> Option<TransportCommand> {
                     //Field("MSU ", format!("00m00s00u"))
                 //),
             //),
-            //selected.wrap(TransportFocus::Bpm, &Outset::X(1u16, {
+            //selected.wrap(TransportFocus::Bpm, &Margin::X(1u16, {
                 //row! {
                     //"BPM ",
                     //format!("{}.{:03}", *bpm as usize, (bpm * 1000.0) % 1000.0)
                 //}
             //})),
-            //selected.wrap(TransportFocus::Sync, &Outset::X(1u16, row! {
+            //selected.wrap(TransportFocus::Sync, &Margin::X(1u16, row! {
                 //"SYNC ", pulses_to_name(*sync as usize)
             //})),
-            //selected.wrap(TransportFocus::Quant, &Outset::X(1u16, row! {
+            //selected.wrap(TransportFocus::Quant, &Margin::X(1u16, row! {
                 //"QUANT ", pulses_to_name(*quant as usize)
             //})),
             //selected.wrap(TransportFocus::Clock, &{
-                //row!("B" , beat.as_str(), " T", msu.as_str()).outset_x(1)
+                //row!("B" , beat.as_str(), " T", msu.as_str()).margin_x(1)
             //}).align_e().fill_x(),
         //).fill_x().bg(Color::Rgb(40, 50, 30))

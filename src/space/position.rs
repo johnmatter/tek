@@ -74,7 +74,7 @@ impl<E: Engine, T: Render<E>> Render<E> for Pull<E, T> {
     }
 }
 
-impl<E: Engine, T: Render<E>> Inset<E, T> {
+impl<E: Engine, T: Render<E>> Padding<E, T> {
     pub fn inner (&self) -> &T {
         match self {
             Self::X(_, i) => i,
@@ -84,7 +84,7 @@ impl<E: Engine, T: Render<E>> Inset<E, T> {
     }
 }
 
-impl<E: Engine, T: Render<E>> Render<E> for Inset<E, T> {
+impl<E: Engine, T: Render<E>> Render<E> for Padding<E, T> {
     fn render (&self, to: &mut E::Output) -> Usually<()> {
         match self {
             Self::X(x, inner) => Push::x(*x, Shrink::x(*x, inner)),
@@ -95,7 +95,7 @@ impl<E: Engine, T: Render<E>> Render<E> for Inset<E, T> {
 }
 
 
-impl<E: Engine, T: Render<E>> Outset<E, T> {
+impl<E: Engine, T: Render<E>> Margin<E, T> {
     pub fn inner (&self) -> &T {
         match self {
             Self::X(_, i) => i,
@@ -105,7 +105,7 @@ impl<E: Engine, T: Render<E>> Outset<E, T> {
     }
 }
 
-impl<E: Engine, T: Render<E>> Render<E> for Outset<E, T> {
+impl<E: Engine, T: Render<E>> Render<E> for Margin<E, T> {
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
         match *self {
             Self::X(x, ref inner) => Grow::x(x + x, inner),
