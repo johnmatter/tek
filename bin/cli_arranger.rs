@@ -30,15 +30,16 @@ impl ArrangerCli {
     /// Run the arranger TUI from CLI arguments.
     fn run (&self) -> Usually<()> {
         let name = self.name.as_deref().unwrap_or("tek_arranger");
-        Tui::run(JackConnection::new(name)?.activate_with(|jack|{
+        let engine = Tui::new()?;
+        let state  = JackConnection::new(name)?.activate_with(|jack|{
             let mut app = ArrangerTui::try_from(jack)?;
             let jack  = jack.read().unwrap();
             app.color = ItemPalette::random();
             add_tracks(&jack, &mut app, self)?;
             add_scenes(&mut app, self.scenes)?;
             Ok(app)
-        })?)?;
-        Ok(())
+        })?;
+        engine.run(&state)
     }
 }
 

@@ -102,7 +102,7 @@ where
             West => {
                 let w: E::Unit = 0.into();
                 let h: E::Unit = 0.into();
-                (self.0)(&mut |component: &dyn Render<E>| {
+                (self.0)(&mut |_component: &dyn Render<E>| {
                     if w < to.w() {
                         todo!();
                     }

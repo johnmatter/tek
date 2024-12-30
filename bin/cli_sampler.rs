@@ -23,8 +23,9 @@ pub fn main () -> Usually<()> { SamplerCli::parse().run() }
 }
 impl SamplerCli {
     fn run (&self) -> Usually<()> {
-        let name = self.name.as_deref().unwrap_or("tek_sampler");
-        Tui::run(JackConnection::new(name)?.activate_with(|jack|{
+        let name   = self.name.as_deref().unwrap_or("tek_sampler");
+        let engine = Tui::new()?;
+        let state  = JackConnection::new(name)?.activate_with(|jack|{
             Ok(tek::SamplerTui {
                 cursor:  (0, 0),
                 editing: None,
@@ -41,7 +42,7 @@ impl SamplerCli {
                     &[&self.l_to.as_slice(),   &self.r_to.as_slice()],
                 )?,
             })
-        })?)?;
-        Ok(())
+        })?;
+        engine.run(&state)
     }
 }

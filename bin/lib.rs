@@ -1,6 +1,11 @@
 #[allow(unused_imports)] use std::sync::Arc;
 #[allow(unused_imports)] use clap::{self, Parser};
-#[allow(unused_imports)] use tek::{*, jack::*};
+#[allow(unused_imports)] use tek::{
+    *,
+    jack::*,
+    tek_layout::Measure,
+    tek_engine::{Usually, tui::{Tui, TuiRun, ratatui::prelude::Color}}
+};
 
 #[allow(unused)]
 fn connect_from (jack: &JackConnection, input: &Port<MidiIn>, ports: &[String]) -> Usually<()> {

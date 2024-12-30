@@ -73,14 +73,14 @@ impl<'a, E: Engine, const N: usize> Iterator for CollectIterator<'a, E, N> {
     type Item = &'a dyn Render<E>;
     fn next (&mut self) -> Option<Self::Item> {
         match self.1 {
-            Collect::Callback(callback) => {
+            Collect::Callback(_callback) => {
                 todo!()
             },
             //Collection::Iterator(iterator) => {
                 //iterator.next()
             //},
             Collect::Array(array) => {
-                if let Some(item) = array.get(self.0) {
+                if let Some(_item) = array.get(self.0) {
                     self.0 += 1;
                     //Some(item)
                     None
@@ -89,7 +89,7 @@ impl<'a, E: Engine, const N: usize> Iterator for CollectIterator<'a, E, N> {
                 }
             }
             Collect::Slice(slice) => {
-                if let Some(item) = slice.get(self.0) {
+                if let Some(_item) = slice.get(self.0) {
                     self.0 += 1;
                     //Some(item)
                     None
@@ -118,10 +118,10 @@ pub struct Reduce<E: Engine, T, I: Iterator<Item=T>, R: Render<E>, F: Fn(&dyn Re
 );
 
 impl<E: Engine, T, I: Iterator<Item=T>+Send+Sync, R: Render<E>, F: Fn(&dyn Render<E>, T)->R+Send+Sync> Render<E> for Reduce<E, T, I, R, F> {
-    fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
+    fn min_size (&self, _to: E::Size) -> Perhaps<E::Size> {
         todo!()
     }
-    fn render (&self, to: &mut E::Output) -> Usually<()> {
+    fn render (&self, _to: &mut E::Output) -> Usually<()> {
         todo!()
     }
 }

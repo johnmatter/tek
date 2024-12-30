@@ -37,7 +37,8 @@ pub struct GrooveboxCli {
 impl GrooveboxCli {
     fn run (&self) -> Usually<()> {
         let name = self.name.as_deref().unwrap_or("tek_groovebox");
-        Tui::run(JackConnection::new(name)?.activate_with(|jack|{
+        let engine = Tui::new()?;
+        let state  = JackConnection::new(name)?.activate_with(|jack|{
             let app = tek::Groovebox::new(
                 jack,
                 &self.midi_from.as_slice(),
@@ -58,8 +59,8 @@ impl GrooveboxCli {
                 })?
             }
             Ok(app)
-        })?)?;
-        Ok(())
+        })?;
+        engine.run(&state)
     }
 }
 

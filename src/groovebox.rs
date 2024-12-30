@@ -137,7 +137,11 @@ render!(<Tui>|self:Groovebox|{
     Fill::xy(lay!([
         &self.size,
         Fill::xy(Align::s(Fixed::y(2, GrooveboxStatus::from(self)))),
-        Shrink::y(2, col!(![transport, selector, status]))
+        Shrink::y(2, col!(![
+            transport,
+            selector,
+            status
+        ]))
     ]))
 });
 
@@ -163,6 +167,14 @@ impl<'a, T: Render<Tui>> Content<Tui> for EditStatus<'a, T> {
                 })),
             ]),
         ]), &self.3))
+    }
+}
+impl<'a, T: Render<Tui>> Render<Tui> for EditStatus<'a, T> {
+    fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
+        self.content().unwrap().min_size(to)
+    }
+    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
+        self.content().unwrap().render(to)
     }
 }
 

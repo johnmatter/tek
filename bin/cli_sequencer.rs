@@ -24,8 +24,9 @@ pub struct SequencerCli {
 
 impl SequencerCli {
     fn run (&self) -> Usually<()> {
-        let name = self.name.as_deref().unwrap_or("tek_sequencer");
-        Tui::run(JackConnection::new(name)?.activate_with(|jack|{
+        let name   = self.name.as_deref().unwrap_or("tek_sequencer");
+        let engine = Tui::new()?;
+        let state  = JackConnection::new(name)?.activate_with(|jack|{
             let mut app  = SequencerTui::try_from(jack)?;
             let jack     = jack.read().unwrap();
             let midi_in  = jack.register_port("i", MidiIn::default())?;
@@ -35,8 +36,8 @@ impl SequencerCli {
             app.player.midi_ins.push(midi_in);
             app.player.midi_outs.push(midi_out);
             Ok(app)
-        })?)?;
-        Ok(())
+        })?;
+        engine.run(&state)
     }
 }
 

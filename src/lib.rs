@@ -11,18 +11,20 @@ pub(crate) use ::tek_layout::{
         Engine, Size, Area,
         Output, Content, Render, render,
         Input, Handle, handle, kexp, key_pat, key_event_pat, key_event_expr,
-        Tui, TuiInput, TuiOutput,
-        crossterm::{
-            self,
-            event::{
-                Event, KeyEvent, KeyEventKind, KeyEventState, KeyModifiers,
-                KeyCode::{self, *},
+        tui::{
+            Tui, TuiInput, TuiOutput,
+            crossterm::{
+                self,
+                event::{
+                    Event, KeyEvent, KeyEventKind, KeyEventState, KeyModifiers,
+                    KeyCode::{self, *},
+                }
+            },
+            ratatui::{
+                self,
+                prelude::{Color, Style, Stylize, Buffer, Modifier},
+                buffer::Cell,
             }
-        },
-        ratatui::{
-            self,
-            prelude::{Color, Style, Stylize, Buffer, Modifier},
-            buffer::Cell,
         }
     }
 };

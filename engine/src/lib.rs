@@ -2,7 +2,8 @@
 mod engine; pub use self::engine::*;
 mod input;  pub use self::input::*;
 mod output; pub use self::output::*;
-mod tui;    pub use self::tui::*;
+
+pub mod tui;
 
 pub use std::error::Error;
 
@@ -58,6 +59,7 @@ pub type Perhaps<T> = Result<Option<T>, Box<dyn Error>>;
 }
 
 #[cfg(test)] #[test] fn test_tui_engine () -> Usually<()> {
+    use crate::tui::*;
     use std::sync::{Arc, RwLock};
     struct TestComponent(String);
     impl Content<Tui> for TestComponent {
