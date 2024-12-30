@@ -25,57 +25,59 @@ from!(|args:(&ArrangerTui, usize)|ArrangerVCursor = Self {
     }),
 });
 
-render!(<Tui>|self: ArrangerVCursor|render(move|to: &mut TuiOutput|{
-    let area     = to.area();
-    let focused  = true;
-    let selected = self.selected;
-    let get_track_area = |t: usize| [
-        self.scenes_w + area.x() + self.cols[t].1 as u16, area.y(),
-        self.cols[t].0 as u16, area.h(),
-    ];
-    let get_scene_area = |s: usize| [
-        area.x(), HEADER_H + area.y() + (self.rows[s].1 / PPQ) as u16,
-        area.w(), (self.rows[s].0 / PPQ) as u16
-    ];
-    let get_clip_area = |t: usize, s: usize| [
-        (self.scenes_w + area.x() + self.cols[t].1 as u16).saturating_sub(1),
-        HEADER_H + area.y() + (self.rows[s].1/PPQ) as u16,
-        self.cols[t].0 as u16 + 2,
-        (self.rows[s].0 / PPQ) as u16
-    ];
-    let mut track_area: Option<[u16;4]> = None;
-    let mut scene_area: Option<[u16;4]> = None;
-    let mut clip_area:  Option<[u16;4]> = None;
-    let area = match selected {
-        ArrangerSelection::Mix => area,
-        ArrangerSelection::Track(t) => {
-            track_area = Some(get_track_area(t));
-            area
-        },
-        ArrangerSelection::Scene(s) => {
-            scene_area = Some(get_scene_area(s));
-            area
-        },
-        ArrangerSelection::Clip(t, s) => {
-            track_area = Some(get_track_area(t));
-            scene_area = Some(get_scene_area(s));
-            clip_area  = Some(get_clip_area(t, s));
-            area
-        },
-    };
-    let bg = self.color.lighter.rgb;//Color::Rgb(0, 255, 0);
-    if let Some([x, y, width, height]) = track_area {
-        to.fill_fg([x,         y, 1, height], bg);
-        to.fill_fg([x + width, y, 1, height], bg);
-    }
-    if let Some([_, y, _, height]) = scene_area {
-        to.fill_ul([area.x(), y - 1,          area.w(), 1], bg);
-        to.fill_ul([area.x(), y + height - 1, area.w(), 1], bg);
-    }
-    Ok(if focused {
-        to.render_in(if let Some(clip_area) = clip_area { clip_area }
-        else if let Some(track_area) = track_area { track_area.clip_h(HEADER_H) }
-        else if let Some(scene_area) = scene_area { scene_area.clip_w(self.scenes_w) }
-        else { area.clip_w(self.scenes_w).clip_h(HEADER_H) }, &self.reticle)?
-    })
-}));
+render!(<Tui>(self: ArrangerVCursor)
+    |layout|Ok([0, 0]),
+    |render|{
+        let area     = render.area();
+        let focused  = true;
+        let selected = self.selected;
+        let get_track_area = |t: usize| [
+            self.scenes_w + area.x() + self.cols[t].1 as u16, area.y(),
+            self.cols[t].0 as u16, area.h(),
+        ];
+        let get_scene_area = |s: usize| [
+            area.x(), HEADER_H + area.y() + (self.rows[s].1 / PPQ) as u16,
+            area.w(), (self.rows[s].0 / PPQ) as u16
+        ];
+        let get_clip_area = |t: usize, s: usize| [
+            (self.scenes_w + area.x() + self.cols[t].1 as u16).saturating_sub(1),
+            HEADER_H + area.y() + (self.rows[s].1/PPQ) as u16,
+            self.cols[t].0 as u16 + 2,
+            (self.rows[s].0 / PPQ) as u16
+        ];
+        let mut track_area: Option<[u16;4]> = None;
+        let mut scene_area: Option<[u16;4]> = None;
+        let mut clip_area:  Option<[u16;4]> = None;
+        let area = match selected {
+            ArrangerSelection::Mix => area,
+            ArrangerSelection::Track(t) => {
+                track_area = Some(get_track_area(t));
+                area
+            },
+            ArrangerSelection::Scene(s) => {
+                scene_area = Some(get_scene_area(s));
+                area
+            },
+            ArrangerSelection::Clip(t, s) => {
+                track_area = Some(get_track_area(t));
+                scene_area = Some(get_scene_area(s));
+                clip_area  = Some(get_clip_area(t, s));
+                area
+            },
+        };
+        let bg = self.color.lighter.rgb;//Color::Rgb(0, 255, 0);
+        if let Some([x, y, width, height]) = track_area {
+            render.fill_fg([x,         y, 1, height], bg);
+            render.fill_fg([x + width, y, 1, height], bg);
+        }
+        if let Some([_, y, _, height]) = scene_area {
+            render.fill_ul([area.x(), y - 1,          area.w(), 1], bg);
+            render.fill_ul([area.x(), y + height - 1, area.w(), 1], bg);
+        }
+        Ok(if focused {
+            render.render_in(if let Some(clip_area) = clip_area { clip_area }
+            else if let Some(track_area) = track_area { track_area.clip_h(HEADER_H) }
+            else if let Some(scene_area) = scene_area { scene_area.clip_w(self.scenes_w) }
+            else { area.clip_w(self.scenes_w).clip_h(HEADER_H) }, &self.reticle)?
+        })
+    });
