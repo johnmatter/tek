@@ -1,6 +1,8 @@
 use crate::*;
 use std::sync::{Arc, atomic::{AtomicUsize, Ordering::Relaxed}};
 
+// TODO: 🡘  🡙 ←🡙→ indicator to expand window when too small
+
 impl Direction {
     pub fn is_north (&self) -> bool { matches!(self, Self::North) }
     pub fn is_south (&self) -> bool { matches!(self, Self::South) }
@@ -46,13 +48,12 @@ pub struct Measure<E: Engine> {
     pub y: Arc<AtomicUsize>,
 }
 
-render!(Measure<E>
-    |self, layout|Ok(Some(layout)),
-    |self, render|{
-        self.x.store(render.area().w().into(), Relaxed);
-        self.y.store(render.area().h().into(), Relaxed);
-        Ok(())
-    });
+impl<E: Engine> Render<E> for Measure<E> {
+    fn render (&self, to: &mut E::Output) {
+        self.x.store(to.area().w().into(), Relaxed);
+        self.y.store(to.area().h().into(), Relaxed);
+    }
+}
 
 impl<E: Engine> Clone for Measure<E> {
     fn clone (&self) -> Self {

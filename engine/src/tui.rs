@@ -89,7 +89,7 @@ impl Tui {
     }
 }
 
-pub trait TuiRun<R: Render<Tui> + Handle<Tui> + Sized + 'static> {
+pub trait TuiRun<R: Layout<Tui> + Handle<Tui> + Sized + 'static> {
     /// Run an app in the main loop.
     fn run (&self, state: &Arc<RwLock<R>>) -> Usually<()>;
     /// Spawn the input thread.
@@ -98,7 +98,7 @@ pub trait TuiRun<R: Render<Tui> + Handle<Tui> + Sized + 'static> {
     fn run_output (&self, state: &Arc<RwLock<R>>, sleep: Duration) -> JoinHandle<()>;
 }
 
-impl<T: Render<Tui> + Handle<Tui> + Sized + 'static> TuiRun<T> for Arc<RwLock<Tui>> {
+impl<T: Layout<Tui> + Handle<Tui> + Sized + 'static> TuiRun<T> for Arc<RwLock<Tui>> {
     fn run (&self, state: &Arc<RwLock<T>>) -> Usually<()> {
         let _input_thread = self.run_input(state, Duration::from_millis(100));
         self.write().unwrap().setup()?;
@@ -151,7 +151,7 @@ impl<T: Render<Tui> + Handle<Tui> + Sized + 'static> TuiRun<T> for Arc<RwLock<Tu
                     buffer.reset();
                 }
                 let mut output = TuiOutput { buffer, area: [0, 0, width, height] };
-                state.render(&mut output).expect("render failed");
+                state.render(&mut output);
                 buffer = engine.write().unwrap().flip(output.buffer, size);
             }
             std::thread::sleep(sleep);
@@ -257,7 +257,7 @@ impl Output<Tui> for TuiOutput {
     #[inline] fn render_in (&mut self, area: [u16;4], widget: &impl Render<Tui>) -> Usually<()> {
         let last = self.area();
         *self.area_mut() = area;
-        widget.render(self)?;
+        widget.render(self);
         *self.area_mut() = last;
         Ok(())
     }
@@ -331,26 +331,14 @@ pub fn half_block (lower: bool, upper: bool) -> Option<char> {
 //impl<T: Content<Tui>> Render<Tui> for T {}
 
 impl Render<Tui> for &str {
-    fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> {
-        // TODO: line breaks
-        Ok(Some([self.chars().count() as u16, 1]))
-    }
-    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
-        let [x, y, ..] = to.area();
-        //let [w, h] = self.min_size(to.area().wh())?.unwrap();
-        Ok(to.blit(&self, x, y, None))
+    fn render (&self, to: &mut TuiOutput) {
+        to.blit(self, to.area.x(), to.area.y(), None)
     }
 }
 
 impl Render<Tui> for String {
-    fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> {
-        // TODO: line breaks
-        Ok(Some([self.chars().count() as u16, 1]))
-    }
-    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
-        let [x, y, ..] = to.area();
-        //let [w, h] = self.min_size(to.area().wh())?.unwrap();
-        Ok(to.blit(&self, x, y, None))
+    fn render (&self, to: &mut TuiOutput) {
+        to.blit(self, to.area.x(), to.area.y(), None)
     }
 }
 
