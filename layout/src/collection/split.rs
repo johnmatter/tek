@@ -27,7 +27,7 @@ impl<E: Engine, A: Render<E>, B: Render<E>> Render<E> for Split<E, A, B> {
         Ok(Some(to))
     }
     fn render (&self, to: &mut E::Output) -> Usually<()> {
-        let (a, b) = self.1.split_fixed(self.2, self.3);
+        let (a, b) = self.1.split_fixed(to.area(), self.2);
         Ok(if self.0 {
             to.render_in(a.into(), &self.4)?;
             to.render_in(b.into(), &self.3)?;
