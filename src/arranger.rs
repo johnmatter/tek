@@ -100,8 +100,8 @@ impl ArrangerTui {
     }
 }
 render!(<Tui>|self: ArrangerTui|{
-    let play           = Fixed::wh(5, 2, PlayPause(self.clock.is_rolling()));
-    let transport      = TransportView::from((self, Some(ItemPalette::from(TuiTheme::g(96))), true));
+    let play           = PlayPause(self.clock.is_rolling());
+    let transport      = TransportView::new(self, Some(ItemPalette::from(TuiTheme::g(96))), true);
     let with_transport = |x|col!([row!(![&play, &transport]), &x]);
     let pool_size      = if self.phrases.visible { self.splits[1] } else { 0 };
     let with_pool      = |x|Split::w(false, pool_size, PoolView(&self.phrases), x);

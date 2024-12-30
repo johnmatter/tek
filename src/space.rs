@@ -11,6 +11,11 @@ mod scroll;   pub use self::scroll::*;
 mod size;     pub use self::size::*;
 mod split;    pub use self::split::*;
 
+/// A cardinal direction.
+#[derive(Copy, Clone, PartialEq)]
+pub enum Direction { North, South, West, East, }
+use self::Direction::*;
+
 /// Has static methods for conditional rendering,
 /// in unary and binary forms.
 pub struct Cond;
@@ -93,6 +98,36 @@ pub trait Size<N: Coordinate> {
         }
     }
 }
+
+pub trait HasSize<E: Engine> {
+    fn size (&self) -> &Measure<E>;
+}
+
+#[macro_export] macro_rules! has_size {
+    (<$E:ty>|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
+        impl $(<$($L),*$($T $(: $U)?),*>)? HasSize<$E> for $Struct $(<$($L),*$($T),*>)? {
+            fn size (&$self) -> &Measure<$E> { $cb }
+        }
+    }
+}
+
+/// A widget that tracks its render width and height
+#[derive(Default)]
+pub struct Measure<E: Engine> {
+    _engine: PhantomData<E>,
+    pub x: Arc<AtomicUsize>,
+    pub y: Arc<AtomicUsize>,
+}
+
+pub struct ShowMeasure<'a>(&'a Measure<Tui>);
+
+pub trait LayoutDebug<E: Engine> {
+    fn debug <W: Render<E>> (other: W) -> DebugOverlay<E, W> {
+        DebugOverlay(Default::default(), other)
+    }
+}
+
+pub struct DebugOverlay<E: Engine, W: Render<E>>(PhantomData<E>, pub W);
 
 pub trait Area<N: Coordinate>: Copy {
     fn x  (&self) -> N;
@@ -319,14 +354,27 @@ pub enum Margin<E: Engine, T: Render<E>> {
 
 by_axis!(+Margin);
 
-/// A cardinal direction.
-#[derive(Copy, Clone, PartialEq)]
-pub enum Direction { North, South, West, East, }
-
 /// A binary split with fixed proportion
-pub struct Split<E: Engine, A: Render<E>, B: Render<E>>(
-    pub bool, pub Direction, pub E::Unit, A, B, PhantomData<E>
-);
+pub struct Split<E, A, B>(pub bool, pub Direction, pub E::Unit, A, B, PhantomData<E>)
+where E: Engine, A: Render<E>, B: Render<E>;
+
+impl<E: Engine, A: Render<E>, B: Render<E>> Split<E, A, B> {
+    #[inline] pub fn new (flip: bool, direction: Direction, proportion: E::Unit, a: A, b: B) -> Self {
+        Self(flip, direction, proportion, a, b, Default::default())
+    }
+    #[inline] pub fn n (flip: bool, proportion: E::Unit, a: A, b: B) -> Self {
+        Self::new(flip, North, proportion, a, b)
+    }
+    #[inline] pub fn s (flip: bool, proportion: E::Unit, a: A, b: B) -> Self {
+        Self::new(flip, South, proportion, a, b)
+    }
+    #[inline] pub fn e (flip: bool, proportion: E::Unit, a: A, b: B) -> Self {
+        Self::new(flip, West, proportion, a, b)
+    }
+    #[inline] pub fn w (flip: bool, proportion: E::Unit, a: A, b: B) -> Self {
+        Self::new(flip, East, proportion, a, b)
+    }
+}
 
 pub enum Bsp<E: Engine, X: Render<E>, Y: Render<E>> {
     /// X is north of Y
@@ -345,10 +393,38 @@ pub enum Bsp<E: Engine, X: Render<E>, Y: Render<E>> {
     Null(PhantomData<E>),
 }
 
+impl<E: Engine, X: Render<E>, Y: Render<E>> Bsp<E, X, Y> {
+    pub fn new (x: X)       -> Self { Self::A(Some(x), None)    }
+    pub fn n   (x: X, y: Y) -> Self { Self::N(Some(x), Some(y)) }
+    pub fn s   (x: X, y: Y) -> Self { Self::S(Some(x), Some(y)) }
+    pub fn e   (x: X, y: Y) -> Self { Self::E(Some(x), Some(y)) }
+    pub fn w   (x: X, y: Y) -> Self { Self::W(Some(x), Some(y)) }
+    pub fn a   (x: X, y: Y) -> Self { Self::A(Some(x), Some(y)) }
+    pub fn b   (x: X, y: Y) -> Self { Self::B(Some(x), Some(y)) }
+}
+
 pub struct Stack<
     E: Engine,
     F: Send + Sync + Fn(&mut dyn FnMut(&dyn Render<E>)->Usually<()>)->Usually<()>
 >(pub F, pub Direction, PhantomData<E>);
+
+impl<
+    E: Engine,
+    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Render<E>)->Usually<()>)->Usually<()>
+> Stack<E, F> {
+    #[inline] pub fn new (direction: Direction, build: F) -> Self {
+        Self(build, direction, Default::default())
+    }
+    #[inline] pub fn right (build: F) -> Self {
+        Self::new(East, build)
+    }
+    #[inline] pub fn down (build: F) -> Self {
+        Self::new(South, build)
+    }
+    #[inline] pub fn up (build: F) -> Self {
+        Self::new(North, build)
+    }
+}
 
 #[macro_export] macro_rules! col {
     ([$($expr:expr),* $(,)?]) => {
@@ -395,41 +471,11 @@ pub struct Stack<
     };
 }
 
-pub trait HasSize<E: Engine> {
-    fn size (&self) -> &Measure<E>;
-}
-
-#[macro_export] macro_rules! has_size {
-    (<$E:ty>|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
-        impl $(<$($L),*$($T $(: $U)?),*>)? HasSize<$E> for $Struct $(<$($L),*$($T),*>)? {
-            fn size (&$self) -> &Measure<$E> { $cb }
-        }
-    }
-}
-
-pub trait LayoutDebug<E: Engine> {
-    fn debug <W: Render<E>> (other: W) -> DebugOverlay<E, W> {
-        DebugOverlay(Default::default(), other)
-    }
-}
-
-pub struct DebugOverlay<E: Engine, W: Render<E>>(PhantomData<E>, pub W);
-
-/// A widget that tracks its render width and height
-#[derive(Default)]
-pub struct Measure<E: Engine> {
-    _engine: PhantomData<E>,
-    pub x: Arc<AtomicUsize>,
-    pub y: Arc<AtomicUsize>,
-}
-
-pub struct ShowMeasure<'a>(&'a Measure<Tui>);
-
 /// A scrollable area.
-pub struct Scroll<
+pub struct Scroll<E, F>(pub F, pub Direction, pub u64, PhantomData<E>)
+where
     E: Engine,
-    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Render<E>)->Usually<()>)->Usually<()>
->(pub F, pub Direction, pub u64, PhantomData<E>);
+    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Render<E>)->Usually<()>)->Usually<()>;
 
 /// Override X and Y coordinates, aligning to corner, side, or center of area
 pub enum Align<E: Engine, T: Render<E>> {

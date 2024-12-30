@@ -57,8 +57,8 @@ render!(<Tui>|self: SequencerTui|{
     ).flatten().clone();
 
     let toolbar = Cond::when(self.transport, row!([
-        Fixed::wh(5, 2, PlayPause(self.clock.is_rolling())),
-        Fixed::h(2, TransportView::from((self, color, true))),
+        PlayPause(self.clock.is_rolling()),
+        TransportView::new(self, color, true),
     ]));
 
     let play_queue = Cond::when(self.selectors, row!([
