@@ -131,7 +131,7 @@ pub trait PhraseViewMode: Render<Tui> + HasSize<Tui> + MidiRange + MidiPoint + D
 }
 
 impl Content<Tui> for Box<dyn PhraseViewMode> {
-    fn content (&self) -> impl Render<Tui> {
+    fn content (&self) -> Option<impl Render<Tui>> {
         Some(&(*self))
     }
 }

@@ -143,7 +143,7 @@ render!(<Tui>|self:Groovebox|{
 
 struct EditStatus<'a, T: Render<Tui>>(&'a Sampler, &'a MidiEditor, usize, T);
 impl<'a, T: Render<Tui>> Content<Tui> for EditStatus<'a, T> {
-    fn content (&self) -> impl Render<Tui> {
+    fn content (&self) -> Option<impl Render<Tui>> {
         Some(Split::n(false, 9, col!([
             row!(|add|{
                 if let Some(sample) = &self.0.mapped[self.2] {
