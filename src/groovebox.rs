@@ -120,14 +120,14 @@ render!(<Tui>|self:Groovebox|{
     Fill::wh(lay!([
         &self.size,
         Fill::wh(Align::s(Fixed::h(2, GrooveboxStatus::from(self)))),
-        Tui::shrink_y(2, col!([
+        Shrink::y(2, col!([
             Fixed::h(2, row!([
                 Fixed::wh(5, 2, PlayPause(self.clock().is_rolling())),
                 Fixed::h(2, TransportView::from((self, self.player.play_phrase().as_ref().map(|(_,p)|
                    p.as_ref().map(|p|p.read().unwrap().color)
                ).flatten().clone(), true))),
             ])),
-            Tui::push_x(sampler_w, Fixed::h(1, row!([
+            Push::x(sampler_w, Fixed::h(1, row!([
                 PhraseSelector::play_phrase(&self.player),
                 PhraseSelector::next_phrase(&self.player),
             ]))),
@@ -153,7 +153,7 @@ render!(<Tui>|self:Groovebox|{
                         ]),
                     ]),
                     Split::w(false, pool_w,
-                        Tui::pull_y(1, Fill::h(Align::e(PoolView(&self.pool)))),
+                        Pull::y(1, Fill::h(Align::e(PoolView(&self.pool)))),
                         Split::e(false, sampler_w, Fill::wh(col!([
                             Meters(self.sampler.input_meter.as_ref()),
                             GrooveboxSamples(self),

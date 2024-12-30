@@ -1,4 +1,5 @@
 use crate::*;
+use super::*;
 
 pub enum Collect<'a, E: Engine, const N: usize> {
     Callback(CallbackCollection<'a, E>),

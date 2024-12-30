@@ -54,7 +54,7 @@ render!(<Tui>|self: SamplerTui|{
     let with_size   = |x|lay!([self.size, x]);
     Tui::bg(bg, Fill::wh(with_border(Bsp::s(
         Tui::fg(self.color.light.rgb, Tui::bold(true, "Sampler")),
-        with_size(Tui::shrink_y(1, Bsp::e(
+        with_size(Shrink::y(1, Bsp::e(
             Fixed::w(keys_width, keys()),
             Fill::wh(render(|to: &mut TuiOutput|Ok({
                 let x           = to.area.x();

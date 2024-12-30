@@ -15,7 +15,7 @@ from!(<'a>|state: &'a ArrangerTui|ArrangerVHead<'a> = Self { // A
     scenes_w: SCENES_W_OFFSET + ArrangerScene::longest_name(&state.scenes) as u16,
 });
 
-render!(<Tui>|self: ArrangerVHead<'a>|Tui::push_x(self.scenes_w, row!(
+render!(<Tui>|self: ArrangerVHead<'a>|Push::x(self.scenes_w, row!(
     (_, track, x1, x2) in ArrangerTrack::with_widths(self.tracks) => {
         let (w, h) = (ArrangerTrack::MIN_WIDTH.max(x2 - x1), HEADER_H);
         let color = track.color();
@@ -25,7 +25,7 @@ render!(<Tui>|self: ArrangerVHead<'a>|Tui::push_x(self.scenes_w, row!(
                 Tui::fg(color.lightest.rgb, field)
             ])
         }
-        Tui::bg(color.base.rgb, Tui::min_xy(w as u16, h, Fixed::wh(w as u16, 5, col!([
+        Tui::bg(color.base.rgb, Min::xy(w as u16, h, Fixed::wh(w as u16, 5, col!([
             row(color, &Self::format_name(track, w)),
             row(color, &Self::format_input(track)?),
             row(color, &Self::format_output(track)?),

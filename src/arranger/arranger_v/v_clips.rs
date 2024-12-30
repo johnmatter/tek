@@ -31,7 +31,7 @@ impl<'a> ArrangerVClips<'a> {
             Tui::bg(scene.color.base.rgb,
                 if playing { "▶ " } else { "  " }),
             Tui::fg_bg(scene.color.lightest.rgb, scene.color.base.rgb,
-                Tui::grow_x(1, Tui::bold(true, scene.name.read().unwrap().as_str()))),
+                Grow::x(1, Tui::bold(true, scene.name.read().unwrap().as_str()))),
             row!((index, track, x1, x2) in ArrangerTrack::with_widths(tracks) => {
                 Self::format_clip(scene, index, track, (x2 - x1) as u16, height)
             })])
@@ -53,7 +53,7 @@ impl<'a> ArrangerVClips<'a> {
                     }
                 };
                 add(&Tui::bg(bg,
-                    Tui::push_x(1, Fixed::w(w, &name.as_str()[0..max_w])))
+                    Push::x(1, Fixed::w(w, &name.as_str()[0..max_w])))
                 )?;
             }
             Ok(())

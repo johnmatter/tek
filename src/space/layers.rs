@@ -1,9 +1,5 @@
 use crate::*;
-
-pub struct Layers<
-    E: Engine,
-    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Render<E>)->Usually<()>)->Usually<()>
->(pub F, PhantomData<E>);
+use super::*;
 
 impl<
     E: Engine,

@@ -1,46 +1,28 @@
 use crate::*;
+use super::*;
 
-impl<E: Engine> LayoutShrinkGrow<E> for E {}
-
-pub trait LayoutShrinkGrow<E: Engine> {
-    fn shrink_x <W: Render<E>> (x: E::Unit, w: W) -> Shrink<E, W> {
-        Shrink::X(x, w)
-    }
-    fn shrink_y <W: Render<E>> (y: E::Unit, w: W) -> Shrink<E, W> {
-        Shrink::Y(y, w)
-    }
-    fn shrink_xy <W: Render<E>> (x: E::Unit, y: E::Unit, w: W) -> Shrink<E, W> {
-        Shrink::XY(x, y, w)
-    }
-    fn grow_x <W: Render<E>> (x: E::Unit, w: W) -> Grow<E, W> {
-        Grow::X(x, w)
-    }
-    fn grow_y <W: Render<E>> (y: E::Unit, w: W) -> Grow<E, W> {
-        Grow::Y(y, w)
-    }
-    fn grow_xy <W: Render<E>> (x: E::Unit, y: E::Unit, w: W) -> Grow<E, W> {
-        Grow::XY(x, y, w)
-    }
+impl<N: Coordinate> Size<N> for (N, N) {
+    fn x (&self) -> N { self.0 }
+    fn y (&self) -> N { self.1 }
 }
 
-/// Shrink drawing area
-pub enum Shrink<E: Engine, T: Render<E>> {
-    /// Decrease width
-    X(E::Unit, T),
-    /// Decrease height
-    Y(E::Unit, T),
-    /// Decrease width and height
-    XY(E::Unit, E::Unit, T),
+impl<N: Coordinate> Size<N> for [N;2] {
+    fn x (&self) -> N { self[0] }
+    fn y (&self) -> N { self[1] }
 }
 
-/// Expand drawing area
-pub enum Grow<E: Engine, T: Render<E>> {
-    /// Increase width
-    X(E::Unit, T),
-    /// Increase height
-    Y(E::Unit, T),
-    /// Increase width and height
-    XY(E::Unit, E::Unit, T)
+impl<N: Coordinate> Area<N> for (N, N, N, N) {
+    #[inline] fn x (&self) -> N { self.0 }
+    #[inline] fn y (&self) -> N { self.1 }
+    #[inline] fn w (&self) -> N { self.2 }
+    #[inline] fn h (&self) -> N { self.3 }
+}
+
+impl<N: Coordinate> Area<N> for [N;4] {
+    #[inline] fn x (&self) -> N { self[0] }
+    #[inline] fn y (&self) -> N { self[1] }
+    #[inline] fn w (&self) -> N { self[2] }
+    #[inline] fn h (&self) -> N { self[3] }
 }
 
 impl<E: Engine, T: Render<E>> Shrink<E, T> {
@@ -102,13 +84,6 @@ impl<E: Engine, T: Render<E>> Render<E> for Grow<E, T> {
     }
 }
 
-pub enum Fill<E: Engine, W: Render<E>> {
-    _Unused(PhantomData<E>),
-    X(W),
-    Y(W),
-    XY(W),
-}
-
 impl<E: Engine, W: Render<E>> Fill<E, W> {
     fn inner (&self) -> &W {
         match self {
@@ -146,17 +121,6 @@ impl<E: Engine, W: Render<E>> Render<E> for Fill<E, W> {
     fn render (&self, to: &mut E::Output) -> Usually<()> {
         self.inner().render(to)
     }
-}
-
-/// Enforce fixed size of drawing area
-pub enum Fixed<E: Engine, T: Render<E>> {
-    _Unused(PhantomData<E>),
-    /// Enforce fixed width
-    X(E::Unit, T),
-    /// Enforce fixed height
-    Y(E::Unit, T),
-    /// Enforce fixed width and height
-    XY(E::Unit, E::Unit, T),
 }
 
 impl<E: Engine, T: Render<E>> Fixed<E, T> {
@@ -199,49 +163,6 @@ impl<E: Engine, T: Render<E>> Render<E> for Fixed<E, T> {
             Ok(())
         }
     }
-}
-
-impl<E: Engine> LayoutMinMax<E> for E {}
-
-pub trait LayoutMinMax<E: Engine> {
-    fn min_x <W: Render<E>> (x: E::Unit, w: W) -> Min<E, W> {
-        Min::X(x, w)
-    }
-    fn min_y <W: Render<E>> (y: E::Unit, w: W) -> Min<E, W> {
-        Min::Y(y, w)
-    }
-    fn min_xy <W: Render<E>> (x: E::Unit, y: E::Unit, w: W) -> Min<E, W> {
-        Min::XY(x, y, w)
-    }
-    fn max_x <W: Render<E>> (x: E::Unit, w: W) -> Max<E, W> {
-        Max::X(x, w)
-    }
-    fn max_y <W: Render<E>> (y: E::Unit, w: W) -> Max<E, W> {
-        Max::Y(y, w)
-    }
-    fn max_xy <W: Render<E>> (x: E::Unit, y: E::Unit, w: W) -> Max<E, W> {
-        Max::XY(x, y, w)
-    }
-}
-
-/// Enforce minimum size of drawing area
-pub enum Min<E: Engine, T: Render<E>> {
-    /// Enforce minimum width
-    X(E::Unit, T),
-    /// Enforce minimum height
-    Y(E::Unit, T),
-    /// Enforce minimum width and height
-    XY(E::Unit, E::Unit, T),
-}
-
-/// Enforce maximum size of drawing area
-pub enum Max<E: Engine, T: Render<E>> {
-    /// Enforce maximum width
-    X(E::Unit, T),
-    /// Enforce maximum height
-    Y(E::Unit, T),
-    /// Enforce maximum width and height
-    XY(E::Unit, E::Unit, T),
 }
 
 impl<E: Engine, T: Render<E>> Min<E, T> {
