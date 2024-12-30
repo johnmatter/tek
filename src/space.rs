@@ -8,7 +8,6 @@ use std::fmt::{Display, Debug};
 //////////////////////////////////////////////////////
 
 pub(crate) mod align;        
-pub(crate) mod bsp;          
 pub(crate) mod cond;         pub(crate) use cond::*;
 pub(crate) mod fill;         
 pub(crate) mod fixed;        pub(crate) use fixed::*;
@@ -25,8 +24,8 @@ pub(crate) mod stack;        pub(crate) use stack::*;
 
 pub use self::{
     align::*,
-    bsp::*,
     fill::*,
+    split::*,
 };
 
 #[derive(Copy, Clone, PartialEq)]

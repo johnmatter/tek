@@ -9,23 +9,18 @@ pub struct ArrangerCli {
     /// Name of JACK client
     #[arg(short, long)]
     name: Option<String>,
-
     /// Whether to include a transport toolbar (default: true)
     #[arg(short, long, default_value_t = true)]
     transport: bool,
-
     /// Number of tracks
     #[arg(short = 'x', long, default_value_t = 4)]
     tracks: usize,
-
     /// Number of scenes
     #[arg(short, long, default_value_t = 8)]
     scenes: usize,
-
     /// MIDI outs to connect each track to.
     #[arg(short='i', long)]
     midi_from: Vec<String>,
-
     /// MIDI ins to connect each track to.
     #[arg(short='o', long)]
     midi_to:   Vec<String>,

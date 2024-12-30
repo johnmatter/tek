@@ -104,10 +104,10 @@ render!(<Tui>|self: ArrangerTui|{
     let transport      = TransportView::from((self, Some(ItemPalette::from(TuiTheme::g(96))), true));
     let with_transport = |x|col!([row!(![&play, &transport]), &x]);
     let pool_size      = if self.phrases.visible { self.splits[1] } else { 0 };
-    let with_pool      = |x|Split::left(false, pool_size, PoolView(&self.phrases), x);
+    let with_pool      = |x|Split::w(false, pool_size, PoolView(&self.phrases), x);
     let status         = ArrangerStatus::from(self);
-    let with_editbar   = |x|Tui::split_n(false, 1, MidiEditStatus(&self.editor), x);
-    let with_status    = |x|Tui::split_n(false, 2, status, x);
+    let with_editbar   = |x|Split::n(false, 1, MidiEditStatus(&self.editor), x);
+    let with_status    = |x|Split::n(false, 2, status, x);
     let with_size      = |x|lay!([&self.size, x]);
     let arranger       = ||lay!(|add|{
         let color = self.color;
