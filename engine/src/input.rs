@@ -1,6 +1,11 @@
 use crate::*;
 use std::sync::{Arc, Mutex, RwLock};
 
+/// Handle input
+pub trait Handle<E: Engine>: Send + Sync {
+    fn handle (&mut self, context: &E::Input) -> Perhaps<E::Handled>;
+}
+
 /// Current input state
 pub trait Input<E: Engine> {
     /// Type of input event
@@ -21,11 +26,6 @@ pub trait Input<E: Engine> {
             }
         }
     }
-}
-
-/// Handle input
-pub trait Handle<E: Engine>: Send + Sync {
-    fn handle (&mut self, context: &E::Input) -> Perhaps<E::Handled>;
 }
 
 impl<E: Engine, H: Handle<E>> Handle<E> for &mut H {
