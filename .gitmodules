@@ -1,4 +1,4 @@
 [submodule "rust-jack"]
 	path = rust-jack
-	url = git@codeberg.org:unspeaker/rust-jack.git
+	url = https://codeberg.org/unspeaker/rust-jack
 	branch = timebase

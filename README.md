@@ -32,9 +32,7 @@ the project roadmap is at https://codeberg.org/unspeaker/tek/milestones
 * **requirements:** linux; jack or pipewire; 24-bit terminal (i use `kitty`)
 * **recommended:** midi controller; samples in wav format; lv2 plugins.
 
-### installation
-
-#### arch linux
+### arch linux
 
 [tek](https://codeberg.org/unspeaker/tek) is available as a package in the AUR.
 you can install it using an AUR helper (e.g. `paru`):
