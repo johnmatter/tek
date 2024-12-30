@@ -1,6 +1,5 @@
 use crate::*;
 use ClockCommand::{Play, Pause};
-use KeyCode::{Char, Delete, Tab, Up, Down, Left, Right};
 
 #[derive(Clone, Debug)] pub enum ArrangerCommand {
     History(isize),

@@ -20,9 +20,9 @@ from!(|state:&SequencerTui|SequencerStatus = {
         size: format!("{}x{}│", width, state.size.h()),
     }
 });
-render!(<Tui>|self: SequencerStatus|Fixed::h(2, lay!([
+render!(<Tui>|self: SequencerStatus|Fixed::y(2, lay!([
     Self::help(),
-    Fill::wh(Align::se(Tui::fg_bg(TuiTheme::orange(), TuiTheme::g(25), self.stats()))),
+    Fill::xy(Align::se(Tui::fg_bg(TuiTheme::orange(), TuiTheme::g(25), self.stats()))),
 ])));
 impl SequencerStatus {
     fn help () -> impl Render<Tui> {

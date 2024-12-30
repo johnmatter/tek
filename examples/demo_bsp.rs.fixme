@@ -8,7 +8,7 @@ fn main () -> Usually<()> {
 
 pub struct BspDemo<E: Engine>(std::marker::PhantomData<E>);
 
-render!(<Tui>|self:BspDemo<Tui>|Fill::wh(Align::c(
+render!(<Tui>|self:BspDemo<Tui>|Fill::xy(Align::c(
     Bsp::n(Bsp::s(Bsp::e(Bsp::w("00", "11"), "22"), "33"), "44")
 )));
 

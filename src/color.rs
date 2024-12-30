@@ -1,6 +1,5 @@
 use crate::*;
 use rand::{thread_rng, distributions::uniform::UniformSampler};
-pub use ratatui::prelude::Color;
 
 pub trait HasColor {
     fn color (&self) -> ItemColor;

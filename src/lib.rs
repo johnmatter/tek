@@ -1,18 +1,30 @@
 #![allow(unused)]
 #![allow(clippy::unit_arg)]
 
-pub use ::tek_engine::*;
-pub(crate) use ::tek_engine::{
-    crossterm::{
-        ExecutableCommand,
-        EnterAlternateScreen, LeaveAlternateScreen, enable_raw_mode, disable_raw_mode};
-        KeyCode, KeyModifiers, KeyEvent, KeyEventKind, KeyEventState
-    },
-    ratatui::{
-        prelude::{Style, Buffer},
-        style::{Stylize, Modifier},
-        backend::{Backend, CrosstermBackend, ClearType}
-    },
+pub use ::tek_layout;
+pub use ::tek_layout::tek_engine;
+
+pub(crate) use ::tek_layout::{
+    *,
+    tek_engine::{
+        Usually, Perhaps,
+        Engine, Size, Area,
+        Content, Render, render,
+        Handle, handle, kexp, key_pat, key_event_pat, key_event_expr,
+        Tui, TuiInput, TuiOutput,
+        crossterm::{
+            self,
+            event::{
+                KeyEvent, KeyEventKind, KeyEventState, KeyModifiers,
+                KeyCode::{self, *},
+            }
+        },
+        ratatui::{
+            self,
+            prelude::{Color, Style, Buffer, Modifier},
+            buffer::Cell,
+        }
+    }
 };
 
 pub(crate) use std::cmp::{Ord, Eq, PartialEq};
@@ -33,7 +45,6 @@ pub mod arranger;  pub use self::arranger::*;
 pub mod border;    pub use self::border::*;
 pub mod color;     pub use self::color::*;
 pub mod command;   pub use self::command::*;
-pub mod engine;    pub use self::engine::*;
 pub mod event;     pub use self::event::*;
 pub mod file;      pub use self::file::*;
 pub mod focus;     pub use self::focus::*;

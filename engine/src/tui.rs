@@ -10,7 +10,6 @@ pub(crate) use better_panic::{Settings, Verbosity};
 pub use ::crossterm;
 pub(crate) use crossterm::{
     ExecutableCommand,
-    event::*,
     terminal::{EnterAlternateScreen, LeaveAlternateScreen, enable_raw_mode, disable_raw_mode},
     event::{KeyCode, KeyModifiers, KeyEvent, KeyEventKind, KeyEventState},
 };
@@ -115,7 +114,7 @@ impl<T: Render<Tui> + Handle<Tui> + Sized + 'static> TuiRun<T> for Arc<RwLock<Tu
                 break
             }
             if ::crossterm::event::poll(poll).is_ok() {
-                let event = TuiEvent::Input(::crossterm::event::read().unwrap());
+                let event = ::crossterm::event::read().unwrap();
                 match event {
                     key_pat!(Ctrl-KeyCode::Char('c')) => {
                         exited.store(true, Relaxed);
@@ -161,20 +160,15 @@ impl<T: Render<Tui> + Handle<Tui> + Sized + 'static> TuiRun<T> for Arc<RwLock<Tu
     }
 }
 
+#[derive(Debug, Clone)]
 pub struct TuiInput {
     pub(crate) exited: Arc<AtomicBool>,
-    pub(crate) event: TuiEvent,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub enum TuiEvent {
-    /// Terminal input
-    Input(Event),
+    pub(crate) event: crossterm::event::Event,
 }
 
 impl Input<Tui> for TuiInput {
-    type Event = TuiEvent;
-    fn event (&self) -> &TuiEvent {
+    type Event = crossterm::event::Event;
+    fn event (&self) -> &crossterm::event::Event {
         &self.event
     }
     fn is_done (&self) -> bool {
@@ -190,30 +184,30 @@ impl Input<Tui> for TuiInput {
     (Ctrl-$code:pat)     => { key_event_pat!($code, KeyModifiers::CONTROL) };
     (Alt-$code:pat)      => { key_event_pat!($code, KeyModifiers::ALT) };
     (Shift-$code:pat)    => { key_event_pat!($code, KeyModifiers::SHIFT) };
-    ($code:pat)          => { TuiEvent::Input(crossterm::event::Event::Key(KeyEvent {
+    ($code:pat)          => { crossterm::event::Event::Key(KeyEvent {
         code:      $code,
         modifiers: KeyModifiers::NONE,
         kind:      KeyEventKind::Press,
         state:     KeyEventState::NONE
-    })) };
+    }) };
 }
 
 #[macro_export] macro_rules! key_event_pat {
     ($code:pat) => {
-        TuiEvent::Input(crossterm::event::Event::Key(KeyEvent {
+        crossterm::event::Event::Key(KeyEvent {
             code:      $code,
             modifiers: KeyModifiers::NONE,
             kind:      KeyEventKind::Press,
             state:     KeyEventState::NONE
-        }))
+        })
     };
     ($code:pat, $modifiers: pat) => {
-        TuiEvent::Input(crossterm::event::Event::Key(KeyEvent {
+        crossterm::event::Event::Key(KeyEvent {
             code:      $code,
             modifiers: $modifiers,
             kind:      KeyEventKind::Press,
             state:     KeyEventState::NONE
-        }))
+        })
     };
 }
 
@@ -236,20 +230,20 @@ impl Input<Tui> for TuiInput {
 
 #[macro_export] macro_rules! key_event_expr {
     ($code:expr, $modifiers: expr) => {
-        TuiEvent::Input(crossterm::event::Event::Key(KeyEvent {
+        crossterm::event::Event::Key(KeyEvent {
             code:      $code,
             modifiers: $modifiers,
             kind:      KeyEventKind::Press,
             state:     KeyEventState::NONE
-        }))
+        })
     };
     ($code:expr) => {
-        TuiEvent::Input(crossterm::event::Event::Key(KeyEvent {
+        crossterm::event::Event::Key(KeyEvent {
             code:      $code,
             modifiers: KeyModifiers::NONE,
             kind:      KeyEventKind::Press,
             state:     KeyEventState::NONE
-        }))
+        })
     };
 }
 

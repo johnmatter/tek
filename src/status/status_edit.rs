@@ -17,7 +17,7 @@ render!(<Tui>|self:MidiEditStatus<'a>|{
 
     let bg = color.darkest.rgb;
     let fg = color.lightest.rgb;
-    Tui::bg(bg, Fill::w(Tui::fg(fg, row!([
+    Tui::bg(bg, Fill::x(Tui::fg(fg, row!([
         field(" Time", format!("{}/{}-{} ({}*{}) {}",
             self.0.time_point(), self.0.time_start().get(), self.0.time_end(),
             self.0.time_axis().get(), self.0.time_zoom().get(),

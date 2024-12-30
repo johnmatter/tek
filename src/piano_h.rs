@@ -76,7 +76,7 @@ render!(<Tui>|self: PianoHorizontal|{
 
     let cursor   = move||PianoHorizontalCursor(self);
 
-    let border = Fill::wh(Outer(Style::default().fg(self.color.dark.rgb).bg(self.color.darkest.rgb)));
+    let border = Fill::xy(Outer(Style::default().fg(self.color.dark.rgb).bg(self.color.darkest.rgb)));
     let with_border = |x|lay!([border, Padding::xy(0, 0, &x)]);
 
     with_border(lay!([
@@ -86,18 +86,18 @@ render!(<Tui>|self: PianoHorizontal|{
             field("Length:", length.to_string()), "  ",
             field("Loop:", looped.to_string())
         ])),
-        Padding::xy(0, 1, Fill::wh(Bsp::s(
-            Fixed::h(1, Bsp::e(
-                Fixed::w(self.keys_width, ""),
+        Padding::xy(0, 1, Fill::xy(Bsp::s(
+            Fixed::y(1, Bsp::e(
+                Fixed::x(self.keys_width, ""),
                 Fill::w(timeline()),
             )),
             Bsp::e(
-                Fixed::w(self.keys_width, keys()),
-                Fill::wh(lay!([
+                Fixed::x(self.keys_width, keys()),
+                Fill::xy(lay!([
                     &self.size,
-                    Fill::wh(lay!([
-                        Fill::wh(notes()),
-                        Fill::wh(cursor()),
+                    Fill::xy(lay!([
+                        Fill::xy(notes()),
+                        Fill::xy(cursor()),
                     ]))
                 ])),
             ),

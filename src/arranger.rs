@@ -111,13 +111,13 @@ render!(<Tui>|self: ArrangerTui|{
     let with_size      = |x|lay!([&self.size, x]);
     let arranger       = ||lay!(|add|{
         let color = self.color;
-        add(&Fill::wh(Tui::bg(color.darkest.rgb, "")))?;
-        add(&Fill::wh(Outer(Style::default().fg(color.dark.rgb).bg(color.darkest.rgb))))?;
+        add(&Fill::xy(Tui::bg(color.darkest.rgb, "")))?;
+        add(&Fill::xy(Outer(Style::default().fg(color.dark.rgb).bg(color.darkest.rgb))))?;
         add(&Self::render_mode(self))
     });
     Some(with_size(with_status(with_editbar(with_pool(with_transport(col!([
-        Fill::w(Fixed::h(20, arranger())),
-        Fill::wh(&self.editor),
+        Fill::x(Fixed::y(20, arranger())),
+        Fill::xy(&self.editor),
     ])))))))
 });
 audio!(|self: ArrangerTui, client, scope|{

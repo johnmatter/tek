@@ -1263,10 +1263,8 @@ version = "0.2.0"
 dependencies = [
  "atomic_float",
  "backtrace",
- "better-panic",
  "clap",
  "clojure-reader",
- "crossterm",
  "jack",
  "livi",
  "midly",
@@ -1274,9 +1272,8 @@ dependencies = [
  "palette",
  "quanta",
  "rand",
- "ratatui",
  "symphonia",
- "tek_engine",
+ "tek_layout",
  "toml",
  "uuid",
  "wavers",
@@ -1285,6 +1282,18 @@ dependencies = [
 [[package]]
 name = "tek_engine"
 version = "0.2.0"
+dependencies = [
+ "better-panic",
+ "crossterm",
+ "ratatui",
+]
+
+[[package]]
+name = "tek_layout"
+version = "0.2.0"
+dependencies = [
+ "tek_engine",
+]
 
 [[package]]
 name = "thiserror"

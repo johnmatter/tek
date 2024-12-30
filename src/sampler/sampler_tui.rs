@@ -49,14 +49,14 @@ render!(<Tui>|self: SamplerTui|{
     let keys        = move||"";//SamplerKeys(self);
     let fg          = self.color.base.rgb;
     let bg          = self.color.darkest.rgb;
-    let border      = Fill::wh(Outer(Style::default().fg(fg).bg(bg)));
-    let with_border = |x|lay!([border, Fill::wh(&x)]);
+    let border      = Fill::xy(Outer(Style::default().fg(fg).bg(bg)));
+    let with_border = |x|lay!([border, Fill::xy(&x)]);
     let with_size   = |x|lay!([self.size, x]);
-    Tui::bg(bg, Fill::wh(with_border(Bsp::s(
+    Tui::bg(bg, Fill::xy(with_border(Bsp::s(
         Tui::fg(self.color.light.rgb, Tui::bold(true, "Sampler")),
         with_size(Shrink::y(1, Bsp::e(
-            Fixed::w(keys_width, keys()),
-            Fill::wh(render(|to: &mut TuiOutput|Ok({
+            Fixed::x(keys_width, keys()),
+            Fill::xy(render(|to: &mut TuiOutput|Ok({
                 let x           = to.area.x();
                 let bg_base     = self.color.darkest.rgb;
                 let bg_selected = self.color.darker.rgb;

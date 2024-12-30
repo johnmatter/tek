@@ -3,7 +3,7 @@ use crate::*;
 pub struct Bordered<S: BorderStyle, W: Render<Tui>>(pub S, pub W);
 
 render!(<Tui>|self: Bordered<S: BorderStyle, W: Render<Tui>>|{
-    Fill::wh(lay!([Border(self.0), Padding::xy(1, 1, &self.1)]))
+    Fill::xy(lay!([Border(self.0), Padding::xy(1, 1, &self.1)]))
 });
 
 pub struct Border<S: BorderStyle>(pub S);

@@ -20,9 +20,9 @@ from!(|state:&ArrangerTui|ArrangerStatus = {
         size: format!("{}x{}│", width, state.size.h()),
     }
 });
-render!(<Tui>|self: ArrangerStatus|Fixed::h(2, lay!([
+render!(<Tui>|self: ArrangerStatus|Fixed::y(2, lay!([
     Self::help(),
-    Fill::wh(Align::se(Tui::fg_bg(TuiTheme::orange(), TuiTheme::g(25), self.stats()))),
+    Fill::xy(Align::se(Tui::fg_bg(TuiTheme::orange(), TuiTheme::g(25), self.stats()))),
 ])));
 impl ArrangerStatus {
     fn help () -> impl Render<Tui> {

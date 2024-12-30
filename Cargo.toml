@@ -4,7 +4,6 @@ edition = "2021"
 version = "0.2.0"
 
 [dependencies]
-tek_engine = { path = "./engine" }
 tek_layout = { path = "./layout" }
 
 atomic_float = "1.0.0"
