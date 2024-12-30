@@ -1,7 +1,7 @@
 use crate::*;
 
 pub struct PianoHorizontalTimeline<'a>(pub(crate) &'a PianoHorizontal);
-render!(<Tui>|self: PianoHorizontalTimeline<'a>|render(|to|{
+render!(<Tui>|self: PianoHorizontalTimeline<'a>|render(|to: &mut TuiOutput|{
     let [x, y, w, h] = to.area();
     let style = Some(Style::default().dim());
     let length = self.0.phrase.as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);

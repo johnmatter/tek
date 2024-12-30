@@ -1,4 +1,5 @@
 use crate::*;
+use std::sync::{Arc, Mutex, RwLock};
 
 /// Current input state
 pub trait Input<E: Engine> {
@@ -12,11 +13,6 @@ pub trait Input<E: Engine> {
     fn done (&self);
 }
 
-/// Handle input
-pub trait Handle<E: Engine>: Send + Sync {
-    fn handle (&mut self, context: &E::Input) -> Perhaps<E::Handled>;
-}
-
 #[macro_export] macro_rules! handle {
     (<$E:ty>|$self:ident:$Struct:ty,$input:ident|$handler:expr) => {
         impl Handle<$E> for $Struct {
@@ -25,6 +21,11 @@ pub trait Handle<E: Engine>: Send + Sync {
             }
         }
     }
+}
+
+/// Handle input
+pub trait Handle<E: Engine>: Send + Sync {
+    fn handle (&mut self, context: &E::Input) -> Perhaps<E::Handled>;
 }
 
 impl<E: Engine, H: Handle<E>> Handle<E> for &mut H {

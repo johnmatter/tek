@@ -5,7 +5,7 @@ use ratatui::{prelude::Rect, widgets::{Widget, canvas::{Canvas, Points, Line}}};
 const EMPTY: &[(f64, f64)] = &[(0., 0.), (1., 1.), (2., 2.), (0., 2.), (2., 0.)];
 
 pub struct SampleViewer(pub Option<Arc<RwLock<Sample>>>);
-render!(<Tui>|self: SampleViewer|render(|to|{
+render!(<Tui>|self: SampleViewer|render(|to: &mut TuiOutput|{
     let [x, y, width, height] = to.area();
     let area = Rect { x, y, width, height };
     let min_db = -40.0;

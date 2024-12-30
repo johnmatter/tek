@@ -14,126 +14,32 @@ mod split;    pub use self::split::*;
 /// A cardinal direction.
 #[derive(Copy, Clone, PartialEq)]
 pub enum Direction { North, South, West, East, }
-use self::Direction::*;
+pub use self::Direction::{self, *};
 
-/// Has static methods for conditional rendering,
-/// in unary and binary forms.
-pub struct Cond;
-
-impl Cond {
-    /// Render `item` when `cond` is true.
-    pub fn when <E: Engine, A: Render<E>> (cond: bool, item: A) -> When<E, A> {
-        When(cond, item, Default::default())
-    }
-    /// Render `item` if `cond` is true, otherwise render `other`.
-    pub fn either <E: Engine, A: Render<E>, B: Render<E>> (cond: bool, item: A, other: B) -> Either<E, A, B> {
-        Either(cond, item, other, Default::default())
-    }
-}
-
-/// Renders `self.1` when `self.0` is true.
-pub struct When<E: Engine, A: Render<E>>(bool, A, PhantomData<E>);
-
-/// Renders `self.1` when `self.0` is true, otherwise renders `self.2`
-pub struct Either<E: Engine, A: Render<E>, B: Render<E>>(bool, A, B, PhantomData<E>);
-
-/// Renders multiple things on top of each other,
-/// in the order they are provided by the callback.
-/// Total size is largest width x largest height.
-pub struct Layers<
-    E: Engine,
-    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Render<E>)->Usually<()>)->Usually<()>
->(pub F, PhantomData<E>);
-
-/// Shorthand for defining an instance of [Layers].
-#[macro_export] macro_rules! lay {
-    ([$($expr:expr),* $(,)?]) => {
-        Layers::new(move|add|{ $(add(&$expr)?;)* Ok(()) })
-    };
-    (![$($expr:expr),* $(,)?]) => {
-        Layers::new(|add|{ $(add(&$expr)?;)* Ok(()) })
-    };
-    ($expr:expr) => {
-        Layers::new($expr)
-    };
-}
-
-/// A linear coordinate.
-pub trait Coordinate: Send + Sync + Copy
-    + Add<Self, Output=Self>
-    + Sub<Self, Output=Self>
-    + Mul<Self, Output=Self>
-    + Div<Self, Output=Self>
-    + Ord + PartialEq + Eq
-    + Debug + Display + Default
-    + From<u16> + Into<u16>
-    + Into<usize>
-    + Into<f64>
-{
-    fn minus (self, other: Self) -> Self {
-        if self >= other {
-            self - other
-        } else {
-            0.into()
-        }
-    }
-    fn zero () -> Self {
-        0.into()
-    }
-}
-
-pub trait Size<N: Coordinate> {
-    fn x (&self) -> N;
-    fn y (&self) -> N;
-    #[inline] fn w (&self) -> N { self.x() }
-    #[inline] fn h (&self) -> N { self.y() }
-    #[inline] fn wh (&self) -> [N;2] { [self.x(), self.y()] }
-    #[inline] fn clip_w (&self, w: N) -> [N;2] { [self.w().min(w), self.h()] }
-    #[inline] fn clip_h (&self, h: N) -> [N;2] { [self.w(), self.h().min(h)] }
-    #[inline] fn expect_min (&self, w: N, h: N) -> Usually<&Self> {
-        if self.w() < w || self.h() < h {
-            Err(format!("min {w}x{h}").into())
-        } else {
-            Ok(self)
+impl Direction {
+    #[inline] fn split_fixed <N: Coordinate> (self, area: Area<N>, a: N) -> ([N;4],[N;4]) {
+        match area {
+            Direction::North => (
+                [area.x(), (area.y()+area.h()).minus(a), area.w(), a],
+                [area.x(), area.y(), area.w(), area.h().minus(a)],
+            ),
+            Direction::South => (
+                [area.x(), area.y(), area.w(), a],
+                [area.x(), area.y() + a, area.w(), area.h().minus(a)],
+            ),
+            Direction::East => (
+                [area.x(), area.y(), a, area.h()],
+                [area.x() + a, area.y(), area.w().minus(a), area.h()],
+            ),
+            Direction::West => (
+                [area.x() + area.w() - a, area.y(), a, area.h()],
+                [area.x(), area.y(), area.w() - a, area.h()],
+            ),
         }
     }
 }
 
-pub trait HasSize<E: Engine> {
-    fn size (&self) -> &Measure<E>;
-}
-
-#[macro_export] macro_rules! has_size {
-    (<$E:ty>|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
-        impl $(<$($L),*$($T $(: $U)?),*>)? HasSize<$E> for $Struct $(<$($L),*$($T),*>)? {
-            fn size (&$self) -> &Measure<$E> { $cb }
-        }
-    }
-}
-
-/// A widget that tracks its render width and height
-#[derive(Default)]
-pub struct Measure<E: Engine> {
-    _engine: PhantomData<E>,
-    pub x: Arc<AtomicUsize>,
-    pub y: Arc<AtomicUsize>,
-}
-
-pub struct ShowMeasure<'a>(&'a Measure<Tui>);
-
-pub trait LayoutDebug<E: Engine> {
-    fn debug <W: Render<E>> (other: W) -> DebugOverlay<E, W> {
-        DebugOverlay(Default::default(), other)
-    }
-}
-
-pub struct DebugOverlay<E: Engine, W: Render<E>>(PhantomData<E>, pub W);
-
-pub trait Area<N: Coordinate>: Copy {
-    fn x  (&self) -> N;
-    fn y  (&self) -> N;
-    fn w  (&self) -> N;
-    fn h  (&self) -> N;
+trait AreaMod<N: Coordinate>: Area<N> {
     fn x2 (&self) -> N {
         self.x() + self.w()
     }
@@ -176,34 +82,71 @@ pub trait Area<N: Coordinate>: Copy {
     #[inline] fn clip (&self, wh: impl Size<N>) -> [N;4] {
         [self.x(), self.y(), wh.w(), wh.h()]
     }
-    #[inline] fn expect_min (&self, w: N, h: N) -> Usually<&Self> {
-        if self.w() < w || self.h() < h {
-            Err(format!("min {w}x{h}").into())
-        } else {
-            Ok(self)
-        }
-    }
-    #[inline] fn split_fixed (&self, direction: Direction, a: N) -> ([N;4],[N;4]) {
-        match direction {
-            Direction::North => (
-                [self.x(), (self.y()+self.h()).minus(a), self.w(), a],
-                [self.x(), self.y(), self.w(), self.h().minus(a)],
-            ),
-            Direction::South => (
-                [self.x(), self.y(), self.w(), a],
-                [self.x(), self.y() + a, self.w(), self.h().minus(a)],
-            ),
-            Direction::East => (
-                [self.x(), self.y(), a, self.h()],
-                [self.x() + a, self.y(), self.w().minus(a), self.h()],
-            ),
-            Direction::West => (
-                [self.x() + self.w() - a, self.y(), a, self.h()],
-                [self.x(), self.y(), self.w() - a, self.h()],
-            ),
+}
+
+/// Renders multiple things on top of each other,
+/// in the order they are provided by the callback.
+/// Total size is largest width x largest height.
+pub struct Layers<
+    E: Engine,
+    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Render<E>)->Usually<()>)->Usually<()>
+>(pub F, PhantomData<E>);
+
+/// Shorthand for defining an instance of [Layers].
+#[macro_export] macro_rules! lay {
+    ([$($expr:expr),* $(,)?]) => {
+        Layers::new(move|add|{ $(add(&$expr)?;)* Ok(()) })
+    };
+    (![$($expr:expr),* $(,)?]) => {
+        Layers::new(|add|{ $(add(&$expr)?;)* Ok(()) })
+    };
+    ($expr:expr) => {
+        Layers::new($expr)
+    };
+}
+
+
+pub trait HasSize<E: Engine> {
+    fn size (&self) -> &Measure<E>;
+}
+
+#[macro_export] macro_rules! has_size {
+    (<$E:ty>|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
+        impl $(<$($L),*$($T $(: $U)?),*>)? HasSize<$E> for $Struct $(<$($L),*$($T),*>)? {
+            fn size (&$self) -> &Measure<$E> { $cb }
         }
     }
 }
+
+/// A widget that tracks its render width and height
+#[derive(Default)]
+pub struct Measure<E: Engine> {
+    _engine: PhantomData<E>,
+    pub x: Arc<AtomicUsize>,
+    pub y: Arc<AtomicUsize>,
+}
+
+pub struct ShowMeasure<'a>(&'a Measure<Tui>);
+
+pub trait LayoutDebug<E: Engine> {
+    fn debug <W: Render<E>> (other: W) -> DebugOverlay<E, W> {
+        DebugOverlay(Default::default(), other)
+    }
+}
+
+pub struct DebugOverlay<E: Engine, W: Render<E>>(PhantomData<E>, pub W);
+
+impl<T: Render<Tui>> Render<Tui> for DebugOverlay<Tui, T> {
+    fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
+        self.1.min_size(to)
+    }
+    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
+        let [x, y, w, h] = to.area();
+        self.1.render(to)?;
+        Ok(to.blit(&format!("{w}x{h}+{x}+{y}"), x, y, Some(Style::default().green())))
+    }
+}
+
 
 macro_rules! by_axis {
     (!$Enum:ident) => {

@@ -2,7 +2,7 @@ use crate::*;
 use super::note_y_iter;
 
 pub struct PianoHorizontalNotes<'a>(pub(crate) &'a PianoHorizontal);
-render!(<Tui>|self: PianoHorizontalNotes<'a>|render(|to|Ok({
+render!(<Tui>|self: PianoHorizontalNotes<'a>|render(|to: &mut TuiOutput|Ok({
     let time_start = self.0.time_start().get();
     let note_lo    = self.0.note_lo().get();
     let note_hi    = self.0.note_hi();

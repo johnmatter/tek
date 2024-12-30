@@ -1,0 +1,27 @@
+use crate::*;
+
+/// A UI component that can render itself as a [Render], and [Handle] input.
+pub trait Component<E: Engine>: Render<E> + Handle<E> {}
+
+/// Everything that implements [Render] and [Handle] is a [Component].
+impl<E: Engine, C: Render<E> + Handle<E>> Component<E> for C {}
+
+/// A component that can exit.
+pub trait Exit: Send {
+  //fn exited (&self) -> bool;
+  //fn exit (&mut self);
+  //fn boxed (self) -> Box<dyn Exit> where Self: Sized + 'static {
+      //Box::new(self)
+  //}
+}
+
+/// Marker trait for [Component]s that can [Exit].
+pub trait ExitableComponent<E>: Exit + Component<E> where E: Engine {
+  ///// Perform type erasure for collecting heterogeneous components.
+  //fn boxed (self) -> Box<dyn ExitableComponent<E>> where Self: Sized + 'static {
+      //Box::new(self)
+  //}
+}
+
+/// All [Components]s that implement [Exit] implement [ExitableComponent].
+impl<E: Engine, C: Component<E> + Exit> ExitableComponent<E> for C {}

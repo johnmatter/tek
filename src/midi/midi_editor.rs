@@ -107,11 +107,13 @@ impl Default for MidiEditor {
 }
 
 has_size!(<Tui>|self: MidiEditor|&self.size);
+
 render!(<Tui>|self: MidiEditor|{
     self.autoscroll();
     self.autozoom();
     &self.mode
 });
+
 //render!(<Tui>|self: MidiEditor|lay!(|add|{add(&self.size)?;add(self.mode)}));//bollocks
 
 pub trait PhraseViewMode: Render<Tui> + HasSize<Tui> + MidiRange + MidiPoint + Debug + Send + Sync {
@@ -122,6 +124,12 @@ pub trait PhraseViewMode: Render<Tui> + HasSize<Tui> + MidiRange + MidiPoint + D
     fn set_phrase (&mut self, phrase: Option<&Arc<RwLock<MidiClip>>>) {
         *self.phrase_mut() = phrase.cloned();
         self.redraw();
+    }
+}
+
+impl Content<Tui> for Box<dyn PhraseViewMode> {
+    fn content (&self) -> impl Render<Tui> {
+        Some(&(*self))
     }
 }
 

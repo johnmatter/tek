@@ -1276,10 +1276,15 @@ dependencies = [
  "rand",
  "ratatui",
  "symphonia",
+ "tek_engine",
  "toml",
  "uuid",
  "wavers",
 ]
+
+[[package]]
+name = "tek_engine"
+version = "0.2.0"
 
 [[package]]
 name = "thiserror"
