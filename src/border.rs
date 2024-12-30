@@ -152,7 +152,7 @@ border! {
         "┃"     "┃"
         "┗" "━" "┛" fn style (&self) -> Option<Style> { Some(self.0) }
     },
-    Tab {
+    TabLike {
         "╭" "─" "╮"
         "│"     "│"
         "│" " " "│" fn style (&self) -> Option<Style> { Some(self.0) }

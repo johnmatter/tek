@@ -15,7 +15,7 @@ pub(crate) use ::tek_layout::{
         crossterm::{
             self,
             event::{
-                KeyEvent, KeyEventKind, KeyEventState, KeyModifiers,
+                Event, KeyEvent, KeyEventKind, KeyEventState, KeyModifiers,
                 KeyCode::{self, *},
             }
         },

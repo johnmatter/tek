@@ -21,6 +21,14 @@ pub trait Output<E: Engine> {
                 Some($cb)
             }
         }
+        impl<E: Engine, $($($L),*$($T $(: $U)?),*)?> Render<E> for $Struct $(<$($L,)* E, $($T),*>)? {
+            fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
+                self.content().map(|content|content.min_size(to)).unwrap_or(Ok(None))
+            }
+            fn render (&self, to: &mut E::Output) -> Usually<()> {
+                self.content().map(|content|content.render(to)).unwrap_or(Ok(()))
+            }
+        }
     };
 
     // Implement for a specific engine
@@ -37,6 +45,20 @@ pub trait Output<E: Engine> {
         >)? {
             fn content (&$self) -> Option<impl Render<$E>> {
                 Some($cb)
+            }
+        }
+        impl $(<
+            $($($L),+)?
+            $($($T$(:$U)?),+)?
+        >)? Render<$E> for $Struct $(<
+            $($($L),+)?
+            $($($T),+)?
+        >)? {
+            fn min_size (&self, to: <$E as Engine>::Size) -> Perhaps<<$E as Engine>::Size> {
+                self.content().map(|content|content.min_size(to)).unwrap_or(Ok(None))
+            }
+            fn render (&self, to: &mut <$E as Engine>::Output) -> Usually<()> {
+                self.content().map(|content|content.render(to)).unwrap_or(Ok(()))
             }
         }
     }

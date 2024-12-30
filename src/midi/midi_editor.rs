@@ -30,8 +30,11 @@ pub enum PhraseCommand {
 }
 
 event_map_input_to_command!(Tui: MidiEditor: PhraseCommand: MidiEditor::KEYS);
+
+pub(crate) type KeyMapping<const N: usize, E, T, U> = [(E, &'static dyn Fn(&T)->U);N];
+
 impl MidiEditor {
-    const KEYS: KeyMapping<31, Self> = [
+    const KEYS: KeyMapping<31, Event, Self, PhraseCommand> = [
         (kexp!(Ctrl-Alt-Up),    &|s: &Self|SetNoteScroll(s.note_point() + 3)),
         (kexp!(Ctrl-Alt-Down),  &|s: &Self|SetNoteScroll(s.note_point().saturating_sub(3))),
         (kexp!(Ctrl-Alt-Left),  &|s: &Self|SetTimeScroll(s.time_point().saturating_sub(s.time_zoom().get()))),

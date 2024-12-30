@@ -165,8 +165,8 @@ impl<'a> Render<Tui> for TrackView<'a> {
     //}
 //}
 
-handle!(<Tui>|self:Mixer,engine|{
-    if let TuiEvent::Input(crossterm::event::Event::Key(event)) = engine.event() {
+handle!(<Tui>|self: Mixer, engine|{
+    if let crossterm::event::Event::Key(event) = engine.event() {
 
         match event.code {
             //KeyCode::Char('c') => {
