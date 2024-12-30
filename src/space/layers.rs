@@ -1,17 +1,5 @@
 use crate::*;
 
-#[macro_export] macro_rules! lay {
-    ([$($expr:expr),* $(,)?]) => {
-        Layers::new(move|add|{ $(add(&$expr)?;)* Ok(()) })
-    };
-    (![$($expr:expr),* $(,)?]) => {
-        Layers::new(|add|{ $(add(&$expr)?;)* Ok(()) })
-    };
-    ($expr:expr) => {
-        Layers::new($expr)
-    };
-}
-
 pub struct Layers<
     E: Engine,
     F: Send + Sync + Fn(&mut dyn FnMut(&dyn Render<E>)->Usually<()>)->Usually<()>

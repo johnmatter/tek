@@ -51,17 +51,21 @@ render!(<Tui>|self: SequencerTui|{
     let with_editbar = |x|Split::n(false, 1, MidiEditStatus(&self.editor), x);
     let with_size    = |x|lay!([self.size, x]);
     let editor       = with_editbar(with_pool(Fill::wh(&self.editor)));
-    let color        = self.player.play_phrase().as_ref().map(|(_,p)|
-                           p.as_ref().map(|p|p.read().unwrap().color)
-                       ).flatten().clone();
-    let toolbar      = row!([
+
+    let color = self.player.play_phrase().as_ref().map(|(_,p)|
+        p.as_ref().map(|p|p.read().unwrap().color)
+    ).flatten().clone();
+
+    let toolbar = Cond::when(self.transport, row!([
         Fixed::wh(5, 2, PlayPause(self.clock.is_rolling())),
         Fixed::h(2, TransportView::from((self, color, true))),
-    ]).when(self.transport);
-    let play_queue   = row!([
+    ]));
+
+    let play_queue = Cond::when(self.selectors, row!([
         PhraseSelector::play_phrase(&self.player),
         PhraseSelector::next_phrase(&self.player),
-    ]).when(self.selectors);;
+    ]));
+
     Tui::min_y(15, with_size(with_status(col!([
         toolbar,
         play_queue,

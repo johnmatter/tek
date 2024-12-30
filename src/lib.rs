@@ -70,20 +70,23 @@ pub(crate) use crossterm::{ExecutableCommand};
 pub(crate) use crossterm::terminal::{EnterAlternateScreen, LeaveAlternateScreen, enable_raw_mode, disable_raw_mode};
 pub(crate) use crossterm::event::{KeyCode, KeyModifiers, KeyEvent, KeyEventKind, KeyEventState};
 
-pub use ::ratatui; pub(crate) use ratatui::{
+pub use ::ratatui;
+pub(crate) use ratatui::{
     prelude::{Style, Buffer},
     style::{Stylize, Modifier},
     backend::{Backend, CrosstermBackend, ClearType}
 };
 
-pub use ::midly::{self, num::u7}; pub(crate) use ::midly::{
+pub use ::midly::{self, num::u7};
+pub(crate) use ::midly::{
     Smf,
     MidiMessage,
     TrackEventKind,
     live::LiveEvent,
 };
 
-pub use ::palette; pub(crate) use ::palette::{
+pub use ::palette;
+pub(crate) use ::palette::{
     *,
     convert::*,
     okhsl::*
