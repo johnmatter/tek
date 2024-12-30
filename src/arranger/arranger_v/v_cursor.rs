@@ -26,7 +26,7 @@ from!(|args:(&ArrangerTui, usize)|ArrangerVCursor = Self {
 });
 
 render!(<Tui>(self: ArrangerVCursor)
-    |layout|Ok([0, 0]),
+    |layout|Ok(Some([0, 0])),
     |render|{
         let area     = render.area();
         let focused  = true;

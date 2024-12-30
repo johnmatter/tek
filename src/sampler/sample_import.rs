@@ -21,7 +21,7 @@ pub struct AddSampleModal {
     _search: Option<String>,
 }
 
-impl Exit for AddSampleModal {
+impl AddSampleModal {
     fn exited (&self) -> bool {
         self.exited
     }

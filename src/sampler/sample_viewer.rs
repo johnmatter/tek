@@ -49,16 +49,10 @@ render!(<Tui>(self: SampleViewer)
                 )
             };
 
-        let draw = |ctx| {
-            for line in lines.iter() {
-                ctx.draw(line)
-            }
-        };
-
         Canvas::default()
             .x_bounds(x_bounds)
             .y_bounds(y_bounds)
-            .paint(draw)
+            .paint(|ctx| { for line in lines.iter() { ctx.draw(line) } })
             .render(area, &mut render.buffer);
 
         Ok(())

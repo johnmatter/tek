@@ -21,7 +21,7 @@ pub(crate) use ::tek_layout::{
         },
         ratatui::{
             self,
-            prelude::{Color, Style, Buffer, Modifier},
+            prelude::{Color, Style, Stylize, Buffer, Modifier},
             buffer::Cell,
         }
     }

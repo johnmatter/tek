@@ -3,8 +3,8 @@ use super::note_y_iter;
 
 pub struct PianoHorizontalCursor<'a>(pub(crate) &'a PianoHorizontal);
 render!(<Tui>(self: PianoHorizontalCursor<'a>)
-    |layout|Ok([0, 0]),
-    |render|{
+    |layout|Ok(Some([0, 0])),
+    |render|Ok({
         let style = Some(Style::default().fg(self.0.color.lightest.rgb));
         let note_hi    = self.0.note_hi();
         let note_len   = self.0.note_len();
@@ -32,4 +32,4 @@ render!(<Tui>(self: PianoHorizontalCursor<'a>)
                 break
             }
         }
-    });
+    }));

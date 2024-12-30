@@ -89,7 +89,7 @@ render!(<Tui>|self: PianoHorizontal|{
         Padding::xy(0, 1, Fill::xy(Bsp::s(
             Fixed::y(1, Bsp::e(
                 Fixed::x(self.keys_width, ""),
-                Fill::w(timeline()),
+                Fill::x(timeline()),
             )),
             Bsp::e(
                 Fixed::x(self.keys_width, keys()),

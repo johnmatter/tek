@@ -1,5 +1,5 @@
 use crate::*;
-use std::sync::{Arc, atomic::AtomicUsize};
+use std::sync::{Arc, atomic::{AtomicUsize, Ordering::Relaxed}};
 
 impl Direction {
     pub fn is_north (&self) -> bool { matches!(self, Self::North) }
@@ -45,6 +45,14 @@ pub struct Measure<E: Engine> {
     pub x: Arc<AtomicUsize>,
     pub y: Arc<AtomicUsize>,
 }
+
+render!(Measure<E>
+    |self, layout|Ok(Some(layout)),
+    |self, render|{
+        self.x.store(render.area().w().into(), Relaxed);
+        self.y.store(render.area().h().into(), Relaxed);
+        Ok(())
+    });
 
 impl<E: Engine> Clone for Measure<E> {
     fn clone (&self) -> Self {
