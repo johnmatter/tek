@@ -47,13 +47,11 @@ pub mod plugin;    pub use self::plugin::*;
 pub mod pool;      pub use self::pool::*;
 pub mod sampler;   pub use self::sampler::*;
 pub mod sequencer; pub use self::sequencer::*;
-pub mod space;     pub use self::space::*;
 pub mod status;    pub use self::status::*;
 pub mod style;     pub use self::theme::*;
 pub mod theme;     pub use self::theme::*;
 pub mod time;      pub use self::time::*;
 pub mod transport; pub use self::transport::*;
-pub mod tui;       pub use self::tui::*;
 
 pub use ::atomic_float;
 pub(crate) use atomic_float::*;

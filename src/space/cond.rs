@@ -1,5 +1,4 @@
 use crate::*;
-use super::*;
 
 impl<E: Engine, A: Render<E>> Render<E> for When<E, A> {
     fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
