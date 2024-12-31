@@ -121,7 +121,7 @@ render!(Tui: (self: TransportField) => row!(
 pub struct PlayPause(pub bool);
 render!(Tui: (self: PlayPause) => Tui::bg(
     if self.0{Color::Rgb(0,128,0)}else{Color::Rgb(128,64,0)},
-    Fixed::x(5, Cond::either(self.0, Tui::fg(Color::Rgb(0, 255, 0), col!(
+    Fixed::x(5, Tui::either(self.0, Tui::fg(Color::Rgb(0, 255, 0), col!(
         " 🭍🭑🬽 ",
         " 🭞🭜🭘 ",
     )), Tui::fg(Color::Rgb(255, 128, 0), col!(

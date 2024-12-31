@@ -20,7 +20,7 @@ pub enum FileBrowserCommand {
     Chdir(PathBuf),
     Filter(String),
 }
-render!(Tui: (self: FileBrowser) => Stack::down(|add|{
+render!(Tui: (self: FileBrowser) => /*Stack::down(|add|{
     let mut i = 0;
     for (_, name) in self.dirs.iter() {
         if i >= self.scroll {
@@ -36,7 +36,7 @@ render!(Tui: (self: FileBrowser) => Stack::down(|add|{
     }
     add(&format!("{}/{i}", self.index))?;
     Ok(())
-}));
+})*/"todo");
 impl FileBrowser {
     pub fn new (cwd: Option<PathBuf>) -> Usually<Self> {
         let cwd = if let Some(cwd) = cwd { cwd } else { std::env::current_dir()? };

@@ -42,7 +42,7 @@ macro_rules! transform_xy {
 
 transform_xy!(self: Fill |to|{
     let [x0, y0, wmax, hmax] = to.xywh();
-    let [x, y, w, h] = self.content().area(to).xywh();
+    let [x, y, w, h] = Content::area(&self.content(), to).xywh();
     return match self {
         Self::X(_)  => [x0, y, wmax, h],
         Self::Y(_)  => [x, y0, w, hmax],
@@ -174,10 +174,10 @@ fn align<E: Engine, T: Content<E>, N: Coordinate, R: Area<N> + From<[N;4]>> (ali
 
 impl<E: Engine, T: Content<E>> Content<E> for Align<E, T> {
     fn render (&self, to: &mut E::Output) {
-        let outer_area = to.area();
-        let content    = self.content();
-        let inner_area = content.area(outer_area);
-        if let Some(aligned) = align(&self, outer_area.into(), inner_area.into()) {
+        let outer   = to.area();
+        let content = self.content();
+        let inner   = Content::area(&content, outer);
+        if let Some(aligned) = align(&self, outer.into(), inner.into()) {
             to.place(aligned, &content)
         }
     }

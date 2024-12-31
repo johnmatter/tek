@@ -66,11 +66,11 @@ impl<E: Engine> Measure<E> {
     }
 }
 
-/// A scrollable area.
-pub struct Scroll<E, F>(pub F, pub Direction, pub u64, PhantomData<E>)
-where
-    E: Engine,
-    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Content<E>)->Usually<()>)->Usually<()>;
+///// A scrollable area.
+//pub struct Scroll<E, F>(pub F, pub Direction, pub u64, PhantomData<E>)
+//where
+    //E: Engine,
+    //F: Send + Sync + Fn(&mut dyn FnMut(&dyn Content<E>)->Usually<()>)->Usually<()>;
 
 //pub trait ContentDebug<E: Engine> {
     //fn debug <W: Content<E>> (other: W) -> DebugOverlay<E, W> {

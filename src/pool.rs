@@ -216,10 +216,10 @@ render!(Tui: (self: PoolView<'a>) => {
     let color       = self.0.phrase().read().unwrap().color;
     let border      = Fill::xy(Outer(Style::default().fg(color.base.rgb).bg(bg)));
     let enclose     = |x|lay!(border, Padding::xy(0, 1, Tui::bg(bg, x)));
-    let content     = Cond::either(
+    let content     = Tui::either(
         self.0.file_picker().is_some(),
         Thunk::new(||self.0.file_picker().unwrap()),
-        Thunk::new(||Coll::map(phrases.iter(), |phrase, i|{
+        Thunk::new(||Tui::map(phrases.iter(), |phrase, i|{
             let MidiClip { ref name, color, length, .. } = *phrase.read().unwrap();
             let mut length = PhraseLength::new(length, None);
             if let Some(PoolMode::Length(phrase, new_length, focus)) = self.0.mode {
@@ -243,7 +243,7 @@ render!(Tui: (self: PoolView<'a>) => {
                     row2
                 }),
             )));
-            Push::y(i as u16 * 2, lay!(clip, Cond::when(i == self.0.phrase_index(), CORNERS)))
+            Push::y(i as u16 * 2, lay!(clip, Tui::when(i == self.0.phrase_index(), CORNERS)))
         })));
     enclose(lay!(
         //add(&Lozenge(Style::default().bg(border_bg).fg(border_color)))?;
