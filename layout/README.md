@@ -1,7 +1,8 @@
 # `tek_layout`
 
 this crate exposes several layout operators
-which are generic over `tek_engine::Engine`.
+which work entirely in unsigned coordinates
+and are generic over `tek_engine::Engine`.
 
 * `Fill` makes the content's dimension equal to the container's.
 * `Fixed` assigns a fixed dimension to its content.

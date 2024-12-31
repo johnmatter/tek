@@ -69,32 +69,32 @@ impl<E: Engine, X: Content<E>, Y: Content<E>> Default for Bsp<E, X, Y> {
 }
 
 impl<E: Engine, X: Content<E>, Y: Content<E>> Content<E> for Bsp<E, X, Y> {
-    fn area (&self, outer: E::Area) -> E::Area {
+    fn layout (&self, outer: E::Area) -> E::Area {
         match self {
             Self::Null(_) => [0.into(), 0.into(), 0.into(), 0.into()].into(),
             Self::North(_, a, b) => {
-                let a = a.area(outer);
-                let b = b.area(North.split_fixed(outer, a.y() + a.h()).1.into());
+                let a = a.layout(outer);
+                let b = b.layout(North.split_fixed(outer, a.y() + a.h()).1.into());
                 [a.x().min(b.x()), a.y().min(b.y()), a.w().max(b.w()), a.h() + b.h()].into()
             }
             Self::South(_, a, b) => {
-                let a = a.area(outer);
-                let b = b.area(South.split_fixed(outer, a.y() + a.h()).1.into());
+                let a = a.layout(outer);
+                let b = b.layout(South.split_fixed(outer, a.y() + a.h()).1.into());
                 [a.x().min(b.x()), a.y().min(b.y()), a.w().max(b.w()), a.h() + b.h()].into()
             },
             Self::East(_, a, b) => {
-                let a = a.area(outer);
-                let b = b.area(East.split_fixed(outer, a.x() + a.w()).1.into());
+                let a = a.layout(outer);
+                let b = b.layout(East.split_fixed(outer, a.x() + a.w()).1.into());
                 [a.x().min(b.x()), a.y().min(b.y()), a.w() + b.w(), a.h().max(b.h())].into()
             },
             Self::West(_, a, b) => {
-                let a = a.area(outer);
-                let b = b.area(West.split_fixed(outer, a.x() + a.w()).1.into());
+                let a = a.layout(outer);
+                let b = b.layout(West.split_fixed(outer, a.x() + a.w()).1.into());
                 [a.x().min(b.x()), a.y().min(b.y()), a.w() + b.w(), a.h().max(b.h())].into()
             },
             Self::Above(a, b) | Self::Below(a, b) => {
-                let a = a.area(outer);
-                let b = b.area(outer);
+                let a = a.layout(outer);
+                let b = b.layout(outer);
                 [a.x().min(b.x()), a.y().min(b.y()), a.w().max(b.w()), a.h().max(b.h())].into()
             }
         }
@@ -103,38 +103,38 @@ impl<E: Engine, X: Content<E>, Y: Content<E>> Content<E> for Bsp<E, X, Y> {
         let area = to.area().clone();
         match self {
             Self::North(_, a, b) => {
-                let area_a = a.area(area);
-                let area_b = b.area(North.split_fixed(area, area_a.y() + area_a.h()).1.into());
+                let area_a = a.layout(area);
+                let area_b = b.layout(North.split_fixed(area, area_a.y() + area_a.h()).1.into());
                 to.place(area_a, a);
                 to.place(area_b, b);
             },
             Self::South(_, a, b) => {
-                let area_a = a.area(area).clone();
-                let area_b = b.area(South.split_fixed(area, area_a.y() + area_a.h()).1.into()).clone();
+                let area_a = a.layout(area).clone();
+                let area_b = b.layout(South.split_fixed(area, area_a.y() + area_a.h()).1.into()).clone();
                 to.place(area_a, a);
                 to.place(area_b, b);
             },
             Self::East(_, a, b) => {
-                let area_a = a.area(area);
-                let area_b = b.area(East.split_fixed(area, area_a.x() + area_a.w()).1.into());
+                let area_a = a.layout(area);
+                let area_b = b.layout(East.split_fixed(area, area_a.x() + area_a.w()).1.into());
                 to.place(area_a, a);
                 to.place(area_b, b);
             },
             Self::West(_, a, b) => {
-                let area_a = a.area(area);
-                let area_b = b.area(West.split_fixed(area, area_a.x() + area_a.w()).1.into());
+                let area_a = a.layout(area);
+                let area_b = b.layout(West.split_fixed(area, area_a.x() + area_a.w()).1.into());
                 to.place(area_a, a);
                 to.place(area_b, b);
             },
             Self::Above(a, b) => {
-                let area_a = a.area(area);
-                let area_b = b.area(area);
+                let area_a = a.layout(area);
+                let area_b = b.layout(area);
                 to.place(area_b, b);
                 to.place(area_a, a);
             },
             Self::Below(a, b) => {
-                let area_a = a.area(area);
-                let area_b = b.area(area);
+                let area_a = a.layout(area);
+                let area_b = b.layout(area);
                 to.place(area_a, a);
                 to.place(area_b, b);
             },
