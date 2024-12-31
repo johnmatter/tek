@@ -10,6 +10,9 @@ for [jack](https://jackaudio.org/) and [pipewire](https://www.pipewire.org/).
 [statically linked binaries](https://codeberg.org/unspeaker/tek/releases), and on the
 [aur](https://codeberg.org/unspeaker/tek#arch-linux).
 
+hmu on [**mastodon** `@unspeaker@mastodon.social`](https://mastodon.social/@unspeaker)
+or [**matrix** `@unspeaker:matrix.org`](https://matrix.to/#/@unspeaker:matrix.org)
+
 ![Screenshot](https://codeberg.org/unspeaker/tek/attachments/549efab7-f46b-438b-9508-cd499d044b41)
 
 this codebase produces the following binaries:
