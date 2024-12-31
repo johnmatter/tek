@@ -102,23 +102,23 @@ impl ArrangerTui {
 render!(Tui: (self: ArrangerTui) => {
     let play           = PlayPause(self.clock.is_rolling());
     let transport      = TransportView::new(self, Some(ItemPalette::from(TuiTheme::g(96))), true);
-    let with_transport = |x|col!([row!(![&play, &transport]), &x]);
+    let with_transport = |x|col!(row!(&play, &transport), &x);
     let pool_size      = if self.phrases.visible { self.splits[1] } else { 0 };
     let with_pool      = |x|Split::w(false, pool_size, PoolView(&self.phrases), x);
     let status         = ArrangerStatus::from(self);
     let with_editbar   = |x|Split::n(false, 1, MidiEditStatus(&self.editor), x);
     let with_status    = |x|Split::n(false, 2, status, x);
-    let with_size      = |x|lay!([&self.size, x]);
+    let with_size      = |x|lay!(&self.size, x);
     let arranger       = ||lay!(|add|{
         let color = self.color;
         add(&Fill::xy(Tui::bg(color.darkest.rgb, "")))?;
         add(&Fill::xy(Outer(Style::default().fg(color.dark.rgb).bg(color.darkest.rgb))))?;
         add(&Self::render_mode(self))
     });
-    with_size(with_status(with_editbar(with_pool(with_transport(col!([
+    with_size(with_status(with_editbar(with_pool(with_transport(col!(
         Fill::x(Fixed::y(20, arranger())),
         Fill::xy(&self.editor),
-    ]))))))
+    ))))))
 });
 audio!(|self: ArrangerTui, client, scope|{
     // Start profiling cycle

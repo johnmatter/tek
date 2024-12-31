@@ -15,29 +15,27 @@ from!(<'a>|state: &'a ArrangerTui|ArrangerVHead<'a> = Self { // A
     scenes_w: SCENES_W_OFFSET + ArrangerScene::longest_name(&state.scenes) as u16,
 });
 
-impl Content<Tui> for ArrangerVCursor {
-    fn content (&self) -> Option<impl Content<Tui>> {
+render!(Tui: (self: ArrangerVHead<'a>) => {
 
-        fn row <T: Content<Tui>> (color: ItemPalette, field: &T) -> impl Content<Tui> + use<'_, T> {
-            row!([Tui::fg(color.light.rgb, "▎"), Tui::fg(color.lightest.rgb, field)])
-        }
-
-        Some(Push::x(self.scenes_w, row_iter!(
-            (_0, track, x1, x2) in ArrangerTrack::with_widths(self.tracks) => {
-                let (w, h) = (ArrangerTrack::MIN_WIDTH.max(x2 - x1), HEADER_H);
-                let color = track.color();
-                Tui::bg(color.base.rgb, Min::xy(w as u16, h, Fixed::xy(w as u16, 5, col!([
-                    row(color, &Self::format_name(track, w)),
-                    row(color, &Self::format_input(track)?),
-                    row(color, &Self::format_output(track)?),
-                    row(color, &Self::format_elapsed(track, self.timebase)),
-                    row(color, &Self::format_until_next(track, self.current)),
-                ]))))
-            }
-        )))
-
+    fn row <T: Content<Tui>> (color: ItemPalette, field: &T) -> impl Content<Tui> + use<'_, T> {
+        row!(Tui::fg(color.light.rgb, "▎"), Tui::fg(color.lightest.rgb, field))
     }
-}
+
+    Some(Push::x(self.scenes_w,
+        Coll::map(ArrangerTrack::with_widths(self.tracks), |(_, track, x1, x2), i| {
+            let (w, h) = (ArrangerTrack::MIN_WIDTH.max(x2 - x1), HEADER_H);
+            let color = track.color();
+            Tui::bg(color.base.rgb, Min::xy(w as u16, h, Fixed::xy(w as u16, 5, col!(
+                row(color, &Self::format_name(track, w)),
+                row(color, &Self::format_input(track)?),
+                row(color, &Self::format_output(track)?),
+                row(color, &Self::format_elapsed(track, self.timebase)),
+                row(color, &Self::format_until_next(track, self.current)),
+            ))))
+        })
+    ))
+
+});
 
 impl ArrangerVHead<'_> {
     /// name and width of track

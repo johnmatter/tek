@@ -171,10 +171,6 @@ fn draw_sample (
 }
 
 impl Content<Tui> for AddSampleModal {
-    fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
-        todo!()
-        //Align::Center(()).layout(to)
-    }
     fn render (&self, to: &mut TuiOutput) -> Usually<()> {
         todo!()
         //let area = to.area();
