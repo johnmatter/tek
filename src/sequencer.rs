@@ -40,7 +40,7 @@ from_jack!(|jack|SequencerTui {
         clock,
     }
 });
-render!(<Tui>|self: SequencerTui|{
+render!(Tui: (self: SequencerTui) => {
     let w            = self.size.w();
     let phrase_w     = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
     let pool_w       = if self.phrases.visible { phrase_w } else { 0 };

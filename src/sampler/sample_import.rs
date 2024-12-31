@@ -170,7 +170,7 @@ fn draw_sample (
     Ok(label1.len() + label2.len() + 4)
 }
 
-impl Render<Tui> for AddSampleModal {
+impl Content<Tui> for AddSampleModal {
     fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         todo!()
         //Align::Center(()).layout(to)

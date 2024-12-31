@@ -24,11 +24,9 @@ from!(|args:(&ArrangerTui, usize)|ArrangerVCursor = Self {
         sub_modifier:    Modifier::DIM
     }),
 });
-
-render!(<Tui>(self: ArrangerVCursor)
-    |layout|Ok(Some([0, 0])),
-    |render|{
-        let area     = render.area();
+impl Content<Tui> for ArrangerVCursor {
+    fn render (&self, to: &mut TuiOutput) {
+        let area     = to.area();
         let focused  = true;
         let selected = self.selected;
         let get_track_area = |t: usize| [
@@ -67,17 +65,18 @@ render!(<Tui>(self: ArrangerVCursor)
         };
         let bg = self.color.lighter.rgb;//Color::Rgb(0, 255, 0);
         if let Some([x, y, width, height]) = track_area {
-            render.fill_fg([x,         y, 1, height], bg);
-            render.fill_fg([x + width, y, 1, height], bg);
+            to.fill_fg([x,         y, 1, height], bg);
+            to.fill_fg([x + width, y, 1, height], bg);
         }
         if let Some([_, y, _, height]) = scene_area {
-            render.fill_ul([area.x(), y - 1,          area.w(), 1], bg);
-            render.fill_ul([area.x(), y + height - 1, area.w(), 1], bg);
+            to.fill_ul([area.x(), y - 1,          area.w(), 1], bg);
+            to.fill_ul([area.x(), y + height - 1, area.w(), 1], bg);
         }
         Ok(if focused {
-            render.render_in(if let Some(clip_area) = clip_area { clip_area }
+            to.render_in(if let Some(clip_area) = clip_area { clip_area }
             else if let Some(track_area) = track_area { track_area.clip_h(HEADER_H) }
             else if let Some(scene_area) = scene_area { scene_area.clip_w(self.scenes_w) }
             else { area.clip_w(self.scenes_w).clip_h(HEADER_H) }, &self.reticle)?
         })
-    });
+    }
+}

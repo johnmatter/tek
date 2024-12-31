@@ -92,14 +92,14 @@ from_jack!(|jack| ArrangerTui {
     }
 });
 impl ArrangerTui {
-    fn render_mode (state: &Self) -> impl Render<Tui> + use<'_> {
+    fn render_mode (state: &Self) -> impl Content<Tui> + use<'_> {
         match state.mode {
             ArrangerMode::H => todo!("horizontal arranger"),
             ArrangerMode::V(factor) => Self::render_mode_v(state, factor),
         }
     }
 }
-render!(<Tui>|self: ArrangerTui|{
+render!(Tui: (self: ArrangerTui) => {
     let play           = PlayPause(self.clock.is_rolling());
     let transport      = TransportView::new(self, Some(ItemPalette::from(TuiTheme::g(96))), true);
     let with_transport = |x|col!([row!(![&play, &transport]), &x]);
@@ -115,10 +115,10 @@ render!(<Tui>|self: ArrangerTui|{
         add(&Fill::xy(Outer(Style::default().fg(color.dark.rgb).bg(color.darkest.rgb))))?;
         add(&Self::render_mode(self))
     });
-    Some(with_size(with_status(with_editbar(with_pool(with_transport(col!([
+    with_size(with_status(with_editbar(with_pool(with_transport(col!([
         Fill::x(Fixed::y(20, arranger())),
         Fill::xy(&self.editor),
-    ])))))))
+    ]))))))
 });
 audio!(|self: ArrangerTui, client, scope|{
     // Start profiling cycle

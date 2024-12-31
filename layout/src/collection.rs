@@ -1,29 +1,9 @@
 //! Groupings of elements.
 
-mod bsp;    pub use self::bsp::*;
 mod split;  pub use self::split::*;
 mod stack;  pub use self::stack::*;
 
 use crate::*;
-
-/// A function or closure that emits renderables.
-pub trait Collector<E: Engine>: Send + Sync + Fn(&mut dyn FnMut(&dyn Content<E>)) {}
-
-/// Any function or closure that emits renderables for the given engine matches [CollectCallback].
-impl<E, F> Collector<E> for F
-where E: Engine, F: Send + Sync + Fn(&mut dyn FnMut(&dyn Content<E>)) {}
-
-pub struct Map<E, T, I, R, F>(PhantomData<E>, I, F)
-    where E: Engine, I: Iterator<Item = T>, R: Content<E>, F: Fn(T)->R;
-
-pub struct Reduce<E, T, I, R, F>(PhantomData<(E, R)>, I, F)
-    where E: Engine, I: Iterator<Item = T>, R: Content<E>, F: Fn(&dyn Content<E>, T)->R;
-
-impl<E: Engine, T, I: Iterator<Item=T>+Send+Sync, R: Content<E>, F: Fn(&dyn Content<E>, T)->R+Send+Sync> Content<E> for Reduce<E, T, I, R, F> {
-    fn render (&self, _to: &mut E::Output) {
-        todo!()
-    }
-}
 
 /// Conditional rendering, in unary and binary forms.
 pub struct Cond;
@@ -74,3 +54,70 @@ impl<E: Engine, A: Content<E>, B: Content<E>> Content<E> for Either<E, A, B> {
         if *cond { a.render(to) } else { b.render(to) }
     }
 }
+
+/// A function or closure that emits renderables.
+pub trait Collector<E: Engine>: Send + Sync + Fn(&mut dyn FnMut(&dyn Content<E>)) {}
+
+/// Any function or closure that emits renderables for the given engine matches [CollectCallback].
+impl<E, F> Collector<E> for F
+where E: Engine, F: Send + Sync + Fn(&mut dyn FnMut(&dyn Content<E>)) {}
+
+/*
+/// Rendering of iterable collections, one-to-one and many-to one.
+pub struct Coll;
+
+impl Coll {
+    pub fn map <E, T, I, R, F>(iterator: I, callback: F) -> Map<E, T, I, R, F> where
+        E: Engine,
+        I: Iterator<Item = T> + Send + Sync,
+        R: Content<E>,
+        F: Fn(T, usize)->R + Send + Sync
+    {
+        Map(Default::default(), iterator, callback)
+    }
+    pub fn reduce <E, T, I, R, F>(iterator: I, callback: F) -> Reduce<E, T, I, R, F> where
+        E: Engine,
+        I: Iterator<Item = T> + Send + Sync,
+        R: Content<E>,
+        F: Fn(R, T, usize) -> R + Send + Sync
+    {
+        Reduce(Default::default(), iterator, callback)
+    }
+}
+
+pub struct Map<'a, E, T, I, R, F>(PhantomData<E>, &'a mut I, F) where
+    E: Engine,
+    I: Iterator<Item = T> + Send + Sync,
+    R: Content<E>,
+    F: Fn(T, usize)->R + Send + Sync;
+impl<'a, E, T, I, R, F> Content<E> for Map<'a, E, T, I, R, F> where
+    E: Engine,
+    I: Iterator<Item = T> + Send + Sync,
+    R: Content<E>,
+    F: Fn(T, usize)->R + Send + Sync
+{
+    fn render (&self, to: &mut E::Output) {
+        let mut index = 0;
+        for item in self.1 {
+            (self.2)(item, index).render(to);
+            index += 1;
+        }
+    }
+}
+
+pub struct Reduce<E, T, I, R, F>(PhantomData<(E, R)>, I, F) where
+    E: Engine,
+    I: Iterator<Item = T> + Send + Sync,
+    R: Content<E>,
+    F: Fn(R, T, usize) -> R + Send + Sync;
+impl<E, T, I, R, F> Content<E> for Reduce<E, T, I, R, F> where
+    E: Engine,
+    I: Iterator<Item = T> + Send + Sync,
+    R: Content<E>,
+    F: Fn(R, T, usize) -> R + Send + Sync
+{
+    fn render (&self, to: &mut E::Output) {
+        todo!()
+    }
+}
+*/

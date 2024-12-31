@@ -69,20 +69,20 @@ impl PhraseLengthFocus {
     }
 }
 
-render!(<Tui>|self: PhraseLength|{
+render!(Tui: (self: PhraseLength) => {
     let bars  = ||self.bars_string();
     let beats = ||self.beats_string();
     let ticks = ||self.ticks_string();
-    row!(move|add|match self.focus {
+    match self.focus {
         None =>
-            add(&row!([" ", bars(), ".", beats(), ".", ticks()])),
+            row!(" ", bars(), ".", beats(), ".", ticks()),
         Some(PhraseLengthFocus::Bar) =>
-            add(&row!(["[", bars(), "]", beats(), ".", ticks()])),
+            row!("[", bars(), "]", beats(), ".", ticks()),
         Some(PhraseLengthFocus::Beat) =>
-            add(&row!([" ", bars(), "[", beats(), "]", ticks()])),
+            row!(" ", bars(), "[", beats(), "]", ticks()),
         Some(PhraseLengthFocus::Tick) =>
-            add(&row!([" ", bars(), ".", beats(), "[", ticks()])),
-    })
+            row!(" ", bars(), ".", beats(), "[", ticks()),
+    }
 });
 
 #[derive(Copy, Clone, Debug, PartialEq)]

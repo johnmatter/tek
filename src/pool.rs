@@ -200,7 +200,7 @@ impl PoolModel {
 }
 pub struct PoolView<'a>(pub(crate) &'a PoolModel);
 // TODO: Display phrases always in order of appearance
-render!(<Tui>|self: PoolView<'a>|{
+render!(Tui: (self: PoolView<'a>) => {
     let PoolModel { phrases, mode, .. } = self.0;
     let bg          = TuiTheme::g(32);
     let title_color = TuiTheme::ti1();

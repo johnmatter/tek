@@ -44,7 +44,7 @@ impl SamplerTui {
     //}
 //});
 
-render!(<Tui>|self: SamplerTui|{
+render!(Tui: (self: SamplerTui) => {
     let keys_width  = 5;
     let keys        = move||"";//SamplerKeys(self);
     let fg          = self.color.base.rgb;
@@ -72,21 +72,19 @@ struct SamplesTui {
     note_pt: usize,
     height:  usize,
 }
-render!(<Tui>(self: SamplesTui)
-    |area|Ok(Some([15, 1])),
-    |render|Ok({
-        let x           = render.area.x();
-        let bg_base     = self.color.darkest.rgb;
-        let bg_selected = self.color.darker.rgb;
-        let style_empty = Style::default().fg(self.color.base.rgb);
-        let style_full  = Style::default().fg(self.color.lighter.rgb);
-        for y in 0..self.height {
-            let note  = self.note_hi - y as usize;
-            let bg    = if note == self.note_pt { bg_selected } else { bg_base };
-            let style = Some(style_empty.bg(bg));
-            render.blit(&" (no sample) ", x, render.area.y() + y as u16, style)
-        }
-    }));
+render!(Tui: |self: SamplesTui, render|{
+    let x           = render.area.x();
+    let bg_base     = self.color.darkest.rgb;
+    let bg_selected = self.color.darker.rgb;
+    let style_empty = Style::default().fg(self.color.base.rgb);
+    let style_full  = Style::default().fg(self.color.lighter.rgb);
+    for y in 0..self.height {
+        let note  = self.note_hi - y as usize;
+        let bg    = if note == self.note_pt { bg_selected } else { bg_base };
+        let style = Some(style_empty.bg(bg));
+        render.blit(&" (no sample) ", x, render.area.y() + y as u16, style)
+    }
+});
 
 impl NoteRange for SamplerTui {
     fn note_lo (&self) -> &AtomicUsize { &self.note_lo }

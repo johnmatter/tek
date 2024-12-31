@@ -7,7 +7,7 @@ pub enum ArrangerMode {
     /// Tracks are rows
     H,
 }
-render!(<Tui>|self: ArrangerMode|"");
+impl<E: Engine> Content<E> for ArrangerMode {}
 /// Arranger display mode can be cycled
 impl ArrangerMode {
     /// Cycle arranger display mode
