@@ -3,31 +3,6 @@ use std::sync::{Arc, atomic::{AtomicUsize, Ordering::Relaxed}};
 
 // TODO: 🡘  🡙 ←🡙→ indicator to expand window when too small
 
-impl Direction {
-    pub fn is_north (&self) -> bool { matches!(self, Self::North) }
-    pub fn is_south (&self) -> bool { matches!(self, Self::South) }
-    pub fn is_east  (&self) -> bool { matches!(self, Self::West)  }
-    pub fn is_west  (&self) -> bool { matches!(self, Self::East)  }
-    /// Return next direction clockwise
-    pub fn cw (&self) -> Self {
-        match self {
-            Self::North => Self::East,
-            Self::South => Self::West,
-            Self::West  => Self::North,
-            Self::East  => Self::South,
-        }
-    }
-    /// Return next direction counterclockwise
-    pub fn ccw (&self) -> Self {
-        match self {
-            Self::North => Self::West,
-            Self::South => Self::East,
-            Self::West  => Self::South,
-            Self::East  => Self::North,
-        }
-    }
-}
-
 pub trait HasSize<E: Engine> {
     fn size (&self) -> &Measure<E>;
 }
@@ -48,7 +23,7 @@ pub struct Measure<E: Engine> {
     pub y: Arc<AtomicUsize>,
 }
 
-impl<E: Engine> Render<E> for Measure<E> {
+impl<E: Engine> Content<E> for Measure<E> {
     fn render (&self, to: &mut E::Output) {
         self.x.store(to.area().w().into(), Relaxed);
         self.y.store(to.area().h().into(), Relaxed);
@@ -95,12 +70,12 @@ impl<E: Engine> Measure<E> {
 pub struct Scroll<E, F>(pub F, pub Direction, pub u64, PhantomData<E>)
 where
     E: Engine,
-    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Render<E>)->Usually<()>)->Usually<()>;
+    F: Send + Sync + Fn(&mut dyn FnMut(&dyn Content<E>)->Usually<()>)->Usually<()>;
 
-//pub trait LayoutDebug<E: Engine> {
-    //fn debug <W: Render<E>> (other: W) -> DebugOverlay<E, W> {
+//pub trait ContentDebug<E: Engine> {
+    //fn debug <W: Content<E>> (other: W) -> DebugOverlay<E, W> {
         //DebugOverlay(Default::default(), other)
     //}
 //}
 
-//impl<E: Engine> LayoutDebug<E> for E {}
+//impl<E: Engine> ContentDebug<E> for E {}

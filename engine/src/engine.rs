@@ -63,6 +63,9 @@ pub trait Size<N: Coordinate> {
             Ok(self)
         }
     }
+    #[inline] fn zero () -> [N;2] {
+        [N::zero(), N::zero()]
+    }
 }
 
 impl<N: Coordinate> Size<N> for (N, N) {
@@ -128,6 +131,10 @@ pub trait Area<N: Coordinate>: Copy {
     }
     #[inline] fn shrink_y (&self, y: N) -> [N;4] {
         [self.x(), self.y(), self.w(), self.h().minus(y)]
+    }
+
+    fn zero () -> [N;4] {
+        [N::zero(), N::zero(), N::zero(), N::zero()]
     }
 }
 

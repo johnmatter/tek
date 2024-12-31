@@ -1,14 +1,32 @@
 use crate::*;
 
-pub enum Bsp<E: Engine, X: Render<E>, Y: Render<E>> {
+/// Renders multiple things on top of each other,
+macro_rules! lay {
+    ($($expr:expr),*) => {{
+        let layers = ();
+        $(let layers = Bsp::b(layers, $expr);)*;
+        layers
+    }}
+}
+
+/// Renders multiple things on top of each other,
+macro_rules! col {
+    ($($expr:expr),*) => {{
+        let layers = ();
+        $(let layers = Bsp::s(layers, $expr);)*;
+        layers
+    }}
+}
+
+pub enum Bsp<E: Engine, X: Content<E>, Y: Content<E>> {
     /// X is north of Y
-    N(Option<X>, Option<Y>),
+    N(f64, Option<X>, Option<Y>),
     /// X is south of Y
-    S(Option<X>, Option<Y>),
+    S(f64, Option<X>, Option<Y>),
     /// X is east of Y
-    E(Option<X>, Option<Y>),
+    E(f64, Option<X>, Option<Y>),
     /// X is west of Y
-    W(Option<X>, Option<Y>),
+    W(f64, Option<X>, Option<Y>),
     /// X is above Y
     A(Option<X>, Option<Y>),
     /// X is below Y
@@ -17,83 +35,56 @@ pub enum Bsp<E: Engine, X: Render<E>, Y: Render<E>> {
     Null(PhantomData<E>),
 }
 
-impl<E: Engine, X: Render<E>, Y: Render<E>> Bsp<E, X, Y> {
-    pub fn new (x: X)       -> Self { Self::A(Some(x), None)    }
-    pub fn n   (x: X, y: Y) -> Self { Self::N(Some(x), Some(y)) }
-    pub fn s   (x: X, y: Y) -> Self { Self::S(Some(x), Some(y)) }
-    pub fn e   (x: X, y: Y) -> Self { Self::E(Some(x), Some(y)) }
-    pub fn w   (x: X, y: Y) -> Self { Self::W(Some(x), Some(y)) }
-    pub fn a   (x: X, y: Y) -> Self { Self::A(Some(x), Some(y)) }
-    pub fn b   (x: X, y: Y) -> Self { Self::B(Some(x), Some(y)) }
+impl<E: Engine, X: Content<E>, Y: Content<E>> Bsp<E, X, Y> {
+    pub fn n (p: f64, x: X, y: Y) -> Self { Self::N(p, Some(x), Some(y)) }
+    pub fn s (p: f64, x: X, y: Y) -> Self { Self::S(p, Some(x), Some(y)) }
+    pub fn e (p: f64, x: X, y: Y) -> Self { Self::E(p, Some(x), Some(y)) }
+    pub fn w (p: f64, x: X, y: Y) -> Self { Self::W(p, Some(x), Some(y)) }
+    pub fn a (x: X, y: Y) -> Self { Self::A(Some(x), Some(y)) }
+    pub fn b (x: X, y: Y) -> Self { Self::B(Some(x), Some(y)) }
 }
 
-impl<E: Engine, X: Render<E>, Y: Render<E>> Default for Bsp<E, X, Y> {
+impl<E: Engine, X: Content<E>, Y: Content<E>> Default for Bsp<E, X, Y> {
     fn default () -> Self {
         Self::Null(Default::default())
     }
 }
 
-impl<E: Engine, X: Render<E>, Y: Render<E>> Render<E> for Bsp<E, X, Y> {
-    fn min_size (&self, to: E::Size) -> Perhaps<E::Size> {
-        Ok(Some(match self {
-            Self::Null(_) => [0.into(), 0.into()].into(),
-            Self::S(a, b) => {
-                let a = a.min_size(to)?.unwrap_or([0.into(), 0.into()].into());
-                let b = b.min_size(to)?.unwrap_or([0.into(), 0.into()].into());
-                [a.w().max(b.w()), a.h() + b.h()].into()
-            },
-            Self::E(a, b) => {
-                let a = a.min_size(to)?.unwrap_or([0.into(), 0.into()].into());
-                let b = b.min_size(to)?.unwrap_or([0.into(), 0.into()].into());
-                [a.w() + b.w(), a.h().max(b.h())].into()
-            },
-            Self::W(a, b) => {
-                let a = a.min_size(to)?.unwrap_or([0.into(), 0.into()].into());
-                let b = b.min_size(to)?.unwrap_or([0.into(), 0.into()].into());
-                [a.w() + b.w(), a.h().max(b.h())].into()
-            },
-            Self::N(a, b) => {
-                let a = a.min_size(to)?.unwrap_or([0.into(), 0.into()].into());
-                let b = b.min_size(to)?.unwrap_or([0.into(), 0.into()].into());
-                [a.w().max(b.w()), a.h() + b.h()].into()
-            },
-            _ => todo!()
-        }))
-    }
-    fn render (&self, to: &mut E::Output) -> Usually<()> {
-        let n = [0.into(), 0.into()].into();
-        let s = to.area().wh().into();
-        Ok(match self {
+impl<E: Engine, X: Content<E>, Y: Content<E>> Content<E> for Bsp<E, X, Y> {
+    fn render (&self, to: &mut E::Output) {
+        let n = E::Size::zero();
+        let s = to.wh();
+        match self {
             Self::Null(_) => {},
-            Self::S(a, b) => {
-                let s_a = a.min_size(s)?.unwrap_or(n);
-                let _ = b.min_size(s)?.unwrap_or(n);
-                let h = s_a.h().into();
-                to.render_in(to.area().clip_h(h).into(), a)?;
-                to.render_in(to.area().shrink_y(h).push_y(h).into(), b)?;
-            },
-            Self::E(a, b) => {
-                let s_a = a.min_size(s)?.unwrap_or(n);
-                let _ = b.min_size(s)?.unwrap_or(n);
-                let w = s_a.w().into();
-                to.render_in(to.area().clip_w(w).into(), a)?;
-                to.render_in(to.area().push_x(w).shrink_x(w).into(), b)?;
-            },
-            Self::W(a, b) => {
-                let s_a = a.min_size(s)?.unwrap_or(n);
-                let _ = b.min_size(s)?.unwrap_or(n);
-                let w = (to.area().w() - s_a.w()).into();
-                to.render_in(to.area().push_x(w).into(),   a)?;
-                to.render_in(to.area().shrink_x(w).into(), b)?;
-            },
-            Self::N(a, b) => {
-                let s_a = a.min_size(s)?.unwrap_or(n);
-                let _ = b.min_size(s)?.unwrap_or(n);
-                let h = to.area().h() - s_a.h();
-                to.render_in(to.area().push_y(h).into(),   a)?;
-                to.render_in(to.area().shrink_y(h).into(), b)?;
-            },
+            //Self::S(p, a, b) => {
+                //let s_a = a.min_size(s)?.unwrap_or(n);
+                //let _ = b.min_size(s)?.unwrap_or(n);
+                //let h = s_a.h().into();
+                //to.render_in(to.area().clip_h(h).into(), a);
+                //to.render_in(to.area().shrink_y(h).push_y(h).into(), b);
+            //},
+            //Self::E(p, a, b) => {
+                //let s_a = a.min_size(s)?.unwrap_or(n);
+                //let _ = b.min_size(s)?.unwrap_or(n);
+                //let w = s_a.w().into();
+                //to.render_in(to.area().clip_w(w).into(), a);
+                //to.render_in(to.area().push_x(w).shrink_x(w).into(), b);
+            //},
+            //Self::W(p, a, b) => {
+                //let s_a = a.min_size(s)?.unwrap_or(n);
+                //let _ = b.min_size(s)?.unwrap_or(n);
+                //let w = (to.area().w() - s_a.w()).into();
+                //to.render_in(to.area().push_x(w).into(),   a);
+                //to.render_in(to.area().shrink_x(w).into(), b);
+            //},
+            //Self::N(p, a, b) => {
+                //let s_a = a.min_size(s)?.unwrap_or(n);
+                //let _ = b.min_size(s)?.unwrap_or(n);
+                //let h = to.area().h() - s_a.h();
+                //to.render_in(to.area().push_y(h).into(),   a);
+                //to.render_in(to.area().shrink_y(h).into(), b);
+            //},
             _ => todo!()
-        })
+        }
     }
 }
