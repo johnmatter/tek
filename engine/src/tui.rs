@@ -255,10 +255,14 @@ impl Output<Tui> for TuiOutput {
     #[inline] fn area (&self) -> [u16;4] { self.area }
     #[inline] fn area_mut (&mut self) -> &mut [u16;4] { &mut self.area }
     #[inline] fn place (&mut self, area: [u16;4], content: &impl Content<Tui>) {
-        let last = self.area();
-        *self.area_mut() = area;
+        let last = self.area().xywh().clone();
+        //panic!("a {last:?} {area:?} {:?}", self.area);
+        *self.area_mut() = area.xywh().clone();
+        //panic!("b {last:?} {area:?} {:?}", self.area);
         content.render(self);
+        //panic!("c {last:?} {area:?} {:?}", self.area);
         *self.area_mut() = last;
+        //panic!("placed");
     }
 }
 
@@ -330,12 +334,18 @@ pub fn half_block (lower: bool, upper: bool) -> Option<char> {
 //impl<T: Content<Tui>> Render<Tui> for T {}
 
 impl Content<Tui> for &str {
+    fn area (&self, to: [u16;4]) -> [u16;4] {
+        [to[0], to[1], self.chars().count() as u16, 1]
+    }
     fn render (&self, to: &mut TuiOutput) {
         to.blit(self, to.area.x(), to.area.y(), None)
     }
 }
 
 impl Content<Tui> for String {
+    fn area (&self, to: [u16;4]) -> [u16;4] {
+        [to[0], to[1], self.chars().count() as u16, 1]
+    }
     fn render (&self, to: &mut TuiOutput) {
         to.blit(self, to.area.x(), to.area.y(), None)
     }

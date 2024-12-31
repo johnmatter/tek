@@ -92,46 +92,63 @@ macro_rules! transform_xy_unit {
     }
 }
 
-transform_xy_unit!(|self: Fixed, to|match self {
-    Self::X(fw, _) => [to.x(), to.y(), *fw, to.h()],
-    Self::Y(fh, _) => [to.x(), to.y(), to.w(), *fh],
-    Self::XY(fw, fh, _) => [to.x(), to.y(), *fw, *fh], // tagn
+transform_xy_unit!(|self: Fixed, area|{
+    let area = self.content().area(area);
+    match self {
+        Self::X(fw, _) => [area.x(), area.y(), *fw, area.h()],
+        Self::Y(fh, _) => [area.x(), area.y(), area.w(), *fh],
+        Self::XY(fw, fh, _) => [area.x(), area.y(), *fw, *fh], // tagn
+    }
 });
 
-transform_xy_unit!(|self: Shrink, to|
-    [to.x(), to.y(), to.w().minus(self.dx()), to.h().minus(self.dy())]);
-
-transform_xy_unit!(|self: Expand, to|
-    [to.x(), to.y(), to.w() + self.dx(), to.h() + self.dy()]);
-
-transform_xy_unit!(|self: Min, to|match self {
-    Self::X(mw, _)      => [to.x(), to.y(), to.w().max(*mw), to.h()],
-    Self::Y(mh, _)      => [to.x(), to.y(), to.w(),          to.h().max(*mh)],
-    Self::XY(mw, mh, _) => [to.x(), to.y(), to.w().max(*mw), to.h().max(*mh)]
+transform_xy_unit!(|self: Shrink, area|{
+    let area = self.content().area(area);
+    [area.x(), area.y(), area.w().minus(self.dx()), area.h().minus(self.dy())]
 });
 
-transform_xy_unit!(|self: Max, to|match self {
-    Self::X(mw, _)      => [to.x(), to.y(), to.w().min(*mw), to.h()],
-    Self::Y(mh, _)      => [to.x(), to.y(), to.w(),          to.h().min(*mh)],
-    Self::XY(mw, mh, _) => [to.x(), to.y(), to.w().min(*mw), to.h().min(*mh)],
+transform_xy_unit!(|self: Expand, area|{
+    let area = self.content().area(area);
+    [area.x(), area.y(), area.w() + self.dx(), area.h() + self.dy()]
 });
 
-transform_xy_unit!(|self: Push, to|
-    [to.x() + self.dx(), to.y() + self.dy(), to.w(), to.h()]);
+transform_xy_unit!(|self: Min, area|{
+    let area = self.content().area(area);
+    match self {
+        Self::X(mw, _)      => [area.x(), area.y(), area.w().max(*mw), area.h()],
+        Self::Y(mh, _)      => [area.x(), area.y(), area.w(),          area.h().max(*mh)],
+        Self::XY(mw, mh, _) => [area.x(), area.y(), area.w().max(*mw), area.h().max(*mh)]
+    }});
 
-transform_xy_unit!(|self: Pull, to|
-    [to.x().minus(self.dx()), to.y().minus(self.dy()), to.w(), to.h()]);
+transform_xy_unit!(|self: Max, area|{
+    let area = self.content().area(area);
+    match self {
+        Self::X(mw, _)      => [area.x(), area.y(), area.w().min(*mw), area.h()],
+        Self::Y(mh, _)      => [area.x(), area.y(), area.w(),          area.h().min(*mh)],
+        Self::XY(mw, mh, _) => [area.x(), area.y(), area.w().min(*mw), area.h().min(*mh)],
+    }});
 
-transform_xy_unit!(|self: Margin, to|{
+transform_xy_unit!(|self: Push, area|{
+    let area = self.content().area(area);
+    [area.x() + self.dx(), area.y() + self.dy(), area.w(), area.h()]
+});
+
+transform_xy_unit!(|self: Pull, area|{
+    let area = self.content().area(area);
+    [area.x().minus(self.dx()), area.y().minus(self.dy()), area.w(), area.h()]
+});
+
+transform_xy_unit!(|self: Margin, area|{
+    let area = self.content().area(area);
     let dx = self.dx();
     let dy = self.dy();
-    [to.x().minus(dx), to.y().minus(dy), to.w() + dy + dy, to.h() + dy + dy]
+    [area.x().minus(dx), area.y().minus(dy), area.w() + dy + dy, area.h() + dy + dy]
 });
 
-transform_xy_unit!(|self: Padding, to|{
+transform_xy_unit!(|self: Padding, area|{
+    let area = self.content().area(area);
     let dx = self.dx();
     let dy = self.dy();
-    [to.x() + dx, to.y() + dy, to.w().minus(dy + dy), to.h().minus(dy + dy), ]
+    [area.x() + dx, area.y() + dy, area.w().minus(dy + dy), area.h().minus(dy + dy), ]
 });
 
 content_enum!(Align: Center, X, Y, NW, N, NE, E, SE, S, SW, W);
@@ -173,10 +190,26 @@ fn align<E: Engine, T: Content<E>, N: Coordinate, R: Area<N> + From<[N;4]>> (ali
 }
 
 impl<E: Engine, T: Content<E>> Content<E> for Align<E, T> {
-    fn render (&self, to: &mut E::Output) {
-        let outer   = to.area();
+    fn area (&self, outer: E::Area) -> E::Area {
+        let inner = Content::area(&self.content(), outer);
+        let (oc, ic) = (outer.center(), inner.center());
+        match self {
+            Self::Center(_) => [0, 0, 0, 0],
+            Self::X(_) => [0, 0, 0, 0],
+            Self::Y(_) => [0, 0, 0, 0],
+            _ => [0, 0, 0, 0]
+        }.into()
+    }
+    fn render (&self, render: &mut E::Output) {
+        let outer   = render.area();
         let content = self.content();
         let inner   = Content::area(&content, outer);
+        let aligned = match self {
+            Self::Center(_) => {
+                let oc = outer.center();
+                let ic = inner.center();
+            }
+        }
         if let Some(aligned) = align(&self, outer.into(), inner.into()) {
             to.place(aligned, &content)
         }

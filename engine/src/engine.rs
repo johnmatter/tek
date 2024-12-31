@@ -78,7 +78,7 @@ impl<N: Coordinate> Size<N> for [N;2] {
     #[inline] fn y (&self) -> N { self[1] }
 }
 
-pub trait Area<N: Coordinate>: Copy {
+pub trait Area<N: Coordinate> {
     fn x (&self) -> N;
     fn y (&self) -> N;
     fn w (&self) -> N;
@@ -131,6 +131,10 @@ pub trait Area<N: Coordinate>: Copy {
     }
     #[inline] fn shrink_y (&self, y: N) -> [N;4] {
         [self.x(), self.y(), self.w(), self.h().minus(y)]
+    }
+
+    #[inline] fn center (&self) -> [N;2] {
+        [self.x() + self.w() / 2.into(), self.y() + self.h() / 2.into()]
     }
 
     fn zero () -> [N;4] {
