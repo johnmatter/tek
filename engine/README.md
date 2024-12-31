@@ -40,9 +40,9 @@ it composes:
 the manner of output is determined by the
 `Engine::Output` type, a mutable pointer to which
 is passed to the render method, e.g. in the case of
-the `Tui` engine: `fn render(&self, output: &mut TuiOutput)`
+the `Tui` engine: `fn render(&self, output: &mut TuiOut)`
 
-you can use `TuiOutput::blit` and `TuiOutput::place`
+you can use `TuiOut::blit` and `TuiOut::place`
 to draw at specified coordinates of the display, and/or
 directly modify the underlying `ratatui::Buffer` at
 `output.buffer`

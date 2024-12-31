@@ -153,7 +153,7 @@ fn scan (dir: &PathBuf) -> Usually<(Vec<OsString>, Vec<OsString>)> {
 }
 
 fn draw_sample (
-    to: &mut TuiOutput, x: u16, y: u16, note: Option<&u7>, sample: &Sample, focus: bool
+    to: &mut TuiOut, x: u16, y: u16, note: Option<&u7>, sample: &Sample, focus: bool
 ) -> Usually<usize> {
     let style = if focus { Style::default().green() } else { Style::default() };
     if focus {
@@ -171,7 +171,7 @@ fn draw_sample (
 }
 
 impl Content<Tui> for AddSampleModal {
-    fn render (&self, to: &mut TuiOutput) {
+    fn render (&self, to: &mut TuiOut) {
         todo!()
         //let area = to.area();
         //to.make_dim();
@@ -208,7 +208,7 @@ impl Content<Tui> for AddSampleModal {
 }
 
 //impl Handle<Tui> for AddSampleModal {
-    //fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
+    //fn handle (&mut self, from: &TuiIn) -> Perhaps<bool> {
         //if from.handle_keymap(self, KEYMAP_ADD_SAMPLE)? {
             //return Ok(Some(true))
         //}

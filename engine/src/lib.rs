@@ -68,7 +68,7 @@ pub type Perhaps<T> = Result<Option<T>, Box<dyn Error>>;
         }
     }
     impl Handle<Tui> for TestComponent {
-        fn handle (&mut self, from: &TuiInput) -> Perhaps<bool> {
+        fn handle (&mut self, from: &TuiIn) -> Perhaps<bool> {
             Ok(None)
         }
     }

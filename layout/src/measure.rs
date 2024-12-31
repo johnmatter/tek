@@ -85,7 +85,7 @@ impl<E: Engine> Measure<E> {
     //fn min_size (&self, _: [u16;2]) -> Perhaps<[u16;2]> {
         //Ok(Some([0u16.into(), 0u16.into()].into()))
     //}
-    //fn render (&self, to: &mut TuiOutput) -> Usually<()> {
+    //fn render (&self, to: &mut TuiOut) -> Usually<()> {
         //self.set_w(to.area().w());
         //self.set_h(to.area().h());
         //Ok(())
@@ -98,7 +98,7 @@ impl<E: Engine> Measure<E> {
     //}
 //}
 
-//render!(<Tui>|self: ShowMeasure<'a>|render(|to: &mut TuiOutput|Ok({
+//render!(<Tui>|self: ShowMeasure<'a>|render(|to: &mut TuiOut|Ok({
     //let w = self.0.w();
     //let h = self.0.h();
     //to.blit(&format!(" {w} x {h} "), to.area.x(), to.area.y(), Some(
@@ -114,7 +114,7 @@ impl<E: Engine> Measure<E> {
     //fn min_size (&self, to: [u16;2]) -> Perhaps<[u16;2]> {
         //self.1.min_size(to)
     //}
-    //fn render (&self, to: &mut TuiOutput) -> Usually<()> {
+    //fn render (&self, to: &mut TuiOut) -> Usually<()> {
         //let [x, y, w, h] = to.area();
         //self.1.render(to)?;
         //Ok(to.blit(&format!("{w}x{h}+{x}+{y}"), x, y, Some(Style::default().green())))

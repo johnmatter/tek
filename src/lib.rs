@@ -13,7 +13,7 @@ pub(crate) use ::tek_layout::{
         Input, Handle, handle,
         kexp, key_pat, key_event_pat, key_event_expr,
         tui::{
-            Tui, TuiInput, TuiOutput,
+            Tui, TuiIn, TuiOut,
             crossterm::{
                 self,
                 event::{

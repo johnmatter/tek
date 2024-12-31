@@ -25,7 +25,7 @@ from!(|args:(&ArrangerTui, usize)|ArrangerVCursor = Self {
     }),
 });
 impl Content<Tui> for ArrangerVCursor {
-    fn render (&self, to: &mut TuiOutput) {
+    fn render (&self, to: &mut TuiOut) {
         let area     = to.area();
         let focused  = true;
         let selected = self.selected;

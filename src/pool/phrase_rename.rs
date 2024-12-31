@@ -35,7 +35,7 @@ impl Command<PoolModel> for PhraseRenameCommand {
 }
 
 impl InputToCommand<Tui, PoolModel> for PhraseRenameCommand {
-    fn input_to_command (state: &PoolModel, from: &TuiInput) -> Option<Self> {
+    fn input_to_command (state: &PoolModel, from: &TuiIn) -> Option<Self> {
         use KeyCode::{Char, Backspace, Enter, Esc};
         if let Some(PoolMode::Rename(_, ref old_name)) = state.phrases_mode() {
             Some(match from.event() {

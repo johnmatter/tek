@@ -115,7 +115,7 @@ input_to_command!(PoolCommand:<Tui>|state: PoolModel,input|match state.phrases_m
     _ => to_phrases_command(state, input)?
 });
 
-fn to_phrases_command (state: &PoolModel, input: &TuiInput) -> Option<PoolCommand> {
+fn to_phrases_command (state: &PoolModel, input: &TuiIn) -> Option<PoolCommand> {
     use KeyCode::{Up, Down, Delete, Char};
     use PoolCommand as Cmd;
     let index = state.phrase_index();

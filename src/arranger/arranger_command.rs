@@ -160,7 +160,7 @@ input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|match input.e
         None
     })?
 });
-fn to_arrangement_command (state: &ArrangerTui, input: &TuiInput) -> Option<ArrangerCommand> {
+fn to_arrangement_command (state: &ArrangerTui, input: &TuiIn) -> Option<ArrangerCommand> {
     use ArrangerCommand      as Cmd;
     use ArrangerSelection    as Selected;
     use ArrangerSceneCommand as Scene;

@@ -1,12 +1,12 @@
 use crate::{*, tui::*};
 
 #[derive(Debug, Clone)]
-pub struct TuiInput {
+pub struct TuiIn {
     pub(crate) exited: Arc<AtomicBool>,
     pub(crate) event: crossterm::event::Event,
 }
 
-impl Input<Tui> for TuiInput {
+impl Input<Tui> for TuiIn {
     type Event = crossterm::event::Event;
     fn event (&self) -> &crossterm::event::Event {
         &self.event
@@ -124,7 +124,7 @@ pub const fn shift (key: KeyEvent) -> KeyEvent {
 
 /*
 
-impl TuiInput {
+impl TuiIn {
     // TODO remove
     pub fn handle_keymap <T> (&self, state: &mut T, keymap: &KeyMap<T>) -> Usually<bool> {
         match self.event() {

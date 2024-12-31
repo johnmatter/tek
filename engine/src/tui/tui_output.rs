@@ -1,11 +1,11 @@
 use crate::{*, tui::*};
 
-pub struct TuiOutput {
+pub struct TuiOut {
     pub buffer: Buffer,
     pub area:   [u16;4]
 }
 
-impl Output<Tui> for TuiOutput {
+impl Output<Tui> for TuiOut {
     #[inline] fn area (&self) -> [u16;4] { self.area }
     #[inline] fn area_mut (&mut self) -> &mut [u16;4] { &mut self.area }
     #[inline] fn place (&mut self, area: [u16;4], content: &impl Content<Tui>) {
@@ -20,7 +20,7 @@ impl Output<Tui> for TuiOutput {
     }
 }
 
-impl TuiOutput {
+impl TuiOut {
     pub fn buffer_update (&mut self, area: [u16;4], callback: &impl Fn(&mut Cell, u16, u16)) {
         buffer_update(&mut self.buffer, area, callback);
     }
@@ -69,6 +69,38 @@ impl TuiOutput {
     }
 }
 
+impl Content<Tui> for &str {
+    fn area (&self, to: [u16;4]) -> [u16;4] {
+        [to[0], to[1], self.chars().count() as u16, 1]
+    }
+    fn render (&self, to: &mut TuiOut) {
+        to.blit(self, to.area.x(), to.area.y(), None)
+    }
+}
+
+impl Content<Tui> for String {
+    fn area (&self, to: [u16;4]) -> [u16;4] {
+        [to[0], to[1], self.chars().count() as u16, 1]
+    }
+    fn render (&self, to: &mut TuiOut) {
+        to.blit(self, to.area.x(), to.area.y(), None)
+    }
+}
+
+pub fn buffer_update (buf: &mut Buffer, area: [u16;4], callback: &impl Fn(&mut Cell, u16, u16)) {
+    for row in 0..area.h() {
+        let y = area.y() + row;
+        for col in 0..area.w() {
+            let x = area.x() + col;
+            if x < buf.area.width && y < buf.area.height {
+                callback(buf.get_mut(x, y), col, row);
+            }
+        }
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////////////////////////////
+
 //impl Area<u16> for Rect {
     //fn x (&self) -> u16 { self.x }
     //fn y (&self) -> u16 { self.y }
@@ -86,33 +118,3 @@ pub fn half_block (lower: bool, upper: bool) -> Option<char> {
 }
 
 //impl<T: Content<Tui>> Render<Tui> for T {}
-
-impl Content<Tui> for &str {
-    fn area (&self, to: [u16;4]) -> [u16;4] {
-        [to[0], to[1], self.chars().count() as u16, 1]
-    }
-    fn render (&self, to: &mut TuiOutput) {
-        to.blit(self, to.area.x(), to.area.y(), None)
-    }
-}
-
-impl Content<Tui> for String {
-    fn area (&self, to: [u16;4]) -> [u16;4] {
-        [to[0], to[1], self.chars().count() as u16, 1]
-    }
-    fn render (&self, to: &mut TuiOutput) {
-        to.blit(self, to.area.x(), to.area.y(), None)
-    }
-}
-
-pub fn buffer_update (buf: &mut Buffer, area: [u16;4], callback: &impl Fn(&mut Cell, u16, u16)) {
-    for row in 0..area.h() {
-        let y = area.y() + row;
-        for col in 0..area.w() {
-            let x = area.x() + col;
-            if x < buf.area.width && y < buf.area.height {
-                callback(buf.get_mut(x, y), col, row);
-            }
-        }
-    }
-}

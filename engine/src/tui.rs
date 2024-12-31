@@ -39,9 +39,9 @@ impl Engine for Tui {
     type Unit    = u16;
     type Size    = [Self::Unit;2];
     type Area    = [Self::Unit;4];
-    type Input   = TuiInput;
+    type Input   = TuiIn;
     type Handled = bool;
-    type Output  = TuiOutput;
+    type Output  = TuiOut;
     fn exited (&self) -> bool {
         self.exited.fetch_and(true, Relaxed)
     }
@@ -125,7 +125,7 @@ impl<T: Content<Tui> + Handle<Tui> + Sized + 'static> TuiRun<T> for Arc<RwLock<T
                     },
                     _ => {
                         let exited = exited.clone();
-                        if let Err(e) = state.write().unwrap().handle(&TuiInput { event, exited }) {
+                        if let Err(e) = state.write().unwrap().handle(&TuiIn { event, exited }) {
                             panic!("{e}")
                         }
                     }
@@ -153,7 +153,7 @@ impl<T: Content<Tui> + Handle<Tui> + Sized + 'static> TuiRun<T> for Arc<RwLock<T
                     buffer.resize(size);
                     buffer.reset();
                 }
-                let mut output = TuiOutput { buffer, area: [0, 0, width, height] };
+                let mut output = TuiOut { buffer, area: [0, 0, width, height] };
                 state.render(&mut output);
                 buffer = engine.write().unwrap().flip(output.buffer, size);
             }

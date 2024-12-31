@@ -246,7 +246,7 @@ pub trait FocusWrap<T> {
     fn wrap <W: Content<Tui>> (self, focus: T, content: &'_ W) -> impl Content<Tui> + '_;
 }
 
-pub fn to_focus_command <T: Send + Sync> (input: &TuiInput) -> Option<FocusCommand<T>> {
+pub fn to_focus_command <T: Send + Sync> (input: &TuiIn) -> Option<FocusCommand<T>> {
     Some(match input.event() {
         key_pat!(Tab)           => FocusCommand::Next,
         key_pat!(Shift-Tab)     => FocusCommand::Prev,
