@@ -121,8 +121,8 @@ impl<E: Engine, X: Content<E>, Y: Content<E>> Default for Bsp<E, X, Y> {
 
 impl<E: Engine, X: Content<E>, Y: Content<E>> Content<E> for Bsp<E, X, Y> {
     fn render (&self, to: &mut E::Output) {
-        let n = E::Size::zero();
-        let s = to.wh();
+        let _n = E::Size::zero();
+        let _s = to.wh();
         match self {
             Self::Null(_) => {},
             //Self::S(p, a, b) => {

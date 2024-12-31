@@ -97,7 +97,7 @@ pub struct TrackView<'a> {
 }
 
 impl<'a> Content<Tui> for TrackView<'a> {
-    fn render (&self, to: &mut TuiOutput) -> Usually<()> {
+    fn render (&self, to: &mut TuiOutput) {
         todo!();
         //let mut area = to.area();
         //if let Some(chain) = self.chain {

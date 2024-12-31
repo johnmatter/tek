@@ -5,14 +5,14 @@ pub struct PianoHorizontalKeys<'a>(pub(crate) &'a PianoHorizontal);
 
 render!(Tui: |self: PianoHorizontalKeys<'a>, to|{
     let state      = self.0;
-    let color      = state.color();
+    let color      = state.color;
     let note_lo    = state.note_lo().get();
     let note_hi    = state.note_hi();
     let note_point = state.note_point();
     let [x, y0, w, h] = to.area().xywh();
     let key_style  = Some(Style::default().fg(Color::Rgb(192, 192, 192)).bg(Color::Rgb(0, 0, 0)));
     let off_style  = Some(Style::default().fg(TuiTheme::g(160)));
-    let on_style   = Some(Style::default().fg(TuiTheme::g(255)).bg(color.rgb).bold());
+    let on_style   = Some(Style::default().fg(TuiTheme::g(255)).bg(color.base.rgb).bold());
     for (area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
         to.blit(&to_key(note), x, screen_y, key_style);
         if note > 127 {

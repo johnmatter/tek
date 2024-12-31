@@ -82,7 +82,7 @@ render!(Tui: |self: SamplesTui, render|{
         let note  = self.note_hi - y as usize;
         let bg    = if note == self.note_pt { bg_selected } else { bg_base };
         let style = Some(style_empty.bg(bg));
-        render.blit(&" (no sample) ", x, render.area.y() + y as u16, style)
+        render.blit(&" (no sample) ", x, render.area.y() + y as u16, style);
     }
 });
 

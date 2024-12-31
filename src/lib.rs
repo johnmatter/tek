@@ -9,7 +9,7 @@ pub(crate) use ::tek_layout::{
     tek_engine::{
         Usually, Perhaps,
         Engine, Size, Area,
-        Output, Content, render,
+        Output, Content, Thunk, render,
         Input, Handle, handle,
         kexp, key_pat, key_event_pat, key_event_expr,
         tui::{

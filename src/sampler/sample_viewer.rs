@@ -52,6 +52,4 @@ render!(Tui: |self: SampleViewer, to|{
         .y_bounds(y_bounds)
         .paint(|ctx| { for line in lines.iter() { ctx.draw(line) } })
         .render(area, &mut to.buffer);
-
-    Ok(())
 });

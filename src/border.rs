@@ -24,7 +24,6 @@ render!(Tui: |self: Border<S: BorderStyle>, to| {
             to.blit(&self.0.e(), area.x() + area.w() - 1, y, self.0.style());
         }
     }
-    Ok(())
 });
 
 pub trait BorderStyle: Send + Sync + Copy {
@@ -130,7 +129,7 @@ macro_rules! border {
         #[derive(Copy, Clone)]
         pub struct $T(pub Style);
         impl Content<Tui> for $T {
-            fn render (&self, to: &mut TuiOutput) { self.draw(to) }
+            fn render (&self, to: &mut TuiOutput) { self.draw(to); }
         }
     )+}
 }

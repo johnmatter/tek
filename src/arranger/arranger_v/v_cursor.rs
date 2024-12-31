@@ -72,11 +72,16 @@ impl Content<Tui> for ArrangerVCursor {
             to.fill_ul([area.x(), y - 1,          area.w(), 1], bg);
             to.fill_ul([area.x(), y + height - 1, area.w(), 1], bg);
         }
-        Ok(if focused {
-            to.render_in(if let Some(clip_area) = clip_area { clip_area }
-            else if let Some(track_area) = track_area { track_area.clip_h(HEADER_H) }
-            else if let Some(scene_area) = scene_area { scene_area.clip_w(self.scenes_w) }
-            else { area.clip_w(self.scenes_w).clip_h(HEADER_H) }, &self.reticle)?
-        })
+        if focused {
+            to.place(if let Some(clip_area) = clip_area {
+                clip_area
+            } else if let Some(track_area) = track_area {
+                track_area.clip_h(HEADER_H)
+            } else if let Some(scene_area) = scene_area {
+                scene_area.clip_w(self.scenes_w)
+            } else {
+                area.clip_w(self.scenes_w).clip_h(HEADER_H)
+            }, &self.reticle)
+        };
     }
 }
