@@ -175,11 +175,10 @@ fn align<E: Engine, T: Content<E>, N: Coordinate, R: Area<N> + From<[N;4]>> (ali
 impl<E: Engine, T: Content<E>> Content<E> for Align<E, T> {
     fn render (&self, to: &mut E::Output) {
         let outer_area = to.area();
-        if let Some(content) = self.content() {
-            let inner_area = content.area(outer_area);
-            if let Some(aligned) = align(&self, outer_area.into(), inner_area.into()) {
-                to.place(aligned, &content)
-            }
+        let content    = self.content();
+        let inner_area = content.area(outer_area);
+        if let Some(aligned) = align(&self, outer_area.into(), inner_area.into()) {
+            to.place(aligned, &content)
         }
     }
 }

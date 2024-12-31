@@ -13,12 +13,12 @@ from!(|state:&ArrangerTui|ArrangerVColSep = Self {
 });
 render!(Tui: |self: ArrangerVColSep, to| {
     let style = Some(Style::default().fg(self.fg));
-    Ok(for x in self.cols.iter().map(|col|col.1) {
+    for x in self.cols.iter().map(|col|col.1) {
         let x = self.scenes_w + to.area().x() + x as u16;
         for y in to.area().y()..to.area().y2() {
             to.blit(&"▎", x, y, style);
         }
-    })
+    }
 });
 
 pub struct ArrangerVRowSep {
