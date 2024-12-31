@@ -1,6 +1,6 @@
 //! Groupings of elements.
 
-mod split;  pub use self::split::*;
+//mod split;  pub use self::split::*;
 //mod stack;  pub use self::stack::*;
 
 use crate::*;
@@ -82,7 +82,7 @@ impl<E: Engine, A: Content<E>, B: Content<E>> Content<E> for Either<E, A, B> {
     }
 }
 
-pub trait Render<E: Engine> {
+trait Render<E: Engine> {
     fn area (&self, to: E::Area) -> E::Area;
     fn render (&self, to: &mut E::Output);
 }
