@@ -50,8 +50,8 @@ render!(Tui: (self: SamplerTui) => {
     let fg          = self.color.base.rgb;
     let bg          = self.color.darkest.rgb;
     let border      = Fill::xy(Outer(Style::default().fg(fg).bg(bg)));
-    let with_border = |x|lay!(border, Fill::xy(&x));
-    let with_size   = |x|lay!(self.size, x);
+    let with_border = |x|lay!(border, Fill::xy(x));
+    let with_size   = |x|lay!(self.size.clone(), x);
     Tui::bg(bg, Fill::xy(with_border(Bsp::s(
         Tui::fg(self.color.light.rgb, Tui::bold(true, &"Sampler")),
         with_size(Shrink::y(1, Bsp::e(

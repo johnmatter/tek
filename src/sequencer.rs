@@ -49,7 +49,7 @@ render!(Tui: (self: SequencerTui) => {
     let status       = SequencerStatus::from(self);
     let with_status  = |x|Split::n(false, if self.status { 2 } else { 0 }, status, x);
     let with_editbar = |x|Split::n(false, 1, MidiEditStatus(&self.editor), x);
-    let with_size    = |x|lay!(self.size, x);
+    let with_size    = |x|lay!(self.size.clone(), x);
     let editor       = with_editbar(with_pool(Fill::xy(&self.editor)));
 
     let color = self.player.play_phrase().as_ref().map(|(_,p)|

@@ -10,7 +10,7 @@ render!(Tui: (self:MidiEditStatus<'a>) => {
     let field = move|x, y|row!(
         Tui::fg_bg(color.lighter.rgb, color.darker.rgb, Tui::bold(true, x)),
         Tui::fg_bg(color.light.rgb, color.darker.rgb, Tui::bold(true, "│")),
-        Tui::fg_bg(color.lightest.rgb, color.dark.rgb, &y),
+        Tui::fg_bg(color.lightest.rgb, color.dark.rgb, y),
     );
     let bg = color.darkest.rgb;
     let fg = color.lightest.rgb;
