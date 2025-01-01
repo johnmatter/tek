@@ -30,16 +30,13 @@ pub trait Content<E: Engine>: Send + Sync {
     }
 }
 
-/// The platonic ideal item of content: emptiness at dead center.
+/// The platonic ideal unit of [Content]: total emptiness at dead center.
 impl<E: Engine> Content<E> for () {
     fn layout (&self, area: E::Area) -> E::Area {
-        let [x, y, w, h] = area.xywh();
-        let x = x + w / 2.into();
-        let y = y + h / 2.into();
+        let [x, y] = area.center();
         [x, y, 0.into(), 0.into()].into()
     }
-    fn render (&self, _: &mut E::Output) {
-    }
+    fn render (&self, _: &mut E::Output) {}
 }
 
 impl<E: Engine, T: Content<E>> Content<E> for &T {

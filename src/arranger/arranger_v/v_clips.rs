@@ -19,7 +19,7 @@ impl<'a> ArrangerVClips<'a> {
 }
 impl<'a> Content<Tui> for ArrangerVClips<'a> {
     fn content (&self) -> impl Content<Tui> {
-        let iter = self.scenes.iter().zip(self.rows.iter().map(|row|row.0));
+        let iter = ||self.scenes.iter().zip(self.rows.iter().map(|row|row.0));
         let col  = Tui::map(iter, |(scene, pulses), i|Self::format_scene(self.tracks, scene, pulses));
         Fill::xy(col)
     }
@@ -37,7 +37,7 @@ impl<'a> ArrangerVClips<'a> {
         let name = Tui::fg_bg(scene.color.lightest.rgb, scene.color.base.rgb,
             Expand::x(1, Tui::bold(true, scene.name.read().unwrap().clone()))
         );
-        let clips = Tui::map(ArrangerTrack::with_widths(tracks), move|(index, track, x1, x2), _|
+        let clips = Tui::map(||ArrangerTrack::with_widths(tracks), move|(index, track, x1, x2), _|
             Push::x((x2 - x1) as u16, Self::format_clip(scene, index, track, (x2 - x1) as u16, height))
         );
         Fixed::y(height, row!(icon, name, clips))
