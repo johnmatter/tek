@@ -9,14 +9,10 @@ impl Output<Tui> for TuiOut {
     #[inline] fn area (&self) -> [u16;4] { self.area }
     #[inline] fn area_mut (&mut self) -> &mut [u16;4] { &mut self.area }
     #[inline] fn place (&mut self, area: [u16;4], content: &impl Content<Tui>) {
-        let last = self.area().xywh().clone();
-        //panic!("a {last:?} {area:?} {:?}", self.area);
-        *self.area_mut() = area.xywh().clone();
-        //panic!("b {last:?} {area:?} {:?}", self.area);
+        let last = self.area();
+        *self.area_mut() = area;
         content.render(self);
-        //panic!("c {last:?} {area:?} {:?}", self.area);
         *self.area_mut() = last;
-        //panic!("placed");
     }
 }
 

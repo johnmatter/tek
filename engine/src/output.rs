@@ -8,7 +8,7 @@ pub trait Output<E: Engine> {
     fn area (&self) -> E::Area;
     /// Mutable pointer to area
     fn area_mut (&mut self) -> &mut E::Area;
-    ///// Render widget in area
+    /// Render widget in area
     fn place (&mut self, area: E::Area, content: &impl Content<E>);
 
     #[inline] fn x (&self) -> E::Unit { self.area().x() }
