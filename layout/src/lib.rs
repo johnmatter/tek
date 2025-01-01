@@ -1,7 +1,6 @@
 //mod collection; pub use self::collection::*;
 
 mod align;              pub use self::align::*;
-mod bsp;                pub use self::bsp::*;
 mod direction;          pub use self::direction::*;
 mod measure;            pub use self::measure::*;
 mod ops;                pub use self::ops::*;
