@@ -85,3 +85,68 @@ impl FileBrowser {
         Self::new(Some(self.path()))
     }
 }
+command!(|self: FileBrowserCommand, state: PoolModel|{
+    use PoolMode::*;
+    use FileBrowserCommand::*;
+    let mode = &mut state.mode;
+    match mode {
+        Some(Import(index, ref mut browser)) => match self {
+            Cancel => { *mode = None; },
+            Chdir(cwd) => { *mode = Some(Import(*index, FileBrowser::new(Some(cwd))?)); },
+            Select(index) => { browser.index = index; },
+            Confirm => if browser.is_file() {
+                let index = *index;
+                let path  = browser.path();
+                *mode = None;
+                PhrasePoolCommand::Import(index, path).execute(state)?;
+            } else if browser.is_dir() {
+                *mode = Some(Import(*index, browser.chdir()?));
+            },
+            _ => todo!(),
+        },
+        Some(Export(index, ref mut browser)) => match self {
+            Cancel => { *mode = None; },
+            Chdir(cwd) => { *mode = Some(Export(*index, FileBrowser::new(Some(cwd))?)); },
+            Select(index) => { browser.index = index; },
+            _ => unreachable!()
+        },
+        _ => unreachable!(),
+    };
+    None
+});
+input_to_command!(FileBrowserCommand:<Tui>|state: PoolModel,from|{
+    
+    use FileBrowserCommand::*;
+    use KeyCode::{Up, Down, Left, Right, Enter, Esc, Backspace, Char};
+    if let Some(PoolMode::Import(_index, browser)) = &state.mode {
+        match from.event() {
+            key_pat!(Up)        => Select(browser.index.overflowing_sub(1).0
+                                    .min(browser.len().saturating_sub(1))),
+            key_pat!(Down)      => Select(browser.index.saturating_add(1)
+                                    % browser.len()),
+            key_pat!(Right)     => Chdir(browser.cwd.clone()),
+            key_pat!(Left)      => Chdir(browser.cwd.clone()),
+            key_pat!(Enter)     => Confirm,
+            key_pat!(Char(_))   => { todo!() },
+            key_pat!(Backspace) => { todo!() },
+            key_pat!(Esc)       => Cancel,
+            _ => return None
+        }
+    } else if let Some(PoolMode::Export(_index, browser)) = &state.mode {
+        match from.event() {
+            key_pat!(Up)        => Select(browser.index.overflowing_sub(1).0
+                                    .min(browser.len())),
+            key_pat!(Down)      => Select(browser.index.saturating_add(1)
+                                    % browser.len()),
+            key_pat!(Right)     => Chdir(browser.cwd.clone()),
+            key_pat!(Left)      => Chdir(browser.cwd.clone()),
+            key_pat!(Enter)     => Confirm,
+            key_pat!(Char(_))   => { todo!() },
+            key_pat!(Backspace) => { todo!() },
+            key_pat!(Esc)       => Cancel,
+            _ => return None
+        }
+    } else {
+        unreachable!()
+    }
+});

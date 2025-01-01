@@ -30,6 +30,9 @@ pub trait BorderStyle: Send + Sync + Copy {
     fn wrap <W: Content<Tui>> (self, w: W) -> Bordered<Self, W> {
         Bordered(self, w)
     }
+    fn enclose <W: Content<Tui>> (self, w: W) -> impl Content<Tui> {
+        Tui::bg(self.style().unwrap().bg.unwrap(), lay!(Fill::xy(Border(self)), w))
+    }
     const NW: &'static str = "";
     const N:  &'static str = "";
     const NE: &'static str = "";
