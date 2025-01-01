@@ -38,5 +38,16 @@ pub(crate) use std::marker::PhantomData;
     assert_eq!(Align::sw(four()).layout(area), [10, 26, 4, 4]);
     assert_eq!(Align::w(four()).layout(area),  [10, 18, 4, 4]);
 
+    let two_by_four = ||Fixed::<Tui, _>::xy(4, 2, unit);
+
+    assert_eq!(Align::nw(two_by_four()).layout(area), [10, 10, 4, 2]);
+    assert_eq!(Align::n(two_by_four()).layout(area),  [18, 10, 4, 2]);
+    assert_eq!(Align::ne(two_by_four()).layout(area), [26, 10, 4, 2]);
+    assert_eq!(Align::e(two_by_four()).layout(area),  [26, 19, 4, 2]);
+    assert_eq!(Align::se(two_by_four()).layout(area), [26, 28, 4, 2]);
+    assert_eq!(Align::s(two_by_four()).layout(area),  [18, 28, 4, 2]);
+    assert_eq!(Align::sw(two_by_four()).layout(area), [10, 28, 4, 2]);
+    assert_eq!(Align::w(two_by_four()).layout(area),  [10, 19, 4, 2]);
+
     Ok(())
 }

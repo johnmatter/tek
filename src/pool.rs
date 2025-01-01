@@ -208,27 +208,24 @@ impl PoolModel {
 pub struct PoolView<'a>(pub(crate) &'a PoolModel);
 // TODO: Display phrases always in order of appearance
 render!(Tui: (self: PoolView<'a>) => {
-    //let content = "...";
-    //let content = Tui::map(||["abc", "def", "ghi"].iter(), |item, index|Push::y(index as u16, item));
     let PoolModel { phrases, mode, .. } = self.0;
-    //let bg = TuiTheme::g(32);
-    //let title_color = TuiTheme::ti1();
-    //let upper_left = "Pool:";
-    //let upper_right = format!("({})", phrases.len());
-    //let color = self.0.phrase().read().unwrap().color;
-    ////let with_files = |x|Tui::either(self.0.file_picker().is_some(),
-        ////Thunk::new(||self.0.file_picker().unwrap()),
-        ////Thunk::new(x));
-    let content = Tui::map(||phrases.iter(), |clip, i|{
+    let color = self.0.phrase().read().unwrap().color;
+    let content = Tui::bg(Color::Black, Tui::map(||self.0.phrases().iter(), |clip, i|{
         let MidiClip { ref name, color, length, .. } = *clip.read().unwrap();
-        //let mut length = PhraseLength::new(length, None);
-        //if let Some(PoolMode::Length(clip, new_length, focus)) = self.0.mode {
-            //if i == clip {
-                //length.pulses = new_length;
-                //length.focus  = Some(focus);
-            //}
-        //}
-            Push::y(i as u16, format!(" {i} {name} {length} "))/*
+            let item_height = 1;
+            let item_offset = i as u16 * item_height;
+            let selected    = i == self.0.phrase_index();
+            let offset = |a|Push::y(item_offset, Align::n(Fixed::y(item_height, Fill::x(a))));
+            offset(Tui::bg(if selected { color.light.rgb } else { color.base.rgb }, lay!(
+                Align::w(Tui::fg(color.lightest.rgb, format!(" {i:>3} {name}"))),
+                Align::e(Tui::fg(color.lightest.rgb, format!("{length}  "))),
+                Align::w(Tui::when(selected, Tui::bold(true, Tui::fg(color.lightest.rgb, "[")))),
+                Align::e(Tui::when(selected, Tui::bold(true, Tui::fg(color.lightest.rgb, "]")))),
+                //Tui::when(, Fixed::y(1, Tui::fg(Color::Green, lay!(
+                    //Align::w(format!("[")),
+                    //Align::e(format!("]")),
+                //))))
+            )))/*
             //format!(" {i} {name} {length} ")[>
         //Push::y(i as u16 * 2, Fixed::y(2, Tui::bg(color.base.rgb, Fill::x(
             //format!(" {i} {name} {length} ")))))[>,
@@ -247,13 +244,20 @@ render!(Tui: (self: PoolView<'a>) => {
                 row2
             }),
         ))))//lay!(clip, Tui::when(i == self.0.clip_index(), CORNERS)))*/
-    });
-    Tui::bg(Color::Red, content)
-    //let border = Outer(Style::default().fg(color.base.rgb).bg(color.dark.rgb));
-    //let enclose = |x|lay!(
-        //Fill::xy(border),
-        //Padding::xy(0, 1, Tui::bg(bg, x))
-    //);
+    }));
+    let border = Outer(Style::default().fg(color.base.rgb).bg(color.darker.rgb));
+    let enclose = |x|lay!(Fill::xy(border), Tui::bg(color.darkest.rgb, x));
+    ////let with_files = |x|Tui::either(self.0.file_picker().is_some(),
+        ////Thunk::new(||self.0.file_picker().unwrap()),
+        ////Thunk::new(x));
+        //let mut length = PhraseLength::new(length, None);
+        //if let Some(PoolMode::Length(clip, new_length, focus)) = self.0.mode {
+            //if i == clip {
+                //length.pulses = new_length;
+                //length.focus  = Some(focus);
+            //}
+        //}
+    enclose(content)
     //enclose(lay!(
         ////add(&Lozenge(Style::default().bg(border_bg).fg(border_color)))?;
         //Fill::xy(content),
