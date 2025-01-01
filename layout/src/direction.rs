@@ -20,7 +20,7 @@ impl Direction {
             Self::East  => Self::South,
         }
     }
-    /// Return next direction counterclockwise
+    /// Return next direction counterclockwise01. 
     pub fn ccw (&self) -> Self {
         match self {
             Self::North => Self::West,

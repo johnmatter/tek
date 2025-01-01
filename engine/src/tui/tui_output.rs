@@ -71,10 +71,7 @@ impl TuiOut {
 
 impl Content<Tui> for &str {
     fn layout (&self, to: [u16;4]) -> [u16;4] {
-        let w = self.chars().count() as u16;
-        let y = to.y() + to.h() / 2;
-        let x = (to.x() + to.w() / 2).minus(w / 2);
-        [x, y, w, 1]
+        to.center_x(self.chars().count() as u16)
     }
     fn render (&self, to: &mut TuiOut) {
         to.blit(self, to.area.x(), to.area.y(), None)
@@ -83,10 +80,7 @@ impl Content<Tui> for &str {
 
 impl Content<Tui> for String {
     fn layout (&self, to: [u16;4]) -> [u16;4] {
-        let w = self.chars().count() as u16;
-        let y = to.y() + to.h() / 2;
-        let x = (to.x() + to.w() / 2).minus(w / 2);
-        [x, y, w, 1]
+        to.center_x(self.chars().count() as u16)
     }
     fn render (&self, to: &mut TuiOut) {
         to.blit(self, to.area.x(), to.area.y(), None)
