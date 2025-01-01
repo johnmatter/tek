@@ -23,7 +23,7 @@ from_jack!(|jack|TransportTui Self {
 has_clock!(|self: TransportTui|&self.clock);
 audio!(|self: TransportTui, client, scope|ClockAudio(self).process(client, scope));
 handle!(<Tui>|self: TransportTui, from|TransportCommand::execute_with_state(self, from));
-render!(Tui: (self: TransportTui) => PlayPause(false));
+render!(Tui: (self: TransportTui) => Bsp::s("play", "pause"));//play/pause");//PlayPause(false));
 /*Align::x(Fixed::y(3, row!(
     Fixed::x(5, Fixed::y(3, PlayPause(false))),
     TransportView::new(self, Some(self.color), true),
