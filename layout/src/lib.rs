@@ -13,18 +13,18 @@ pub(crate) use std::marker::PhantomData;
 
 #[cfg(test)] #[test] fn test_layout () -> Usually<()> {
     use crate::tui::Tui;
-
     let area: [u16;4] = [10, 10, 20, 20];
-    let unit = ();
-
-    assert_eq!(Content::<Tui>::layout(&unit, area), [20, 20, 0, 0]);
-
-    assert_eq!(Fill::<Tui, _>::x(unit).layout(area), [10, 20, 20, 0]);
-    assert_eq!(Fill::<Tui, _>::y(unit).layout(area), [20, 10, 0, 20]);
-    assert_eq!(Fill::<Tui, _>::xy(unit).layout(area), area);
-
-    assert_eq!(Align::<Tui, _>::c(unit).layout(area), [20, 20, 0, 0]);
-    assert_eq!(Align::<Tui, _>::c("  ").layout(area), [20, 20, 0, 0]);
-
+    assert_eq!(Content::<Tui>::layout(&(), area),
+        [20, 20, 0, 0]);
+    assert_eq!(Fill::<Tui, _>::x(()).layout(area),
+        [10, 20, 20, 0]);
+    assert_eq!(Fill::<Tui, _>::y(()).layout(area),
+        [20, 10, 0, 20]);
+    assert_eq!(Fill::<Tui, _>::xy(()).layout(area),
+        area);
+    assert_eq!(Fixed::<Tui, _>::xy(4, 4, ()).layout(area),
+        [18, 18, 4, 4]);
+    assert_eq!(Align::<Tui, _>::c(()).layout(area),
+        [20, 20, 0, 0]);
     Ok(())
 }
