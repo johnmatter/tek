@@ -21,10 +21,10 @@ impl<E: Engine, T: Content<E>> Align<E, T> {
 
 impl<E: Engine, T: Content<E>> Content<E> for Align<E, T> {
     fn layout (&self, outer: E::Area) -> E::Area {
-        align_areas(self.0, outer.xywh(), Content::area(&self.content(), outer).xywh()).into()
+        align_areas(self.0, outer.xywh(), Content::layout(&self.content(), outer).xywh()).into()
     }
     fn render (&self, render: &mut E::Output) {
-        render.place(self.area(render.area()), &self.content())
+        render.place(self.layout(render.area()), &self.content())
     }
 }
 

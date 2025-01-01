@@ -128,9 +128,10 @@ render!(Tui: (self: Groovebox) => {
         PhraseSelector::play_phrase(&self.player),
         PhraseSelector::next_phrase(&self.player),
     )));
-    let pool = PoolView(&self.pool);
-    let with_pool = move|x|Bsp::w(Fixed::x(pool_w, Pull::y(1, Fill::y(Align::e(pool)))), x);
-    with_pool(col!(transport, selector))
+    "tabula rasa"
+    //let pool = PoolView(&self.pool);
+    //let with_pool = move|x|Bsp::w(Fixed::x(pool_w, Pull::y(1, Fill::y(Align::e(pool)))), x);
+    //with_pool(col!(transport, selector))
     //selector
     //let sampler = move|x|Bsp::e(
         //Fixed::x(sampler_w, Fill::xy(col!(
