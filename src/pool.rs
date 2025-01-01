@@ -217,8 +217,8 @@ render!(Tui: (self: PoolView<'a>) => {
             let selected    = i == self.0.phrase_index();
             let offset = |a|Push::y(item_offset, Align::n(Fixed::y(item_height, Fill::x(a))));
             offset(Tui::bg(if selected { color.light.rgb } else { color.base.rgb }, lay!(
-                Align::w(Tui::fg(color.lightest.rgb, format!(" {i:>3} {name}"))),
-                Align::e(Tui::fg(color.lightest.rgb, format!("{length}  "))),
+                Align::w(Tui::fg(color.lightest.rgb, Tui::bold(selected, format!(" {i:>3} {name}")))),
+                Align::e(Tui::fg(color.lightest.rgb, Tui::bold(selected, format!("{length}  ")))),
                 Align::w(Tui::when(selected, Tui::bold(true, Tui::fg(TuiTheme::g(255), "▶")))),
                 Align::e(Tui::when(selected, Tui::bold(true, Tui::fg(TuiTheme::g(255), "◀")))),
             )))/*
@@ -241,8 +241,8 @@ render!(Tui: (self: PoolView<'a>) => {
             }),
         ))))//lay!(clip, Tui::when(i == self.0.clip_index(), CORNERS)))*/
     }));
-    let border = Outer(Style::default().fg(color.base.rgb).bg(color.darker.rgb));
-    let enclose = |x|lay!(Fill::xy(border), Tui::bg(color.darkest.rgb, x));
+    let border = Outer(Style::default().fg(color.dark.rgb).bg(color.darkest.rgb));
+    let enclose = |x|Tui::bg(color.darkest.rgb, lay!(Fill::xy(border), x));
     ////let with_files = |x|Tui::either(self.0.file_picker().is_some(),
         ////Thunk::new(||self.0.file_picker().unwrap()),
         ////Thunk::new(x));
