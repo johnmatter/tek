@@ -42,7 +42,7 @@ impl Groovebox {
     }
     fn sampler_view (&self) -> impl Content<Tui> + use<'_> {
         let sampler_w = if self.compact { 4 } else { 11 };
-        let sampler_y = if self.compact { 0 } else { 1 };
+        let sampler_y = if self.compact { 1 } else { 0 };
         Fixed::x(sampler_w, Push::y(sampler_y, Fill::y(
             SampleList::new(self.compact, &self.sampler, &self.editor))))
     }
