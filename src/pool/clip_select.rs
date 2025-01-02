@@ -8,7 +8,7 @@ pub struct ClipSelected {
 }
 
 render!(Tui: (self: ClipSelected) =>
-    Field(self.color, self.title, format!("{} {}", self.time, self.name)));
+    FieldV(self.color, self.title, format!("{} {}", self.time, self.name)));
 
 impl ClipSelected {
 
