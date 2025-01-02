@@ -26,21 +26,22 @@ pub struct PianoHorizontal {
 
 impl PianoHorizontal {
     pub fn new (phrase: Option<&Arc<RwLock<MidiClip>>>) -> Self {
-        let size        = Measure::new();
-        let mut range   = MidiRangeModel::from((24, true));
+        let size = Measure::new();
+        let mut range  = MidiRangeModel::from((24, true));
         range.time_axis = size.x.clone();
         range.note_axis = size.y.clone();
-        let color       = phrase.as_ref()
-            .map(|p|p.read().unwrap().color)
-            .unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(64))));
-        Self {
+        let mut piano = Self {
+            keys_width: 5,
+            size,
+            range,
             buffer: Default::default(),
             point:  MidiPointModel::default(),
             phrase: phrase.cloned(),
-            size,
-            range,
-            color,
-            keys_width: 5
-        }
+            color: phrase.as_ref()
+                .map(|p|p.read().unwrap().color)
+                .unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(64)))),
+        };
+        piano.redraw();
+        piano
     }
 }

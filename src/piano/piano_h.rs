@@ -130,7 +130,7 @@ impl TimePoint for PianoHorizontal {
     fn time_point (&self) -> usize { self.point.time_point() }
     fn set_time_point (&self, x: usize) { self.point.set_time_point(x) }
 }
-impl PhraseViewMode for PianoHorizontal {
+impl MidiViewMode for PianoHorizontal {
     fn phrase (&self) -> &Option<Arc<RwLock<MidiClip>>> {
         &self.phrase
     }

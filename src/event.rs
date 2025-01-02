@@ -5,6 +5,8 @@ pub struct EventMap<'a, const N: usize, E, T, U>(
     pub Option<&'a dyn Fn(T) -> U>,
 );
 
+pub type KeyMapping<const N: usize, E, T, U> = [(E, &'static dyn Fn(&T)->U);N];
+
 impl<'a, const N: usize, E: PartialEq, T, U> EventMap<'a, N, E, T, U> {
     pub fn handle (&self, context: T, event: &E) -> Option<U> {
         for (binding, handler) in self.0.iter() {

@@ -143,7 +143,7 @@ render!(Tui: (self: Groovebox) => {
                             ))),
                             Bsp::n(
                                 MidiEditStatus(&self.editor),
-                                Fill::xy(Align::c("kyp"))
+                                Fill::xy(&self.editor),
                             ),
                         ),
                     ))
