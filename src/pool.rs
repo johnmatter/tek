@@ -117,42 +117,42 @@ fn to_phrases_command (state: &PoolModel, input: &Event) -> Option<PoolCommand> 
     let index = state.phrase_index();
     let count = state.phrases().len();
     Some(match input {
-        key_pat!(Char('n')) => Cmd::Rename(PhraseRenameCommand::Begin),
-        key_pat!(Char('t')) => Cmd::Length(PhraseLengthCommand::Begin),
-        key_pat!(Char('m')) => Cmd::Import(FileBrowserCommand::Begin),
-        key_pat!(Char('x')) => Cmd::Export(FileBrowserCommand::Begin),
-        key_pat!(Char('c')) => Cmd::Phrase(PhrasePoolCommand::SetColor(index, ItemColor::random())),
-        key_pat!(Char('[')) | key_pat!(Up) => Cmd::Select(
+        kpat!(Char('n')) => Cmd::Rename(PhraseRenameCommand::Begin),
+        kpat!(Char('t')) => Cmd::Length(PhraseLengthCommand::Begin),
+        kpat!(Char('m')) => Cmd::Import(FileBrowserCommand::Begin),
+        kpat!(Char('x')) => Cmd::Export(FileBrowserCommand::Begin),
+        kpat!(Char('c')) => Cmd::Phrase(PhrasePoolCommand::SetColor(index, ItemColor::random())),
+        kpat!(Char('[')) | kpat!(Up) => Cmd::Select(
             index.overflowing_sub(1).0.min(state.phrases().len() - 1)
         ),
-        key_pat!(Char(']')) | key_pat!(Down) => Cmd::Select(
+        kpat!(Char(']')) | kpat!(Down) => Cmd::Select(
             index.saturating_add(1) % state.phrases().len()
         ),
-        key_pat!(Char('<')) => if index > 1 {
+        kpat!(Char('<')) => if index > 1 {
             state.set_phrase_index(state.phrase_index().saturating_sub(1));
             Cmd::Phrase(PhrasePoolCommand::Swap(index - 1, index))
         } else {
             return None
         },
-        key_pat!(Char('>')) => if index < count.saturating_sub(1) {
+        kpat!(Char('>')) => if index < count.saturating_sub(1) {
             state.set_phrase_index(state.phrase_index() + 1);
             Cmd::Phrase(PhrasePoolCommand::Swap(index + 1, index))
         } else {
             return None
         },
-        key_pat!(Delete) => if index > 0 {
+        kpat!(Delete) => if index > 0 {
             state.set_phrase_index(index.min(count.saturating_sub(1)));
             Cmd::Phrase(PhrasePoolCommand::Delete(index))
         } else {
             return None
         },
-        key_pat!(Char('a')) | key_pat!(Shift-Char('A')) => Cmd::Phrase(PhrasePoolCommand::Add(count, MidiClip::new(
+        kpat!(Char('a')) | kpat!(Shift-Char('A')) => Cmd::Phrase(PhrasePoolCommand::Add(count, MidiClip::new(
             String::from("Clip"), true, 4 * PPQ, None, Some(ItemPalette::random())
         ))),
-        key_pat!(Char('i')) => Cmd::Phrase(PhrasePoolCommand::Add(index + 1, MidiClip::new(
+        kpat!(Char('i')) => Cmd::Phrase(PhrasePoolCommand::Add(index + 1, MidiClip::new(
             String::from("Clip"), true, 4 * PPQ, None, Some(ItemPalette::random())
         ))),
-        key_pat!(Char('d')) | key_pat!(Shift-Char('D')) => {
+        kpat!(Char('d')) | kpat!(Shift-Char('D')) => {
             let mut phrase = state.phrases()[index].read().unwrap().duplicate();
             phrase.color = ItemPalette::random_near(phrase.color, 0.25);
             Cmd::Phrase(PhrasePoolCommand::Add(index + 1, phrase))

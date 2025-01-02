@@ -11,7 +11,7 @@ pub(crate) use ::tek_layout::{
         Engine, Size, Area,
         Output, Content, Thunk, render,
         Input, Handle, handle,
-        kexp, key_pat, key_event_pat, key_event_expr,
+        kexp, kpat,
         tui::{
             Tui,
             TuiIn, key, ctrl, shift, alt,

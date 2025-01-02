@@ -120,7 +120,7 @@ impl<T: Content<Tui> + Handle<Tui> + Sized + 'static> TuiRun<T> for Arc<RwLock<T
             if ::crossterm::event::poll(poll).is_ok() {
                 let event = ::crossterm::event::read().unwrap();
                 match event {
-                    key_pat!(Ctrl-KeyCode::Char('c')) => {
+                    kpat!(Ctrl-KeyCode::Char('c')) => {
                         exited.store(true, Relaxed);
                     },
                     _ => {

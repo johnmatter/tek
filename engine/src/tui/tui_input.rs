@@ -61,20 +61,11 @@ pub const fn shift (event: Event) -> Event {
     event
 }
 
-#[macro_export] macro_rules! key_pat {
-    (Ctrl-Alt-$code:pat) => { key_event_pat!($code, KeyModifiers::CONTROL | KeyModifiers::ALT) };
-    (Ctrl-$code:pat)     => { key_event_pat!($code, KeyModifiers::CONTROL) };
-    (Alt-$code:pat)      => { key_event_pat!($code, KeyModifiers::ALT) };
-    (Shift-$code:pat)    => { key_event_pat!($code, KeyModifiers::SHIFT) };
-    ($code:pat)          => { crossterm::event::Event::Key(KeyEvent {
-        code:      $code,
-        modifiers: KeyModifiers::NONE,
-        kind:      KeyEventKind::Press,
-        state:     KeyEventState::NONE
-    }) };
-}
-
-#[macro_export] macro_rules! key_event_pat {
+#[macro_export] macro_rules! kpat {
+    (Ctrl-Alt-$code:pat) => { kpat!($code, KeyModifiers::CONTROL | KeyModifiers::ALT) };
+    (Ctrl-$code:pat)     => { kpat!($code, KeyModifiers::CONTROL) };
+    (Alt-$code:pat)      => { kpat!($code, KeyModifiers::ALT) };
+    (Shift-$code:pat)    => { kpat!($code, KeyModifiers::SHIFT) };
     ($code:pat) => {
         crossterm::event::Event::Key(KeyEvent {
             code:      $code,
@@ -100,14 +91,6 @@ pub const fn shift (event: Event) -> Event {
     (Shift-$code:ident)    => { key_event_expr!($code, KeyModifiers::SHIFT) };
     ($code:ident)          => { key_event_expr!($code) };
     ($code:expr)           => { key_event_expr!($code) };
-}
-
-#[macro_export] macro_rules! key_expr {
-    (Ctrl-Alt-$code:ident) => { key_event_expr!($code, KeyModifiers::CONTROL | KeyModifiers::ALT) };
-    (Ctrl-$code:ident)     => { key_event_expr!($code, KeyModifiers::CONTROL) };
-    (Alt-$code:ident)      => { key_event_expr!($code, KeyModifiers::ALT) };
-    (Shift-$code:ident)    => { key_event_expr!($code, KeyModifiers::SHIFT) };
-    ($code:ident)          => { key_event_expr!($code) };
 }
 
 #[macro_export] macro_rules! key_event_expr {

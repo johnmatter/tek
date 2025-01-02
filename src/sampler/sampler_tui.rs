@@ -31,19 +31,6 @@ impl SamplerTui {
     }
 }
 
-//from_jack!(|jack|SamplerTui{
-    //Self {
-        //cursor:  (0, 0),
-        //editing: None,
-        //mode:    None,
-        //size:    Measure::new(),
-        //note_lo: 36.into(),
-        //note_pt: 36.into(),
-        //color:   ItemPalette::from(Color::Rgb(64, 128, 32)),
-        //state:   Sampler::new(jack, &"sampler", &[], &[&[], &[]], &[&[], &[]])?,
-    //}
-//});
-
 render!(Tui: (self: SamplerTui) => {
     let keys_width  = 5;
     let keys        = move||"";//SamplerKeys(self);
@@ -102,65 +89,3 @@ pub enum SamplerMode {
     // Load sample from path
     Import(usize, FileBrowser),
 }
-
-handle!(<Tui>|self: SamplerTui, input|SamplerTuiCommand::execute_with_state(self, input.event()));
-
-pub enum SamplerTuiCommand {
-    Import(FileBrowserCommand),
-    SelectNote(usize),
-    SelectField(usize),
-    Sample(SamplerCommand),
-}
-
-input_to_command!(SamplerTuiCommand: |state: SamplerTui, input: Event| match state.mode {
-    Some(SamplerMode::Import(..)) => Self::Import(
-        FileBrowserCommand::input_to_command(state, input)?
-    ),
-    _ => match input {
-        // load sample
-        key_pat!(Shift-Char('L')) => {
-            Self::Import(FileBrowserCommand::Begin)
-        },
-        key_pat!(KeyCode::Up) => {
-            Self::SelectNote(state.note_point().overflowing_add(1).0.min(127))
-        },
-        key_pat!(KeyCode::Down) => {
-            Self::SelectNote(state.note_point().overflowing_sub(1).0.min(127))
-        },
-        _ => return None
-    }
-        //key_pat!(KeyCode::Char('p')) => if let Some(sample) = self.sample() {
-            //voices.write().unwrap().push(Sample::play(sample, 0, &100.into()));
-        //},
-        //key_pat!(KeyCode::Char('a')) => {
-            //let sample = Arc::new(RwLock::new(Sample::new("", 0, 0, vec![])));
-            //self.mode = None;//Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
-            //unmapped.push(sample);
-        //},
-        //key_pat!(KeyCode::Char('r')) => if let Some(sample) = self.sample() {
-            //self.mode = None;//Some(Exit::boxed(AddSampleModal::new(&sample, &voices)?));
-        //},
-        //key_pat!(KeyCode::Enter) => if let Some(sample) = self.sample() {
-            //self.editing = Some(sample.clone());
-        //},
-        //_ => {
-            //return Ok(None)
-        //}
-    //}
-});
-
-command!(|self: SamplerTuiCommand, state: SamplerTui|match self {
-    Self::Import(FileBrowserCommand::Begin) => {
-        let voices = &state.state.voices;
-        let sample = Arc::new(RwLock::new(Sample::new("", 0, 0, vec![])));
-        state.mode = Some(SamplerMode::Import(0, FileBrowser::new(None)?));
-        None
-    },
-    Self::SelectNote(index) => {
-        let old = state.note_point();
-        state.set_note_point(index);
-        Some(Self::SelectNote(old))
-    },
-    Self::Sample(cmd) => cmd.execute(&mut state.state)?.map(Self::Sample),
-    _ => todo!()
-});

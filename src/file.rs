@@ -119,30 +119,30 @@ input_to_command!(FileBrowserCommand: |state: PoolModel, input: Event|{
     use KeyCode::{Up, Down, Left, Right, Enter, Esc, Backspace, Char};
     if let Some(PoolMode::Import(_index, browser)) = &state.mode {
         match input {
-            key_pat!(Up)        => Select(browser.index.overflowing_sub(1).0
+            kpat!(Up)        => Select(browser.index.overflowing_sub(1).0
                                     .min(browser.len().saturating_sub(1))),
-            key_pat!(Down)      => Select(browser.index.saturating_add(1)
+            kpat!(Down)      => Select(browser.index.saturating_add(1)
                                     % browser.len()),
-            key_pat!(Right)     => Chdir(browser.cwd.clone()),
-            key_pat!(Left)      => Chdir(browser.cwd.clone()),
-            key_pat!(Enter)     => Confirm,
-            key_pat!(Char(_))   => { todo!() },
-            key_pat!(Backspace) => { todo!() },
-            key_pat!(Esc)       => Cancel,
+            kpat!(Right)     => Chdir(browser.cwd.clone()),
+            kpat!(Left)      => Chdir(browser.cwd.clone()),
+            kpat!(Enter)     => Confirm,
+            kpat!(Char(_))   => { todo!() },
+            kpat!(Backspace) => { todo!() },
+            kpat!(Esc)       => Cancel,
             _ => return None
         }
     } else if let Some(PoolMode::Export(_index, browser)) = &state.mode {
         match input {
-            key_pat!(Up)        => Select(browser.index.overflowing_sub(1).0
+            kpat!(Up)        => Select(browser.index.overflowing_sub(1).0
                                     .min(browser.len())),
-            key_pat!(Down)      => Select(browser.index.saturating_add(1)
+            kpat!(Down)      => Select(browser.index.saturating_add(1)
                                     % browser.len()),
-            key_pat!(Right)     => Chdir(browser.cwd.clone()),
-            key_pat!(Left)      => Chdir(browser.cwd.clone()),
-            key_pat!(Enter)     => Confirm,
-            key_pat!(Char(_))   => { todo!() },
-            key_pat!(Backspace) => { todo!() },
-            key_pat!(Esc)       => Cancel,
+            kpat!(Right)     => Chdir(browser.cwd.clone()),
+            kpat!(Left)      => Chdir(browser.cwd.clone()),
+            kpat!(Enter)     => Confirm,
+            kpat!(Char(_))   => { todo!() },
+            kpat!(Backspace) => { todo!() },
+            kpat!(Esc)       => Cancel,
             _ => return None
         }
     } else {

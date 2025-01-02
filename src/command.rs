@@ -9,9 +9,7 @@ use crate::*;
             fallback: None,
             bindings: &[ $(($key, &|$state|Some($handler)),)* ]
         };
-        input_to_command!($Command: |state: $State, input: $Input|{
-            $KEYS.handle(state, input)?
-        });
+        input_to_command!($Command: |state: $State, input: $Input|$KEYS.handle(state, input)?);
     };
     (
         $KEYS:ident = |$state:ident: $State:ty, $input:ident: $Input:ty| $Command:ty
@@ -22,9 +20,7 @@ use crate::*;
             fallback: Some(&|$state, $input|Some($default)),
             bindings: &[ $(($key, &|$state|Some($handler)),)* ]
         };
-        input_to_command!($Command: |state: $State, input: $Input|{
-            $KEYS.handle(state, input)?
-        });
+        input_to_command!($Command: |state: $State, input: $Input|$KEYS.handle(state, input)?);
     };
 }
 

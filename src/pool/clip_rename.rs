@@ -39,18 +39,18 @@ impl InputToCommand<Event, PoolModel> for PhraseRenameCommand {
         use KeyCode::{Char, Backspace, Enter, Esc};
         if let Some(PoolMode::Rename(_, ref old_name)) = state.phrases_mode() {
             Some(match input {
-                key_pat!(Char(c)) => {
+                kpat!(Char(c)) => {
                     let mut new_name = old_name.clone();
                     new_name.push(*c);
                     Self::Set(new_name)
                 },
-                key_pat!(Backspace) => {
+                kpat!(Backspace) => {
                     let mut new_name = old_name.clone();
                     new_name.pop();
                     Self::Set(new_name)
                 },
-                key_pat!(Enter) => Self::Confirm,
-                key_pat!(Esc) => Self::Cancel,
+                kpat!(Enter) => Self::Confirm,
+                kpat!(Esc) => Self::Cancel,
                 _ => return None
             })
         } else {

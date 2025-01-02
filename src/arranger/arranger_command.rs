@@ -69,78 +69,78 @@ keymap!(KEYS_ARRANGER = |state: ArrangerTui, input: Event| ArrangerCommand {
     let s_len = state.scenes.len();
     match state.selected() {
         Selected::Clip(t, s) => match input {
-            key_pat!(Char('g')) => Some(Cmd::Phrases(PoolCommand::Select(0))),
-            key_pat!(Char('q')) => Some(Cmd::Clip(Clip::Enqueue(t, s))),
-            key_pat!(Char(',')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
-            key_pat!(Char('.')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
-            key_pat!(Char('<')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
-            key_pat!(Char('>')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
-            key_pat!(Char('p')) => Some(Cmd::Clip(Clip::Put(t, s, Some(state.pool.phrase().clone())))),
-            key_pat!(Char('l')) => Some(Cmd::Clip(ArrangerClipCommand::SetLoop(t, s, false))),
-            key_pat!(Delete)    => Some(Cmd::Clip(Clip::Put(t, s, None))),
+            kpat!(Char('g')) => Some(Cmd::Phrases(PoolCommand::Select(0))),
+            kpat!(Char('q')) => Some(Cmd::Clip(Clip::Enqueue(t, s))),
+            kpat!(Char(',')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
+            kpat!(Char('.')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
+            kpat!(Char('<')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
+            kpat!(Char('>')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
+            kpat!(Char('p')) => Some(Cmd::Clip(Clip::Put(t, s, Some(state.pool.phrase().clone())))),
+            kpat!(Char('l')) => Some(Cmd::Clip(ArrangerClipCommand::SetLoop(t, s, false))),
+            kpat!(Delete)    => Some(Cmd::Clip(Clip::Put(t, s, None))),
 
-            key_pat!(Up) => Some(Cmd::Select(
+            kpat!(Up) => Some(Cmd::Select(
                 if s > 0 { Selected::Clip(t, s - 1) } else { Selected::Track(t) })),
-            key_pat!(Down) => Some(Cmd::Select(
+            kpat!(Down) => Some(Cmd::Select(
                 Selected::Clip(t, (s + 1).min(s_len.saturating_sub(1))))),
-            key_pat!(Left) => Some(Cmd::Select(
+            kpat!(Left) => Some(Cmd::Select(
                 if t > 0 { Selected::Clip(t - 1, s) } else { Selected::Scene(s) })),
-            key_pat!(Right) => Some(Cmd::Select(
+            kpat!(Right) => Some(Cmd::Select(
                 Selected::Clip((t + 1).min(t_len.saturating_sub(1)), s))),
 
             _ => None
         },
         Selected::Scene(s)   => match input {
-            key_pat!(Char(',')) => Some(Cmd::Scene(Scene::Swap(s, s - 1))),
-            key_pat!(Char('.')) => Some(Cmd::Scene(Scene::Swap(s, s + 1))),
-            key_pat!(Char('<')) => Some(Cmd::Scene(Scene::Swap(s, s - 1))),
-            key_pat!(Char('>')) => Some(Cmd::Scene(Scene::Swap(s, s + 1))),
-            key_pat!(Char('q')) => Some(Cmd::Scene(Scene::Enqueue(s))),
-            key_pat!(Delete)    => Some(Cmd::Scene(Scene::Delete(s))),
-            key_pat!(Char('c')) => Some(Cmd::Scene(Scene::SetColor(s, ItemPalette::random()))),
+            kpat!(Char(',')) => Some(Cmd::Scene(Scene::Swap(s, s - 1))),
+            kpat!(Char('.')) => Some(Cmd::Scene(Scene::Swap(s, s + 1))),
+            kpat!(Char('<')) => Some(Cmd::Scene(Scene::Swap(s, s - 1))),
+            kpat!(Char('>')) => Some(Cmd::Scene(Scene::Swap(s, s + 1))),
+            kpat!(Char('q')) => Some(Cmd::Scene(Scene::Enqueue(s))),
+            kpat!(Delete)    => Some(Cmd::Scene(Scene::Delete(s))),
+            kpat!(Char('c')) => Some(Cmd::Scene(Scene::SetColor(s, ItemPalette::random()))),
 
-            key_pat!(Up) => Some(
+            kpat!(Up) => Some(
                 Cmd::Select(if s > 0 { Selected::Scene(s - 1) } else { Selected::Mix })),
-            key_pat!(Down) => Some(
+            kpat!(Down) => Some(
                 Cmd::Select(Selected::Scene((s + 1).min(s_len.saturating_sub(1))))),
-            key_pat!(Left) =>
+            kpat!(Left) =>
                 return None,
-            key_pat!(Right) => Some(
+            kpat!(Right) => Some(
                 Cmd::Select(Selected::Clip(0, s))),
 
             _ => None
         },
         Selected::Track(t)   => match input {
-            key_pat!(Char(',')) => Some(Cmd::Track(Track::Swap(t, t - 1))),
-            key_pat!(Char('.')) => Some(Cmd::Track(Track::Swap(t, t + 1))),
-            key_pat!(Char('<')) => Some(Cmd::Track(Track::Swap(t, t - 1))),
-            key_pat!(Char('>')) => Some(Cmd::Track(Track::Swap(t, t + 1))),
-            key_pat!(Delete)    => Some(Cmd::Track(Track::Delete(t))),
-            key_pat!(Char('c')) => Some(Cmd::Track(Track::SetColor(t, ItemPalette::random()))),
+            kpat!(Char(',')) => Some(Cmd::Track(Track::Swap(t, t - 1))),
+            kpat!(Char('.')) => Some(Cmd::Track(Track::Swap(t, t + 1))),
+            kpat!(Char('<')) => Some(Cmd::Track(Track::Swap(t, t - 1))),
+            kpat!(Char('>')) => Some(Cmd::Track(Track::Swap(t, t + 1))),
+            kpat!(Delete)    => Some(Cmd::Track(Track::Delete(t))),
+            kpat!(Char('c')) => Some(Cmd::Track(Track::SetColor(t, ItemPalette::random()))),
 
-            key_pat!(Up) =>
+            kpat!(Up) =>
                 return None,
-            key_pat!(Down) => Some(
+            kpat!(Down) => Some(
                 Cmd::Select(Selected::Clip(t, 0))),
-            key_pat!(Left) => Some(
+            kpat!(Left) => Some(
                 Cmd::Select(if t > 0 { Selected::Track(t - 1) } else { Selected::Mix })),
-            key_pat!(Right) => Some(
+            kpat!(Right) => Some(
                 Cmd::Select(Selected::Track((t + 1).min(t_len.saturating_sub(1))))),
 
             _ => None
         },
         Selected::Mix        => match input {
-            key_pat!(Delete)    => Some(Cmd::Clear),
-            key_pat!(Char('0')) => Some(Cmd::StopAll),
-            key_pat!(Char('c')) => Some(Cmd::Color(ItemPalette::random())),
+            kpat!(Delete)    => Some(Cmd::Clear),
+            kpat!(Char('0')) => Some(Cmd::StopAll),
+            kpat!(Char('c')) => Some(Cmd::Color(ItemPalette::random())),
 
-            key_pat!(Up) =>
+            kpat!(Up) =>
                 return None,
-            key_pat!(Down) => Some(
+            kpat!(Down) => Some(
                 Cmd::Select(Selected::Scene(0))),
-            key_pat!(Left) =>
+            kpat!(Left) =>
                 return None,
-            key_pat!(Right) => Some(
+            kpat!(Right) => Some(
                 Cmd::Select(Selected::Track(0))),
 
             _ => None

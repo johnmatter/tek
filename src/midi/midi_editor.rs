@@ -181,8 +181,8 @@ keymap!(KEYS_MIDI_EDITOR = |s: MidiEditor, _input: Event| MidiEditCommand {
     key(Char('.'))        => SetNoteLength(Note::next(s.note_len())),
     key(Char('<'))        => SetNoteLength(Note::prev(s.note_len())),
     key(Char('>'))        => SetNoteLength(Note::next(s.note_len())),
-    //// TODO: key_pat!(Char('/')) => // toggle 3plet
-    //// TODO: key_pat!(Char('?')) => // toggle dotted
+    //// TODO: kpat!(Char('/')) => // toggle 3plet
+    //// TODO: kpat!(Char('?')) => // toggle dotted
 });
 
 impl MidiEditor {

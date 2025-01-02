@@ -130,12 +130,12 @@ command!(|self:PhraseLengthCommand,state:PoolModel|{
 input_to_command!(PhraseLengthCommand: |state: PoolModel, input: Event|{
     if let Some(PoolMode::Length(_, length, _)) = state.phrases_mode() {
         match input {
-            key_pat!(Up)    => Self::Inc,
-            key_pat!(Down)  => Self::Dec,
-            key_pat!(Right) => Self::Next,
-            key_pat!(Left)  => Self::Prev,
-            key_pat!(Enter) => Self::Set(*length),
-            key_pat!(Esc)   => Self::Cancel,
+            kpat!(Up)    => Self::Inc,
+            kpat!(Down)  => Self::Dec,
+            kpat!(Right) => Self::Next,
+            kpat!(Left)  => Self::Prev,
+            kpat!(Enter) => Self::Set(*length),
+            kpat!(Esc)   => Self::Cancel,
             _ => return None
         }
     } else {
