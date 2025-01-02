@@ -57,14 +57,14 @@ input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|match input.e
     key_pat!(Shift-Char(' ')) =>
         Self::Clock(if state.clock().is_stopped() { Play(Some(0)) } else { Pause(Some(0)) }),
     key_pat!(Char('e')) =>
-        Self::Editor(MidiEditCommand::Show(Some(state.phrases.phrase().clone()))),
+        Self::Editor(MidiEditCommand::Show(Some(state.pool.phrase().clone()))),
     key_pat!(Ctrl-Left) =>
         Self::Scene(ArrangerSceneCommand::Add),
     key_pat!(Ctrl-Char('t')) =>
         Self::Track(ArrangerTrackCommand::Add),
     // Tab: Toggle visibility of phrase pool column
     key_pat!(Tab) =>
-        Self::Phrases(PoolCommand::Show(!state.phrases.visible)),
+        Self::Phrases(PoolCommand::Show(!state.pool.visible)),
     _ => {
         use ArrangerCommand      as Cmd;
         use ArrangerSelection    as Selected;
@@ -81,7 +81,7 @@ input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|match input.e
                 key_pat!(Char('.')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
                 key_pat!(Char('<')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
                 key_pat!(Char('>')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
-                key_pat!(Char('p')) => Some(Cmd::Clip(Clip::Put(t, s, Some(state.phrases.phrase().clone())))),
+                key_pat!(Char('p')) => Some(Cmd::Clip(Clip::Put(t, s, Some(state.pool.phrase().clone())))),
                 key_pat!(Char('l')) => Some(Cmd::Clip(ArrangerClipCommand::SetLoop(t, s, false))),
                 key_pat!(Delete)    => Some(Cmd::Clip(Clip::Put(t, s, None))),
 
@@ -154,106 +154,19 @@ input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|match input.e
         }
     }.or_else(||if let Some(command) = MidiEditCommand::input_to_command(&state.editor, input) {
         Some(Self::Editor(command))
-    } else if let Some(command) = PoolCommand::input_to_command(&state.phrases, input) {
+    } else if let Some(command) = PoolCommand::input_to_command(&state.pool, input) {
         Some(Self::Phrases(command))
     } else {
         None
     })?
 });
-fn to_arrangement_command (state: &ArrangerTui, input: &TuiIn) -> Option<ArrangerCommand> {
-    use ArrangerCommand      as Cmd;
-    use ArrangerSelection    as Selected;
-    use ArrangerSceneCommand as Scene;
-    use ArrangerTrackCommand as Track;
-    use ArrangerClipCommand  as Clip;
-    let t_len = state.tracks.len();
-    let s_len = state.scenes.len();
-    match state.selected() {
-        Selected::Clip(t, s) => match input.event() {
-            key_pat!(Char('g')) => Some(Cmd::Phrases(PoolCommand::Select(0))),
-            key_pat!(Char('q')) => Some(Cmd::Clip(Clip::Enqueue(t, s))),
-            key_pat!(Char(',')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
-            key_pat!(Char('.')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
-            key_pat!(Char('<')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
-            key_pat!(Char('>')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
-            key_pat!(Char('p')) => Some(Cmd::Clip(Clip::Put(t, s, Some(state.phrases.phrase().clone())))),
-            key_pat!(Char('l')) => Some(Cmd::Clip(ArrangerClipCommand::SetLoop(t, s, false))),
-            key_pat!(Delete)    => Some(Cmd::Clip(Clip::Put(t, s, None))),
 
-            key_pat!(Up) => Some(Cmd::Select(
-                if s > 0 { Selected::Clip(t, s - 1) } else { Selected::Track(t) })),
-            key_pat!(Down) => Some(Cmd::Select(
-                Selected::Clip(t, (s + 1).min(s_len.saturating_sub(1))))),
-            key_pat!(Left) => Some(Cmd::Select(
-                if t > 0 { Selected::Clip(t - 1, s) } else { Selected::Scene(s) })),
-            key_pat!(Right) => Some(Cmd::Select(
-                Selected::Clip((t + 1).min(t_len.saturating_sub(1)), s))),
-
-            _ => None
-        },
-        Selected::Scene(s)   => match input.event() {
-            key_pat!(Char(',')) => Some(Cmd::Scene(Scene::Swap(s, s - 1))),
-            key_pat!(Char('.')) => Some(Cmd::Scene(Scene::Swap(s, s + 1))),
-            key_pat!(Char('<')) => Some(Cmd::Scene(Scene::Swap(s, s - 1))),
-            key_pat!(Char('>')) => Some(Cmd::Scene(Scene::Swap(s, s + 1))),
-            key_pat!(Char('q')) => Some(Cmd::Scene(Scene::Enqueue(s))),
-            key_pat!(Delete)    => Some(Cmd::Scene(Scene::Delete(s))),
-            key_pat!(Char('c')) => Some(Cmd::Scene(Scene::SetColor(s, ItemPalette::random()))),
-
-            key_pat!(Up) => Some(
-                Cmd::Select(if s > 0 { Selected::Scene(s - 1) } else { Selected::Mix })),
-            key_pat!(Down) => Some(
-                Cmd::Select(Selected::Scene((s + 1).min(s_len.saturating_sub(1))))),
-            key_pat!(Left) =>
-                None,
-            key_pat!(Right) => Some(
-                Cmd::Select(Selected::Clip(0, s))),
-
-            _ => None
-        },
-        Selected::Track(t)   => match input.event() {
-            key_pat!(Char(',')) => Some(Cmd::Track(Track::Swap(t, t - 1))),
-            key_pat!(Char('.')) => Some(Cmd::Track(Track::Swap(t, t + 1))),
-            key_pat!(Char('<')) => Some(Cmd::Track(Track::Swap(t, t - 1))),
-            key_pat!(Char('>')) => Some(Cmd::Track(Track::Swap(t, t + 1))),
-            key_pat!(Delete)    => Some(Cmd::Track(Track::Delete(t))),
-            key_pat!(Char('c')) => Some(Cmd::Track(Track::SetColor(t, ItemPalette::random()))),
-
-            key_pat!(Up) =>
-                None,
-            key_pat!(Down) => Some(
-                Cmd::Select(Selected::Clip(t, 0))),
-            key_pat!(Left) => Some(
-                Cmd::Select(if t > 0 { Selected::Track(t - 1) } else { Selected::Mix })),
-            key_pat!(Right) => Some(
-                Cmd::Select(Selected::Track((t + 1).min(t_len.saturating_sub(1))))),
-
-            _ => None
-        },
-        Selected::Mix        => match input.event() {
-            key_pat!(Delete)    => Some(Cmd::Clear),
-            key_pat!(Char('0')) => Some(Cmd::StopAll),
-            key_pat!(Char('c')) => Some(Cmd::Color(ItemPalette::random())),
-
-            key_pat!(Up) =>
-                None,
-            key_pat!(Down) => Some(
-                Cmd::Select(Selected::Scene(0))),
-            key_pat!(Left) =>
-                None,
-            key_pat!(Right) => Some(
-                Cmd::Select(Selected::Track(0))),
-
-            _ => None
-        },
-    }
-}
 command!(|self: ArrangerCommand, state: ArrangerTui|match self {
-    Self::Scene(cmd)  => cmd.execute(state)?.map(Self::Scene),
-    Self::Track(cmd)  => cmd.execute(state)?.map(Self::Track),
-    Self::Clip(cmd)   => cmd.execute(state)?.map(Self::Clip),
-    Self::Editor(cmd) => cmd.execute(&mut state.editor)?.map(Self::Editor),
-    Self::Clock(cmd)  => cmd.execute(state)?.map(Self::Clock),
+    Self::Clock(cmd)  => cmd.delegate(state, Self::Clock)?,
+    Self::Clip(cmd)   => cmd.delegate(state, Self::Clip)?,
+    Self::Scene(cmd)  => cmd.delegate(state, Self::Scene)?,
+    Self::Track(cmd)  => cmd.delegate(state, Self::Track)?,
+    Self::Editor(cmd) => cmd.delegate(&mut state.editor, Self::Editor)?,
     Self::Zoom(_)     => { todo!(); },
     Self::Select(selected) => {
         *state.selected_mut() = selected;
@@ -265,23 +178,20 @@ command!(|self: ArrangerCommand, state: ArrangerTui|match self {
         Some(Self::Color(old))
     },
     Self::Phrases(cmd) => {
-        let mut default = |cmd: PoolCommand|{
-            cmd.execute(&mut state.phrases).map(|x|x.map(Self::Phrases))
-        };
         match cmd {
             // autoselect: automatically load selected phrase in editor
             PoolCommand::Select(_) => {
-                let undo = default(cmd)?;
-                state.editor.set_phrase(Some(state.phrases.phrase()));
+                let undo = cmd.delegate(&mut state.pool, Self::Phrases)?;
+                state.editor.set_phrase(Some(state.pool.phrase()));
                 undo
             },
             // reload phrase in editor to update color
             PoolCommand::Phrase(PhrasePoolCommand::SetColor(index, _)) => {
-                let undo = default(cmd)?;
-                state.editor.set_phrase(Some(state.phrases.phrase()));
+                let undo = cmd.delegate(&mut state.pool, Self::Phrases)?;
+                state.editor.set_phrase(Some(state.pool.phrase()));
                 undo
             },
-            _ => default(cmd)?
+            _ => cmd.delegate(&mut state.pool, Self::Phrases)?
         }
     },
     Self::History(_) => { todo!() },
