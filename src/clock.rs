@@ -1,5 +1,6 @@
 use crate::*;
 
+pub mod clock_tui;    pub use self::clock_tui::*;
 pub mod microsecond;  pub(crate) use self::microsecond::*;
 pub mod moment;       pub(crate) use self::moment::*;
 pub mod perf;         pub(crate) use self::perf::*;
@@ -10,13 +11,13 @@ pub mod timebase;     pub(crate) use self::timebase::*;
 pub mod unit;         pub(crate) use self::unit::*;
 
 pub trait HasClock: Send + Sync {
-    fn clock (&self) -> &ClockModel;
+    fn clock (&self) -> &Clock;
 }
 
 #[macro_export] macro_rules! has_clock {
     (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
         impl $(<$($L),*$($T $(: $U)?),*>)? HasClock for $Struct $(<$($L),*$($T),*>)? {
-            fn clock (&$self) -> &ClockModel { $cb }
+            fn clock (&$self) -> &Clock { $cb }
         }
     }
 }
@@ -61,7 +62,7 @@ impl<T: HasClock> Command<T> for ClockCommand {
 }
 
 #[derive(Clone)]
-pub struct ClockModel {
+pub struct Clock {
     /// JACK transport handle.
     pub transport: Arc<Transport>,
     /// Global temporal resolution (shared by [Moment] fields)
@@ -82,7 +83,7 @@ pub struct ClockModel {
     pub chunk:     Arc<AtomicUsize>,
 }
 
-from!(|jack: &Arc<RwLock<JackConnection>>| ClockModel = {
+from!(|jack: &Arc<RwLock<JackConnection>>| Clock = {
     let jack      = jack.read().unwrap();
     let chunk     = jack.client().buffer_size();
     let transport = jack.client().transport();
@@ -100,9 +101,9 @@ from!(|jack: &Arc<RwLock<JackConnection>>| ClockModel = {
     }
 });
 
-impl std::fmt::Debug for ClockModel {
+impl std::fmt::Debug for Clock {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
-        f.debug_struct("ClockModel")
+        f.debug_struct("Clock")
             .field("timebase", &self.timebase)
             .field("chunk",    &self.chunk)
             .field("quant",    &self.quant)
@@ -114,7 +115,7 @@ impl std::fmt::Debug for ClockModel {
     }
 }
 
-impl ClockModel {
+impl Clock {
     pub fn timebase (&self) -> &Arc<Timebase> {
         &self.timebase
     }

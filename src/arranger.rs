@@ -11,7 +11,7 @@ mod arranger_h;
 /// Root view for standalone `tek_arranger`
 pub struct ArrangerTui {
     jack:         Arc<RwLock<JackConnection>>,
-    pub clock:    ClockModel,
+    pub clock:    Clock,
     pub phrases:  PoolModel,
     pub tracks:   Vec<ArrangerTrack>,
     pub scenes:   Vec<ArrangerScene>,
@@ -69,7 +69,7 @@ impl ArrangerTui {
     }
 }
 from_jack!(|jack| ArrangerTui {
-    let clock = ClockModel::from(jack);
+    let clock = Clock::from(jack);
     let phrase = Arc::new(RwLock::new(MidiClip::new(
         "New", true, 4 * clock.timebase.ppq.get() as usize,
         None, Some(ItemColor::random().into())

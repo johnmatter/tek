@@ -153,6 +153,7 @@ render!(Tui: (self: Groovebox) => {
     )
 )});
 
+// TODO move this to sampler
 struct GrooveboxSamples<'a>(&'a Groovebox);
 render!(Tui: (self: GrooveboxSamples<'a>) => {
     let note_lo = self.0.editor.note_lo().load(Relaxed);

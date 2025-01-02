@@ -46,6 +46,7 @@ pub(crate) use std::time::Duration;
 
 pub mod arranger;  pub use self::arranger::*;
 pub mod border;    pub use self::border::*;
+pub mod clock;     pub use self::clock::*;
 pub mod color;     pub use self::color::*;
 pub mod command;   pub use self::command::*;
 pub mod event;     pub use self::event::*;
@@ -64,8 +65,6 @@ pub mod sequencer; pub use self::sequencer::*;
 pub mod status;    pub use self::status::*;
 pub mod style;     pub use self::style::*;
 pub mod theme;     pub use self::theme::*;
-pub mod time;      pub use self::time::*;
-pub mod transport; pub use self::transport::*;
 
 pub use ::atomic_float;
 pub(crate) use atomic_float::*;

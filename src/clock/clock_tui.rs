@@ -6,14 +6,14 @@ use KeyCode::{Enter, Left, Right, Char};
 /// Transport clock app.
 pub struct TransportTui {
     pub jack:   Arc<RwLock<JackConnection>>,
-    pub clock:  ClockModel,
+    pub clock:  Clock,
     pub size:   Measure<Tui>,
     pub cursor: (usize, usize),
     pub color:  ItemPalette,
 }
 from_jack!(|jack|TransportTui Self {
     jack:   jack.clone(),
-    clock:  ClockModel::from(jack),
+    clock:  Clock::from(jack),
     size:   Measure::new(),
     cursor: (0, 0),
     color:  ItemPalette::random(),
@@ -23,7 +23,7 @@ audio!(|self: TransportTui, client, scope|ClockAudio(self).process(client, scope
 handle!(<Tui>|self: TransportTui, from|TransportCommand::execute_with_state(self, from));
 render!(Tui: (self: TransportTui) => TransportView(&self.clock));
 
-pub struct TransportView<'a>(pub &'a ClockModel);
+pub struct TransportView<'a>(pub &'a Clock);
 render!(Tui: (self: TransportView<'a>) => row!(
     BeatStats::new(self.0), " ",
     PlayPause(self.0.is_rolling()), " ",
@@ -48,7 +48,7 @@ impl std::fmt::Debug for TransportTui {
 
 pub struct BeatStats { bpm: String, beat: String, time: String, }
 impl BeatStats {
-    fn new (clock: &ClockModel) -> Self {
+    fn new (clock: &Clock) -> Self {
         let (beat, time) = clock.started.read().unwrap().as_ref().map(|started|{
             let current_usec = clock.global.usec.get() - started.usec.get();
             (
@@ -65,7 +65,7 @@ render!(Tui: (self: BeatStats) => col!(
 
 pub struct OutputStats { sample_rate: String, buffer_size: String, latency: String, }
 impl OutputStats {
-    fn new (clock: &ClockModel) -> Self {
+    fn new (clock: &Clock) -> Self {
         let rate  = clock.timebase.sr.get();
         let chunk = clock.chunk.load(Relaxed);
         Self {
