@@ -1,15 +1,14 @@
 use crate::*;
 use ClockCommand::{Play, Pause, SetBpm, SetQuant, SetSync};
-use TransportCommand::{Focus, Clock};
 use FocusCommand::{Next, Prev};
 use KeyCode::{Enter, Left, Right, Char};
+
 /// Transport clock app.
 pub struct TransportTui {
     pub jack:   Arc<RwLock<JackConnection>>,
     pub clock:  ClockModel,
     pub size:   Measure<Tui>,
     pub cursor: (usize, usize),
-    pub focus:  TransportFocus,
     pub color:  ItemPalette,
 }
 from_jack!(|jack|TransportTui Self {
@@ -17,16 +16,20 @@ from_jack!(|jack|TransportTui Self {
     clock:  ClockModel::from(jack),
     size:   Measure::new(),
     cursor: (0, 0),
-    focus:  TransportFocus::PlayPause,
     color:  ItemPalette::random(),
 });
 has_clock!(|self: TransportTui|&self.clock);
 audio!(|self: TransportTui, client, scope|ClockAudio(self).process(client, scope));
 handle!(<Tui>|self: TransportTui, from|TransportCommand::execute_with_state(self, from));
-render!(Tui: (self: TransportTui) => Bsp::e(
-    PlayPause(self.clock.is_rolling()),
-    TransportView::new(self, Some(self.color), true)
+render!(Tui: (self: TransportTui) => TransportView(&self.clock));
+
+pub struct TransportView<'a>(pub &'a ClockModel);
+render!(Tui: (self: TransportView<'a>) => row!(
+    BeatStats::new(self.0), " ",
+    PlayPause(self.0.is_rolling()), " ",
+    OutputStats::new(self.0),
 ));
+
 pub struct PlayPause(pub bool);
 render!(Tui: (self: PlayPause) => Tui::bg(
     if self.0{Color::Rgb(0,128,0)}else{Color::Rgb(128,64,0)},
@@ -42,127 +45,43 @@ impl std::fmt::Debug for TransportTui {
             .finish()
     }
 }
-pub struct TransportView {
-    color:          ItemPalette,
-    focused:        bool,
-    sr:             String,
-    chunk:          String,
-    latency:        String,
-    bpm:            String,
-    ppq:            String,
-    beat:           String,
-    global_sample:  String,
-    global_second:  String,
-    started:        bool,
-    current_sample: f64,
-    current_second: f64,
+
+pub struct BeatStats { bpm: String, beat: String, time: String, }
+impl BeatStats {
+    fn new (clock: &ClockModel) -> Self {
+        let (beat, time) = clock.started.read().unwrap().as_ref().map(|started|{
+            let current_usec = clock.global.usec.get() - started.usec.get();
+            (
+                clock.timebase.format_beats_1(clock.timebase.usecs_to_pulse(current_usec)),
+                format!("{:.3}s", current_usec/1000000.)
+            )
+        }).unwrap_or_else(||("-.-.--".to_string(), "-.---s".to_string()));
+        Self { bpm: format!("{:.3}", clock.timebase.bpm.get()), beat, time }
+    }
 }
-impl TransportView {
-    pub fn new (state: &impl HasClock, color: Option<ItemPalette>, focused: bool) -> Self {
-        let clock   = state.clock();
-        let rate    = clock.timebase.sr.get();
-        let chunk   = clock.chunk.load(Relaxed);
-        let latency = chunk as f64 / rate * 1000.;
-        let sr      = format!("{:.1}k", rate / 1000.0);
-        let bpm     = format!("{:.3}",  clock.timebase.bpm.get());
-        let ppq     = format!("{:.0}",  clock.timebase.ppq.get());
-        let chunk   = format!("{chunk}");
-        let latency = format!("{latency}");
-        let color   = color.unwrap_or(ItemPalette::from(TuiTheme::g(32)));
-        let (
-            global_sample, global_second, current_sample, current_second, beat
-        ) = if let Some(started) = clock.started.read().unwrap().as_ref() {
-            let current_sample = (clock.global.sample.get() - started.sample.get())/1000.;
-            let current_usec   = clock.global.usec.get() - started.usec.get();
-            let current_second = current_usec/1000000.;
-            let global_sample  = format!("{:.0}k", started.sample.get()/1000.);
-            let global_second  = format!("{:.1}s", started.usec.get()/1000.);
-            let beat = clock.timebase.format_beats_1(clock.timebase.usecs_to_pulse(current_usec));
-            (global_sample, global_second, current_sample, current_second, beat)
-        } else {
-            let global_sample  = format!("{:.0}k", clock.global.sample.get()/1000.);
-            let global_second  = format!("{:.1}s", clock.global.usec.get()/1000000.);
-            let current_sample = 0.0;
-            let current_second = 0.0;
-            let beat = format!("000.0.00");
-            (global_sample, global_second, current_sample, current_second, beat)
-        };
+render!(Tui: (self: BeatStats) => col!(
+    Bsp::e(&self.bpm, " BPM"), Bsp::e("Beat ", &self.beat), Bsp::e("Time ", &self.time),
+));
+
+pub struct OutputStats { sample_rate: String, buffer_size: String, latency: String, }
+impl OutputStats {
+    fn new (clock: &ClockModel) -> Self {
+        let rate  = clock.timebase.sr.get();
+        let chunk = clock.chunk.load(Relaxed);
         Self {
-            color, focused, sr, bpm, ppq, chunk, latency, started: false,
-            global_sample, global_second, current_sample, current_second, beat
+            sample_rate: format!("{:.1}Hz", rate),
+            buffer_size: format!("{chunk}"),
+            latency:     format!("{}", chunk as f64 / rate * 1000.),
         }
     }
 }
-render!(Tui: (self: TransportView) => {
-    let color = self.color;
-    let transport_field = move|label, value|row!(
-        Tui::fg_bg(color.lightest.rgb, color.base.rgb,    Tui::bold(true, label)),
-        Tui::fg_bg(color.base.rgb,     color.darkest.rgb, "▌"),
-        Tui::fg_bg(color.lightest.rgb, color.darkest.rgb, format!("{:>10}", value)),
-        Tui::fg_bg(color.darkest.rgb,  color.base.rgb,    "▌"),
-    );
-    Fixed::x(40, Tui::bg(Color::Red, Bsp::e(
-        Tui::bg(Color::Green, Fixed::x(18, col!(
-            transport_field(" Beat", self.beat.clone()),
-            transport_field(" Time", format!("{:.1}s", self.current_second)),
-            transport_field("  BPM", self.bpm.clone()),
-        ))),
-        Tui::bg(Color::Blue, Fixed::x(18, col!(
-            transport_field("  Rate", format!("{}", self.sr)),
-            transport_field(" Chunk", format!("{}", self.chunk)),
-            transport_field("   Lag", format!("{:.3}ms", self.latency)),
-        ))),
-    )))
-});
-impl HasFocus for TransportTui {
-    type Item = TransportFocus;
-    fn focused (&self) -> Self::Item {
-        self.focus
-    }
-    fn set_focused (&mut self, to: Self::Item) {
-        self.focus = to
-    }
-}
-/// Which item of the transport toolbar is focused
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum TransportFocus {
-    Bpm,
-    Sync,
-    PlayPause,
-    Clock,
-    Quant,
-}
-impl FocusWrap<TransportFocus> for TransportFocus {
-    fn wrap <'a, W: Content<Tui>> (self, focus: TransportFocus, content: &'a W)
-        -> impl Content<Tui> + 'a
-    {
-        let focused = focus == self;
-        let corners = focused.then_some(CORNERS);
-        //let highlight = focused.then_some(Tui::bg(Color::Rgb(60, 70, 50)));
-        lay!(corners, /*highlight,*/ content)
-    }
-}
-impl FocusWrap<TransportFocus> for Option<TransportFocus> {
-    fn wrap <'a, W: Content<Tui>> (self, focus: TransportFocus, content: &'a W)
-        -> impl Content<Tui> + 'a
-    {
-        let focused = Some(focus) == self;
-        let corners = focused.then_some(CORNERS);
-        //let highlight = focused.then_some(Background(Color::Rgb(60, 70, 50)));
-        lay!(corners, /*highlight,*/ content)
-    }
-}
-pub trait TransportControl<T>: HasClock + {
-    fn transport_focused (&self) -> Option<TransportFocus>;
-}
-impl TransportControl<TransportFocus> for TransportTui {
-    fn transport_focused (&self) -> Option<TransportFocus> {
-        Some(self.focus)
-    }
-}
+render!(Tui: (self: OutputStats) => col!(
+    Bsp::e(format!("{}", self.sample_rate), " sample rate"),
+    Bsp::e(format!("{}", self.buffer_size), " sample buffer"),
+    Bsp::e(format!("{:.3}ms", self.latency), " latency"),
+));
 #[derive(Clone, Debug, PartialEq)]
 pub enum TransportCommand {
-    Focus(FocusCommand<TransportFocus>),
     Clock(ClockCommand),
 }
 command!(|self:TransportCommand,state:TransportTui|match self {
@@ -170,60 +89,26 @@ command!(|self:TransportCommand,state:TransportTui|match self {
     Self::Clock(cmd) => cmd.execute(state)?.map(Self::Clock),
     _ => unreachable!(),
 });
-//command!(|self:TransportFocus,state:TransportTui|{
-    //if let FocusCommand::Set(to) = self { state.set_focused(to); }
-    //Ok(None)
-//});
 impl InputToCommand<Tui, TransportTui> for TransportCommand {
     fn input_to_command (state: &TransportTui, input: &TuiIn) -> Option<Self> {
-        to_transport_command(state, input)
-            .or_else(||to_focus_command(input).map(TransportCommand::Focus))
+        use TransportCommand::*;
+        Some(match input.event() {
+            key_pat!(Char(' ')) => Clock(if state.clock().is_stopped() {
+                Play(None)
+            } else {
+                Pause(None)
+            }),
+            key_pat!(Shift-Char(' ')) => Clock(if state.clock().is_stopped() {
+                Play(Some(0))
+            } else {
+                Pause(Some(0))
+            }),
+            _ => return None
+        })
     }
 }
-pub fn to_transport_command <T, U> (state: &T, input: &TuiIn) -> Option<TransportCommand>
-where
-    T: TransportControl<U>,
-    U: Into<Option<TransportFocus>>,
-{
-    Some(match input.event() {
-        key_pat!(Left)  => Focus(Prev),
-        key_pat!(Right) => Focus(Next),
-        key_pat!(Char(' ')) => Clock(if state.clock().is_stopped() {
-            Play(None)
-        } else {
-            Pause(None)
-        }),
-        key_pat!(Shift-Char(' ')) => Clock(if state.clock().is_stopped() {
-            Play(Some(0))
-        } else {
-            Pause(Some(0))
-        }),
-        _ => match state.transport_focused().unwrap() {
-            TransportFocus::Bpm   => to_bpm_command(input,   state.clock().bpm().get())?,
-            TransportFocus::Quant => to_quant_command(input, &state.clock().quant)?,
-            TransportFocus::Sync  => to_sync_command(input,  &state.clock().sync)?,
-            TransportFocus::Clock => to_seek_command(input)?,
-            TransportFocus::PlayPause => match input.event() {
-                key_pat!(Enter) => Clock(
-                    if state.clock().is_stopped() {
-                        Play(None)
-                    } else {
-                        Pause(None)
-                    }
-                ),
-                key_pat!(Shift-Enter) => Clock(
-                    if state.clock().is_stopped() {
-                        Play(Some(0))
-                    } else {
-                        Pause(Some(0))
-                    }
-                ),
-                _ => return None,
-            },
-        }
-    })
-}
 fn to_bpm_command (input: &TuiIn, bpm: f64) -> Option<TransportCommand> {
+    use TransportCommand::*;
     Some(match input.event() {
         key_pat!(Char(',')) => Clock(SetBpm(bpm - 1.0)),
         key_pat!(Char('.')) => Clock(SetBpm(bpm + 1.0)),
@@ -233,6 +118,7 @@ fn to_bpm_command (input: &TuiIn, bpm: f64) -> Option<TransportCommand> {
     })
 }
 fn to_quant_command (input: &TuiIn, quant: &Quantize) -> Option<TransportCommand> {
+    use TransportCommand::*;
     Some(match input.event() {
         key_pat!(Char(',')) => Clock(SetQuant(quant.prev())),
         key_pat!(Char('.')) => Clock(SetQuant(quant.next())),
@@ -242,6 +128,7 @@ fn to_quant_command (input: &TuiIn, quant: &Quantize) -> Option<TransportCommand
     })
 }
 fn to_sync_command (input: &TuiIn, sync: &LaunchSync) -> Option<TransportCommand> {
+    use TransportCommand::*;
     Some(match input.event() {
         key_pat!(Char(',')) => Clock(SetSync(sync.prev())),
         key_pat!(Char('.')) => Clock(SetSync(sync.next())),
@@ -251,6 +138,7 @@ fn to_sync_command (input: &TuiIn, sync: &LaunchSync) -> Option<TransportCommand
     })
 }
 fn to_seek_command (input: &TuiIn) -> Option<TransportCommand> {
+    use TransportCommand::*;
     Some(match input.event() {
         key_pat!(Char(',')) => todo!("transport seek bar"),
         key_pat!(Char('.')) => todo!("transport seek bar"),
@@ -259,102 +147,3 @@ fn to_seek_command (input: &TuiIn) -> Option<TransportCommand> {
         _ => return None,
     })
 }
-
-///////////////////////////////////////////////////////////////////////////////////////////////////
-
-//struct Field(&'static str, String);
-
-//render!(|self: Field|{
-    //Tui::to_east("│", Tui::to_east(
-        //Tui::bold(true, self.0),
-        //Tui::bg(Color::Rgb(0, 0, 0), self.1.as_str()),
-    //))
-//});
-
-//pub struct TransportView {
-    //pub(crate) state:    Option<TransportState>,
-    //pub(crate) selected: Option<TransportFocus>,
-    //pub(crate) focused:  bool,
-    //pub(crate) bpm:      f64,
-    //pub(crate) sync:     f64,
-    //pub(crate) quant:    f64,
-    //pub(crate) beat:     String,
-    //pub(crate) msu:      String,
-//}
-            ////)?;
-        ////match *state {
-            ////Some(TransportState::Rolling)  => {
-                ////add(&row!(
-                    ////"│",
-                    ////TuiStyle::fg("▶ PLAYING", Color::Rgb(0, 255, 0)),
-                    ////format!("│0 (0)"),
-                    ////format!("│00m00s000u"),
-                    ////format!("│00B 0b 00/00")
-                ////))?;
-                ////add(&row!("│Now      ", row!(
-                    ////format!("│0 (0)"),      //sample(chunk)
-                    ////format!("│00m00s000u"), //msu
-                    ////format!("│00B 0b 00/00"), //bbt
-                ////)))?;
-            ////},
-            ////_ => {
-                ////add(&row!("│", TuiStyle::fg("⏹ STOPPED", Color::Rgb(255, 128, 0))))?;
-                ////add(&"")?;
-            ////}
-        ////}
-        ////Ok(())
-    ////}).fill_x().bg(Color::Rgb(40, 50, 30))
-////});
-
-//impl<'a, T: HasClock> From<&'a T> for TransportView where Option<TransportFocus>: From<&'a T> {
-    //fn from (state: &'a T) -> Self {
-        //let selected = state.into();
-        //Self {
-            //selected,
-            //focused: selected.is_some(),
-            //state:   Some(state.clock().transport.query_state().unwrap()),
-            //bpm:     state.clock().bpm().get(),
-            //sync:    state.clock().sync.get(),
-            //quant:   state.clock().quant.get(),
-            //beat:    state.clock().playhead.format_beat(),
-            //msu:     state.clock().playhead.usec.format_msu(),
-        //}
-    //}
-//}
-
-        //row!(
-            ////selected.wrap(TransportFocus::PlayPause, &play_pause.fixed_xy(10, 3)),
-            //row!(
-                //col!(
-                    //Field("SR  ", format!("192000")),
-                    //Field("BUF ", format!("1024")),
-                    //Field("LEN ", format!("21300")),
-                    //Field("CPU ", format!("00.0%"))
-                //),
-                //col!(
-                    //Field("PUL ", format!("000000000")),
-                    //Field("PPQ ", format!("96")),
-                    //Field("BBT ", format!("00B0b00p"))
-                //),
-                //col!(
-                    //Field("SEC ", format!("000000.000")),
-                    //Field("BPM ", format!("000.000")),
-                    //Field("MSU ", format!("00m00s00u"))
-                //),
-            //),
-            //selected.wrap(TransportFocus::Bpm, &Margin::X(1u16, {
-                //row! {
-                    //"BPM ",
-                    //format!("{}.{:03}", *bpm as usize, (bpm * 1000.0) % 1000.0)
-                //}
-            //})),
-            //selected.wrap(TransportFocus::Sync, &Margin::X(1u16, row! {
-                //"SYNC ", pulses_to_name(*sync as usize)
-            //})),
-            //selected.wrap(TransportFocus::Quant, &Margin::X(1u16, row! {
-                //"QUANT ", pulses_to_name(*quant as usize)
-            //})),
-            //selected.wrap(TransportFocus::Clock, &{
-                //row!("B" , beat.as_str(), " T", msu.as_str()).margin_x(1)
-            //}).align_e().fill_x(),
-        //).fill_x().bg(Color::Rgb(40, 50, 30))

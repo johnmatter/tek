@@ -56,10 +56,7 @@ render!(Tui: (self: SequencerTui) => {
         p.as_ref().map(|p|p.read().unwrap().color)
     ).flatten().clone();
 
-    let toolbar = Tui::when(self.transport, row!(
-        PlayPause(self.clock.is_rolling()),
-        TransportView::new(self, color, true),
-    ));
+    let toolbar = Tui::when(self.transport, TransportView(&self.clock));
 
     let play_queue = Tui::when(self.selectors, row!(
         PhraseSelector::play_phrase(&self.player),
