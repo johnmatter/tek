@@ -62,7 +62,7 @@ impl<'a> TransportView<'a> {
     }
 }
 render!(Tui: (self: TransportView<'a>) => Outer(
-    Style::default().fg(TuiTheme::g(255)).bg(TuiTheme::g(0))
+    Style::default().fg(TuiTheme::g(255))
 ).enclose(row!(
     OutputStats::new(self.compact, self.clock),
     " ",
