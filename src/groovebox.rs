@@ -102,7 +102,7 @@ render!(Tui: (self: Groovebox) => {
     let w         = self.size.w();
     let phrase_w  = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
     let pool_w    = if self.pool.visible { phrase_w } else { 0 };
-    let sampler_w = if self.pool.visible { phrase_w } else { 0 };
+    let sampler_w = if self.pool.visible { phrase_w } else { 4 };
     let sample_h  = if self.pool.visible { 8 } else { 0 };
     let note_pt   = self.editor.note_point();
     let color     = self.player.play_phrase().as_ref()
@@ -120,35 +120,32 @@ render!(Tui: (self: Groovebox) => {
             ))),
         ))),
         Bsp::n(
-            Bsp::s(
-                Fixed::y(1, self.sampler.mapped[note_pt].as_ref().map(|sample|format!(
-                    "Sample {}-{}",
-                    sample.read().unwrap().start,
-                    sample.read().unwrap().end,
-                ))),
-                Bsp::a(
-                    Outer(Style::default().fg(TuiTheme::g(128))),
-                    Fill::x(Fixed::y(sample_h, if let Some((_, sample)) = &self.sampler.recording {
-                        SampleViewer(Some(sample.clone()))
-                    } else if let Some(sample) = &self.sampler.mapped[note_pt] {
-                        SampleViewer(Some(sample.clone()))
-                    } else {
-                        SampleViewer(None)
-                    })),
-                ),
+            Bsp::a(
+                Outer(Style::default().fg(TuiTheme::g(128))),
+                Fill::x(Fixed::y(sample_h, if let Some((_, sample)) = &self.sampler.recording {
+                    SampleViewer(Some(sample.clone()))
+                } else if let Some(sample) = &self.sampler.mapped[note_pt] {
+                    SampleViewer(Some(sample.clone()))
+                } else {
+                    SampleViewer(None)
+                })),
             ),
-            Bsp::w(
-                Fixed::x(pool_w, Align::e(Fill::y(PoolView(&self.pool)))),
-                Fill::xy(Bsp::e(
-                    Fixed::x(sampler_w, sampler),
-                    Bsp::s(
-                        selector,
-                        Bsp::n(
-                            MidiEditStatus(&self.editor),
-                            &self.editor,
+            Bsp::n(
+                Bsp::e(
+                    Fixed::y(1, SamplerStatus(&self.sampler, note_pt)),
+                    MidiEditStatus(&self.editor),
+                ),
+                Bsp::w(
+                    Fixed::x(pool_w, Align::e(Fill::y(PoolView(&self.pool)))),
+                    Fill::xy(Bsp::e(
+                        Fixed::x(sampler_w, sampler),
+                        Bsp::s(
+                            selector,
+                                &self.editor,
+                            ),
                         ),
-                    ),
-                ))
+                    )
+                ),
             )
         )
     ))
@@ -215,39 +212,37 @@ input_to_command!(GrooveboxCommand: <Tui>|state: Groovebox, input|match input.ev
 });
 
 command!(|self: GrooveboxCommand, state: Groovebox|match self {
+    Self::History(delta) => {
+        todo!("undo/redo")
+    },
+    Self::Enqueue(phrase) => {
+        state.player.enqueue_next(phrase.as_ref());
+        None
+    },
     Self::Pool(cmd) => {
-        let mut default = |cmd: PoolCommand|cmd
-            .execute(&mut state.pool)
-            .map(|x|x.map(Self::Pool));
         match cmd {
             // autoselect: automatically load selected phrase in editor
             PoolCommand::Select(_) => {
-                let undo = default(cmd)?;
+                let undo = cmd.delegate(&mut state.pool, Self::Pool)?;
                 state.editor.set_phrase(Some(state.pool.phrase()));
                 undo
             },
             // update color in all places simultaneously
             PoolCommand::Phrase(SetColor(index, _)) => {
-                let undo = default(cmd)?;
+                let undo = cmd.delegate(&mut state.pool, Self::Pool)?;
                 state.editor.set_phrase(Some(state.pool.phrase()));
                 undo
             },
-            _ => default(cmd)?
+            _ => cmd.delegate(&mut state.pool, Self::Pool)?
         }
     },
     Self::Editor(cmd) => {
-        let default = ||cmd.execute(&mut state.editor).map(|x|x.map(Self::Editor));
-        match cmd {
-            _ => default()?
-        }
+        cmd.delegate(&mut state.editor, Self::Editor)?
     },
-    Self::Clock(cmd) => cmd.execute(state)?.map(Self::Clock),
-    Self::Sampler(cmd) => cmd.execute(&mut state.sampler)?.map(Self::Sampler),
-    Self::Enqueue(phrase) => {
-        state.player.enqueue_next(phrase.as_ref());
-        None
+    Self::Clock(cmd) => {
+        cmd.delegate(state, Self::Clock)?
     },
-    Self::History(delta) => {
-        todo!("undo/redo")
+    Self::Sampler(cmd) => {
+        cmd.delegate(&mut state.sampler, Self::Sampler)?
     },
 });

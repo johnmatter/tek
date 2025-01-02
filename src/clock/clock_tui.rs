@@ -96,7 +96,7 @@ impl OutputStats {
                 format!("{:.0}Hz", rate)
             },
             buffer_size: format!("{chunk}"),
-            latency:     format!("{}", chunk as f64 / rate * 1000.),
+            latency:     format!("{:.3}ms", chunk as f64 / rate * 1000.),
         }
     }
 }
