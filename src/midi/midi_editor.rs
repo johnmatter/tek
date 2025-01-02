@@ -45,7 +45,7 @@ has_size!(<Tui>|self: MidiEditor|&self.size);
 render!(Tui: (self: MidiEditor) => {
     self.autoscroll();
     self.autozoom();
-    Fill::xy(Tui::bg(Color::Black, Bsp::b(&self.size, &self.mode)))
+    Fill::xy(Bsp::b(&self.size, &self.mode))
 });
 
 impl MidiView<Tui> for MidiEditor {}
