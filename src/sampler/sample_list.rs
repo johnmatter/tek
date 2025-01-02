@@ -17,7 +17,7 @@ render!(Tui: (self: SampleList<'a>) => {
     let note_lo = editor.note_lo().load(Relaxed);
     let note_pt = editor.note_point();
     let note_hi = editor.note_hi();
-    Fill::xy(Tui::map(move||(note_lo..=note_hi).rev(), move|note, i| {
+    Outer(Style::default().fg(TuiTheme::g(96))).enclose(Tui::map(move||(note_lo..=note_hi).rev(), move|note, i| {
 
         let offset = |a|Push::y(i as u16, Align::n(Fixed::y(1, Fill::x(a))));
 

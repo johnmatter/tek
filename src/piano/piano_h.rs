@@ -33,8 +33,10 @@ impl PianoHorizontal {
                     '╎'
                 } else if time % note_len == 0 {
                     '┊'
-                } else if (127 - note) % 12 == 1 {
+                } else if (127 - note) % 12 == 0 {
                     '='
+                } else if (127 - note) % 6 == 0 {
+                    '—'
                 } else {
                     '·'
                 });
