@@ -13,7 +13,9 @@ pub(crate) use ::tek_layout::{
         Input, Handle, handle,
         kexp, key_pat, key_event_pat, key_event_expr,
         tui::{
-            Tui, TuiIn, TuiOut,
+            Tui,
+            TuiIn, key, ctrl, shift, alt,
+            TuiOut,
             crossterm::{
                 self,
                 event::{

@@ -147,44 +147,45 @@ pub enum MidiEditCommand {
     Show(Option<Arc<RwLock<MidiClip>>>),
 }
 
-event_map_input_to_command!(Tui: MidiEditor: MidiEditCommand: MidiEditor::KEYS);
+handle!(<Tui>|self: MidiEditor, input|MidiEditCommand::execute_with_state(self, input.event()));
+
+keymap!(KEYS_MIDI_EDITOR: |s: MidiEditor, _input: Event| MidiEditCommand {
+    key(Up)               => SetNoteCursor(s.note_point() + 1),
+    key(Char('w'))        => SetNoteCursor(s.note_point() + 1),
+    key(Down)             => SetNoteCursor(s.note_point().saturating_sub(1)),
+    key(Char('s'))        => SetNoteCursor(s.note_point().saturating_sub(1)),
+    key(Left)             => SetTimeCursor(s.time_point().saturating_sub(s.note_len())),
+    key(Char('a'))        => SetTimeCursor(s.time_point().saturating_sub(s.note_len())),
+    key(Right)            => SetTimeCursor((s.time_point() + s.note_len()) % s.phrase_length()),
+    ctrl(alt(key(Up)))    => SetNoteScroll(s.note_point() + 3),
+    ctrl(alt(key(Down)))  => SetNoteScroll(s.note_point().saturating_sub(3)),
+    ctrl(alt(key(Left)))  => SetTimeScroll(s.time_point().saturating_sub(s.time_zoom().get())),
+    ctrl(alt(key(Right))) => SetTimeScroll((s.time_point() + s.time_zoom().get()) % s.phrase_length()),
+    ctrl(key(Up))         => SetNoteScroll(s.note_lo().get() + 1),
+    ctrl(key(Down))       => SetNoteScroll(s.note_lo().get().saturating_sub(1)),
+    ctrl(key(Left))       => SetTimeScroll(s.time_start().get().saturating_sub(s.note_len())),
+    ctrl(key(Right))      => SetTimeScroll(s.time_start().get() + s.note_len()),
+    alt(key(Up))          => SetNoteCursor(s.note_point() + 3),
+    alt(key(Down))        => SetNoteCursor(s.note_point().saturating_sub(3)),
+    alt(key(Left))        => SetTimeCursor(s.time_point().saturating_sub(s.time_zoom().get())),
+    alt(key(Right))       => SetTimeCursor((s.time_point() + s.time_zoom().get()) % s.phrase_length()),
+    key(Char('d'))        => SetTimeCursor((s.time_point() + s.note_len()) % s.phrase_length()),
+    key(Char('z'))        => SetTimeLock(!s.time_lock().get()),
+    key(Char('-'))        => SetTimeZoom(if s.time_lock().get() { s.time_zoom().get() } else { Note::next(s.time_zoom().get()) }),
+    key(Char('_'))        => SetTimeZoom(if s.time_lock().get() { s.time_zoom().get() } else { Note::next(s.time_zoom().get()) }),
+    key(Char('='))        => SetTimeZoom(if s.time_lock().get() { s.time_zoom().get() } else { Note::prev(s.time_zoom().get()) }),
+    key(Char('+'))        => SetTimeZoom(if s.time_lock().get() { s.time_zoom().get() } else { Note::prev(s.time_zoom().get()) }),
+    key(Enter)            => PutNote,
+    ctrl(key(Enter))      => AppendNote,
+    key(Char(','))        => SetNoteLength(Note::prev(s.note_len())),
+    key(Char('.'))        => SetNoteLength(Note::next(s.note_len())),
+    key(Char('<'))        => SetNoteLength(Note::prev(s.note_len())),
+    key(Char('>'))        => SetNoteLength(Note::next(s.note_len())),
+    //// TODO: key_pat!(Char('/')) => // toggle 3plet
+    //// TODO: key_pat!(Char('?')) => // toggle dotted
+});
 
 impl MidiEditor {
-    const KEYS: KeyMapping<31, Event, Self, MidiEditCommand> = [
-        (kexp!(Ctrl-Alt-Up),    &|s: &Self|SetNoteScroll(s.note_point() + 3)),
-        (kexp!(Ctrl-Alt-Down),  &|s: &Self|SetNoteScroll(s.note_point().saturating_sub(3))),
-        (kexp!(Ctrl-Alt-Left),  &|s: &Self|SetTimeScroll(s.time_point().saturating_sub(s.time_zoom().get()))),
-        (kexp!(Ctrl-Alt-Right), &|s: &Self|SetTimeScroll((s.time_point() + s.time_zoom().get()) % s.phrase_length())),
-        (kexp!(Ctrl-Up),        &|s: &Self|SetNoteScroll(s.note_lo().get() + 1)),
-        (kexp!(Ctrl-Down),      &|s: &Self|SetNoteScroll(s.note_lo().get().saturating_sub(1))),
-        (kexp!(Ctrl-Left),      &|s: &Self|SetTimeScroll(s.time_start().get().saturating_sub(s.note_len()))),
-        (kexp!(Ctrl-Right),     &|s: &Self|SetTimeScroll(s.time_start().get() + s.note_len())),
-        (kexp!(Alt-Up),         &|s: &Self|SetNoteCursor(s.note_point() + 3)),
-        (kexp!(Alt-Down),       &|s: &Self|SetNoteCursor(s.note_point().saturating_sub(3))),
-        (kexp!(Alt-Left),       &|s: &Self|SetTimeCursor(s.time_point().saturating_sub(s.time_zoom().get()))),
-        (kexp!(Alt-Right),      &|s: &Self|SetTimeCursor((s.time_point() + s.time_zoom().get()) % s.phrase_length())),
-        (kexp!(Up),             &|s: &Self|SetNoteCursor(s.note_point() + 1)),
-        (kexp!(Char('w')),      &|s: &Self|SetNoteCursor(s.note_point() + 1)),
-        (kexp!(Down),           &|s: &Self|SetNoteCursor(s.note_point().saturating_sub(1))),
-        (kexp!(Char('s')),      &|s: &Self|SetNoteCursor(s.note_point().saturating_sub(1))),
-        (kexp!(Left),           &|s: &Self|SetTimeCursor(s.time_point().saturating_sub(s.note_len()))),
-        (kexp!(Char('a')),      &|s: &Self|SetTimeCursor(s.time_point().saturating_sub(s.note_len()))),
-        (kexp!(Right),          &|s: &Self|SetTimeCursor((s.time_point() + s.note_len()) % s.phrase_length())),
-        (kexp!(Char('d')),      &|s: &Self|SetTimeCursor((s.time_point() + s.note_len()) % s.phrase_length())),
-        (kexp!(Char('z')),      &|s: &Self|SetTimeLock(!s.time_lock().get())),
-        (kexp!(Char('-')),      &|s: &Self|SetTimeZoom(if s.time_lock().get() { s.time_zoom().get() } else { Note::next(s.time_zoom().get()) })),
-        (kexp!(Char('_')),      &|s: &Self|SetTimeZoom(if s.time_lock().get() { s.time_zoom().get() } else { Note::next(s.time_zoom().get()) })),
-        (kexp!(Char('=')),      &|s: &Self|SetTimeZoom(if s.time_lock().get() { s.time_zoom().get() } else { Note::prev(s.time_zoom().get()) })),
-        (kexp!(Char('+')),      &|s: &Self|SetTimeZoom(if s.time_lock().get() { s.time_zoom().get() } else { Note::prev(s.time_zoom().get()) })),
-        (kexp!(Enter),          &|s: &Self|PutNote),
-        (kexp!(Ctrl-Enter),     &|s: &Self|AppendNote),
-        (kexp!(Char(',')),      &|s: &Self|SetNoteLength(Note::prev(s.note_len()))), // TODO: no 3plet
-        (kexp!(Char('.')),      &|s: &Self|SetNoteLength(Note::next(s.note_len()))),
-        (kexp!(Char('<')),      &|s: &Self|SetNoteLength(Note::prev(s.note_len()))), // TODO: 3plet
-        (kexp!(Char('>')),      &|s: &Self|SetNoteLength(Note::next(s.note_len()))),
-        //// TODO: key_pat!(Char('/')) => // toggle 3plet
-        //// TODO: key_pat!(Char('?')) => // toggle dotted
-    ];
     fn phrase_length (&self) -> usize {
         self.phrase().as_ref().map(|p|p.read().unwrap().length).unwrap_or(1)
     }

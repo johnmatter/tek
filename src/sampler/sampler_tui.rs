@@ -103,7 +103,7 @@ pub enum SamplerMode {
     Import(usize, FileBrowser),
 }
 
-handle!(<Tui>|self: SamplerTui, input|SamplerTuiCommand::execute_with_state(self, input));
+handle!(<Tui>|self: SamplerTui, input|SamplerTuiCommand::execute_with_state(self, input.event()));
 
 pub enum SamplerTuiCommand {
     Import(FileBrowserCommand),
@@ -112,11 +112,11 @@ pub enum SamplerTuiCommand {
     Sample(SamplerCommand),
 }
 
-input_to_command!(SamplerTuiCommand: <Tui>|state: SamplerTui, input|match state.mode {
+input_to_command!(SamplerTuiCommand: |state: SamplerTui, input: Event| match state.mode {
     Some(SamplerMode::Import(..)) => Self::Import(
         FileBrowserCommand::input_to_command(state, input)?
     ),
-    _ => match input.event() {
+    _ => match input {
         // load sample
         key_pat!(Shift-Char('L')) => {
             Self::Import(FileBrowserCommand::Begin)

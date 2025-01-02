@@ -45,7 +45,7 @@ pub enum ArrangerClipCommand {
     SetColor(usize, usize, ItemPalette),
 }
 
-input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|match input.event() {
+input_to_command!(ArrangerCommand: |state: ArrangerTui, input: Event|match input {
     key_pat!(Char('u')) => Self::History(-1),
     key_pat!(Char('U')) => Self::History(1),
     // TODO: k: toggle on-screen keyboard
@@ -74,7 +74,7 @@ input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|match input.e
         let t_len = state.tracks.len();
         let s_len = state.scenes.len();
         match state.selected() {
-            Selected::Clip(t, s) => match input.event() {
+            Selected::Clip(t, s) => match input {
                 key_pat!(Char('g')) => Some(Cmd::Phrases(PoolCommand::Select(0))),
                 key_pat!(Char('q')) => Some(Cmd::Clip(Clip::Enqueue(t, s))),
                 key_pat!(Char(',')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
@@ -96,7 +96,7 @@ input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|match input.e
 
                 _ => None
             },
-            Selected::Scene(s)   => match input.event() {
+            Selected::Scene(s)   => match input {
                 key_pat!(Char(',')) => Some(Cmd::Scene(Scene::Swap(s, s - 1))),
                 key_pat!(Char('.')) => Some(Cmd::Scene(Scene::Swap(s, s + 1))),
                 key_pat!(Char('<')) => Some(Cmd::Scene(Scene::Swap(s, s - 1))),
@@ -116,7 +116,7 @@ input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|match input.e
 
                 _ => None
             },
-            Selected::Track(t)   => match input.event() {
+            Selected::Track(t)   => match input {
                 key_pat!(Char(',')) => Some(Cmd::Track(Track::Swap(t, t - 1))),
                 key_pat!(Char('.')) => Some(Cmd::Track(Track::Swap(t, t + 1))),
                 key_pat!(Char('<')) => Some(Cmd::Track(Track::Swap(t, t - 1))),
@@ -135,7 +135,7 @@ input_to_command!(ArrangerCommand: <Tui>|state: ArrangerTui, input|match input.e
 
                 _ => None
             },
-            Selected::Mix        => match input.event() {
+            Selected::Mix        => match input {
                 key_pat!(Delete)    => Some(Cmd::Clear),
                 key_pat!(Char('0')) => Some(Cmd::StopAll),
                 key_pat!(Char('c')) => Some(Cmd::Color(ItemPalette::random())),

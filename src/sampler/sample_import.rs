@@ -1,7 +1,7 @@
 use crate::*;
 use super::*;
 
-input_to_command!(FileBrowserCommand:<Tui>|state:SamplerTui,input|match input {
+input_to_command!(FileBrowserCommand: |state:SamplerTui, input: Event|match input {
     _ => return None
 });
 

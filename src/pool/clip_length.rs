@@ -127,9 +127,9 @@ command!(|self:PhraseLengthCommand,state:PoolModel|{
     None
 });
 
-input_to_command!(PhraseLengthCommand:<Tui>|state:PoolModel,from|{
+input_to_command!(PhraseLengthCommand: |state: PoolModel, input: Event|{
     if let Some(PoolMode::Length(_, length, _)) = state.phrases_mode() {
-        match from.event() {
+        match input {
             key_pat!(Up)    => Self::Inc,
             key_pat!(Down)  => Self::Dec,
             key_pat!(Right) => Self::Next,

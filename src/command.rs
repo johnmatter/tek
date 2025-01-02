@@ -18,18 +18,18 @@ pub trait Command<S>: Send + Sync + Sized {
 }
 
 #[macro_export] macro_rules! input_to_command {
-    ($Command:ty: <$Engine:ty>|$state:ident:$State:ty,$input:ident|$handler:expr) => {
-        impl InputToCommand<$Engine, $State> for $Command {
-            fn input_to_command ($state: &$State, $input: &<$Engine as Engine>::Input) -> Option<Self> {
+    ($Command:ty: |$state:ident:$State:ty, $input:ident:$Input:ty| $handler:expr) => {
+        impl InputToCommand<$Input, $State> for $Command {
+            fn input_to_command ($state: &$State, $input: &$Input) -> Option<Self> {
                 Some($handler)
             }
         }
     }
 }
 
-pub trait InputToCommand<E: Engine, S>: Command<S> + Sized {
-    fn input_to_command (state: &S, input: &E::Input) -> Option<Self>;
-    fn execute_with_state (state: &mut S, input: &E::Input) -> Perhaps<bool> {
+pub trait InputToCommand<I, S>: Command<S> + Sized {
+    fn input_to_command (state: &S, input: &I) -> Option<Self>;
+    fn execute_with_state (state: &mut S, input: &I) -> Perhaps<bool> {
         Ok(if let Some(command) = Self::input_to_command(state, input) {
             let _undo = command.execute(state)?;
             Some(true)
@@ -41,35 +41,67 @@ pub trait InputToCommand<E: Engine, S>: Command<S> + Sized {
 
 pub type KeyMapping<const N: usize, E, T, U> = [(E, &'static dyn Fn(&T)->U);N];
 
-pub struct EventMap<'a, const N: usize, E, T, U>(
-    pub [(E, &'a dyn Fn(T) -> U); N],
-    pub Option<&'a dyn Fn(T) -> U>,
-);
+pub struct EventMap<'a, S, I: PartialEq, C> {
+    pub bindings: &'a [(I, &'a dyn Fn(&S) -> Option<C>)],
+    pub fallback: Option<&'a dyn Fn(&S, &I) -> Option<C>>
+}
 
-impl<'a, const N: usize, E: PartialEq, T, U> EventMap<'a, N, E, T, U> {
-    pub fn handle (&self, context: T, event: &E) -> Option<U> {
-        for (binding, handler) in self.0.iter() {
-            if event == binding {
-                return Some(handler(context))
+impl<'a, S, I: PartialEq, C> EventMap<'a, S, I, C> {
+    pub fn handle (&self, state: &S, input: &I) -> Option<C> {
+        for (binding, handler) in self.bindings.iter() {
+            if input == binding {
+                return handler(state)
             }
         }
-        return None
+        if let Some(fallback) = self.fallback {
+            fallback(state, input)
+        } else {
+            None
+        }
     }
 }
 
 #[macro_export] macro_rules! event_map {
     ($events:expr) => {
-        EventMap($events, None)
+        EventMap { bindings: $events, fallback: None }
     };
     ($events:expr, $default: expr) => {
-        EventMap($events, $default)
+        EventMap { bindings: $events, fallback: Some($default) }
     };
 }
 
 #[macro_export] macro_rules! event_map_input_to_command {
-    ($Engine:ty: $Model:ty: $Command:ty: $EventMap:expr) => {
-        input_to_command!($Command: <$Engine>|state: $Model, input|{
-            event_map!($EventMap).handle(state, input.event())?
+    ($Input:ty: $Model:ty: $Command:ty: $EventMap:expr) => {
+        input_to_command!($Command: |state: $Model, input: $Input|{
+            event_map!($EventMap).handle(state, input)?
         });
     }
+}
+
+#[macro_export] macro_rules! keymap {
+    (
+        $KEYS:ident: |$state:ident: $State:ty, $input:ident: $Input:ty| $Command:ty
+        { $($key:expr => $handler:expr),* $(,)? } $(,)?
+    ) => {
+        pub const $KEYS: EventMap<'static, $State, $Input, $Command> = EventMap {
+            fallback: None,
+            bindings: &[ $(($key, &|$state|Some($handler)),)* ]
+        };
+        input_to_command!($Command: |state: $State, input: $Input|{
+            $KEYS.handle(state, input)?
+        });
+    };
+    (
+        $KEYS:ident: |$state:ident: $State:ty, $input:ident: $Input:ty| $Command:ty
+        { $($key:expr => $handler:expr),* $(,)? },
+        $default:expr
+    ) => {
+        pub const $KEYS: EventMap<'static, $State, $Input, $Command> = EventMap {
+            fallback: Some(&|$state, $input|$default),
+            bindings: &[ $(($key, &|$state|Some($handler)),)* ]
+        };
+        input_to_command!($Command: |state: $State, input: $Input|{
+            $KEYS.handle(state, input)?
+        });
+    };
 }
