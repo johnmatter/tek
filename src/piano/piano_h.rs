@@ -20,9 +20,36 @@ render!(Tui: (self: PianoHorizontal) => {
     let timeline = move||PianoHorizontalTimeline(self);
     let notes    = move||PianoHorizontalNotes(self);
     let cursor   = move||PianoHorizontalCursor(self);
-    Outer(Style::default().fg(self.color.dark.rgb).bg(self.color.darkest.rgb)).enclose("kyp");
+    let status   = move||row!(
+        //"     ",
+        row!("Edit:", name.to_string()), "  ",
+        row!("Length:", length.to_string()), "  ",
+        row!("Loop:", looped.to_string())
+    );
+    Bsp::s(
+        Fixed::y(1, status()),
+        Bsp::s(
+            Fixed::y(1, Bsp::e(
+                Fixed::x(self.keys_width, ""),
+                Fill::x(timeline()),
+            )),
+            Fill::xy(Bsp::e(
+                Fixed::x(self.keys_width, keys()),
+                Fill::xy("test")
+                //Fill::xy(lay!(
+                    //&self.size,
+                    //Fill::xy(lay!(
+                        //Fill::xy(notes()),
+                        //Fill::xy(cursor()),
+                    //))
+                //)),
+            )),
+        )
+    )
+    //"kyp"
+    //Outer(Style::default().fg(self.color.dark.rgb).bg(self.color.darkest.rgb)).enclose("kyp");
     //with_border(lay!(
-        //Push::x(0, row!(
+        //row!(
             ////"     ",
             //field("Edit:", name.to_string()), "  ",
             //field("Length:", length.to_string()), "  ",

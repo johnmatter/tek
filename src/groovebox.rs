@@ -143,7 +143,7 @@ render!(Tui: (self: Groovebox) => {
                             ))),
                             Bsp::n(
                                 MidiEditStatus(&self.editor),
-                                Fill::xy(&self.editor),
+                                &self.editor,
                             ),
                         ),
                     ))
