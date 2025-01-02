@@ -28,6 +28,10 @@ pub use self::sampler_tui::SamplerTui;
 pub mod sample_import;
 pub(crate) use self::sample_import::*;
 
+pub mod sample_list;
+pub(crate) use self::sample_list::*;
+pub use self::sample_list::SampleList;
+
 pub mod sample_viewer;
 pub(crate) use self::sample_viewer::*;
 pub use self::sample_viewer::SampleViewer;

@@ -105,14 +105,13 @@ impl ArrangerTui {
     }
 }
 render!(Tui: (self: ArrangerTui) => {
-    let play           = PlayPause(self.clock.is_rolling());
-    let pool_size      = if self.phrases.visible { self.splits[1] } else { 0 };
-    let with_pool      = |x|Bsp::w(Fixed::x(pool_size, PoolView(&self.phrases)), x);
-    let status         = ArrangerStatus::from(self);
-    let with_editbar   = |x|Bsp::n(Fixed::y(1, MidiEditStatus(&self.editor)), x);
-    let with_status    = |x|Bsp::n(Fixed::y(2, status), x);
-    let with_size      = |x|lay!(&self.size, x);
-    let arranger       = ||{
+    let pool_size    = if self.phrases.visible { self.splits[1] } else { 0 };
+    let with_pool    = |x|Bsp::w(Fixed::x(pool_size, PoolView(&self.phrases)), x);
+    let status       = ArrangerStatus::from(self);
+    let with_editbar = |x|Bsp::n(Fixed::y(1, MidiEditStatus(&self.editor)), x);
+    let with_status  = |x|Bsp::n(Fixed::y(2, status), x);
+    let with_size    = |x|lay!(&self.size, x);
+    let arranger     = ||{
         let color = self.color;
         lay!(
             Fill::xy(Tui::bg(color.darkest.rgb, "")),
@@ -121,7 +120,7 @@ render!(Tui: (self: ArrangerTui) => {
         )
     };
     with_size(with_status(with_editbar(with_pool(col!(
-        TransportView(&self.clock),
+        TransportView::new(true, &self.clock),
         Fill::x(Fixed::y(20, arranger())),
         Fill::xy(&self.editor),
     )))))
