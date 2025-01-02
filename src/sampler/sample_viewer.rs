@@ -5,6 +5,19 @@ use ratatui::{prelude::Rect, widgets::{Widget, canvas::{Canvas, Points, Line}}};
 const EMPTY: &[(f64, f64)] = &[(0., 0.), (1., 1.), (2., 2.), (0., 2.), (2., 0.)];
 
 pub struct SampleViewer(pub Option<Arc<RwLock<Sample>>>);
+
+impl SampleViewer {
+    pub fn from_sampler (sampler: &Sampler, note_pt: usize) -> Self {
+        if let Some((_, sample)) = &sampler.recording {
+            SampleViewer(Some(sample.clone()))
+        } else if let Some(sample) = &sampler.mapped[note_pt] {
+            SampleViewer(Some(sample.clone()))
+        } else {
+            SampleViewer(None)
+        }
+    }
+}
+
 render!(Tui: |self: SampleViewer, to|{
 
     let [x, y, width, height] = to.area();
