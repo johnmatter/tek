@@ -149,7 +149,7 @@ pub enum MidiEditCommand {
 
 handle!(<Tui>|self: MidiEditor, input|MidiEditCommand::execute_with_state(self, input.event()));
 
-keymap!(KEYS_MIDI_EDITOR: |s: MidiEditor, _input: Event| MidiEditCommand {
+keymap!(KEYS_MIDI_EDITOR = |s: MidiEditor, _input: Event| MidiEditCommand {
     key(Up)               => SetNoteCursor(s.note_point() + 1),
     key(Char('w'))        => SetNoteCursor(s.note_point() + 1),
     key(Down)             => SetNoteCursor(s.note_point().saturating_sub(1)),

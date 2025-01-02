@@ -10,7 +10,38 @@ pub struct TransportTui {
 }
 has_clock!(|self: TransportTui|&self.clock);
 audio!(|self: TransportTui, client, scope|ClockAudio(self).process(client, scope));
-handle!(<Tui>|self: TransportTui, input|TransportCommand::execute_with_state(self, input.event()));
+handle!(<Tui>|self: TransportTui, input|ClockCommand::execute_with_state(self, input.event()));
+keymap!(TRANSPORT_KEYS = |state: TransportTui, input: Event| ClockCommand {
+    key(Char(' ')) =>
+        if state.clock().is_stopped() { Play(None) } else { Pause(None) },
+    shift(key(Char(' '))) =>
+        if state.clock().is_stopped() { Play(Some(0)) } else { Pause(Some(0)) }
+});
+// TODO:
+//keymap!(TRANSPORT_BPM_KEYS = |state: Clock, input: Event| ClockCommand {
+    //key(Char(',')) => SetBpm(state.bpm().get() - 1.0),
+    //key(Char('.')) => SetBpm(state.bpm().get() + 1.0),
+    //key(Char('<')) => SetBpm(state.bpm().get() - 0.001),
+    //key(Char('>')) => SetBpm(state.bpm().get() + 0.001),
+//});
+//keymap!(TRANSPORT_QUANT_KEYS = |state: Clock, input: Event| ClockCommand {
+    //key(Char(',')) => SetQuant(state.quant.prev()),
+    //key(Char('.')) => SetQuant(state.quant.next()),
+    //key(Char('<')) => SetQuant(state.quant.prev()),
+    //key(Char('>')) => SetQuant(state.quant.next()),
+//});
+//keymap!(TRANSPORT_SYNC_KEYS = |sync: Clock, input: Event | ClockCommand {
+    //key(Char(',')) => SetSync(state.sync.prev()),
+    //key(Char('.')) => SetSync(state.sync.next()),
+    //key(Char('<')) => SetSync(state.sync.prev()),
+    //key(Char('>')) => SetSync(state.sync.next()),
+//});
+//keymap!(TRANSPORT_SEEK_KEYS = |state: Clock, input: Event| ClockCommand {
+    //key(Char(',')) => todo!("transport seek bar"),
+    //key(Char('.')) => todo!("transport seek bar"),
+    //key(Char('<')) => todo!("transport seek beat"),
+    //key(Char('>')) => todo!("transport seek beat"),
+//});
 render!(Tui: (self: TransportTui) => TransportView {
     compact: false,
     clock:   &self.clock
@@ -105,71 +136,3 @@ render!(Tui: (self: OutputStats) => Tui::either(self.compact,
         Bsp::e(Tui::fg(TuiTheme::g(255), format!("{:.3}ms", self.latency)), " latency"),
     )));
 
-#[derive(Clone, Debug, PartialEq)]
-pub enum TransportCommand {
-    Clock(ClockCommand),
-}
-
-command!(|self:TransportCommand,state:TransportTui|match self {
-    //Self::Focus(cmd) => cmd.execute(state)?.map(Self::Focus),
-    Self::Clock(cmd) => cmd.execute(state)?.map(Self::Clock),
-    _ => unreachable!(),
-});
-impl InputToCommand<Event, TransportTui> for TransportCommand {
-    fn input_to_command (state: &TransportTui, input: &Event) -> Option<Self> {
-        use TransportCommand::*;
-        Some(match input {
-            key_pat!(Char(' ')) => Clock(if state.clock().is_stopped() {
-                Play(None)
-            } else {
-                Pause(None)
-            }),
-            key_pat!(Shift-Char(' ')) => Clock(if state.clock().is_stopped() {
-                Play(Some(0))
-            } else {
-                Pause(Some(0))
-            }),
-            _ => return None
-        })
-    }
-}
-fn to_bpm_command (input: &TuiIn, bpm: f64) -> Option<TransportCommand> {
-    use TransportCommand::*;
-    Some(match input.event() {
-        key_pat!(Char(',')) => Clock(SetBpm(bpm - 1.0)),
-        key_pat!(Char('.')) => Clock(SetBpm(bpm + 1.0)),
-        key_pat!(Char('<')) => Clock(SetBpm(bpm - 0.001)),
-        key_pat!(Char('>')) => Clock(SetBpm(bpm + 0.001)),
-        _ => return None,
-    })
-}
-fn to_quant_command (input: &TuiIn, quant: &Quantize) -> Option<TransportCommand> {
-    use TransportCommand::*;
-    Some(match input.event() {
-        key_pat!(Char(',')) => Clock(SetQuant(quant.prev())),
-        key_pat!(Char('.')) => Clock(SetQuant(quant.next())),
-        key_pat!(Char('<')) => Clock(SetQuant(quant.prev())),
-        key_pat!(Char('>')) => Clock(SetQuant(quant.next())),
-        _ => return None,
-    })
-}
-fn to_sync_command (input: &TuiIn, sync: &LaunchSync) -> Option<TransportCommand> {
-    use TransportCommand::*;
-    Some(match input.event() {
-        key_pat!(Char(',')) => Clock(SetSync(sync.prev())),
-        key_pat!(Char('.')) => Clock(SetSync(sync.next())),
-        key_pat!(Char('<')) => Clock(SetSync(sync.prev())),
-        key_pat!(Char('>')) => Clock(SetSync(sync.next())),
-        _ => return None,
-    })
-}
-fn to_seek_command (input: &TuiIn) -> Option<TransportCommand> {
-    use TransportCommand::*;
-    Some(match input.event() {
-        key_pat!(Char(',')) => todo!("transport seek bar"),
-        key_pat!(Char('.')) => todo!("transport seek bar"),
-        key_pat!(Char('<')) => todo!("transport seek beat"),
-        key_pat!(Char('>')) => todo!("transport seek beat"),
-        _ => return None,
-    })
-}
