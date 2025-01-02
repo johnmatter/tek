@@ -163,6 +163,10 @@ keymap!(KEYS_GROOVEBOX: |state: Groovebox, input: Event| GrooveboxCommand {
     } else {
         SamplerCommand::RecordBegin(u7::from(state.editor.note_point() as u8))
     }),
+    // Shift-Del: delete sample
+    shift(key(Delete)) => Cmd::Sampler(
+        SamplerCommand::SetSample(u7::from(state.editor.note_point() as u8), None)
+    ),
     // e: Toggle between editing currently playing or other phrase
     shift(key(Char('e'))) => if let Some((_, Some(playing))) = state.player.play_phrase() {
         let editing  = state.editor.phrase().as_ref().map(|p|p.read().unwrap().clone());

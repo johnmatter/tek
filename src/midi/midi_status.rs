@@ -31,7 +31,8 @@ render!(Tui: (self: MidiEditStatus<'a>) => {
 
     let note_point = format!("{:>3}", self.0.note_point());
     let note_name  = format!("{:4}",  Note::pitch_to_name(self.0.note_point()));
-    let note_field = Field(color, "Note", format!("{note_name} {note_point}"));
+    let note_len   = format!("{:>4}", self.0.note_len());;;;
+    let note_field = Field(color, "Note", format!("{note_name} {note_point} {note_len}"));
 
     Tui::bg(color.darkest.rgb, Fill::x(Tui::fg(color.lightest.rgb, Bsp::e(
         time_field,
