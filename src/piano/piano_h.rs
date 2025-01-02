@@ -1,51 +1,8 @@
 use crate::*;
 use super::*;
 
-mod piano_h_cursor; use self::piano_h_cursor::*;
-mod piano_h_keys;   pub(crate) use self::piano_h_keys::*;
-mod piano_h_notes;  use self::piano_h_notes::*;
-mod piano_h_time;   use self::piano_h_time::*;
-
 pub(crate) fn note_y_iter (note_lo: usize, note_hi: usize, y0: u16) -> impl Iterator<Item=(usize, u16, usize)> {
     (note_lo..=note_hi).rev().enumerate().map(move|(y, n)|(y, y0 + y as u16, n))
-}
-
-/// A phrase, rendered as a horizontal piano roll.
-pub struct PianoHorizontal {
-    phrase: Option<Arc<RwLock<MidiClip>>>,
-    /// Buffer where the whole phrase is rerendered on change
-    buffer: BigBuffer,
-    /// Size of actual notes area
-    size:   Measure<Tui>,
-    /// The display window
-    range:  MidiRangeModel,
-    /// The note cursor
-    point:  MidiPointModel,
-    /// The highlight color palette
-    color:  ItemPalette,
-    /// Width of the keyboard
-    keys_width: u16,
-}
-
-impl PianoHorizontal {
-    pub fn new (phrase: Option<&Arc<RwLock<MidiClip>>>) -> Self {
-        let size        = Measure::new();
-        let mut range   = MidiRangeModel::from((24, true));
-        range.time_axis = size.x.clone();
-        range.note_axis = size.y.clone();
-        let color       = phrase.as_ref()
-            .map(|p|p.read().unwrap().color)
-            .unwrap_or(ItemPalette::from(ItemColor::from(TuiTheme::g(64))));
-        Self {
-            buffer: Default::default(),
-            point:  MidiPointModel::default(),
-            phrase: phrase.cloned(),
-            size,
-            range,
-            color,
-            keys_width: 5
-        }
-    }
 }
 
 render!(Tui: (self: PianoHorizontal) => {

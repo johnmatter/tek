@@ -1,5 +1,5 @@
 use crate::*;
-use super::note_y_iter;
+use super::*;
 
 pub struct PianoHorizontalKeys<'a>(pub(crate) &'a PianoHorizontal);
 

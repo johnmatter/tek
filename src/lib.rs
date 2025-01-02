@@ -57,7 +57,7 @@ pub mod jack;      pub use self::jack::*;
 pub mod meter;     pub use self::meter::*;
 pub mod midi;      pub use self::midi::*;
 pub mod mixer;     pub use self::mixer::*;
-pub mod piano_h;   pub use self::piano_h::*; 
+pub mod piano;     pub use self::piano::*; 
 pub mod plugin;    pub use self::plugin::*;
 pub mod pool;      pub use self::pool::*;
 pub mod sampler;   pub use self::sampler::*;

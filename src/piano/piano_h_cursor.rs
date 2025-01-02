@@ -1,5 +1,5 @@
 use crate::*;
-use super::note_y_iter;
+use super::*;
 
 pub struct PianoHorizontalCursor<'a>(pub(crate) &'a PianoHorizontal);
 render!(Tui: |self: PianoHorizontalCursor<'a>, render|{

@@ -7,6 +7,11 @@ mod arranger_track;   pub(crate) use self::arranger_track::*;
 mod arranger_mode;    pub(crate) use self::arranger_mode::*;
 mod arranger_v;       #[allow(unused)] pub(crate) use self::arranger_v::*;
 mod arranger_h;
+mod arranger_v_clips;  pub(crate) use self::arranger_v_clips::*;
+mod arranger_v_cursor; pub(crate) use self::arranger_v_cursor::*;
+mod arranger_v_head;   pub(crate) use self::arranger_v_head::*;
+mod arranger_v_io;     pub(crate) use self::arranger_v_io::*;
+mod arranger_v_sep;    pub(crate) use self::arranger_v_sep::*;
 
 /// Root view for standalone `tek_arranger`
 pub struct ArrangerTui {
