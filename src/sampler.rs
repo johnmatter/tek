@@ -74,7 +74,7 @@ impl Sampler {
     pub fn begin_recording (&mut self, index: usize) {
         self.recording = Some((
             index,
-            Arc::new(RwLock::new(Sample::new("(new)", 0, 0, vec![vec![];self.audio_ins.len()])))
+            Arc::new(RwLock::new(Sample::new("Sample", 0, 0, vec![vec![];self.audio_ins.len()])))
         ));
     }
     pub fn finish_recording (&mut self) -> Option<Arc<RwLock<Sample>>> {

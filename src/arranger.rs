@@ -76,7 +76,7 @@ impl ArrangerTui {
 from_jack!(|jack| ArrangerTui {
     let clock = Clock::from(jack);
     let phrase = Arc::new(RwLock::new(MidiClip::new(
-        "New", true, 4 * clock.timebase.ppq.get() as usize,
+        "Clip", true, 4 * clock.timebase.ppq.get() as usize,
         None, Some(ItemColor::random().into())
     )));
     Self {

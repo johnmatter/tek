@@ -147,10 +147,10 @@ fn to_phrases_command (state: &PoolModel, input: &TuiIn) -> Option<PoolCommand> 
             return None
         },
         key_pat!(Char('a')) | key_pat!(Shift-Char('A')) => Cmd::Phrase(PhrasePoolCommand::Add(count, MidiClip::new(
-            String::from("(new)"), true, 4 * PPQ, None, Some(ItemPalette::random())
+            String::from("Clip"), true, 4 * PPQ, None, Some(ItemPalette::random())
         ))),
         key_pat!(Char('i')) => Cmd::Phrase(PhrasePoolCommand::Add(index + 1, MidiClip::new(
-            String::from("(new)"), true, 4 * PPQ, None, Some(ItemPalette::random())
+            String::from("Clip"), true, 4 * PPQ, None, Some(ItemPalette::random())
         ))),
         key_pat!(Char('d')) | key_pat!(Shift-Char('D')) => {
             let mut phrase = state.phrases()[index].read().unwrap().duplicate();

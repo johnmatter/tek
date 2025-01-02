@@ -19,7 +19,7 @@ render!(Tui: |self: SampleViewer, to|{
             let end    = sample.end    as f64;
             let length = end - start;
             let step   = length / width as f64;
-            let mut t = start;
+            let mut t  = start;
             let mut lines = vec![];
             while t < end {
                 let chunk = &sample.channels[0][t as usize..((t + step) as usize).min(sample.end)];
