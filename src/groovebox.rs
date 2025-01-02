@@ -120,10 +120,7 @@ render!(Tui: (self: Groovebox) => {
         Fill::x(Fixed::y(if self.pool.visible { 3 } else { 1 }, lay!(
             Align::w(Meter("L/", self.sampler.input_meter[0])),
             Align::e(Meter("R/", self.sampler.input_meter[1])),
-            Align::x(Tui::bg(TuiTheme::g(32), TransportView::new(
-                !self.pool.visible,
-                &self.player.clock
-            ))),
+            Align::x(Tui::bg(TuiTheme::g(32), TransportView::new(true, &self.player.clock))),
         ))),
         Bsp::s(
             lay!(Align::w(edit_clip), Align::e(selectors)),
