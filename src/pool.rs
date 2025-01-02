@@ -224,39 +224,4 @@ render!(Tui: (self: PoolView<'a>) => {
             Align::e(Tui::when(selected, Tui::bold(true, Tui::fg(TuiTheme::g(255), "◀")))),
         )))
     }))
-            /*//format!(" {i} {name} {length} ")[>
-        //Push::y(i as u16 * 2, Fixed::y(2, Tui::bg(color.base.rgb, Fill::x(
-            //format!(" {i} {name} {length} ")))))[>,
-            name.clone()))))Bsp::s(
-            Fill::x(Bsp::a(
-                Align::w(format!(" {i}")),
-                Align::e(Pull::x(1, length)),
-            )),
-            Tui::bold(true, {
-                let mut row2 = format!(" {name}");
-                if let Some(PoolMode::Rename(clip, _)) = self.0.mode {
-                    if i == clip {
-                        row2 = format!("{row2}▄");
-                    }
-                };
-                row2
-            }),
-        ))))//lay!(clip, Tui::when(i == self.0.clip_index(), CORNERS)))*/
-    ////let with_files = |x|Tui::either(self.0.file_picker().is_some(),
-        ////Thunk::new(||self.0.file_picker().unwrap()),
-        ////Thunk::new(x));
-        //let mut length = PhraseLength::new(length, None);
-        //if let Some(PoolMode::Length(clip, new_length, focus)) = self.0.mode {
-            //if i == clip {
-                //length.pulses = new_length;
-                //length.focus  = Some(focus);
-            //}
-        //}
-    //enclose(lay!(
-        ////add(&Lozenge(Style::default().bg(border_bg).fg(border_color)))?;
-        //Fill::xy(content),
-        //Fill::x(Align::nw(Push::x(1, Tui::fg(title_color, upper_left.to_string())))),
-        //Fill::x(Align::ne(Pull::x(1, Tui::fg(title_color, upper_right.to_string())))),
-        //self.0.size.clone()
-    //))
 });

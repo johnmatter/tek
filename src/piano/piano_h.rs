@@ -13,13 +13,13 @@ render!(Tui: (self: PianoHorizontal) => {
     };
     let field = move|x, y|row!(
         Tui::fg_bg(color.lighter.rgb, color.darker.rgb, Tui::bold(true, x)),
-        Tui::fg_bg(color.lighter.rgb, color.dark.rgb, y),
+        Tui::fg_bg(color.lightest.rgb, color.dark.rgb, format!(" {y} ")),
     );
     Bsp::s(
         Fixed::y(1, row!(
-            field("Edit:", name.to_string()), "  ",
-            field("Length:", length.to_string()), "  ",
-            field("Loop:", looped.to_string())
+            field(" Edit ", name.to_string()), "  ",
+            field(" Length ", length.to_string()), "  ",
+            field(" Loop ", looped.to_string())
         )),
         Bsp::s(
             Fixed::y(1, Bsp::e(
