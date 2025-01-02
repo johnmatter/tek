@@ -41,16 +41,16 @@ impl Note {
     ];
     /// Returns the next shorter length
     pub fn prev (pulses: usize) -> usize {
-        for i in 1..=16 { let length = Note::DURATIONS[16-i].0; if length < pulses { return length } }
+        for (length, _) in Self::DURATIONS.iter().rev() { if *length < pulses { return *length } }
         pulses
     }
     /// Returns the next longer length
     pub fn next (pulses: usize) -> usize {
-        for (length, _) in &Note::DURATIONS { if *length > pulses { return *length } }
+        for (length, _) in Self::DURATIONS.iter() { if *length > pulses { return *length } }
         pulses
     }
     pub fn pulses_to_name (pulses: usize) -> &'static str {
-        for (length, name) in &Note::DURATIONS { if *length == pulses { return name } }
+        for (length, name) in Self::DURATIONS.iter() { if *length == pulses { return name } }
         ""
     }
 }

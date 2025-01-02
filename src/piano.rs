@@ -11,7 +11,7 @@ mod piano_h_time;   pub(crate) use self::piano_h_time::*;
 pub struct PianoHorizontal {
     phrase: Option<Arc<RwLock<MidiClip>>>,
     /// Buffer where the whole phrase is rerendered on change
-    buffer: BigBuffer,
+    buffer: Arc<RwLock<BigBuffer>>,
     /// Size of actual notes area
     size:   Measure<Tui>,
     /// The display window
@@ -34,7 +34,7 @@ impl PianoHorizontal {
             keys_width: 5,
             size,
             range,
-            buffer: Default::default(),
+            buffer: RwLock::new(Default::default()).into(),
             point:  MidiPointModel::default(),
             phrase: phrase.cloned(),
             color: phrase.as_ref()

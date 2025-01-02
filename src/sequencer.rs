@@ -59,8 +59,8 @@ render!(Tui: (self: SequencerTui) => {
     let toolbar = Tui::when(self.transport, TransportView::new(true, &self.clock));
 
     let play_queue = Tui::when(self.selectors, row!(
-        PhraseSelector::play_phrase(&self.player),
-        PhraseSelector::next_phrase(&self.player),
+        ClipSelected::play_phrase(&self.player),
+        ClipSelected::next_phrase(&self.player),
     ));
 
     Min::y(15, with_size(with_status(col!(

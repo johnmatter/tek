@@ -48,8 +48,6 @@ render!(Tui: (self: MidiEditor) => {
     Fill::xy(Bsp::b(&self.size, &self.mode))
 });
 
-impl MidiView<Tui> for MidiEditor {}
-
 impl TimeRange for MidiEditor {
     fn time_len   (&self) -> &AtomicUsize { self.mode.time_len()   }
     fn time_zoom  (&self) -> &AtomicUsize { self.mode.time_zoom()  }
@@ -79,7 +77,7 @@ impl MidiViewMode for MidiEditor {
     fn buffer_size (&self, phrase: &MidiClip) -> (usize, usize) {
         self.mode.buffer_size(phrase)
     }
-    fn redraw (&mut self) {
+    fn redraw (&self) {
         self.mode.redraw()
     }
     fn phrase (&self) -> &Option<Arc<RwLock<MidiClip>>> {
@@ -123,23 +121,6 @@ impl MidiEditor {
         if redraw {
             self.mode.redraw();
         }
-    }
-}
-
-pub trait MidiViewMode: HasSize<Tui> + MidiRange + MidiPoint + Debug + Send + Sync {
-    fn buffer_size (&self, phrase: &MidiClip) -> (usize, usize);
-    fn redraw (&mut self);
-    fn phrase (&self) -> &Option<Arc<RwLock<MidiClip>>>;
-    fn phrase_mut (&mut self) -> &mut Option<Arc<RwLock<MidiClip>>>;
-    fn set_phrase (&mut self, phrase: Option<&Arc<RwLock<MidiClip>>>) {
-        *self.phrase_mut() = phrase.cloned();
-        self.redraw();
-    }
-}
-
-impl Content<Tui> for Box<dyn MidiViewMode> {
-    fn content (&self) -> impl Content<Tui> {
-        Some(&(*self))
     }
 }
 
@@ -191,10 +172,10 @@ impl MidiEditor {
         (kexp!(Right),          &|s: &Self|SetTimeCursor((s.time_point() + s.note_len()) % s.phrase_length())),
         (kexp!(Char('d')),      &|s: &Self|SetTimeCursor((s.time_point() + s.note_len()) % s.phrase_length())),
         (kexp!(Char('z')),      &|s: &Self|SetTimeLock(!s.time_lock().get())),
-        (kexp!(Char('-')),      &|s: &Self|SetTimeZoom(Note::next(s.time_zoom().get()))),
-        (kexp!(Char('_')),      &|s: &Self|SetTimeZoom(Note::next(s.time_zoom().get()))),
-        (kexp!(Char('=')),      &|s: &Self|SetTimeZoom(Note::prev(s.time_zoom().get()))),
-        (kexp!(Char('+')),      &|s: &Self|SetTimeZoom(Note::prev(s.time_zoom().get()))),
+        (kexp!(Char('-')),      &|s: &Self|SetTimeZoom(if s.time_lock().get() { s.time_zoom().get() } else { Note::next(s.time_zoom().get()) })),
+        (kexp!(Char('_')),      &|s: &Self|SetTimeZoom(if s.time_lock().get() { s.time_zoom().get() } else { Note::next(s.time_zoom().get()) })),
+        (kexp!(Char('=')),      &|s: &Self|SetTimeZoom(if s.time_lock().get() { s.time_zoom().get() } else { Note::prev(s.time_zoom().get()) })),
+        (kexp!(Char('+')),      &|s: &Self|SetTimeZoom(if s.time_lock().get() { s.time_zoom().get() } else { Note::prev(s.time_zoom().get()) })),
         (kexp!(Enter),          &|s: &Self|PutNote),
         (kexp!(Ctrl-Enter),     &|s: &Self|AppendNote),
         (kexp!(Char(',')),      &|s: &Self|SetNoteLength(Note::prev(s.note_len()))), // TODO: no 3plet

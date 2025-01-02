@@ -1,16 +1,16 @@
 use crate::*;
 
-pub struct PhraseSelector {
+pub struct ClipSelected {
     pub(crate) title: &'static str,
     pub(crate) name:  String,
     pub(crate) color: ItemPalette,
     pub(crate) time:  String,
 }
 
-render!(Tui: (self: PhraseSelector) =>
+render!(Tui: (self: ClipSelected) =>
     Field(self.color, self.title, format!("{} {}", self.time, self.name)));
 
-impl PhraseSelector {
+impl ClipSelected {
 
     // beats elapsed
     pub fn play_phrase <T: HasPlayPhrase + HasClock> (state: &T) -> Self {

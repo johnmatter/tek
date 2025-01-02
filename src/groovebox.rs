@@ -109,7 +109,8 @@ render!(Tui: (self: Groovebox) => {
         .and_then(|(_,p)|p.as_ref().map(|p|p.read().unwrap().color))
         .clone();
     let sampler   = Align::w(Fill::y(SampleList::new(&self.sampler, &self.editor)));
-    let selector  = Bsp::e(PhraseSelector::play_phrase(&self.player), PhraseSelector::next_phrase(&self.player));
+    let selectors = Bsp::e(ClipSelected::play_phrase(&self.player), ClipSelected::next_phrase(&self.player));
+    let edit_clip = MidiEditClip(&self.editor);
     self.size.of(Bsp::s(
         Fill::x(Fixed::y(if self.pool.visible { 3 } else { 1 }, lay!(
             Align::w(Meter("L/", self.sampler.input_meter[0])),
@@ -139,7 +140,10 @@ render!(Tui: (self: Groovebox) => {
                     Fixed::x(pool_w, Align::e(Fill::y(PoolView(&self.pool)))),
                     Fill::xy(Bsp::e(
                         Fixed::x(sampler_w, Push::y(3, sampler)),
-                        Bsp::s(selector, &self.editor),
+                        Bsp::s(
+                            lay!(Align::w(edit_clip), Align::e(selectors)),
+                            &self.editor
+                        ),
                     )),
                 ),
             )
@@ -232,13 +236,7 @@ command!(|self: GrooveboxCommand, state: Groovebox|match self {
             _ => cmd.delegate(&mut state.pool, Self::Pool)?
         }
     },
-    Self::Editor(cmd) => {
-        cmd.delegate(&mut state.editor, Self::Editor)?
-    },
-    Self::Clock(cmd) => {
-        cmd.delegate(state, Self::Clock)?
-    },
-    Self::Sampler(cmd) => {
-        cmd.delegate(&mut state.sampler, Self::Sampler)?
-    },
+    Self::Sampler(cmd) => cmd.delegate(&mut state.sampler, Self::Sampler)?,
+    Self::Editor(cmd)  => cmd.delegate(&mut state.editor,  Self::Editor)?,
+    Self::Clock(cmd)   => cmd.delegate(state,              Self::Clock)?,
 });
