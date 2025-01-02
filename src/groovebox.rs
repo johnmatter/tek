@@ -131,20 +131,16 @@ render!(Tui: (self: Groovebox) => {
                 })),
             ),
             Bsp::n(
-                Bsp::e(
-                    Fixed::y(1, SamplerStatus(&self.sampler, note_pt)),
-                    MidiEditStatus(&self.editor),
+                lay!(
+                    Align::w(Fixed::y(1, SamplerStatus(&self.sampler, note_pt))),
+                    Align::x(Fixed::y(1, MidiEditStatus(&self.editor))),
                 ),
                 Bsp::w(
                     Fixed::x(pool_w, Align::e(Fill::y(PoolView(&self.pool)))),
                     Fill::xy(Bsp::e(
-                        Fixed::x(sampler_w, sampler),
-                        Bsp::s(
-                            selector,
-                                &self.editor,
-                            ),
-                        ),
-                    )
+                        Fixed::x(sampler_w, Push::y(3, sampler)),
+                        Bsp::s(selector, &self.editor),
+                    )),
                 ),
             )
         )

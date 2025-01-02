@@ -38,15 +38,6 @@ render!(Tui: (self: TransportView<'a>) => Outer(
     OutputStats::new(self.compact, self.clock),
 )));
 
-struct Field<'a>(ItemPalette, &'a str, &'a str);
-render!(Tui: (self: Field<'a>) => row!(
-    Tui::bg(self.0.darkest.rgb, Tui::fg(self.0.darker.rgb, "▐")),
-    Tui::bg(self.0.darker.rgb,  Tui::fg(self.0.lighter.rgb,
-        Tui::bold(true, format!("{}", self.1)))),
-    Tui::bg(self.0.darkest.rgb, Tui::fg(self.0.darker.rgb, "▌")),
-    Tui::bg(self.0.darkest.rgb, Tui::fg(self.0.lightest.rgb,
-        Tui::bold(true, format!("{} ", self.2))))));
-
 pub struct PlayPause { pub compact: bool, pub playing: bool }
 render!(Tui: (self: PlayPause) => Tui::bg(
     if self.playing{Color::Rgb(0,128,0)}else{Color::Rgb(128,64,0)},

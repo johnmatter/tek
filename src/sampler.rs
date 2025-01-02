@@ -181,6 +181,9 @@ impl Sampler {
                             voices.write().unwrap().push(Sample::play(sample, time as usize, vel));
                         }
                     },
+                    MidiMessage::Controller { controller, value } => {
+                        // TODO
+                    }
                     _ => {}
                 }
             }

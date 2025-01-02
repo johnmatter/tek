@@ -59,7 +59,7 @@ arranger-release-ext:
 
 groovebox:
   reset
-  cargo run --bin tek_groovebox
+  cargo run --bin tek_groovebox -- -b 174
 groovebox-ext:
   reset
   cargo run --bin tek_groovebox -- -n tek \
@@ -77,6 +77,15 @@ groovebox-release-ext:
     -i "Midi-Bridge:nanoKEY Studio 1:(capture_0) nanoKEY Studio nanoKEY Studio _" \
     -l "Komplete Audio 6 Pro:capture_AUX1" \
     -r "Komplete Audio 6 Pro:capture_AUX1" \
+    -L "Komplete Audio 6 Pro:playback_AUX1" \
+    -R "Komplete Audio 6 Pro:playback_AUX2"
+groovebox-release-ext-browser:
+  reset
+  cargo run --release --bin tek_groovebox -- -n tek \
+    -b 112 \
+    -i "Midi-Bridge:nanoKEY Studio 1:(capture_0) nanoKEY Studio nanoKEY Studio _" \
+    -l "Firefox:output_FL" \
+    -r "Firefox:output_FR" \
     -L "Komplete Audio 6 Pro:playback_AUX1" \
     -R "Komplete Audio 6 Pro:playback_AUX2"
 
