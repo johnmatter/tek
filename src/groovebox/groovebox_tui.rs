@@ -18,10 +18,10 @@ impl Groovebox {
     }
     fn selector_view (&self) -> impl Content<Tui> + use<'_> {
         row!(
-            MidiEditClip(&self.editor),
-            MidiEditStatus(&self.editor),
             ClipSelected::play_phrase(&self.player),
             ClipSelected::next_phrase(&self.player),
+            MidiEditClip(&self.editor),
+            MidiEditStatus(&self.editor),
         )
     }
     fn sample_view (&self) -> impl Content<Tui> + use<'_> {

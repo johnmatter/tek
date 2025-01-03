@@ -8,9 +8,8 @@ render!(Tui: (self: MidiEditClip<'a>) => {
         (ItemPalette::from(TuiTheme::g(64)), String::new(), 0, false)
     };
     row!(
-        FieldV(color, "Edit",   name.to_string()),
-        FieldV(color, "Length", length.to_string()),
-        FieldV(color, "Loop",   looped.to_string())
+        FieldV(color, "Edit", format!("{name} ({length})")),
+        FieldV(color, "Loop", looped.to_string())
     )
 });
 

@@ -73,7 +73,7 @@ impl TimePoint for MidiEditor {
     fn set_time_point (&self, x: usize) { self.mode.set_time_point(x) }
 }
 
-impl MidiViewMode for MidiEditor {
+impl MidiViewer for MidiEditor {
     fn buffer_size (&self, phrase: &MidiClip) -> (usize, usize) {
         self.mode.buffer_size(phrase)
     }
