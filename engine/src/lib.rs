@@ -4,6 +4,7 @@ mod input;  pub use self::input::*;
 mod output; pub use self::output::*;
 
 pub mod tui;
+pub mod edn;
 
 pub use std::error::Error;
 

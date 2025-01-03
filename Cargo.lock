@@ -1389,6 +1389,7 @@ name = "tek_engine"
 version = "0.2.0"
 dependencies = [
  "better-panic",
+ "clojure-reader",
  "crossterm",
  "ratatui",
 ]

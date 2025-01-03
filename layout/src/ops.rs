@@ -1,55 +1,11 @@
 use crate::*;
 
-impl<E: Engine> Layout<E> for E {}
+/// Show an item only when a condition is true.
+pub struct When<A>(pub bool, pub A);
 
-pub trait Layout<E: Engine> {
-    /// Content `item` when `cond` is true.
-    fn when <A> (cond: bool, item: A) -> When<E, A> where
-        A: Content<E>
-    {
-        When(cond, item, Default::default())
-    }
-    /// Content `item` if `cond` is true, otherwise render `other`.
-    fn either <A, B> (cond: bool, a: A, b: B) -> Either<E, A, B> where
-        A: Content<E>,
-        B: Content<E>,
-    {
-        Either(cond, a, b, Default::default())
-    }
-    /// Maps an [Option<T>] through a callback `F`
-    fn opt <A, F, R> (option: Option<A>, cb: F) -> Opt<E, A, F, R> where
-        F: Fn(A) -> R,
-        R: Content<E>
-    {
-        Opt(option, cb, Default::default())
-    }
-    fn map <T, I, J, R, F>(iterator: J, callback: F) -> Map<E, T, I, J, R, F> where
-        E: Engine,
-        I: Iterator<Item = T> + Send + Sync,
-        J: Fn() -> I + Send + Sync,
-        R: Content<E>,
-        F: Fn(T, usize)->R + Send + Sync
-    {
-        Map(Default::default(), iterator, callback)
-    }
-    //pub fn reduce <E, T, I, R, F>(iterator: I, callback: F) -> Reduce<E, T, I, R, F> where
-        //E: Engine,
-        //I: Iterator<Item = T> + Send + Sync,
-        //R: Content<E>,
-        //F: Fn(R, T, usize) -> R + Send + Sync
-    //{
-        //Reduce(Default::default(), iterator, callback)
-    //}
-}
-
-pub struct Opt<E: Engine, A, F: Fn(A)->R, R: Content<E>>(Option<A>, F, PhantomData<E>);
-
-/// Contents `self.1` when `self.0` is true.
-pub struct When<E: Engine, A>(bool, A, PhantomData<E>);
-
-impl<E: Engine, A: Content<E>> Content<E> for When<E, A> {
+impl<E: Engine, A: Content<E>> Content<E> for When<A> {
     fn layout (&self, to: E::Area) -> E::Area {
-        let Self(cond, item, ..) = self;
+        let Self(cond, item) = self;
         let mut area = E::Area::zero();
         if *cond {
             let item_area = item.layout(to);
@@ -61,45 +17,44 @@ impl<E: Engine, A: Content<E>> Content<E> for When<E, A> {
         area.into()
     }
     fn render (&self, to: &mut E::Output) {
-        let Self(cond, item, ..) = self;
+        let Self(cond, item) = self;
         if *cond { item.render(to) }
     }
 }
 
-/// Contents `self.1` when `self.0` is true, otherwise renders `self.2`
-pub struct Either<E: Engine, A, B>(bool, A, B, PhantomData<E>);
+/// Show one item if a condition is true and another if the condition is false
+pub struct Either<A, B>(pub bool, pub A, pub B);
 
-impl<E: Engine, A: Content<E>, B: Content<E>> Content<E> for Either<E, A, B> {
+impl<E: Engine, A: Content<E>, B: Content<E>> Content<E> for Either<A, B> {
     fn layout (&self, to: E::Area) -> E::Area {
-        let Self(cond, a, b, ..) = self;
+        let Self(cond, a, b) = self;
         if *cond { a.layout(to) } else { b.layout(to) }
     }
     fn render (&self, to: &mut E::Output) {
-        let Self(cond, a, b, ..) = self;
+        let Self(cond, a, b) = self;
         if *cond { a.render(to) } else { b.render(to) }
     }
 }
 
-pub struct Map<E, T, I, J, R, F>(PhantomData<E>, J, F) where
-    E: Engine,
-    I: Iterator<Item = T> + Send + Sync,
-    J: Fn()->I + Send + Sync,
-    R: Content<E>,
-    F: Fn(T, usize)->R + Send + Sync;
+pub struct Map<A, B, I, F, G>(pub F, pub G) where
+    I: Iterator<Item = A> + Send + Sync,
+    F: Fn() -> I + Send + Sync,
+    G: Fn(A, usize)->B + Send + Sync;
 
-impl<E, T, I, J, R, F> Content<E> for Map<E, T, I, J, R, F> where
+impl<E, A, B, I, F, G> Content<E> for Map<A, B, I, F, G> where
     E: Engine,
-    I: Iterator<Item = T> + Send + Sync,
-    J: Fn()->I + Send + Sync,
-    R: Content<E>,
-    F: Fn(T, usize)->R + Send + Sync
+    B: Content<E>,
+    I: Iterator<Item = A> + Send + Sync,
+    F: Fn() -> I + Send + Sync,
+    G: Fn(A, usize)->B + Send + Sync
 {
     fn layout (&self, area: E::Area) -> E::Area {
+        let Self(get_iterator, callback) = self;
         let mut index = 0;
         let [mut min_x, mut min_y] = area.center();
         let [mut max_x, mut max_y] = area.center();
-        for item in (self.1)() {
-            let area = (self.2)(item, index).layout(area).xywh();
+        for item in get_iterator() {
+            let area = callback(item, index).layout(area).xywh();
             let [x,y,w,h] = area.xywh();
             min_x = min_x.min(x.into());
             min_y = min_y.min(y.into());
@@ -113,10 +68,11 @@ impl<E, T, I, J, R, F> Content<E> for Map<E, T, I, J, R, F> where
         area.center_xy([w.into(), h.into()].into()).into()
     }
     fn render (&self, to: &mut E::Output) {
+        let Self(get_iterator, callback) = self;
         let mut index = 0;
         //let area = self.layout(to.area());
-        for item in (self.1)() {
-            let item = (self.2)(item, index);
+        for item in get_iterator() {
+            let item = callback(item, index);
             //to.place(area.into(), &item);
             to.place(to.area().into(), &item);
             index += 1;
@@ -125,6 +81,15 @@ impl<E, T, I, J, R, F> Content<E> for Map<E, T, I, J, R, F> where
 }
 
 /*
+
+    //pub fn reduce <E, T, I, R, F>(iterator: I, callback: F) -> Reduce<E, T, I, R, F> where
+        //E: Engine,
+        //I: Iterator<Item = T> + Send + Sync,
+        //R: Content<E>,
+        //F: Fn(R, T, usize) -> R + Send + Sync
+    //{
+        //Reduce(Default::default(), iterator, callback)
+    //}
 pub struct Reduce<E, T, I, R, F>(PhantomData<(E, R)>, I, F) where
     E: Engine,
     I: Iterator<Item = T> + Send + Sync,
@@ -141,3 +106,42 @@ impl<E, T, I, R, F> Content<E> for Reduce<E, T, I, R, F> where
     }
 }
 */
+
+//macro_rules! define_ops {
+    //($Trait:ident<$E:ident:$Engine:path> { $(
+        //$(#[$attr:meta $($attr_args:tt)*])*
+        //(
+            //$fn:ident
+            //$(<$($G:ident$(:$Gen:path)?, )+>)?
+            //$Op:ident
+            //($($arg:ident:$Arg:ty),*)
+        //)
+    //)* }) => {
+        //impl<$E: $Engine> $Trait<E> for E {}
+        //pub trait $Trait<$E: $Engine> {
+            //$(
+                //$(#[$attr $($attr_args)*])*
+                //fn $fn $(<$($G),+>)?
+                //($($arg:$Arg),*)-> $Op<$($(, $G)+)?> 
+                //$(where $($G: $($Gen + Send + Sync)?),+)?
+                //{ $Op($($arg),*) }
+            //)*
+        //}
+    //}
+//}
+
+//define_ops! {
+    //Layout<E: Engine> {
+        //(when <A: Content<E>,>
+            //When(cond: bool, item: A))
+        ///// When `cond` is `true`, render `a`, otherwise render `b`.
+        //(either <A: Content<E>, B: Content<E>,>
+            //Either(cond: bool, a: A, b: B))
+        ///// If `opt` is `Some(T)` renders `cb(t)`, otherwise nothing.
+        //(opt <A, F: Fn(A) -> B, B: Content<E>,>
+            //Opt(option: Option<A>, cb: F))
+        ///// Maps items of iterator through callback.
+        //(map <A, B: Content<E>, I: Iterator<Item = A>, F: Fn() -> I, G: Fn(A, usize)->B,>
+            //Map(get_iterator: F, callback: G))
+    //}
+//}

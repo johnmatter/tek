@@ -20,7 +20,7 @@ render!(Tui: (self: ArrangerVHead<'a>) => {
         row!(Tui::fg(color.light.rgb, "▎"), Tui::fg(color.lightest.rgb, field))
     }
     Some(Push::x(self.scenes_w,
-        Tui::map(||ArrangerTrack::with_widths(self.tracks), |(_, track, x1, x2), i| {
+        Map(||ArrangerTrack::with_widths(self.tracks), |(_, track, x1, x2), i| {
             let (w, h) = (ArrangerTrack::MIN_WIDTH.max(x2 - x1), HEADER_H);
             let color  = track.color();
             let input  = Self::format_input(track);

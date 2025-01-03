@@ -25,7 +25,9 @@ impl ClipSelected {
             name,
             color,
             time: state.pulses_since_start_looped()
-                .map(|elapsed|format!("+{:>}", state.clock().timebase.format_beats_0(elapsed)))
+                .map(|(times, time)|format!("{:>3}x {:>}",
+                    times+1.0,
+                    state.clock().timebase.format_beats_1(time)))
                 .unwrap_or_else(||String::from("        "))
         }
     }
@@ -44,7 +46,7 @@ impl ClipSelected {
                 let current = state.clock().playhead.pulse.get();
                 if target > current {
                     let remaining = target - current;
-                    format!("-{:>}", state.clock().timebase.format_beats_0(remaining))
+                    format!("-{:>}", state.clock().timebase.format_beats_1(remaining))
                 } else {
                     String::new()
                 }

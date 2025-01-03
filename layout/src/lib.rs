@@ -2,6 +2,7 @@
 
 mod align;              pub use self::align::*;
 mod direction;          pub use self::direction::*;
+mod layout_edn;         pub use self::edn::*;
 mod measure;            pub use self::measure::*;
 mod ops;                pub use self::ops::*;
 mod transform_xy;       pub use self::transform_xy::*;
