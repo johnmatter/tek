@@ -20,7 +20,7 @@ impl<T> Align<T> {
 }
 
 impl<E: Engine, T: Content<E>> Content<E> for Align<T> {
-    fn content (&self) -> impl Content<E> {
+    fn content (&self) -> impl Render<E> {
         &self.1
     }
     fn layout (&self, on: E::Area) -> E::Area {

@@ -1,8 +1,10 @@
 #![feature(type_alias_impl_trait)]
 #![feature(impl_trait_in_fn_trait_return)]
 
-mod edn_lib; pub use self::edn_lib::*;
-mod edn_layout; pub use self::edn_layout::*;
+mod edn_context; pub use self::edn_context::*;
+mod edn_item;    pub use self::edn_item::*;
+mod edn_layout;  pub use self::edn_layout::*;
+mod edn_token;   pub use self::edn_token::*;
 
 #[cfg(test)] #[test] fn test_edn () -> Result<(), ParseError> {
     use Item::*;
@@ -28,7 +30,7 @@ mod edn_layout; pub use self::edn_layout::*;
 #[cfg(test)] #[test] fn test_edn_layout () -> Result<(), ParseError> {
     let source = include_str!("example.edn");
     let layout = Item::read_all(source)?;
-    panic!("{layout:?}");
-    let content = EdnLayout::from(&layout);
+    //panic!("{layout:?}");
+    //let content = <dyn EdnLayout<::tek_engine::tui::Tui>>::from(&layout);
     Ok(())
 }

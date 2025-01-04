@@ -2,7 +2,6 @@ use crate::*;
 use ClockCommand::{Play, Pause, SetBpm, SetQuant, SetSync};
 use FocusCommand::{Next, Prev};
 use KeyCode::{Enter, Left, Right, Char};
-
 /// Transport clock app.
 pub struct TransportTui {
     pub jack:  Arc<RwLock<JackConnection>>,
@@ -10,48 +9,13 @@ pub struct TransportTui {
 }
 has_clock!(|self: TransportTui|&self.clock);
 audio!(|self: TransportTui, client, scope|ClockAudio(self).process(client, scope));
-handle!(<Tui>|self: TransportTui, input|ClockCommand::execute_with_state(self, input.event()));
-keymap!(TRANSPORT_KEYS = |state: TransportTui, input: Event| ClockCommand {
-    key(Char(' ')) =>
-        if state.clock().is_stopped() { Play(None) } else { Pause(None) },
-    shift(key(Char(' '))) =>
-        if state.clock().is_stopped() { Play(Some(0)) } else { Pause(Some(0)) }
-});
-// TODO:
-//keymap!(TRANSPORT_BPM_KEYS = |state: Clock, input: Event| ClockCommand {
-    //key(Char(',')) => SetBpm(state.bpm().get() - 1.0),
-    //key(Char('.')) => SetBpm(state.bpm().get() + 1.0),
-    //key(Char('<')) => SetBpm(state.bpm().get() - 0.001),
-    //key(Char('>')) => SetBpm(state.bpm().get() + 0.001),
-//});
-//keymap!(TRANSPORT_QUANT_KEYS = |state: Clock, input: Event| ClockCommand {
-    //key(Char(',')) => SetQuant(state.quant.prev()),
-    //key(Char('.')) => SetQuant(state.quant.next()),
-    //key(Char('<')) => SetQuant(state.quant.prev()),
-    //key(Char('>')) => SetQuant(state.quant.next()),
-//});
-//keymap!(TRANSPORT_SYNC_KEYS = |sync: Clock, input: Event | ClockCommand {
-    //key(Char(',')) => SetSync(state.sync.prev()),
-    //key(Char('.')) => SetSync(state.sync.next()),
-    //key(Char('<')) => SetSync(state.sync.prev()),
-    //key(Char('>')) => SetSync(state.sync.next()),
-//});
-//keymap!(TRANSPORT_SEEK_KEYS = |state: Clock, input: Event| ClockCommand {
-    //key(Char(',')) => todo!("transport seek bar"),
-    //key(Char('.')) => todo!("transport seek bar"),
-    //key(Char('<')) => todo!("transport seek beat"),
-    //key(Char('>')) => todo!("transport seek beat"),
-//});
 render!(Tui: (self: TransportTui) => TransportView {
     compact: false,
     clock:   &self.clock
 });
 impl TransportTui {
     pub fn new (jack: &Arc<RwLock<JackConnection>>) -> Usually<Self> {
-        Ok(Self {
-            jack:   jack.clone(),
-            clock:  Clock::from(jack),
-        })
+        Ok(Self { jack: jack.clone(), clock: Clock::from(jack) })
     }
 }
 
@@ -136,3 +100,35 @@ render!(Tui: (self: OutputStats) => Either(self.compact,
         Bsp::e(Tui::fg(TuiTheme::g(255), format!("{:.3}ms", self.latency)), " latency"),
     )));
 
+handle!(<Tui>|self: TransportTui, input|ClockCommand::execute_with_state(self, input.event()));
+keymap!(TRANSPORT_KEYS = |state: TransportTui, input: Event| ClockCommand {
+    key(Char(' ')) =>
+        if state.clock().is_stopped() { Play(None) } else { Pause(None) },
+    shift(key(Char(' '))) =>
+        if state.clock().is_stopped() { Play(Some(0)) } else { Pause(Some(0)) }
+});
+// TODO:
+//keymap!(TRANSPORT_BPM_KEYS = |state: Clock, input: Event| ClockCommand {
+    //key(Char(',')) => SetBpm(state.bpm().get() - 1.0),
+    //key(Char('.')) => SetBpm(state.bpm().get() + 1.0),
+    //key(Char('<')) => SetBpm(state.bpm().get() - 0.001),
+    //key(Char('>')) => SetBpm(state.bpm().get() + 0.001),
+//});
+//keymap!(TRANSPORT_QUANT_KEYS = |state: Clock, input: Event| ClockCommand {
+    //key(Char(',')) => SetQuant(state.quant.prev()),
+    //key(Char('.')) => SetQuant(state.quant.next()),
+    //key(Char('<')) => SetQuant(state.quant.prev()),
+    //key(Char('>')) => SetQuant(state.quant.next()),
+//});
+//keymap!(TRANSPORT_SYNC_KEYS = |sync: Clock, input: Event | ClockCommand {
+    //key(Char(',')) => SetSync(state.sync.prev()),
+    //key(Char('.')) => SetSync(state.sync.next()),
+    //key(Char('<')) => SetSync(state.sync.prev()),
+    //key(Char('>')) => SetSync(state.sync.next()),
+//});
+//keymap!(TRANSPORT_SEEK_KEYS = |state: Clock, input: Event| ClockCommand {
+    //key(Char(',')) => todo!("transport seek bar"),
+    //key(Char('.')) => todo!("transport seek bar"),
+    //key(Char('<')) => todo!("transport seek beat"),
+    //key(Char('>')) => todo!("transport seek beat"),
+//});

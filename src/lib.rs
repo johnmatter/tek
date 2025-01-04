@@ -13,7 +13,7 @@ pub(crate) use ::tek_layout::{
     tek_engine::{
         Usually, Perhaps,
         Engine, Size, Area,
-        Output, Content, Thunk, render,
+        Output, Content, Render, Thunk, render,
         Input, Handle, handle,
         kexp, kpat,
         tui::{

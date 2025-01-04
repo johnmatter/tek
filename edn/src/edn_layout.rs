@@ -18,10 +18,10 @@ impl<'a, E, T: AsRef<str>> From<&'a [Item<T>]> for EdnContent<'a, E, T> {
 //pub struct EdnContent<'a, T>(T, &'a [Item]);
 
 pub trait EdnLayout<E: Engine + 'static> {
-    fn get_bool    (&self, item: &Item<&str>) -> bool { todo!() }
-    fn get_unit    (&self, item: &Item<&str>) -> E::Unit { todo!() }
-    fn get_usize   (&self, key: &str) -> usize { todo!() }
-    fn get_content (&self, item: &Item<&str>) -> &dyn Render<E> { todo!() }
+    fn get_bool    (&self, item: &Item<&str>) -> bool { false }
+    fn get_unit    (&self, item: &Item<&str>) -> E::Unit { 0.into() }
+    fn get_usize   (&self, key: &str) -> usize { 0 }
+    fn get_content (&self, item: &Item<&str>) -> Box<dyn Render<E> + '_> { Box::new(()) }
     fn parse <'a: 'static> (&'a self, items: &[Item<&str>]) -> Box<dyn Render<E> + 'a> {
         match items {
             [Key("when"), c, a, ..] =>
@@ -67,50 +67,6 @@ pub trait EdnLayout<E: Engine + 'static> {
                 //self.get_bool(condition),
                 //Thunk::new(||EdnLayout::parse(template))),
 
-        }
-    }
-}
-
-macro_rules! edn_context {
-    ($Struct:ident |$l:lifetime, $state:ident| {
-        $($key:literal = $field:ident: $Type:ty => $expr:expr,)*
-    }) => {
-
-        #[derive(Default)]
-        pub struct EdnView<$l> { $($field: Option<$Type>),* }
-
-        impl<$l> EdnView<$l> {
-            pub fn parse <'e> (edn: &[Edn<'e>]) -> impl Fn(&$Struct) + use<'e> {
-                let imports = Self::imports_all(edn);
-                move |state| {
-                    let mut context = EdnView::default();
-                    for import in imports.iter() {
-                        context.import(state, import)
-                    }
-                }
-            }
-            fn imports_all <'e> (edn: &[Edn<'e>]) -> Vec<&'e str> {
-                let mut imports = vec![];
-                for edn in edn.iter() {
-                    for import in Self::imports_one(edn) {
-                        imports.push(import);
-                    }
-                }
-                imports
-            }
-            fn imports_one <'e> (edn: &Edn<'e>) -> Vec<&'e str> {
-                match edn {
-                    Edn::Symbol(import) => vec![import],
-                    Edn::List(edn) => Self::imports_all(edn.as_slice()),
-                    _ => vec![],
-                }
-            }
-            pub fn import (&mut self, $state: &$l$Struct, key: &str) {
-                match key {
-                    $($key => self.$field = Some($expr),)*
-                    _ => {}
-                }
-            }
         }
     }
 }
