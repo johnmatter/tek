@@ -1369,7 +1369,6 @@ dependencies = [
  "atomic_float",
  "backtrace",
  "clap",
- "clojure-reader",
  "jack",
  "livi",
  "midly",
@@ -1378,6 +1377,7 @@ dependencies = [
  "quanta",
  "rand",
  "symphonia",
+ "tek_edn",
  "tek_layout",
  "toml",
  "uuid",
@@ -1385,11 +1385,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "tek_edn"
+version = "0.1.0"
+dependencies = [
+ "clojure-reader",
+]
+
+[[package]]
 name = "tek_engine"
 version = "0.2.0"
 dependencies = [
  "better-panic",
- "clojure-reader",
  "crossterm",
  "ratatui",
 ]

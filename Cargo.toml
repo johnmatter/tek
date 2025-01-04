@@ -5,11 +5,11 @@ version = "0.2.0"
 
 [dependencies]
 tek_layout = { path = "./layout" }
+tek_edn = { optional = true, path = "./edn" }
 
 atomic_float = "1.0.0"
 backtrace = "0.3.72"
 clap = { version = "4.5.4", features = [ "derive" ] }
-clojure-reader = "0.3.0"
 jack = { path = "./rust-jack" }
 livi = "0.7.4"
 midly = "0.5"
@@ -26,6 +26,10 @@ wavers = "1.4.3"
 #vst = "0.4.0"
 #vst3 = "0.1.0"
 #winit = { version = "0.30.4", features = [ "x11" ] }
+
+[features]
+default = ["edn"]
+edn = ["tek_edn"]
 
 [[bin]]
 name = "tek_arranger"

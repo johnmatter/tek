@@ -61,6 +61,12 @@ from there, use the commands in the `Justfile`, e.g.:
 just arranger
 ```
 
+note that `tek > 0.2.0-rc.7` will require rust nightly
+for the unstable features `type_alias_impl_trait` and
+`impl_trait_in_assoc_type`. make some noise for lucky
+[**rust rfc2515**](https://github.com/rust-lang/rust/issues/63063)
+if you want to see this buildable with stable/beta.
+
 ## design goals
 
 ### lightweight

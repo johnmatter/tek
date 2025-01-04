@@ -1,10 +1,12 @@
+#![feature(associated_type_defaults)]
+
 //mod component; pub use self::component::*;
 mod engine; pub use self::engine::*;
 mod input;  pub use self::input::*;
 mod output; pub use self::output::*;
 
 pub mod tui;
-pub mod edn;
+#[cfg(feature = "edn")] pub mod edn;
 
 pub use std::error::Error;
 

@@ -1,5 +1,9 @@
 #![allow(unused)]
 #![allow(clippy::unit_arg)]
+#![feature(adt_const_params)]
+#![feature(type_alias_impl_trait)]
+#![feature(impl_trait_in_assoc_type)]
+#![feature(associated_type_defaults)]
 
 pub use ::tek_layout;
 pub use ::tek_layout::tek_engine;
@@ -12,7 +16,6 @@ pub(crate) use ::tek_layout::{
         Output, Content, Thunk, render,
         Input, Handle, handle,
         kexp, kpat,
-        edn::*,
         tui::{
             Tui,
             TuiIn, key, ctrl, shift, alt,
@@ -32,6 +35,9 @@ pub(crate) use ::tek_layout::{
         }
     }
 };
+
+pub use ::tek_edn;
+pub(crate) use ::tek_edn::*;
 
 pub(crate) use std::cmp::{Ord, Eq, PartialEq};
 pub(crate) use std::collections::BTreeMap;

@@ -1,0 +1,8 @@
+[package]
+name = "tek_edn"
+edition = "2021"
+version = "0.1.0"
+
+[dependencies]
+clojure-reader = "0.3.0"
+konst = "0.3.16"
