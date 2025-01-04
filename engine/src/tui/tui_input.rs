@@ -1,23 +1,15 @@
 use crate::{*, tui::*};
 pub use crossterm::event::Event;
+use Event as CrosstermEvent;
 
 #[derive(Debug, Clone)]
-pub struct TuiIn {
-    pub(crate) exited: Arc<AtomicBool>,
-    pub(crate) event:  Event,
-}
+pub struct TuiIn(pub Arc<AtomicBool>, pub CrosstermEvent);
 
 impl Input<Tui> for TuiIn {
     type Event = Event;
-    fn event (&self) -> &Event {
-        &self.event
-    }
-    fn is_done (&self) -> bool {
-        self.exited.fetch_and(true, Relaxed)
-    }
-    fn done (&self) {
-        self.exited.store(true, Relaxed);
-    }
+    fn event   (&self) -> &CrosstermEvent { &self.1 }
+    fn is_done (&self) -> bool { self.0.fetch_and(true, Relaxed) }
+    fn done    (&self) { self.0.store(true, Relaxed); }
 }
 
 /// Define a key

@@ -125,7 +125,7 @@ impl<T: Content<Tui> + Handle<Tui> + Sized + 'static> TuiRun<T> for Arc<RwLock<T
                     },
                     _ => {
                         let exited = exited.clone();
-                        if let Err(e) = state.write().unwrap().handle(&TuiIn { event, exited }) {
+                        if let Err(e) = state.write().unwrap().handle(&TuiIn(exited, event)) {
                             panic!("{e}")
                         }
                     }

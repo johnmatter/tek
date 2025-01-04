@@ -4,45 +4,6 @@ use std::marker::ConstParamTy;
 use tek_engine::Render;
 use Item::*;
 
-impl EdnLayout<Tui> for Groovebox {
-    fn get_bool (&self, item: &Item<&str>) -> bool { todo!() }
-    fn get_unit (&self, item: &Item<&str>) -> u16 {
-        match item {
-            Sym(":sample-h")  => if self.compact { 0 } else { 5 },
-            Sym(":samples-w") => if self.compact { 4 } else { 11 },
-            Sym(":samples-y") => if self.compact { 1 } else { 0 },
-            Sym(":pool-w")    => if self.compact { 5 } else {
-                let w = self.size.w(); 
-                if w > 60 { 20 } else if w > 40 { 15 } else { 10 }
-            },
-            _ => 0
-        }
-    }
-    fn get_content (&self, item: &Item<&str>) -> Box<dyn Render<Tui> + '_> {
-        match item {
-            Sym(":input-meter-l") => Box::new(Meter("L/", self.sampler.input_meter[0])),
-            Sym(":input-meter-r") => Box::new(Meter("R/", self.sampler.input_meter[1])),
-
-            Sym(":transport") => Box::new(TransportView::new(true, &self.player.clock)),
-            Sym(":clip-play") => Box::new(ClipSelected::play_phrase(&self.player)),
-            Sym(":clip-next") => Box::new(ClipSelected::next_phrase(&self.player)),
-            Sym(":clip-edit") => Box::new(MidiEditClip(&self.editor)),
-            Sym(":edit-stat") => Box::new(MidiEditStatus(&self.editor)),
-            Sym(":pool-view") => Box::new(PoolView(self.compact, &self.pool)),
-            Sym(":midi-view") => Box::new(&self.editor),
-
-            Sym(":sample-view") => Box::new(SampleViewer::from_sampler(
-                &self.sampler, self.editor.note_point())),
-            Sym(":sample-stat") => Box::new(SamplerStatus(
-                &self.sampler, self.editor.note_point())),
-            Sym(":samples-view") => Box::new(SampleList::new(
-                self.compact, &self.sampler, &self.editor)),
-
-            _ => Box::new(())
-        }
-    }
-}
-
 render!(Tui: (self: Groovebox) => self.size.of(
     Bsp::s(self.toolbar_view(),
     Bsp::n(self.selector_view(),
