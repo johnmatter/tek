@@ -3,7 +3,7 @@ use crate::*;
 /// Show an item only when a condition is true.
 pub struct When<A>(pub bool, pub A);
 
-impl<E: Engine, A: Content<E>> Content<E> for When<A> {
+impl<E: Engine, A: Render<E>> Content<E> for When<A> {
     fn layout (&self, to: E::Area) -> E::Area {
         let Self(cond, item) = self;
         let mut area = E::Area::zero();
@@ -25,7 +25,7 @@ impl<E: Engine, A: Content<E>> Content<E> for When<A> {
 /// Show one item if a condition is true and another if the condition is false
 pub struct Either<A, B>(pub bool, pub A, pub B);
 
-impl<E: Engine, A: Content<E>, B: Content<E>> Content<E> for Either<A, B> {
+impl<E: Engine, A: Render<E>, B: Render<E>> Content<E> for Either<A, B> {
     fn layout (&self, to: E::Area) -> E::Area {
         let Self(cond, a, b) = self;
         if *cond { a.layout(to) } else { b.layout(to) }
@@ -43,7 +43,7 @@ pub struct Map<A, B, I, F, G>(pub F, pub G) where
 
 impl<E, A, B, I, F, G> Content<E> for Map<A, B, I, F, G> where
     E: Engine,
-    B: Content<E>,
+    B: Render<E>,
     I: Iterator<Item = A> + Send + Sync,
     F: Fn() -> I + Send + Sync,
     G: Fn(A, usize)->B + Send + Sync
@@ -85,7 +85,7 @@ impl<E, A, B, I, F, G> Content<E> for Map<A, B, I, F, G> where
     //pub fn reduce <E, T, I, R, F>(iterator: I, callback: F) -> Reduce<E, T, I, R, F> where
         //E: Engine,
         //I: Iterator<Item = T> + Send + Sync,
-        //R: Content<E>,
+        //R: Render<E>,
         //F: Fn(R, T, usize) -> R + Send + Sync
     //{
         //Reduce(Default::default(), iterator, callback)
@@ -93,12 +93,12 @@ impl<E, A, B, I, F, G> Content<E> for Map<A, B, I, F, G> where
 pub struct Reduce<E, T, I, R, F>(PhantomData<(E, R)>, I, F) where
     E: Engine,
     I: Iterator<Item = T> + Send + Sync,
-    R: Content<E>,
+    R: Render<E>,
     F: Fn(R, T, usize) -> R + Send + Sync;
 impl<E, T, I, R, F> Content<E> for Reduce<E, T, I, R, F> where
     E: Engine,
     I: Iterator<Item = T> + Send + Sync,
-    R: Content<E>,
+    R: Render<E>,
     F: Fn(R, T, usize) -> R + Send + Sync
 {
     fn render (&self, to: &mut E::Output) {
@@ -132,16 +132,16 @@ impl<E, T, I, R, F> Content<E> for Reduce<E, T, I, R, F> where
 
 //define_ops! {
     //Layout<E: Engine> {
-        //(when <A: Content<E>,>
+        //(when <A: Render<E>,>
             //When(cond: bool, item: A))
         ///// When `cond` is `true`, render `a`, otherwise render `b`.
-        //(either <A: Content<E>, B: Content<E>,>
+        //(either <A: Render<E>, B: Render<E>,>
             //Either(cond: bool, a: A, b: B))
         ///// If `opt` is `Some(T)` renders `cb(t)`, otherwise nothing.
-        //(opt <A, F: Fn(A) -> B, B: Content<E>,>
+        //(opt <A, F: Fn(A) -> B, B: Render<E>,>
             //Opt(option: Option<A>, cb: F))
         ///// Maps items of iterator through callback.
-        //(map <A, B: Content<E>, I: Iterator<Item = A>, F: Fn() -> I, G: Fn(A, usize)->B,>
+        //(map <A, B: Render<E>, I: Iterator<Item = A>, F: Fn() -> I, G: Fn(A, usize)->B,>
             //Map(get_iterator: F, callback: G))
     //}
 //}

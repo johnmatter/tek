@@ -8,7 +8,7 @@ pub struct TuiOut {
 impl Output<Tui> for TuiOut {
     #[inline] fn area (&self) -> [u16;4] { self.area }
     #[inline] fn area_mut (&mut self) -> &mut [u16;4] { &mut self.area }
-    #[inline] fn place (&mut self, area: [u16;4], content: &impl Content<Tui>) {
+    #[inline] fn place (&mut self, area: [u16;4], content: &impl Render<Tui>) {
         let last = self.area();
         *self.area_mut() = area;
         content.render(self);
