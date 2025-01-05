@@ -6,7 +6,28 @@ pub trait Content<E: Engine>: Send + Sync + Sized {
     fn layout (&self, area: E::Area) -> E::Area { self.content().layout(area) }
     fn render (&self, output: &mut E::Output) { self.content().render(output) }
 }
-impl<E: Engine, C: Content<E>> Render<E> for C {
-    fn layout (&self, area: E::Area) -> E::Area { Content::layout(self, area) }
-    fn render (&self, output: &mut E::Output) { Content::render(self, output) }
+impl<E: Engine, C: Content<E>> Content<E> for &C {
+    fn content (&self) -> impl Render<E> { (*self).content() }
+    fn layout (&self, area: E::Area) -> E::Area { (*self).layout(area) }
+    fn render (&self, output: &mut E::Output) { (*self).render(output) }
+}
+/// The platonic ideal unit of [Content]: total emptiness at dead center.
+impl<E: Engine> Content<E> for () {
+    fn layout (&self, area: E::Area) -> E::Area { area.center().to_area_pos().into() }
+    fn render (&self, _: &mut E::Output) {}
+}
+
+impl<E: Engine, T: Content<E>> Content<E> for Option<T> {
+    fn content (&self) -> impl Render<E> {
+        self.as_ref()
+    }
+    fn layout (&self, area: E::Area) -> E::Area {
+        self.as_ref()
+            .map(|content|content.layout(area))
+            .unwrap_or([0.into(), 0.into(), 0.into(), 0.into(),].into())
+    }
+    fn render (&self, output: &mut E::Output) {
+        self.as_ref()
+            .map(|content|content.render(output));
+    }
 }

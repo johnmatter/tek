@@ -64,8 +64,16 @@ pub trait Area<N: Coordinate>: From<[N;4]> + Debug + Copy {
     #[inline] fn centered (&self) -> [N;2] {
         [self.x().minus(self.w()/2.into()), self.y().minus(self.h()/2.into())]
     }
-    fn zero () -> [N;4] {
+    #[inline] fn zero () -> [N;4] {
         [N::zero(), N::zero(), N::zero(), N::zero()]
+    }
+    #[inline] fn from_position (pos: impl Size<N>) -> [N;4] {
+        let [x, y] = pos.wh();
+        [x, y, 0.into(), 0.into()]
+    }
+    #[inline] fn from_size (size: impl Size<N>) -> [N;4] {
+        let [w, h] = size.wh();
+        [0.into(), 0.into(), w, h]
     }
 }
 

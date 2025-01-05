@@ -19,6 +19,14 @@ pub trait Size<N: Coordinate>: From<[N;2]> + Debug + Copy {
     #[inline] fn zero () -> [N;2] {
         [N::zero(), N::zero()]
     }
+    #[inline] fn to_area_pos (&self) -> [N;4] {
+        let [x, y] = self.wh();
+        [x, y, 0.into(), 0.into()]
+    }
+    #[inline] fn to_area_size (&self) -> [N;4] {
+        let [w, h] = self.wh();
+        [0.into(), 0.into(), w, h]
+    }
 }
 
 impl<N: Coordinate> Size<N> for (N, N) {
