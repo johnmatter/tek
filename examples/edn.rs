@@ -31,7 +31,7 @@ impl Content<TuiOut> for Example {
     fn content (&self) -> impl Render<TuiOut> {
         Bsp::a(
             Push::xy(1, 1, Align::n(format!("Example {}/{}:", self.0 + 1, EDN.len()))),
-            EdnView::new(self, EDN[self.0])
+            EdnView::from_source(self, EDN[self.0])
         )
     }
 }
