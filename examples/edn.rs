@@ -16,8 +16,8 @@ fn main () -> Usually<()> {
 
 pub struct Example(usize);
 
-impl EdnViewData<Tui> for &Example {
-    fn get_content <'a> (&'a self, sym: EdnItem<&'a str>) -> RenderBox<'a, Tui> {
+impl EdnViewData<TuiOut> for &Example {
+    fn get_content <'a> (&'a self, sym: EdnItem<&'a str>) -> RenderBox<'a, TuiOut> {
         Box::new(Thunk::new(move||match sym {
             EdnItem::Sym(":hello-world") => "Hello world!",
             EdnItem::Sym(":hello") => "Hello",
@@ -30,9 +30,8 @@ impl EdnViewData<Tui> for &Example {
 impl Content<TuiOut> for Example {
     fn content (&self) -> impl Render<TuiOut> {
         Bsp::a(
-            &format!("{}", self.0),
+            Push::xy(1, 1, Align::n(format!("Example {}/{}:", self.0 + 1, EDN.len()))),
             EdnView::new(self, EDN[self.0])
-                .unwrap_or_else(|e|format!("Failed to render {}: {e}", self.0))
         )
     }
 }

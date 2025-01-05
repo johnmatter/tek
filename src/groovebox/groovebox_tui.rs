@@ -8,7 +8,7 @@ const EDN: &'static str = include_str!("groovebox.edn");
 
 impl Content<TuiOut> for Groovebox {
     fn content (&self) -> impl Render<TuiOut> {
-        self.size.of(EdnView::new(self, EDN).expect("failed to build view"))
+        self.size.of(EdnView::new(self, EDN))
     }
 }
 
