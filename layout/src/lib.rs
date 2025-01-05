@@ -1,10 +1,14 @@
 #![feature(type_alias_impl_trait)]
 #![feature(impl_trait_in_assoc_type)]
 
+mod when;   pub use self::when::*;
+mod either; pub use self::either::*;
+mod map;    pub use self::map::*;
+mod reduce; pub use self::reduce::*;
+
 mod align;              pub use self::align::*;
 mod direction;          pub use self::direction::*;
 mod measure;            pub use self::measure::*;
-mod ops;                pub use self::ops::*;
 mod transform_xy;       pub use self::transform_xy::*;
 mod transform_xy_unit;  pub use self::transform_xy_unit::*;
 
