@@ -4,8 +4,7 @@ edition = "2021"
 version = "0.2.0"
 
 [dependencies]
-tek_layout = { path = "./layout" }
-tek_edn = { optional = true, path = "./edn" }
+tek_tui = { path = "./tui" }
 
 atomic_float = "1.0.0"
 backtrace = "0.3.72"
@@ -29,7 +28,7 @@ wavers = "1.4.3"
 
 [features]
 default = ["edn"]
-edn = ["tek_edn"]
+edn = ["tek_tui/edn"]
 
 [[bin]]
 name = "tek_arranger"

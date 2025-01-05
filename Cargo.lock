@@ -1419,8 +1419,7 @@ dependencies = [
  "quanta",
  "rand",
  "symphonia",
- "tek_edn",
- "tek_layout",
+ "tek_tui",
  "toml",
  "uuid",
  "wavers",
@@ -1439,17 +1438,26 @@ dependencies = [
 [[package]]
 name = "tek_engine"
 version = "0.2.0"
-dependencies = [
- "better-panic",
- "crossterm",
- "ratatui",
-]
 
 [[package]]
 name = "tek_layout"
 version = "0.2.0"
 dependencies = [
  "tek_engine",
+]
+
+[[package]]
+name = "tek_tui"
+version = "0.2.0"
+dependencies = [
+ "better-panic",
+ "crossterm",
+ "palette",
+ "rand",
+ "ratatui",
+ "tek_edn",
+ "tek_engine",
+ "tek_layout",
 ]
 
 [[package]]

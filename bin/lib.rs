@@ -4,7 +4,8 @@
     *,
     jack::*,
     tek_layout::Measure,
-    tek_engine::{Usually, tui::{Tui, TuiRun, ratatui::prelude::Color}}
+    tek_engine::Usually,
+    tek_tui::{Tui, TuiRun, ItemPalette, ItemColor, ratatui::prelude::Color}
 };
 
 #[allow(unused)]

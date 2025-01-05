@@ -1,6 +1,8 @@
 use std::fmt::{Debug, Display};
 use std::ops::{Add, Sub, Mul, Div};
 
+impl Coordinate for u16 {}
+
 /// A linear coordinate.
 pub trait Coordinate: Send + Sync + Copy
     + Add<Self, Output=Self>
