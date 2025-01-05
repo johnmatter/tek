@@ -3,7 +3,9 @@ use std::sync::{Arc, Mutex, RwLock};
 
 /// Handle input
 pub trait Handle<E: Engine>: Send + Sync {
-    fn handle (&mut self, context: &E::Input) -> Perhaps<E::Handled>;
+    fn handle (&mut self, _input: &E::Input) -> Perhaps<E::Handled> {
+        Ok(None)
+    }
 }
 
 /// Current input state
