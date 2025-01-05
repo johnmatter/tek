@@ -4,14 +4,14 @@ use std::marker::ConstParamTy;
 use tek_engine::Render;
 use EdnItem::*;
 
-render!(Tui: (self: Groovebox<'a>) => self.size.of(
+render!(Tui: (self: Groovebox) => self.size.of(
     Bsp::s(self.toolbar_view(),
     Bsp::n(self.selector_view(),
     Bsp::n(self.sample_view(),
     Bsp::n(self.status_view(),
     Bsp::w(self.pool_view(), Fill::xy(Bsp::e(self.sampler_view(), &self.editor)))))))));
 
-impl<'a> Groovebox<'a> {
+impl Groovebox {
     fn toolbar_view (&self) -> impl Content<Tui> + use<'_> {
         Fill::x(Fixed::y(2, lay!(
             Align::w(Meter("L/", self.sampler.input_meter[0])),

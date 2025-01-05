@@ -65,7 +65,7 @@ impl TuiOut {
     }
 }
 
-impl Render<Tui> for &str {
+impl Content<Tui> for &str {
     fn layout (&self, to: [u16;4]) -> [u16;4] {
         to.center_xy([self.chars().count() as u16, 1])
     }
@@ -74,7 +74,7 @@ impl Render<Tui> for &str {
     }
 }
 
-impl Render<Tui> for String {
+impl Content<Tui> for String {
     fn layout (&self, to: [u16;4]) -> [u16;4] {
         to.center_xy([self.chars().count() as u16, 1])
     }

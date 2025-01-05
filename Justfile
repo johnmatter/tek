@@ -118,3 +118,11 @@ sampler:
 plugin:
   reset
   cargo run --bin tek_plugin
+
+edn01:
+  reset
+  cd edn && cargo run --example edn01
+
+edn02:
+  reset
+  cd edn && cargo run --example edn02

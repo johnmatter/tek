@@ -11,9 +11,15 @@ fn main () -> Usually<()> {
 
 pub struct Example;
 
-impl EdnLayout<Tui> for Example {
+impl EdnLayout<Tui> for &Example {
     fn get_content <'a> (&'a self, sym: &'a str) -> Box<EdnRender<'a, Tui>> {
         Box::new(Thunk::new(move||if sym == ":hello" { "Hello world!" } else { "" }))
+    }
+}
+
+impl Content<Tui> for Example {
+    fn content (&self) -> impl Render<Tui> {
+        EdnView::new(self, EDN).unwrap()
     }
 }
 

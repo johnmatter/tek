@@ -1,7 +1,7 @@
 use crate::*;
 use super::*;
 
-audio!(|self: Groovebox<'a>, client, scope|{
+audio!(|self: Groovebox, client, scope|{
     let t0 = self.perf.get_t0();
     if Control::Quit == ClockAudio(&mut self.player).process(client, scope) {
         return Control::Quit
