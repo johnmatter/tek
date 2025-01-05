@@ -1,7 +1,13 @@
 #![feature(type_alias_impl_trait)]
 #![feature(impl_trait_in_fn_trait_return)]
 
-pub(crate) use ::tek_layout::{*, tek_engine::{Usually, Content, Render, Engine, Thunk}};
+pub(crate) use std::{
+    fmt::{Debug, Formatter, Error as FormatError}
+};
+pub(crate) use ::tek_layout::{
+    *,
+    tek_engine::{Usually, Content, Render, Engine, Thunk}
+};
 
 mod edn_error;   pub use self::edn_error::*;
 mod edn_item;    pub use self::edn_item::*;

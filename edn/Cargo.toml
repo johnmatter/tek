@@ -6,6 +6,7 @@ version = "0.1.0"
 [dependencies]
 clojure-reader = "0.3.0"
 konst = "0.3.16"
+itertools = "0.14.0"
 tek_layout = { optional = true, path = "../layout" }
 
 [features]
