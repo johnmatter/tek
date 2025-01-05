@@ -8,7 +8,7 @@ pub struct FileBrowser {
     pub filter: String,
     pub index:  usize,
     pub scroll: usize,
-    pub size:   Measure<Tui>
+    pub size:   Measure<TuiOut>
 }
 /// Commands supported by [FileBrowser]
 #[derive(Debug, Clone, PartialEq)]
@@ -20,7 +20,7 @@ pub enum FileBrowserCommand {
     Chdir(PathBuf),
     Filter(String),
 }
-render!(Tui: (self: FileBrowser) => /*Stack::down(|add|{
+render!(TuiOut: (self: FileBrowser) => /*Stack::down(|add|{
     let mut i = 0;
     for (_, name) in self.dirs.iter() {
         if i >= self.scroll {

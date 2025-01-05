@@ -46,7 +46,7 @@ command!(|self: GrooveboxCommand, state: Groovebox|match self {
     },
 });
 
-handle!(<Tui>|self: Groovebox, input|
+handle!(TuiIn: |self: Groovebox, input|
     GrooveboxCommand::execute_with_state(self, input.event()));
 
 keymap!(<'a> KEYS_GROOVEBOX = |state: Groovebox, input: Event| GrooveboxCommand {

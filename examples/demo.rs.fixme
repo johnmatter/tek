@@ -104,7 +104,7 @@ impl Content for Demo<Tui> {
     }
 }
 
-impl Handle<Tui> for Demo<Tui> {
+impl Handle<TuiIn> for Demo<Tui> {
     fn handle (&mut self, from: &TuiIn) -> Perhaps<bool> {
         use KeyCode::{PageUp, PageDown};
         match from.event() {

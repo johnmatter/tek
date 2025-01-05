@@ -1,12 +1,11 @@
 use crate::*;
 
 pub struct Meter<'a>(pub &'a str, pub f32);
-
-render!(Tui: (self: Meter<'a>) => col!(
+render!(TuiOut: (self: Meter<'a>) => col!(
     Field(TuiTheme::g(128).into(), self.0, format!("{:>+9.3}", self.1)),
     Fixed::xy(if self.1 >= 0.0  { 13 }
         else if self.1 >= -1.0 { 12 }
-        else if self.1 >= -2.0 { 11 } 
+        else if self.1 >= -2.0 { 11 }
         else if self.1 >= -3.0 { 10 }
         else if self.1 >= -4.0 { 9  }
         else if self.1 >= -6.0 { 8  }
@@ -22,7 +21,6 @@ render!(Tui: (self: Meter<'a>) => col!(
             else { Color::Green }, ()))));
 
 pub struct Meters<'a>(pub &'a[f32]);
-
-render!(Tui: (self: Meters<'a>) => col!(
+render!(TuiOut: (self: Meters<'a>) => col!(
     format!("L/{:>+9.3}", self.0[0]),
     format!("R/{:>+9.3}", self.0[1])));

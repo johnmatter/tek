@@ -4,10 +4,11 @@ pub use ::tek_edn;
 pub(crate) use tek_layout::*;
 pub(crate) use tek_engine::*;
 
-mod tui_engine; pub use self::tui_engine::*;
-mod tui_input;  pub use self::tui_input::*;
-mod tui_output; pub use self::tui_output::*;
-mod tui_run;    pub use self::tui_run::*;
+mod tui_engine;  pub use self::tui_engine::*;
+mod tui_content; pub use self::tui_content::*;
+mod tui_input;   pub use self::tui_input::*;
+mod tui_output;  pub use self::tui_output::*;
+mod tui_run;     pub use self::tui_run::*;
 
 mod tui_color;  pub use self::tui_color::*;
 mod tui_style;  pub use self::tui_style::*;
@@ -41,12 +42,12 @@ pub(crate) use ratatui::{
     use crate::tui::*;
     use std::sync::{Arc, RwLock};
     struct TestComponent(String);
-    impl Content<Tui> for TestComponent {
-        fn content (&self) -> Option<impl Content<Tui>> {
+    impl Content<TuiOut> for TestComponent {
+        fn content (&self) -> Option<impl Content<TuiOut>> {
             Some(self.0.as_str())
         }
     }
-    impl Handle<Tui> for TestComponent {
+    impl Handle<TuiIn> for TestComponent {
         fn handle (&mut self, from: &TuiIn) -> Perhaps<bool> {
             Ok(None)
         }

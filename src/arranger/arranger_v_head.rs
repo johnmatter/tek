@@ -15,8 +15,8 @@ from!(<'a>|state: &'a ArrangerTui|ArrangerVHead<'a> = Self { // A
     scenes_w: SCENES_W_OFFSET + ArrangerScene::longest_name(&state.scenes) as u16,
 });
 
-render!(Tui: (self: ArrangerVHead<'a>) => {
-    fn row <T: Content<Tui>> (color: ItemPalette, field: T) -> impl Content<Tui> {
+render!(TuiOut: (self: ArrangerVHead<'a>) => {
+    fn row <T: Content<TuiOut>> (color: ItemPalette, field: T) -> impl Content<TuiOut> {
         row!(Tui::fg(color.light.rgb, "▎"), Tui::fg(color.lightest.rgb, field))
     }
     Some(Push::x(self.scenes_w,
@@ -38,22 +38,22 @@ render!(Tui: (self: ArrangerVHead<'a>) => {
 
 impl ArrangerVHead<'_> {
     /// name and width of track
-    fn format_name (track: &ArrangerTrack, _w: usize) -> impl Content<Tui> {
+    fn format_name (track: &ArrangerTrack, _w: usize) -> impl Content<TuiOut> {
         let name = track.name().read().unwrap().clone();
         Tui::bold(true, Tui::fg(track.color.lightest.rgb, name))
     }
     /// input port
-    fn format_input (track: &ArrangerTrack) -> Usually<impl Content<Tui>> {
+    fn format_input (track: &ArrangerTrack) -> Usually<impl Content<TuiOut>> {
         Ok(format!(">{}", track.player.midi_ins().first().map(|port|port.short_name())
             .transpose()?.unwrap_or("?".into())))
     }
     /// output port
-    fn format_output (track: &ArrangerTrack) -> Usually<impl Content<Tui>> {
+    fn format_output (track: &ArrangerTrack) -> Usually<impl Content<TuiOut>> {
         Ok(format!("<{}", track.player.midi_outs().first().map(|port|port.short_name())
             .transpose()?.unwrap_or("?".into())))
     }
     /// beats elapsed
-    fn format_elapsed (track: &ArrangerTrack, timebase: &Arc<Timebase>) -> impl Content<Tui> {
+    fn format_elapsed (track: &ArrangerTrack, timebase: &Arc<Timebase>) -> impl Content<TuiOut> {
         let mut result = String::new();
         if let Some((_, Some(phrase))) = track.player.play_phrase().as_ref() {
             let length  = phrase.read().unwrap().length;
@@ -67,7 +67,7 @@ impl ArrangerVHead<'_> {
     }
     /// beats until switchover
     fn format_until_next (track: &ArrangerTrack, current: &Arc<Moment>)
-        -> Option<impl Content<Tui>>
+        -> Option<impl Content<TuiOut>>
     {
         let timebase = &current.timebase;
         let mut result = String::new();

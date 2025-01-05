@@ -3,7 +3,7 @@ use super::*;
 
 pub struct PianoHorizontalKeys<'a>(pub(crate) &'a PianoHorizontal);
 
-render!(Tui: |self: PianoHorizontalKeys<'a>, to|{
+render!(TuiOut: |self: PianoHorizontalKeys<'a>, to|{
     let state      = self.0;
     let color      = state.color;
     let note_lo    = state.note_lo().get();

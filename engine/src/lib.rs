@@ -2,8 +2,15 @@
 
 //mod component; pub use self::component::*;
 mod engine; pub use self::engine::*;
-mod input;  pub use self::input::*;
-mod output; pub use self::output::*;
+mod handle; pub use self::handle::*;
+mod command; pub use self::command::*;
+mod event_map; pub use self::event_map::*;
+mod coordinate; pub use self::coordinate::*;
+mod size; pub use self::size::*;
+mod area; pub use self::area::*;
+mod render;  pub use self::render::*;
+mod content; pub use self::content::*;
+mod thunk;   pub use self::thunk::*;
 
 pub use std::error::Error;
 

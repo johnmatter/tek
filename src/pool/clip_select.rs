@@ -7,7 +7,7 @@ pub struct ClipSelected {
     pub(crate) time:  String,
 }
 
-render!(Tui: (self: ClipSelected) =>
+render!(TuiOut: (self: ClipSelected) =>
     FieldV(self.color, self.title, format!("{} {}", self.time, self.name)));
 
 impl ClipSelected {

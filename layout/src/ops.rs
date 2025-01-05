@@ -3,7 +3,7 @@ use crate::*;
 /// Show an item only when a condition is true.
 pub struct When<A>(pub bool, pub A);
 
-impl<E: Engine, A: Render<E>> Content<E> for When<A> {
+impl<E: Output, A: Render<E>> Content<E> for When<A> {
     fn layout (&self, to: E::Area) -> E::Area {
         let Self(cond, item) = self;
         let mut area = E::Area::zero();
@@ -16,7 +16,7 @@ impl<E: Engine, A: Render<E>> Content<E> for When<A> {
         }
         area.into()
     }
-    fn render (&self, to: &mut E::Output) {
+    fn render (&self, to: &mut E) {
         let Self(cond, item) = self;
         if *cond { item.render(to) }
     }
@@ -25,12 +25,12 @@ impl<E: Engine, A: Render<E>> Content<E> for When<A> {
 /// Show one item if a condition is true and another if the condition is false
 pub struct Either<A, B>(pub bool, pub A, pub B);
 
-impl<E: Engine, A: Render<E>, B: Render<E>> Content<E> for Either<A, B> {
+impl<E: Output, A: Render<E>, B: Render<E>> Content<E> for Either<A, B> {
     fn layout (&self, to: E::Area) -> E::Area {
         let Self(cond, a, b) = self;
         if *cond { a.layout(to) } else { b.layout(to) }
     }
-    fn render (&self, to: &mut E::Output) {
+    fn render (&self, to: &mut E) {
         let Self(cond, a, b) = self;
         if *cond { a.render(to) } else { b.render(to) }
     }
@@ -42,7 +42,7 @@ pub struct Map<A, B, I, F, G>(pub F, pub G) where
     G: Fn(A, usize)->B + Send + Sync;
 
 impl<E, A, B, I, F, G> Content<E> for Map<A, B, I, F, G> where
-    E: Engine,
+    E: Output,
     B: Render<E>,
     I: Iterator<Item = A> + Send + Sync,
     F: Fn() -> I + Send + Sync,
@@ -67,7 +67,7 @@ impl<E, A, B, I, F, G> Content<E> for Map<A, B, I, F, G> where
         //[min_x.into(), min_y.into(), w.into(), h.into()].into()
         area.center_xy([w.into(), h.into()].into()).into()
     }
-    fn render (&self, to: &mut E::Output) {
+    fn render (&self, to: &mut E) {
         let Self(get_iterator, callback) = self;
         let mut index = 0;
         //let area = self.layout(to.area());
@@ -83,7 +83,7 @@ impl<E, A, B, I, F, G> Content<E> for Map<A, B, I, F, G> where
 /*
 
     //pub fn reduce <E, T, I, R, F>(iterator: I, callback: F) -> Reduce<E, T, I, R, F> where
-        //E: Engine,
+        //E: Output,
         //I: Iterator<Item = T> + Send + Sync,
         //R: Render<E>,
         //F: Fn(R, T, usize) -> R + Send + Sync
@@ -91,24 +91,24 @@ impl<E, A, B, I, F, G> Content<E> for Map<A, B, I, F, G> where
         //Reduce(Default::default(), iterator, callback)
     //}
 pub struct Reduce<E, T, I, R, F>(PhantomData<(E, R)>, I, F) where
-    E: Engine,
+    E: Output,
     I: Iterator<Item = T> + Send + Sync,
     R: Render<E>,
     F: Fn(R, T, usize) -> R + Send + Sync;
 impl<E, T, I, R, F> Content<E> for Reduce<E, T, I, R, F> where
-    E: Engine,
+    E: Output,
     I: Iterator<Item = T> + Send + Sync,
     R: Render<E>,
     F: Fn(R, T, usize) -> R + Send + Sync
 {
-    fn render (&self, to: &mut E::Output) {
+    fn render (&self, to: &mut E) {
         todo!()
     }
 }
 */
 
 //macro_rules! define_ops {
-    //($Trait:ident<$E:ident:$Engine:path> { $(
+    //($Trait:ident<$E:ident:$Output:path> { $(
         //$(#[$attr:meta $($attr_args:tt)*])*
         //(
             //$fn:ident
@@ -117,8 +117,8 @@ impl<E, T, I, R, F> Content<E> for Reduce<E, T, I, R, F> where
             //($($arg:ident:$Arg:ty),*)
         //)
     //)* }) => {
-        //impl<$E: $Engine> $Trait<E> for E {}
-        //pub trait $Trait<$E: $Engine> {
+        //impl<$E: $Output> $Trait<E> for E {}
+        //pub trait $Trait<$E: $Output> {
             //$(
                 //$(#[$attr $($attr_args)*])*
                 //fn $fn $(<$($G),+>)?
@@ -131,7 +131,7 @@ impl<E, T, I, R, F> Content<E> for Reduce<E, T, I, R, F> where
 //}
 
 //define_ops! {
-    //Layout<E: Engine> {
+    //Layout<E: Output> {
         //(when <A: Render<E>,>
             //When(cond: bool, item: A))
         ///// When `cond` is `true`, render `a`, otherwise render `b`.

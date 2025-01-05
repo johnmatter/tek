@@ -12,12 +12,12 @@ pub struct SequencerTui {
     pub editor: MidiEditor,
     pub player: MidiPlayer,
 
-    pub transport: bool, 
-    pub selectors: bool, 
+    pub transport: bool,
+    pub selectors: bool,
     pub compact:   bool,
 
     pub clock:     Clock,
-    pub size:      Measure<Tui>,
+    pub size:      Measure<TuiOut>,
     pub status:    bool,
     pub note_buf:  Vec<u8>,
     pub midi_buf:  Vec<Vec<Vec<u8>>>,
@@ -47,20 +47,20 @@ from_jack!(|jack|SequencerTui {
         clock,
     }
 });
-render!(Tui: (self: SequencerTui) => self.size.of(
+render!(TuiOut: (self: SequencerTui) => self.size.of(
     Bsp::s(self.toolbar_view(),
     Bsp::n(self.status_view(),
     Bsp::w(self.pool_view(), Fill::xy(&self.editor))))));
 impl SequencerTui {
-    fn toolbar_view (&self) -> impl Content<Tui> + use<'_> {
+    fn toolbar_view (&self) -> impl Content<TuiOut> + use<'_> {
         self.transport.then(||TransportView::new(true, &self.clock))
     }
-    fn status_view (&self) -> impl Content<Tui> + use<'_> {
+    fn status_view (&self) -> impl Content<TuiOut> + use<'_> {
         let edit_clip = MidiEditClip(&self.editor);
         let selectors = When(self.selectors, Bsp::e(ClipSelected::play_phrase(&self.player), ClipSelected::next_phrase(&self.player)));
         row!(selectors, edit_clip, MidiEditStatus(&self.editor))
     }
-    fn pool_view (&self) -> impl Content<Tui> + use<'_> {
+    fn pool_view (&self) -> impl Content<TuiOut> + use<'_> {
         let w = self.size.w();
         let phrase_w = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
         let pool_w = if self.pool.visible { phrase_w } else { 0 };
@@ -85,11 +85,11 @@ audio!(|self:SequencerTui, client, scope|{
     self.perf.update(t0, scope);
     Control::Continue
 });
-has_size!(<Tui>|self:SequencerTui|&self.size);
+has_size!(<TuiOut>|self:SequencerTui|&self.size);
 has_clock!(|self:SequencerTui|&self.clock);
 has_phrases!(|self:SequencerTui|self.pool.phrases);
 has_editor!(|self:SequencerTui|self.editor);
-handle!(<Tui>|self:SequencerTui,input|SequencerCommand::execute_with_state(self, input.event()));
+handle!(TuiIn: |self:SequencerTui,input|SequencerCommand::execute_with_state(self, input.event()));
 #[derive(Clone, Debug)] pub enum SequencerCommand {
     Compact(bool),
     History(isize),

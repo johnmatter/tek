@@ -111,7 +111,7 @@ pub trait MidiPlaybackApi: HasPlayPhrase + HasClock + HasMidiOuts {
         phrase:   &RwLock<MidiClip>,
         pulse:    usize,
         sample:   usize,
-        note_buf: &mut Vec<u8>, 
+        note_buf: &mut Vec<u8>,
         out:      &mut [Vec<Vec<u8>>],
         notes:    &mut [bool;128]
     ) {

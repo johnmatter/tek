@@ -2,7 +2,7 @@ use crate::*;
 use super::*;
 
 pub struct ArrangerVClips<'a> {
-    size:   &'a Measure<Tui>,
+    size:   &'a Measure<TuiOut>,
     scenes: &'a Vec<ArrangerScene>,
     tracks: &'a Vec<ArrangerTrack>,
     rows:   Vec<(usize, usize)>,
@@ -17,8 +17,8 @@ impl<'a> ArrangerVClips<'a> {
         }
     }
 }
-impl<'a> Content<Tui> for ArrangerVClips<'a> {
-    fn content (&self) -> impl Render<Tui> {
+impl<'a> Content<TuiOut> for ArrangerVClips<'a> {
+    fn content (&self) -> impl Render<TuiOut> {
         let iter = ||self.scenes.iter().zip(self.rows.iter().map(|row|row.0));
         let col  = Map(iter, |(scene, pulses), i|Self::format_scene(self.tracks, scene, pulses));
         Fill::xy(col)
@@ -28,7 +28,7 @@ impl<'a> ArrangerVClips<'a> {
 
     fn format_scene (
         tracks: &'a [ArrangerTrack], scene: &'a ArrangerScene, pulses: usize
-    ) -> impl Content<Tui> + use<'a> {
+    ) -> impl Content<TuiOut> + use<'a> {
         let height  = 1.max((pulses / PPQ) as u16);
         let playing = scene.is_playing(tracks);
         let icon = Tui::bg(
@@ -45,7 +45,7 @@ impl<'a> ArrangerVClips<'a> {
 
     fn format_clip (
         scene: &'a ArrangerScene, index: usize, track: &'a ArrangerTrack, w: u16, h: u16
-    ) -> impl Content<Tui> + use<'a> {
+    ) -> impl Content<TuiOut> + use<'a> {
         scene.clips.get(index).map(|clip|clip.as_ref().map(|phrase|{
             let phrase = phrase.read().unwrap();
             let mut bg = TuiTheme::border_bg();

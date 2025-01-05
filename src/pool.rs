@@ -15,7 +15,7 @@ pub struct PoolModel {
     /// Mode switch
     pub(crate) mode: Option<PoolMode>,
     /// Rendered size
-    size: Measure<Tui>,
+    size: Measure<TuiOut>,
     /// Scroll offset
     scroll: usize,
 }

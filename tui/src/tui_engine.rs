@@ -8,12 +8,8 @@ pub struct Tui {
 }
 
 impl Engine for Tui {
-    type Unit    = u16;
-    type Size    = [Self::Unit;2];
-    type Area    = [Self::Unit;4];
-    type Input   = TuiIn;
-    type Handled = bool;
-    type Output  = TuiOut;
+    type Input  = TuiIn;
+    type Output = TuiOut;
     fn exited (&self) -> bool {
         self.exited.fetch_and(true, Relaxed)
     }

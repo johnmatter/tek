@@ -20,12 +20,12 @@ impl Direction {
 
 pub struct Bsp<X, Y>(Direction, X, Y);
 
-impl<E: Engine, A: Content<E>, B: Content<E>> Content<E> for Bsp<A, B> {
+impl<E: Output, A: Content<E>, B: Content<E>> Content<E> for Bsp<A, B> {
     fn layout (&self, outer: E::Area) -> E::Area {
         let [_, _, c] = self.areas(outer);
         c
     }
-    fn render (&self, to: &mut E::Output) {
+    fn render (&self, to: &mut E) {
         let [area_a, area_b, _] = self.areas(to.area());
         let (a, b) = self.contents();
         match self.0 {
@@ -44,7 +44,7 @@ impl<A, B> Bsp<A, B> {
     pub fn b (a: A, b: B) -> Self { Self(Below, a, b) }
 }
 
-pub trait BspAreas<E: Engine, A: Content<E>, B: Content<E>> {
+pub trait BspAreas<E: Output, A: Content<E>, B: Content<E>> {
     fn direction (&self) -> Direction;
     fn contents (&self) -> (&A, &B);
     fn areas (&self, outer: E::Area) -> [E::Area;3] {
@@ -95,7 +95,7 @@ pub trait BspAreas<E: Engine, A: Content<E>, B: Content<E>> {
     }
 }
 
-impl<E: Engine, A: Content<E>, B: Content<E>> BspAreas<E, A, B> for Bsp<A, B> {
+impl<E: Output, A: Content<E>, B: Content<E>> BspAreas<E, A, B> for Bsp<A, B> {
     fn direction (&self) -> Direction { self. 0 }
     fn contents (&self) -> (&A, &B) { (&self.1, &self.2) }
 }

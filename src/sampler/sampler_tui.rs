@@ -7,7 +7,7 @@ pub struct SamplerTui {
     pub editing: Option<Arc<RwLock<Sample>>>,
     pub mode:    Option<SamplerMode>,
     /// Size of actual notes area
-    pub size:    Measure<Tui>,
+    pub size:    Measure<TuiOut>,
     /// Lowest note displayed
     pub note_lo: AtomicUsize,
     pub note_pt: AtomicUsize,
@@ -31,7 +31,7 @@ impl SamplerTui {
     }
 }
 
-render!(Tui: (self: SamplerTui) => {
+render!(TuiOut: (self: SamplerTui) => {
     let keys_width  = 5;
     let keys        = move||"";//SamplerKeys(self);
     let fg          = self.color.base.rgb;
@@ -59,7 +59,7 @@ struct SamplesTui {
     note_pt: usize,
     height:  usize,
 }
-render!(Tui: |self: SamplesTui, render|{
+render!(TuiOut: |self: SamplesTui, render|{
     let x           = render.area.x();
     let bg_base     = self.color.darkest.rgb;
     let bg_selected = self.color.darker.rgb;

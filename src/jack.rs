@@ -126,7 +126,7 @@ impl JackConnection {
     ///   * This allows user code to connect to JACK
     ///   * While user code retains clone of the
     ///     [Arc<RwLock<JackConnection>>] that is
-    ///     passed to `init`, the audio engine is running. 
+    ///     passed to `init`, the audio engine is running.
     pub fn activate_with <T: Audio + 'static> (
         self,
         init: impl FnOnce(&Arc<RwLock<JackConnection>>)->Usually<T>

@@ -69,7 +69,7 @@ impl PhraseLengthFocus {
     }
 }
 
-render!(Tui: (self: PhraseLength) => {
+render!(TuiOut: (self: PhraseLength) => {
     let bars  = ||self.bars_string();
     let beats = ||self.beats_string();
     let ticks = ||self.ticks_string();

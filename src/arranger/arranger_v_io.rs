@@ -2,7 +2,7 @@ use crate::*;
 use super::*;
 
 pub struct ArrangerVIns<'a> {
-    size:   &'a Measure<Tui>,
+    size:   &'a Measure<TuiOut>,
     tracks: &'a Vec<ArrangerTrack>,
 }
 
@@ -11,10 +11,10 @@ from!(<'a>|args: &'a ArrangerTui|ArrangerVIns<'a> = Self {
     tracks: &args.tracks,
 });
 
-render!(Tui: (self: ArrangerVIns<'a>) => "");
+render!(TuiOut: (self: ArrangerVIns<'a>) => "");
 
 pub struct ArrangerVOuts<'a> {
-    size:   &'a Measure<Tui>,
+    size:   &'a Measure<TuiOut>,
     tracks: &'a Vec<ArrangerTrack>,
 }
 
@@ -23,4 +23,4 @@ from!(<'a>|args: &'a ArrangerTui|ArrangerVOuts<'a> = Self {
     tracks: &args.tracks,
 });
 
-render!(Tui: (self: ArrangerVOuts<'a>) => "");
+render!(TuiOut: (self: ArrangerVOuts<'a>) => "");

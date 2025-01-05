@@ -18,7 +18,7 @@ impl SampleViewer {
     }
 }
 
-render!(Tui: |self: SampleViewer, to|{
+render!(TuiOut: |self: SampleViewer, to|{
 
     let [x, y, width, height] = to.area();
 

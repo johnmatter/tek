@@ -20,12 +20,12 @@ from!(|state:&SequencerTui|SequencerStatus = {
         size: format!("{}x{}│", width, state.size.h()),
     }
 });
-render!(Tui: (self: SequencerStatus) => Fixed::y(2, lay!(
+render!(TuiOut: (self: SequencerStatus) => Fixed::y(2, lay!(
     Self::help(),
     Fill::xy(Align::se(Tui::fg_bg(TuiTheme::orange(), TuiTheme::g(25), self.stats()))),
 )));
 impl SequencerStatus {
-    fn help () -> impl Content<Tui> {
+    fn help () -> impl Content<TuiOut> {
         let single = |binding, command|row!(" ", col!(
             Tui::fg(TuiTheme::yellow(), binding),
             command
@@ -44,7 +44,7 @@ impl SequencerStatus {
             double(("c",    "color"),   ("",     ""),),
         ))
     }
-    fn stats (&self) -> impl Content<Tui> + use<'_> {
+    fn stats (&self) -> impl Content<TuiOut> + use<'_> {
         row!(&self.cpu, &self.size)
     }
 }
@@ -69,12 +69,12 @@ from!(|state:&ArrangerTui|ArrangerStatus = {
         size: format!("{}x{}│", width, state.size.h()),
     }
 });
-render!(Tui: (self: ArrangerStatus) => Fixed::y(2, lay!(
+render!(TuiOut: (self: ArrangerStatus) => Fixed::y(2, lay!(
     Self::help(),
     Fill::xy(Align::se(Tui::fg_bg(TuiTheme::orange(), TuiTheme::g(25), self.stats()))),
 )));
 impl ArrangerStatus {
-    fn help () -> impl Content<Tui> {
+    fn help () -> impl Content<TuiOut> {
         let single = |binding, command|row!(" ", col!(
             Tui::fg(TuiTheme::yellow(), binding),
             command
@@ -95,7 +95,7 @@ impl ArrangerStatus {
             double(("[]", "phrase"), ("{}", "order"),),
         ))
     }
-    fn stats (&self) -> impl Content<Tui> + use<'_> {
+    fn stats (&self) -> impl Content<TuiOut> + use<'_> {
         row!(&self.cpu, &self.size)
     }
 }

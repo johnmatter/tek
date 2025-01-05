@@ -26,7 +26,7 @@ macro_rules! transform_xy_unit {
                 }
             }
         }
-        impl<E: Engine, T: Content<E>> Content<E> for $Enum<E::Unit, T> {
+        impl<E: Output, T: Content<E>> Content<E> for $Enum<E::Unit, T> {
             fn content (&self) -> impl Render<E> {
                 Some(match self {
                     Self::X(_, content)     => content,

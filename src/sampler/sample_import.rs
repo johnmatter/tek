@@ -170,7 +170,7 @@ fn draw_sample (
     Ok(label1.len() + label2.len() + 4)
 }
 
-impl Content<Tui> for AddSampleModal {
+impl Content<TuiOut> for AddSampleModal {
     fn render (&self, to: &mut TuiOut) {
         todo!()
         //let area = to.area();
@@ -207,7 +207,7 @@ impl Content<Tui> for AddSampleModal {
     }
 }
 
-//impl Handle<Tui> for AddSampleModal {
+//impl Handle<TuiIn> for AddSampleModal {
     //fn handle (&mut self, from: &TuiIn) -> Perhaps<bool> {
         //if from.handle_keymap(self, KEYMAP_ADD_SAMPLE)? {
             //return Ok(Some(true))

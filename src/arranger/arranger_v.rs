@@ -3,7 +3,7 @@ use crate::*;
 pub(crate) const HEADER_H:        u16 = 5;
 pub(crate) const SCENES_W_OFFSET: u16 = 3;
 impl ArrangerTui {
-    pub fn render_mode_v (state: &ArrangerTui, factor: usize) -> impl Content<Tui> + use<'_> {
+    pub fn render_mode_v (state: &ArrangerTui, factor: usize) -> impl Content<TuiOut> + use<'_> {
         lay!(
             ArrangerVColSep::from(state),
             ArrangerVRowSep::from((state, factor)),

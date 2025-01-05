@@ -16,7 +16,7 @@ pub trait HasEditor {
 /// Contains state for viewing and editing a phrase
 pub struct MidiEditor {
     pub mode: PianoHorizontal,
-    pub size: Measure<Tui>
+    pub size: Measure<TuiOut>
 }
 
 from!(|phrase: &Arc<RwLock<MidiClip>>|MidiEditor = {
@@ -40,9 +40,9 @@ impl Default for MidiEditor {
     }
 }
 
-has_size!(<Tui>|self: MidiEditor|&self.size);
+has_size!(<TuiOut>|self: MidiEditor|&self.size);
 
-render!(Tui: (self: MidiEditor) => {
+render!(TuiOut: (self: MidiEditor) => {
     self.autoscroll();
     self.autozoom();
     Fill::xy(Bsp::b(&self.size, &self.mode))
@@ -147,7 +147,7 @@ pub enum MidiEditCommand {
     Show(Option<Arc<RwLock<MidiClip>>>),
 }
 
-handle!(<Tui>|self: MidiEditor, input|MidiEditCommand::execute_with_state(self, input.event()));
+handle!(TuiIn: |self: MidiEditor, input|MidiEditCommand::execute_with_state(self, input.event()));
 
 keymap!(KEYS_MIDI_EDITOR = |s: MidiEditor, _input: Event| MidiEditCommand {
     key(Up)               => SetNoteCursor(s.note_point() + 1),

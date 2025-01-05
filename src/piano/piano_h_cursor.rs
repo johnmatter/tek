@@ -2,7 +2,7 @@ use crate::*;
 use super::*;
 
 pub struct PianoHorizontalCursor<'a>(pub(crate) &'a PianoHorizontal);
-render!(Tui: |self: PianoHorizontalCursor<'a>, render|{
+render!(TuiOut: |self: PianoHorizontalCursor<'a>, render|{
     let style = Some(Style::default().fg(self.0.color.lightest.rgb));
     let note_hi    = self.0.note_hi();
     let note_len   = self.0.note_len();

@@ -5,7 +5,7 @@ pub(crate) fn note_y_iter (note_lo: usize, note_hi: usize, y0: u16) -> impl Iter
     (note_lo..=note_hi).rev().enumerate().map(move|(y, n)|(y, y0 + y as u16, n))
 }
 
-render!(Tui: (self: PianoHorizontal) => Bsp::s(
+render!(TuiOut: (self: PianoHorizontal) => Bsp::s(
     Fixed::y(1, Bsp::e(
         Fixed::x(self.keys_width, ""),
         Fill::x(PianoHorizontalTimeline(self)),
@@ -81,7 +81,7 @@ impl PianoHorizontal {
     }
 }
 
-has_size!(<Tui>|self:PianoHorizontal|&self.size);
+has_size!(<TuiOut>|self:PianoHorizontal|&self.size);
 
 impl TimeRange for PianoHorizontal {
     fn time_len   (&self) -> &AtomicUsize { self.range.time_len()   }

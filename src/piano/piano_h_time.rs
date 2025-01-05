@@ -2,7 +2,7 @@ use crate::*;
 use super::*;
 
 pub struct PianoHorizontalTimeline<'a>(pub(crate) &'a PianoHorizontal);
-render!(Tui: |self: PianoHorizontalTimeline<'a>, render|{
+render!(TuiOut: |self: PianoHorizontalTimeline<'a>, render|{
     let [x, y, w, h] = render.area();
     let style = Some(Style::default().dim());
     let length = self.0.phrase.as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);

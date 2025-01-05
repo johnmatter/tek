@@ -22,10 +22,10 @@ impl EdnViewData<Tui> for &Example {
     }
 }
 
-impl Content<Tui> for Example {
-    fn content (&self) -> impl Render<Tui> {
+impl Content<TuiOut> for Example {
+    fn content (&self) -> impl Render<TuiOut> {
         EdnView::new(self, EDN).unwrap()
     }
 }
 
-impl Handle<Tui> for Example {}
+impl Handle<TuiIn> for Example {}

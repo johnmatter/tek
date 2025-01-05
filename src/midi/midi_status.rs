@@ -1,7 +1,7 @@
 use crate::*;
 
 pub struct MidiEditClip<'a>(pub &'a MidiEditor);
-render!(Tui: (self: MidiEditClip<'a>) => {
+render!(TuiOut: (self: MidiEditClip<'a>) => {
     let (color, name, length, looped) = if let Some(phrase) = self.0.phrase().as_ref().map(|p|p.read().unwrap()) {
         (phrase.color, phrase.name.clone(), phrase.length, phrase.looped)
     } else {
@@ -14,7 +14,7 @@ render!(Tui: (self: MidiEditClip<'a>) => {
 });
 
 pub struct MidiEditStatus<'a>(pub &'a MidiEditor);
-render!(Tui: (self: MidiEditStatus<'a>) => {
+render!(TuiOut: (self: MidiEditStatus<'a>) => {
     let (color, name, length, looped) = if let Some(phrase) = self.0.phrase().as_ref().map(|p|p.read().unwrap()) {
         (phrase.color, phrase.name.clone(), phrase.length, phrase.looped)
     } else {

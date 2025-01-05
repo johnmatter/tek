@@ -12,7 +12,7 @@ impl<'a> SampleList<'a> {
     }
 }
 
-render!(Tui: (self: SampleList<'a>) => {
+render!(TuiOut: (self: SampleList<'a>) => {
     let Self { compact, sampler, editor } = self;
     let note_lo = editor.note_lo().load(Relaxed);
     let note_pt = editor.note_point();

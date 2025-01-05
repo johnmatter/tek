@@ -5,8 +5,9 @@ use Event as CrosstermEvent;
 #[derive(Debug, Clone)]
 pub struct TuiIn(pub Arc<AtomicBool>, pub CrosstermEvent);
 
-impl Input<Tui> for TuiIn {
+impl Input for TuiIn {
     type Event = Event;
+    type Handled = bool;
     fn event   (&self) -> &CrosstermEvent { &self.1 }
     fn is_done (&self) -> bool { self.0.fetch_and(true, Relaxed) }
     fn done    (&self) { self.0.store(true, Relaxed); }

@@ -13,7 +13,7 @@ pub struct PianoHorizontal {
     /// Buffer where the whole phrase is rerendered on change
     buffer: Arc<RwLock<BigBuffer>>,
     /// Size of actual notes area
-    size:   Measure<Tui>,
+    size:   Measure<TuiOut>,
     /// The display window
     range:  MidiRangeModel,
     /// The note cursor

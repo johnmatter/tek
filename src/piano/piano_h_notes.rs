@@ -3,7 +3,7 @@ use super::*;
 
 pub struct PianoHorizontalNotes<'a>(pub(crate) &'a PianoHorizontal);
 
-render!(Tui: |self: PianoHorizontalNotes<'a>, render|{
+render!(TuiOut: |self: PianoHorizontalNotes<'a>, render|{
     let time_start = self.0.time_start().get();
     let note_axis  = self.0.note_axis().get();
     let note_lo    = self.0.note_lo().get();

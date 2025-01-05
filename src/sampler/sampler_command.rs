@@ -1,6 +1,6 @@
 use crate::*;
 
-handle!(<Tui>|self: SamplerTui, input|SamplerTuiCommand::execute_with_state(self, input.event()));
+handle!(TuiIn: |self: SamplerTui, input|SamplerTuiCommand::execute_with_state(self, input.event()));
 
 pub enum SamplerTuiCommand {
     Import(FileBrowserCommand),

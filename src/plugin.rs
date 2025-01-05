@@ -150,7 +150,7 @@ impl Plugin {
         })
     }
 }
-impl Content<Tui> for Plugin {
+impl Content<TuiOut> for Plugin {
     fn render (&self, to: &mut TuiOut) {
         let area = to.area();
         let [x, y, _, height] = area;
@@ -198,7 +198,7 @@ fn draw_header (state: &Plugin, to: &mut TuiOut, x: u16, y: u16, w: u16) {
     //Ok(Rect { x, y, width: w, height: 1 })
 }
 
-handle!(<Tui>|self:Plugin, from|{
+handle!(TuiIn: |self:Plugin, from|{
     match from.event() {
         kpat!(KeyCode::Up) => {
             self.selected = self.selected.saturating_sub(1);

@@ -1,7 +1,7 @@
 use crate::*;
 
 pub struct PoolView<'a>(pub bool, pub &'a PoolModel);
-render!(Tui: (self: PoolView<'a>) => {
+render!(TuiOut: (self: PoolView<'a>) => {
     let Self(compact, model) = self;
     let PoolModel { phrases, mode, .. } = self.1;
     let color = self.1.phrase().read().unwrap().color;

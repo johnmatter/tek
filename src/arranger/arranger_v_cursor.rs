@@ -24,7 +24,7 @@ from!(|args:(&ArrangerTui, usize)|ArrangerVCursor = Self {
         sub_modifier:    Modifier::DIM
     }),
 });
-impl Content<Tui> for ArrangerVCursor {
+impl Content<TuiOut> for ArrangerVCursor {
     fn render (&self, to: &mut TuiOut) {
         let area     = to.area();
         let focused  = true;
