@@ -14,7 +14,7 @@ pub enum GrooveboxCommand {
     Sampler(SamplerCommand),
 }
 
-command!(|self: GrooveboxCommand, state: Groovebox|match self {
+command!(<'a>|self: GrooveboxCommand, state: Groovebox<'a>|match self {
     Self::Enqueue(phrase) => {
         state.player.enqueue_next(phrase.as_ref());
         None
@@ -46,8 +46,10 @@ command!(|self: GrooveboxCommand, state: Groovebox|match self {
     },
 });
 
-handle!(<Tui>|self: Groovebox, input|GrooveboxCommand::execute_with_state(self, input.event()));
-keymap!(KEYS_GROOVEBOX = |state: Groovebox, input: Event| GrooveboxCommand {
+handle!(<Tui>|self: Groovebox<'static>, input|
+    GrooveboxCommand::execute_with_state(self, input.event()));
+
+keymap!(<'a> KEYS_GROOVEBOX = |state: Groovebox<'static>, input: Event| GrooveboxCommand {
     // Tab: Toggle compact mode
     key(Tab) => Cmd::Compact(!state.compact),
     // q: Enqueue currently edited phrase

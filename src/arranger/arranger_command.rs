@@ -1,5 +1,6 @@
 use crate::*;
 use ClockCommand::{Play, Pause};
+use ArrangerCommand as Cmd;
 
 #[derive(Clone, Debug)] pub enum ArrangerCommand {
     History(isize),
@@ -15,6 +16,7 @@ use ClockCommand::{Play, Pause};
     StopAll,
     Clear,
 }
+
 #[derive(Clone, Debug)]
 pub enum ArrangerTrackCommand {
     Add,
@@ -25,6 +27,7 @@ pub enum ArrangerTrackCommand {
     SetZoom(usize),
     SetColor(usize, ItemPalette),
 }
+
 #[derive(Clone, Debug)]
 pub enum ArrangerSceneCommand {
     Enqueue(usize),
@@ -35,6 +38,7 @@ pub enum ArrangerSceneCommand {
     SetZoom(usize),
     SetColor(usize, ItemPalette),
 }
+
 #[derive(Clone, Debug)]
 pub enum ArrangerClipCommand {
     Get(usize, usize),
@@ -45,7 +49,9 @@ pub enum ArrangerClipCommand {
     SetColor(usize, usize, ItemPalette),
 }
 
-use ArrangerCommand as Cmd;
+//handle!(<Tui>|self: ArrangerTui, input|ArrangerCommand::execute_with_state(self, input.event()));
+//input_to_command!(ArrangerCommand: |state: ArrangerTui, input: Event|{KEYS_ARRANGER.handle(state, input)?});
+
 keymap!(KEYS_ARRANGER = |state: ArrangerTui, input: Event| ArrangerCommand {
     key(Char('u'))        => Cmd::History(-1),
     key(Char('U'))        => Cmd::History(1),

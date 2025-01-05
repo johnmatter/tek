@@ -1,0 +1,40 @@
+(def keys
+  (u           :undo 1)
+  (shift-u     :redo 1)
+  (ctrl-k      :todo "keyboard")
+  (space       :play-toggle)
+  (shift-space :play-start-toggle)
+  (e           :editor-show :pool-phrase)
+  (ctrl-a      :scene-add)
+  (ctrl-t      :track-add)
+  (tab         :pool-toggle))
+
+(def keys-clip
+  (q   :clip-launch)
+  (c   :clip-color)
+  (g   :clip-get)
+  (p   :clip-put)
+  (del :clip-del)
+  (,   :clip-prev)
+  (.   :clip-next)
+  (<   :clip-swap-prev)
+  (>   :clip-swap-next)
+  (l   :clip-loop-toggle))
+
+(def keys-scene
+  (q   :scene-launch)
+  (c   :scene-color)
+  (,   :scene-prev)
+  (.   :scene-next)
+  (<   :scene-swap-prev)
+  (>   :scene-swap-next)
+  (del :scene-delete))
+
+(def keys-track
+  (q   :track-launch)
+  (c   :track-color)
+  (,   :track-prev)
+  (.   :track-next)
+  (<   :track-swap-prev)
+  (>   :track-swap-next)
+  (del :track-delete))

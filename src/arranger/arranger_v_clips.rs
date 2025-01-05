@@ -18,7 +18,7 @@ impl<'a> ArrangerVClips<'a> {
     }
 }
 impl<'a> Content<Tui> for ArrangerVClips<'a> {
-    fn content (&self) -> impl Content<Tui> {
+    fn content (&self) -> impl Render<Tui> {
         let iter = ||self.scenes.iter().zip(self.rows.iter().map(|row|row.0));
         let col  = Map(iter, |(scene, pulses), i|Self::format_scene(self.tracks, scene, pulses));
         Fill::xy(col)
