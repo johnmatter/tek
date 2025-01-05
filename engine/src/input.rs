@@ -1,6 +1,8 @@
 use crate::*;
 
 mod handle; pub use self::handle::*;
+mod command; pub use self::command::*;
+mod event_map; pub use self::event_map::*;
 
 /// Current input state
 pub trait Input<E: Engine> {
