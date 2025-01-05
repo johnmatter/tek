@@ -12,7 +12,7 @@ fn main () -> Usually<()> {
 
 pub struct Example;
 
-impl EdnLayout<Tui> for &Example {
+impl EdnViewData<Tui> for &Example {
     fn get_content <'a> (&'a self, sym: &'a str) -> RenderBox<'a, Tui> {
         Box::new(Thunk::new(move||match sym {
             ":hello" => "Hello",

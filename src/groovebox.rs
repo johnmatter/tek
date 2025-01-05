@@ -61,7 +61,7 @@ impl Groovebox {
 
 has_clock!(|self: Groovebox|self.player.clock());
 
-impl EdnLayout<Tui> for Groovebox {
+impl EdnViewData<Tui> for Groovebox {
     fn get_bool (&self, item: &str) -> bool { todo!() }
     fn get_unit (&self, item: &str) -> u16 {
         use EdnItem::*;
