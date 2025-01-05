@@ -12,3 +12,6 @@ tek_layout = { optional = true, path = "../layout" }
 [features]
 default = ["layout"]
 layout = [ "tek_layout" ]
+
+[dev-dependencies]
+tek_tui = { path = "../tui" }

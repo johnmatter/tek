@@ -1,6 +1,6 @@
 {pkgs?import<nixpkgs>{}}: pkgs.mkShell (with pkgs; {
   nativeBuildInputs = [
-    cargo
+    rustup
     pkg-config
     freetype
     libclang

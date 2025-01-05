@@ -1,4 +1,5 @@
-use tek_edn::{*, tek_layout::{*, tek_engine::{*, tui::{*, TuiRun}}}};
+use tek_tui::{*, tek_layout::{*, tek_engine::*}};
+use tek_edn::*;
 use std::sync::{Arc, RwLock};
 
 const EDN: &'static str = include_str!("edn02.edn");
