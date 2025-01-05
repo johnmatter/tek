@@ -5,16 +5,13 @@ pub(crate) use std::{
     fmt::{Debug, Formatter, Error as FormatError}
 };
 pub use ::tek_layout;
-pub(crate) use ::tek_layout::{
-    *,
-    tek_engine::{Usually, Content, Render, Engine, Thunk}
-};
 
 mod edn_error; pub use self::edn_error::*;
 mod edn_item;  pub use self::edn_item::*;
+mod edn_iter;  pub use self::edn_iter::*;
+mod edn_main;  pub use self::edn_main::*;
 mod edn_token; pub use self::edn_token::*;
 mod edn_view;  pub use self::edn_view::*;
-mod edn_main;  pub use self::edn_main::*;
 
 #[cfg(test)] #[test] fn test_edn () -> Result<(), ParseError> {
     use EdnItem::*;
