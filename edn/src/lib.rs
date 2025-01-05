@@ -1,10 +1,13 @@
 #![feature(type_alias_impl_trait)]
 #![feature(impl_trait_in_fn_trait_return)]
 
-mod edn_context; pub use self::edn_context::*;
+pub(crate) use ::tek_layout::{*, tek_engine::{Usually, Content, Render, Engine, Thunk}};
+
+mod edn_error;   pub use self::edn_error::*;
 mod edn_item;    pub use self::edn_item::*;
 mod edn_layout;  pub use self::edn_layout::*;
 mod edn_token;   pub use self::edn_token::*;
+mod edn_view;    pub use self::edn_view::*;
 
 #[cfg(test)] #[test] fn test_edn () -> Result<(), ParseError> {
     use EdnItem::*;

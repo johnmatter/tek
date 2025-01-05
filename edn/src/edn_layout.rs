@@ -3,20 +3,6 @@ use std::marker::PhantomData;
 use ::tek_layout::{*, tek_engine::{Usually, Content, Render, Engine, Thunk}};
 use EdnItem::*;
 
-/// Compiles view from EDN form to Thunk
-pub struct EdnView<'a, E: Engine + 'a, T: EdnLayout<'a, E> + 'a>(
-    PhantomData<&'a (E, T)>,
-    EdnItem<String>,
-    //Box<dyn Fn(&'a T)->Box<dyn Render<E> + Send + Sync + 'a> + Send + Sync + 'a>
-);
-
-impl<'a, E: Engine + 'a, T: EdnLayout<'a, E> + 'a> EdnView<'a, E, T> {
-    pub fn new (source: &'a str) -> Usually<Self> {
-        let (item, _): (EdnItem<String>, _) = EdnItem::read_one(&source)?;
-        Ok(Self(Default::default(), item))
-    }
-}
-
 pub type EdnRender<'a, Engine> =
     dyn Render<Engine> + Send + Sync + 'a;
 
