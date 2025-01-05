@@ -4,6 +4,14 @@ use std::marker::ConstParamTy;
 use tek_engine::Render;
 use EdnItem::*;
 
+const EDN: &'static str = include_str!("groovebox.edn");
+
+//impl Content<Tui> for Groovebox {
+    //fn content (&self) -> impl Render<Tui> {
+        //self.size.of(EdnView::new(self, EDN).expect("failed to build view"))
+    //}
+//}
+
 render!(Tui: (self: Groovebox) => self.size.of(
     Bsp::s(self.toolbar_view(),
     Bsp::n(self.selector_view(),
