@@ -5,3 +5,6 @@ version = "0.2.0"
 
 [dependencies]
 tek_engine = { path = "../engine" }
+
+[dev-dependencies]
+tek_tui = { path = "../tui" }

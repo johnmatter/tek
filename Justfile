@@ -126,3 +126,11 @@ edn01:
 edn02:
   reset
   cd edn && cargo run --example edn02
+
+test:
+  reset
+  cd engine && cargo test && cd ..
+  cd layout && cargo test && cd ..
+  cd edn && cargo test && cd ..
+  cd tui && cargo test && cd ..
+  cargo test
