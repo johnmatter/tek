@@ -27,6 +27,9 @@ impl<E: Engine, C: Content<E>> Render<E> for C {
     fn layout (&self, area: E::Area) -> E::Area { Content::layout(self, area) }
     fn render (&self, output: &mut E::Output) { Content::render(self, output) }
 }
+impl<'a, E: Engine> Content<E> for Box<dyn Render<E> + 'a> {
+    fn content (&self) -> impl Render<E> { self }
+}
 impl<'a, E: Engine> Content<E> for Box<dyn Render<E> + Send + Sync + 'a> {
     fn content (&self) -> impl Render<E> { self }
 }
@@ -73,6 +76,7 @@ impl<E: Engine, T: Content<E>> Content<E> for Option<T> {
             .map(|content|content.render(output));
     }
 }
+
 
 #[macro_export] macro_rules! render {
     (($self:ident:$Struct:ty) => $content:expr) => {

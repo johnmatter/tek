@@ -11,7 +11,6 @@ pub(crate) use ::tek_layout::{
 
 mod edn_error;   pub use self::edn_error::*;
 mod edn_item;    pub use self::edn_item::*;
-mod edn_layout;  pub use self::edn_layout::*;
 mod edn_token;   pub use self::edn_token::*;
 mod edn_view;    pub use self::edn_view::*;
 
