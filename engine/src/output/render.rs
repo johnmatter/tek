@@ -4,9 +4,15 @@ use crate::*;
 pub trait Render<E: Engine>: Send + Sync {
     fn layout (&self, area: E::Area) -> E::Area;
     fn render (&self, output: &mut E::Output);
+    fn boxed <'a> (self) -> RenderBox<'a, E> where Self: Sized + 'a {
+        Box::new(self) as RenderBox<'a, E>
+    }
 }
-
-impl<E: Engine, C: Content<E>> Render<E> for C {
-    fn layout (&self, area: E::Area) -> E::Area { Content::layout(self, area) }
-    fn render (&self, output: &mut E::Output) { Content::render(self, output) }
+pub type RenderDyn<'a, Engine> = dyn Render<Engine> + 'a;
+impl<'a, E: Engine> Content<E> for &RenderDyn<'a, E> where Self: Sized {
+    fn content (&self) -> impl Render<E> { self }
+}
+pub type RenderBox<'a, E: Engine> = Box<RenderDyn<'a, E>>;
+impl<'a, E: Engine> Content<E> for RenderBox<'a, E> {
+    fn content (&self) -> impl Render<E> { self }
 }

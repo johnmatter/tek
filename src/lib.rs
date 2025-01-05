@@ -13,7 +13,7 @@ pub(crate) use ::tek_tui::{
     tek_engine::{
         from,
         Usually, Perhaps,
-        Output, Content, Render, Thunk, render, Engine, Size, Area,
+        Output, Content, Render, RenderBox, Thunk, render, Engine, Size, Area,
         Input, handle, Handle, command, Command, input_to_command, InputToCommand, keymap, EventMap,
     },
     Tui,

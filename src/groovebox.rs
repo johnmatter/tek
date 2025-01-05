@@ -76,7 +76,7 @@ impl EdnLayout<Tui> for Groovebox {
             _ => 0
         }
     }
-    fn get_content <'a> (&'a self, item: &str) -> Box<EdnRender<'a, Tui>> {
+    fn get_content <'a> (&'a self, item: &str) -> RenderBox<'a, Tui> {
         use EdnItem::*;
         match item {
             ":input-meter-l" => Box::new(Meter("L/", self.sampler.input_meter[0])),
