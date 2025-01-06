@@ -62,7 +62,6 @@ pub mod plugin;    pub use self::plugin::*;
 pub mod pool;      pub use self::pool::*;
 pub mod sampler;   pub use self::sampler::*;
 pub mod sequencer; pub use self::sequencer::*;
-pub mod status;    pub use self::status::*;
 
 pub use ::atomic_float;
 pub(crate) use atomic_float::*;
