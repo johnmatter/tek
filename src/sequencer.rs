@@ -49,16 +49,25 @@ from_jack!(|jack|Sequencer {
 });
 render!(TuiOut: (self: Sequencer) => self.size.of(
     Bsp::s(self.toolbar_view(),
+    Bsp::n(self.selector_view(),
     Bsp::n(self.status_view(),
-    Bsp::w(self.pool_view(), Fill::xy(&self.editor))))));
+    Bsp::w(self.pool_view(), Fill::xy(&self.editor)))))));
 impl Sequencer {
     fn toolbar_view (&self) -> impl Content<TuiOut> + use<'_> {
-        self.transport.then(||TransportView::new(true, &self.clock))
+        Fill::x(Fixed::y(2, Align::x(TransportView::new(true, &self.player.clock))))
     }
     fn status_view (&self) -> impl Content<TuiOut> + use<'_> {
         let edit_clip = MidiEditClip(&self.editor);
         let selectors = When(self.selectors, Bsp::e(ClipSelected::play_phrase(&self.player), ClipSelected::next_phrase(&self.player)));
         row!(selectors, edit_clip, MidiEditStatus(&self.editor))
+    }
+    fn selector_view (&self) -> impl Content<TuiOut> + use<'_> {
+        row!(
+            ClipSelected::play_phrase(&self.player),
+            ClipSelected::next_phrase(&self.player),
+            MidiEditClip(&self.editor),
+            MidiEditStatus(&self.editor),
+        )
     }
     fn pool_view (&self) -> impl Content<TuiOut> + use<'_> {
         let w = self.size.w();
