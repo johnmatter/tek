@@ -90,3 +90,67 @@ impl Sampler {
         }
     }
 }
+
+from_edn!("sampler" => |jack: &Arc<RwLock<JackConnection>>, args| -> crate::Sampler {
+    let mut name = String::new();
+    let mut dir  = String::new();
+    let mut samples = BTreeMap::new();
+    edn!(edn in args {
+        Edn::Map(map) => {
+            if let Some(Edn::Str(n)) = map.get(&Edn::Key(":name")) {
+                name = String::from(*n);
+            }
+            if let Some(Edn::Str(n)) = map.get(&Edn::Key(":dir")) {
+                dir = String::from(*n);
+            }
+        },
+        Edn::List(args) => match args.first() {
+            Some(Edn::Symbol("sample")) => {
+                let (midi, sample) = MidiSample::from_edn((jack, &dir), &args[1..])?;
+                if let Some(midi) = midi {
+                    samples.insert(midi, sample);
+                } else {
+                    panic!("sample without midi binding: {}", sample.read().unwrap().name);
+                }
+            },
+            _ => panic!("unexpected in sampler {name}: {args:?}")
+        },
+        _ => panic!("unexpected in sampler {name}: {edn:?}")
+    });
+    Self::new(jack, &name)
+});
+
+type MidiSample = (Option<u7>, Arc<RwLock<crate::Sample>>);
+
+from_edn!("sample" => |(_jack, dir): (&Arc<RwLock<JackConnection>>, &str), args| -> MidiSample {
+    let mut name = String::new();
+    let mut file = String::new();
+    let mut midi = None;
+    let mut start = 0usize;
+    edn!(edn in args {
+        Edn::Map(map) => {
+            if let Some(Edn::Str(n)) = map.get(&Edn::Key(":name")) {
+                name = String::from(*n);
+            }
+            if let Some(Edn::Str(f)) = map.get(&Edn::Key(":file")) {
+                file = String::from(*f);
+            }
+            if let Some(Edn::Int(i)) = map.get(&Edn::Key(":start")) {
+                start = *i as usize;
+            }
+            if let Some(Edn::Int(m)) = map.get(&Edn::Key(":midi")) {
+                midi = Some(u7::from(*m as u8));
+            }
+        },
+        _ => panic!("unexpected in sample {name}"),
+    });
+    let (end, data) = Sample::read_data(&format!("{dir}/{file}"))?;
+    Ok((midi, Arc::new(RwLock::new(crate::Sample {
+        name,
+        start,
+        end,
+        channels: data,
+        rate: None,
+        gain: 1.0
+    }))))
+});

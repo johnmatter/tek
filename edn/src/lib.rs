@@ -40,3 +40,7 @@ mod edn_view;  pub use self::edn_view::*;
     //let content = <dyn EdnViewData<::tek_engine::tui::Tui>>::from(&layout);
     Ok(())
 }
+
+#[macro_export] macro_rules! from_edn {
+    ($($x:tt)*) => {}
+}
