@@ -44,20 +44,6 @@ impl ArrangerScene {
     pub fn color (&self) -> ItemPalette {
         self.color
     }
-    pub fn ppqs (scenes: &[Self], factor: usize) -> Vec<(usize, usize)> {
-        let mut total = 0;
-        if factor == 0 {
-            scenes.iter().map(|scene|{
-                let pulses = scene.pulses().max(PPQ);
-                total += pulses;
-                (pulses, total - pulses)
-            }).collect()
-        } else {
-            (0..=scenes.len()).map(|i|{
-                (factor*PPQ, factor*PPQ*i)
-            }).collect()
-        }
-    }
     pub fn longest_name (scenes: &[Self]) -> usize {
         scenes.iter().map(|s|s.name().read().unwrap().len()).fold(0, usize::max)
     }

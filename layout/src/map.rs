@@ -48,7 +48,7 @@ impl<E, A, B, I, F, G> Content<E> for Map<A, B, I, F, G> where
         for item in get_iterator() {
             let item = callback(item, index);
             //to.place(area.into(), &item);
-            to.place(to.area().into(), &item);
+            to.place(item.layout(to.area()), &item);
             index += 1;
         }
     }
