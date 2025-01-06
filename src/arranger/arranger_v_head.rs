@@ -8,7 +8,7 @@ pub struct ArrangerVHead<'a> {
     tracks:   &'a [ArrangerTrack],
 }
 
-from!(<'a>|state: &'a ArrangerTui|ArrangerVHead<'a> = Self { // A
+from!(<'a>|state: &'a Arranger|ArrangerVHead<'a> = Self { // A
     tracks:   &state.tracks,
     timebase: state.clock().timebase(),
     current:  &state.clock().playhead,

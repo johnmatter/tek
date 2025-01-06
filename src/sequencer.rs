@@ -5,7 +5,7 @@ use SequencerCommand as Cmd;
 use MidiEditCommand::*;
 use PhrasePoolCommand::*;
 /// Root view for standalone `tek_sequencer`.
-pub struct SequencerTui {
+pub struct Sequencer {
     _jack: Arc<RwLock<JackConnection>>,
 
     pub pool:   PoolModel,
@@ -23,7 +23,7 @@ pub struct SequencerTui {
     pub midi_buf:  Vec<Vec<Vec<u8>>>,
     pub perf:      PerfModel,
 }
-from_jack!(|jack|SequencerTui {
+from_jack!(|jack|Sequencer {
     let clock = Clock::from(jack);
     let phrase = Arc::new(RwLock::new(MidiClip::new(
         "Clip", true, 4 * clock.timebase.ppq.get() as usize,
@@ -47,11 +47,11 @@ from_jack!(|jack|SequencerTui {
         clock,
     }
 });
-render!(TuiOut: (self: SequencerTui) => self.size.of(
+render!(TuiOut: (self: Sequencer) => self.size.of(
     Bsp::s(self.toolbar_view(),
     Bsp::n(self.status_view(),
     Bsp::w(self.pool_view(), Fill::xy(&self.editor))))));
-impl SequencerTui {
+impl Sequencer {
     fn toolbar_view (&self) -> impl Content<TuiOut> + use<'_> {
         self.transport.then(||TransportView::new(true, &self.clock))
     }
@@ -68,7 +68,7 @@ impl SequencerTui {
         Fixed::x(pool_w, Align::e(Fill::y(PoolView(self.compact, &self.pool))))
     }
 }
-audio!(|self:SequencerTui, client, scope|{
+audio!(|self:Sequencer, client, scope|{
     // Start profiling cycle
     let t0 = self.perf.get_t0();
     // Update transport clock
@@ -85,11 +85,11 @@ audio!(|self:SequencerTui, client, scope|{
     self.perf.update(t0, scope);
     Control::Continue
 });
-has_size!(<TuiOut>|self:SequencerTui|&self.size);
-has_clock!(|self:SequencerTui|&self.clock);
-has_phrases!(|self:SequencerTui|self.pool.phrases);
-has_editor!(|self:SequencerTui|self.editor);
-handle!(TuiIn: |self:SequencerTui,input|SequencerCommand::execute_with_state(self, input.event()));
+has_size!(<TuiOut>|self:Sequencer|&self.size);
+has_clock!(|self:Sequencer|&self.clock);
+has_phrases!(|self:Sequencer|self.pool.phrases);
+has_editor!(|self:Sequencer|self.editor);
+handle!(TuiIn: |self:Sequencer,input|SequencerCommand::execute_with_state(self, input.event()));
 #[derive(Clone, Debug)] pub enum SequencerCommand {
     Compact(bool),
     History(isize),
@@ -98,7 +98,7 @@ handle!(TuiIn: |self:SequencerTui,input|SequencerCommand::execute_with_state(sel
     Editor(MidiEditCommand),
     Enqueue(Option<Arc<RwLock<MidiClip>>>),
 }
-keymap!(KEYS_SEQUENCER = |state: SequencerTui, input: Event| SequencerCommand {
+keymap!(KEYS_SEQUENCER = |state: Sequencer, input: Event| SequencerCommand {
     // TODO: k: toggle on-screen keyboard
     ctrl(key(Char('k'))) => { todo!("keyboard") },
     // Transport: Play/pause
@@ -134,7 +134,7 @@ keymap!(KEYS_SEQUENCER = |state: SequencerTui, input: Event| SequencerCommand {
 } else {
     return None
 });
-command!(|self: SequencerCommand, state: SequencerTui|match self {
+command!(|self: SequencerCommand, state: Sequencer|match self {
     Self::Enqueue(phrase) => {
         state.player.enqueue_next(phrase.as_ref());
         None

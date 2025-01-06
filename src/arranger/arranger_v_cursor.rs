@@ -10,7 +10,7 @@ pub struct ArrangerVCursor {
     scenes_w: u16,
 }
 
-from!(|args:(&ArrangerTui, usize)|ArrangerVCursor = Self {
+from!(|args:(&Arranger, usize)|ArrangerVCursor = Self {
     cols:     ArrangerTrack::widths(&args.0.tracks),
     rows:     ArrangerScene::ppqs(&args.0.scenes, args.1),
     selected: args.0.selected(),

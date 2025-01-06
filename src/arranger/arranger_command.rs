@@ -49,10 +49,10 @@ pub enum ArrangerClipCommand {
     SetColor(usize, usize, ItemPalette),
 }
 
-//handle!(TuiIn: |self: ArrangerTui, input|ArrangerCommand::execute_with_state(self, input.event()));
-//input_to_command!(ArrangerCommand: |state: ArrangerTui, input: Event|{KEYS_ARRANGER.handle(state, input)?});
+//handle!(TuiIn: |self: Arranger, input|ArrangerCommand::execute_with_state(self, input.event()));
+//input_to_command!(ArrangerCommand: |state: Arranger, input: Event|{KEYS_ARRANGER.handle(state, input)?});
 
-keymap!(KEYS_ARRANGER = |state: ArrangerTui, input: Event| ArrangerCommand {
+keymap!(KEYS_ARRANGER = |state: Arranger, input: Event| ArrangerCommand {
     key(Char('u'))        => Cmd::History(-1),
     key(Char('U'))        => Cmd::History(1),
     // TODO: k: toggle on-screen keyboard
@@ -160,7 +160,7 @@ keymap!(KEYS_ARRANGER = |state: ArrangerTui, input: Event| ArrangerCommand {
     None
 })?);
 
-command!(|self: ArrangerCommand, state: ArrangerTui|match self {
+command!(|self: ArrangerCommand, state: Arranger|match self {
     Self::Clock(cmd)  => cmd.delegate(state, Self::Clock)?,
     Self::Clip(cmd)   => cmd.delegate(state, Self::Clip)?,
     Self::Scene(cmd)  => cmd.delegate(state, Self::Scene)?,
@@ -202,7 +202,7 @@ command!(|self: ArrangerCommand, state: ArrangerTui|match self {
     },
     Self::Clear => { todo!() },
 });
-command!(|self: ArrangerTrackCommand, state: ArrangerTui|match self {
+command!(|self: ArrangerTrackCommand, state: Arranger|match self {
     Self::SetColor(index, color) => {
         let old = state.tracks[index].color;
         state.tracks[index].color = color;
@@ -214,7 +214,7 @@ command!(|self: ArrangerTrackCommand, state: ArrangerTui|match self {
     },
     _ => None
 });
-command!(|self: ArrangerSceneCommand, state: ArrangerTui|match self {
+command!(|self: ArrangerSceneCommand, state: Arranger|match self {
     Self::Delete(index) => {
         state.scene_del(index);
         None
@@ -232,7 +232,7 @@ command!(|self: ArrangerSceneCommand, state: ArrangerTui|match self {
     },
     _ => None
 });
-command!(|self: ArrangerClipCommand, state: ArrangerTui|match self {
+command!(|self: ArrangerClipCommand, state: Arranger|match self {
     Self::Get(track, scene) => { todo!() },
     Self::Put(track, scene, phrase) => {
         let old = state.scenes[scene].clips[track].clone();

@@ -27,7 +27,7 @@ impl SequencerCli {
         let name   = self.name.as_deref().unwrap_or("tek_sequencer");
         let engine = Tui::new()?;
         let state  = JackConnection::new(name)?.activate_with(|jack|{
-            let mut app  = SequencerTui::try_from(jack)?;
+            let mut app  = Sequencer::try_from(jack)?;
             let jack     = jack.read().unwrap();
             let midi_in  = jack.register_port("i", MidiIn::default())?;
             let midi_out = jack.register_port("o", MidiOut::default())?;

@@ -1,5 +1,5 @@
 use crate::*;
-impl ArrangerTui {
+impl Arranger {
     pub fn scene_add (&mut self, name: Option<&str>, color: Option<ItemPalette>)
         -> Usually<&mut ArrangerScene>
     {

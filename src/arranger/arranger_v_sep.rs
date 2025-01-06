@@ -6,7 +6,7 @@ pub struct ArrangerVColSep {
     cols:     Vec<(usize, usize)>,
     scenes_w: u16
 }
-from!(|state:&ArrangerTui|ArrangerVColSep = Self {
+from!(|state:&Arranger|ArrangerVColSep = Self {
     fg:       TuiTheme::separator_fg(false),
     cols:     ArrangerTrack::widths(&state.tracks),
     scenes_w: SCENES_W_OFFSET + ArrangerScene::longest_name(&state.scenes) as u16,
@@ -25,7 +25,7 @@ pub struct ArrangerVRowSep {
     fg:   Color,
     rows: Vec<(usize, usize)>,
 }
-from!(|args:(&ArrangerTui, usize)|ArrangerVRowSep = Self {
+from!(|args:(&Arranger, usize)|ArrangerVRowSep = Self {
     fg:   TuiTheme::separator_fg(false),
     rows: ArrangerScene::ppqs(&args.0.scenes, args.1),
 });

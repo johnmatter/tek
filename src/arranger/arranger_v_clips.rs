@@ -8,7 +8,7 @@ pub struct ArrangerVClips<'a> {
     rows:   Vec<(usize, usize)>,
 }
 impl<'a> ArrangerVClips<'a> {
-    pub fn new (state: &'a ArrangerTui, zoom: usize) -> Self {
+    pub fn new (state: &'a Arranger, zoom: usize) -> Self {
         Self {
             size:   &state.size,
             tracks: &state.tracks,

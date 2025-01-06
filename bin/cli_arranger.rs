@@ -1,5 +1,5 @@
 include!("./lib.rs");
-use tek::ArrangerTui;
+use tek::Arranger;
 pub fn main () -> Usually<()> { ArrangerCli::parse().run() }
 
 /// Launches an interactive MIDI arranger.
@@ -32,7 +32,7 @@ impl ArrangerCli {
         let name = self.name.as_deref().unwrap_or("tek_arranger");
         let engine = Tui::new()?;
         let state  = JackConnection::new(name)?.activate_with(|jack|{
-            let mut app = ArrangerTui::try_from(jack)?;
+            let mut app = Arranger::try_from(jack)?;
             let jack  = jack.read().unwrap();
             app.color = ItemPalette::random();
             add_tracks(&jack, &mut app, self)?;
@@ -43,7 +43,7 @@ impl ArrangerCli {
     }
 }
 
-fn add_tracks (jack: &JackConnection, app: &mut ArrangerTui, cli: &ArrangerCli) -> Usually<()> {
+fn add_tracks (jack: &JackConnection, app: &mut Arranger, cli: &ArrangerCli) -> Usually<()> {
     let n = cli.tracks;
     let track_color_1 = ItemColor::random();
     let track_color_2 = ItemColor::random();
@@ -109,7 +109,7 @@ fn add_tracks (jack: &JackConnection, app: &mut ArrangerTui, cli: &ArrangerCli) 
     Ok(())
 }
 
-fn add_scenes (app: &mut ArrangerTui, n: usize) -> Usually<()> {
+fn add_scenes (app: &mut Arranger, n: usize) -> Usually<()> {
     let scene_color_1 = ItemColor::random();
     let scene_color_2 = ItemColor::random();
     for i in 0..n {

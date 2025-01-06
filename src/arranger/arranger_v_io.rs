@@ -6,7 +6,7 @@ pub struct ArrangerVIns<'a> {
     tracks: &'a Vec<ArrangerTrack>,
 }
 
-from!(<'a>|args: &'a ArrangerTui|ArrangerVIns<'a> = Self {
+from!(<'a>|args: &'a Arranger|ArrangerVIns<'a> = Self {
     size:   &args.size,
     tracks: &args.tracks,
 });
@@ -18,7 +18,7 @@ pub struct ArrangerVOuts<'a> {
     tracks: &'a Vec<ArrangerTrack>,
 }
 
-from!(<'a>|args: &'a ArrangerTui|ArrangerVOuts<'a> = Self {
+from!(<'a>|args: &'a Arranger|ArrangerVOuts<'a> = Self {
     size:   &args.size,
     tracks: &args.tracks,
 });

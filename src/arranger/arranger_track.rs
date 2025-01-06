@@ -1,5 +1,5 @@
 use crate::*;
-impl ArrangerTui {
+impl Arranger {
     pub fn track_next_name (&self) -> String {
         format!("T{}", self.tracks.len() + 1)
     }
