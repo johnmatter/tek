@@ -1,10 +1,11 @@
 (bsp/s
-  (fill/x (fixed/y 2 (lay
-    (align/w :input-meter-l)
-    (align/e :input-meter-r)
-    (align/x :transport))))
+  (fill/x (fixed/y 2 (bsp/a
+    (align/x :transport)
+    (bsp/a
+      (align/w :input-meter-l)
+      (align/e :input-meter-r)))))
   (bsp/n
-    (row :clip-play :clip-next :clip-edit :edit-stat)
+    (bsp/e :clip-play (bsp/e :clip-next (bsp/e :clip-edit :edit-stat)))
     (bsp/n
       (max/y :sample-h (fill/xy :sample-view))
       (bsp/n
