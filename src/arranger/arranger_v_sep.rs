@@ -26,17 +26,18 @@ pub struct ArrangerVRowSep {
     rows: Vec<(usize, usize)>,
 }
 from!(|args:(&Arranger, usize)|ArrangerVRowSep = Self {
-    fg:   TuiTheme::separator_fg(false),
+    fg:   Color::Rgb(255,255,255,),
     rows: ArrangerScene::ppqs(&args.0.scenes, args.1),
 });
 render!(TuiOut: |self: ArrangerVRowSep, to|for y in self.rows.iter().map(|row|row.1) {
     let y = to.area().y() + (y / PPQ) as u16 + 1;
     if y >= to.buffer.area.height { break }
     for x in to.area().x()..to.area().x2().saturating_sub(2) {
-        if x < to.buffer.area.x && y < to.buffer.area.y {
-            let cell = to.buffer.get_mut(x, y);
-            cell.modifier = Modifier::UNDERLINED;
-            cell.underline_color = self.fg;
-        }
+        //if x < to.buffer.area.x && y < to.buffer.area.y {
+            if let Some(cell) = to.buffer.cell_mut(ratatui::prelude::Position::from((x, y))) {
+                cell.modifier = Modifier::UNDERLINED;
+                cell.underline_color = self.fg;
+            }
+        //}
     }
 });
