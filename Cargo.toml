@@ -43,8 +43,8 @@ name = "tek_groovebox"
 path = "bin/cli_groovebox.rs"
 
 [[bin]]
-name = "tek_transport"
-path = "bin/cli_transport.rs"
+name = "tek_clock"
+path = "bin/cli_clock.rs"
 
 [[bin]]
 name = "tek_sampler"

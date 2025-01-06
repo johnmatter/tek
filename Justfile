@@ -21,12 +21,12 @@ ftpush:
   git push --tags -fu codeberg
   git push --tags -fu origin
 
-transport:
+clock:
   reset
-  cargo run --bin tek_transport
-transport-release:
+  cargo run --bin tek_clock
+clock-release:
   reset
-  cargo run --release --bin tek_transport
+  cargo run --release --bin tek_clock
 
 arranger:
   reset
