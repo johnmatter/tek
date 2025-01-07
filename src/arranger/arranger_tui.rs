@@ -23,23 +23,32 @@ use crate::*;
 //});
 render!(TuiOut: (self: Arranger) => {
     let scenes = &self.scenes;
-    let ppqs = Arranger::ppqs(scenes, 1);
+    let scene_heights = Arranger::scene_heights(scenes, 1);
     Fill::xy(self.size.of(
         Bsp::s(self.toolbar_view(),
         Bsp::n(self.status_view(),
-        Bsp::n(self.selector_view(),
         Bsp::w(self.pool_view(), 
-        Bsp::s(Align::n(Fill::x(Fixed::y(3, self.header()))),
-        Bsp::s(Align::n(Fill::x(Fixed::y(1, self.ins()))),
-        Bsp::s(Align::n(Fill::x(Fixed::y(1, self.outs()))),
-        Fill::xy(
-            Bsp::a(Fill::xy(Fill::xy(Map(
-                move||scenes.iter(),//.zip(ppqs.iter().map(|row|row.0)),
-                move|scene, i|Arranger::format_scene(&self.tracks, scene, ppqs[i].0)))),
+        Bsp::n(self.selector_view(),
+        Bsp::n(Fixed::y(20, &self.editor),
+        Bsp::s(
+            Align::w(Fill::x(
+                Bsp::s(Fixed::y(3, Align::w(self.header())),
+                Bsp::s(Fixed::y(1, self.ins()), Fill::x(Fixed::y(1, self.outs()))))
+            )),
+            Bsp::a(
                 Bsp::a(
-                    Fill::xy(ArrangerVRowSep::from((self, 1))),
-                    Fill::xy(ArrangerVColSep::from(self))))))))))))))
-});
+                    Map::new(
+                        move||scenes.iter(),//.zip(scene_heights.iter().map(|row|row.0)),
+                        move|scene, i|Arranger::format_scene(&self.tracks, scene, scene_heights[i].0)
+                    ),
+                    self.cursor(),
+                ),
+                Bsp::a(
+                    Fill::xy(self.scene_row_sep()),
+                    ""
+                    //Fill::xy(ArrangerVColSep::from(self))
+                )
+            )))))))))});
     //Align::n(Fill::xy(lay!(
         //Align::n(Fill::xy(Tui::bg(self.color.darkest.rgb, " "))),
         //Align::n(Fill::xy(ArrangerVRowSep::from((self, 1)))),
@@ -71,7 +80,7 @@ impl<'a> ArrangerVClips<'a> {
             size:   &state.size,
             tracks: &state.tracks,
             scenes: &state.scenes,
-            rows:   Arranger::ppqs(&state.scenes, zoom),
+            rows:   Arranger::scene_heights(&state.scenes, zoom),
         }
     }
 }
@@ -81,7 +90,7 @@ fn row <T: Content<TuiOut>> (color: ItemPalette, field: T) -> impl Content<TuiOu
 impl Arranger {
     fn header (&self) -> impl Content<TuiOut> + use<'_> {
         let scenes_w = SCENES_W_OFFSET + ArrangerScene::longest_name(&self.scenes) as u16;
-        Push::x(scenes_w, Map(||ArrangerTrack::with_widths(self.tracks.as_slice()), |(_, track, x1, x2), i| {
+        Push::x(scenes_w, Map::new(||Arranger::tracks_with_widths(self.tracks.as_slice()), |(_, track, x1, x2), i| {
             let (w, h) = (ArrangerTrack::MIN_WIDTH.max(x2 - x1), HEADER_H);
             let color  = track.color();
             let title  = format!("{} {} {}", track.name.read().unwrap(), x1, x2);
@@ -92,7 +101,7 @@ impl Arranger {
     }
     fn ins (&self) -> impl Content<TuiOut> + use<'_> {
         let scenes_w = SCENES_W_OFFSET + ArrangerScene::longest_name(&self.scenes) as u16;
-        Push::x(scenes_w, Map(||ArrangerTrack::with_widths(self.tracks.as_slice()), |(_, track, x1, x2), i| {
+        Push::x(scenes_w, Map::new(||Arranger::tracks_with_widths(self.tracks.as_slice()), |(_, track, x1, x2), i| {
             let (w, h) = (ArrangerTrack::MIN_WIDTH.max(x2 - x1), HEADER_H);
             let color  = track.color();
             let input  = Self::format_input(track);
@@ -102,14 +111,14 @@ impl Arranger {
     }
     fn outs (&self) -> impl Content<TuiOut> + use<'_> {
         let scenes_w = SCENES_W_OFFSET + ArrangerScene::longest_name(&self.scenes) as u16;
-        Push::x(scenes_w, Map(||ArrangerTrack::with_widths(self.tracks.as_slice()), |(_, track, x1, x2), i| {
+        Push::x(scenes_w, Map::new(||Arranger::tracks_with_widths(self.tracks.as_slice()), |(_, track, x1, x2), i| {
             let (w, h) = (ArrangerTrack::MIN_WIDTH.max(x2 - x1), HEADER_H);
             let color  = track.color();
             Fill::xy(Align::n(Push::x(x2 as u16, Tui::bg(color.base.rgb, Min::xy(w as u16, h,
                 Fixed::xy(w as u16, 5, row(color, Self::format_output(track).ok())))))))
         }))
     }
-    pub fn ppqs (scenes: &[ArrangerScene], factor: usize) -> Vec<(usize, usize)> {
+    pub fn scene_heights (scenes: &[ArrangerScene], factor: usize) -> Vec<(usize, usize)> {
         let mut total = 0;
         if factor == 0 {
             scenes.iter().map(|scene|{
@@ -135,7 +144,7 @@ impl Arranger {
         let name = Tui::fg_bg(scene.color.lightest.rgb, scene.color.base.rgb,
             Expand::x(1, Tui::bold(true, scene.name.read().unwrap().clone()))
         );
-        let clips = Map(||ArrangerTrack::with_widths(tracks), move|(index, track, x1, x2), _|
+        let clips = Map::new(||Arranger::tracks_with_widths(tracks), move|(index, track, x1, x2), _|
             Push::x((x2 - x1) as u16, Self::format_clip(scene, index, track, (x2 - x1) as u16, height))
         );
         Fixed::y(height, Bsp::e(icon, Bsp::e(name, clips)))
@@ -226,129 +235,209 @@ impl Arranger {
         Ok(format!("<{}", track.player.midi_outs().first().map(|port|port.short_name())
             .transpose()?.unwrap_or("?".into())))
     }
-}
-pub struct ArrangerVColSep {
-    fg:       Color,
-    cols:     Vec<(usize, usize)>,
-    scenes_w: u16
-}
-from!(|state:&Arranger|ArrangerVColSep = Self {
-    fg:       TuiTheme::separator_fg(false),
-    cols:     ArrangerTrack::widths(&state.tracks),
-    scenes_w: SCENES_W_OFFSET + ArrangerScene::longest_name(&state.scenes) as u16,
-});
-render!(TuiOut: |self: ArrangerVColSep, to| {
-    let style = Some(Style::default().fg(self.fg));
-    for x in self.cols.iter().map(|col|col.1) {
-        let x = self.scenes_w + to.area().x() + x as u16;
-        for y in to.area().y()..to.area().y2() {
-            to.blit(&"▎", x, y, style);
+
+    fn track_col_sep <'a> (&'a self) -> impl Content<TuiOut> + 'a {
+        let fg = TuiTheme::separator_fg(false);
+        let x  = SCENES_W_OFFSET + ArrangerScene::longest_name(&self.scenes) as u16;
+        Map::new(
+            move||Self::tracks_with_widths(self.tracks.as_slice()),
+            move|(_n, _track, x1, _x2), _i|Push::x(x + x1 as u16, Fill::y(Tui::fg(fg, "▎")))
+        )
+    }
+    pub fn track_widths (tracks: &[ArrangerTrack]) -> Vec<(usize, usize)> {
+        let mut widths = vec![];
+        let mut total = 0;
+        for track in tracks.iter() {
+            let width = track.width;
+            widths.push((width, total));
+            total += width;
         }
+        widths.push((0, total));
+        widths
     }
-});
-
-pub struct ArrangerVRowSep {
-    fg:   Color,
-    rows: Vec<(usize, usize)>,
-}
-from!(|args:(&Arranger, usize)|ArrangerVRowSep = Self {
-    fg:   Color::Rgb(255,255,255,),
-    rows: Arranger::ppqs(&args.0.scenes, args.1),
-});
-render!(TuiOut: |self: ArrangerVRowSep, to|for y in self.rows.iter().map(|row|row.1) {
-    let y = to.area().y() + (y / PPQ) as u16 + 1;
-    if y >= to.buffer.area.height { break }
-    for x in to.area().x()..to.area().x2().saturating_sub(2) {
-        //if x < to.buffer.area.x && y < to.buffer.area.y {
-            if let Some(cell) = to.buffer.cell_mut(ratatui::prelude::Position::from((x, y))) {
-                cell.modifier = Modifier::UNDERLINED;
-                cell.underline_color = self.fg;
-            }
-        //}
+    pub fn tracks_with_widths (tracks: &[ArrangerTrack])
+        -> impl Iterator<Item = (usize, &ArrangerTrack, usize, usize)>
+    {
+        let mut x = 0;
+        tracks.iter().enumerate().map(move |(index, track)|{
+            let data = (index, track, x, x + track.width);
+            x += track.width;
+            data
+        })
     }
-});
 
-pub struct ArrangerVCursor {
-    cols:     Vec<(usize, usize)>,
-    rows:     Vec<(usize, usize)>,
-    color:    ItemPalette,
-    reticle:  Reticle,
-    selected: ArrangerSelection,
-    scenes_w: u16,
-}
+    fn scene_row_sep <'a> (&'a self) -> impl Content<TuiOut> + 'a {
+        let fg = Color::Rgb(255,255,255);
+        Map::new(move||self.scenes_with_heights(), |_, _|"")
+        //Map(||rows.iter(), |(_n, _scene, y1, _y2), _i| {
+            //let y = to.area().y() + (y / PPQ) as u16 + 1;
+            //if y >= to.buffer.area.height { break }
+            //for x in to.area().x()..to.area().x2().saturating_sub(2) {
+                ////if x < to.buffer.area.x && y < to.buffer.area.y {
+                    //if let Some(cell) = to.buffer.cell_mut(ratatui::prelude::Position::from((x, y))) {
+                        //cell.modifier = Modifier::UNDERLINED;
+                        //cell.underline_color = fg;
+                    //}
+                ////}
+            //}
+        //})
+    }
+    pub fn scenes_with_heights (&self)
+        -> impl Iterator<Item = (usize, &ArrangerScene, usize, usize)>
+    {
+        let mut y = 0;
+        self.scenes.iter().enumerate().map(move|(index, scene)|{
+            let data = (index, scene, y, y + 1);
+            y += 1;
+            data
+        })
+    }
 
-from!(|args:(&Arranger, usize)|ArrangerVCursor = Self {
-    cols:     ArrangerTrack::widths(&args.0.tracks),
-    rows:     Arranger::ppqs(&args.0.scenes, args.1),
-    selected: args.0.selected(),
-    scenes_w: SCENES_W_OFFSET + ArrangerScene::longest_name(&args.0.scenes) as u16,
-    color:    args.0.color,
-    reticle:  Reticle(Style {
-        fg:              Some(args.0.color.lighter.rgb),
-        bg:              None,
-        underline_color: None,
-        add_modifier:    Modifier::empty(),
-        sub_modifier:    Modifier::DIM
-    }),
-});
-impl Content<TuiOut> for ArrangerVCursor {
-    fn render (&self, to: &mut TuiOut) {
-        let area     = to.area();
+    fn cursor (&self) -> impl Content<TuiOut> + '_ {
+        let color    = self.color;
+        let bg       = color.lighter.rgb;//Color::Rgb(0, 255, 0);
+        let selected = self.selected();
+        let cols     = Arranger::track_widths(&self.tracks);
+        let rows     = Arranger::scene_heights(&self.scenes, 1);
+        let scenes_w = SCENES_W_OFFSET + ArrangerScene::longest_name(&self.scenes) as u16;
         let focused  = true;
-        let selected = self.selected;
-        let get_track_area = |t: usize| [
-            self.scenes_w + area.x() + self.cols[t].1 as u16, area.y(),
-            self.cols[t].0 as u16, area.h(),
-        ];
-        let get_scene_area = |s: usize| [
-            area.x(), HEADER_H + area.y() + (self.rows[s].1 / PPQ) as u16,
-            area.w(), (self.rows[s].0 / PPQ) as u16
-        ];
-        let get_clip_area = |t: usize, s: usize| [
-            (self.scenes_w + area.x() + self.cols[t].1 as u16).saturating_sub(1),
-            HEADER_H + area.y() + (self.rows[s].1/PPQ) as u16,
-            self.cols[t].0 as u16 + 2,
-            (self.rows[s].0 / PPQ) as u16
-        ];
-        let mut track_area: Option<[u16;4]> = None;
-        let mut scene_area: Option<[u16;4]> = None;
-        let mut clip_area:  Option<[u16;4]> = None;
-        let area = match selected {
-            ArrangerSelection::Mix => area,
-            ArrangerSelection::Track(t) => {
-                track_area = Some(get_track_area(t));
-                area
-            },
-            ArrangerSelection::Scene(s) => {
-                scene_area = Some(get_scene_area(s));
-                area
-            },
-            ArrangerSelection::Clip(t, s) => {
-                track_area = Some(get_track_area(t));
-                scene_area = Some(get_scene_area(s));
-                clip_area  = Some(get_clip_area(t, s));
-                area
-            },
-        };
-        let bg = self.color.lighter.rgb;//Color::Rgb(0, 255, 0);
-        if let Some([x, y, width, height]) = track_area {
-            to.fill_fg([x,         y, 1, height], bg);
-            to.fill_fg([x + width, y, 1, height], bg);
-        }
-        if let Some([_, y, _, height]) = scene_area {
-            to.fill_ul([area.x(), y - 1,          area.w(), 1], bg);
-            to.fill_ul([area.x(), y + height - 1, area.w(), 1], bg);
-        }
-        if focused {
-            to.place(if let Some(clip_area) = clip_area {
-                clip_area
-            } else if let Some(track_area) = track_area {
-                track_area.clip_h(HEADER_H)
-            } else if let Some(scene_area) = scene_area {
-                scene_area.clip_w(self.scenes_w)
-            } else {
-                area.clip_w(self.scenes_w).clip_h(HEADER_H)
-            }, &self.reticle)
-        };
+        let reticle  = Reticle(Style {
+            fg:              Some(self.color.lighter.rgb),
+            bg:              None,
+            underline_color: None,
+            add_modifier:    Modifier::empty(),
+            sub_modifier:    Modifier::DIM
+        });
+        RenderThunk::new(move|to: &mut TuiOut|{
+            let area = to.area();
+            let [x, y, w, h] = area.xywh();
+            let mut track_area: Option<[u16;4]> = match selected {
+                ArrangerSelection::Track(t) | ArrangerSelection::Clip(t, _) => Some([
+                    x + scenes_w + cols[t].1 as u16, y,
+                    cols[t].0 as u16,  h,
+                ]),
+                _ => None
+            };
+            let mut scene_area: Option<[u16;4]> = match selected {
+                ArrangerSelection::Scene(s) | ArrangerSelection::Clip(_, s) => Some([
+                    x, y + HEADER_H + (rows[s].1 / PPQ) as u16,
+                    w, (rows[s].0 / PPQ) as u16
+                ]),
+                _ => None
+            };
+            let mut clip_area: Option<[u16;4]> = match selected {
+                ArrangerSelection::Clip(t, s) => Some([
+                    (scenes_w + x + cols[t].1 as u16).saturating_sub(1),
+                    HEADER_H + y + (rows[s].1/PPQ) as u16,
+                    cols[t].0 as u16 + 2,
+                    (rows[s].0 / PPQ) as u16
+                ]),
+                _ => None
+            };
+            if let Some([x, y, width, height]) = track_area {
+                to.fill_fg([x,         y, 1, height], bg);
+                to.fill_fg([x + width, y, 1, height], bg);
+            }
+            if let Some([_, y, _, height]) = scene_area {
+                to.fill_ul([x, y - 1,          w, 1], bg);
+                to.fill_ul([x, y + height - 1, w, 1], bg);
+            }
+            if focused {
+                to.place(if let Some(clip_area) = clip_area {
+                    clip_area
+                } else if let Some(track_area) = track_area {
+                    track_area.clip_h(HEADER_H)
+                } else if let Some(scene_area) = scene_area {
+                    scene_area.clip_w(scenes_w)
+                } else {
+                    area.clip_w(scenes_w).clip_h(HEADER_H)
+                }, &reticle)
+            };
+        })
     }
 }
+
+//pub struct ArrangerVCursor {
+    //cols:     Vec<(usize, usize)>,
+    //rows:     Vec<(usize, usize)>,
+    //color:    ItemPalette,
+    //reticle:  Reticle,
+    //selected: ArrangerSelection,
+    //scenes_w: u16,
+//}
+
+//from!(|args:(&Arranger, usize)|ArrangerVCursor = Self {
+    //cols:     Arranger::track_widths(&args.0.tracks),
+    //rows:     Arranger::scene_heights(&args.0.scenes, args.1),
+    //selected: args.0.selected(),
+    //scenes_w: SCENES_W_OFFSET + ArrangerScene::longest_name(&args.0.scenes) as u16,
+    //color:    args.0.color,
+    //reticle:  Reticle(Style {
+        //fg:              Some(args.0.color.lighter.rgb),
+        //bg:              None,
+        //underline_color: None,
+        //add_modifier:    Modifier::empty(),
+        //sub_modifier:    Modifier::DIM
+    //}),
+//});
+//impl Content<TuiOut> for ArrangerVCursor {
+    //fn render (&self, to: &mut TuiOut) {
+        //let area     = to.area();
+        //let focused  = true;
+        //let selected = self.selected;
+        //let get_track_area = |t: usize| [
+            //self.scenes_w + area.x() + self.cols[t].1 as u16, area.y(),
+            //self.cols[t].0 as u16, area.h(),
+        //];
+        //let get_scene_area = |s: usize| [
+            //area.x(), HEADER_H + area.y() + (self.rows[s].1 / PPQ) as u16,
+            //area.w(), (self.rows[s].0 / PPQ) as u16
+        //];
+        //let get_clip_area = |t: usize, s: usize| [
+            //(self.scenes_w + area.x() + self.cols[t].1 as u16).saturating_sub(1),
+            //HEADER_H + area.y() + (self.rows[s].1/PPQ) as u16,
+            //self.cols[t].0 as u16 + 2,
+            //(self.rows[s].0 / PPQ) as u16
+        //];
+        //let mut track_area: Option<[u16;4]> = None;
+        //let mut scene_area: Option<[u16;4]> = None;
+        //let mut clip_area:  Option<[u16;4]> = None;
+        //let area = match selected {
+            //ArrangerSelection::Mix => area,
+            //ArrangerSelection::Track(t) => {
+                //track_area = Some(get_track_area(t));
+                //area
+            //},
+            //ArrangerSelection::Scene(s) => {
+                //scene_area = Some(get_scene_area(s));
+                //area
+            //},
+            //ArrangerSelection::Clip(t, s) => {
+                //track_area = Some(get_track_area(t));
+                //scene_area = Some(get_scene_area(s));
+                //clip_area  = Some(get_clip_area(t, s));
+                //area
+            //},
+        //};
+        //let bg = self.color.lighter.rgb;//Color::Rgb(0, 255, 0);
+        //if let Some([x, y, width, height]) = track_area {
+            //to.fill_fg([x,         y, 1, height], bg);
+            //to.fill_fg([x + width, y, 1, height], bg);
+        //}
+        //if let Some([_, y, _, height]) = scene_area {
+            //to.fill_ul([area.x(), y - 1,          area.w(), 1], bg);
+            //to.fill_ul([area.x(), y + height - 1, area.w(), 1], bg);
+        //}
+        //if focused {
+            //to.place(if let Some(clip_area) = clip_area {
+                //clip_area
+            //} else if let Some(track_area) = track_area {
+                //track_area.clip_h(HEADER_H)
+            //} else if let Some(scene_area) = scene_area {
+                //scene_area.clip_w(self.scenes_w)
+            //} else {
+                //area.clip_w(self.scenes_w).clip_h(HEADER_H)
+            //}, &self.reticle)
+        //};
+    //}
+//}

@@ -7,7 +7,7 @@ render!(TuiOut: (self: PoolView<'a>) => {
     let color = self.1.phrase().read().unwrap().color;
     Outer(
         Style::default().fg(color.dark.rgb).bg(color.darkest.rgb)
-    ).enclose(Map(||model.phrases().iter(), |clip, i|{
+    ).enclose(Map::new(||model.phrases().iter(), |clip, i|{
         let item_height = 1;
         let item_offset = i as u16 * item_height;
         let selected    = i == model.phrase_index();
