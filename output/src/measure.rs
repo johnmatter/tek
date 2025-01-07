@@ -57,7 +57,7 @@ impl<E: Output> Measure<E> {
     pub fn set_w (&self, w: impl Into<usize>) { self.x.store(w.into(), Relaxed) }
     pub fn set_h (&self, h: impl Into<usize>) { self.y.store(h.into(), Relaxed) }
     pub fn set_wh (&self, w: impl Into<usize>, h: impl Into<usize>) { self.set_w(w); self.set_h(h); }
-    pub fn format (&self) -> String { format!("{}x{}", self.w(), self.h()) }
+    pub fn format (&self) -> Arc<str> { format!("{}x{}", self.w(), self.h()).into() }
     pub fn new () -> Self {
         Self {
             _engine: PhantomData::default(),

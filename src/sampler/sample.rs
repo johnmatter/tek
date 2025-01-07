@@ -4,7 +4,7 @@ use super::*;
 /// A sound sample.
 #[derive(Default, Debug)]
 pub struct Sample {
-    pub name:     String,
+    pub name:     Arc<str>,
     pub start:    usize,
     pub end:      usize,
     pub channels: Vec<Vec<f32>>,
@@ -24,8 +24,8 @@ pub struct Sample {
 }
 
 impl Sample {
-    pub fn new (name: &str, start: usize, end: usize, channels: Vec<Vec<f32>>) -> Self {
-        Self { name: name.to_string(), start, end, channels, rate: None, gain: 1.0 }
+    pub fn new (name: impl AsRef<str>, start: usize, end: usize, channels: Vec<Vec<f32>>) -> Self {
+        Self { name: name.as_ref().into(), start, end, channels, rate: None, gain: 1.0 }
     }
     pub fn play (sample: &Arc<RwLock<Self>>, after: usize, velocity: &u7) -> Voice {
         Voice {

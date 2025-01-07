@@ -5,7 +5,7 @@ render!(TuiOut: (self: PoolView<'a>) => {
     let Self(compact, model) = self;
     let PoolModel { phrases, mode, .. } = self.1;
     let color = self.1.phrase().read().unwrap().color;
-    Outer(
+    Bsp::b(Repeat(" "), Tui::bg(color.darkest.rgb, Outer(
         Style::default().fg(color.dark.rgb).bg(color.darkest.rgb)
     ).enclose(Map::new(||model.phrases().iter(), |clip, i|{
         let item_height = 1;
@@ -20,5 +20,5 @@ render!(TuiOut: (self: PoolView<'a>) => {
             Align::w(When(selected, Tui::bold(true, Tui::fg(TuiTheme::g(255), "▶")))),
             Align::e(When(selected, Tui::bold(true, Tui::fg(TuiTheme::g(255), "◀")))),
         )))
-    }))
+    }))))
 });

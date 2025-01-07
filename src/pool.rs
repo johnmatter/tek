@@ -24,7 +24,7 @@ pub struct PoolModel {
 #[derive(Debug, Clone)]
 pub enum PoolMode {
     /// Renaming a pattern
-    Rename(usize, String),
+    Rename(usize, Arc<str>),
     /// Editing the length of a pattern
     Length(usize, usize, PhraseLengthFocus),
     /// Load phrase from disk
@@ -147,10 +147,10 @@ fn to_phrases_command (state: &PoolModel, input: &Event) -> Option<PoolCommand> 
             return None
         },
         kpat!(Char('a')) | kpat!(Shift-Char('A')) => Cmd::Phrase(PhrasePoolCommand::Add(count, MidiClip::new(
-            String::from("Clip"), true, 4 * PPQ, None, Some(ItemPalette::random())
+            "Clip", true, 4 * PPQ, None, Some(ItemPalette::random())
         ))),
         kpat!(Char('i')) => Cmd::Phrase(PhrasePoolCommand::Add(index + 1, MidiClip::new(
-            String::from("Clip"), true, 4 * PPQ, None, Some(ItemPalette::random())
+            "Clip", true, 4 * PPQ, None, Some(ItemPalette::random())
         ))),
         kpat!(Char('d')) | kpat!(Shift-Char('D')) => {
             let mut phrase = state.phrases()[index].read().unwrap().duplicate();

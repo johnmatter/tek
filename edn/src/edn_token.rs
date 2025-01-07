@@ -12,7 +12,8 @@ pub enum Token<'a> {
 impl<'a> Token<'a> {
     pub fn chomp (source: &'a str) -> Result<(&'a str, Self), ParseError> {
         use Token::*;
-        let mut state = Self::default();
+        use konst::string::{split_at, char_indices};
+        let mut state = Self::Nil;
         for (index, c) in source.char_indices() {
             state = match state {
                 // must begin expression
@@ -29,21 +30,33 @@ impl<'a> Token<'a> {
                 Key(_, _, 0) => unreachable!(),
                 Num(source, index, length) => match c {
                     '0'..='9' => Num(source, index, length + 1),
-                    ' '|'\n'|'\r'|'\t' => return Ok((&source[index+length..], Num(source, index, length))),
+                    ' '|'\n'|'\r'|'\t' => return Ok((
+                        split_at(source, index+length).1,
+                        Num(source, index, length)
+                    )),
                     _ => return Err(ParseError::Unexpected(c))
                 },
                 Sym(source, index, length) => match c {
                     'a'..='z'|'0'..='9'|'-' => Sym(source, index, length + 1),
-                    ' '|'\n'|'\r'|'\t' => return Ok((&source[index+length..], Sym(source, index, length))),
+                    ' '|'\n'|'\r'|'\t' => return Ok((
+                        split_at(source, index+length).1,
+                        Sym(source, index, length)
+                    )),
                     _ => return Err(ParseError::Unexpected(c))
                 },
                 Key(source, index, length) => match c {
                     'a'..='z'|'0'..='9'|'-'|'/' => Key(source, index, length + 1),
-                    ' '|'\n'|'\r'|'\t' => return Ok((&source[index+length..], Key(source, index, length))),
+                    ' '|'\n'|'\r'|'\t' => return Ok((
+                        split_at(source, index+length).1,
+                        Key(source, index, length)
+                    )),
                     _ => return Err(ParseError::Unexpected(c))
                 },
                 Exp(source, index, length, 0) => match c {
-                    ' '|'\n'|'\r'|'\t' => return Ok((&source[index+length..], Exp(source, index, length, 0))),
+                    ' '|'\n'|'\r'|'\t' => return Ok((
+                        split_at(source, index+length).1,
+                        Exp(source, index, length, 0)
+                    )),
                     _ => return Err(ParseError::Unexpected(c))
                 },
                 Exp(source, index, length, depth) => match c {

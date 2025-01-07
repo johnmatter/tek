@@ -11,9 +11,7 @@ pub(crate) mod midi_note;   pub(crate) use midi_note::*;
 pub(crate) mod midi_range;  pub(crate) use midi_range::*;
 pub(crate) mod midi_point;  pub(crate) use midi_point::*;
 pub(crate) mod midi_view;   pub(crate) use midi_view::*;
-
 pub(crate) mod midi_editor; pub(crate) use midi_editor::*;
-pub(crate) mod midi_status; pub(crate) use midi_status::*;
 
 /// Add "all notes off" to the start of a buffer.
 pub fn all_notes_off (output: &mut [Vec<Vec<u8>>]) {

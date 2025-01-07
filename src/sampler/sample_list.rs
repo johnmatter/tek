@@ -18,9 +18,7 @@ render!(TuiOut: (self: SampleList<'a>) => {
     let note_pt = editor.note_point();
     let note_hi = editor.note_hi();
     Outer(Style::default().fg(TuiTheme::g(96))).enclose(Map::new(move||(note_lo..=note_hi).rev(), move|note, i| {
-
         let offset = |a|Push::y(i as u16, Align::n(Fixed::y(1, Fill::x(a))));
-
         let mut bg = if note == note_pt { TuiTheme::g(64) } else { Color::Reset };
         let mut fg = TuiTheme::g(160);
         if sampler.mapped[note].is_some() {
@@ -33,13 +31,20 @@ render!(TuiOut: (self: SampleList<'a>) => {
                 fg = Color::Rgb(224,64,32)
             }
         }
-
-        offset(Tui::fg_bg(fg, bg, format!("{note:3} {}", if *compact {
+        let label = if *compact {
             String::default()
         } else if let Some(sample) = &sampler.mapped[note] {
-            sample.read().unwrap().name.clone()
+            let sample = sample.read().unwrap();
+            format!("{:8} {:3} {:6}-{:6}/{:6}",
+                sample.name,
+                sample.gain,
+                sample.start,
+                sample.end,
+                sample.channels[0].len()
+            )
         } else {
             String::from("(none)")
-        })))
+        };
+        offset(Tui::fg_bg(fg, bg, format!("{note:3} {}", label)))
     }))
 });

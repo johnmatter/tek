@@ -57,16 +57,21 @@ impl Sequencer {
         Fill::x(Fixed::y(2, Align::x(TransportView::new(true, &self.player.clock))))
     }
     fn status_view (&self) -> impl Content<TuiOut> + use<'_> {
-        let edit_clip = MidiEditClip(&self.editor);
-        let selectors = When(self.selectors, Bsp::e(ClipSelected::play_phrase(&self.player), ClipSelected::next_phrase(&self.player)));
-        row!(selectors, edit_clip, MidiEditStatus(&self.editor))
+        row!(
+            When(self.selectors, Bsp::e(
+                self.player.play_status(),
+                self.player.next_status(),
+            )),
+            self.editor.clip_status(),
+            self.editor.edit_status(),
+        )
     }
     fn selector_view (&self) -> impl Content<TuiOut> + use<'_> {
         row!(
-            ClipSelected::play_phrase(&self.player),
-            ClipSelected::next_phrase(&self.player),
-            MidiEditClip(&self.editor),
-            MidiEditStatus(&self.editor),
+            self.player.play_status(),
+            self.player.next_status(),
+            self.editor.clip_status(),
+            self.editor.edit_status(),
         )
     }
     fn pool_view (&self) -> impl Content<TuiOut> + use<'_> {
@@ -180,8 +185,8 @@ command!(|self: SequencerCommand, state: Sequencer|match self {
 #[derive(Clone)]
 pub struct SequencerStatus {
     pub(crate) width:   usize,
-    pub(crate) cpu:     Option<String>,
-    pub(crate) size:    String,
+    pub(crate) cpu:     Option<Arc<str>>,
+    pub(crate) size:    Arc<str>,
     pub(crate) playing: bool,
 }
 from!(|state:&Sequencer|SequencerStatus = {
@@ -192,8 +197,8 @@ from!(|state:&Sequencer|SequencerStatus = {
     Self {
         width,
         playing: state.clock.is_rolling(),
-        cpu:  state.perf.percentage().map(|cpu|format!("│{cpu:.01}%")),
-        size: format!("{}x{}│", width, state.size.h()),
+        cpu:  state.perf.percentage().map(|cpu|format!("│{cpu:.01}%").into()),
+        size: format!("{}x{}│", width, state.size.h()).into(),
     }
 });
 render!(TuiOut: (self: SequencerStatus) => Fixed::y(2, lay!(

@@ -30,14 +30,14 @@ impl PhraseLength {
     pub fn ticks (&self) -> usize {
         self.pulses % self.ppq
     }
-    pub fn bars_string  (&self) -> String {
-        format!("{}", self.bars())
+    pub fn bars_string  (&self) -> Arc<str> {
+        format!("{}", self.bars()).into()
     }
-    pub fn beats_string (&self) -> String {
-        format!("{}", self.beats())
+    pub fn beats_string (&self) -> Arc<str> {
+        format!("{}", self.beats()).into()
     }
-    pub fn ticks_string (&self) -> String {
-        format!("{:>02}", self.ticks())
+    pub fn ticks_string (&self) -> Arc<str> {
+        format!("{:>02}", self.ticks()).into()
     }
 }
 

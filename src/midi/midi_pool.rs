@@ -21,7 +21,7 @@ pub enum PhrasePoolCommand {
     Swap(usize, usize),
     Import(usize, PathBuf),
     Export(usize, PathBuf),
-    SetName(usize, String),
+    SetName(usize, Arc<str>),
     SetLength(usize, usize),
     SetColor(usize, ItemColor),
 }

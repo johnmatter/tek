@@ -64,7 +64,7 @@ impl Moment {
         self.pulse.set(pulse);
         self.sample.set(self.timebase.pulses_to_sample(pulse));
     }
-    #[inline] pub fn format_beat (&self) -> String {
-        self.timebase.format_beats_1(self.pulse.get())
+    #[inline] pub fn format_beat (&self) -> Arc<str> {
+        self.timebase.format_beats_1(self.pulse.get()).into()
     }
 }

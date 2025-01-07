@@ -11,7 +11,7 @@ impl<E: Engine, S, C: Command<S>> MenuBar<E, S, C> {
     }
 }
 pub struct Menu<E: Engine, S, C: Command<S>> {
-    pub title: String,
+    pub title: Arc<str>,
     pub items: Vec<MenuItem<E, S, C>>,
     pub index: Option<usize>,
 }

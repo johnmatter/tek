@@ -17,7 +17,7 @@ pub trait HasMidiClip {
 pub struct MidiClip {
     pub uuid:        uuid::Uuid,
     /// Name of phrase
-    pub name:        String,
+    pub name:        Arc<str>,
     /// Temporal resolution in pulses per quarter note
     pub ppq:         usize,
     /// Length of phrase in pulses
@@ -49,7 +49,7 @@ impl MidiClip {
     ) -> Self {
         Self {
             uuid:        uuid::Uuid::new_v4(),
-            name:        name.as_ref().to_string(),
+            name:        name.as_ref().into(),
             ppq:         PPQ,
             length,
             notes:       notes.unwrap_or(vec![Vec::with_capacity(16);length]),

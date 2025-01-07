@@ -30,10 +30,10 @@ impl Groovebox {
     }
     fn selector_view (&self) -> impl Content<TuiOut> + use<'_> {
         row!(
-            ClipSelected::play_phrase(&self.player),
-            ClipSelected::next_phrase(&self.player),
-            MidiEditClip(&self.editor),
-            MidiEditStatus(&self.editor),
+            self.player.play_status(),
+            self.player.next_status(),
+            self.editor.clip_status(),
+            self.editor.edit_status(),
         )
     }
     fn sample_view (&self) -> impl Content<TuiOut> + use<'_> {
@@ -53,7 +53,7 @@ impl Groovebox {
             PoolView(self.compact, &self.pool))
     }
     fn sampler_view (&self) -> impl Content<TuiOut> + use<'_> {
-        let sampler_w = if self.compact { 4 } else { 11 };
+        let sampler_w = if self.compact { 4 } else { 40 };
         let sampler_y = if self.compact { 1 } else { 0 };
         Fixed::x(sampler_w, Push::y(sampler_y, Fill::y(
             SampleList::new(self.compact, &self.sampler, &self.editor))))

@@ -3,9 +3,8 @@ impl Arranger {
     pub fn scene_add (&mut self, name: Option<&str>, color: Option<ItemPalette>)
         -> Usually<&mut ArrangerScene>
     {
-        let name = name.map_or_else(||self.scene_default_name(), |x|x.to_string());
         let scene = ArrangerScene {
-            name:  Arc::new(name.into()),
+            name:  name.map_or_else(||self.scene_default_name(), |x|x.to_string().into()),
             clips: vec![None;self.tracks.len()],
             color: color.unwrap_or_else(ItemPalette::random),
         };
@@ -16,8 +15,8 @@ impl Arranger {
     pub fn scene_del (&mut self, index: usize) {
         todo!("delete scene");
     }
-    fn scene_default_name (&self) -> String {
-        format!("Sc{:3>}", self.scenes.len() + 1)
+    fn scene_default_name (&self) -> Arc<str> {
+        format!("Sc{:3>}", self.scenes.len() + 1).into()
     }
     pub fn selected_scene (&self) -> Option<&ArrangerScene> {
         self.selected.scene().and_then(|s|self.scenes.get(s))
@@ -28,14 +27,14 @@ impl Arranger {
 }
 #[derive(Default, Debug, Clone)] pub struct ArrangerScene {
     /// Name of scene
-    pub(crate) name:  Arc<RwLock<String>>,
+    pub(crate) name:  Arc<str>,
     /// Clips in scene, one per track
     pub(crate) clips: Vec<Option<Arc<RwLock<MidiClip>>>>,
     /// Identifying color of scene
     pub(crate) color: ItemPalette,
 }
 impl ArrangerScene {
-    pub fn name (&self) -> &Arc<RwLock<String>> {
+    pub fn name (&self) -> &Arc<str> {
         &self.name
     }
     pub fn clips (&self) -> &Vec<Option<Arc<RwLock<MidiClip>>>> {
@@ -45,7 +44,7 @@ impl ArrangerScene {
         self.color
     }
     pub fn longest_name (scenes: &[Self]) -> usize {
-        scenes.iter().map(|s|s.name().read().unwrap().len()).fold(0, usize::max)
+        scenes.iter().map(|s|s.name.len()).fold(0, usize::max)
     }
     /// Returns the pulse length of the longest phrase in the scene
     pub fn pulses (&self) -> usize {

@@ -6,7 +6,7 @@ pub enum PhraseRenameCommand {
     Begin,
     Cancel,
     Confirm,
-    Set(String),
+    Set(Arc<str>),
 }
 
 impl Command<PoolModel> for PhraseRenameCommand {
@@ -16,7 +16,7 @@ impl Command<PoolModel> for PhraseRenameCommand {
             Some(PoolMode::Rename(phrase, ref mut old_name)) => match self {
                 Set(s) => {
                     state.phrases()[phrase].write().unwrap().name = s;
-                    return Ok(Some(Self::Set(old_name.clone())))
+                    return Ok(Some(Self::Set(old_name.clone().into())))
                 },
                 Confirm => {
                     let old_name = old_name.clone();
@@ -24,7 +24,7 @@ impl Command<PoolModel> for PhraseRenameCommand {
                     return Ok(Some(Self::Set(old_name)))
                 },
                 Cancel => {
-                    state.phrases()[phrase].write().unwrap().name = old_name.clone();
+                    state.phrases()[phrase].write().unwrap().name = old_name.clone().into();
                 },
                 _ => unreachable!()
             },
@@ -40,14 +40,14 @@ impl InputToCommand<Event, PoolModel> for PhraseRenameCommand {
         if let Some(PoolMode::Rename(_, ref old_name)) = state.phrases_mode() {
             Some(match input {
                 kpat!(Char(c)) => {
-                    let mut new_name = old_name.clone();
+                    let mut new_name = old_name.clone().to_string();
                     new_name.push(*c);
-                    Self::Set(new_name)
+                    Self::Set(new_name.into())
                 },
                 kpat!(Backspace) => {
-                    let mut new_name = old_name.clone();
+                    let mut new_name = old_name.clone().to_string();
                     new_name.pop();
-                    Self::Set(new_name)
+                    Self::Set(new_name.into())
                 },
                 kpat!(Enter) => Self::Confirm,
                 kpat!(Esc) => Self::Cancel,

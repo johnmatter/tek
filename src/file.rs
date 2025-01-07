@@ -18,7 +18,7 @@ pub enum FileBrowserCommand {
     Confirm,
     Select(usize),
     Chdir(PathBuf),
-    Filter(String),
+    Filter(Arc<str>),
 }
 render!(TuiOut: (self: FileBrowser) => /*Stack::down(|add|{
     let mut i = 0;

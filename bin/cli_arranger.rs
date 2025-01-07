@@ -55,7 +55,7 @@ fn add_tracks (jack: &JackConnection, app: &mut Arranger, cli: &ArrangerCli) -> 
             track_color_1.mix(track_color_2, i as f32 / n as f32).into()
         ))?;
         track.width = cli.track_width;
-        let name = track.name.read().unwrap();
+        let name = track.name.clone();
         track.player.midi_ins.push(
             jack.register_port(&format!("{}I", &name), MidiIn::default())?
         );

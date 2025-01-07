@@ -23,10 +23,10 @@ impl EdnViewData<TuiOut> for &Groovebox {
                 ":input-meter-r" => Box::new(Meter("R/", self.sampler.input_meter[1])),
 
                 ":transport" => Box::new(TransportView::new(true, &self.player.clock)),
-                ":clip-play" => Box::new(ClipSelected::play_phrase(&self.player)),
-                ":clip-next" => Box::new(ClipSelected::next_phrase(&self.player)),
-                ":clip-edit" => Box::new(MidiEditClip(&self.editor)),
-                ":edit-stat" => Box::new(MidiEditStatus(&self.editor)),
+                ":clip-play" => Box::new(self.player.play_status()),
+                ":clip-next" => Box::new(self.player.next_status()),
+                ":clip-edit" => Box::new(self.editor.clip_status()),
+                ":edit-stat" => Box::new(self.editor.edit_status()),
                 ":pool-view" => Box::new(PoolView(self.compact, &self.pool)),
                 ":midi-view" => Box::new(&self.editor),
 

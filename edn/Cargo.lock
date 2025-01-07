@@ -770,19 +770,18 @@ dependencies = [
  "clojure-reader",
  "itertools 0.14.0",
  "konst",
- "tek_layout",
  "tek_tui",
 ]
 
 [[package]]
-name = "tek_engine"
+name = "tek_input"
 version = "0.2.0"
 
 [[package]]
-name = "tek_layout"
+name = "tek_output"
 version = "0.2.0"
 dependencies = [
- "tek_engine",
+ "tek_edn",
 ]
 
 [[package]]
@@ -795,8 +794,8 @@ dependencies = [
  "rand",
  "ratatui",
  "tek_edn",
- "tek_engine",
- "tek_layout",
+ "tek_input",
+ "tek_output",
 ]
 
 [[package]]

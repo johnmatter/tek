@@ -21,17 +21,13 @@ impl ArrangerSelection {
         &self,
         tracks: &[ArrangerTrack],
         scenes: &[ArrangerScene],
-    ) -> String {
+    ) -> Arc<str> {
         format!("Selected: {}", match self {
             Self::Mix => "Everything".to_string(),
-            Self::Track(t)  => match tracks.get(*t) {
-                Some(track) => format!("T{t}: {}", &track.name.read().unwrap()),
-                None        => "T??".into(),
-            },
-            Self::Scene(s)  => match scenes.get(*s) {
-                Some(scene) => format!("S{s}: {}", &scene.name.read().unwrap()),
-                None        => "S??".into(),
-            },
+            Self::Track(t) => tracks.get(*t).map(|track|format!("T{t}: {}", &track.name))
+                .unwrap_or_else(||"T??".into()),
+            Self::Scene(s) => scenes.get(*s).map(|scene|format!("S{s}: {}", &scene.name))
+                .unwrap_or_else(||"S??".into()),
             Self::Clip(t, s) => match (tracks.get(*t), scenes.get(*s)) {
                 (Some(_), Some(scene)) => match scene.clip(*t) {
                     Some(clip) => format!("T{t} S{s} C{}", &clip.read().unwrap().name),
@@ -39,7 +35,7 @@ impl ArrangerSelection {
                 },
                 _ => format!("T{t} S{s}: Empty"),
             }
-        })
+        }).into()
     }
     pub fn track (&self) -> Option<usize> {
         use ArrangerSelection::*;
