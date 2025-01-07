@@ -46,8 +46,23 @@ impl Content<TuiOut> for RepeatV<'_> {
     }
     fn render (&self, to: &mut TuiOut) {
         let [x, y, w, h] = to.area().xywh();
-        let a = self.0.len();
         for y in y..y+h {
+            if let Some(cell) = to.buffer.cell_mut(ratatui::prelude::Position::from((x, y))) {
+                cell.set_symbol(&self.0);
+            }
+        }
+    }
+}
+
+pub struct RepeatH<'a>(pub &'a str);
+
+impl Content<TuiOut> for RepeatH<'_> {
+    fn layout (&self, to: [u16;4]) -> [u16;4] {
+        to
+    }
+    fn render (&self, to: &mut TuiOut) {
+        let [x, y, w, h] = to.area().xywh();
+        for x in x..x+w {
             if let Some(cell) = to.buffer.cell_mut(ratatui::prelude::Position::from((x, y))) {
                 cell.set_symbol(&self.0);
             }

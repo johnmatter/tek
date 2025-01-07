@@ -17,7 +17,7 @@ impl Arranger {
         todo!("delete scene");
     }
     fn scene_default_name (&self) -> String {
-        format!("S{:3>}", self.scenes.len() + 1)
+        format!("Sc{:3>}", self.scenes.len() + 1)
     }
     pub fn selected_scene (&self) -> Option<&ArrangerScene> {
         self.selected.scene().and_then(|s|self.scenes.get(s))

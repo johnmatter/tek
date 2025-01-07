@@ -9,9 +9,6 @@ mod arranger_tui;     pub(crate) use self::arranger_tui::*;
 mod arranger_mode;    pub(crate) use self::arranger_mode::*;
 mod arranger_h;
 
-pub(crate) const HEADER_H:        u16 = 0; // 5
-pub(crate) const SCENES_W_OFFSET: u16 = 3;
-
 /// Root view for standalone `tek_arranger`
 pub struct Arranger {
     jack:         Arc<RwLock<JackConnection>>,

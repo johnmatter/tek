@@ -4,11 +4,33 @@ use std::marker::PhantomData;
 /// Lazily-evaluated [Render]able.
 pub struct Thunk<E: Output, T: Render<E>, F: Fn()->T + Send + Sync>(PhantomData<E>, F);
 impl<E: Output, T: Render<E>, F: Fn()->T + Send + Sync> Thunk<E, T, F> {
-    pub fn new (thunk: F) -> Self { Self(Default::default(), thunk) }
+    pub fn new (thunk: F) -> Self {
+        Self(Default::default(), thunk)
+    }
 }
 impl<E: Output, T: Render<E>, F: Fn()->T + Send + Sync> Content<E> for Thunk<E, T, F> {
     fn content (&self) -> impl Render<E> { (self.1)() }
 }
+
+pub struct BoxThunk<'a, E: Output>(PhantomData<E>, Box<dyn Fn()->Box<dyn Render<E> + 'a> + Send + Sync + 'a>);
+impl<'a, E: Output> BoxThunk<'a, E> {
+    pub fn new (thunk: Box<dyn Fn()->Box<dyn Render<E> + 'a> + Send + Sync + 'a>) -> Self {
+        Self(Default::default(), thunk)
+    }
+}
+impl<'a, E: Output> Content<E> for BoxThunk<'a, E> {
+    fn content (&self) -> impl Render<E> { (self.1)() }
+}
+impl<'a, E: Output, F: Fn()->T + Send + Sync + 'a, T: Render<E> + Send + Sync + 'a> From<F> for BoxThunk<'a, E> {
+    fn from (f: F) -> Self {
+        Self(Default::default(), Box::new(move||f().boxed()))
+    }
+}
+//impl<'a, E: Output, F: Fn()->Box<dyn Render<E> + 'a> + Send + Sync + 'a> From<F> for BoxThunk<'a, E> {
+    //fn from (f: F) -> Self {
+        //Self(Default::default(), Box::new(f))
+    //}
+//}
 
 pub struct RenderThunk<E: Output, F: Fn(&mut E) + Send + Sync>(PhantomData<E>, F);
 impl<E: Output, F: Fn(&mut E) + Send + Sync> RenderThunk<E, F> {
