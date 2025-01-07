@@ -5,12 +5,6 @@ use EdnItem::*;
 
 const EDN: &'static str = include_str!("groovebox.edn");
 
-//impl Content<TuiOut> for Groovebox {
-    //fn content (&self) -> impl Render<TuiOut> {
-        //self.size.of(EdnView::from_source(self, EDN))
-    //}
-//}
-
 // this works:
 render!(TuiOut: (self: Groovebox) => self.size.of(
     Bsp::s(self.toolbar_view(),
@@ -18,6 +12,13 @@ render!(TuiOut: (self: Groovebox) => self.size.of(
     Bsp::n(self.sample_view(),
     Bsp::n(self.status_view(),
     Bsp::w(self.pool_view(), Fill::xy(Bsp::e(self.sampler_view(), &self.editor)))))))));
+
+// this almost works:
+//impl Content<TuiOut> for Groovebox {
+    //fn content (&self) -> impl Render<TuiOut> {
+        //self.size.of(EdnView::from_source(self, EDN))
+    //}
+//}
 
 impl Groovebox {
     fn toolbar_view (&self) -> impl Content<TuiOut> + use<'_> {

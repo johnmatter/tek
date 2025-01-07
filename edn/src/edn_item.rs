@@ -50,7 +50,7 @@ impl EdnItem<&str> {
         }
     }
 }
-impl<T: AsRef<str> + PartialEq + Default + Clone + std::fmt::Debug> EdnItem<T> {
+impl<T: AsRef<str>> EdnItem<T> {
     pub fn to_ref (&self) -> EdnItem<&str> {
         match self {
             Self::Nil    => EdnItem::Nil,
