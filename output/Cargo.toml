@@ -1,10 +1,8 @@
 [package]
-name = "tek_layout"
+name = "tek_output"
 edition = "2021"
 version = "0.2.0"
 
-[dependencies]
-tek_engine = { path = "../engine" }
-
 [dev-dependencies]
 tek_tui = { path = "../tui" }
+tek_engine = { path = "../engine" }

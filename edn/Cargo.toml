@@ -7,11 +7,12 @@ version = "0.1.0"
 clojure-reader = "0.3.0"
 konst = "0.3.16"
 itertools = "0.14.0"
-tek_layout = { optional = true, path = "../layout" }
+
+tek_input  = { optional = true, path = "../input" }
+tek_output = { optional = true, path = "../output" }
 
 [features]
-default = ["layout"]
-layout = [ "tek_layout" ]
+default = ["tek_input", "tek_output"]
 
 [dev-dependencies]
 tek_tui = { path = "../tui" }

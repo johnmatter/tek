@@ -5,12 +5,12 @@
 #![feature(impl_trait_in_assoc_type)]
 #![feature(associated_type_defaults)]
 
-pub use ::tek_tui::{self, tek_engine, tek_layout};
+pub use ::tek_tui::{self, tek_edn, tek_input, tek_output};
 pub(crate) use ::tek_tui::{
     *,
     tek_edn::*,
-    tek_layout::*,
-    tek_engine::*,
+    tek_input::*,
+    tek_output::*,
     crossterm::{
         self,
         event::{

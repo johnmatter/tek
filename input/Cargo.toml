@@ -1,5 +1,5 @@
 [package]
-name = "tek_engine"
+name = "tek_input"
 edition = "2021"
 version = "0.2.0"
 
