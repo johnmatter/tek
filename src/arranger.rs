@@ -94,7 +94,7 @@ from_jack!(|jack| Arranger {
         note_buf:  vec![],
         perf:      PerfModel::default(),
         jack:      jack.clone(),
-        compact:   false,
+        compact:   true,
     }
 });
 //render!(TuiOut: (self: Arranger) => {
