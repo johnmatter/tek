@@ -1432,8 +1432,6 @@ dependencies = [
  "clojure-reader",
  "itertools 0.14.0",
  "konst",
- "tek_input",
- "tek_output",
 ]
 
 [[package]]
@@ -1443,6 +1441,9 @@ version = "0.2.0"
 [[package]]
 name = "tek_output"
 version = "0.2.0"
+dependencies = [
+ "tek_edn",
+]
 
 [[package]]
 name = "tek_tui"

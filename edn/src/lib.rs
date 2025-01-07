@@ -1,16 +1,12 @@
 #![feature(type_alias_impl_trait)]
 #![feature(impl_trait_in_fn_trait_return)]
 
-pub(crate) use std::{
-    fmt::{Debug, Formatter, Error as FormatError}
-};
-pub use ::tek_output;
+pub(crate) use std::{fmt::{Debug, Formatter, Error as FormatError}};
 
 mod edn_error; pub use self::edn_error::*;
 mod edn_item;  pub use self::edn_item::*;
 mod edn_iter;  pub use self::edn_iter::*;
 mod edn_token; pub use self::edn_token::*;
-mod edn_view;  pub use self::edn_view::*;
 
 #[cfg(feature = "tek_output")]
 pub(crate) use ::tek_output::*;

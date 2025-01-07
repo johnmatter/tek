@@ -1,6 +1,5 @@
 use crate::*;
 use std::marker::PhantomData;
-use ::tek_output::*;
 use EdnItem::*;
 
 pub type EdnCallback<'a, Output, State> =
@@ -99,3 +98,4 @@ impl<E: Output, T: EdnViewData<E> + Send + Sync> Content<E> for EdnView<E, T> {
         
     }
 }
+

@@ -27,10 +27,7 @@ wavers = "1.4.3"
 #winit = { version = "0.30.4", features = [ "x11" ] }
 
 [features]
-default    = ["tek_input", "tek_output", "tek_edn"]
-tek_input  = [ "tek_tui/tek_input" ]
-tek_output = [ "tek_tui/tek_output" ]
-tek_edn    = [ "tek_tui/tek_edn" ]
+default = []
 
 [[bin]]
 name = "tek_arranger"
