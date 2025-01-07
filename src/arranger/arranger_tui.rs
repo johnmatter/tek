@@ -1,73 +1,42 @@
 use crate::*;
-//impl Arranger {
-    //fn render_mode (state: &Self) -> impl Content<TuiOut> + use<'_> {
-        //match state.mode {
-            //ArrangerMode::H => todo!("horizontal arranger"),
-            //ArrangerMode::V(factor) => Self::render_mode_v(state, factor),
-        //}
-    //}
-//}
-//render!(TuiOut: (self: Arranger) => {
-    //let pool_w = if self.pool.visible { self.splits[1] } else { 0 };
-    //let color  = self.color;
-    //let layout = Bsp::a(Fill::xy(ArrangerStatus::from(self)),
-        //Bsp::n(Fixed::x(pool_w, PoolView(self.pool.visible, &self.pool)),
-        //Bsp::n(TransportView::new(true, &self.clock),
-        //Bsp::s(Fixed::y(1, MidiEditStatus(&self.editor)),
-        //Bsp::n(Fill::x(Fixed::y(20,
-            //Bsp::a(Fill::xy(Tui::bg(color.darkest.rgb, "background")),
-            //Bsp::a(
-                //Fill::xy(Outer(Style::default().fg(color.dark.rgb).bg(color.darkest.rgb))),
-                //Self::render_mode(self))))), Fill::y(&"fixme: self.editor"))))));
-    //self.size.of(layout)
-//});
 render!(TuiOut: (self: Arranger) => {
     let scenes = &self.scenes;
     let scene_heights = Arranger::scene_heights(scenes, 1);
-    Fill::xy(self.size.of(
+    let border_style_1 = Style::default().fg(Color::Rgb(48,48,48));
+    let border_style_2 = Style::default().fg(Color::Rgb(72,72,72));
+    self.size.of(
         Bsp::s(self.toolbar_view(),
         Bsp::n(self.status_view(),
         Bsp::w(self.pool_view(), 
-        Bsp::n(self.selector_view(),
-        Bsp::n(Fixed::y(20, &self.editor),
-        Bsp::s(
-            Align::w(Fill::x(
-                Bsp::s(Fixed::y(3, Align::w(self.header())),
-                Bsp::s(Fixed::y(1, self.ins()), Fill::x(Fixed::y(1, self.outs()))))
-            )),
-            Bsp::a(
-                Bsp::a(
-                    Map::new(
-                        move||scenes.iter(),//.zip(scene_heights.iter().map(|row|row.0)),
-                        move|scene, i|Arranger::format_scene(&self.tracks, scene, scene_heights[i].0)
-                    ),
-                    self.cursor(),
-                ),
-                Bsp::a(
-                    Fill::xy(self.scene_row_sep()),
-                    ""
-                    //Fill::xy(ArrangerVColSep::from(self))
-                )
-            )))))))))});
-    //Align::n(Fill::xy(lay!(
-        //Align::n(Fill::xy(Tui::bg(self.color.darkest.rgb, " "))),
-        //Align::n(Fill::xy(ArrangerVRowSep::from((self, 1)))),
-        //Align::n(Fill::xy(ArrangerVColSep::from(self))),
-        //Align::n(Fill::xy(ArrangerVClips::new(self, 1))),
-        //Align::n(Fill::xy(ArrangerVCursor::from((self, 1))))))))))))))));
-        //Align::n(Fill::xy(":")))))))))))));
-        //"todo:"))))))));
-        //Bsp::s(
-            //Align::n(Fixed::y(1, Fill::x(ArrangerVIns::from(self)))),
-            //Bsp::s(
-                //Fixed::y(20, Align::n(ArrangerVClips::new(self, 1))),
-                //Fill::x(Fixed::y(1, ArrangerVOuts::from(self)))))))))))));
-        //Bsp::s(
-            //Bsp::s(
-                //Bsp::s(
-                    //Fill::xy(ArrangerVClips::new(self, 1)),
-                    //Fill::x(ArrangerVOuts::from(self)))))
-
+        Bsp::n(self.editor_status_view(),
+        Bsp::n(
+            Fixed::y(20, Outer(border_style_2).enclose(&self.editor)),
+            Outer(border_style_1).enclose(
+                Bsp::s(self.track_column_headers(),
+                Bsp::s(self.track_column_inputs(),
+                Bsp::s(self.track_column_outputs(), ()))))))))))
+        //Outer(border_style).enclose(Tui::bg(Color::Rgb(0,32,0), self.track_column_headers())))))))) [>Align::nw(Fill::xy(Bsp::s(
+            //Align::w(Fill::x(
+                //Bsp::s(Align::w(Fixed::y(3, self.track_column_headers())),
+                //Bsp::s(Fixed::y(1, self.ins()), Fill::x(Fixed::y(1, self.outs()))))
+            //)),*/
+            //""
+            //Bsp::a(
+                //Bsp::a(
+                    //Map::new(
+                        //move||scenes.iter(),//.zip(scene_heights.iter().map(|row|row.0)),
+                        //move|scene, i|Arranger::cell_scene(&self.tracks, scene, scene_heights[i].0)
+                    //),
+                    //self.cursor(),
+                //),
+                //Bsp::a(
+                    //Fill::xy(self.scene_row_sep()),
+                    //""
+                    ////Fill::xy(ArrangerVColSep::from(self))
+                //)
+            //)
+        //)))))))))))
+});
 pub struct ArrangerVClips<'a> {
     size:   &'a Measure<TuiOut>,
     scenes: &'a Vec<ArrangerScene>,
@@ -88,35 +57,77 @@ fn row <T: Content<TuiOut>> (color: ItemPalette, field: T) -> impl Content<TuiOu
     Bsp::e(Tui::fg(color.light.rgb, "▎"), Tui::fg(color.lightest.rgb, field))
 }
 impl Arranger {
-    fn header (&self) -> impl Content<TuiOut> + use<'_> {
+    pub const TRACK_MIN_WIDTH: usize = 4;
+    fn track_column_headers (&self) -> impl Content<TuiOut> + use<'_> {
         let scenes_w = SCENES_W_OFFSET + ArrangerScene::longest_name(&self.scenes) as u16;
-        Push::x(scenes_w, Map::new(||Arranger::tracks_with_widths(self.tracks.as_slice()), |(_, track, x1, x2), i| {
-            let (w, h) = (ArrangerTrack::MIN_WIDTH.max(x2 - x1), HEADER_H);
-            let color  = track.color();
-            let title  = format!("{} {} {}", track.name.read().unwrap(), x1, x2);
-            Push::x(x1 as u16, Tui::bg(Color::Rgb(50,0,0), title)) }))
-                //Bsp::s(row(color, Self::format_name(track, w)),
-                //Bsp::s(row(color, Self::format_elapsed(track, self.clock().timebase())),
-                //Bsp::s(row(color, Self::format_until_next(track, &self.clock().playhead)), "test1")))))})
+        Fixed::y(3, Push::x(scenes_w, Map::new(
+            ||Arranger::tracks_with_widths(self.tracks.as_slice()),
+            |(_, track, x1, x2), i| {
+                let color = track.color();
+                map_east(x1 as u16, (x2 - x1) as u16, Tui::fg_bg(color.lightest.rgb, color.base.rgb, 
+                    Bsp::s(format!("{}", track.name.read().unwrap()),
+                    Bsp::s(
+                        Self::cell_elapsed(track, self.clock().timebase()),
+                        Self::cell_until_next(track, &self.clock().playhead)))))})))
     }
-    fn ins (&self) -> impl Content<TuiOut> + use<'_> {
+    fn track_column_inputs (&self) -> impl Content<TuiOut> + use<'_> {
         let scenes_w = SCENES_W_OFFSET + ArrangerScene::longest_name(&self.scenes) as u16;
-        Push::x(scenes_w, Map::new(||Arranger::tracks_with_widths(self.tracks.as_slice()), |(_, track, x1, x2), i| {
-            let (w, h) = (ArrangerTrack::MIN_WIDTH.max(x2 - x1), HEADER_H);
-            let color  = track.color();
-            let input  = Self::format_input(track);
-            Fill::xy(Align::n(Push::x(x1 as u16, Tui::bg(color.base.rgb, Min::xy(w as u16, h,
-                Fixed::xy(w as u16, 5, row(color, Self::format_input(track).ok())))))))
-        }))
+        Fixed::y(1, Push::x(scenes_w, Map::new(
+            ||Arranger::tracks_with_widths(self.tracks.as_slice()),
+            |(_, track, x1, x2), i| {
+                let color  = track.color();
+                let input  = Self::cell_input(track);
+                map_east(x1 as u16, (x2 - x1) as u16, Tui::bg(color.base.rgb,
+                    row(color, Self::cell_input(track).ok()))) })))
     }
-    fn outs (&self) -> impl Content<TuiOut> + use<'_> {
+    fn track_column_outputs (&self) -> impl Content<TuiOut> + use<'_> {
         let scenes_w = SCENES_W_OFFSET + ArrangerScene::longest_name(&self.scenes) as u16;
-        Push::x(scenes_w, Map::new(||Arranger::tracks_with_widths(self.tracks.as_slice()), |(_, track, x1, x2), i| {
-            let (w, h) = (ArrangerTrack::MIN_WIDTH.max(x2 - x1), HEADER_H);
-            let color  = track.color();
-            Fill::xy(Align::n(Push::x(x2 as u16, Tui::bg(color.base.rgb, Min::xy(w as u16, h,
-                Fixed::xy(w as u16, 5, row(color, Self::format_output(track).ok())))))))
-        }))
+        Fixed::y(1, Push::x(scenes_w, Map::new(
+            ||Arranger::tracks_with_widths(self.tracks.as_slice()),
+            |(_, track, x1, x2), i| {
+                let (w, h) = (Arranger::TRACK_MIN_WIDTH.max(x2 - x1), HEADER_H);
+                let color  = track.color();
+                map_east(x1 as u16, (x2 - x1) as u16, Tui::bg(color.base.rgb,
+                    row(color, Self::cell_output(track).ok()))) })))
+    }
+    /// name and width of track
+    fn cell_name (track: &ArrangerTrack, _w: usize) -> impl Content<TuiOut> {
+        let name = track.name().read().unwrap().clone();
+        Tui::bold(true, Tui::fg(track.color.lightest.rgb, name))
+    }
+    /// beats elapsed
+    fn cell_elapsed (track: &ArrangerTrack, timebase: &Arc<Timebase>) -> impl Content<TuiOut> {
+        let mut result = String::new();
+        if let Some((_, Some(phrase))) = track.player.play_phrase().as_ref() {
+            let length  = phrase.read().unwrap().length;
+            let elapsed = track.player.pulses_since_start().unwrap() as usize;
+            result = format!("+{:>}", timebase.format_beats_1_short((elapsed % length) as f64))
+        }
+        result
+    }
+    /// beats until switchover
+    fn cell_until_next (track: &ArrangerTrack, current: &Arc<Moment>)
+        -> Option<impl Content<TuiOut>>
+    {
+        let timebase = &current.timebase;
+        let mut result = String::new();
+        if let Some((t, _)) = track.player.next_phrase().as_ref() {
+            let target  = t.pulse.get();
+            let current = current.pulse.get();
+            if target > current {
+                result = format!("-{:>}", timebase.format_beats_0_short(target - current))
+            }
+        }
+        Some(result)
+    }
+    fn cell_input (track: &ArrangerTrack) -> Usually<impl Content<TuiOut>> {
+        Ok(format!(">{}", track.player.midi_ins().first().map(|port|port.short_name())
+            .transpose()?.unwrap_or("?".into())))
+    }
+    /// output port
+    fn cell_output (track: &ArrangerTrack) -> Usually<impl Content<TuiOut>> {
+        Ok(format!("<{}", track.player.midi_outs().first().map(|port|port.short_name())
+            .transpose()?.unwrap_or("?".into())))
     }
     pub fn scene_heights (scenes: &[ArrangerScene], factor: usize) -> Vec<(usize, usize)> {
         let mut total = 0;
@@ -133,7 +144,7 @@ impl Arranger {
         }
     }
 
-    fn format_scene <'a> (
+    fn cell_scene <'a> (
         tracks: &'a [ArrangerTrack], scene: &'a ArrangerScene, pulses: usize
     ) -> impl Content<TuiOut> + use<'a> {
         let height  = 1.max((pulses / PPQ) as u16);
@@ -145,12 +156,12 @@ impl Arranger {
             Expand::x(1, Tui::bold(true, scene.name.read().unwrap().clone()))
         );
         let clips = Map::new(||Arranger::tracks_with_widths(tracks), move|(index, track, x1, x2), _|
-            Push::x((x2 - x1) as u16, Self::format_clip(scene, index, track, (x2 - x1) as u16, height))
+            Push::x((x2 - x1) as u16, Self::cell_clip(scene, index, track, (x2 - x1) as u16, height))
         );
         Fixed::y(height, Bsp::e(icon, Bsp::e(name, clips)))
     }
 
-    fn format_clip <'a> (
+    fn cell_clip <'a> (
         scene: &'a ArrangerScene, index: usize, track: &'a ArrangerTrack, w: u16, h: u16
     ) -> impl Content<TuiOut> + use<'a> {
         scene.clips.get(index).map(|clip|clip.as_ref().map(|phrase|{
@@ -177,7 +188,7 @@ impl Arranger {
         ////let selectors = When(false, Bsp::e(ClipSelected::play_phrase(&self.player), ClipSelected::next_phrase(&self.player)));
         //row!([>selectors,<] edit_clip, MidiEditStatus(&self.editor))
     }
-    fn selector_view (&self) -> impl Content<TuiOut> + use<'_> {
+    fn editor_status_view (&self) -> impl Content<TuiOut> + use<'_> {
         Bsp::e(
             //ClipSelected::play_phrase(&self.player),
             //ClipSelected::next_phrase(&self.player),
@@ -191,49 +202,6 @@ impl Arranger {
         let pool_w = if self.pool.visible { phrase_w } else { 0 };
         let pool = Pull::y(1, Fill::y(Align::e(PoolView(self.pool.visible, &self.pool))));
         Fixed::x(pool_w, Align::e(Fill::y(PoolView(self.compact, &self.pool))))
-    }
-    /// name and width of track
-    fn format_name (track: &ArrangerTrack, _w: usize) -> impl Content<TuiOut> {
-        let name = track.name().read().unwrap().clone();
-        Tui::bold(true, Tui::fg(track.color.lightest.rgb, name))
-    }
-    /// beats elapsed
-    fn format_elapsed (track: &ArrangerTrack, timebase: &Arc<Timebase>) -> impl Content<TuiOut> {
-        let mut result = String::new();
-        if let Some((_, Some(phrase))) = track.player.play_phrase().as_ref() {
-            let length  = phrase.read().unwrap().length;
-            let elapsed = track.player.pulses_since_start().unwrap();
-            let elapsed = timebase.format_beats_1_short(
-                (elapsed as usize % length) as f64
-            );
-            result = format!("+{elapsed:>}")
-        }
-        result
-    }
-    /// beats until switchover
-    fn format_until_next (track: &ArrangerTrack, current: &Arc<Moment>)
-        -> Option<impl Content<TuiOut>>
-    {
-        let timebase = &current.timebase;
-        let mut result = String::new();
-        if let Some((t, _)) = track.player.next_phrase().as_ref() {
-            let target  = t.pulse.get();
-            let current = current.pulse.get();
-            if target > current {
-                let remaining = target - current;
-                result = format!("-{:>}", timebase.format_beats_0_short(remaining))
-            }
-        }
-        Some(result)
-    }
-    fn format_input (track: &ArrangerTrack) -> Usually<impl Content<TuiOut>> {
-        Ok(format!(">{}", track.player.midi_ins().first().map(|port|port.short_name())
-            .transpose()?.unwrap_or("?".into())))
-    }
-    /// output port
-    fn format_output (track: &ArrangerTrack) -> Usually<impl Content<TuiOut>> {
-        Ok(format!("<{}", track.player.midi_outs().first().map(|port|port.short_name())
-            .transpose()?.unwrap_or("?".into())))
     }
 
     fn track_col_sep <'a> (&'a self) -> impl Content<TuiOut> + 'a {
@@ -441,3 +409,44 @@ impl Arranger {
         //};
     //}
 //}
+//impl Arranger {
+    //fn render_mode (state: &Self) -> impl Content<TuiOut> + use<'_> {
+        //match state.mode {
+            //ArrangerMode::H => todo!("horizontal arranger"),
+            //ArrangerMode::V(factor) => Self::render_mode_v(state, factor),
+        //}
+    //}
+//}
+//render!(TuiOut: (self: Arranger) => {
+    //let pool_w = if self.pool.visible { self.splits[1] } else { 0 };
+    //let color  = self.color;
+    //let layout = Bsp::a(Fill::xy(ArrangerStatus::from(self)),
+        //Bsp::n(Fixed::x(pool_w, PoolView(self.pool.visible, &self.pool)),
+        //Bsp::n(TransportView::new(true, &self.clock),
+        //Bsp::s(Fixed::y(1, MidiEditStatus(&self.editor)),
+        //Bsp::n(Fill::x(Fixed::y(20,
+            //Bsp::a(Fill::xy(Tui::bg(color.darkest.rgb, "background")),
+            //Bsp::a(
+                //Fill::xy(Outer(Style::default().fg(color.dark.rgb).bg(color.darkest.rgb))),
+                //Self::render_mode(self))))), Fill::y(&"fixme: self.editor"))))));
+    //self.size.of(layout)
+//});
+    //Align::n(Fill::xy(lay!(
+        //Align::n(Fill::xy(Tui::bg(self.color.darkest.rgb, " "))),
+        //Align::n(Fill::xy(ArrangerVRowSep::from((self, 1)))),
+        //Align::n(Fill::xy(ArrangerVColSep::from(self))),
+        //Align::n(Fill::xy(ArrangerVClips::new(self, 1))),
+        //Align::n(Fill::xy(ArrangerVCursor::from((self, 1))))))))))))))));
+        //Align::n(Fill::xy(":")))))))))))));
+        //"todo:"))))))));
+        //Bsp::s(
+            //Align::n(Fixed::y(1, Fill::x(ArrangerVIns::from(self)))),
+            //Bsp::s(
+                //Fixed::y(20, Align::n(ArrangerVClips::new(self, 1))),
+                //Fill::x(Fixed::y(1, ArrangerVOuts::from(self)))))))))))));
+        //Bsp::s(
+            //Bsp::s(
+                //Bsp::s(
+                    //Fill::xy(ArrangerVClips::new(self, 1)),
+                    //Fill::x(ArrangerVOuts::from(self)))))
+
