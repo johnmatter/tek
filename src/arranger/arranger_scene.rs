@@ -24,6 +24,16 @@ impl Arranger {
     pub fn selected_scene_mut (&mut self) -> Option<&mut ArrangerScene> {
         self.selected.scene().and_then(|s|self.scenes.get_mut(s))
     }
+    pub fn scenes_add (&mut self, n: usize) -> Usually<()> {
+        let scene_color_1 = ItemColor::random();
+        let scene_color_2 = ItemColor::random();
+        for i in 0..n {
+            let _scene = self.scene_add(None, Some(
+                scene_color_1.mix(scene_color_2, i as f32 / n as f32).into()
+            ))?;
+        }
+        Ok(())
+    }
 }
 #[derive(Default, Debug, Clone)] pub struct ArrangerScene {
     /// Name of scene

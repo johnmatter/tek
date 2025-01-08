@@ -23,30 +23,32 @@ pub struct Sequencer {
     pub midi_buf:  Vec<Vec<Vec<u8>>>,
     pub perf:      PerfModel,
 }
-from_jack!(|jack|Sequencer {
-    let clock = Clock::from(jack);
-    let phrase = Arc::new(RwLock::new(MidiClip::new(
-        "Clip", true, 4 * clock.timebase.ppq.get() as usize,
-        None, Some(ItemColor::random().into())
-    )));
-    Self {
-        _jack: jack.clone(),
+impl Sequencer {
+    pub fn new (jack: &Arc<RwLock<JackConnection>>) -> Usually<Self> {
+        let clock = Clock::from(jack);
+        let phrase = Arc::new(RwLock::new(MidiClip::new(
+            "Clip", true, 4 * clock.timebase.ppq.get() as usize,
+            None, Some(ItemColor::random().into())
+        )));
+        Ok(Self {
+            _jack: jack.clone(),
 
-        pool:   PoolModel::from(&phrase),
-        editor: MidiEditor::from(&phrase),
-        player: MidiPlayer::from((&clock, &phrase)),
+            pool:   PoolModel::from(&phrase),
+            editor: MidiEditor::from(&phrase),
+            player: MidiPlayer::from((&clock, &phrase)),
 
-        compact:   true,
-        transport: true,
-        selectors: true,
-        size:      Measure::new(),
-        midi_buf:  vec![vec![];65536],
-        note_buf:  vec![],
-        perf:      PerfModel::default(),
-        status:    true,
-        clock,
+            compact:   true,
+            transport: true,
+            selectors: true,
+            size:      Measure::new(),
+            midi_buf:  vec![vec![];65536],
+            note_buf:  vec![],
+            perf:      PerfModel::default(),
+            status:    true,
+            clock,
+        })
     }
-});
+}
 render!(TuiOut: (self: Sequencer) => self.size.of(
     Bsp::s(self.toolbar_view(),
     Bsp::n(self.selector_view(),

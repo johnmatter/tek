@@ -30,24 +30,28 @@ wavers = "1.4.3"
 default = []
 
 [[bin]]
-name = "tek_arranger"
-path = "bin/cli_arranger.rs"
+name = "tek"
+path = "bin/tek.rs"
 
-[[bin]]
-name = "tek_sequencer"
-path = "bin/cli_sequencer.rs"
+#[[bin]]
+#name = "tek_arranger"
+#path = "bin/cli_arranger.rs"
 
-[[bin]]
-name = "tek_groovebox"
-path = "bin/cli_groovebox.rs"
+#[[bin]]
+#name = "tek_sequencer"
+#path = "bin/cli_sequencer.rs"
 
-[[bin]]
-name = "tek_clock"
-path = "bin/cli_clock.rs"
+#[[bin]]
+#name = "tek_groovebox"
+#path = "bin/cli_groovebox.rs"
 
-[[bin]]
-name = "tek_sampler"
-path = "bin/cli_sampler.rs"
+#[[bin]]
+#name = "tek_clock"
+#path = "bin/cli_clock.rs"
+
+#[[bin]]
+#name = "tek_sampler"
+#path = "bin/cli_sampler.rs"
 
 #[[bin]]
 #name = "tek_mixer"
