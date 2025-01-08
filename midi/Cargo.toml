@@ -10,3 +10,4 @@ tek_time = { path = "../time" }
 
 jack = { path = "../rust-jack" }
 midly = "0.5"
+uuid = { version = "1.10.0", features = [ "v4" ] }

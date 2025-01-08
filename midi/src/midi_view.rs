@@ -30,7 +30,7 @@ pub trait MidiViewer: HasSize<TuiOut> + MidiRange + MidiPoint + Debug + Send + S
                 let time_zoom = self.time_zoom().get();
                 let time_area = time_axis * time_zoom;
                 if time_area > time_len {
-                    let next_time_zoom = Note::prev(time_zoom);
+                    let next_time_zoom = NoteDuration::prev(time_zoom);
                     if next_time_zoom <= 1 {
                         break
                     }
@@ -41,7 +41,7 @@ pub trait MidiViewer: HasSize<TuiOut> + MidiRange + MidiPoint + Debug + Send + S
                         break
                     }
                 } else if time_area < time_len {
-                    let prev_time_zoom = Note::next(time_zoom);
+                    let prev_time_zoom = NoteDuration::next(time_zoom);
                     if prev_time_zoom > 384 {
                         break
                     }

@@ -1417,9 +1417,9 @@ dependencies = [
  "symphonia",
  "tek_jack",
  "tek_midi",
+ "tek_time",
  "tek_tui",
  "toml",
- "uuid",
  "wavers",
 ]
 
@@ -1452,6 +1452,7 @@ dependencies = [
  "tek_jack",
  "tek_time",
  "tek_tui",
+ "uuid",
 ]
 
 [[package]]
