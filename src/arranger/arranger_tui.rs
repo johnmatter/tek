@@ -53,6 +53,16 @@ impl Arranger {
         )
     }
 
+    fn phat_cell_3 <T: Content<TuiOut>> (top: Color, middle: Color, bottom: Color, field: T) -> impl Content<TuiOut> {
+        Bsp::s(
+            Self::phat_lo(middle, top),
+            Bsp::n(
+                Self::phat_hi(bottom, middle),
+                Fixed::y(1, Fill::x(Tui::bg(middle, field))),
+            )
+        )
+    }
+
     fn output_row_header <'a> (&'a self) -> BoxThunk<'a, TuiOut> {
         (||Tui::bold(true, Tui::fg_bg(TuiTheme::g(0), TuiTheme::g(200), "[ ] Out 1: NI")).boxed()).into()
     }
@@ -145,7 +155,29 @@ impl Arranger {
         }).into()
     }
     fn scene_row_cells <'a> (&'a self) -> BoxThunk<'a, TuiOut> {
-        (||Tui::bg(self.color.darkest.rgb, "").boxed()).into()
+        (move||Fixed::y(2, Map::new(||self.tracks_with_widths(), move|(_, track, x1, x2), i| {
+            let w = (x2 - x1) as u16;
+            let cell = Bsp::s("[Rec]", "[Mon]");
+            let color: ItemPalette = track.color().dark.into();
+            let last_color = Arc::new(RwLock::new(ItemPalette::from(Color::Rgb(0, 0, 0))));
+            map_east(x1 as u16, w, Fixed::x(w, Tui::bg(Color::Rgb(0,0,0), Fill::y(Map::new(
+                ||self.scenes_with_heights(2),
+                move|(_, scene, y1, y2), i| {
+                    let h = (y2 - y1) as u16;
+                    let color = scene.color();
+                    let name = format!("🭬{}", &scene.name);
+                    //*last_color.write().unwrap() = color
+                    map_south(y1 as u16, 2, Fill::x(Self::phat_cell_3(
+                        TuiTheme::g(32).into(),
+                        TuiTheme::g(32).into(),
+                        TuiTheme::g(32).into(),
+                        //Tui::fg(TuiTheme::g(64), " ⏺ ")
+                        Tui::fg(TuiTheme::g(64), " ⏹ ")
+                    )))
+                }
+            ))).boxed()
+        ))
+        })).boxed()).into()
     }
 
     pub fn tracks_with_widths (&self)
