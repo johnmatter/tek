@@ -5,6 +5,11 @@
 #![feature(impl_trait_in_assoc_type)]
 #![feature(associated_type_defaults)]
 
+/// Standard result type.
+pub type Usually<T> = std::result::Result<T, Box<dyn Error>>;
+/// Standard optional result type.
+pub type Perhaps<T> = std::result::Result<Option<T>, Box<dyn Error>>;
+
 pub mod arranger;  pub use self::arranger::*;
 pub mod groovebox; pub use self::groovebox::*;
 pub mod meter;     pub use self::meter::*;
@@ -14,11 +19,10 @@ pub mod pool;      pub use self::pool::*;
 pub mod sampler;   pub use self::sampler::*;
 pub mod sequencer; pub use self::sequencer::*;
 
-pub use ::tek_time; pub(crate) use ::tek_time::*;
-pub use ::tek_jack; pub(crate) use ::tek_jack::{*, jack::{*, contrib::*}};
-pub use ::tek_midi; pub(crate) use ::tek_midi::{*, midly::{*, num::*, live::*}};
-pub use ::tek_tui::{self, tek_edn, tek_input, tek_output};
-pub(crate) use ::tek_tui::{
+pub use ::tek_time; pub use ::tek_time::*;
+pub use ::tek_jack; pub use ::tek_jack::{*, jack::{*, contrib::*}};
+pub use ::tek_midi; pub use ::tek_midi::{*, midly::{*, num::*, live::*}};
+pub use ::tek_tui::{
     *,
     tek_edn::*,
     tek_input::*,

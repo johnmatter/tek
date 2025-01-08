@@ -1,3 +1,4 @@
+use std::sync::{Arc, RwLock};
 use tek::*;
 #[allow(unused_imports)] use clap::{self, Parser, Subcommand, ValueEnum};
 
@@ -92,24 +93,23 @@ pub enum TekMode {
 
 /// Application entrypoint.
 pub fn main () -> Usually<()> {
-    use TekMode::*;
     let cli    = TekCli::parse();
     let name   = cli.name.as_ref().map_or("tek", |x|x.as_str());
     let jack   = JackConnection::new(name)?;
     let engine = Tui::new()?;
     Ok(match cli.mode {
 
-        Clock => engine.run(&jack.activate_with(|jack|Ok(crate::TransportTui {
-            clock: crate::Clock::from(jack),
+        TekMode::Clock => engine.run(&jack.activate_with(|jack|Ok(TransportTui {
+            clock: Clock::from(jack),
             jack:  jack.clone()
         }))?)?,
 
-        Sequencer {
+        TekMode::Sequencer {
             midi_from,
             midi_to, ..
         } => engine.run(&jack.activate_with(|jack|Ok({
-            let clock = crate::Clock::from(jack);
-            let phrase = Arc::new(RwLock::new(crate::MidiClip::new(
+            let clock = Clock::from(jack);
+            let phrase = Arc::new(RwLock::new(MidiClip::new(
                 "Clip", true, 4 * clock.timebase.ppq.get() as usize,
                 None, Some(ItemColor::random().into())
             )));
@@ -117,11 +117,11 @@ pub fn main () -> Usually<()> {
             connect_from(&jack, &midi_in, &midi_from)?;
             let midi_out = jack.read().unwrap().register_port("o", MidiOut::default())?;
             connect_to(&jack, &midi_out, &midi_to)?;
-            crate::Sequencer {
+            Sequencer {
                 _jack:     jack.clone(),
                 pool:      PoolModel::from(&phrase),
-                editor:    crate::MidiEditor::from(&phrase),
-                player:    crate::MidiPlayer::new(&clock, &phrase, &[midi_in], &[midi_out])?,
+                editor:    MidiEditor::from(&phrase),
+                player:    MidiPlayer::new(&clock, &phrase, &[midi_in], &[midi_out])?,
                 compact:   true,
                 transport: true,
                 selectors: true,
@@ -134,10 +134,10 @@ pub fn main () -> Usually<()> {
             }
         }))?)?,
 
-        Sampler {
+        TekMode::Sampler {
             midi_from, l_from, r_from, l_to, r_to, ..
         } => engine.run(&jack.activate_with(|jack|Ok(
-            tek::SamplerTui {
+            SamplerTui {
                 cursor:  (0, 0),
                 editing: None,
                 mode:    None,
@@ -145,7 +145,7 @@ pub fn main () -> Usually<()> {
                 note_lo: 36.into(),
                 note_pt: 36.into(),
                 color:   ItemPalette::from(Color::Rgb(64, 128, 32)),
-                state:   tek::Sampler::new(jack, &"sampler",
+                state:   Sampler::new(jack, &"sampler",
                     &midi_from,
                     &[&l_from, &r_from],
                     &[&l_to, &r_to],
@@ -153,19 +153,19 @@ pub fn main () -> Usually<()> {
             }
         ))?)?,
 
-        Groovebox {
+        TekMode::Groovebox {
             midi_from, midi_to, l_from, r_from, l_to, r_to, ..
         } => engine.run(&jack.activate_with(|jack|Ok({
             let phrase = Arc::new(RwLock::new(MidiClip::new(
                 "Clip", true, 4 * player.clock.timebase.ppq.get() as usize,
                 None, Some(ItemColor::random().into())
             )));
-            let mut player = crate::midi::MidiPlayer::new(jack, &"sequencer", Some(&phrase),
+            let mut player = MidiPlayer::new(jack, &"sequencer", Some(&phrase),
                 &midi_from,
                 &midi_to
             )?;
             player.play_phrase = Some((Moment::zero(&player.clock.timebase), Some(phrase.clone())));
-            let sampler = crate::sampler::Sampler::new(jack, &"sampler",
+            let sampler = Sampler::new(jack, &"sampler",
                 midi_from,
                 &[l_from, r_from],
                 &[l_to,   r_to  ],
@@ -174,7 +174,7 @@ pub fn main () -> Usually<()> {
                 &player.midi_outs[0],
                 &sampler.midi_in
             )?;
-            let app = tek::Groovebox {
+            let app = Groovebox {
                 player,
                 sampler,
                 _jack:    jack.clone(),
@@ -189,13 +189,6 @@ pub fn main () -> Usually<()> {
                 note_buf: vec![],
                 perf:     PerfModel::default(),
             };
-
-            let app = tek::Groovebox::new(
-                jack,
-                &midi_from, &midi_to,
-                &[&l_from, &r_from],
-                &[&l_to,   &r_to],
-            )?;
             if let Some(bpm) = cli.bpm {
                 app.clock().timebase.bpm.set(bpm);
             }
@@ -214,10 +207,10 @@ pub fn main () -> Usually<()> {
             app
         }))?)?,
 
-        Arranger {
+        TekMode::Arranger {
             scenes, tracks, track_width, midi_from, midi_to, ..
         } => engine.run(&jack.activate_with(|jack|Ok({
-            let mut app = crate::Arranger::new(jack);
+            let mut app = Arranger::new(jack);
             app.tracks_add(tracks, track_width, midi_from.as_slice(), midi_to.as_slice())?;
             app.scenes_add(scenes)?;
             app
