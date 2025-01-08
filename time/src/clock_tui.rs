@@ -1,23 +1,25 @@
 use crate::*;
 use ClockCommand::{Play, Pause, SetBpm, SetQuant, SetSync};
-use FocusCommand::{Next, Prev};
+//use FocusCommand::{Next, Prev};
 use KeyCode::{Enter, Left, Right, Char};
 /// Transport clock app.
 pub struct TransportTui {
     pub jack:  Arc<RwLock<JackConnection>>,
     pub clock: Clock,
 }
+handle!(TuiIn: |self: TransportTui, input|ClockCommand::execute_with_state(self, input.event()));
+keymap!(TRANSPORT_KEYS = |state: TransportTui, input: Event| ClockCommand {
+    key(Char(' ')) =>
+        if state.clock().is_stopped() { Play(None) } else { Pause(None) },
+    shift(key(Char(' '))) =>
+        if state.clock().is_stopped() { Play(Some(0)) } else { Pause(Some(0)) }
+});
 has_clock!(|self: TransportTui|&self.clock);
 audio!(|self: TransportTui, client, scope|ClockAudio(self).process(client, scope));
 render!(TuiOut: (self: TransportTui) => TransportView {
     compact: false,
     clock:   &self.clock
 });
-impl TransportTui {
-    pub fn new (jack: &Arc<RwLock<JackConnection>>) -> Usually<Self> {
-        Ok(Self { jack: jack.clone(), clock: Clock::from(jack) })
-    }
-}
 
 pub struct TransportView<'a> { pub compact: bool, pub clock: &'a Clock }
 impl<'a> TransportView<'a> {
@@ -103,13 +105,6 @@ render!(TuiOut: (self: OutputStats) => Either(self.compact,
         Bsp::e(Tui::fg(TuiTheme::g(255), format!("{:.3}ms", self.latency)), " latency"),
     )));
 
-handle!(TuiIn: |self: TransportTui, input|ClockCommand::execute_with_state(self, input.event()));
-keymap!(TRANSPORT_KEYS = |state: TransportTui, input: Event| ClockCommand {
-    key(Char(' ')) =>
-        if state.clock().is_stopped() { Play(None) } else { Pause(None) },
-    shift(key(Char(' '))) =>
-        if state.clock().is_stopped() { Play(Some(0)) } else { Pause(Some(0)) }
-});
 // TODO:
 //keymap!(TRANSPORT_BPM_KEYS = |state: Clock, input: Event| ClockCommand {
     //key(Char(',')) => SetBpm(state.bpm().get() - 1.0),

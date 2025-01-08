@@ -1,7 +1,6 @@
 mod groovebox_audio;   pub use self::groovebox_audio::*;
 mod groovebox_command; pub use self::groovebox_command::*;
 mod groovebox_tui;     pub use self::groovebox_tui::*;
-mod groovebox_edn;     pub use self::groovebox_edn::*;
 
 use crate::*;
 use super::*;
@@ -25,38 +24,48 @@ pub struct Groovebox {
     pub midi_buf: Vec<Vec<Vec<u8>>>,
     pub perf: PerfModel,
 }
+
 has_clock!(|self: Groovebox|self.player.clock());
-impl Groovebox {
-    pub fn new (
-        jack:       &Arc<RwLock<JackConnection>>,
-        midi_from:  &[impl AsRef<str>],
-        midi_to:    &[impl AsRef<str>],
-        audio_from: &[&[impl AsRef<str>];2],
-        audio_to:   &[&[impl AsRef<str>];2],
-    ) -> Usually<Self> {
-        let sampler = crate::sampler::Sampler::new(jack, &"sampler", midi_from, audio_from, audio_to)?;
-        let mut player = crate::midi::MidiPlayer::new(jack, &"sequencer", &midi_from, &midi_to)?;
-        jack.read().unwrap().client().connect_ports(&player.midi_outs[0], &sampler.midi_in)?;
-        let phrase = Arc::new(RwLock::new(MidiClip::new(
-            "Clip", true, 4 * player.clock.timebase.ppq.get() as usize,
-            None, Some(ItemColor::random().into())
-        )));
-        player.play_phrase = Some((Moment::zero(&player.clock.timebase), Some(phrase.clone())));
-        Ok(Self {
-            player,
-            sampler,
-            _jack:    jack.clone(),
 
-            pool:     crate::pool::PoolModel::from(&phrase),
-            editor:   crate::midi::MidiEditor::from(&phrase),
+impl EdnViewData<TuiOut> for &Groovebox {
+    fn get_unit (&self, item: EdnItem<&str>) -> u16 {
+        use EdnItem::*;
+        match item.to_str() {
+            ":sample-h"  => if self.compact { 0 } else { 5 },
+            ":samples-w" => if self.compact { 4 } else { 11 },
+            ":samples-y" => if self.compact { 1 } else { 0 },
+            ":pool-w"    => if self.compact { 5 } else {
+                let w = self.size.w();
+                if w > 60 { 20 } else if w > 40 { 15 } else { 10 }
+            },
+            _ => 0
+        }
+    }
+    fn get_content <'a> (&'a self, item: EdnItem<&str>) -> RenderBox<'a, TuiOut> {
+        use EdnItem::*;
+        match item {
+            Nil => Box::new(()),
+            Sym(bol) => match bol {
+                ":input-meter-l" => Meter("L/", self.sampler.input_meter[0]).boxed(),
+                ":input-meter-r" => Box::new(Meter("R/", self.sampler.input_meter[1])),
 
-            compact:  true,
-            status:   true,
-            size:     Measure::new(),
-            midi_buf: vec![vec![];65536],
-            note_buf: vec![],
-            perf:     PerfModel::default(),
-        })
+                ":transport" => Box::new(TransportView::new(true, &self.player.clock)),
+                ":clip-play" => Box::new(self.player.play_status()),
+                ":clip-next" => Box::new(self.player.next_status()),
+                ":clip-edit" => Box::new(self.editor.clip_status()),
+                ":edit-stat" => Box::new(self.editor.edit_status()),
+                ":pool-view" => Box::new(PoolView(self.compact, &self.pool)),
+                ":midi-view" => Box::new(&self.editor),
+
+                ":sample-view" => Box::new(SampleViewer::from_sampler(&self.sampler, self.editor.note_point())),
+                ":sample-stat" => Box::new(SamplerStatus(&self.sampler, self.editor.note_point())),
+                ":samples-view" => Box::new(SampleList::new(self.compact, &self.sampler, &self.editor)),
+
+                _ => panic!("unknown sym {bol:?}")
+            },
+            Exp(items) => Box::new(EdnView::from_items(*self, items.as_slice())),
+            _ => panic!("no content for {item:?}")
+        }
     }
 }
 

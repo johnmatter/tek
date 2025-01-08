@@ -6,7 +6,7 @@ use MidiEditCommand::*;
 use PhrasePoolCommand::*;
 /// Root view for standalone `tek_sequencer`.
 pub struct Sequencer {
-    _jack: Arc<RwLock<JackConnection>>,
+    pub _jack: Arc<RwLock<JackConnection>>,
 
     pub pool:   PoolModel,
     pub editor: MidiEditor,
@@ -22,32 +22,6 @@ pub struct Sequencer {
     pub note_buf:  Vec<u8>,
     pub midi_buf:  Vec<Vec<Vec<u8>>>,
     pub perf:      PerfModel,
-}
-impl Sequencer {
-    pub fn new (jack: &Arc<RwLock<JackConnection>>) -> Usually<Self> {
-        let clock = Clock::from(jack);
-        let phrase = Arc::new(RwLock::new(MidiClip::new(
-            "Clip", true, 4 * clock.timebase.ppq.get() as usize,
-            None, Some(ItemColor::random().into())
-        )));
-        Ok(Self {
-            _jack: jack.clone(),
-
-            pool:   PoolModel::from(&phrase),
-            editor: MidiEditor::from(&phrase),
-            player: MidiPlayer::from((&clock, &phrase)),
-
-            compact:   true,
-            transport: true,
-            selectors: true,
-            size:      Measure::new(),
-            midi_buf:  vec![vec![];65536],
-            note_buf:  vec![],
-            perf:      PerfModel::default(),
-            status:    true,
-            clock,
-        })
-    }
 }
 render!(TuiOut: (self: Sequencer) => self.size.of(
     Bsp::s(self.toolbar_view(),

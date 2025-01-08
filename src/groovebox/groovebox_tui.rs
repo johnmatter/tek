@@ -13,7 +13,7 @@ render!(TuiOut: (self: Groovebox) => self.size.of(
     Bsp::n(self.status_view(),
     Bsp::w(self.pool_view(), Fill::xy(Bsp::e(self.sampler_view(), &self.editor)))))))));
 
-// this almost works:
+// this almost does:
 //impl Content<TuiOut> for Groovebox {
     //fn content (&self) -> impl Render<TuiOut> {
         //self.size.of(EdnView::from_source(self, EDN))

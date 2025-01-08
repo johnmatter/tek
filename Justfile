@@ -130,3 +130,6 @@ test:
   cd edn && cargo test && cd ..
   cd tui && cargo test && cd ..
   cargo test
+
+cloc:
+  for src in {edn,input,jack,midi,output,time,tui,.}; do echo $src; cloc $src/src; done

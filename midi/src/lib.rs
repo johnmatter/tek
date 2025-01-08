@@ -1,17 +1,18 @@
-use crate::*;
+pub(crate) use ::tek_tui::{*, tek_input::*, tek_output::*, crossterm::event::KeyCode};
+pub(crate) use ::tek_jack::*;
 
-pub(crate) mod midi_pool;   pub(crate) use midi_pool::*;
-pub(crate) mod midi_clip;   pub(crate) use midi_clip::*;
-pub(crate) mod midi_launch; pub(crate) use midi_launch::*;
-pub(crate) mod midi_player; pub(crate) use midi_player::*;
-pub(crate) mod midi_in;     pub(crate) use midi_in::*;
-pub(crate) mod midi_out;    pub(crate) use midi_out::*;
+mod midi_pool;   pub(crate) use midi_pool::*;
+mod midi_clip;   pub(crate) use midi_clip::*;
+mod midi_launch; pub(crate) use midi_launch::*;
+mod midi_player; pub(crate) use midi_player::*;
+mod midi_in;     pub(crate) use midi_in::*;
+mod midi_out;    pub(crate) use midi_out::*;
 
-pub(crate) mod midi_note;   pub(crate) use midi_note::*;
-pub(crate) mod midi_range;  pub(crate) use midi_range::*;
-pub(crate) mod midi_point;  pub(crate) use midi_point::*;
-pub(crate) mod midi_view;   pub(crate) use midi_view::*;
-pub(crate) mod midi_editor; pub(crate) use midi_editor::*;
+mod midi_note;   pub(crate) use midi_note::*;
+mod midi_range;  pub(crate) use midi_range::*;
+mod midi_point;  pub(crate) use midi_point::*;
+mod midi_view;   pub(crate) use midi_view::*;
+mod midi_editor; pub(crate) use midi_editor::*;
 
 /// Add "all notes off" to the start of a buffer.
 pub fn all_notes_off (output: &mut [Vec<Vec<u8>>]) {
@@ -39,3 +40,4 @@ pub fn update_keys (keys: &mut[bool;128], message: &MidiMessage) {
         _ => {}
     }
 }
+

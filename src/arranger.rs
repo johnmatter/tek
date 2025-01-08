@@ -27,7 +27,35 @@ pub struct Arranger {
     pub perf:     PerfModel,
     pub compact:  bool,
 }
+has_clock!(|self: Arranger|&self.clock);
+has_phrases!(|self: Arranger|self.pool.phrases);
+has_editor!(|self: Arranger|self.editor);
+handle!(TuiIn: |self: Arranger, input|ArrangerCommand::execute_with_state(self, input.event()));
 impl Arranger {
+    pub fn new (jack: &Arc<RwLock<JackConnection>>) -> Self {
+        let clock = Clock::from(jack);
+        let phrase = Arc::new(RwLock::new(MidiClip::new(
+            "Clip", true, 4 * clock.timebase.ppq.get() as usize,
+            None, Some(ItemColor::random().into())
+        )));
+        Self {
+            clock,
+            pool:      (&phrase).into(),
+            editor:    (&phrase).into(),
+            selected:  ArrangerSelection::Clip(0, 0),
+            scenes:    vec![],
+            tracks:    vec![],
+            color:     ItemPalette::random(),
+            mode:      ArrangerMode::V(1),
+            size:      Measure::new(),
+            splits:    [12, 20],
+            midi_buf:  vec![vec![];65536],
+            note_buf:  vec![],
+            perf:      PerfModel::default(),
+            jack:      jack.clone(),
+            compact:   true,
+        }
+    }
     pub fn selected (&self) -> ArrangerSelection {
         self.selected
     }
@@ -70,31 +98,3 @@ impl Arranger {
         }
     }
 }
-from_jack!(|jack| Arranger {
-    let clock = Clock::from(jack);
-    let phrase = Arc::new(RwLock::new(MidiClip::new(
-        "Clip", true, 4 * clock.timebase.ppq.get() as usize,
-        None, Some(ItemColor::random().into())
-    )));
-    Self {
-        clock,
-        pool:      (&phrase).into(),
-        editor:    (&phrase).into(),
-        selected:  ArrangerSelection::Clip(0, 0),
-        scenes:    vec![],
-        tracks:    vec![],
-        color:     TuiTheme::bg().into(),
-        mode:      ArrangerMode::V(1),
-        size:      Measure::new(),
-        splits:    [12, 20],
-        midi_buf:  vec![vec![];65536],
-        note_buf:  vec![],
-        perf:      PerfModel::default(),
-        jack:      jack.clone(),
-        compact:   true,
-    }
-});
-has_clock!(|self: Arranger|&self.clock);
-has_phrases!(|self: Arranger|self.pool.phrases);
-has_editor!(|self: Arranger|self.editor);
-handle!(TuiIn: |self: Arranger, input|ArrangerCommand::execute_with_state(self, input.event()));

@@ -1408,17 +1408,15 @@ dependencies = [
 name = "tek"
 version = "0.2.0"
 dependencies = [
- "atomic_float",
  "backtrace",
  "clap",
- "jack",
  "livi",
- "midly",
  "once_cell",
  "palette",
- "quanta",
  "rand",
  "symphonia",
+ "tek_jack",
+ "tek_midi",
  "tek_tui",
  "toml",
  "uuid",
@@ -1439,10 +1437,38 @@ name = "tek_input"
 version = "0.2.0"
 
 [[package]]
+name = "tek_jack"
+version = "0.2.0"
+dependencies = [
+ "jack",
+]
+
+[[package]]
+name = "tek_midi"
+version = "0.2.0"
+dependencies = [
+ "jack",
+ "midly",
+ "tek_jack",
+ "tek_time",
+ "tek_tui",
+]
+
+[[package]]
 name = "tek_output"
 version = "0.2.0"
 dependencies = [
  "tek_edn",
+]
+
+[[package]]
+name = "tek_time"
+version = "0.2.0"
+dependencies = [
+ "atomic_float",
+ "quanta",
+ "tek_jack",
+ "tek_tui",
 ]
 
 [[package]]

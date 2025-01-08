@@ -1,14 +1,24 @@
-use crate::*;
+mod clock_tui;    pub use self::clock_tui::*;
+mod microsecond;  pub use self::microsecond::*;
+mod moment;       pub use self::moment::*;
+mod perf;         pub use self::perf::*;
+mod pulse;        pub use self::pulse::*;
+mod sample_count; pub use self::sample_count::*;
+mod sample_rate;  pub use self::sample_rate::*;
+mod timebase;     pub use self::timebase::*;
+mod unit;         pub use self::unit::*;
 
-pub mod clock_tui;    pub use self::clock_tui::*;
-pub mod microsecond;  pub(crate) use self::microsecond::*;
-pub mod moment;       pub(crate) use self::moment::*;
-pub mod perf;         pub(crate) use self::perf::*;
-pub mod pulse;        pub(crate) use self::pulse::*;
-pub mod sample_count; pub(crate) use self::sample_count::*;
-pub mod sample_rate;  pub(crate) use self::sample_rate::*;
-pub mod timebase;     pub(crate) use self::timebase::*;
-pub mod unit;         pub(crate) use self::unit::*;
+pub(crate) use ::tek_jack::{*, jack::{*, contrib::*}};
+pub(crate) use std::sync::{Arc, Mutex, RwLock, atomic::{AtomicUsize, Ordering::*}};
+pub(crate) use std::ops::{Add, Sub, Mul, Div, Rem};
+pub use ::atomic_float; pub(crate) use atomic_float::*;
+pub(crate) use ::tek_tui::{
+    *,
+    tek_input::*,
+    tek_output::*,
+    crossterm::event::KeyCode,
+    ratatui::prelude::*
+};
 
 pub trait HasClock: Send + Sync {
     fn clock (&self) -> &Clock;
@@ -201,12 +211,12 @@ impl Clock {
         Ok(())
     }
 
-    pub fn bbt (&self) -> ::jack::contrib::PositionBBT {
+    pub fn bbt (&self) -> PositionBBT {
         let pulse = self.playhead.pulse.get() as i32;
         let ppq   = self.timebase.ppq.get() as i32;
         let bpm   = self.timebase.bpm.get();
         let bar   = (pulse / ppq) / 4;
-        ::jack::contrib::PositionBBT {
+        PositionBBT {
             bar:              1 + bar,
             beat:             1 + (pulse / ppq) % 4,
             tick:             (pulse % ppq),
