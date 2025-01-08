@@ -13,6 +13,6 @@ impl HasPhrases for ExamplePhrases {
 
 fn main () -> Usually<()> {
     let mut phrases = ExamplePhrases(vec![]);
-    PhrasePoolCommand::Import(0, String::from("./example.mid")).execute(&mut phrases)?;
+    MidiPoolCommand::Import(0, String::from("./example.mid")).execute(&mut phrases)?;
     Ok(())
 }

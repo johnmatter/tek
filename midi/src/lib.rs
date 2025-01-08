@@ -1,22 +1,22 @@
-mod midi_pool;   pub(crate) use midi_pool::*;
-mod midi_clip;   pub(crate) use midi_clip::*;
-mod midi_launch; pub(crate) use midi_launch::*;
-mod midi_player; pub(crate) use midi_player::*;
-mod midi_in;     pub(crate) use midi_in::*;
-mod midi_out;    pub(crate) use midi_out::*;
+mod midi_pool;   pub use midi_pool::*;
+mod midi_clip;   pub use midi_clip::*;
+mod midi_launch; pub use midi_launch::*;
+mod midi_player; pub use midi_player::*;
+mod midi_in;     pub use midi_in::*;
+mod midi_out;    pub use midi_out::*;
 
-mod midi_pitch;  pub(crate) use midi_pitch::*;
-mod midi_range;  pub(crate) use midi_range::*;
-mod midi_point;  pub(crate) use midi_point::*;
-mod midi_view;   pub(crate) use midi_view::*;
-mod midi_editor; pub(crate) use midi_editor::*;
-mod midi_select; pub(crate) use midi_select::*;
+mod midi_pitch;  pub use midi_pitch::*;
+mod midi_range;  pub use midi_range::*;
+mod midi_point;  pub use midi_point::*;
+mod midi_view;   pub use midi_view::*;
+mod midi_editor; pub use midi_editor::*;
+mod midi_select; pub use midi_select::*;
 
-mod piano_h;        pub(crate) use self::piano_h::*;
-mod piano_h_cursor; pub(crate) use self::piano_h_cursor::*;
-mod piano_h_keys;   pub(crate) use self::piano_h_keys::*;
-mod piano_h_notes;  pub(crate) use self::piano_h_notes::*;
-mod piano_h_time;   pub(crate) use self::piano_h_time::*;
+mod piano_h;        pub use self::piano_h::*;
+mod piano_h_cursor; pub use self::piano_h_cursor::*;
+mod piano_h_keys;   pub use self::piano_h_keys::*;
+mod piano_h_notes;  pub use self::piano_h_notes::*;
+mod piano_h_time;   pub use self::piano_h_time::*;
 
 pub(crate) use ::tek_time::*;
 pub(crate) use ::tek_jack::{*, jack::*};

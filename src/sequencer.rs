@@ -3,7 +3,7 @@ use ClockCommand::{Play, Pause};
 use KeyCode::{Tab, Char};
 use SequencerCommand as Cmd;
 use MidiEditCommand::*;
-use PhrasePoolCommand::*;
+use MidiPoolCommand::*;
 /// Root view for standalone `tek_sequencer`.
 pub struct Sequencer {
     pub _jack: Arc<RwLock<JackConnection>>,
@@ -56,6 +56,25 @@ impl Sequencer {
         let pool_w = if self.pool.visible { phrase_w } else { 0 };
         let pool = Pull::y(1, Fill::y(Align::e(PoolView(self.pool.visible, &self.pool))));
         Fixed::x(pool_w, Align::e(Fill::y(PoolView(self.compact, &self.pool))))
+    }
+    fn help () -> impl Content<TuiOut> {
+        let single = |binding, command|row!(" ", col!(
+            Tui::fg(TuiTheme::yellow(), binding),
+            command
+        ));
+        let double = |(b1, c1), (b2, c2)|col!(
+            row!("  ", Tui::fg(TuiTheme::yellow(), b1), " ", c1,),
+            row!("  ", Tui::fg(TuiTheme::yellow(), b2), " ", c2,),
+        );
+        Tui::fg_bg(TuiTheme::g(255), TuiTheme::g(50), row!(
+            single("SPACE", "play/pause"),
+            double(("▲▼▶◀", "cursor"),  ("Ctrl", "scroll"),  ),
+            double(("a",    "append"),  ("s",    "set note"),),
+            double((",.",   "length"),  ("<>",   "triplet"), ),
+            double(("[]",   "phrase"),  ("{}",   "order"),   ),
+            double(("q",    "enqueue"), ("e",    "edit"),    ),
+            double(("c",    "color"),   ("",     ""),),
+        ))
     }
 }
 audio!(|self:Sequencer, client, scope|{
@@ -178,29 +197,10 @@ from!(|state:&Sequencer|SequencerStatus = {
     }
 });
 render!(TuiOut: (self: SequencerStatus) => Fixed::y(2, lay!(
-    Self::help(),
+    Sequencer::help(),
     Fill::xy(Align::se(Tui::fg_bg(TuiTheme::orange(), TuiTheme::g(25), self.stats()))),
 )));
 impl SequencerStatus {
-    fn help () -> impl Content<TuiOut> {
-        let single = |binding, command|row!(" ", col!(
-            Tui::fg(TuiTheme::yellow(), binding),
-            command
-        ));
-        let double = |(b1, c1), (b2, c2)|col!(
-            row!("  ", Tui::fg(TuiTheme::yellow(), b1), " ", c1,),
-            row!("  ", Tui::fg(TuiTheme::yellow(), b2), " ", c2,),
-        );
-        Tui::fg_bg(TuiTheme::g(255), TuiTheme::g(50), row!(
-            single("SPACE", "play/pause"),
-            double(("▲▼▶◀", "cursor"),  ("Ctrl", "scroll"),  ),
-            double(("a",    "append"),  ("s",    "set note"),),
-            double((",.",   "length"),  ("<>",   "triplet"), ),
-            double(("[]",   "phrase"),  ("{}",   "order"),   ),
-            double(("q",    "enqueue"), ("e",    "edit"),    ),
-            double(("c",    "color"),   ("",     ""),),
-        ))
-    }
     fn stats (&self) -> impl Content<TuiOut> + use<'_> {
         row!(&self.cpu, &self.size)
     }

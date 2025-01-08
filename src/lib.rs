@@ -6,8 +6,6 @@
 #![feature(associated_type_defaults)]
 
 pub mod arranger;  pub use self::arranger::*;
-pub mod file;      pub use self::file::*;
-pub mod focus;     pub use self::focus::*;
 pub mod groovebox; pub use self::groovebox::*;
 pub mod meter;     pub use self::meter::*;
 pub mod mixer;     pub use self::mixer::*;
@@ -42,16 +40,16 @@ pub(crate) use ::tek_tui::{
 pub(crate) use std::cmp::{Ord, Eq, PartialEq};
 pub(crate) use std::collections::BTreeMap;
 pub(crate) use std::error::Error;
-pub(crate) use std::ffi::OsString;
 pub(crate) use std::fmt::{Debug, Display, Formatter};
 pub(crate) use std::io::{Stdout, stdout};
 pub(crate) use std::marker::PhantomData;
 pub(crate) use std::ops::{Add, Sub, Mul, Div, Rem};
-pub(crate) use std::path::PathBuf;
 pub(crate) use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::{self, *}};
 pub(crate) use std::sync::{Arc, Mutex, RwLock};
 pub(crate) use std::thread::{spawn, JoinHandle};
 pub(crate) use std::time::Duration;
+pub(crate) use std::path::PathBuf;
+pub(crate) use std::ffi::OsString;
 
 //#[cfg(test)] mod test_focus {
     //use super::focus::*;

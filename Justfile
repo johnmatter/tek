@@ -132,4 +132,4 @@ test:
   cargo test
 
 cloc:
-  for src in {edn,input,jack,midi,output,time,tui,.}; do echo $src; cloc $src/src; done
+  for src in {cli/src,edn/src,examples,input/src,jack/src,midi/src,output/src,time/src,tui/src,src}; do echo $src; cloc $src; done

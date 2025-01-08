@@ -15,7 +15,7 @@ pub trait HasPhrases {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub enum PhrasePoolCommand {
+pub enum MidiPoolCommand {
     Add(usize, MidiClip),
     Delete(usize),
     Swap(usize, usize),
@@ -26,9 +26,9 @@ pub enum PhrasePoolCommand {
     SetColor(usize, ItemColor),
 }
 
-impl<T: HasPhrases> Command<T> for PhrasePoolCommand {
+impl<T: HasPhrases> Command<T> for MidiPoolCommand {
     fn execute (self, model: &mut T) -> Perhaps<Self> {
-        use PhrasePoolCommand::*;
+        use MidiPoolCommand::*;
         Ok(match self {
             Add(mut index, phrase) => {
                 let phrase  = Arc::new(RwLock::new(phrase));

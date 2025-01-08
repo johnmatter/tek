@@ -185,7 +185,7 @@ command!(|self: ArrangerCommand, state: Arranger|match self {
                 undo
             },
             // reload phrase in editor to update color
-            PoolCommand::Phrase(PhrasePoolCommand::SetColor(index, _)) => {
+            PoolCommand::Phrase(MidiPoolCommand::SetColor(index, _)) => {
                 let undo = cmd.delegate(&mut state.pool, Self::Phrases)?;
                 state.editor.set_phrase(Some(state.pool.phrase()));
                 undo

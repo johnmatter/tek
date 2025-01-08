@@ -7,7 +7,7 @@ use KeyCode::{Char, Delete, Tab, Up, Down, Left, Right};
 use ClockCommand::{Play, Pause};
 use GrooveboxCommand as Cmd;
 use MidiEditCommand::*;
-use PhrasePoolCommand::*;
+use MidiPoolCommand::*;
 
 pub struct Groovebox {
     _jack: Arc<RwLock<JackConnection>>,
