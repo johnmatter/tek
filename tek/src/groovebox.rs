@@ -10,7 +10,7 @@ use MidiEditCommand::*;
 use MidiPoolCommand::*;
 
 pub struct Groovebox {
-    _jack: Arc<RwLock<JackConnection>>,
+    pub _jack: Arc<RwLock<JackConnection>>,
     pub player: MidiPlayer,
     pub pool: PoolModel,
     pub editor: MidiEditor,
