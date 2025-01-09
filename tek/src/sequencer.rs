@@ -16,7 +16,6 @@ pub struct Sequencer {
     pub selectors: bool,
     pub compact:   bool,
 
-    pub clock:     Clock,
     pub size:      Measure<TuiOut>,
     pub status:    bool,
     pub note_buf:  Vec<u8>,
@@ -95,7 +94,7 @@ audio!(|self:Sequencer, client, scope|{
     Control::Continue
 });
 has_size!(<TuiOut>|self:Sequencer|&self.size);
-has_clock!(|self:Sequencer|&self.clock);
+has_clock!(|self:Sequencer|&self.player.clock);
 has_phrases!(|self:Sequencer|self.pool.phrases);
 has_editor!(|self:Sequencer|self.editor);
 handle!(TuiIn: |self:Sequencer,input|SequencerCommand::execute_with_state(self, input.event()));
@@ -185,13 +184,13 @@ pub struct SequencerStatus {
     pub(crate) playing: bool,
 }
 from!(|state:&Sequencer|SequencerStatus = {
-    let samples = state.clock.chunk.load(Relaxed);
-    let rate    = state.clock.timebase.sr.get();
+    let samples = state.clock().chunk.load(Relaxed);
+    let rate    = state.clock().timebase.sr.get();
     let buffer  = samples as f64 / rate;
     let width   = state.size.w();
     Self {
         width,
-        playing: state.clock.is_rolling(),
+        playing: state.clock().is_rolling(),
         cpu:  state.perf.percentage().map(|cpu|format!("│{cpu:.01}%").into()),
         size: format!("{}x{}│", width, state.size.h()).into(),
     }
