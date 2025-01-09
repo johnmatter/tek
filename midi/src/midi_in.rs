@@ -2,8 +2,8 @@ use crate::*;
 
 /// Trait for thing that may receive MIDI.
 pub trait HasMidiIns {
-    fn midi_ins (&self) -> &Vec<Port<MidiIn>>;
-    fn midi_ins_mut (&mut self) -> &mut Vec<Port<MidiIn>>;
+    fn midi_ins (&self) -> &Vec<JackPort<MidiIn>>;
+    fn midi_ins_mut (&mut self) -> &mut Vec<JackPort<MidiIn>>;
     fn has_midi_ins (&self) -> bool {
         !self.midi_ins().is_empty()
     }
@@ -27,7 +27,7 @@ pub trait MidiRecordApi: HasClock + HasPlayPhrase + HasMidiIns {
         let notes_in = self.notes_in().clone();
         let monitoring = self.monitoring();
         for input in self.midi_ins_mut().iter() {
-            for (sample, event, bytes) in parse_midi_input(input.iter(scope)) {
+            for (sample, event, bytes) in parse_midi_input(input.port.iter(scope)) {
                 if let LiveEvent::Midi { message, .. } = event {
                     if monitoring {
                         midi_buf[sample].push(bytes.to_vec());
@@ -67,7 +67,7 @@ pub trait MidiRecordApi: HasClock + HasPlayPhrase + HasMidiIns {
             let mut phrase = phrase.write().unwrap();
             let length     = phrase.length;
             for input in self.midi_ins_mut().iter() {
-                for (sample, event, bytes) in parse_midi_input(input.iter(scope)) {
+                for (sample, event, bytes) in parse_midi_input(input.port.iter(scope)) {
                     if let LiveEvent::Midi { message, .. } = event {
                         phrase.record_event({
                             let sample    = (sample0 + sample - start) as f64;

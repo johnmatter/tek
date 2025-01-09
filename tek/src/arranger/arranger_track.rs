@@ -37,13 +37,9 @@ impl Arranger {
             let color = track_color_1.mix(track_color_2, i as f32 / count as f32).into();
             let mut track = self.track_add(None, Some(color))?;
             track.width = width;
-
-            let name = &format!("{}I", &track.name);
-            let port = jack.read().unwrap().client().register_port(&name, MidiIn::default())?;
+            let port = JackPort::<MidiIn>::new(&jack, &format!("{}I", &track.name), &[])?;
             track.player.midi_ins.push(port);
-
-            let name = &format!("{}O", &track.name);
-            let port = jack.read().unwrap().client().register_port(&name, MidiOut::default())?;
+            let port = JackPort::<MidiOut>::new(&jack, &format!("{}O", &track.name), &[])?;
             track.player.midi_outs.push(port);
         }
         for connection in midi_from.iter() {
@@ -51,14 +47,14 @@ impl Arranger {
             let number = split.next().unwrap().trim();
             if let Ok(track) = number.parse::<usize>() {
                 if track < 1 {
-                    panic!("Tracks are zero-indexed")
+                    panic!("Tracks start from 1")
                 }
                 if track > count {
                     panic!("Tried to connect track {track} or {count}. Pass -t {track} to increase number of tracks.")
                 }
                 if let Some(port) = split.next() {
                     if let Some(port) = jack.read().unwrap().client().port_by_name(port).as_ref() {
-                        jack.read().unwrap().client().connect_ports(port, &self.tracks[track-1].player.midi_ins[0])?;
+                        //jack.read().unwrap().client().connect_ports(port, &self.tracks[track-1].player.midi_ins[0])?;
                     } else {
                         panic!("Missing MIDI output: {port}. Use jack_lsp to list all port names.");
                     }
@@ -74,14 +70,14 @@ impl Arranger {
             let number = split.next().unwrap().trim();
             if let Ok(track) = number.parse::<usize>() {
                 if track < 1 {
-                    panic!("Tracks are zero-indexed")
+                    panic!("Tracks start from 1")
                 }
                 if track > count {
                     panic!("Tried to connect track {track} or {count}. Pass -t {track} to increase number of tracks.")
                 }
                 if let Some(port) = split.next() {
                     if let Some(port) = jack.read().unwrap().client().port_by_name(port).as_ref() {
-                        jack.read().unwrap().client().connect_ports(&self.tracks[track-1].player.midi_outs[0], port)?;
+                        //jack.read().unwrap().client().connect_ports(&self.tracks[track-1].player.midi_outs[0], port)?;
                     } else {
                         panic!("Missing MIDI input: {port}. Use jack_lsp to list all port names.");
                     }

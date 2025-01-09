@@ -38,7 +38,7 @@ audio!(|self: Groovebox, client, scope|{
         return Control::Quit
     }
     // TODO move these to editor and sampler:
-    for RawMidi { time, bytes } in self.player.midi_ins[0].iter(scope) {
+    for RawMidi { time, bytes } in self.player.midi_ins[0].port.iter(scope) {
         if let LiveEvent::Midi { message, .. } = LiveEvent::parse(bytes).unwrap() {
             match message {
                 MidiMessage::NoteOn { ref key, .. } => {

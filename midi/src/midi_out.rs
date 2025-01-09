@@ -2,8 +2,8 @@ use crate::*;
 
 /// Trait for thing that may output MIDI.
 pub trait HasMidiOuts {
-    fn midi_outs (&self) -> &Vec<Port<MidiOut>>;
-    fn midi_outs_mut (&mut self) -> &mut Vec<Port<MidiOut>>;
+    fn midi_outs (&self) -> &Vec<JackPort<MidiOut>>;
+    fn midi_outs_mut (&mut self) -> &mut Vec<JackPort<MidiOut>>;
     fn has_midi_outs (&self) -> bool {
         !self.midi_outs().is_empty()
     }
@@ -143,7 +143,7 @@ pub trait MidiPlaybackApi: HasPlayPhrase + HasClock + HasMidiOuts {
     fn write (&mut self, scope: &ProcessScope, out: &[Vec<Vec<u8>>]) {
         let samples = scope.n_frames() as usize;
         for port in self.midi_outs_mut().iter_mut() {
-            Self::write_port(&mut port.writer(scope), samples, out)
+            Self::write_port(&mut port.port.writer(scope), samples, out)
         }
     }
 
