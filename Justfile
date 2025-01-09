@@ -1,6 +1,21 @@
 default:
   bacon -sj test
 
+edn:
+  reset
+  cargo run --example edn
+
+test:
+  reset
+  cd engine && cargo test && cd ..
+  cd layout && cargo test && cd ..
+  cd edn && cargo test && cd ..
+  cd tui && cargo test && cd ..
+  cargo test
+
+cloc:
+  for src in {cli,edn/src,input/src,jack/src,midi/src,output/src,tek/src,time/src,tui/src}; do echo $src; cloc $src; done
+
 status:
   cargo c
   cloc --by-file src/
@@ -99,18 +114,3 @@ sampler:
   {{debug}} sampler
 plugin:
   {{debug}} plugin
-
-edn:
-  reset
-  cargo run --example edn
-
-test:
-  reset
-  cd engine && cargo test && cd ..
-  cd layout && cargo test && cd ..
-  cd edn && cargo test && cd ..
-  cd tui && cargo test && cd ..
-  cargo test
-
-cloc:
-  for src in {cli/src,edn/src,examples,input/src,jack/src,midi/src,output/src,time/src,tui/src,src}; do echo $src; cloc $src; done
