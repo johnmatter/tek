@@ -30,8 +30,8 @@ mod edn_token; pub use self::edn_token::*;
 }
 
 #[cfg(test)] #[test] fn test_edn_layout () -> Result<(), ParseError> {
-    EdnItem::<String>::read_all(include_str!("../tek/examples/edn01.edn"))?;
-    EdnItem::<String>::read_all(include_str!("../tek/examples/edn02.edn"))?;
+    EdnItem::<String>::read_all(include_str!("../../tek/examples/edn01.edn"))?;
+    EdnItem::<String>::read_all(include_str!("../../tek/examples/edn02.edn"))?;
     //panic!("{layout:?}");
     //let content = <dyn EdnViewData<::tek_engine::tui::Tui>>::from(&layout);
     Ok(())
