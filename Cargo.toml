@@ -1,12 +1,13 @@
-[package]
-name = "tek_cli"
-edition = "2021"
-version = "0.2.0"
-
-[dependencies]
-tek = { path = "./tek" }
-clap = { version = "4.5.4", features = [ "derive" ] }
-
-[[bin]]
-name = "tek"
-path = "./tek.rs"
+[workspace]
+resolver = "2"
+members = [
+  "./cli",
+  "./edn",
+  "./input",
+  "./jack",
+  "./midi",
+  "./output",
+  "./tek",
+  "./time",
+  "./tui"
+]

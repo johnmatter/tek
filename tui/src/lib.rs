@@ -89,7 +89,7 @@ pub(crate) use ratatui::{
 
 
 #[cfg(test)] #[test] fn test_tui_engine () -> Usually<()> {
-    use crate::tui::*;
+    use crate::*;
     use std::sync::{Arc, RwLock};
     struct TestComponent(String);
     impl Content<TuiOut> for TestComponent {

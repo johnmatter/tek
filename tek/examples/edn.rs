@@ -1,4 +1,4 @@
-use tek_tui::{*, tek_layout::{*, tek_engine::*}};
+use tek::*;
 use tek_edn::*;
 use std::sync::{Arc, RwLock};
 use crossterm::event::{*, KeyCode::*};

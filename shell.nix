@@ -1,10 +1,8 @@
 #!/usr/bin/env nix-shell
 {pkgs?import<nixpkgs>{}}:let
-
   #suil = pkgs.enableDebugging (pkgs.suil.overrideAttrs (a: b: {
     #dontStrip = true; separateDebugInfo = true;
   #}));
-
 in pkgs.mkShell {
   nativeBuildInputs = with pkgs; [
     pkg-config

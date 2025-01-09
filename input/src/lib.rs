@@ -21,6 +21,7 @@ pub(crate) type Perhaps<T> = Result<Option<T>, Box<dyn Error>>;
 }
 
 #[cfg(test)] #[test] fn test_stub_engine () -> Usually<()> {
+    use crate::*;
     struct TestEngine(bool);
     struct TestInput(bool);
     struct TestOutput([u16;4]);
