@@ -1,5 +1,21 @@
 use crate::*;
 
+pub struct JackPort<T: PortSpec> {
+    pub port:    Port<T>,
+    pub connect: Vec<PortConnect>
+}
+
+impl<T: PortSpec> JackPort<T> {
+    //pub fn new (jack: &impl RegisterPort
+}
+
+#[derive(Clone, PartialEq)]
+pub enum PortConnect {
+    Exact(Arc<str>),
+    Wildcard(Arc<str>),
+    RegExp(Arc<str>),
+}
+
 /// This is a utility trait for things that may register or connect [Port]s.
 /// It contains shorthand methods to this purpose. It's implemented for
 /// `Arc<RwLock<JackConnection>>` for terse port registration in the

@@ -2,9 +2,9 @@ use crate::*;
 
 pub struct Tui {
     pub exited:  Arc<AtomicBool>,
-    pub buffer:  Buffer,
     pub backend: CrosstermBackend<Stdout>,
-    pub area:    [u16;4], // FIXME auto resize
+    pub buffer:  Buffer,
+    pub area:    [u16;4],
 }
 
 impl Tui {
