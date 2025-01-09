@@ -2,11 +2,11 @@ use crate::*;
 use std::marker::PhantomData;
 use EdnItem::*;
 
-pub type EdnCallback<'a, Output, State> =
-    dyn Fn(&'a State)-> RenderBox<'a, Output> + Send + Sync + 'a;
+pub type EdnCallback<'a, O: Output, State> =
+    dyn Fn(&'a State)-> RenderBox<'a, O> + Send + Sync + 'a;
 
-pub type EdnRenderCallback<'a, Output, State> =
-    Box<EdnCallback<'a, Output, State>>;
+pub type EdnRenderCallback<'a, O: Output, State> =
+    Box<EdnCallback<'a, O, State>>;
 
 /// Provides values to the template
 pub trait EdnViewData<E: Output> {
@@ -49,11 +49,10 @@ impl<E: Output, T: EdnViewData<E> + Send + Sync> Content<E> for EdnView<E, T> {
                     match_exp(s, &head.to_ref(), &tail)
                 } else {
                     panic!("todo: add error handling to content() chain. invalid expression {e:?}");
-                    ().boxed()
                 },
             },
-            Self::Err(error) => {
-                Box::new(())//&format!("EdnView error: {error:?}"))
+            Self::Err(_error) => {
+                Box::new(())//&format!("EdnView error: {error:?}")) // FIXME: String is not Render
             },
             _ => todo!()
         }

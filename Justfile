@@ -26,7 +26,7 @@ clock:
   cargo run --bin tek -- clock
 clock-release:
   reset
-  cargo run --release --bin tek -- clock
+  cargo run --release -- clock
 
 arranger:
   reset
@@ -44,10 +44,10 @@ arranger-ext:
     -o "4=Midi-Bridge:Komplete Audio 6 1:(playback_0) Komplete Audio 6 MIDI 1"
 arranger-release:
   reset
-  cargo run --release --bin tek -- arranger
+  cargo run --release -- arranger
 arranger-release-ext:
   reset
-  cargo run --release --bin tek -- arranger -n tek \
+  cargo run --release -- arranger -n tek \
     -i "1=Midi-Bridge:nanoKEY Studio 2:(capture_0) nanoKEY Studio nanoKEY Studio _" \
     -o "1=Midi-Bridge:Komplete Audio 6 1:(playback_0) Komplete Audio 6 MIDI 1" \
     -i "2=Midi-Bridge:nanoKEY Studio 2:(capture_0) nanoKEY Studio nanoKEY Studio _" \
@@ -59,10 +59,10 @@ arranger-release-ext:
 
 groovebox:
   reset
-  cargo run --bin tek_groovebox -- -b 174
+  cargo run -- groovebox -b 174
 groovebox-ext:
   reset
-  cargo run --bin tek_groovebox -- -n tek \
+  cargo run -- groovebox -n tek \
     -i "Midi-Bridge:nanoKEY Studio 1:(capture_0) nanoKEY Studio nanoKEY Studio _" \
     -l "Komplete Audio 6 Pro:capture_AUX1" \
     -r "Komplete Audio 6 Pro:capture_AUX1" \
@@ -70,10 +70,10 @@ groovebox-ext:
     -R "Komplete Audio 6 Pro:playback_AUX1"
 groovebox-release:
   reset
-  cargo run --release --bin tek_groovebox
+  cargo run --release -- groovebox
 groovebox-release-ext:
   reset
-  cargo run --release --bin tek_groovebox -- -n tek \
+  cargo run --release -- groovebox -n tek \
     -i "Midi-Bridge:nanoKEY Studio 1:(capture_0) nanoKEY Studio nanoKEY Studio _" \
     -l "Komplete Audio 6 Pro:capture_AUX1" \
     -r "Komplete Audio 6 Pro:capture_AUX1" \
@@ -81,7 +81,7 @@ groovebox-release-ext:
     -R "Komplete Audio 6 Pro:playback_AUX2"
 groovebox-release-ext-browser:
   reset
-  cargo run --release --bin tek_groovebox -- -n tek \
+  cargo run --release -- groovebox -n tek \
     -b 112 \
     -i "Midi-Bridge:nanoKEY Studio 1:(capture_0) nanoKEY Studio nanoKEY Studio _" \
     -l "Firefox:output_FL" \
@@ -91,33 +91,27 @@ groovebox-release-ext-browser:
 
 sequencer:
   reset
-  cargo run --bin tek_sequencer
+  cargo run -- sequencer
 sequencer-ext:
   reset
-  cargo run --bin tek_sequencer -- \
+  cargo run -- sequencer \
     -i "Midi-Bridge:nanoKEY Studio 1:(capture_0) nanoKEY Studio nanoKEY Studio _" \
     -o "Midi-Bridge:Komplete Audio 6 0:(playback_0) Komplete Audio 6 MIDI 1"
 sequencer-release:
-  reset
-  cargo run --release --bin tek_sequencer
+  reset cargo run --release -- sequencer
 sequencer-release-ext:
-  reset
-  cargo run --release --bin tek_sequencer -- \
+  reset && cargo run --release -- sequencer \
     -i "Midi-Bridge:nanoKEY Studio 1:(capture_0) nanoKEY Studio nanoKEY Studio _" \
     -o "Midi-Bridge:Komplete Audio 6 0:(playback_0) Komplete Audio 6 MIDI 1"
 
 mixer:
-  reset
-  cargo run --bin tek_mixer
+  reset && cargo run -- mixer
 track:
-  reset
-  cargo run --bin tek_track
+  reset && cargo run -- track
 sampler:
-  reset
-  cargo run --bin tek_sampler
+  reset && cargo run -- sampler
 plugin:
-  reset
-  cargo run --bin tek_plugin
+  reset && cargo run -- plugin
 
 edn:
   reset

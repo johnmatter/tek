@@ -1,9 +1,10 @@
 #![feature(associated_type_defaults)]
 
 //mod component; pub use self::component::*;
-mod engine; pub use self::engine::*;
-mod handle; pub use self::handle::*;
-mod command; pub use self::command::*;
+mod engine;    pub use self::engine::*;
+mod input;     pub use self::input::*;
+mod handle;    pub use self::handle::*;
+mod command;   pub use self::command::*;
 mod event_map; pub use self::event_map::*;
 
 pub(crate) use std::marker::PhantomData;

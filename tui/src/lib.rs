@@ -27,12 +27,6 @@ pub(crate) use std::error::Error;
 pub(crate) use std::path::PathBuf;
 pub(crate) use std::ffi::OsString;
 
-/// Standard result type.
-pub type Usually<T> = Result<T, Box<dyn Error>>;
-
-/// Standard optional result type.
-pub type Perhaps<T> = Result<Option<T>, Box<dyn Error>>;
-
 /// Prototypal case of implementor macro.
 /// Saves 4loc per data pats.
 #[macro_export] macro_rules! from {

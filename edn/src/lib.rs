@@ -8,9 +8,6 @@ mod edn_item;  pub use self::edn_item::*;
 mod edn_iter;  pub use self::edn_iter::*;
 mod edn_token; pub use self::edn_token::*;
 
-#[cfg(feature = "tek_output")]
-pub(crate) use ::tek_output::*;
-
 #[cfg(test)] #[test] fn test_edn () -> Result<(), ParseError> {
     use EdnItem::*;
     assert_eq!(EdnItem::<String>::read_all("")?,

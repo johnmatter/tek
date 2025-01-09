@@ -1,5 +1,3 @@
-use crate::*;
-
 /// Event source
 pub trait Input: Send + Sync + Sized {
     /// Type of input event

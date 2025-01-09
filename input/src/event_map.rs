@@ -1,9 +1,8 @@
-use crate::*;
-
 pub struct EventMap<'a, S, I: PartialEq, C> {
     pub bindings: &'a [(I, &'a dyn Fn(&S) -> Option<C>)],
     pub fallback: Option<&'a dyn Fn(&S, &I) -> Option<C>>
 }
+
 impl<'a, S, I: PartialEq, C> EventMap<'a, S, I, C> {
     pub fn handle (&self, state: &S, input: &I) -> Option<C> {
         for (binding, handler) in self.bindings.iter() {

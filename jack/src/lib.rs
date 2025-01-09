@@ -5,9 +5,8 @@ pub use ::jack;
 pub(crate) use ::jack::{
     contrib::ClosureProcessHandler, NotificationHandler,
     Client, AsyncClient, ClientOptions, ClientStatus,
-    ProcessScope, Control, CycleTimes, Frames,
+    ProcessScope, Control, Frames,
     Port, PortId, PortSpec, Unowned, MidiIn, MidiOut, AudioIn, AudioOut,
-    Transport, TransportState, MidiIter, MidiWriter, RawMidi,
 };
 
 mod from_jack; pub use self::from_jack::*;

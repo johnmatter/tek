@@ -1,3 +1,4 @@
+//#![feature(lazy_type_alias)]
 #![feature(type_alias_impl_trait)]
 #![feature(impl_trait_in_assoc_type)]
 
@@ -29,10 +30,10 @@ pub(crate) use std::marker::PhantomData;
 pub(crate) use std::error::Error;
 
 /// Standard result type.
-pub(crate) type Usually<T> = Result<T, Box<dyn Error>>;
+pub type Usually<T> = Result<T, Box<dyn Error>>;
 
 /// Standard optional result type.
-pub(crate) type Perhaps<T> = Result<Option<T>, Box<dyn Error>>;
+pub type Perhaps<T> = Result<Option<T>, Box<dyn Error>>;
 
 #[cfg(test)] #[test] fn test_layout () -> Usually<()> {
     use ::tek_tui::Tui;
