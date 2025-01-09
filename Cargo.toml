@@ -6,3 +6,7 @@ version = "0.2.0"
 [dependencies]
 tek = { path = "./tek" }
 clap = { version = "4.5.4", features = [ "derive" ] }
+
+[[bin]]
+name = "tek"
+path = "./tek.rs"

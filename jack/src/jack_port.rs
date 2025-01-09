@@ -62,6 +62,15 @@ pub struct PortConnection {
     pub status: Vec<(Port<Unowned>, PortConnectionStatus)>,
 }
 impl PortConnection {
+    pub fn collect (exact: &[impl AsRef<str>], re: &[impl AsRef<str>], re_all: &[impl AsRef<str>])
+        -> Vec<Self>
+    {
+        let mut connections = vec![];
+        for port in exact.iter()  { connections.push(Self::exact(port)) }
+        for port in re.iter()     { connections.push(Self::regexp(port)) }
+        for port in re_all.iter() { connections.push(Self::regexp_all(port)) }
+        connections
+    }
     /// Connect to this exact port
     pub fn exact (name: impl AsRef<str>) -> Self {
         let name = PortConnectionName::Exact(name.as_ref().into());

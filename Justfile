@@ -6,34 +6,31 @@ status:
   cloc --by-file src/
   git status
 
+upstreams := "codeberg origin" # TODO!
+
 amend:
   git commit --amend
 push:
-  git push -u codeberg main
-  git push -u origin main
+  git push -u codeberg main && git push -u origin main
 tpush:
-  git push --tags -u codeberg
-  git push --tags -u origin
+  git push --tags -u codeberg && git push --tags -u origin
 fpush:
-  git push -fu codeberg main
-  git push -fu origin main
+  git push -fu codeberg main && git push -fu origin main
 ftpush:
-  git push --tags -fu codeberg
-  git push --tags -fu origin
+  git push --tags -fu codeberg && git push --tags -fu origin
+
+run:
+  reset && cargo run
 
 clock:
-  reset
-  cargo run --bin tek -- clock
+  reset && cargo run -- clock
 clock-release:
-  reset
-  cargo run --release -- clock
+  reset && cargo run --release -- clock
 
 arranger:
-  reset
-  cargo run --bin tek -- arranger
+  reset && cargo run --bin tek -- arranger
 arranger-ext:
-  reset
-  cargo run --bin tek -- arranger -n tek \
+  reset && cargo run --bin tek -- arranger -n tek \
     -i "1=Midi-Bridge:nanoKEY Studio 2:(capture_0) nanoKEY Studio nanoKEY Studio _" \
     -o "1=Midi-Bridge:Komplete Audio 6 1:(playback_0) Komplete Audio 6 MIDI 1" \
     -i "2=Midi-Bridge:nanoKEY Studio 2:(capture_0) nanoKEY Studio nanoKEY Studio _" \
@@ -59,22 +56,22 @@ arranger-release-ext:
 
 groovebox:
   reset
-  cargo run -- groovebox -b 174
+  cargo run -- -n tek -b 174 groovebox
 groovebox-ext:
   reset
-  cargo run -- groovebox -n tek \
-    -i "Midi-Bridge:nanoKEY Studio 1:(capture_0) nanoKEY Studio nanoKEY Studio _" \
+  cargo run -- -n tek -b 174 groovebox \
+    -i "Midi-Bridge:nanoKEY Studio.*capture.*" \
     -l "Komplete Audio 6 Pro:capture_AUX1" \
     -r "Komplete Audio 6 Pro:capture_AUX1" \
     -L "Komplete Audio 6 Pro:playback_AUX1" \
     -R "Komplete Audio 6 Pro:playback_AUX1"
 groovebox-release:
   reset
-  cargo run --release -- groovebox
+  cargo run --release -- -n tek -b 174 groovebox
 groovebox-release-ext:
   reset
-  cargo run --release -- groovebox -n tek \
-    -i "Midi-Bridge:nanoKEY Studio 1:(capture_0) nanoKEY Studio nanoKEY Studio _" \
+  cargo run --release -- -n tek -b 174 groovebox \
+    -i "Midi-Bridge:nanoKEY Studio.*capture.*" \
     -l "Komplete Audio 6 Pro:capture_AUX1" \
     -r "Komplete Audio 6 Pro:capture_AUX1" \
     -L "Komplete Audio 6 Pro:playback_AUX1" \
