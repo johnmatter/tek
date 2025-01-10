@@ -1,1 +1,1 @@
-:editor
+(bsp/s :toolbar (bsp/s :status (bsp/w :pool :editor)))
