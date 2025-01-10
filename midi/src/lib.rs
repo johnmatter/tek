@@ -12,11 +12,9 @@ mod midi_view;   pub use midi_view::*;
 mod midi_editor; pub use midi_editor::*;
 mod midi_select; pub use midi_select::*;
 
-mod piano_h;        pub use self::piano_h::*;
-mod piano_h_cursor; pub use self::piano_h_cursor::*;
-mod piano_h_keys;   pub use self::piano_h_keys::*;
-mod piano_h_notes;  pub use self::piano_h_notes::*;
-mod piano_h_time;   pub use self::piano_h_time::*;
+mod piano_h;      pub use self::piano_h::*;
+mod piano_h_keys; pub use self::piano_h_keys::*;
+mod piano_h_time; pub use self::piano_h_time::*;
 
 pub(crate) use ::tek_time::*;
 pub(crate) use ::tek_jack::{*, jack::*};

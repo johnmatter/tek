@@ -10,10 +10,7 @@ render!(TuiOut: (self: PianoHorizontal) => Bsp::s( // the freeze is in the piano
     )),
     Fill::xy(Bsp::e(
         Fixed::x(self.keys_width, PianoHorizontalKeys(self)),
-        Fill::xy(self.size.of(lay!(
-            Fill::xy(PianoHorizontalNotes(self)),
-            Fill::xy(PianoHorizontalCursor(self)),
-        ))),
+        Fill::xy(self.size.of(lay!(self.notes(), self.cursor()))),
     )),
 ));
 impl PianoHorizontal {
@@ -75,6 +72,70 @@ impl PianoHorizontal {
             }
 
         }
+    }
+    fn notes (&self) -> impl Content<TuiOut> {
+        let time_start = self.time_start().get();
+        let note_axis  = self.note_axis().get();
+        let note_lo    = self.note_lo().get();
+        let note_hi    = self.note_hi();
+        let note_point = self.note_point();
+        let buffer     = self.buffer.clone();
+        RenderThunk::new(move|render: &mut TuiOut|{
+            let source = buffer.read().unwrap();
+            let [x0, y0, w, h] = render.area().xywh();
+            if h as usize != note_axis {
+                panic!("area height mismatch: {h} <> {note_axis}");
+            }
+            for (area_x, screen_x) in (x0..x0+w).enumerate() {
+                for (area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
+                    let source_x = time_start + area_x;
+                    let source_y = note_hi    - area_y;
+                    // TODO: enable loop rollover:
+                    //let source_x = (time_start + area_x) % source.width.max(1);
+                    //let source_y = (note_hi    - area_y) % source.height.max(1);
+                    let is_in_x = source_x < source.width;
+                    let is_in_y = source_y < source.height;
+                    if is_in_x && is_in_y {
+                        if let Some(source_cell) = source.get(source_x, source_y) {
+                            if let Some(cell) = render.buffer.cell_mut(ratatui::prelude::Position::from((screen_x, screen_y))) {
+                                *cell = source_cell.clone();
+                            }
+                        }
+                    }
+                }
+            }
+        })
+    }
+    fn cursor (&self) -> impl Content<TuiOut> {
+        let style = Some(Style::default().fg(self.color.lightest.rgb));
+        let note_hi    = self.note_hi();
+        let note_len   = self.note_len();
+        let note_lo    = self.note_lo().get();
+        let note_point = self.note_point();
+        let time_point = self.time_point();
+        let time_start = self.time_start().get();
+        let time_zoom  = self.time_zoom().get();
+        RenderThunk::new(move|render: &mut TuiOut|{
+            let [x0, y0, w, _] = render.area().xywh();
+            for (_area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
+                if note == note_point {
+                    for x in 0..w {
+                        let screen_x = x0 + x;
+                        let time_1 = time_start + x as usize * time_zoom;
+                        let time_2 = time_1 + time_zoom;
+                        if time_1 <= time_point && time_point < time_2 {
+                            render.blit(&"█", screen_x, screen_y, style);
+                            let tail = note_len as u16 / time_zoom as u16;
+                            for x_tail in (screen_x + 1)..(screen_x + tail) {
+                                render.blit(&"▂", x_tail, screen_y, style);
+                            }
+                            break
+                        }
+                    }
+                    break
+                }
+            }
+        })
     }
 }
 
