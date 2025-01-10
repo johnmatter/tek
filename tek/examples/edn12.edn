@@ -1,0 +1,11 @@
+(bsp/s
+  (bsp/e     (fixed/xy 5 3 (align/nw :hello))
+    (bsp/e   (fixed/xy 5 3 (align/n  :hello))
+             (fixed/xy 5 3 (align/ne :hello))))
+  (bsp/s
+    (bsp/e   (fixed/xy 5 3 (align/w  :hello))
+      (bsp/e (fixed/xy 5 3 (align/c  :hello))
+             (fixed/xy 5 3 (align/e  :hello))))
+    (bsp/e   (fixed/xy 5 3 (align/sw :hello))
+      (bsp/e (fixed/xy 5 3 (align/s  :hello))
+             (fixed/xy 5 3 (align/se :hello))))))

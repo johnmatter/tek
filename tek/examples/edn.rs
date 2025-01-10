@@ -15,6 +15,7 @@ const EDN: &'static [&'static str] = &[
     include_str!("edn09.edn"),
     include_str!("edn10.edn"),
     include_str!("edn11.edn"),
+    include_str!("edn12.edn"),
 ];
 
 fn main () -> Usually<()> {
