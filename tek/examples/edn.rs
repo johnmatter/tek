@@ -14,10 +14,11 @@ const EDN: &'static [&'static str] = &[
     include_str!("edn08.edn"),
     include_str!("edn09.edn"),
     include_str!("edn10.edn"),
+    include_str!("edn11.edn"),
 ];
 
 fn main () -> Usually<()> {
-    let state = Arc::new(RwLock::new(Example(4, Measure::new())));
+    let state = Arc::new(RwLock::new(Example(10, Measure::new())));
     Tui::new().unwrap().run(&state)?;
     Ok(())
 }
@@ -44,10 +45,13 @@ impl EdnViewData<TuiOut> for &Example {
 
 impl Content<TuiOut> for Example {
     fn content (&self) -> impl Render<TuiOut> {
-        let title   = Tui::bg(Color::Rgb(60,10,10), Push::y(1, Align::n(format!("Example {}/{} in {:?}", self.0 + 1, EDN.len(), &self.1.wh()))));
-        let code    = Tui::bg(Color::Rgb(10,60,10), Push::y(2, Align::n(format!("{}", EDN[self.0]))));
-        let content = Tui::bg(Color::Rgb(10,10,60), EdnView::from_source(self, EDN[self.0]));
-        self.1.of(Bsp::s(title, Bsp::n(code, content)))
+        let title   = Tui::bg(Color::Rgb(60,10,10),
+            Push::y(1, Align::n(format!("Example {}/{} in {:?}", self.0 + 1, EDN.len(), &self.1.wh()))));
+        let code    = Tui::bg(Color::Rgb(10,60,10),
+            Push::y(2, Align::n(format!("{}", EDN[self.0]))));
+        let content = Tui::bg(Color::Rgb(10,10,60),
+            EdnView::from_source(self, EDN[self.0]));
+        self.1.of(Bsp::s(title, Bsp::n(""/*code*/, content)))
     }
 }
 
