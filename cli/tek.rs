@@ -184,6 +184,7 @@ pub fn main () -> Usually<()> {
                     midi_buf:  vec![vec![];65536],
                     note_buf:  vec![],
                     compact:   false,
+                    editing:   true,
                     color,
                     perf,
                     size,

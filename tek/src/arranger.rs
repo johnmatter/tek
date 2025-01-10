@@ -21,6 +21,7 @@ pub struct Arranger {
     pub note_buf: Vec<u8>,
     pub midi_buf: Vec<Vec<Vec<u8>>>,
     pub editor:   MidiEditor,
+    pub editing:  bool,
     pub perf:     PerfModel,
     pub compact:  bool,
 }
