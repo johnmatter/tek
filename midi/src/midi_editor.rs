@@ -39,7 +39,7 @@ has_size!(<TuiOut>|self: MidiEditor|&self.size);
 render!(TuiOut: (self: MidiEditor) => {
     self.autoscroll();
     //self.autozoom();
-    Fill::xy(Bsp::b(&self.size, &self.mode))
+    self.size.of(&self.mode)
 });
 impl TimeRange for MidiEditor {
     fn time_len   (&self) -> &AtomicUsize { self.mode.time_len()   }

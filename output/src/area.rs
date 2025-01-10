@@ -54,10 +54,6 @@ pub trait Area<N: Coordinate>: From<[N;4]> + Debug + Copy {
         let [x, y, w, h] = self.xywh();
         [(x + w / 2.into()).minus(n / 2.into()), y + h / 2.into(), n, 1.into()]
     }
-    #[inline] fn center_xw (&self, n: N, m: N) -> [N;4] {
-        let [x, y, w, h] = self.xywh();
-        [(x + w / 2.into()).minus(n / 2.into()), y + h / 2.into(), n, 1.into()]
-    }
     #[inline] fn center_y (&self, n: N) -> [N;4] {
         let [x, y, w, h] = self.xywh();
         [x + w / 2.into(), (y + h / 2.into()).minus(n / 2.into()), 1.into(), n]

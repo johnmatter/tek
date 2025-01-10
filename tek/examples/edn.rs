@@ -30,8 +30,9 @@ impl EdnViewData<TuiOut> for &Example {
     fn get_content <'a> (&'a self, item: EdnItem<&'a str>) -> RenderBox<'a, TuiOut> {
         use EdnItem::*;
         match item {
-            Nil => Box::new(()),
+            Nil        => Box::new(()),
             Exp(items) => Box::new(EdnView::from_items(*self, items.as_slice())),
+            //Sym(name)  => self.get_sym(name), TODO
             Sym(":title") => Tui::bg(Color::Rgb(60,10,10), Push::y(1,
                 Align::n(format!("Example {}/{}:", self.0 + 1, EDN.len())))).boxed(),
             Sym(":code") => Tui::bg(Color::Rgb(10,60,10), Push::y(2,

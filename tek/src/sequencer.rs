@@ -22,12 +22,26 @@ pub struct Sequencer {
     pub midi_buf:  Vec<Vec<Vec<u8>>>,
     pub perf:      PerfModel,
 }
-render!(TuiOut: (self: Sequencer) => self.size.of(
-    Bsp::s(self.toolbar_view(),
-    Bsp::n(self.selector_view(),
-    Bsp::n(self.status_view(),
-    Bsp::w(self.pool_view(), Fill::xy(&self.editor)))))));
+render!(TuiOut: (self: Sequencer) => self.size.of(EdnView::from_source(self, Self::EDN)));
+impl EdnViewData<TuiOut> for &Sequencer {
+    fn get_content <'a> (&'a self, item: EdnItem<&'a str>) -> RenderBox<'a, TuiOut> {
+        use EdnItem::*;
+        match item {
+            Nil            => Box::new(()),
+            Exp(items)     => Box::new(EdnView::from_items(*self, items.as_slice())),
+            Sym(":editor") => (&self.editor).boxed(),
+            _ => panic!("no content for {item:?}")
+        }
+    }
+    
+}
+//render!(TuiOut: (self: Sequencer) => self.size.of(
+    //Bsp::s(self.toolbar_view(),
+    //Bsp::n(self.selector_view(),
+    //Bsp::n(self.status_view(),
+    //Bsp::w(self.pool_view(), Fill::xy(&self.editor)))))));
 impl Sequencer {
+    const EDN: &'static str = include_str!("sequencer.edn");
     fn toolbar_view (&self) -> impl Content<TuiOut> + use<'_> {
         Fill::x(Fixed::y(2, Align::x(TransportView::new(true, &self.player.clock))))
     }

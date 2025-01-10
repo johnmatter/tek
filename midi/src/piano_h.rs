@@ -40,16 +40,20 @@ impl PianoHorizontal {
 pub(crate) fn note_y_iter (note_lo: usize, note_hi: usize, y0: u16) -> impl Iterator<Item=(usize, u16, usize)> {
     (note_lo..=note_hi).rev().enumerate().map(move|(y, n)|(y, y0 + y as u16, n))
 }
-render!(TuiOut: (self: PianoHorizontal) => Bsp::s( // the freeze is in the Measure
-    Fixed::y(1, Bsp::e(
-        Fixed::x(self.keys_width, ""),
-        Fill::x(PianoHorizontalTimeline(self)),
-    )),
-    Fill::xy(Bsp::e(
-        Fixed::x(self.keys_width, PianoHorizontalKeys(self)),
-        Fill::xy(self.size.of(lay!(self.notes(), self.cursor()))),
-    )),
-));
+render!(TuiOut: (self: PianoHorizontal) => Tui::bg(TuiTheme::g(40), Bsp::s(
+    Bsp::e(
+        Fixed::x(5, format!("{}x{}", self.size.w(), self.size.h())),
+        self.timeline()
+    ),
+    Bsp::e(
+        self.keys(),
+        self.size.of(Tui::bg(TuiTheme::g(32), Bsp::b(
+            Fill::xy(self.notes()),
+            Fill::xy(self.cursor()),
+        )))
+    ),
+)));
+
 impl PianoHorizontal {
     /// Draw the piano roll foreground using full blocks on note on and half blocks on legato: █▄ █▄ █▄
     fn draw_bg (buf: &mut BigBuffer, clip: &MidiClip, zoom: usize, note_len: usize) {
@@ -115,9 +119,9 @@ impl PianoHorizontal {
         let note_hi    = self.note_hi();
         let note_point = self.note_point();
         let buffer     = self.buffer.clone();
-        RenderThunk::new(move|render: &mut TuiOut|{
+        RenderThunk::new(move|to: &mut TuiOut|{
             let source = buffer.read().unwrap();
-            let [x0, y0, w, h] = render.area().xywh();
+            let [x0, y0, w, h] = to.area().xywh();
             //if h as usize != note_axis {
                 //panic!("area height mismatch: {h} <> {note_axis}");
             //}
@@ -132,7 +136,7 @@ impl PianoHorizontal {
                     let is_in_y = source_y < source.height;
                     if is_in_x && is_in_y {
                         if let Some(source_cell) = source.get(source_x, source_y) {
-                            if let Some(cell) = render.buffer.cell_mut(ratatui::prelude::Position::from((screen_x, screen_y))) {
+                            if let Some(cell) = to.buffer.cell_mut(ratatui::prelude::Position::from((screen_x, screen_y))) {
                                 *cell = source_cell.clone();
                             }
                         }
@@ -150,8 +154,8 @@ impl PianoHorizontal {
         let time_point = self.time_point();
         let time_start = self.time_start().get();
         let time_zoom  = self.time_zoom().get();
-        RenderThunk::new(move|render: &mut TuiOut|{
-            let [x0, y0, w, _] = render.area().xywh();
+        RenderThunk::new(move|to: &mut TuiOut|{
+            let [x0, y0, w, _] = to.area().xywh();
             for (_area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
                 if note == note_point {
                     for x in 0..w {
@@ -159,10 +163,10 @@ impl PianoHorizontal {
                         let time_1 = time_start + x as usize * time_zoom;
                         let time_2 = time_1 + time_zoom;
                         if time_1 <= time_point && time_point < time_2 {
-                            render.blit(&"█", screen_x, screen_y, style);
+                            to.blit(&"█", screen_x, screen_y, style);
                             let tail = note_len as u16 / time_zoom as u16;
                             for x_tail in (screen_x + 1)..(screen_x + tail) {
-                                render.blit(&"▂", x_tail, screen_y, style);
+                                to.blit(&"▂", x_tail, screen_y, style);
                             }
                             break
                         }
@@ -171,6 +175,43 @@ impl PianoHorizontal {
                 }
             }
         })
+    }
+    fn keys (&self) -> impl Content<TuiOut> {
+        let state      = self;
+        let color      = state.color;
+        let note_lo    = state.note_lo().get();
+        let note_hi    = state.note_hi();
+        let note_point = state.note_point();
+        let key_style  = Some(Style::default().fg(Color::Rgb(192, 192, 192)).bg(Color::Rgb(0, 0, 0)));
+        let off_style  = Some(Style::default().fg(TuiTheme::g(160)));
+        let on_style   = Some(Style::default().fg(TuiTheme::g(255)).bg(color.base.rgb).bold());
+        Fill::y(Fixed::x(self.keys_width, RenderThunk::new(move|to: &mut TuiOut|{
+            let [x, y0, w, h] = to.area().xywh();
+            for (area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
+                to.blit(&to_key(note), x, screen_y, key_style);
+                if note > 127 {
+                    continue
+                }
+                if note == note_point {
+                    to.blit(&format!("{:<5}", Note::pitch_to_name(note)), x, screen_y, on_style)
+                } else {
+                    to.blit(&Note::pitch_to_name(note), x, screen_y, off_style)
+                };
+            }
+        })))
+    }
+    fn timeline (&self) -> impl Content<TuiOut> + '_ {
+        Fill::x(Fixed::y(1, RenderThunk::new(move|to: &mut TuiOut|{
+            let [x, y, w, h] = to.area();
+            let style = Some(Style::default().dim());
+            let length = self.clip.as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
+            for (area_x, screen_x) in (0..w).map(|d|(d, d+x)) {
+                let t = area_x as usize * self.time_zoom().get();
+                if t < length {
+                    to.blit(&"|", screen_x, y, style);
+                }
+            }
+        })))
     }
 }
 
@@ -252,3 +293,21 @@ impl std::fmt::Debug for PianoHorizontal {
                 //self.now().set(now);
             //}
         //}
+
+fn to_key (note: usize) -> &'static str {
+    match note % 12 {
+        11 => "████▌",
+        10 => "     ",
+        9  => "████▌",
+        8  => "     ",
+        7  => "████▌",
+        6  => "     ",
+        5  => "████▌",
+        4  => "████▌",
+        3  => "     ",
+        2  => "████▌",
+        1  => "     ",
+        0  => "████▌",
+        _  => unreachable!(),
+    }
+}
