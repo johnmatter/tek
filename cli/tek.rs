@@ -48,9 +48,9 @@ pub enum TekMode {
     /// Multi-track MIDI sequencer.
     Arranger {
         /// Number of tracks
-        #[arg(short = 'x', long, default_value_t = 16)] tracks:      usize,
+        #[arg(short = 'x', long, default_value_t =  4)] tracks:      usize,
         /// Width of tracks
-        #[arg(short = 'w', long, default_value_t = 10)] track_width: usize,
+        #[arg(short = 'w', long, default_value_t =  8)] track_width: usize,
         /// Number of scenes
         #[arg(short = 'y', long, default_value_t = 16)] scenes:      usize,
     },
@@ -183,7 +183,7 @@ pub fn main () -> Usually<()> {
                     splits:    [12, 20],
                     midi_buf:  vec![vec![];65536],
                     note_buf:  vec![],
-                    compact:   true,
+                    compact:   false,
                     color,
                     perf,
                     size,
