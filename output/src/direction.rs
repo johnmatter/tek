@@ -69,26 +69,26 @@ pub trait BspAreas<E: Output, A: Content<E>, B: Content<E>> {
             },
             South => {
                 let [x, y, w, h] = outer.center_xy([aw.max(bw), ah + bh]);
-                let a = [x, y, aw, ah];
-                let b = [x, y + ah, bw, bh];
+                let a = [(x + w/2.into()).minus(aw/2.into()), y, aw, ah];
+                let b = [(x + w/2.into()).minus(bw/2.into()), y + ah, bw, bh];
                 [a.into(), b.into(), [x, y, w, h].into()]
             },
             North => {
                 let [x, y, w, h] = outer.center_xy([aw.max(bw), ah + bh]);
-                let a = [x, y + bh, aw, ah];
-                let b = [x, y, bw, bh];
+                let a = [(x + (w/2.into())).minus(aw/2.into()), y + bh, aw, ah];
+                let b = [(x + (w/2.into())).minus(bw/2.into()), y, bw, bh];
                 [a.into(), b.into(), [x, y, w, h].into()]
             },
             East => {
                 let [x, y, w, h] = outer.center_xy([aw + bw, ah.max(bh)]);
-                let a = [x, y, aw, ah];
-                let b = [x + aw, y, bw, bh];
+                let a = [x,      (y + h/2.into()).minus(ah/2.into()), aw, ah];
+                let b = [x + aw, (y + h/2.into()).minus(bh/2.into()), bw, bh];
                 [a.into(), b.into(), [x, y, w, h].into()]
             },
             West => {
                 let [x, y, w, h] = outer.center_xy([aw + bw, ah.max(bh)]);
-                let a = [x + bw, y, aw, ah];
-                let b = [x, y, bw, bh];
+                let a = [x + bw, (y + h/2.into()).minus(ah/2.into()), aw, ah];
+                let b = [x,      (y + h/2.into()).minus(bh/2.into()), bw, bh];
                 [a.into(), b.into(), [x, y, w, h].into()]
             },
         }
