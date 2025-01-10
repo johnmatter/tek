@@ -55,8 +55,8 @@ impl Arranger {
             let color: ItemPalette = track.color().dark.into();
             let timebase = self.clock().timebase();
             let value = Tui::fg_bg(color.lightest.rgb, color.base.rgb,
-                if let Some((_, Some(phrase))) = track.player.play_phrase().as_ref() {
-                    let length  = phrase.read().unwrap().length;
+                if let Some((_, Some(clip))) = track.player.play_clip().as_ref() {
+                    let length  = clip.read().unwrap().length;
                     let elapsed = track.player.pulses_since_start().unwrap() as usize;
                     format!("+{:>}", timebase.format_beats_1_short((elapsed % length) as f64))
                 } else {
@@ -229,7 +229,7 @@ impl Arranger {
     {
         let timebase = &current.timebase;
         let mut result = String::new();
-        if let Some((t, _)) = track.player.next_phrase().as_ref() {
+        if let Some((t, _)) = track.player.next_clip().as_ref() {
             let target  = t.pulse.get();
             let current = current.pulse.get();
             if target > current {
@@ -292,15 +292,15 @@ impl Arranger {
     fn cell_clip <'a> (
         scene: &'a ArrangerScene, index: usize, track: &'a ArrangerTrack, w: u16, h: u16
     ) -> impl Content<TuiOut> + use<'a> {
-        scene.clips.get(index).map(|clip|clip.as_ref().map(|phrase|{
-            let phrase = phrase.read().unwrap();
+        scene.clips.get(index).map(|clip|clip.as_ref().map(|clip|{
+            let clip = clip.read().unwrap();
             let mut bg = TuiTheme::border_bg();
-            let name   = phrase.name.to_string();
+            let name   = clip.name.to_string();
             let max_w  = name.len().min((w as usize).saturating_sub(2));
-            let color  = phrase.color;
+            let color  = clip.color;
             bg = color.dark.rgb;
-            if let Some((_, Some(ref playing))) = track.player.play_phrase() {
-                if *playing.read().unwrap() == *phrase {
+            if let Some((_, Some(ref playing))) = track.player.play_clip() {
+                if *playing.read().unwrap() == *clip {
                     bg = color.light.rgb
                 }
             };
@@ -312,8 +312,8 @@ impl Arranger {
     }
     fn pool_view (&self) -> impl Content<TuiOut> + use<'_> {
         let w = self.size.w();
-        let phrase_w = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
-        let pool_w = if self.pool.visible { phrase_w } else { 0 };
+        let clip_w = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
+        let pool_w = if self.pool.visible { clip_w } else { 0 };
         let pool = Pull::y(1, Fill::y(Align::e(PoolView(self.pool.visible, &self.pool))));
         Fixed::x(pool_w, Align::e(Fill::y(PoolView(self.compact, &self.pool))))
     }

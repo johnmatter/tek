@@ -1,15 +1,15 @@
 use crate::*;
 
 pub trait HasPhrases {
-    fn phrases (&self) -> &Vec<Arc<RwLock<MidiClip>>>;
-    fn phrases_mut (&mut self) -> &mut Vec<Arc<RwLock<MidiClip>>>;
+    fn clips (&self) -> &Vec<Arc<RwLock<MidiClip>>>;
+    fn clips_mut (&mut self) -> &mut Vec<Arc<RwLock<MidiClip>>>;
 }
 
-#[macro_export] macro_rules! has_phrases {
+#[macro_export] macro_rules! has_clips {
     (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
         impl $(<$($L),*$($T $(: $U)?),*>)? HasPhrases for $Struct $(<$($L),*$($T),*>)? {
-            fn phrases (&$self) -> &Vec<Arc<RwLock<MidiClip>>> { &$cb }
-            fn phrases_mut (&mut $self) -> &mut Vec<Arc<RwLock<MidiClip>>> { &mut$cb }
+            fn clips (&$self) -> &Vec<Arc<RwLock<MidiClip>>> { &$cb }
+            fn clips_mut (&mut $self) -> &mut Vec<Arc<RwLock<MidiClip>>> { &mut$cb }
         }
     }
 }
@@ -30,23 +30,23 @@ impl<T: HasPhrases> Command<T> for MidiPoolCommand {
     fn execute (self, model: &mut T) -> Perhaps<Self> {
         use MidiPoolCommand::*;
         Ok(match self {
-            Add(mut index, phrase) => {
-                let phrase  = Arc::new(RwLock::new(phrase));
-                let phrases = model.phrases_mut();
-                if index >= phrases.len() {
-                    index = phrases.len();
-                    phrases.push(phrase)
+            Add(mut index, clip) => {
+                let clip  = Arc::new(RwLock::new(clip));
+                let clips = model.clips_mut();
+                if index >= clips.len() {
+                    index = clips.len();
+                    clips.push(clip)
                 } else {
-                    phrases.insert(index, phrase);
+                    clips.insert(index, clip);
                 }
                 Some(Self::Delete(index))
             },
             Delete(index) => {
-                let phrase = model.phrases_mut().remove(index).read().unwrap().clone();
-                Some(Self::Add(index, phrase))
+                let clip = model.clips_mut().remove(index).read().unwrap().clone();
+                Some(Self::Add(index, clip))
             },
             Swap(index, other) => {
-                model.phrases_mut().swap(index, other);
+                model.clips_mut().swap(index, other);
                 Some(Self::Swap(index, other))
             },
             Import(index, path) => {
@@ -62,30 +62,30 @@ impl<T: HasPhrases> Command<T> for MidiPoolCommand {
                         }
                     }
                 }
-                let mut phrase = MidiClip::new("imported", true, t as usize + 1, None, None);
+                let mut clip = MidiClip::new("imported", true, t as usize + 1, None, None);
                 for event in events.iter() {
-                    phrase.notes[event.0 as usize].push(event.2);
+                    clip.notes[event.0 as usize].push(event.2);
                 }
-                Self::Add(index, phrase).execute(model)?
+                Self::Add(index, clip).execute(model)?
             },
             Export(_index, _path) => {
-                todo!("export phrase to midi file");
+                todo!("export clip to midi file");
             },
             SetName(index, name) => {
-                let mut phrase = model.phrases()[index].write().unwrap();
-                let old_name = phrase.name.clone();
-                phrase.name = name;
+                let mut clip = model.clips()[index].write().unwrap();
+                let old_name = clip.name.clone();
+                clip.name = name;
                 Some(Self::SetName(index, old_name))
             },
             SetLength(index, length) => {
-                let mut phrase = model.phrases()[index].write().unwrap();
-                let old_len = phrase.length;
-                phrase.length = length;
+                let mut clip = model.clips()[index].write().unwrap();
+                let old_len = clip.length;
+                clip.length = length;
                 Some(Self::SetLength(index, old_len))
             },
             SetColor(index, color) => {
                 let mut color = ItemPalette::from(color);
-                std::mem::swap(&mut color, &mut model.phrases()[index].write().unwrap().color);
+                std::mem::swap(&mut color, &mut model.clips()[index].write().unwrap().color);
                 Some(Self::SetColor(index, color.base))
             },
         })

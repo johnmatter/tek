@@ -61,10 +61,10 @@ keymap!(KEYS_ARRANGER = |state: Arranger, input: Event| ArrangerCommand {
     key(Char(' '))        => Cmd::Clock(if state.clock().is_stopped() { Play(None) } else { Pause(None) }),
     // Transport: Play from start or rewind to start
     shift(key(Char(' '))) => Cmd::Clock(if state.clock().is_stopped() { Play(Some(0)) } else { Pause(Some(0)) }),
-    key(Char('e'))        => Cmd::Editor(MidiEditCommand::Show(Some(state.pool.phrase().clone()))),
+    key(Char('e'))        => Cmd::Editor(MidiEditCommand::Show(Some(state.pool.clip().clone()))),
     ctrl(key(Char('a')))  => Cmd::Scene(ArrangerSceneCommand::Add),
     ctrl(key(Char('t')))  => Cmd::Track(ArrangerTrackCommand::Add),
-    // Tab: Toggle visibility of phrase pool column
+    // Tab: Toggle visibility of clip pool column
     key(Tab)              => Cmd::Phrases(PoolCommand::Show(!state.pool.visible)),
 }, {
     use ArrangerSelection    as Selected;
@@ -81,7 +81,7 @@ keymap!(KEYS_ARRANGER = |state: Arranger, input: Event| ArrangerCommand {
             kpat!(Char('.')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
             kpat!(Char('<')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
             kpat!(Char('>')) => Some(Cmd::Clip(Clip::Put(t, s, None))),
-            kpat!(Char('p')) => Some(Cmd::Clip(Clip::Put(t, s, Some(state.pool.phrase().clone())))),
+            kpat!(Char('p')) => Some(Cmd::Clip(Clip::Put(t, s, Some(state.pool.clip().clone())))),
             kpat!(Char('l')) => Some(Cmd::Clip(ArrangerClipCommand::SetLoop(t, s, false))),
             kpat!(Delete)    => Some(Cmd::Clip(Clip::Put(t, s, None))),
 
@@ -178,16 +178,16 @@ command!(|self: ArrangerCommand, state: Arranger|match self {
     },
     Self::Phrases(cmd) => {
         match cmd {
-            // autoselect: automatically load selected phrase in editor
+            // autoselect: automatically load selected clip in editor
             PoolCommand::Select(_) => {
                 let undo = cmd.delegate(&mut state.pool, Self::Phrases)?;
-                state.editor.set_phrase(Some(state.pool.phrase()));
+                state.editor.set_clip(Some(state.pool.clip()));
                 undo
             },
-            // reload phrase in editor to update color
+            // reload clip in editor to update color
             PoolCommand::Phrase(MidiPoolCommand::SetColor(index, _)) => {
                 let undo = cmd.delegate(&mut state.pool, Self::Phrases)?;
-                state.editor.set_phrase(Some(state.pool.phrase()));
+                state.editor.set_clip(Some(state.pool.clip()));
                 undo
             },
             _ => cmd.delegate(&mut state.pool, Self::Phrases)?
@@ -234,9 +234,9 @@ command!(|self: ArrangerSceneCommand, state: Arranger|match self {
 });
 command!(|self: ArrangerClipCommand, state: Arranger|match self {
     Self::Get(track, scene) => { todo!() },
-    Self::Put(track, scene, phrase) => {
+    Self::Put(track, scene, clip) => {
         let old = state.scenes[scene].clips[track].clone();
-        state.scenes[scene].clips[track] = phrase;
+        state.scenes[scene].clips[track] = clip;
         Some(Self::Put(track, scene, old))
     },
     Self::Enqueue(track, scene) => {

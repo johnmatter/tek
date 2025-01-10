@@ -18,14 +18,14 @@ pub trait HasPlayer {
     }
 }
 
-/// Contains state for playing a phrase
+/// Contains state for playing a clip
 pub struct MidiPlayer {
     /// State of clock and playhead
     pub clock:       Clock,
-    /// Start time and phrase being played
-    pub play_phrase: Option<(Moment, Option<Arc<RwLock<MidiClip>>>)>,
-    /// Start time and next phrase
-    pub next_phrase: Option<(Moment, Option<Arc<RwLock<MidiClip>>>)>,
+    /// Start time and clip being played
+    pub play_clip: Option<(Moment, Option<Arc<RwLock<MidiClip>>>)>,
+    /// Start time and next clip
+    pub next_clip: Option<(Moment, Option<Arc<RwLock<MidiClip>>>)>,
     /// Play input through output.
     pub monitoring:  bool,
     /// Write input to sequence.
@@ -56,8 +56,8 @@ impl MidiPlayer {
         let name  = name.as_ref();
         let clock = Clock::from(jack);
         Ok(Self {
-            play_phrase: Some((Moment::zero(&clock.timebase), clip.cloned())),
-            next_phrase: None,
+            play_clip: Some((Moment::zero(&clock.timebase), clip.cloned())),
+            next_clip: None,
             recording:   false,
             monitoring:  false,
             overdub:     false,
@@ -73,18 +73,18 @@ impl MidiPlayer {
         })
     }
     pub fn play_status (&self) -> impl Content<TuiOut> {
-        ClipSelected::play_phrase(self)
+        ClipSelected::play_clip(self)
     }
     pub fn next_status (&self) -> impl Content<TuiOut> {
-        ClipSelected::next_phrase(self)
+        ClipSelected::next_clip(self)
     }
 }
 impl std::fmt::Debug for MidiPlayer {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
         f.debug_struct("MidiPlayer")
             .field("clock",       &self.clock)
-            .field("play_phrase", &self.play_phrase)
-            .field("next_phrase", &self.next_phrase)
+            .field("play_clip", &self.play_clip)
+            .field("next_clip", &self.next_clip)
             .finish()
     }
 }
@@ -97,15 +97,15 @@ from!(|clock: &Clock| MidiPlayer = Self {
     recording:   false,
     monitoring:  false,
     overdub:     false,
-    play_phrase: None,
-    next_phrase: None,
+    play_clip: None,
+    next_clip: None,
     notes_in:    RwLock::new([false;128]).into(),
     notes_out:   RwLock::new([false;128]).into(),
 });
 from!(|state: (&Clock, &Arc<RwLock<MidiClip>>)|MidiPlayer = {
-    let (clock, phrase) = state;
+    let (clock, clip) = state;
     let mut model = Self::from(clock);
-    model.play_phrase = Some((Moment::zero(&clock.timebase), Some(phrase.clone())));
+    model.play_clip = Some((Moment::zero(&clock.timebase), Some(clip.clone())));
     model
 });
 has_clock!(|self: MidiPlayer|&self.clock);
@@ -129,7 +129,7 @@ pub struct PlayerAudio<'a, T: MidiPlayerApi>(
     pub &'a mut Vec<Vec<Vec<u8>>>,
 );
 
-/// JACK process callback for a sequencer's phrase player/recorder.
+/// JACK process callback for a sequencer's clip player/recorder.
 impl<T: MidiPlayerApi> Audio for PlayerAudio<'_, T> {
     fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
         let model    = &mut self.0;
@@ -137,7 +137,7 @@ impl<T: MidiPlayerApi> Audio for PlayerAudio<'_, T> {
         let midi_buf = &mut self.2;
         // Clear output buffer(s)
         model.clear(scope, midi_buf, false);
-        // Write chunk of phrase to output, handle switchover
+        // Write chunk of clip to output, handle switchover
         if model.play(scope, note_buf, midi_buf) {
             model.switchover(scope, note_buf, midi_buf);
         }
@@ -193,17 +193,17 @@ impl HasPlayPhrase for MidiPlayer {
     fn reset_mut (&mut self) -> &mut bool {
         &mut self.reset
     }
-    fn play_phrase (&self) -> &Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
-        &self.play_phrase
+    fn play_clip (&self) -> &Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
+        &self.play_clip
     }
-    fn play_phrase_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
-        &mut self.play_phrase
+    fn play_clip_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
+        &mut self.play_clip
     }
-    fn next_phrase (&self) -> &Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
-        &self.next_phrase
+    fn next_clip (&self) -> &Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
+        &self.next_clip
     }
-    fn next_phrase_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
-        &mut self.next_phrase
+    fn next_clip_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
+        &mut self.next_clip
     }
 }
 
@@ -211,10 +211,10 @@ impl HasPlayPhrase for MidiPlayer {
 //pub struct MIDIPlayer {
     ///// Global timebase
     //pub clock:        Arc<Clock>,
-    ///// Start time and phrase being played
-    //pub play_phrase:  Option<(Moment, Option<Arc<RwLock<Phrase>>>)>,
-    ///// Start time and next phrase
-    //pub next_phrase:  Option<(Moment, Option<Arc<RwLock<Phrase>>>)>,
+    ///// Start time and clip being played
+    //pub play_clip:  Option<(Moment, Option<Arc<RwLock<Phrase>>>)>,
+    ///// Start time and next clip
+    //pub next_clip:  Option<(Moment, Option<Arc<RwLock<Phrase>>>)>,
     ///// Play input through output.
     //pub monitoring:   bool,
     ///// Write input to sequence.
@@ -247,8 +247,8 @@ impl HasPlayPhrase for MidiPlayer {
         //let jack = jack.read().unwrap();
         //Ok(Self {
             //clock:        clock.clone(),
-            //phrase:       None,
-            //next_phrase:  None,
+            //clip:       None,
+            //next_clip:  None,
             //notes_in:     Arc::new(RwLock::new([false;128])),
             //notes_out:    Arc::new(RwLock::new([false;128])),
             //monitoring:   false,

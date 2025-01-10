@@ -56,22 +56,22 @@ impl ArrangerScene {
     pub fn longest_name (scenes: &[Self]) -> usize {
         scenes.iter().map(|s|s.name.len()).fold(0, usize::max)
     }
-    /// Returns the pulse length of the longest phrase in the scene
+    /// Returns the pulse length of the longest clip in the scene
     pub fn pulses (&self) -> usize {
         self.clips().iter().fold(0, |a, p|{
             a.max(p.as_ref().map(|q|q.read().unwrap().length).unwrap_or(0))
         })
     }
-    /// Returns true if all phrases in the scene are
+    /// Returns true if all clips in the scene are
     /// currently playing on the given collection of tracks.
     pub fn is_playing (&self, tracks: &[ArrangerTrack]) -> bool {
         self.clips().iter().any(|clip|clip.is_some()) && self.clips().iter().enumerate()
             .all(|(track_index, clip)|match clip {
-                Some(clip) => tracks
+                Some(c) => tracks
                     .get(track_index)
                     .map(|track|{
-                        if let Some((_, Some(phrase))) = track.player().play_phrase() {
-                            *phrase.read().unwrap() == *clip.read().unwrap()
+                        if let Some((_, Some(clip))) = track.player().play_clip() {
+                            *clip.read().unwrap() == *c.read().unwrap()
                         } else {
                             false
                         }

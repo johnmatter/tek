@@ -15,21 +15,21 @@ pub enum GrooveboxCommand {
 }
 
 command!(|self: GrooveboxCommand, state: Groovebox|match self {
-    Self::Enqueue(phrase) => {
-        state.player.enqueue_next(phrase.as_ref());
+    Self::Enqueue(clip) => {
+        state.player.enqueue_next(clip.as_ref());
         None
     },
     Self::Pool(cmd) => match cmd {
-        // autoselect: automatically load selected phrase in editor
+        // autoselect: automatically load selected clip in editor
         PoolCommand::Select(_) => {
             let undo = cmd.delegate(&mut state.pool, Self::Pool)?;
-            state.editor.set_phrase(Some(state.pool.phrase()));
+            state.editor.set_clip(Some(state.pool.clip()));
             undo
         },
         // update color in all places simultaneously
         PoolCommand::Phrase(SetColor(index, _)) => {
             let undo = cmd.delegate(&mut state.pool, Self::Pool)?;
-            state.editor.set_phrase(Some(state.pool.phrase()));
+            state.editor.set_clip(Some(state.pool.clip()));
             undo
         },
         _ => cmd.delegate(&mut state.pool, Self::Pool)?
@@ -52,10 +52,10 @@ handle!(TuiIn: |self: Groovebox, input|
 keymap!(<'a> KEYS_GROOVEBOX = |state: Groovebox, input: Event| GrooveboxCommand {
     // Tab: Toggle compact mode
     key(Tab) => Cmd::Compact(!state.compact),
-    // q: Enqueue currently edited phrase
-    key(Char('q')) => Cmd::Enqueue(Some(state.pool.phrase().clone())),
-    // 0: Enqueue phrase 0 (stop all)
-    key(Char('0')) => Cmd::Enqueue(Some(state.pool.phrases()[0].clone())),
+    // q: Enqueue currently edited clip
+    key(Char('q')) => Cmd::Enqueue(Some(state.pool.clip().clone())),
+    // 0: Enqueue clip 0 (stop all)
+    key(Char('0')) => Cmd::Enqueue(Some(state.pool.clips()[0].clone())),
     // TODO: k: toggle on-screen keyboard
     ctrl(key(Char('k'))) => todo!("keyboard"),
     // Transport: Play from start or rewind to start
@@ -72,10 +72,10 @@ keymap!(<'a> KEYS_GROOVEBOX = |state: Groovebox, input: Event| GrooveboxCommand 
     shift(key(Delete)) => Cmd::Sampler(
         SamplerCommand::SetSample(u7::from(state.editor.note_point() as u8), None)
     ),
-    // e: Toggle between editing currently playing or other phrase
-    shift(key(Char('e'))) => if let Some((_, Some(playing))) = state.player.play_phrase() {
-        let editing  = state.editor.phrase().as_ref().map(|p|p.read().unwrap().clone());
-        let selected = state.pool.phrase().clone();
+    // e: Toggle between editing currently playing or other clip
+    shift(key(Char('e'))) => if let Some((_, Some(playing))) = state.player.play_clip() {
+        let editing  = state.editor.clip().as_ref().map(|p|p.read().unwrap().clone());
+        let selected = state.pool.clip().clone();
         Cmd::Editor(Show(Some(if Some(selected.read().unwrap().clone()) != editing {
             selected
         } else {

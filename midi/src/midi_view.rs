@@ -1,12 +1,12 @@
 use crate::*;
 
 pub trait MidiViewer: HasSize<TuiOut> + MidiRange + MidiPoint + Debug + Send + Sync {
-    fn buffer_size (&self, phrase: &MidiClip) -> (usize, usize);
+    fn buffer_size (&self, clip: &MidiClip) -> (usize, usize);
     fn redraw (&self);
-    fn phrase (&self) -> &Option<Arc<RwLock<MidiClip>>>;
-    fn phrase_mut (&mut self) -> &mut Option<Arc<RwLock<MidiClip>>>;
-    fn set_phrase (&mut self, phrase: Option<&Arc<RwLock<MidiClip>>>) {
-        *self.phrase_mut() = phrase.cloned();
+    fn clip (&self) -> &Option<Arc<RwLock<MidiClip>>>;
+    fn clip_mut (&mut self) -> &mut Option<Arc<RwLock<MidiClip>>>;
+    fn set_clip (&mut self, clip: Option<&Arc<RwLock<MidiClip>>>) {
+        *self.clip_mut() = clip.cloned();
         self.redraw();
     }
     /// Make sure cursor is within note range

@@ -42,15 +42,15 @@ audio!(|self: Arranger, client, scope|{
     // FIXME: one of these per playing track
     //self.now.set(0.);
     //if let ArrangerSelection::Clip(t, s) = self.selected {
-        //let phrase = self.scenes.get(s).map(|scene|scene.clips.get(t));
-        //if let Some(Some(Some(phrase))) = phrase {
+        //let clip = self.scenes.get(s).map(|scene|scene.clips.get(t));
+        //if let Some(Some(Some(clip))) = clip {
             //if let Some(track) = self.tracks().get(t) {
-                //if let Some((ref started_at, Some(ref playing))) = track.player.play_phrase {
-                    //let phrase = phrase.read().unwrap();
-                    //if *playing.read().unwrap() == *phrase {
+                //if let Some((ref started_at, Some(ref playing))) = track.player.play_clip {
+                    //let clip = clip.read().unwrap();
+                    //if *playing.read().unwrap() == *clip {
                         //let pulse = self.current().pulse.get();
                         //let start = started_at.pulse.get();
-                        //let now   = (pulse - start) % phrase.length as f64;
+                        //let now   = (pulse - start) % clip.length as f64;
                         //self.now.set(now);
                     //}
                 //}
@@ -62,7 +62,7 @@ audio!(|self: Arranger, client, scope|{
     return Control::Continue
 });
 has_clock!(|self: Arranger|&self.clock);
-has_phrases!(|self: Arranger|self.pool.phrases);
+has_clips!(|self: Arranger|self.pool.clips);
 has_editor!(|self: Arranger|self.editor);
 handle!(TuiIn: |self: Arranger, input|ArrangerCommand::execute_with_state(self, input.event()));
 impl Arranger {
@@ -75,26 +75,26 @@ impl Arranger {
     pub fn activate (&mut self) -> Usually<()> {
         if let ArrangerSelection::Scene(s) = self.selected {
             for (t, track) in self.tracks.iter_mut().enumerate() {
-                let phrase = self.scenes[s].clips[t].clone();
-                if track.player.play_phrase.is_some() || phrase.is_some() {
-                    track.player.enqueue_next(phrase.as_ref());
+                let clip = self.scenes[s].clips[t].clone();
+                if track.player.play_clip.is_some() || clip.is_some() {
+                    track.player.enqueue_next(clip.as_ref());
                 }
             }
             if self.clock().is_stopped() {
                 self.clock().play_from(Some(0))?;
             }
         } else if let ArrangerSelection::Clip(t, s) = self.selected {
-            let phrase = self.scenes[s].clips[t].clone();
-            self.tracks[t].player.enqueue_next(phrase.as_ref());
+            let clip = self.scenes[s].clips[t].clone();
+            self.tracks[t].player.enqueue_next(clip.as_ref());
         };
         Ok(())
     }
-    pub fn selected_phrase (&self) -> Option<Arc<RwLock<MidiClip>>> {
+    pub fn selected_clip (&self) -> Option<Arc<RwLock<MidiClip>>> {
         self.selected_scene()?.clips.get(self.selected.track()?)?.clone()
     }
     pub fn toggle_loop (&mut self) {
-        if let Some(phrase) = self.selected_phrase() {
-            phrase.write().unwrap().toggle_loop()
+        if let Some(clip) = self.selected_clip() {
+            clip.write().unwrap().toggle_loop()
         }
     }
     pub fn randomize_color (&mut self) {
@@ -102,8 +102,8 @@ impl Arranger {
             ArrangerSelection::Mix        => { self.color = ItemPalette::random() },
             ArrangerSelection::Track(t)   => { self.tracks[t].color = ItemPalette::random() },
             ArrangerSelection::Scene(s)   => { self.scenes[s].color = ItemPalette::random() },
-            ArrangerSelection::Clip(t, s) => if let Some(phrase) = &self.scenes[s].clips[t] {
-                phrase.write().unwrap().color = ItemPalette::random();
+            ArrangerSelection::Clip(t, s) => if let Some(clip) = &self.scenes[s].clips[t] {
+                clip.write().unwrap().color = ItemPalette::random();
             }
         }
     }

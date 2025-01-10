@@ -51,8 +51,8 @@ impl Sequencer {
     }
     fn pool_view (&self) -> impl Content<TuiOut> + use<'_> {
         let w = self.size.w();
-        let phrase_w = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
-        let pool_w = if self.pool.visible { phrase_w } else { 0 };
+        let clip_w = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
+        let pool_w = if self.pool.visible { clip_w } else { 0 };
         let pool = Pull::y(1, Fill::y(Align::e(PoolView(self.pool.visible, &self.pool))));
         Fixed::x(pool_w, Align::e(Fill::y(PoolView(self.compact, &self.pool))))
     }
@@ -70,7 +70,7 @@ impl Sequencer {
             double(("▲▼▶◀", "cursor"),  ("Ctrl", "scroll"),  ),
             double(("a",    "append"),  ("s",    "set note"),),
             double((",.",   "length"),  ("<>",   "triplet"), ),
-            double(("[]",   "phrase"),  ("{}",   "order"),   ),
+            double(("[]",   "clip"),  ("{}",   "order"),   ),
             double(("q",    "enqueue"), ("e",    "edit"),    ),
             double(("c",    "color"),   ("",     ""),),
         ))
@@ -95,7 +95,7 @@ audio!(|self:Sequencer, client, scope|{
 });
 has_size!(<TuiOut>|self:Sequencer|&self.size);
 has_clock!(|self:Sequencer|&self.player.clock);
-has_phrases!(|self:Sequencer|self.pool.phrases);
+has_clips!(|self:Sequencer|self.pool.clips);
 has_editor!(|self:Sequencer|self.editor);
 handle!(TuiIn: |self:Sequencer,input|SequencerCommand::execute_with_state(self, input.event()));
 #[derive(Clone, Debug)] pub enum SequencerCommand {
@@ -119,14 +119,14 @@ keymap!(KEYS_SEQUENCER = |state: Sequencer, input: Event| SequencerCommand {
     key(Char('U')) => Cmd::History( 1),
     // Tab: Toggle compact mode
     key(Tab) => Cmd::Compact(!state.compact),
-    // q: Enqueue currently edited phrase
-    key(Char('q')) => Cmd::Enqueue(Some(state.pool.phrase().clone())),
-    // 0: Enqueue phrase 0 (stop all)
-    key(Char('0')) => Cmd::Enqueue(Some(state.phrases()[0].clone())),
-    // e: Toggle between editing currently playing or other phrase
-    key(Char('e'))  => if let Some((_, Some(playing))) = state.player.play_phrase() {
-        let editing  = state.editor.phrase().as_ref().map(|p|p.read().unwrap().clone());
-        let selected = state.pool.phrase().clone();
+    // q: Enqueue currently edited clip
+    key(Char('q')) => Cmd::Enqueue(Some(state.pool.clip().clone())),
+    // 0: Enqueue clip 0 (stop all)
+    key(Char('0')) => Cmd::Enqueue(Some(state.clips()[0].clone())),
+    // e: Toggle between editing currently playing or other clip
+    key(Char('e'))  => if let Some((_, Some(playing))) = state.player.play_clip() {
+        let editing  = state.editor.clip().as_ref().map(|p|p.read().unwrap().clone());
+        let selected = state.pool.clip().clone();
         Cmd::Editor(Show(Some(if Some(selected.read().unwrap().clone()) != editing {
             selected
         } else {
@@ -143,21 +143,21 @@ keymap!(KEYS_SEQUENCER = |state: Sequencer, input: Event| SequencerCommand {
     return None
 });
 command!(|self: SequencerCommand, state: Sequencer|match self {
-    Self::Enqueue(phrase) => {
-        state.player.enqueue_next(phrase.as_ref());
+    Self::Enqueue(clip) => {
+        state.player.enqueue_next(clip.as_ref());
         None
     },
     Self::Pool(cmd) => match cmd {
-        // autoselect: automatically load selected phrase in editor
+        // autoselect: automatically load selected clip in editor
         PoolCommand::Select(_) => {
             let undo = cmd.delegate(&mut state.pool, Self::Pool)?;
-            state.editor.set_phrase(Some(state.pool.phrase()));
+            state.editor.set_clip(Some(state.pool.clip()));
             undo
         },
         // update color in all places simultaneously
         PoolCommand::Phrase(SetColor(index, _)) => {
             let undo = cmd.delegate(&mut state.pool, Self::Pool)?;
-            state.editor.set_phrase(Some(state.pool.phrase()));
+            state.editor.set_clip(Some(state.pool.clip()));
             undo
         },
         _ => cmd.delegate(&mut state.pool, Self::Pool)?

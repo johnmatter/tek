@@ -1,13 +1,13 @@
 use crate::*;
 
 pub trait HasMidiClip {
-    fn phrase (&self) -> &Arc<RwLock<MidiClip>>;
+    fn clip (&self) -> &Arc<RwLock<MidiClip>>;
 }
 
-#[macro_export] macro_rules! has_phrase {
+#[macro_export] macro_rules! has_clip {
     (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
         impl $(<$($L),*$($T $(: $U)?),*>)? HasMidiClip for $Struct $(<$($L),*$($T),*>)? {
-            fn phrase (&$self) -> &Arc<RwLock<MidiClip>> { &$cb }
+            fn clip (&$self) -> &Arc<RwLock<MidiClip>> { &$cb }
         }
     }
 }
@@ -16,15 +16,15 @@ pub trait HasMidiClip {
 #[derive(Debug, Clone)]
 pub struct MidiClip {
     pub uuid:        uuid::Uuid,
-    /// Name of phrase
+    /// Name of clip
     pub name:        Arc<str>,
     /// Temporal resolution in pulses per quarter note
     pub ppq:         usize,
-    /// Length of phrase in pulses
+    /// Length of clip in pulses
     pub length:      usize,
-    /// Notes in phrase
+    /// Notes in clip
     pub notes:       MidiData,
-    /// Whether to loop the phrase or play it once
+    /// Whether to loop the clip or play it once
     pub looped:      bool,
     /// Start of loop
     pub loop_start:  usize,
@@ -32,7 +32,7 @@ pub struct MidiClip {
     pub loop_length: usize,
     /// All notes are displayed with minimum length
     pub percussive:  bool,
-    /// Identifying color of phrase
+    /// Identifying color of clip
     pub color:       ItemPalette,
 }
 
@@ -71,7 +71,7 @@ impl MidiClip {
     }
     pub fn toggle_loop (&mut self) { self.looped = !self.looped; }
     pub fn record_event (&mut self, pulse: usize, message: MidiMessage) {
-        if pulse >= self.length { panic!("extend phrase first") }
+        if pulse >= self.length { panic!("extend clip first") }
         self.notes[pulse].push(message);
     }
     /// Check if a range `start..end` contains MIDI Note On `k`

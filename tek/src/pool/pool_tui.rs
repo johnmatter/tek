@@ -3,14 +3,14 @@ use crate::*;
 pub struct PoolView<'a>(pub bool, pub &'a PoolModel);
 render!(TuiOut: (self: PoolView<'a>) => {
     let Self(compact, model) = self;
-    let PoolModel { phrases, mode, .. } = self.1;
-    let color = self.1.phrase().read().unwrap().color;
+    let PoolModel { clips, mode, .. } = self.1;
+    let color = self.1.clip().read().unwrap().color;
     Bsp::b(Repeat(" "), Tui::bg(color.darkest.rgb, Outer(
         Style::default().fg(color.dark.rgb).bg(color.darkest.rgb)
-    ).enclose(Map::new(||model.phrases().iter(), |clip, i|{
+    ).enclose(Map::new(||model.clips().iter(), |clip, i|{
         let item_height = 1;
         let item_offset = i as u16 * item_height;
-        let selected    = i == model.phrase_index();
+        let selected    = i == model.clip_index();
         let MidiClip { ref name, color, length, .. } = *clip.read().unwrap();
         let name   = if *compact { format!(" {i:>3}") } else { format!(" {i:>3} {name}") };
         let length = if *compact { String::default()  } else { format!("{length}  ") };

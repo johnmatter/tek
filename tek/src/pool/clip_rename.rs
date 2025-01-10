@@ -12,19 +12,19 @@ pub enum PhraseRenameCommand {
 impl Command<PoolModel> for PhraseRenameCommand {
     fn execute (self, state: &mut PoolModel) -> Perhaps<Self> {
         use PhraseRenameCommand::*;
-        match state.phrases_mode_mut().clone() {
-            Some(PoolMode::Rename(phrase, ref mut old_name)) => match self {
+        match state.clips_mode_mut().clone() {
+            Some(PoolMode::Rename(clip, ref mut old_name)) => match self {
                 Set(s) => {
-                    state.phrases()[phrase].write().unwrap().name = s;
+                    state.clips()[clip].write().unwrap().name = s;
                     return Ok(Some(Self::Set(old_name.clone().into())))
                 },
                 Confirm => {
                     let old_name = old_name.clone();
-                    *state.phrases_mode_mut() = None;
+                    *state.clips_mode_mut() = None;
                     return Ok(Some(Self::Set(old_name)))
                 },
                 Cancel => {
-                    state.phrases()[phrase].write().unwrap().name = old_name.clone().into();
+                    state.clips()[clip].write().unwrap().name = old_name.clone().into();
                 },
                 _ => unreachable!()
             },
@@ -37,7 +37,7 @@ impl Command<PoolModel> for PhraseRenameCommand {
 impl InputToCommand<Event, PoolModel> for PhraseRenameCommand {
     fn input_to_command (state: &PoolModel, input: &Event) -> Option<Self> {
         use KeyCode::{Char, Backspace, Enter, Esc};
-        if let Some(PoolMode::Rename(_, ref old_name)) = state.phrases_mode() {
+        if let Some(PoolMode::Rename(_, ref old_name)) = state.clips_mode() {
             Some(match input {
                 kpat!(Char(c)) => {
                     let mut new_name = old_name.clone().to_string();

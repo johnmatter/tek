@@ -66,7 +66,7 @@ impl<E: Output> Measure<E> {
         }
     }
     pub fn of <T: Content<E>> (&self, item: T) -> Bsp<Fill<&Self>, T> {
-        Bsp::b(Fill::xy(&self), item)
+        Bsp::b(Fill::xy(self), item)
     }
 }
 
