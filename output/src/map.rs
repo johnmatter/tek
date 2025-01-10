@@ -5,7 +5,7 @@ pub fn map_south<O: Output>(
     item_height: O::Unit,
     item: impl Content<O>
 ) -> impl Content<O> {
-    Push::y(item_offset, Align::n(Fixed::y(item_height, Fill::x(item))))
+    Push::y(item_offset, Align::n(Fixed::y(item_height, Align::n(Fill::x(item)))))
 }
 
 pub fn map_south_west<O: Output>(
