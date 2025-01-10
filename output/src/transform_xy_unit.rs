@@ -42,24 +42,20 @@ macro_rules! transform_xy_unit {
 }
 
 transform_xy_unit!(|self: Fixed, area|{
-    let [w, h] = Render::layout(&self.content(), area.center_xy(match self {
-        Self::X(fw, _) => [*fw, area.h()],
-        Self::Y(fh, _) => [area.w(), *fh],
-        Self::XY(fw, fh, _) => [*fw, *fh],
-    }).into()).wh();
-    area.center_xy(match self {
-        Self::X(fw, _) => [*fw, h],
-        Self::Y(fh, _) => [w, *fh],
-        Self::XY(fw, fh, _) => [*fw, *fh],
-    })
+    let [x, y, w, h] = area.xywh();
+    let fixed_area = match self {
+        Self::X(fw, _) => [x, y, *fw, h],
+        Self::Y(fh, _) => [x, y, w, *fh],
+        Self::XY(fw, fh, _) => [x, y, *fw, *fh],
+    };
+    let [x, y, w, h] = Render::layout(&self.content(), fixed_area.into()).xywh();
+    let fixed_area = match self {
+        Self::X(fw, _) => [x, y, *fw, h],
+        Self::Y(fh, _) => [x, y, w, *fh],
+        Self::XY(fw, fh, _) => [x, y, *fw, *fh],
+    };
+    fixed_area
 });
-
-transform_xy_unit!(|self: Shrink, area|Render::layout(&self.content(), [
-    area.x(), area.y(), area.w().minus(self.dx()), area.h().minus(self.dy())
-].into()));
-transform_xy_unit!(|self: Expand, area|Render::layout(&self.content(), [
-    area.x(), area.y(), area.w() + self.dx(), area.h() + self.dy()
-].into()));
 transform_xy_unit!(|self: Min, area|{
     let area = Render::layout(&self.content(), area);
     match self {
@@ -68,12 +64,19 @@ transform_xy_unit!(|self: Min, area|{
         Self::XY(mw, mh, _) => [area.x(), area.y(), area.w().max(*mw), area.h().max(*mh)]
     }});
 transform_xy_unit!(|self: Max, area|{
-    let area = Render::layout(&self.content(), area);
-    match self {
-        Self::X(mw, _)      => [area.x(), area.y(), area.w().min(*mw), area.h()],
-        Self::Y(mh, _)      => [area.x(), area.y(), area.w(),          area.h().min(*mh)],
-        Self::XY(mw, mh, _) => [area.x(), area.y(), area.w().min(*mw), area.h().min(*mh)],
-    }});
+    let [x, y, w, h] = area.xywh();
+    Render::layout(&self.content(), match self {
+        Self::X(fw, _) => [x, y, *fw, h],
+        Self::Y(fh, _) => [x, y, w, *fh],
+        Self::XY(fw, fh, _) => [x, y, *fw, *fh],
+    }.into())});
+
+transform_xy_unit!(|self: Shrink, area|Render::layout(&self.content(), [
+    area.x(), area.y(), area.w().minus(self.dx()), area.h().minus(self.dy())
+].into()));
+transform_xy_unit!(|self: Expand, area|Render::layout(&self.content(), [
+    area.x(), area.y(), area.w() + self.dx(), area.h() + self.dy()
+].into()));
 transform_xy_unit!(|self: Push, area|{
     let area = Render::layout(&self.content(), area);
     [area.x() + self.dx(), area.y() + self.dy(), area.w(), area.h()]

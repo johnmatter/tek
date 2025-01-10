@@ -11,9 +11,11 @@ pub type EdnRenderCallback<'a, O: Output, State> =
 /// Provides values to the template
 pub trait EdnViewData<E: Output> {
     fn get_bool    (&self, _sym: EdnItem<&str>) -> bool { false }
-    fn get_unit    (&self, _sym: EdnItem<&str>) -> E::Unit { 0.into() }
     fn get_usize   (&self, _sym: EdnItem<&str>) -> usize { 0 }
     fn get_content <'a> (&'a self, _sym: EdnItem<&'a str>) -> RenderBox<'a, E> { Box::new(()) }
+    fn get_unit    (&self, num: EdnItem<&str>) -> E::Unit {
+        if let EdnItem::Num(n) = num { (n as u16).into() } else { 0.into() }
+    }
 }
 
 /// Renders from EDN source and context.
