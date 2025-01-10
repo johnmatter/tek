@@ -38,7 +38,7 @@ impl Default for MidiEditor {
 has_size!(<TuiOut>|self: MidiEditor|&self.size);
 render!(TuiOut: (self: MidiEditor) => {
     self.autoscroll();
-    self.autozoom();
+    //self.autozoom();
     Fill::xy(Bsp::b(&self.size, &self.mode))
 });
 impl TimeRange for MidiEditor {

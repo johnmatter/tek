@@ -11,3 +11,6 @@ members = [
   "./time",
   "./tui"
 ]
+
+[profile.release]
+lto = true

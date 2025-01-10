@@ -25,6 +25,3 @@ wavers = "1.4.3"
 
 [features]
 default = []
-
-[profile.release]
-lto = true
