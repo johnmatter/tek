@@ -5,11 +5,30 @@ mod arranger_track;   pub use self::arranger_track::*;
 mod arranger_h;
 use ClockCommand::{Play, Pause};
 use self::ArrangerCommand as Cmd;
+/// Root view for standalone `tek_arranger`
+pub struct Arranger {
+    pub jack:      Arc<RwLock<JackConnection>>,
+    pub midi_ins:  Vec<JackPort<MidiIn>>,
+    pub midi_outs: Vec<JackPort<MidiOut>>,
+    pub clock:     Clock,
+    pub pool:      PoolModel,
+    pub tracks:    Vec<ArrangerTrack>,
+    pub scenes:    Vec<ArrangerScene>,
+    pub splits:    [u16;2],
+    pub selected:  ArrangerSelection,
+    pub color:     ItemPalette,
+    pub size:      Measure<TuiOut>,
+    pub note_buf:  Vec<u8>,
+    pub midi_buf:  Vec<Vec<Vec<u8>>>,
+    pub editor:    MidiEditor,
+    pub editing:   AtomicBool,
+    pub perf:      PerfModel,
+    pub compact:   bool,
+}
 render!(TuiOut: (self: Arranger) => self.size.of(EdnView::from_source(self, Self::EDN)));
 impl EdnViewData<TuiOut> for &Arranger {
     fn get_content <'a> (&'a self, item: EdnItem<&'a str>) -> RenderBox<'a, TuiOut> {
         use EdnItem::*;
-        let scenes_w = self.sidebar_w();
         let tracks_w = self.tracks_with_sizes().last().unwrap().3 as u16;
         match item {
             Nil             => Box::new(()),
@@ -77,19 +96,11 @@ impl Arranger {
     pub fn tracks_with_sizes (&self)
         -> impl Iterator<Item = (usize, &ArrangerTrack, usize, usize)>
     {
-        let active = match self.selected {
+        tracks_with_sizes(self.tracks.iter(), match self.selected {
             ArrangerSelection::Track(t)   if self.is_editing() => Some(t),
             ArrangerSelection::Clip(t, _) if self.is_editing() => Some(t),
             _ => None
-        };
-        let big = self.editor_w();
-        let mut x = 0;
-        self.tracks.iter().enumerate().map(move |(index, track)|{
-            let width = if Some(index) == active { big } else { track.width.max(8) };
-            let data = (index, track, x, x + width);
-            x += width;
-            data
-        })
+        }, self.editor_w())
     }
 
     fn play_row (&self, tracks_w: u16) -> impl Content<TuiOut> + '_ {

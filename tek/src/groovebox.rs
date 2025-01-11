@@ -7,6 +7,20 @@ use MidiEditCommand::*;
 use MidiPoolCommand::*;
 use KeyCode::{Char, Delete, Tab, Up, Down, Left, Right};
 use std::marker::ConstParamTy;
+pub struct Groovebox {
+    pub _jack: Arc<RwLock<JackConnection>>,
+    pub player:  MidiPlayer,
+    pub pool:    PoolModel,
+    pub editor:  MidiEditor,
+    pub sampler: Sampler,
+
+    pub compact:  bool,
+    pub size:     Measure<TuiOut>,
+    pub status:   bool,
+    pub note_buf: Vec<u8>,
+    pub midi_buf: Vec<Vec<Vec<u8>>>,
+    pub perf:     PerfModel,
+}
 render!(TuiOut: (self: Groovebox) => self.size.of(EdnView::from_source(self, Self::EDN)));
 impl EdnViewData<TuiOut> for &Groovebox {
     fn get_content <'a> (&'a self, item: EdnItem<&'a str>) -> RenderBox<'a, TuiOut> {

@@ -5,6 +5,24 @@ use SequencerCommand as Cmd;
 use MidiEditCommand::*;
 use MidiPoolCommand::*;
 render!(TuiOut: (self: Sequencer) => self.size.of(EdnView::from_source(self, Self::EDN)));
+/// Root view for standalone `tek_sequencer`.
+pub struct Sequencer {
+    pub _jack: Arc<RwLock<JackConnection>>,
+
+    pub pool:   PoolModel,
+    pub editor: MidiEditor,
+    pub player: MidiPlayer,
+
+    pub transport: bool,
+    pub selectors: bool,
+    pub compact:   bool,
+
+    pub size:      Measure<TuiOut>,
+    pub status:    bool,
+    pub note_buf:  Vec<u8>,
+    pub midi_buf:  Vec<Vec<Vec<u8>>>,
+    pub perf:      PerfModel,
+}
 impl EdnViewData<TuiOut> for &Sequencer {
     fn get_content <'a> (&'a self, item: EdnItem<&'a str>) -> RenderBox<'a, TuiOut> {
         use EdnItem::*;
