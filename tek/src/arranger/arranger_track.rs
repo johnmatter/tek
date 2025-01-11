@@ -27,14 +27,14 @@ command!(|self: ArrangerTrackCommand, state: Arranger|match self {
 });
 impl Arranger {
     pub fn track_next_name (&self) -> Arc<str> {
-        format!("Tr{:02}", self.tracks.len() + 1).into()
+        format!("Trk{:02}", self.tracks.len() + 1).into()
     }
     pub fn track_add (&mut self, name: Option<&str>, color: Option<ItemPalette>)
         -> Usually<&mut ArrangerTrack>
     {
         let name = name.map_or_else(||self.track_next_name(), |x|x.to_string().into());
         let track = ArrangerTrack {
-            width:  name.len() + 2,
+            width:  (name.len() + 2).max(9),
             color:  color.unwrap_or_else(ItemPalette::random),
             player: MidiPlayer::from(&self.clock),
             name,
