@@ -1,7 +1,7 @@
 use crate::*;
 use ClockCommand::{Play, Pause};
 use self::ArrangerCommand as Cmd;
-
+pub const TRACK_MIN_WIDTH: usize = 9;
 impl Arrangement for App {
     fn tracks (&self) -> &Vec<ArrangerTrack> { &self.tracks }
     fn tracks_mut (&mut self) -> &mut Vec<ArrangerTrack> { &mut self.tracks }
@@ -10,14 +10,14 @@ impl Arrangement for App {
     fn selected (&self) -> &ArrangerSelection { &self.selected }
     fn selected_mut (&mut self) -> &mut ArrangerSelection { &mut self.selected }
 }
-impl Arrangement for Arranger {
-    fn tracks (&self) -> &Vec<ArrangerTrack> { &self.tracks }
-    fn tracks_mut (&mut self) -> &mut Vec<ArrangerTrack> { &mut self.tracks }
-    fn scenes (&self) -> &Vec<ArrangerScene> { &self.scenes }
-    fn scenes_mut (&mut self) -> &mut Vec<ArrangerScene> { &mut self.scenes }
-    fn selected (&self) -> &ArrangerSelection { &self.selected }
-    fn selected_mut (&mut self) -> &mut ArrangerSelection { &mut self.selected }
-}
+//impl Arrangement for Arranger {
+    //fn tracks (&self) -> &Vec<ArrangerTrack> { &self.tracks }
+    //fn tracks_mut (&mut self) -> &mut Vec<ArrangerTrack> { &mut self.tracks }
+    //fn scenes (&self) -> &Vec<ArrangerScene> { &self.scenes }
+    //fn scenes_mut (&mut self) -> &mut Vec<ArrangerScene> { &mut self.scenes }
+    //fn selected (&self) -> &ArrangerSelection { &self.selected }
+    //fn selected_mut (&mut self) -> &mut ArrangerSelection { &mut self.selected }
+//}
 pub trait Arrangement: HasClock + HasJack {
     fn tracks (&self) -> &Vec<ArrangerTrack>;
     fn tracks_mut (&mut self) -> &mut Vec<ArrangerTrack>;
@@ -117,6 +117,49 @@ pub trait Arrangement: HasClock + HasJack {
         }
         Ok(())
     }
+    fn activate (&mut self) -> Usually<()> {
+        let selected = self.selected().clone();
+        match selected {
+            ArrangerSelection::Scene(s) => {
+                let mut clips = vec![];
+                for (t, _) in self.tracks().iter().enumerate() {
+                    clips.push(self.scenes()[s].clips[t].clone());
+                }
+                for (t, track) in self.tracks_mut().iter_mut().enumerate() {
+                    if track.player.play_clip.is_some() || clips[t].is_some() {
+                        track.player.enqueue_next(clips[t].as_ref());
+                    }
+                }
+                if self.clock().is_stopped() {
+                    self.clock().play_from(Some(0))?;
+                }
+            },
+            ArrangerSelection::Clip(t, s) => {
+                let clip = self.scenes()[s].clips[t].clone();
+                self.tracks_mut()[t].player.enqueue_next(clip.as_ref());
+            },
+            _ => {}
+        }
+        Ok(())
+    }
+    fn clip (&self) -> Option<Arc<RwLock<MidiClip>>> {
+        self.scene()?.clips.get(self.selected().track()?)?.clone()
+    }
+    fn toggle_loop (&mut self) {
+        if let Some(clip) = self.clip() {
+            clip.write().unwrap().toggle_loop()
+        }
+    }
+    //fn randomize_color (&mut self) {
+        //match self.selected {
+            //ArrangerSelection::Mix        => { self.color = ItemPalette::random() },
+            //ArrangerSelection::Track(t)   => { self.tracks[t].color = ItemPalette::random() },
+            //ArrangerSelection::Scene(s)   => { self.scenes[s].color = ItemPalette::random() },
+            //ArrangerSelection::Clip(t, s) => if let Some(clip) = &self.scenes[s].clips[t] {
+                //clip.write().unwrap().color = ItemPalette::random();
+            //}
+        //}
+    //}
 
 }
 
@@ -180,7 +223,7 @@ impl ArrangerTrack {
         self.width += 1;
     }
     fn width_dec (&mut self) {
-        if self.width > Arranger::TRACK_MIN_WIDTH {
+        if self.width > TRACK_MIN_WIDTH {
             self.width -= 1;
         }
     }
@@ -238,42 +281,5 @@ impl ArrangerSelection {
                 _ => format!("T{t} S{s}: Empty"),
             }
         }).into()
-    }
-}
-impl Arranger {
-    pub fn activate (&mut self) -> Usually<()> {
-        if let ArrangerSelection::Scene(s) = self.selected {
-            for (t, track) in self.tracks.iter_mut().enumerate() {
-                let clip = self.scenes[s].clips[t].clone();
-                if track.player.play_clip.is_some() || clip.is_some() {
-                    track.player.enqueue_next(clip.as_ref());
-                }
-            }
-            if self.clock().is_stopped() {
-                self.clock().play_from(Some(0))?;
-            }
-        } else if let ArrangerSelection::Clip(t, s) = self.selected {
-            let clip = self.scenes[s].clips[t].clone();
-            self.tracks[t].player.enqueue_next(clip.as_ref());
-        };
-        Ok(())
-    }
-    pub fn clip (&self) -> Option<Arc<RwLock<MidiClip>>> {
-        self.scene()?.clips.get(self.selected.track()?)?.clone()
-    }
-    pub fn toggle_loop (&mut self) {
-        if let Some(clip) = self.clip() {
-            clip.write().unwrap().toggle_loop()
-        }
-    }
-    pub fn randomize_color (&mut self) {
-        match self.selected {
-            ArrangerSelection::Mix        => { self.color = ItemPalette::random() },
-            ArrangerSelection::Track(t)   => { self.tracks[t].color = ItemPalette::random() },
-            ArrangerSelection::Scene(s)   => { self.scenes[s].color = ItemPalette::random() },
-            ArrangerSelection::Clip(t, s) => if let Some(clip) = &self.scenes[s].clips[t] {
-                clip.write().unwrap().color = ItemPalette::random();
-            }
-        }
     }
 }
