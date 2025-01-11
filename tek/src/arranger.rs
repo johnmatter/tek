@@ -520,15 +520,15 @@ impl Arranger {
     }
 }
 /// A phat line
-fn phat_lo (fg: Color, bg: Color) -> impl Content<TuiOut> {
+pub fn phat_lo (fg: Color, bg: Color) -> impl Content<TuiOut> {
     Fixed::y(1, Tui::fg_bg(fg, bg, RepeatH(&"▄")))
 }
 /// A phat line
-fn phat_hi (fg: Color, bg: Color) -> impl Content<TuiOut> {
+pub fn phat_hi (fg: Color, bg: Color) -> impl Content<TuiOut> {
     Fixed::y(1, Tui::fg_bg(fg, bg, RepeatH(&"▀")))
 }
 /// A cell that is 3-row on its own, but stacks, giving (N+1)*2 rows per N cells.
-fn phat_cell <T: Content<TuiOut>> (
+pub fn phat_cell <T: Content<TuiOut>> (
     color: ItemPalette, last: ItemPalette, field: T
 ) -> impl Content<TuiOut> {
     Bsp::s(phat_lo(color.base.rgb, last.base.rgb),
@@ -537,7 +537,7 @@ fn phat_cell <T: Content<TuiOut>> (
         )
     )
 }
-fn phat_cell_3 <T: Content<TuiOut>> (
+pub fn phat_cell_3 <T: Content<TuiOut>> (
     field: T, top: Color, middle: Color, bottom: Color
 ) -> impl Content<TuiOut> {
     Bsp::s(phat_lo(middle, top),
@@ -546,7 +546,7 @@ fn phat_cell_3 <T: Content<TuiOut>> (
         )
     )
 }
-fn phat_sel_3 <T: Content<TuiOut>> (
+pub fn phat_sel_3 <T: Content<TuiOut>> (
     selected: bool, field_1: T, field_2: T, top: Option<Color>, middle: Color, bottom: Color
 ) -> impl Content<TuiOut> {
     let border = Style::default().fg(Color::Rgb(255,255,255)).bg(middle);
