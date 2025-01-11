@@ -2,10 +2,10 @@ use crate::*;
 use std::marker::PhantomData;
 use EdnItem::*;
 
-pub type EdnCallback<'a, O: Output, State> =
+pub type EdnCallback<'a, O, State> =
     dyn Fn(&'a State)-> RenderBox<'a, O> + Send + Sync + 'a;
 
-pub type EdnRenderCallback<'a, O: Output, State> =
+pub type EdnRenderCallback<'a, O, State> =
     Box<EdnCallback<'a, O, State>>;
 
 /// Provides values to the template

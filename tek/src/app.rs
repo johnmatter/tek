@@ -89,7 +89,6 @@ impl App {
 }
 render!(TuiOut: (self: App) => self.size.of(EdnView::from_source(self, self.edn.as_ref())));
 audio!(|self: App, _client, _scope|Control::Continue);
-handle!(TuiIn: |self: App, input| Ok(None));
 impl EdnViewData<TuiOut> for &App {
     fn get_content <'a> (&'a self, item: EdnItem<&'a str>) -> RenderBox<'a, TuiOut> {
         use EdnItem::*;
@@ -318,26 +317,6 @@ fn output_cells <'a> (state: &'a App) -> BoxThunk<'a, TuiOut> {
         ))))
     })).boxed()).into()
 }
-fn rec_mon (bg: Color, rec: bool, mon: bool) -> impl Content<TuiOut> {
-    row!(
-      Tui::fg_bg(if rec { Color::Red   } else { bg }, bg, "▐"),
-      Tui::fg_bg(if rec { Color::White } else { Color::Rgb(0,0,0) }, bg, "REC"),
-      Tui::fg_bg(if rec { Color::White } else { bg }, bg, "▐"),
-      Tui::fg_bg(if mon { Color::White } else { Color::Rgb(0,0,0) }, bg, "MON"),
-      Tui::fg_bg(if mon { Color::White } else { bg }, bg, "▌"),
-    )
-}
-fn mute_solo (bg: Color, mute: bool, solo: bool) -> impl Content<TuiOut> {
-    row!(
-      Tui::fg_bg(if mute { Color::White } else { Color::Rgb(0,0,0) }, bg, "MUTE"),
-      Tui::fg_bg(if mute { Color::White } else { bg }, bg, "▐"),
-      Tui::fg_bg(if solo { Color::White } else { Color::Rgb(0,0,0) }, bg, "SOLO"),
-    )
-}
-fn cell <T: Content<TuiOut>> (color: ItemPalette, field: T) -> impl Content<TuiOut> {
-    Tui::fg_bg(color.lightest.rgb, color.base.rgb, Fixed::y(1, field))
-}
-
 fn scene_headers <'a> (state: &'a App) -> BoxThunk<'a, TuiOut> {
     (||{
         let last_color = Arc::new(RwLock::new(ItemPalette::from(Color::Rgb(0, 0, 0))));
@@ -426,3 +405,24 @@ fn cell_clip <'a> (
         Fixed::xy(w, h, &Tui::bg(bg, Push::x(1, Fixed::x(w, &name.as_str()[0..max_w]))));
     }))
 }
+fn rec_mon (bg: Color, rec: bool, mon: bool) -> impl Content<TuiOut> {
+    row!(
+      Tui::fg_bg(if rec { Color::Red   } else { bg }, bg, "▐"),
+      Tui::fg_bg(if rec { Color::White } else { Color::Rgb(0,0,0) }, bg, "REC"),
+      Tui::fg_bg(if rec { Color::White } else { bg }, bg, "▐"),
+      Tui::fg_bg(if mon { Color::White } else { Color::Rgb(0,0,0) }, bg, "MON"),
+      Tui::fg_bg(if mon { Color::White } else { bg }, bg, "▌"),
+    )
+}
+fn mute_solo (bg: Color, mute: bool, solo: bool) -> impl Content<TuiOut> {
+    row!(
+      Tui::fg_bg(if mute { Color::White } else { Color::Rgb(0,0,0) }, bg, "MUTE"),
+      Tui::fg_bg(if mute { Color::White } else { bg }, bg, "▐"),
+      Tui::fg_bg(if solo { Color::White } else { Color::Rgb(0,0,0) }, bg, "SOLO"),
+    )
+}
+fn cell <T: Content<TuiOut>> (color: ItemPalette, field: T) -> impl Content<TuiOut> {
+    Tui::fg_bg(color.lightest.rgb, color.base.rgb, Fixed::y(1, field))
+}
+
+handle!(TuiIn: |self: App, input| Ok(None));
