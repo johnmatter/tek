@@ -309,28 +309,24 @@ impl Arranger {
     }
 
     fn scene_row (&self, tracks_w: u16) -> impl Content<TuiOut> + '_ {
-        let h = self.size.h() as u16;
+        let h = (self.size.h() as u16).saturating_sub(8).max(8);
         let border = |x|Skinny(Style::default().fg(Color::Rgb(0,0,0)).bg(Color::Reset)).enclose2(x);
-        Fill::y(Bsp::e(
-            Tui::bg(Color::Reset, Fixed::x(self.sidebar_w() as u16, self.scene_headers())),
+        Bsp::e(
+            Tui::bg(Color::Reset, Fixed::xy(self.sidebar_w() as u16, h, self.scene_headers())),
             Tui::bg(Color::Reset, Fill::x(Align::c(Fixed::xy(tracks_w, h, border(self.scene_cells())))))
-        ))
+        )
     }
     fn scene_headers <'a> (&'a self) -> BoxThunk<'a, TuiOut> {
         (||{
             let last_color = Arc::new(RwLock::new(ItemPalette::from(Color::Rgb(0, 0, 0))));
-            let selected_scene = match self.selected {
-                ArrangerSelection::Scene(s) => Some(s),
-                _ => None
-            };
+            let selected = self.selected.scene();
             Fill::y(Align::c(Map::new(||self.scenes_with_sizes(2), move|(_, scene, y1, y2), i| {
                 let h      = (y2 - y1) as u16;
                 let name   = format!("🭬{}", &scene.name);
                 let color  = scene.color();
-                let top    = (selected_scene.map(|s|s + 1) == Some(i))
-                    .then(||last_color.read().unwrap().base.rgb);
-                let active = selected_scene == Some(i);
+                let active = selected == Some(i);
                 let mid    = if active { color.light } else { color.base };
+                let top    = Some(last_color.read().unwrap().base.rgb);
                 let cell   = phat_sel_3(
                     active,
                     Tui::bold(true, name.clone()),
@@ -346,12 +342,10 @@ impl Arranger {
     }
     fn scene_cells <'a> (&'a self) -> BoxThunk<'a, TuiOut> {
         let editing = self.is_editing();
-        let (selected_track, selected_scene) = match self.selected {
-            ArrangerSelection::Clip(t, s) => (Some(t), Some(s)),
-            _ => (None, None)
-        };
-        let tracks = move||self.tracks_with_sizes();
-        let scenes = ||self.scenes_with_sizes(2);
+        let tracks  = move||self.tracks_with_sizes();
+        let scenes  = ||self.scenes_with_sizes(2);
+        let selected_track = self.selected.track();
+        let selected_scene = self.selected.scene();
         (move||Fill::y(Align::c(Map::new(tracks, move|(_, track, x1, x2), t| {
             let w    = (x2 - x1) as u16;
             let color: ItemPalette = track.color().dark.into();
@@ -391,7 +385,7 @@ impl Arranger {
                 map_south(
                     y1 as u16,
                     h + 1,
-                    Fill::x(cell)
+                    Fill::x(Fixed::y(h + 1, cell))
                 )
             });
             let column = Fixed::x(w, Tui::bg(Color::Reset, Align::y(cells)).boxed());
@@ -654,7 +648,6 @@ impl Arranger {
         }
     }
 }
-
 #[derive(Clone, Debug)] pub enum ArrangerCommand {
     History(isize),
     Color(ItemPalette),
@@ -669,7 +662,6 @@ impl Arranger {
     StopAll,
     Clear,
 }
-
 #[derive(Clone, Debug)]
 pub enum ArrangerClipCommand {
     Get(usize, usize),
@@ -679,10 +671,6 @@ pub enum ArrangerClipCommand {
     SetLoop(usize, usize, bool),
     SetColor(usize, usize, ItemPalette),
 }
-
-//handle!(TuiIn: |self: Arranger, input|ArrangerCommand::execute_with_state(self, input.event()));
-//input_to_command!(ArrangerCommand: |state: Arranger, input: Event|{KEYS_ARRANGER.handle(state, input)?});
-
 keymap!(KEYS_ARRANGER = |state: Arranger, input: Event| ArrangerCommand {
     key(Char('u'))        => Cmd::History(-1),
     key(Char('U'))        => Cmd::History(1),
@@ -713,14 +701,10 @@ keymap!(KEYS_ARRANGER = |state: Arranger, input: Event| ArrangerCommand {
             kpat!(Char('0')) => Some(Cmd::StopAll),
             kpat!(Char('c')) => Some(Cmd::Color(ItemPalette::random())),
 
-            kpat!(Up) =>
-                return None,
-            kpat!(Down) => Some(
-                Cmd::Select(Selected::Scene(0))),
-            kpat!(Left) =>
-                return None,
-            kpat!(Right) => Some(
-                Cmd::Select(Selected::Track(0))),
+            kpat!(Up) => return None,
+            kpat!(Down) => Some( Cmd::Select(Selected::Scene(0))),
+            kpat!(Left) => return None,
+            kpat!(Right) => Some( Cmd::Select(Selected::Track(0))),
 
             _ => None
         },
