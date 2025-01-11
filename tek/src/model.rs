@@ -77,14 +77,17 @@ impl App {
         tracks:      usize,
         track_width: usize,
     ) -> Self {
-        Self {
+        let mut arranger = Self {
             edn: include_str!("../edn/arranger.edn").to_string(),
             ..Self::groovebox(
                 jack, pool, editor,
                 None, midi_froms, midi_tos,
                 sampler, audio_froms, audio_tos
             )
-        }
+        };
+        arranger.scenes_add(scenes);
+        arranger.tracks_add(tracks, track_width, &[], &[]);
+        arranger
     }
 }
 has_size!(<TuiOut>|self: App|&self.size);

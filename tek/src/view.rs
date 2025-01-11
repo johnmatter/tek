@@ -91,7 +91,7 @@ impl App {
         self.row(w, h, output_header(&self), output_cells(&self))
     }
     fn scene_row  (&self, w: u16, h: u16) -> impl Content<TuiOut> + '_ {
-        self.row(w, h, output_header(&self), output_cells(&self))
+        self.row(w, h, scene_header(&self), scene_cells(&self))
     }
 
     pub fn tracks_with_sizes (&self)
@@ -228,7 +228,7 @@ fn output_cells <'a> (state: &'a App) -> BoxThunk<'a, TuiOut> {
         ))))
     })).boxed()).into()
 }
-fn scene_headers <'a> (state: &'a App) -> BoxThunk<'a, TuiOut> {
+fn scene_header <'a> (state: &'a App) -> BoxThunk<'a, TuiOut> {
     (||{
         let last_color = Arc::new(RwLock::new(ItemPalette::from(Color::Rgb(0, 0, 0))));
         let selected = state.selected.scene();
@@ -600,7 +600,6 @@ fn cell <T: Content<TuiOut>> (color: ItemPalette, field: T) -> impl Content<TuiO
 //impl Arranger {
     //const EDN: &'static str = include_str!("../edn/arranger.edn");
     //pub const LEFT_SEP: char = '▎';
-    //pub const TRACK_MIN_WIDTH: usize = 9;
 
     //fn toolbar (&self) -> impl Content<TuiOut> + use<'_> {
         //Fill::x(Fixed::y(2, Align::x(ClockView::new(true, &self.clock))))
