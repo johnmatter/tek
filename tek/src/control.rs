@@ -151,7 +151,54 @@ impl TrackCommand {
     StopAll,
     Clear,
 }
+command!(|self: AppCommand, state: App|match self {
+    Self::Clear          => { todo!() },
+    Self::Clock(cmd)     => cmd.delegate(state, Self::Clock)?,
+    Self::History(delta) => { todo!("undo/redo") },
+    Self::Select(s)      => { state.selected = s; None },
+    Self::Scene(cmd)     => cmd.delegate(state, Self::Scene)?,
+    Self::Track(cmd)     => cmd.delegate(state, Self::Track)?,
+    Self::Zoom(_)        => { todo!(); },
 
+    Self::Editor(cmd)    =>
+        state.editor.as_mut().map(|editor|cmd.delegate(editor, Self::Editor)).transpose()?.flatten(),
+    Self::Sampler(cmd)   =>
+        state.sampler.as_mut().map(|sampler|cmd.delegate(sampler, Self::Sampler)).transpose()?.flatten(),
+    Self::Enqueue(clip)  =>
+        state.player.as_mut().map(|player|{player.enqueue_next(clip.as_ref());None}).flatten(),
+    Self::StopAll        => {
+        for track in 0..state.tracks.len() { state.tracks[track].player.enqueue_next(None); }
+        None
+    },
+    Self::Color(palette) => {
+        let old = state.color;
+        state.color = palette;
+        Some(Self::Color(old))
+    },
+
+    Self::Pool(cmd) => match cmd {
+        // autoselect: automatically load selected clip in editor
+        PoolCommand::Select(_) => {
+            let undo = cmd.delegate(&mut state.pool, Self::Pool)?;
+            state.editor.set_clip(state.pool.clip().as_ref());
+            undo
+        },
+        // update color in all places simultaneously
+        PoolCommand::Clip(PoolCmd::SetColor(index, _)) => {
+            let undo = cmd.delegate(&mut state.pool, Self::Pool)?;
+            state.editor.set_clip(state.pool.clip().as_ref());
+            undo
+        },
+        _ => cmd.delegate(&mut state.pool, Self::Pool)?
+    },
+
+    Self::Compact(compact) => if state.compact != compact {
+        state.compact = compact;
+        Some(Self::Compact(!compact))
+    } else {
+        None
+    },
+});
 
 command!(|self: SequencerCommand, state: Sequencer|match self {
     Self::Clock(cmd)     => cmd.delegate(state, Self::Clock)?,

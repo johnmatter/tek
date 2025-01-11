@@ -86,62 +86,11 @@ impl App {
         }
     }
 }
-#[derive(Default)] pub struct Sequencer {
-    pub jack:      Arc<RwLock<JackConnection>>,
-    pub compact:   bool,
-    pub editor:    MidiEditor,
-    pub midi_buf:  Vec<Vec<Vec<u8>>>,
-    pub note_buf:  Vec<u8>,
-    pub perf:      PerfModel,
-    pub player:    MidiPlayer,
-    pub pool:      PoolModel,
-    pub selectors: bool,
-    pub size:      Measure<TuiOut>,
-    pub status:    bool,
-    pub transport: bool,
-}
-has_size!(<TuiOut>|self:Sequencer|&self.size);
-has_clock!(|self:Sequencer|&self.player.clock);
-has_clips!(|self:Sequencer|self.pool.clips);
-has_editor!(|self:Sequencer|self.editor);
+has_size!(<TuiOut>|self: App|&self.size);
+has_clock!(|self: App|&self.clock);
+has_clips!(|self: App|self.pool.clips);
+has_editor!(|self: App|self.editor);
 
-#[derive(Default)] pub struct Groovebox {
-    pub jack:     Arc<RwLock<JackConnection>>,
-    pub compact:  bool,
-    pub editor:   MidiEditor,
-    pub midi_buf: Vec<Vec<Vec<u8>>>,
-    pub note_buf: Vec<u8>,
-    pub perf:     PerfModel,
-    pub player:   MidiPlayer,
-    pub pool:     PoolModel,
-    pub sampler:  Sampler,
-    pub size:     Measure<TuiOut>,
-    pub status:   bool,
-}
-has_clock!(|self: Groovebox|self.player.clock());
-
-#[derive(Default)] pub struct Arranger {
-    pub clock:     Clock,
-    pub color:     ItemPalette,
-    pub compact:   bool,
-    pub editing:   AtomicBool,
-    pub editor:    MidiEditor,
-    pub jack:      Arc<RwLock<JackConnection>>,
-    pub midi_buf:  Vec<Vec<Vec<u8>>>,
-    pub midi_ins:  Vec<JackPort<MidiIn>>,
-    pub midi_outs: Vec<JackPort<MidiOut>>,
-    pub note_buf:  Vec<u8>,
-    pub perf:      PerfModel,
-    pub pool:      PoolModel,
-    pub scenes:    Vec<ArrangerScene>,
-    pub selected:  ArrangerSelection,
-    pub size:      Measure<TuiOut>,
-    pub splits:    [u16;2],
-    pub tracks:    Vec<ArrangerTrack>,
-}
-has_clock!(|self: Arranger|&self.clock);
-has_clips!(|self: Arranger|self.pool.clips);
-has_editor!(|self: Arranger|self.editor);
 #[derive(Debug)] pub struct ArrangerTrack {
     /// Name of track
     pub name:   Arc<str>,
@@ -217,3 +166,61 @@ impl ArrangerSelection {
         }
     }
 }
+
+#[derive(Default)] pub struct Sequencer {
+    pub jack:      Arc<RwLock<JackConnection>>,
+    pub compact:   bool,
+    pub editor:    MidiEditor,
+    pub midi_buf:  Vec<Vec<Vec<u8>>>,
+    pub note_buf:  Vec<u8>,
+    pub perf:      PerfModel,
+    pub player:    MidiPlayer,
+    pub pool:      PoolModel,
+    pub selectors: bool,
+    pub size:      Measure<TuiOut>,
+    pub status:    bool,
+    pub transport: bool,
+}
+has_size!(<TuiOut>|self:Sequencer|&self.size);
+has_clock!(|self:Sequencer|&self.player.clock);
+has_clips!(|self:Sequencer|self.pool.clips);
+has_editor!(|self:Sequencer|self.editor);
+has_player!(|self:Sequencer|self.player);
+
+#[derive(Default)] pub struct Groovebox {
+    pub jack:     Arc<RwLock<JackConnection>>,
+    pub compact:  bool,
+    pub editor:   MidiEditor,
+    pub midi_buf: Vec<Vec<Vec<u8>>>,
+    pub note_buf: Vec<u8>,
+    pub perf:     PerfModel,
+    pub player:   MidiPlayer,
+    pub pool:     PoolModel,
+    pub sampler:  Sampler,
+    pub size:     Measure<TuiOut>,
+    pub status:   bool,
+}
+has_clock!(|self: Groovebox|self.player.clock());
+
+#[derive(Default)] pub struct Arranger {
+    pub clock:     Clock,
+    pub color:     ItemPalette,
+    pub compact:   bool,
+    pub editing:   AtomicBool,
+    pub editor:    MidiEditor,
+    pub jack:      Arc<RwLock<JackConnection>>,
+    pub midi_buf:  Vec<Vec<Vec<u8>>>,
+    pub midi_ins:  Vec<JackPort<MidiIn>>,
+    pub midi_outs: Vec<JackPort<MidiOut>>,
+    pub note_buf:  Vec<u8>,
+    pub perf:      PerfModel,
+    pub pool:      PoolModel,
+    pub scenes:    Vec<ArrangerScene>,
+    pub selected:  ArrangerSelection,
+    pub size:      Measure<TuiOut>,
+    pub splits:    [u16;2],
+    pub tracks:    Vec<ArrangerTrack>,
+}
+has_clock!(|self: Arranger|&self.clock);
+has_clips!(|self: Arranger|self.pool.clips);
+has_editor!(|self: Arranger|self.editor);
