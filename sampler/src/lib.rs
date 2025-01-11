@@ -14,7 +14,6 @@ pub(crate) use ::tek_tui::{
 
 pub(crate) use std::sync::{Arc, RwLock, atomic::{AtomicUsize, Ordering::Relaxed}};
 pub(crate) use std::fs::File;
-pub(crate) use std::ops::Deref;
 pub(crate) use std::path::PathBuf;
 pub(crate) use std::error::Error;
 pub(crate) use std::ffi::OsString;

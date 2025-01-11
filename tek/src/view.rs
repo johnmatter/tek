@@ -354,7 +354,7 @@ impl EdnViewData<TuiOut> for &Sequencer {
     }
 }
 impl Sequencer {
-    const EDN: &'static str = include_str!("sequencer.edn");
+    const EDN: &'static str = include_str!("../edn/sequencer.edn");
     fn toolbar_view (&self) -> impl Content<TuiOut> + use<'_> {
         Fill::x(Fixed::y(2, Align::x(TransportView::new(true, &self.player.clock))))
     }
@@ -429,7 +429,7 @@ impl EdnViewData<TuiOut> for &Groovebox {
     }
 }
 impl Groovebox {
-    const EDN: &'static str = include_str!("groovebox.edn");
+    const EDN: &'static str = include_str!("../edn/groovebox.edn");
     fn toolbar (&self) -> impl Content<TuiOut> + use<'_> {
         Fill::x(Fixed::y(2, lay!(
             Fill::x(Align::w(Meter("L/", self.sampler.input_meter[0]))),
@@ -466,7 +466,6 @@ impl Groovebox {
         Fixed::x(sampler_w, Push::y(sampler_y, Fill::y(self.sampler.list(self.compact, &self.editor))))
     }
 }
-has_clock!(|self: Groovebox|self.player.clock());
 
 ///// Status bar for sequencer app
 //#[derive(Clone)]
@@ -600,7 +599,7 @@ impl EdnViewData<TuiOut> for &Arranger {
     }
 }
 impl Arranger {
-    const EDN: &'static str = include_str!("arranger.edn");
+    const EDN: &'static str = include_str!("../edn/arranger.edn");
     pub const LEFT_SEP: char = '▎';
     pub const TRACK_MIN_WIDTH: usize = 9;
 

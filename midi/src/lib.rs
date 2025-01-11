@@ -20,7 +20,7 @@ pub(crate) use ::tek_tui::{
     *,
     tek_input::*,
     tek_output::*, 
-    crossterm::event::KeyCode,
+    crossterm::event::*,
     ratatui::style::{Style, Stylize, Color}
 };
 

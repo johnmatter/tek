@@ -141,7 +141,7 @@ pub fn main () -> Usually<()> {
             let mut player = default_player(jack, Some(&clip))?;
             player.clock = default_bpm(player.clock);
             let sampler = default_sampler(jack)?;
-            jack.connect_ports(&player.midi_outs[0].port, &sampler.midi_in.port)?;
+            jack.connect_ports(&player.midi_outs[0].port, &sampler.midi_in.as_ref().unwrap().port)?;
             App::groovebox(
                 jack, (&clip).into(), (&clip).into(),
                 Some(player), &midi_froms, &midi_tos, 

@@ -15,11 +15,8 @@ pub mod view;    pub use self::view::*;
 pub mod control; pub use self::control::*;
 pub mod audio;   pub use self::audio::*;
 
-pub mod arranger;  pub use self::arranger::*;
-pub mod groovebox; pub use self::groovebox::*;
-pub mod mixer;     pub use self::mixer::*;
-pub mod pool;      pub use self::pool::*;
-pub mod sequencer; pub use self::sequencer::*;
+pub mod arranger; pub use self::arranger::*;
+pub mod mixer;    pub use self::mixer::*;
 
 pub use ::tek_time; pub use ::tek_time::*;
 pub use ::tek_jack; pub use ::tek_jack::{*, jack::{*, contrib::*}};
