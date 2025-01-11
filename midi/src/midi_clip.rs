@@ -1,13 +1,13 @@
 use crate::*;
 
 pub trait HasMidiClip {
-    fn clip (&self) -> &Arc<RwLock<MidiClip>>;
+    fn clip (&self) -> Option<Arc<RwLock<MidiClip>>>;
 }
 
 #[macro_export] macro_rules! has_clip {
     (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
         impl $(<$($L),*$($T $(: $U)?),*>)? HasMidiClip for $Struct $(<$($L),*$($T),*>)? {
-            fn clip (&$self) -> &Arc<RwLock<MidiClip>> { &$cb }
+            fn clip (&$self) -> Option<Arc<RwLock<MidiClip>>> { $cb }
         }
     }
 }

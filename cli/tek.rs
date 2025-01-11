@@ -170,15 +170,14 @@ pub fn main () -> Usually<()> {
         }))?)?,
         TekMode::Arranger { scenes, tracks, track_width, .. } =>
             engine.run(&jack.activate_with(|jack|Ok({
-                let clip  = default_clip();
                 let clock = default_clock(jack);
                 let mut app = Arranger {
                     jack:      jack.clone(),
                     midi_ins:  vec![JackPort::<MidiIn>::new(jack,  format!("M/{name}"), &midi_froms)?,],
                     midi_outs: vec![JackPort::<MidiOut>::new(jack, format!("{name}/M"), &midi_tos)?,  ],
                     clock,
-                    pool:      (&clip).into(),
-                    editor:    (&clip).into(),
+                    pool:      PoolModel::default(),//(&clip).into(),
+                    editor:    MidiEditor::default(),//(&clip).into(),
                     selected:  ArrangerSelection::Clip(0, 0),
                     scenes:    vec![],
                     tracks:    vec![],

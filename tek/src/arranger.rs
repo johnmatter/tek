@@ -310,7 +310,7 @@ impl Arranger {
 
     fn scene_row (&self, tracks_w: u16) -> impl Content<TuiOut> + '_ {
         let h = (self.size.h() as u16).saturating_sub(8).max(8);
-        let border = |x|Skinny(Style::default().fg(Color::Rgb(0,0,0)).bg(Color::Reset)).enclose2(x);
+        let border = |x|x;//Skinny(Style::default().fg(Color::Rgb(0,0,0)).bg(Color::Reset)).enclose2(x);
         Bsp::e(
             Tui::bg(Color::Reset, Fixed::xy(self.sidebar_w() as u16, h, self.scene_headers())),
             Tui::bg(Color::Reset, Fill::x(Align::c(Fixed::xy(tracks_w, h, border(self.scene_cells())))))
@@ -353,7 +353,11 @@ impl Arranger {
             let cells = Map::new(scenes, move|(_, scene, y1, y2), s| {
                 let h     = (y2 - y1) as u16;
                 let color = scene.color();
-                let name  = "⏹ ";
+                let name  = if let Some(c) = &scene.clips[t] {
+                    c.read().unwrap().name.to_string()
+                } else {
+                    "⏹ ".to_string()
+                };
                 let last  = last_color.read().unwrap().clone();
                 //let cell  = phat_sel_3(
                     //selected_track == Some(i) && selected_scene == Some(j),
@@ -680,8 +684,9 @@ keymap!(KEYS_ARRANGER = |state: Arranger, input: Event| ArrangerCommand {
     key(Char(' '))        => Cmd::Clock(if state.clock().is_stopped() { Play(None) } else { Pause(None) }),
     // Transport: Play from start or rewind to start
     shift(key(Char(' '))) => Cmd::Clock(if state.clock().is_stopped() { Play(Some(0)) } else { Pause(Some(0)) }),
-    key(Char('e'))        => Cmd::Editor(MidiEditCommand::Show(Some(state.pool.clip().clone()))),
+    key(Char('e'))        => Cmd::Editor(MidiEditCommand::Show(state.pool.clip().clone())),
     ctrl(key(Char('a')))  => Cmd::Scene(ArrangerSceneCommand::Add),
+    ctrl(key(Char('A')))  => return None,//Cmd::Scene(ArrangerSceneCommand::Add),
     ctrl(key(Char('t')))  => Cmd::Track(ArrangerTrackCommand::Add),
     // Tab: Toggle visibility of clip pool column
     key(Tab)              => Cmd::Phrases(PoolCommand::Show(!state.pool.visible)),
@@ -697,13 +702,14 @@ keymap!(KEYS_ARRANGER = |state: Arranger, input: Event| ArrangerCommand {
         Selected::Scene(s)   => scene_keymap(state, input, s),
         Selected::Track(t)   => track_keymap(state, input, t),
         Selected::Mix        => match input {
+
             kpat!(Delete)    => Some(Cmd::Clear),
             kpat!(Char('0')) => Some(Cmd::StopAll),
             kpat!(Char('c')) => Some(Cmd::Color(ItemPalette::random())),
 
-            kpat!(Up) => return None,
-            kpat!(Down) => Some( Cmd::Select(Selected::Scene(0))),
-            kpat!(Left) => return None,
+            kpat!(Up)    => return None,
+            kpat!(Down)  => Some( Cmd::Select(Selected::Scene(0))),
+            kpat!(Left)  => return None,
             kpat!(Right) => Some( Cmd::Select(Selected::Track(0))),
 
             _ => None
@@ -725,23 +731,30 @@ fn clip_keymap (state: &Arranger, input: &Event, t: usize, s: usize) -> Option<A
     let t_len = state.tracks.len();
     let s_len = state.scenes.len();
     Some(match input {
+
         kpat!(Char('g')) => Cmd::Phrases(PoolCommand::Select(0)),
         kpat!(Char('q')) => Cmd::Clip(Clip::Enqueue(t, s)),
         kpat!(Char('l')) => Cmd::Clip(Clip::SetLoop(t, s, false)),
+
+        kpat!(Enter)     => if state.scenes[s].clips[t].is_none() {
+            // FIXME: get this clip from the pool (autoregister via intmut)
+            let clip = Arc::new(RwLock::new(MidiClip::default()));
+            Cmd::Clip(Clip::Put(t, s, Some(clip)))
+        } else {
+            return None
+        },
         kpat!(Delete)    => Cmd::Clip(Clip::Put(t, s, None)),
-        kpat!(Char('p')) => Cmd::Clip(Clip::Put(t, s, Some(state.pool.clip().clone()))),
+        kpat!(Char('p')) => Cmd::Clip(Clip::Put(t, s, state.pool.clip().clone())),
         kpat!(Char(',')) => Cmd::Clip(Clip::Put(t, s, None)),
         kpat!(Char('.')) => Cmd::Clip(Clip::Put(t, s, None)),
         kpat!(Char('<')) => Cmd::Clip(Clip::Put(t, s, None)),
         kpat!(Char('>')) => Cmd::Clip(Clip::Put(t, s, None)),
-        kpat!(Up) =>
-            Cmd::Select(if s > 0 { Selected::Clip(t, s - 1) } else { Selected::Track(t) }),
-        kpat!(Down) =>
-            Cmd::Select(Selected::Clip(t, (s + 1).min(s_len.saturating_sub(1)))),
-        kpat!(Left) =>
-            Cmd::Select(if t > 0 { Selected::Clip(t - 1, s) } else { Selected::Scene(s) }),
-        kpat!(Right) =>
-            Cmd::Select(Selected::Clip((t + 1).min(t_len.saturating_sub(1)), s)),
+
+        kpat!(Up)    => Cmd::Select(if s > 0 { Selected::Clip(t, s - 1) } else { Selected::Track(t) }),
+        kpat!(Down)  => Cmd::Select(Selected::Clip(t, (s + 1).min(s_len.saturating_sub(1)))),
+        kpat!(Left)  => Cmd::Select(if t > 0 { Selected::Clip(t - 1, s) } else { Selected::Scene(s) }),
+        kpat!(Right) => Cmd::Select(Selected::Clip((t + 1).min(t_len.saturating_sub(1)), s)),
+
         _ => return None
     })
 }
@@ -753,6 +766,7 @@ fn scene_keymap (state: &Arranger, input: &Event, s: usize) -> Option<ArrangerCo
     let t_len = state.tracks.len();
     let s_len = state.scenes.len();
     Some(match input {
+
         kpat!(Char(',')) => Cmd::Scene(Scene::Swap(s, s - 1)),
         kpat!(Char('.')) => Cmd::Scene(Scene::Swap(s, s + 1)),
         kpat!(Char('<')) => Cmd::Scene(Scene::Swap(s, s - 1)),
@@ -761,14 +775,10 @@ fn scene_keymap (state: &Arranger, input: &Event, s: usize) -> Option<ArrangerCo
         kpat!(Delete)    => Cmd::Scene(Scene::Delete(s)),
         kpat!(Char('c')) => Cmd::Scene(Scene::SetColor(s, ItemPalette::random())),
 
-        kpat!(Up) =>
-            Cmd::Select(if s > 0 { Selected::Scene(s - 1) } else { Selected::Mix }),
-        kpat!(Down) =>
-            Cmd::Select(Selected::Scene((s + 1).min(s_len.saturating_sub(1)))),
-        kpat!(Left) =>
-            return None,
-        kpat!(Right) =>
-            Cmd::Select(Selected::Clip(0, s)),
+        kpat!(Up)    => Cmd::Select(if s > 0 { Selected::Scene(s - 1) } else { Selected::Mix }),
+        kpat!(Down)  => Cmd::Select(Selected::Scene((s + 1).min(s_len.saturating_sub(1)))),
+        kpat!(Left)  => return None,
+        kpat!(Right) => Cmd::Select(Selected::Clip(0, s)),
 
         _ => return None
     })
@@ -781,6 +791,7 @@ fn track_keymap (state: &Arranger, input: &Event, t: usize) -> Option<ArrangerCo
     let t_len = state.tracks.len();
     let s_len = state.scenes.len();
     Some(match input {
+
         kpat!(Char(',')) => Cmd::Track(Track::Swap(t, t - 1)),
         kpat!(Char('.')) => Cmd::Track(Track::Swap(t, t + 1)),
         kpat!(Char('<')) => Cmd::Track(Track::Swap(t, t - 1)),
@@ -788,14 +799,10 @@ fn track_keymap (state: &Arranger, input: &Event, t: usize) -> Option<ArrangerCo
         kpat!(Delete)    => Cmd::Track(Track::Delete(t)),
         kpat!(Char('c')) => Cmd::Track(Track::SetColor(t, ItemPalette::random())),
 
-        kpat!(Up) =>
-            return None,
-        kpat!(Down) => 
-            Cmd::Select(Selected::Clip(t, 0)),
-        kpat!(Left) => 
-            Cmd::Select(if t > 0 { Selected::Track(t - 1) } else { Selected::Mix }),
-        kpat!(Right) => 
-            Cmd::Select(Selected::Track((t + 1).min(t_len.saturating_sub(1)))),
+        kpat!(Up)    => return None,
+        kpat!(Down)  => Cmd::Select(Selected::Clip(t, 0)),
+        kpat!(Left)  => Cmd::Select(if t > 0 { Selected::Track(t - 1) } else { Selected::Mix }),
+        kpat!(Right) => Cmd::Select(Selected::Track((t + 1).min(t_len.saturating_sub(1)))),
 
         _ => return None
     })
@@ -825,19 +832,20 @@ command!(|self: ArrangerCommand, state: Arranger|match self {
             // autoselect: automatically load selected clip in editor
             PoolCommand::Select(_) => {
                 let undo = cmd.delegate(&mut state.pool, Self::Phrases)?;
-                state.editor.set_clip(Some(state.pool.clip()));
+                state.editor.set_clip(state.pool.clip().as_ref());
                 undo
             },
             // reload clip in editor to update color
             PoolCommand::Phrase(MidiPoolCommand::SetColor(index, _)) => {
                 let undo = cmd.delegate(&mut state.pool, Self::Phrases)?;
-                state.editor.set_clip(Some(state.pool.clip()));
+                state.editor.set_clip(state.pool.clip().as_ref());
                 undo
             },
             _ => cmd.delegate(&mut state.pool, Self::Phrases)?
         }
     },
 });
+
 command!(|self: ArrangerClipCommand, state: Arranger|match self {
     Self::Get(track, scene) => { todo!() },
     Self::Put(track, scene, clip) => {

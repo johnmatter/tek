@@ -125,21 +125,21 @@ keymap!(KEYS_SEQUENCER = |state: Sequencer, input: Event| SequencerCommand {
     // Tab: Toggle compact mode
     key(Tab) => Cmd::Compact(!state.compact),
     // q: Enqueue currently edited clip
-    key(Char('q')) => Cmd::Enqueue(Some(state.pool.clip().clone())),
+    key(Char('q')) => Cmd::Enqueue(state.pool.clip().clone()),
     // 0: Enqueue clip 0 (stop all)
     key(Char('0')) => Cmd::Enqueue(Some(state.clips()[0].clone())),
     // e: Toggle between editing currently playing or other clip
-    key(Char('e'))  => if let Some((_, Some(playing))) = state.player.play_clip() {
-        let editing  = state.editor.clip().as_ref().map(|p|p.read().unwrap().clone());
-        let selected = state.pool.clip().clone();
-        Cmd::Editor(Show(Some(if Some(selected.read().unwrap().clone()) != editing {
-            selected
-        } else {
-            playing.clone()
-        })))
-    } else {
-        return None
-    }
+    //key(Char('e'))  => if let Some((_, Some(playing))) = state.player.play_clip() {
+        //let editing  = state.editor.clip().as_ref().map(|p|p.read().unwrap().clone());
+        //let selected = state.pool.clip().clone();
+        //Cmd::Editor(Show(Some(if Some(selected.read().unwrap().clone()) != editing {
+            //selected
+        //} else {
+            //playing.clone()
+        //})))
+    //} else {
+        //return None
+    //}
 }, if let Some(command) = MidiEditCommand::input_to_command(&state.editor, input) {
     Cmd::Editor(command)
 } else if let Some(command) = PoolCommand::input_to_command(&state.pool, input) {
@@ -156,13 +156,13 @@ command!(|self: SequencerCommand, state: Sequencer|match self {
         // autoselect: automatically load selected clip in editor
         PoolCommand::Select(_) => {
             let undo = cmd.delegate(&mut state.pool, Self::Pool)?;
-            state.editor.set_clip(Some(state.pool.clip()));
+            state.editor.set_clip(state.pool.clip().as_ref());
             undo
         },
         // update color in all places simultaneously
         PoolCommand::Phrase(SetColor(index, _)) => {
             let undo = cmd.delegate(&mut state.pool, Self::Pool)?;
-            state.editor.set_clip(Some(state.pool.clip()));
+            state.editor.set_clip(state.pool.clip().as_ref());
             undo
         },
         _ => cmd.delegate(&mut state.pool, Self::Pool)?

@@ -1,5 +1,8 @@
-mod clip_length; pub use self::clip_length::*;
-mod clip_rename; pub use self::clip_rename::*;
+use crate::*;
+use super::*;
+use PhraseLengthFocus::*;
+use PhraseLengthCommand::*;
+use KeyCode::{Up, Down, Left, Right, Enter, Esc};
 
 use super::*;
 
@@ -7,7 +10,7 @@ use super::*;
 pub struct PoolModel {
     pub(crate) visible: bool,
     /// Collection of clips
-    pub(crate) clips: Vec<Arc<RwLock<MidiClip>>>,
+    pub(crate) clips: Arc<RwLock<Vec<Arc<RwLock<MidiClip>>>>>,
     /// Selected clip
     pub(crate) clip: AtomicUsize,
     /// Mode switch
@@ -17,15 +20,34 @@ pub struct PoolModel {
     /// Scroll offset
     scroll: usize,
 }
+impl Default for PoolModel {
+    fn default () -> Self {
+        Self {
+            visible: true,
+            clips:   Arc::from(RwLock::from(vec![])),
+            clip:    0.into(),
+            scroll:  0,
+            mode:    None,
+            size:    Measure::new(),
+        }
+    }
+}
+from!(|clip:&Arc<RwLock<MidiClip>>|PoolModel = {
+    let mut model = Self::default();
+    model.clips.write().unwrap().push(clip.clone());
+    model.clip.store(1, Relaxed);
+    model
+});
 
 pub struct PoolView<'a>(pub bool, pub &'a PoolModel);
 render!(TuiOut: (self: PoolView<'a>) => {
     let Self(compact, model) = self;
     let PoolModel { clips, mode, .. } = self.1;
-    let color  = self.1.clip().read().unwrap().color;
+    let color  = self.1.clip().map(|c|c.read().unwrap().color).unwrap_or_else(||TuiTheme::g(32).into());
     let on_bg  = |x|x;//Bsp::b(Repeat(" "), Tui::bg(color.darkest.rgb, x));
     let border = |x|x;//Outer(Style::default().fg(color.dark.rgb).bg(color.darkest.rgb)).enclose(x);
-    Tui::bg(Color::Green, Fixed::y(clips.len() as u16, on_bg(border(Map::new(||model.clips().iter(), move|clip, i|{
+    let iter   = | |model.clips().clone().into_iter();
+    Tui::bg(Color::Reset, Fixed::y(clips.read().unwrap().len() as u16, on_bg(border(Map::new(iter, move|clip, i|{
         let item_height = 1;
         let item_offset = i as u16 * item_height;
         let selected    = i == model.clip_index();
@@ -183,26 +205,8 @@ fn to_clips_command (state: &PoolModel, input: &Event) -> Option<PoolCommand> {
         _ => return None
     })
 }
-impl Default for PoolModel {
-    fn default () -> Self {
-        Self {
-            visible: true,
-            clips: vec![RwLock::new(MidiClip::default()).into()],
-            clip:  0.into(),
-            scroll:  0,
-            mode:    None,
-            size:    Measure::new(),
-        }
-    }
-}
-from!(|clip:&Arc<RwLock<MidiClip>>|PoolModel = {
-    let mut model = Self::default();
-    model.clips.push(clip.clone());
-    model.clip.store(1, Relaxed);
-    model
-});
 has_clips!(|self: PoolModel|self.clips);
-has_clip!(|self: PoolModel|self.clips[self.clip_index()]);
+has_clip!(|self: PoolModel|self.clips().get(self.clip_index()).map(|c|c.clone()));
 impl PoolModel {
     pub(crate) fn clip_index (&self) -> usize {
         self.clip.load(Relaxed)
@@ -288,3 +292,204 @@ input_to_command!(FileBrowserCommand: |state: PoolModel, input: Event|{
         unreachable!()
     }
 });
+
+/// Displays and edits clip length.
+#[derive(Clone)]
+pub struct PhraseLength {
+    /// Pulses per beat (quaver)
+    pub ppq:    usize,
+    /// Beats per bar
+    pub bpb:    usize,
+    /// Length of clip in pulses
+    pub pulses: usize,
+    /// Selected subdivision
+    pub focus:  Option<PhraseLengthFocus>,
+}
+
+impl PhraseLength {
+    pub fn new (pulses: usize, focus: Option<PhraseLengthFocus>) -> Self {
+        Self { ppq: PPQ, bpb: 4, pulses, focus }
+    }
+    pub fn bars  (&self) -> usize {
+        self.pulses / (self.bpb * self.ppq)
+    }
+    pub fn beats (&self) -> usize {
+        (self.pulses % (self.bpb * self.ppq)) / self.ppq
+    }
+    pub fn ticks (&self) -> usize {
+        self.pulses % self.ppq
+    }
+    pub fn bars_string  (&self) -> Arc<str> {
+        format!("{}", self.bars()).into()
+    }
+    pub fn beats_string (&self) -> Arc<str> {
+        format!("{}", self.beats()).into()
+    }
+    pub fn ticks_string (&self) -> Arc<str> {
+        format!("{:>02}", self.ticks()).into()
+    }
+}
+
+/// Focused field of `PhraseLength`
+#[derive(Copy, Clone, Debug)]
+pub enum PhraseLengthFocus {
+    /// Editing the number of bars
+    Bar,
+    /// Editing the number of beats
+    Beat,
+    /// Editing the number of ticks
+    Tick,
+}
+
+impl PhraseLengthFocus {
+    pub fn next (&mut self) {
+        *self = match self {
+            Self::Bar  => Self::Beat,
+            Self::Beat => Self::Tick,
+            Self::Tick => Self::Bar,
+        }
+    }
+    pub fn prev (&mut self) {
+        *self = match self {
+            Self::Bar  => Self::Tick,
+            Self::Beat => Self::Bar,
+            Self::Tick => Self::Beat,
+        }
+    }
+}
+
+render!(TuiOut: (self: PhraseLength) => {
+    let bars  = ||self.bars_string();
+    let beats = ||self.beats_string();
+    let ticks = ||self.ticks_string();
+    match self.focus {
+        None =>
+            row!(" ", bars(), ".", beats(), ".", ticks()),
+        Some(PhraseLengthFocus::Bar) =>
+            row!("[", bars(), "]", beats(), ".", ticks()),
+        Some(PhraseLengthFocus::Beat) =>
+            row!(" ", bars(), "[", beats(), "]", ticks()),
+        Some(PhraseLengthFocus::Tick) =>
+            row!(" ", bars(), ".", beats(), "[", ticks()),
+    }
+});
+
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub enum PhraseLengthCommand {
+    Begin,
+    Cancel,
+    Set(usize),
+    Next,
+    Prev,
+    Inc,
+    Dec,
+}
+
+command!(|self:PhraseLengthCommand,state:PoolModel|{
+    match state.clips_mode_mut().clone() {
+        Some(PoolMode::Length(clip, ref mut length, ref mut focus)) => match self {
+            Cancel => { *state.clips_mode_mut() = None; },
+            Prev => { focus.prev() },
+            Next => { focus.next() },
+            Inc => match focus {
+                Bar  => { *length += 4 * PPQ },
+                Beat => { *length += PPQ },
+                Tick => { *length += 1 },
+            },
+            Dec => match focus {
+                Bar  => { *length = length.saturating_sub(4 * PPQ) },
+                Beat => { *length = length.saturating_sub(PPQ) },
+                Tick => { *length = length.saturating_sub(1) },
+            },
+            Set(length) => {
+                let mut old_length = None;
+                {
+                    let mut clip = state.clips()[clip].clone();//.write().unwrap();
+                    old_length = Some(clip.read().unwrap().length);
+                    clip.write().unwrap().length = length;
+                }
+                *state.clips_mode_mut() = None;
+                return Ok(old_length.map(Self::Set))
+            },
+            _ => unreachable!()
+        },
+        _ => unreachable!()
+    };
+    None
+});
+
+input_to_command!(PhraseLengthCommand: |state: PoolModel, input: Event|{
+    if let Some(PoolMode::Length(_, length, _)) = state.clips_mode() {
+        match input {
+            kpat!(Up)    => Self::Inc,
+            kpat!(Down)  => Self::Dec,
+            kpat!(Right) => Self::Next,
+            kpat!(Left)  => Self::Prev,
+            kpat!(Enter) => Self::Set(*length),
+            kpat!(Esc)   => Self::Cancel,
+            _ => return None
+        }
+    } else {
+        unreachable!()
+    }
+});
+use crate::*;
+use super::*;
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum PhraseRenameCommand {
+    Begin,
+    Cancel,
+    Confirm,
+    Set(Arc<str>),
+}
+
+impl Command<PoolModel> for PhraseRenameCommand {
+    fn execute (self, state: &mut PoolModel) -> Perhaps<Self> {
+        use PhraseRenameCommand::*;
+        match state.clips_mode_mut().clone() {
+            Some(PoolMode::Rename(clip, ref mut old_name)) => match self {
+                Set(s) => {
+                    state.clips()[clip].write().unwrap().name = s;
+                    return Ok(Some(Self::Set(old_name.clone().into())))
+                },
+                Confirm => {
+                    let old_name = old_name.clone();
+                    *state.clips_mode_mut() = None;
+                    return Ok(Some(Self::Set(old_name)))
+                },
+                Cancel => {
+                    state.clips()[clip].write().unwrap().name = old_name.clone().into();
+                },
+                _ => unreachable!()
+            },
+            _ => unreachable!()
+        };
+        Ok(None)
+    }
+}
+
+impl InputToCommand<Event, PoolModel> for PhraseRenameCommand {
+    fn input_to_command (state: &PoolModel, input: &Event) -> Option<Self> {
+        use KeyCode::{Char, Backspace, Enter, Esc};
+        if let Some(PoolMode::Rename(_, ref old_name)) = state.clips_mode() {
+            Some(match input {
+                kpat!(Char(c)) => {
+                    let mut new_name = old_name.clone().to_string();
+                    new_name.push(*c);
+                    Self::Set(new_name.into())
+                },
+                kpat!(Backspace) => {
+                    let mut new_name = old_name.clone().to_string();
+                    new_name.pop();
+                    Self::Set(new_name.into())
+                },
+                kpat!(Enter) => Self::Confirm,
+                kpat!(Esc) => Self::Cancel,
+                _ => return None
+            })
+        } else {
+            unreachable!()
+        }
+    }
+}

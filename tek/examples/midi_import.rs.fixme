@@ -2,7 +2,7 @@ use tek::*;
 
 struct ExamplePhrases(Vec<Arc<RwLock<Phrase>>>);
 
-impl HasPhrases for ExamplePhrases {
+impl HasClips for ExamplePhrases {
     fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>> {
         &self.0
     }
