@@ -153,12 +153,51 @@ impl TrackCommand {
 }
 command!(|self: AppCommand, state: App|match self {
     Self::Clear          => { todo!() },
-    Self::Clock(cmd)     => cmd.delegate(state, Self::Clock)?,
-    Self::History(delta) => { todo!("undo/redo") },
-    Self::Select(s)      => { state.selected = s; None },
-    Self::Scene(cmd)     => cmd.delegate(state, Self::Scene)?,
-    Self::Track(cmd)     => cmd.delegate(state, Self::Track)?,
     Self::Zoom(_)        => { todo!(); },
+    Self::History(delta) => { todo!("undo/redo") },
+
+    Self::Select(s)  => { state.selected = s; None },
+    Self::Clock(cmd) => cmd.delegate(state, Self::Clock)?,
+    Self::Scene(cmd) => match cmd {
+        SceneCommand::Add        => { state.scene_add(None, None)?; None }
+        SceneCommand::Del(index) => { state.scene_del(index);       None },
+        SceneCommand::SetColor(index, color) => {
+            let old = state.scenes[index].color;
+            state.scenes[index].color = color;
+            Some(SceneCommand::SetColor(index, old))
+        },
+        SceneCommand::Enqueue(scene) => {
+            for track in 0..state.tracks.len() {
+                state.tracks[track].player.enqueue_next(state.scenes[scene].clips[track].as_ref());
+            }
+            None
+        },
+        _ => None
+    }.map(Self::Scene),
+    Self::Track(cmd) => match cmd {
+        TrackCommand::Add         => { state.track_add(None, None)?; None },
+        TrackCommand::Del(index)  => { state.track_del(index);       None },
+        TrackCommand::Stop(track) => { state.tracks[track].player.enqueue_next(None); None },
+        TrackCommand::SetColor(index, color) => {
+            let old = state.tracks[index].color;
+            state.tracks[index].color = color;
+            Some(TrackCommand::SetColor(index, old))
+        },
+        _ => None
+    }.map(Self::Track),
+    Self::Clip(cmd) => match cmd {
+        ClipCommand::Get(track, scene) => { todo!() },
+        ClipCommand::Put(track, scene, clip) => {
+            let old = state.scenes[scene].clips[track].clone();
+            state.scenes[scene].clips[track] = clip;
+            Some(ClipCommand::Put(track, scene, old))
+        },
+        ClipCommand::Enqueue(track, scene) => {
+            state.tracks[track].player.enqueue_next(state.scenes[scene].clips[track].as_ref());
+            None
+        },
+        _ => None
+    }.map(Self::Clip),
 
     Self::Editor(cmd)    =>
         state.editor.as_mut().map(|editor|cmd.delegate(editor, Self::Editor)).transpose()?.flatten(),
@@ -176,20 +215,20 @@ command!(|self: AppCommand, state: App|match self {
         Some(Self::Color(old))
     },
 
-    Self::Pool(cmd) => match cmd {
-        // autoselect: automatically load selected clip in editor
-        PoolCommand::Select(_) => {
-            let undo = cmd.delegate(&mut state.pool, Self::Pool)?;
-            state.editor.set_clip(state.pool.clip().as_ref());
-            undo
-        },
-        // update color in all places simultaneously
-        PoolCommand::Clip(PoolCmd::SetColor(index, _)) => {
-            let undo = cmd.delegate(&mut state.pool, Self::Pool)?;
-            state.editor.set_clip(state.pool.clip().as_ref());
-            undo
-        },
-        _ => cmd.delegate(&mut state.pool, Self::Pool)?
+    Self::Pool(cmd) => if let Some(pool) = state.pool.as_mut() {
+        let undo = cmd.clone().delegate(pool, Self::Pool)?;
+        if let Some(editor) = state.editor.as_mut() {
+            match cmd {
+                // autoselect: automatically load selected clip in editor
+                // autocolor:  update color in all places simultaneously
+                PoolCommand::Select(_) | PoolCommand::Clip(PoolCmd::SetColor(_, _)) =>
+                    editor.set_clip(pool.clip().as_ref()),
+                _ => {}
+            }
+        };
+        undo
+    } else {
+        None
     },
 
     Self::Compact(compact) => if state.compact != compact {

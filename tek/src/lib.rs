@@ -1,9 +1,10 @@
 #![allow(unused)]
 #![allow(clippy::unit_arg)]
 #![feature(adt_const_params)]
-#![feature(type_alias_impl_trait)]
-#![feature(impl_trait_in_assoc_type)]
 #![feature(associated_type_defaults)]
+#![feature(if_let_guard)]
+#![feature(impl_trait_in_assoc_type)]
+#![feature(type_alias_impl_trait)]
 
 /// Standard result type.
 pub type Usually<T> = std::result::Result<T, Box<dyn Error>>;

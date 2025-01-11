@@ -112,7 +112,7 @@ pub fn main () -> Usually<()> {
         //}
     //};
     Ok(match cli.mode {
-        TekMode::Clock => engine.run(&jack.activate_with(|jack|Ok(TransportTui {
+        TekMode::Clock => engine.run(&jack.activate_with(|jack|Ok(ClockTui {
             jack: jack.clone(), clock: default_clock(jack),
         }))?)?,
         TekMode::Sampler => engine.run(&jack.activate_with(|jack|Ok(

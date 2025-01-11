@@ -1,6 +1,5 @@
 use crate::*;
 render!(TuiOut: (self: App) => self.size.of(EdnView::from_source(self, self.edn.as_ref())));
-audio!(|self: App, _client, _scope|Control::Continue);
 impl EdnViewData<TuiOut> for &App {
     fn get_content <'a> (&'a self, item: EdnItem<&'a str>) -> RenderBox<'a, TuiOut> {
         use EdnItem::*;
@@ -38,7 +37,7 @@ impl EdnViewData<TuiOut> for &App {
 impl App {
     fn compact (&self) -> bool { false }
     fn toolbar (&self) -> impl Content<TuiOut> + use<'_> {
-        Fill::x(Fixed::y(2, Align::x(TransportView::new(true, &self.clock))))
+        Fill::x(Fixed::y(2, Align::x(ClockView::new(true, &self.clock))))
     }
     fn status (&self, note_pt: usize) -> impl Content<TuiOut> + use<'_> {
         self.editor.as_ref()
@@ -356,7 +355,7 @@ impl EdnViewData<TuiOut> for &Sequencer {
 impl Sequencer {
     const EDN: &'static str = include_str!("../edn/sequencer.edn");
     fn toolbar_view (&self) -> impl Content<TuiOut> + use<'_> {
-        Fill::x(Fixed::y(2, Align::x(TransportView::new(true, &self.player.clock))))
+        Fill::x(Fixed::y(2, Align::x(ClockView::new(true, &self.player.clock))))
     }
     fn status_view (&self) -> impl Content<TuiOut> + use<'_> {
         Bsp::e(
@@ -434,7 +433,7 @@ impl Groovebox {
         Fill::x(Fixed::y(2, lay!(
             Fill::x(Align::w(Meter("L/", self.sampler.input_meter[0]))),
             Fill::x(Align::e(Meter("R/", self.sampler.input_meter[1]))),
-            Align::x(TransportView::new(true, &self.player.clock)),
+            Align::x(ClockView::new(true, &self.player.clock)),
         )))
     }
     fn status (&self) -> impl Content<TuiOut> + use<'_> {
@@ -604,7 +603,7 @@ impl Arranger {
     pub const TRACK_MIN_WIDTH: usize = 9;
 
     fn toolbar (&self) -> impl Content<TuiOut> + use<'_> {
-        Fill::x(Fixed::y(2, Align::x(TransportView::new(true, &self.clock))))
+        Fill::x(Fixed::y(2, Align::x(ClockView::new(true, &self.clock))))
     }
     fn pool (&self) -> impl Content<TuiOut> + use<'_> {
         Align::e(Fixed::x(self.sidebar_w(), PoolView(self.compact, &self.pool)))
