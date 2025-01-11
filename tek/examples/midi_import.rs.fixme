@@ -1,18 +1,18 @@
 use tek::*;
 
-struct ExamplePhrases(Vec<Arc<RwLock<Phrase>>>);
+struct ExampleClips(Vec<Arc<RwLock<Clip>>>);
 
-impl HasClips for ExamplePhrases {
-    fn phrases (&self) -> &Vec<Arc<RwLock<Phrase>>> {
+impl HasClips for ExampleClips {
+    fn phrases (&self) -> &Vec<Arc<RwLock<Clip>>> {
         &self.0
     }
-    fn phrases_mut (&mut self) -> &mut Vec<Arc<RwLock<Phrase>>> {
+    fn phrases_mut (&mut self) -> &mut Vec<Arc<RwLock<Clip>>> {
         &mut self.0
     }
 }
 
 fn main () -> Usually<()> {
-    let mut phrases = ExamplePhrases(vec![]);
+    let mut phrases = ExampleClips(vec![]);
     MidiPoolCommand::Import(0, String::from("./example.mid")).execute(&mut phrases)?;
     Ok(())
 }

@@ -1,7 +1,7 @@
 use crate::*;
 use super::*;
-use PhraseLengthFocus::*;
-use PhraseLengthCommand::*;
+use ClipLengthFocus::*;
+use ClipLengthCommand::*;
 use KeyCode::{Up, Down, Left, Right, Enter, Esc};
 
 use super::*;
@@ -71,7 +71,7 @@ pub enum PoolMode {
     /// Renaming a pattern
     Rename(usize, Arc<str>),
     /// Editing the length of a pattern
-    Length(usize, usize, PhraseLengthFocus),
+    Length(usize, usize, ClipLengthFocus),
     /// Load clip from disk
     Import(usize, FileBrowser),
     /// Save clip to disk
@@ -82,13 +82,13 @@ pub enum PoolMode {
 pub enum PoolCommand {
     Show(bool),
     /// Update the contents of the clip pool
-    Phrase(MidiPoolCommand),
+    Clip(MidiPoolCommand),
     /// Select a clip from the clip pool
     Select(usize),
     /// Rename a clip
-    Rename(PhraseRenameCommand),
+    Rename(ClipRenameCommand),
     /// Change the length of a clip
-    Length(PhraseLengthCommand),
+    Length(ClipLengthCommand),
     /// Import from file
     Import(FileBrowserCommand),
     /// Export to file
@@ -103,17 +103,17 @@ command!(|self:PoolCommand, state: PoolModel|{
             Some(Self::Show(!visible))
         }
         Rename(command) => match command {
-            PhraseRenameCommand::Begin => {
+            ClipRenameCommand::Begin => {
                 let length = state.clips()[state.clip_index()].read().unwrap().length;
                 *state.clips_mode_mut() = Some(
-                    PoolMode::Length(state.clip_index(), length, PhraseLengthFocus::Bar)
+                    PoolMode::Length(state.clip_index(), length, ClipLengthFocus::Bar)
                 );
                 None
             },
             _ => command.execute(state)?.map(Rename)
         },
         Length(command) => match command {
-            PhraseLengthCommand::Begin => {
+            ClipLengthCommand::Begin => {
                 let name = state.clips()[state.clip_index()].read().unwrap().name.clone();
                 *state.clips_mode_mut() = Some(
                     PoolMode::Rename(state.clip_index(), name)
@@ -144,13 +144,13 @@ command!(|self:PoolCommand, state: PoolModel|{
             state.set_clip_index(clip);
             None
         },
-        Phrase(command) => command.execute(state)?.map(Phrase),
+        Clip(command) => command.execute(state)?.map(Clip),
     }
 });
 
 input_to_command!(PoolCommand: |state: PoolModel, input: Event|match state.clips_mode() {
-    Some(PoolMode::Rename(..)) => Self::Rename(PhraseRenameCommand::input_to_command(state, input)?),
-    Some(PoolMode::Length(..)) => Self::Length(PhraseLengthCommand::input_to_command(state, input)?),
+    Some(PoolMode::Rename(..)) => Self::Rename(ClipRenameCommand::input_to_command(state, input)?),
+    Some(PoolMode::Length(..)) => Self::Length(ClipLengthCommand::input_to_command(state, input)?),
     Some(PoolMode::Import(..)) => Self::Import(FileBrowserCommand::input_to_command(state, input)?),
     Some(PoolMode::Export(..)) => Self::Export(FileBrowserCommand::input_to_command(state, input)?),
     _ => to_clips_command(state, input)?
@@ -162,11 +162,11 @@ fn to_clips_command (state: &PoolModel, input: &Event) -> Option<PoolCommand> {
     let index = state.clip_index();
     let count = state.clips().len();
     Some(match input {
-        kpat!(Char('n')) => Cmd::Rename(PhraseRenameCommand::Begin),
-        kpat!(Char('t')) => Cmd::Length(PhraseLengthCommand::Begin),
+        kpat!(Char('n')) => Cmd::Rename(ClipRenameCommand::Begin),
+        kpat!(Char('t')) => Cmd::Length(ClipLengthCommand::Begin),
         kpat!(Char('m')) => Cmd::Import(FileBrowserCommand::Begin),
         kpat!(Char('x')) => Cmd::Export(FileBrowserCommand::Begin),
-        kpat!(Char('c')) => Cmd::Phrase(MidiPoolCommand::SetColor(index, ItemColor::random())),
+        kpat!(Char('c')) => Cmd::Clip(MidiPoolCommand::SetColor(index, ItemColor::random())),
         kpat!(Char('[')) | kpat!(Up) => Cmd::Select(
             index.overflowing_sub(1).0.min(state.clips().len() - 1)
         ),
@@ -175,32 +175,32 @@ fn to_clips_command (state: &PoolModel, input: &Event) -> Option<PoolCommand> {
         ),
         kpat!(Char('<')) => if index > 1 {
             state.set_clip_index(state.clip_index().saturating_sub(1));
-            Cmd::Phrase(MidiPoolCommand::Swap(index - 1, index))
+            Cmd::Clip(MidiPoolCommand::Swap(index - 1, index))
         } else {
             return None
         },
         kpat!(Char('>')) => if index < count.saturating_sub(1) {
             state.set_clip_index(state.clip_index() + 1);
-            Cmd::Phrase(MidiPoolCommand::Swap(index + 1, index))
+            Cmd::Clip(MidiPoolCommand::Swap(index + 1, index))
         } else {
             return None
         },
         kpat!(Delete) => if index > 0 {
             state.set_clip_index(index.min(count.saturating_sub(1)));
-            Cmd::Phrase(MidiPoolCommand::Delete(index))
+            Cmd::Clip(MidiPoolCommand::Delete(index))
         } else {
             return None
         },
-        kpat!(Char('a')) | kpat!(Shift-Char('A')) => Cmd::Phrase(MidiPoolCommand::Add(count, MidiClip::new(
+        kpat!(Char('a')) | kpat!(Shift-Char('A')) => Cmd::Clip(MidiPoolCommand::Add(count, MidiClip::new(
             "Clip", true, 4 * PPQ, None, Some(ItemPalette::random())
         ))),
-        kpat!(Char('i')) => Cmd::Phrase(MidiPoolCommand::Add(index + 1, MidiClip::new(
+        kpat!(Char('i')) => Cmd::Clip(MidiPoolCommand::Add(index + 1, MidiClip::new(
             "Clip", true, 4 * PPQ, None, Some(ItemPalette::random())
         ))),
         kpat!(Char('d')) | kpat!(Shift-Char('D')) => {
             let mut clip = state.clips()[index].read().unwrap().duplicate();
             clip.color = ItemPalette::random_near(clip.color, 0.25);
-            Cmd::Phrase(MidiPoolCommand::Add(index + 1, clip))
+            Cmd::Clip(MidiPoolCommand::Add(index + 1, clip))
         },
         _ => return None
     })
@@ -295,7 +295,7 @@ input_to_command!(FileBrowserCommand: |state: PoolModel, input: Event|{
 
 /// Displays and edits clip length.
 #[derive(Clone)]
-pub struct PhraseLength {
+pub struct ClipLength {
     /// Pulses per beat (quaver)
     pub ppq:    usize,
     /// Beats per bar
@@ -303,11 +303,11 @@ pub struct PhraseLength {
     /// Length of clip in pulses
     pub pulses: usize,
     /// Selected subdivision
-    pub focus:  Option<PhraseLengthFocus>,
+    pub focus:  Option<ClipLengthFocus>,
 }
 
-impl PhraseLength {
-    pub fn new (pulses: usize, focus: Option<PhraseLengthFocus>) -> Self {
+impl ClipLength {
+    pub fn new (pulses: usize, focus: Option<ClipLengthFocus>) -> Self {
         Self { ppq: PPQ, bpb: 4, pulses, focus }
     }
     pub fn bars  (&self) -> usize {
@@ -330,9 +330,9 @@ impl PhraseLength {
     }
 }
 
-/// Focused field of `PhraseLength`
+/// Focused field of `ClipLength`
 #[derive(Copy, Clone, Debug)]
-pub enum PhraseLengthFocus {
+pub enum ClipLengthFocus {
     /// Editing the number of bars
     Bar,
     /// Editing the number of beats
@@ -341,7 +341,7 @@ pub enum PhraseLengthFocus {
     Tick,
 }
 
-impl PhraseLengthFocus {
+impl ClipLengthFocus {
     pub fn next (&mut self) {
         *self = match self {
             Self::Bar  => Self::Beat,
@@ -358,24 +358,24 @@ impl PhraseLengthFocus {
     }
 }
 
-render!(TuiOut: (self: PhraseLength) => {
+render!(TuiOut: (self: ClipLength) => {
     let bars  = ||self.bars_string();
     let beats = ||self.beats_string();
     let ticks = ||self.ticks_string();
     match self.focus {
         None =>
             row!(" ", bars(), ".", beats(), ".", ticks()),
-        Some(PhraseLengthFocus::Bar) =>
+        Some(ClipLengthFocus::Bar) =>
             row!("[", bars(), "]", beats(), ".", ticks()),
-        Some(PhraseLengthFocus::Beat) =>
+        Some(ClipLengthFocus::Beat) =>
             row!(" ", bars(), "[", beats(), "]", ticks()),
-        Some(PhraseLengthFocus::Tick) =>
+        Some(ClipLengthFocus::Tick) =>
             row!(" ", bars(), ".", beats(), "[", ticks()),
     }
 });
 
 #[derive(Copy, Clone, Debug, PartialEq)]
-pub enum PhraseLengthCommand {
+pub enum ClipLengthCommand {
     Begin,
     Cancel,
     Set(usize),
@@ -385,7 +385,7 @@ pub enum PhraseLengthCommand {
     Dec,
 }
 
-command!(|self:PhraseLengthCommand,state:PoolModel|{
+command!(|self:ClipLengthCommand,state:PoolModel|{
     match state.clips_mode_mut().clone() {
         Some(PoolMode::Length(clip, ref mut length, ref mut focus)) => match self {
             Cancel => { *state.clips_mode_mut() = None; },
@@ -418,7 +418,7 @@ command!(|self:PhraseLengthCommand,state:PoolModel|{
     None
 });
 
-input_to_command!(PhraseLengthCommand: |state: PoolModel, input: Event|{
+input_to_command!(ClipLengthCommand: |state: PoolModel, input: Event|{
     if let Some(PoolMode::Length(_, length, _)) = state.clips_mode() {
         match input {
             kpat!(Up)    => Self::Inc,
@@ -437,16 +437,16 @@ use crate::*;
 use super::*;
 
 #[derive(Clone, Debug, PartialEq)]
-pub enum PhraseRenameCommand {
+pub enum ClipRenameCommand {
     Begin,
     Cancel,
     Confirm,
     Set(Arc<str>),
 }
 
-impl Command<PoolModel> for PhraseRenameCommand {
+impl Command<PoolModel> for ClipRenameCommand {
     fn execute (self, state: &mut PoolModel) -> Perhaps<Self> {
-        use PhraseRenameCommand::*;
+        use ClipRenameCommand::*;
         match state.clips_mode_mut().clone() {
             Some(PoolMode::Rename(clip, ref mut old_name)) => match self {
                 Set(s) => {
@@ -469,7 +469,7 @@ impl Command<PoolModel> for PhraseRenameCommand {
     }
 }
 
-impl InputToCommand<Event, PoolModel> for PhraseRenameCommand {
+impl InputToCommand<Event, PoolModel> for ClipRenameCommand {
     fn input_to_command (state: &PoolModel, input: &Event) -> Option<Self> {
         use KeyCode::{Char, Backspace, Enter, Esc};
         if let Some(PoolMode::Rename(_, ref old_name)) = state.clips_mode() {

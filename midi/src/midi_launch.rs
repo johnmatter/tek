@@ -1,6 +1,6 @@
 use crate::*;
 
-pub trait HasPlayPhrase: HasClock {
+pub trait HasPlayClip: HasClock {
     fn reset (&self) -> bool;
     fn reset_mut (&mut self) -> &mut bool;
     fn play_clip (&self) -> &Option<(Moment, Option<Arc<RwLock<MidiClip>>>)>;

@@ -87,3 +87,49 @@ impl App {
         }
     }
 }
+pub struct Sequencer {
+    pub jack:      Arc<RwLock<JackConnection>>,
+    pub compact:   bool,
+    pub editor:    MidiEditor,
+    pub midi_buf:  Vec<Vec<Vec<u8>>>,
+    pub note_buf:  Vec<u8>,
+    pub perf:      PerfModel,
+    pub player:    MidiPlayer,
+    pub pool:      PoolModel,
+    pub selectors: bool,
+    pub size:      Measure<TuiOut>,
+    pub status:    bool,
+    pub transport: bool,
+}
+pub struct Groovebox {
+    pub jack:     Arc<RwLock<JackConnection>>,
+    pub compact:  bool,
+    pub editor:   MidiEditor,
+    pub midi_buf: Vec<Vec<Vec<u8>>>,
+    pub note_buf: Vec<u8>,
+    pub perf:     PerfModel,
+    pub player:   MidiPlayer,
+    pub pool:     PoolModel,
+    pub sampler:  Sampler,
+    pub size:     Measure<TuiOut>,
+    pub status:   bool,
+}
+pub struct Arranger {
+    pub clock:     Clock,
+    pub color:     ItemPalette,
+    pub compact:   bool,
+    pub editing:   AtomicBool,
+    pub editor:    MidiEditor,
+    pub jack:      Arc<RwLock<JackConnection>>,
+    pub midi_buf:  Vec<Vec<Vec<u8>>>,
+    pub midi_ins:  Vec<JackPort<MidiIn>>,
+    pub midi_outs: Vec<JackPort<MidiOut>>,
+    pub note_buf:  Vec<u8>,
+    pub perf:      PerfModel,
+    pub pool:      PoolModel,
+    pub scenes:    Vec<ArrangerScene>,
+    pub selected:  ArrangerSelection,
+    pub size:      Measure<TuiOut>,
+    pub splits:    [u16;2],
+    pub tracks:    Vec<ArrangerTrack>,
+}

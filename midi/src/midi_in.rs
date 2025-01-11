@@ -9,7 +9,7 @@ pub trait HasMidiIns {
     }
 }
 
-pub trait MidiRecordApi: HasClock + HasPlayPhrase + HasMidiIns {
+pub trait MidiRecordApi: HasClock + HasPlayClip + HasMidiIns {
     fn notes_in  (&self) -> &Arc<RwLock<[bool;128]>>;
 
     fn recording (&self) -> bool;

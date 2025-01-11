@@ -4,6 +4,7 @@ use KeyCode::{Tab, Char};
 use SequencerCommand as SeqCmd;
 use GrooveboxCommand as GrvCmd;
 use ArrangerCommand  as ArrCmd;
+use SamplerCommand  as SmplCmd;
 use MidiEditCommand as EditCmd;
 use MidiPoolCommand as PoolCmd;
 
@@ -88,10 +89,11 @@ handle!(TuiIn: |self: Arranger,  input|ArrangerCommand::execute_with_state(self,
 }
 
 command!(|self: SequencerCommand, state: Sequencer|match self {
-    Self::Enqueue(clip) => {
-        state.player.enqueue_next(clip.as_ref());
-        None
-    },
+    Self::Clock(cmd)     => cmd.delegate(state, Self::Clock)?,
+    Self::Editor(cmd)    => cmd.delegate(&mut state.editor,  Self::Editor)?,
+    Self::Enqueue(clip)  => { state.player.enqueue_next(clip.as_ref()); None },
+    Self::History(delta) => { todo!("undo/redo") },
+
     Self::Pool(cmd) => match cmd {
         // autoselect: automatically load selected clip in editor
         PoolCommand::Select(_) => {
@@ -100,17 +102,12 @@ command!(|self: SequencerCommand, state: Sequencer|match self {
             undo
         },
         // update color in all places simultaneously
-        PoolCommand::Phrase(PoolCmd::SetColor(index, _)) => {
+        PoolCommand::Clip(PoolCmd::SetColor(index, _)) => {
             let undo = cmd.delegate(&mut state.pool, Self::Pool)?;
             state.editor.set_clip(state.pool.clip().as_ref());
             undo
         },
         _ => cmd.delegate(&mut state.pool, Self::Pool)?
-    },
-    Self::Editor(cmd) => cmd.delegate(&mut state.editor,  Self::Editor)?,
-    Self::Clock(cmd)  => cmd.delegate(state, Self::Clock)?,
-    Self::History(delta) => {
-        todo!("undo/redo")
     },
     Self::Compact(compact) => if state.compact != compact {
         state.compact = compact;
@@ -120,10 +117,12 @@ command!(|self: SequencerCommand, state: Sequencer|match self {
     },
 });
 command!(|self: GrooveboxCommand, state: Groovebox|match self {
-    Self::Enqueue(clip) => {
-        state.player.enqueue_next(clip.as_ref());
-        None
-    },
+    Self::Clock(cmd)     => cmd.delegate(state,              Self::Clock)?,
+    Self::Editor(cmd)    => cmd.delegate(&mut state.editor,  Self::Editor)?,
+    Self::Enqueue(clip)  => { state.player.enqueue_next(clip.as_ref()); None },
+    Self::History(delta) => { todo!("undo/redo") },
+    Self::Sampler(cmd)   => cmd.delegate(&mut state.sampler, Self::Sampler)?,
+
     Self::Pool(cmd) => match cmd {
         // autoselect: automatically load selected clip in editor
         PoolCommand::Select(_) => {
@@ -132,17 +131,13 @@ command!(|self: GrooveboxCommand, state: Groovebox|match self {
             undo
         },
         // update color in all places simultaneously
-        PoolCommand::Phrase(PoolCmd::SetColor(index, _)) => {
+        PoolCommand::Clip(PoolCmd::SetColor(index, _)) => {
             let undo = cmd.delegate(&mut state.pool, Self::Pool)?;
             state.editor.set_clip(state.pool.clip().as_ref());
             undo
         },
         _ => cmd.delegate(&mut state.pool, Self::Pool)?
     },
-    Self::Sampler(cmd)     => cmd.delegate(&mut state.sampler, Self::Sampler)?,
-    Self::Editor(cmd)      => cmd.delegate(&mut state.editor,  Self::Editor)?,
-    Self::Clock(cmd)       => cmd.delegate(state,              Self::Clock)?,
-    Self::History(delta)   => { todo!("undo/redo") },
     Self::Compact(compact) => if state.compact != compact {
         state.compact = compact;
         Some(Self::Compact(!compact))
@@ -151,25 +146,26 @@ command!(|self: GrooveboxCommand, state: Groovebox|match self {
     },
 });
 command!(|self: ArrangerCommand, state: Arranger|match self {
-    Self::Clear            => { todo!() },
-    Self::History(_)       => { todo!() },
-    Self::Zoom(_)          => { todo!(); },
-    Self::Clock(cmd)       => cmd.delegate(state, Self::Clock)?,
-    Self::Clip(cmd)        => cmd.delegate(state, Self::Clip)?,
-    Self::Scene(cmd)       => cmd.delegate(state, Self::Scene)?,
-    Self::Track(cmd)       => cmd.delegate(state, Self::Track)?,
-    Self::Editor(cmd)      => cmd.delegate(&mut state.editor, Self::Editor)?,
-    Self::Select(selected) => { state.selected = selected; None },
-    Self::StopAll          => {
+    Self::Clear       => { todo!() },
+    Self::Clip(cmd)   => cmd.delegate(state, Self::Clip)?,
+    Self::Clock(cmd)  => cmd.delegate(state, Self::Clock)?,
+    Self::Editor(cmd) => cmd.delegate(&mut state.editor, Self::Editor)?,
+    Self::History(_)  => { todo!() },
+    Self::Scene(cmd)  => cmd.delegate(state, Self::Scene)?,
+    Self::Select(s)   => { state.selected = s; None },
+    Self::Track(cmd)  => cmd.delegate(state, Self::Track)?,
+    Self::Zoom(_)     => { todo!(); },
+
+    Self::StopAll => {
         for track in 0..state.tracks.len() { state.tracks[track].player.enqueue_next(None); }
         None
     },
-    Self::Color(palette)   => {
+    Self::Color(palette) => {
         let old = state.color;
         state.color = palette;
         Some(Self::Color(old))
     },
-    Self::Pool(cmd)     => {
+    Self::Pool(cmd) => {
         match cmd {
             // autoselect: automatically load selected clip in editor
             PoolCommand::Select(_) => {
@@ -178,7 +174,7 @@ command!(|self: ArrangerCommand, state: Arranger|match self {
                 undo
             },
             // reload clip in editor to update color
-            PoolCommand::Phrase(MidiPoolCommand::SetColor(index, _)) => {
+            PoolCommand::Clip(MidiPoolCommand::SetColor(index, _)) => {
                 let undo = cmd.delegate(&mut state.pool, Self::Pool)?;
                 state.editor.set_clip(state.pool.clip().as_ref());
                 undo
@@ -188,14 +184,8 @@ command!(|self: ArrangerCommand, state: Arranger|match self {
     },
 });
 command!(|self: ArrangerSceneCommand, state: Arranger|match self {
-    Self::Add => {
-        state.scene_add(None, None)?;
-        None
-    }
-    Self::Delete(index) => {
-        state.scene_del(index);
-        None
-    },
+    Self::Add           => { state.scene_add(None, None)?; None }
+    Self::Delete(index) => { state.scene_del(index);       None },
     Self::SetColor(index, color) => {
         let old = state.scenes[index].color;
         state.scenes[index].color = color;
@@ -210,18 +200,13 @@ command!(|self: ArrangerSceneCommand, state: Arranger|match self {
     _ => None
 });
 command!(|self: ArrangerTrackCommand, state: Arranger|match self {
-    Self::Add => {
-        state.track_add(None, None)?;
-        None
-    },
+    Self::Add           => { state.track_add(None, None)?; None },
+    Self::Delete(index) => { state.track_del(index);       None },
+    Self::Stop(track)   => { state.tracks[track].player.enqueue_next(None); None },
     Self::SetColor(index, color) => {
         let old = state.tracks[index].color;
         state.tracks[index].color = color;
         Some(Self::SetColor(index, old))
-    },
-    Self::Stop(track) => {
-        state.tracks[track].player.enqueue_next(None);
-        None
     },
     _ => None
 });
@@ -289,13 +274,13 @@ keymap!(<'a> KEYS_GROOVEBOX = |state: Groovebox, input: Event| GrooveboxCommand 
     ),
     // Shift-R: toggle recording
     shift(key(Char('R'))) => GrvCmd::Sampler(if state.sampler.recording.is_some() {
-        SamplerCommand::RecordFinish
+        SmplCmd::RecordFinish
     } else {
-        SamplerCommand::RecordBegin(u7::from(state.editor.note_point() as u8))
+        SmplCmd::RecordBegin(u7::from(state.editor.note_point() as u8))
     }),
     // Shift-Del: delete sample
     shift(key(Delete)) => GrvCmd::Sampler(
-        SamplerCommand::SetSample(u7::from(state.editor.note_point() as u8), None)
+        SmplCmd::SetSample(u7::from(state.editor.note_point() as u8), None)
     ),
     // e: Toggle between editing currently playing or other clip
     //shift(key(Char('e'))) => if let Some((_, Some(playing))) = state.player.play_clip() {
@@ -349,9 +334,9 @@ keymap!(KEYS_ARRANGER = |state: Arranger, input: Event| ArrangerCommand {
             kpat!(Char('c')) => Some(ArrCmd::Color(ItemPalette::random())),
 
             kpat!(Up)    => return None,
-            kpat!(Down)  => Some( ArrCmd::Select(Selected::Scene(0))),
+            kpat!(Down)  => Some(ArrCmd::Select(Selected::Scene(0))),
             kpat!(Left)  => return None,
-            kpat!(Right) => Some( ArrCmd::Select(Selected::Track(0))),
+            kpat!(Right) => Some(ArrCmd::Select(Selected::Track(0))),
 
             _ => None
         },

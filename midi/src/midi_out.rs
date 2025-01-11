@@ -11,7 +11,7 @@ pub trait HasMidiOuts {
     fn midi_note (&mut self) -> &mut Vec<u8>;
 }
 
-pub trait MidiPlaybackApi: HasPlayPhrase + HasClock + HasMidiOuts {
+pub trait MidiPlaybackApi: HasPlayClip + HasClock + HasMidiOuts {
 
     fn notes_out (&self) -> &Arc<RwLock<[bool;128]>>;
 
@@ -117,7 +117,7 @@ pub trait MidiPlaybackApi: HasPlayPhrase + HasClock + HasMidiOuts {
     ) {
         // Source clip from which the MIDI events will be taken.
         let clip = clip.read().unwrap();
-        // Phrase with zero length is not processed
+        // Clip with zero length is not processed
         if clip.length > 0 {
             // Current pulse index in source clip
             let pulse = pulse % clip.length;
