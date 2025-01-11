@@ -1,5 +1,6 @@
 use crate::*;
 
+#[derive(Default)]
 pub struct TuiOut {
     pub buffer: Buffer,
     pub area:   [u16;4]

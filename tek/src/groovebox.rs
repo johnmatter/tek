@@ -7,28 +7,7 @@ use MidiEditCommand::*;
 use MidiPoolCommand::*;
 use KeyCode::{Char, Delete, Tab, Up, Down, Left, Right};
 use std::marker::ConstParamTy;
-pub struct Groovebox {
-    pub _jack: Arc<RwLock<JackConnection>>,
-    pub player:  MidiPlayer,
-    pub pool:    PoolModel,
-    pub editor:  MidiEditor,
-    pub sampler: Sampler,
-
-    pub compact:  bool,
-    pub size:     Measure<TuiOut>,
-    pub status:   bool,
-    pub note_buf: Vec<u8>,
-    pub midi_buf: Vec<Vec<Vec<u8>>>,
-    pub perf:     PerfModel,
-}
 render!(TuiOut: (self: Groovebox) => self.size.of(EdnView::from_source(self, Self::EDN)));
-// this works:
-//render!(TuiOut: (self: Groovebox) => self.size.of(
-    //Bsp::s(self.toolbar_view(),
-    //Bsp::n(self.selector_view(),
-    //Bsp::n(self.sample_view(),
-    //Bsp::n(self.status_view(),
-    //Bsp::w(self.pool_view(), Fill::xy(Bsp::e(self.sampler_view(), &self.editor)))))))));
 impl EdnViewData<TuiOut> for &Groovebox {
     fn get_content <'a> (&'a self, item: EdnItem<&'a str>) -> RenderBox<'a, TuiOut> {
         use EdnItem::*;
@@ -36,11 +15,11 @@ impl EdnViewData<TuiOut> for &Groovebox {
             Nil             => Box::new(()),
             Exp(items)      => Box::new(EdnView::from_items(*self, items.as_slice())),
             Sym(":editor")  => (&self.editor).boxed(),
-            Sym(":pool")    => self.pool_view().boxed(),
-            Sym(":status")  => self.status_view().boxed(),
-            Sym(":toolbar") => self.toolbar_view().boxed(),
-            Sym(":sampler") => self.sampler_view().boxed(),
-            Sym(":sample")  => self.sample_view().boxed(),
+            Sym(":pool")    => self.pool().boxed(),
+            Sym(":status")  => self.status().boxed(),
+            Sym(":toolbar") => self.toolbar().boxed(),
+            Sym(":sampler") => self.sampler().boxed(),
+            Sym(":sample")  => self.sample().boxed(),
             _ => panic!("no content for {item:?}")
         }
     }
@@ -60,14 +39,14 @@ impl EdnViewData<TuiOut> for &Groovebox {
 }
 impl Groovebox {
     const EDN: &'static str = include_str!("groovebox.edn");
-    fn toolbar_view (&self) -> impl Content<TuiOut> + use<'_> {
+    fn toolbar (&self) -> impl Content<TuiOut> + use<'_> {
         Fill::x(Fixed::y(2, lay!(
             Fill::x(Align::w(Meter("L/", self.sampler.input_meter[0]))),
             Fill::x(Align::e(Meter("R/", self.sampler.input_meter[1]))),
             Align::x(TransportView::new(true, &self.player.clock)),
         )))
     }
-    fn status_view (&self) -> impl Content<TuiOut> + use<'_> {
+    fn status (&self) -> impl Content<TuiOut> + use<'_> {
         row!(
             self.player.play_status(),
             self.player.next_status(),
@@ -75,7 +54,7 @@ impl Groovebox {
             self.editor.edit_status(),
         )
     }
-    fn sample_view (&self) -> impl Content<TuiOut> + use<'_> {
+    fn sample (&self) -> impl Content<TuiOut> + use<'_> {
         let note_pt = self.editor.note_point();
         let sample_h = if self.compact { 0 } else { 5 };
         Max::y(sample_h, Fill::xy(
@@ -83,21 +62,19 @@ impl Groovebox {
                 Fill::x(Align::w(Fixed::y(1, self.sampler.status(note_pt)))),
                 self.sampler.viewer(note_pt))))
     }
-    fn pool_view (&self) -> impl Content<TuiOut> + use<'_> {
+    fn pool (&self) -> impl Content<TuiOut> + use<'_> {
         let w = self.size.w();
         let pool_w = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
         Fixed::x(if self.compact { 5 } else { pool_w },
             PoolView(self.compact, &self.pool))
     }
-    fn sampler_view (&self) -> impl Content<TuiOut> + use<'_> {
+    fn sampler (&self) -> impl Content<TuiOut> + use<'_> {
         let note_pt = self.editor.note_point();
         let sampler_w = if self.compact { 4 } else { 40 };
         let sampler_y = if self.compact { 1 } else { 0 };
-        Fixed::x(sampler_w, Push::y(sampler_y, Fill::y(
-            SampleList::new(self.compact, &self.sampler, &self.editor))))
+        Fixed::x(sampler_w, Push::y(sampler_y, Fill::y(self.sampler.list(self.compact, &self.editor))))
     }
 }
-
 audio!(|self: Groovebox, client, scope|{
     let t0 = self.perf.get_t0();
     if Control::Quit == ClockAudio(&mut self.player).process(client, scope) {
@@ -130,7 +107,6 @@ audio!(|self: Groovebox, client, scope|{
     self.perf.update(t0, scope);
     Control::Continue
 });
-
 has_clock!(|self: Groovebox|self.player.clock());
 pub enum GrooveboxCommand {
     Compact(bool),
@@ -141,7 +117,6 @@ pub enum GrooveboxCommand {
     Enqueue(Option<Arc<RwLock<MidiClip>>>),
     Sampler(SamplerCommand),
 }
-
 command!(|self: GrooveboxCommand, state: Groovebox|match self {
     Self::Enqueue(clip) => {
         state.player.enqueue_next(clip.as_ref());
@@ -173,10 +148,7 @@ command!(|self: GrooveboxCommand, state: Groovebox|match self {
         None
     },
 });
-
-handle!(TuiIn: |self: Groovebox, input|
-    GrooveboxCommand::execute_with_state(self, input.event()));
-
+handle!(TuiIn: |self: Groovebox, input|GrooveboxCommand::execute_with_state(self, input.event()));
 keymap!(<'a> KEYS_GROOVEBOX = |state: Groovebox, input: Event| GrooveboxCommand {
     // Tab: Toggle compact mode
     key(Tab) => Cmd::Compact(!state.compact),
@@ -268,21 +240,6 @@ keymap!(<'a> KEYS_GROOVEBOX = |state: Groovebox, input: Event| GrooveboxCommand 
         //row!(&self.cpu, &self.size)
     //}
 //}
-//render!(TuiOut: (self: Groovebox) => self.size.of(
-    //Bsp::s(self.toolbar_view(),
-    //Bsp::n(self.selector_view(),
-    //Bsp::n(self.sample_view(),
-    //Bsp::n(self.status_view(),
-    //Bsp::w(self.pool_view(), Fill::xy(Bsp::e(self.sampler_view(), &self.editor)))))))));
-
-//const GROOVEBOX_EDN: &'static str = include_str!("groovebox.edn");
-
-//impl Content<TuiOut> for Groovebox {
-    //fn content (&self) -> impl Content<TuiOut> {
-        //EdnView::parse(self.edn.as_slice())
-    //}
-//}
-
 //macro_rules! edn_context {
     //($Struct:ident |$l:lifetime, $state:ident| {
         //$($key:literal = $field:ident: $Type:ty => $expr:expr,)*
@@ -328,17 +285,17 @@ keymap!(<'a> KEYS_GROOVEBOX = |state: Groovebox, input: Event| GrooveboxCommand 
 //}
 
 ////impl Groovebox {
-    ////fn status_view (&self) -> impl Content<TuiOut> + use<'_> {
+    ////fn status (&self) -> impl Content<TuiOut> + use<'_> {
         ////let note_pt = self.editor.note_point();
         ////Align::w(Fixed::y(1, ))
     ////}
-    ////fn pool_view (&self) -> impl Content<TuiOut> + use<'_> {
+    ////fn pool (&self) -> impl Content<TuiOut> + use<'_> {
         ////let w = self.size.w();
         ////let pool_w = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
         ////Fixed::x(if self.compact { 5 } else { pool_w },
             ////)
     ////}
-    ////fn sampler_view (&self) -> impl Content<TuiOut> + use<'_> {
+    ////fn sampler (&self) -> impl Content<TuiOut> + use<'_> {
         ////let sampler_w = if self.compact { 4 } else { 11 };
         ////let sampler_y = if self.compact { 1 } else { 0 };
         ////Fixed::x(sampler_w, Push::y(sampler_y, Fill::y(

@@ -1,9 +1,9 @@
 use crate::*;
-#[derive(PartialEq, Clone, Copy, Debug)]
+#[derive(PartialEq, Clone, Copy, Debug, Default)]
 /// Represents the current user selection in the arranger
 pub enum ArrangerSelection {
     /// The whole mix is selected
-    Mix,
+    #[default] Mix,
     /// A track is selected.
     Track(usize),
     /// A scene is selected.

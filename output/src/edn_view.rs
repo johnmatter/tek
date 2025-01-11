@@ -25,7 +25,10 @@ pub trait EdnViewData<E: Output> {
 }
 
 /// Renders from EDN source and context.
+#[derive(Default)]
 pub enum EdnView<E: Output, T: EdnViewData<E>> {
+    #[default]
+    Inert,
     _Unused(PhantomData<E>),
     Ok(T, EdnItem<String>),
     //render: Box<dyn Fn(&'a T)->Box<dyn Render<E> + Send + Sync + 'a> + Send + Sync + 'a>

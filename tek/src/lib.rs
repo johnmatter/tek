@@ -10,6 +10,7 @@ pub type Usually<T> = std::result::Result<T, Box<dyn Error>>;
 /// Standard optional result type.
 pub type Perhaps<T> = std::result::Result<Option<T>, Box<dyn Error>>;
 
+pub mod app;       pub use self::app::*;
 pub mod arranger;  pub use self::arranger::*;
 pub mod groovebox; pub use self::groovebox::*;
 pub mod mixer;     pub use self::mixer::*;

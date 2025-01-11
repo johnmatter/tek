@@ -4,24 +4,6 @@ use KeyCode::{Tab, Char};
 use SequencerCommand as Cmd;
 use MidiEditCommand::*;
 use MidiPoolCommand::*;
-/// Root view for standalone `tek_sequencer`.
-pub struct Sequencer {
-    pub _jack: Arc<RwLock<JackConnection>>,
-
-    pub pool:   PoolModel,
-    pub editor: MidiEditor,
-    pub player: MidiPlayer,
-
-    pub transport: bool,
-    pub selectors: bool,
-    pub compact:   bool,
-
-    pub size:      Measure<TuiOut>,
-    pub status:    bool,
-    pub note_buf:  Vec<u8>,
-    pub midi_buf:  Vec<Vec<Vec<u8>>>,
-    pub perf:      PerfModel,
-}
 render!(TuiOut: (self: Sequencer) => self.size.of(EdnView::from_source(self, Self::EDN)));
 impl EdnViewData<TuiOut> for &Sequencer {
     fn get_content <'a> (&'a self, item: EdnItem<&'a str>) -> RenderBox<'a, TuiOut> {
@@ -179,34 +161,3 @@ command!(|self: SequencerCommand, state: Sequencer|match self {
         None
     },
 });
-
-/// Status bar for sequencer app
-#[derive(Clone)]
-pub struct SequencerStatus {
-    pub(crate) width:   usize,
-    pub(crate) cpu:     Option<Arc<str>>,
-    pub(crate) size:    Arc<str>,
-    pub(crate) playing: bool,
-}
-from!(|state:&Sequencer|SequencerStatus = {
-    let samples = state.clock().chunk.load(Relaxed);
-    let rate    = state.clock().timebase.sr.get();
-    let buffer  = samples as f64 / rate;
-    let width   = state.size.w();
-    Self {
-        width,
-        playing: state.clock().is_rolling(),
-        cpu:  state.perf.percentage().map(|cpu|format!("│{cpu:.01}%").into()),
-        size: format!("{}x{}│", width, state.size.h()).into(),
-    }
-});
-render!(TuiOut: (self: SequencerStatus) => Fixed::y(2, lay!(
-    Sequencer::help(),
-    Fill::xy(Align::se(Tui::fg_bg(TuiTheme::orange(), TuiTheme::g(25), self.stats()))),
-)));
-impl SequencerStatus {
-    fn stats (&self) -> impl Content<TuiOut> + use<'_> {
-        row!(&self.cpu, &self.size)
-    }
-}
-
