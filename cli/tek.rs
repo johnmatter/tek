@@ -174,6 +174,8 @@ pub fn main () -> Usually<()> {
                 let clock = default_clock(jack);
                 let mut app = Arranger {
                     jack:      jack.clone(),
+                    midi_ins:  vec![JackPort::<MidiIn>::new(jack,  format!("M/{name}"), &midi_froms)?,],
+                    midi_outs: vec![JackPort::<MidiOut>::new(jack, format!("{name}/M"), &midi_tos)?,  ],
                     clock,
                     pool:      (&clip).into(),
                     editor:    (&clip).into(),

@@ -33,6 +33,9 @@ pub trait BorderStyle: Send + Sync + Copy {
     fn enclose <W: Content<TuiOut>> (self, w: W) -> impl Content<TuiOut> {
         lay!(Fill::xy(Border(self)), w)
     }
+    fn enclose2 <W: Content<TuiOut>> (self, w: W) -> impl Content<TuiOut> {
+        Bsp::b(Margin::xy(1, 1, Fill::xy(Border(self))), w)
+    }
     fn enclose_bg <W: Content<TuiOut>> (self, w: W) -> impl Content<TuiOut> {
         Tui::bg(self.style().unwrap().bg.unwrap_or(Color::Reset), lay!(
             Fill::xy(Border(self)),
@@ -207,6 +210,24 @@ border! {
         const E0: &'static str = "]";
         const N0: &'static str = "⎴";
         const S0: &'static str = "⎵";
+        fn style (&self) -> Option<Style> { Some(self.0) }
+    },
+    Phat {
+        "▄" "▄" "▄"
+        "█"     "█"
+        "▀" "▀" "▀"
+        fn style (&self) -> Option<Style> { Some(self.0) }
+    },
+    Rugged {
+        "▄" "▂" "▄"
+        "▐"     "▌"
+        "▀" "🮂" "▀"
+        fn style (&self) -> Option<Style> { Some(self.0) }
+    },
+    Skinny {
+        "▗" "▄" "▖"
+        "▐"     "▌"
+        "▝" "▀" "▘"
         fn style (&self) -> Option<Style> { Some(self.0) }
     },
     Brackets {

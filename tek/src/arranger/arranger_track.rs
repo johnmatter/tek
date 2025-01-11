@@ -1,4 +1,30 @@
 use crate::*;
+#[derive(Clone, Debug)]
+pub enum ArrangerTrackCommand {
+    Add,
+    Delete(usize),
+    Stop(usize),
+    Swap(usize, usize),
+    SetSize(usize),
+    SetZoom(usize),
+    SetColor(usize, ItemPalette),
+}
+command!(|self: ArrangerTrackCommand, state: Arranger|match self {
+    Self::Add => {
+        state.track_add(None, None)?;
+        None
+    },
+    Self::SetColor(index, color) => {
+        let old = state.tracks[index].color;
+        state.tracks[index].color = color;
+        Some(Self::SetColor(index, old))
+    },
+    Self::Stop(track) => {
+        state.tracks[track].player.enqueue_next(None);
+        None
+    },
+    _ => None
+});
 impl Arranger {
     pub fn track_next_name (&self) -> Arc<str> {
         format!("Tr{:02}", self.tracks.len() + 1).into()

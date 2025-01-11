@@ -1,4 +1,3 @@
-mod pool_tui;    pub use self::pool_tui::*;
 mod clip_length; pub use self::clip_length::*;
 mod clip_rename; pub use self::clip_rename::*;
 
@@ -18,6 +17,31 @@ pub struct PoolModel {
     /// Scroll offset
     scroll: usize,
 }
+
+pub struct PoolView<'a>(pub bool, pub &'a PoolModel);
+render!(TuiOut: (self: PoolView<'a>) => {
+    let Self(compact, model) = self;
+    let PoolModel { clips, mode, .. } = self.1;
+    let color  = self.1.clip().read().unwrap().color;
+    let on_bg  = |x|x;//Bsp::b(Repeat(" "), Tui::bg(color.darkest.rgb, x));
+    let border = |x|x;//Outer(Style::default().fg(color.dark.rgb).bg(color.darkest.rgb)).enclose(x);
+    Tui::bg(Color::Green, Fixed::y(clips.len() as u16, on_bg(border(Map::new(||model.clips().iter(), move|clip, i|{
+        let item_height = 1;
+        let item_offset = i as u16 * item_height;
+        let selected    = i == model.clip_index();
+        let MidiClip { ref name, color, length, .. } = *clip.read().unwrap();
+        let bg     = if selected { color.light.rgb } else { color.base.rgb };
+        let fg     = color.lightest.rgb;
+        let name   = if *compact { format!(" {i:>3}") } else { format!(" {i:>3} {name}") };
+        let length = if *compact { String::default()  } else { format!("{length}  ") };
+        Fixed::y(1, map_south(item_offset, item_height, Tui::bg(bg, lay!(
+            Fill::x(Align::w(Tui::fg(fg, Tui::bold(selected, name)))),
+            Fill::x(Align::e(Tui::fg(fg, Tui::bold(selected, length)))),
+            Fill::x(Align::w(When(selected, Tui::bold(true, Tui::fg(TuiTheme::g(255), "▶"))))),
+            Fill::x(Align::e(When(selected, Tui::bold(true, Tui::fg(TuiTheme::g(255), "◀"))))),
+        ))))
+    })))))
+});
 
 /// Modes for clip pool
 #[derive(Debug, Clone)]
