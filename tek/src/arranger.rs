@@ -1,8 +1,4 @@
 use crate::*;
-mod arranger_scene;   pub use self::arranger_scene::*;
-mod arranger_select;  pub use self::arranger_select::*;
-mod arranger_track;   pub use self::arranger_track::*;
-mod arranger_h;
 use ClockCommand::{Play, Pause};
 use self::ArrangerCommand as Cmd;
 /// Root view for standalone `tek_arranger`
@@ -48,7 +44,7 @@ impl EdnViewData<TuiOut> for &Arranger {
 impl Arranger {
     const EDN: &'static str = include_str!("arranger.edn");
     pub const LEFT_SEP: char = '▎';
-    pub const TRACK_MIN_WIDTH: usize = 4;
+    pub const TRACK_MIN_WIDTH: usize = 9;
 
     fn toolbar (&self) -> impl Content<TuiOut> + use<'_> {
         Fill::x(Fixed::y(2, Align::x(TransportView::new(true, &self.clock))))
@@ -115,8 +111,8 @@ impl Arranger {
     }
     fn play_cells <'a> (&'a self) -> BoxThunk<'a, TuiOut> {
         (move||Align::x(Map::new(||self.tracks_with_sizes(), move|(_, track, x1, x2), i| {
-            //let color = track.color();
-            let color: ItemPalette = track.color().dark.into();
+            //let color = track.color;
+            let color: ItemPalette = track.color.dark.into();
             let timebase = self.clock().timebase();
             let value = Tui::fg_bg(color.lightest.rgb, color.base.rgb,
                 if let Some((_, Some(clip))) = track.player.play_clip().as_ref() {
@@ -143,8 +139,8 @@ impl Arranger {
     }
     fn next_cells <'a> (&'a self) -> BoxThunk<'a, TuiOut> {
         (move||Align::x(Map::new(||self.tracks_with_sizes(), move|(_, track, x1, x2), i| {
-            let color: ItemPalette = track.color();
-            let color: ItemPalette = track.color().dark.into();
+            let color: ItemPalette = track.color;
+            let color: ItemPalette = track.color.dark.into();
             let current  = &self.clock().playhead;
             let timebase = &current.timebase;
             let cell = Self::cell(color, Tui::bold(true, {
@@ -204,7 +200,7 @@ impl Arranger {
         let iter = ||self.tracks_with_sizes();
         (move||Align::x(Map::new(iter, move|(_, track, x1, x2), i| {
             let name   = Push::x(1, &track.name);
-            let color  = track.color();
+            let color  = track.color;
             let fg     = color.lightest.rgb;
             let bg     = color.base.rgb;
             let active = self.selected.track() == Some(i);
@@ -243,7 +239,7 @@ impl Arranger {
     fn input_cells <'a> (&'a self) -> BoxThunk<'a, TuiOut> {
         (move||Align::x(Map::new(||self.tracks_with_sizes(), move|(_, track, x1, x2), i| {
             let w = (x2 - x1) as u16;
-            let color: ItemPalette = track.color().dark.into();
+            let color: ItemPalette = track.color.dark.into();
             map_east(x1 as u16, w, Fixed::x(w, Self::cell(color, Bsp::n(
                 Self::rec_mon(color.base.rgb, false, false),
                 phat_hi(color.base.rgb, color.dark.rgb)
@@ -287,7 +283,7 @@ impl Arranger {
     fn output_cells <'a> (&'a self) -> BoxThunk<'a, TuiOut> {
         (move||Align::x(Map::new(||self.tracks_with_sizes(), move|(_, track, x1, x2), i| {
             let w = (x2 - x1) as u16;
-            let color: ItemPalette = track.color().dark.into();
+            let color: ItemPalette = track.color.dark.into();
             map_east(x1 as u16, w, Fixed::x(w, Self::cell(color, Bsp::n(
                 Self::mute_solo(color.base.rgb, false, false),
                 phat_hi(color.dark.rgb, color.darker.rgb)
@@ -317,7 +313,7 @@ impl Arranger {
             Fill::y(Align::c(Map::new(||self.scenes_with_sizes(2), move|(_, scene, y1, y2), i| {
                 let h      = (y2 - y1) as u16;
                 let name   = format!("🭬{}", &scene.name);
-                let color  = scene.color();
+                let color  = scene.color;
                 let active = selected == Some(i);
                 let mid    = if active { color.light } else { color.base };
                 let top    = Some(last_color.read().unwrap().base.rgb);
@@ -342,11 +338,11 @@ impl Arranger {
         let selected_scene = self.selected.scene();
         (move||Fill::y(Align::c(Map::new(tracks, move|(_, track, x1, x2), t| {
             let w = (x2 - x1) as u16;
-            let color: ItemPalette = track.color().dark.into();
+            let color: ItemPalette = track.color.dark.into();
             let last_color = Arc::new(RwLock::new(ItemPalette::from(Color::Rgb(0, 0, 0))));
             let cells = Map::new(scenes, move|(_, scene, y1, y2), s| {
                 let h = (y2 - y1) as u16;
-                let color = scene.color();
+                let color = scene.color;
                 let (name, fg, bg) = if let Some(c) = &scene.clips[t] {
                     let c = c.read().unwrap();
                     (c.name.to_string(), c.color.lightest.rgb, c.color.base.rgb)
@@ -559,46 +555,9 @@ pub fn phat_sel_3 <T: Content<TuiOut>> (
         )
     )
 }
-audio!(|self: Arranger, client, scope|{
-    // Start profiling cycle
-    let t0 = self.perf.get_t0();
-    // Update transport clock
-    //if Control::Quit == ClockAudio(self).process(client, scope) {
-        //return Control::Quit
-    //}
-    //// Update MIDI sequencers
-    //let tracks   = &mut self.tracks;
-    //let note_buf = &mut self.note_buf;
-    //let midi_buf = &mut self.midi_buf;
-    //if Control::Quit == TracksAudio(tracks, note_buf, midi_buf).process(client, scope) {
-        //return Control::Quit
-    //}
-    // FIXME: one of these per playing track
-    //self.now.set(0.);
-    //if let ArrangerSelection::Clip(t, s) = self.selected {
-        //let clip = self.scenes.get(s).map(|scene|scene.clips.get(t));
-        //if let Some(Some(Some(clip))) = clip {
-            //if let Some(track) = self.tracks().get(t) {
-                //if let Some((ref started_at, Some(ref playing))) = track.player.play_clip {
-                    //let clip = clip.read().unwrap();
-                    //if *playing.read().unwrap() == *clip {
-                        //let pulse = self.current().pulse.get();
-                        //let start = started_at.pulse.get();
-                        //let now   = (pulse - start) % clip.length as f64;
-                        //self.now.set(now);
-                    //}
-                //}
-            //}
-        //}
-    //}
-    // End profiling cycle
-    self.perf.update(t0, scope);
-    return Control::Continue
-});
 has_clock!(|self: Arranger|&self.clock);
 has_clips!(|self: Arranger|self.pool.clips);
 has_editor!(|self: Arranger|self.editor);
-handle!(TuiIn: |self: Arranger, input|ArrangerCommand::execute_with_state(self, input.event()));
 impl Arranger {
     pub fn activate (&mut self) -> Usually<()> {
         if let ArrangerSelection::Scene(s) = self.selected {
@@ -636,213 +595,6 @@ impl Arranger {
         }
     }
 }
-#[derive(Clone, Debug)] pub enum ArrangerCommand {
-    History(isize),
-    Color(ItemPalette),
-    Clock(ClockCommand),
-    Scene(ArrangerSceneCommand),
-    Track(ArrangerTrackCommand),
-    Clip(ArrangerClipCommand),
-    Select(ArrangerSelection),
-    Zoom(usize),
-    Phrases(PoolCommand),
-    Editor(MidiEditCommand),
-    StopAll,
-    Clear,
-}
-#[derive(Clone, Debug)]
-pub enum ArrangerClipCommand {
-    Get(usize, usize),
-    Put(usize, usize, Option<Arc<RwLock<MidiClip>>>),
-    Enqueue(usize, usize),
-    Edit(Option<Arc<RwLock<MidiClip>>>),
-    SetLoop(usize, usize, bool),
-    SetColor(usize, usize, ItemPalette),
-}
-keymap!(KEYS_ARRANGER = |state: Arranger, input: Event| ArrangerCommand {
-    key(Char('u'))        => Cmd::History(-1),
-    key(Char('U'))        => Cmd::History(1),
-    // TODO: k: toggle on-screen keyboard
-    ctrl(key(Char('k')))  => { todo!("keyboard") },
-    // Transport: Play/pause
-    key(Char(' '))        => Cmd::Clock(if state.clock().is_stopped() { Play(None) } else { Pause(None) }),
-    // Transport: Play from start or rewind to start
-    shift(key(Char(' '))) => Cmd::Clock(if state.clock().is_stopped() { Play(Some(0)) } else { Pause(Some(0)) }),
-    key(Char('e'))        => Cmd::Editor(MidiEditCommand::Show(state.pool.clip().clone())),
-    ctrl(key(Char('a')))  => Cmd::Scene(ArrangerSceneCommand::Add),
-    ctrl(key(Char('A')))  => return None,//Cmd::Scene(ArrangerSceneCommand::Add),
-    ctrl(key(Char('t')))  => Cmd::Track(ArrangerTrackCommand::Add),
-    // Tab: Toggle visibility of clip pool column
-    key(Tab)              => Cmd::Phrases(PoolCommand::Show(!state.pool.visible)),
-}, {
-    use ArrangerSelection    as Selected;
-    use ArrangerSceneCommand as Scene;
-    use ArrangerTrackCommand as Track;
-    use ArrangerClipCommand  as Clip;
-    let t_len = state.tracks.len();
-    let s_len = state.scenes.len();
-    match state.selected {
-        Selected::Clip(t, s) => clip_keymap(state, input, t, s),
-        Selected::Scene(s)   => scene_keymap(state, input, s),
-        Selected::Track(t)   => track_keymap(state, input, t),
-        Selected::Mix        => match input {
-
-            kpat!(Delete)    => Some(Cmd::Clear),
-            kpat!(Char('0')) => Some(Cmd::StopAll),
-            kpat!(Char('c')) => Some(Cmd::Color(ItemPalette::random())),
-
-            kpat!(Up)    => return None,
-            kpat!(Down)  => Some( Cmd::Select(Selected::Scene(0))),
-            kpat!(Left)  => return None,
-            kpat!(Right) => Some( Cmd::Select(Selected::Track(0))),
-
-            _ => None
-        },
-    }
-}.or_else(||if let Some(command) = MidiEditCommand::input_to_command(&state.editor, input) {
-    Some(Cmd::Editor(command))
-} else if let Some(command) = PoolCommand::input_to_command(&state.pool, input) {
-    Some(Cmd::Phrases(command))
-} else {
-    None
-})?);
-
-fn clip_keymap (state: &Arranger, input: &Event, t: usize, s: usize) -> Option<ArrangerCommand> {
-    use ArrangerSelection    as Selected;
-    use ArrangerSceneCommand as Scene;
-    use ArrangerTrackCommand as Track;
-    use ArrangerClipCommand  as Clip;
-    let t_len = state.tracks.len();
-    let s_len = state.scenes.len();
-    Some(match input {
-
-        kpat!(Char('g')) => Cmd::Phrases(PoolCommand::Select(0)),
-        kpat!(Char('q')) => Cmd::Clip(Clip::Enqueue(t, s)),
-        kpat!(Char('l')) => Cmd::Clip(Clip::SetLoop(t, s, false)),
-
-        kpat!(Enter)     => if state.scenes[s].clips[t].is_none() {
-            // FIXME: get this clip from the pool (autoregister via intmut)
-            let (_, clip) = state.add_clip();
-            Cmd::Clip(Clip::Put(t, s, Some(clip)))
-        } else {
-            return None
-        },
-        kpat!(Delete)    => Cmd::Clip(Clip::Put(t, s, None)),
-        kpat!(Char('p')) => Cmd::Clip(Clip::Put(t, s, state.pool.clip().clone())),
-        kpat!(Char(',')) => Cmd::Clip(Clip::Put(t, s, None)),
-        kpat!(Char('.')) => Cmd::Clip(Clip::Put(t, s, None)),
-        kpat!(Char('<')) => Cmd::Clip(Clip::Put(t, s, None)),
-        kpat!(Char('>')) => Cmd::Clip(Clip::Put(t, s, None)),
-
-        kpat!(Up)    => Cmd::Select(if s > 0 { Selected::Clip(t, s - 1) } else { Selected::Track(t) }),
-        kpat!(Down)  => Cmd::Select(Selected::Clip(t, (s + 1).min(s_len.saturating_sub(1)))),
-        kpat!(Left)  => Cmd::Select(if t > 0 { Selected::Clip(t - 1, s) } else { Selected::Scene(s) }),
-        kpat!(Right) => Cmd::Select(Selected::Clip((t + 1).min(t_len.saturating_sub(1)), s)),
-
-        _ => return None
-    })
-}
-fn scene_keymap (state: &Arranger, input: &Event, s: usize) -> Option<ArrangerCommand> {
-    use ArrangerSelection    as Selected;
-    use ArrangerSceneCommand as Scene;
-    use ArrangerTrackCommand as Track;
-    use ArrangerClipCommand  as Clip;
-    let t_len = state.tracks.len();
-    let s_len = state.scenes.len();
-    Some(match input {
-
-        kpat!(Char(',')) => Cmd::Scene(Scene::Swap(s, s - 1)),
-        kpat!(Char('.')) => Cmd::Scene(Scene::Swap(s, s + 1)),
-        kpat!(Char('<')) => Cmd::Scene(Scene::Swap(s, s - 1)),
-        kpat!(Char('>')) => Cmd::Scene(Scene::Swap(s, s + 1)),
-        kpat!(Char('q')) => Cmd::Scene(Scene::Enqueue(s)),
-        kpat!(Delete)    => Cmd::Scene(Scene::Delete(s)),
-        kpat!(Char('c')) => Cmd::Scene(Scene::SetColor(s, ItemPalette::random())),
-
-        kpat!(Up)    => Cmd::Select(if s > 0 { Selected::Scene(s - 1) } else { Selected::Mix }),
-        kpat!(Down)  => Cmd::Select(Selected::Scene((s + 1).min(s_len.saturating_sub(1)))),
-        kpat!(Left)  => return None,
-        kpat!(Right) => Cmd::Select(Selected::Clip(0, s)),
-
-        _ => return None
-    })
-}
-fn track_keymap (state: &Arranger, input: &Event, t: usize) -> Option<ArrangerCommand> {
-    use ArrangerSelection    as Selected;
-    use ArrangerSceneCommand as Scene;
-    use ArrangerTrackCommand as Track;
-    use ArrangerClipCommand  as Clip;
-    let t_len = state.tracks.len();
-    let s_len = state.scenes.len();
-    Some(match input {
-
-        kpat!(Char(',')) => Cmd::Track(Track::Swap(t, t - 1)),
-        kpat!(Char('.')) => Cmd::Track(Track::Swap(t, t + 1)),
-        kpat!(Char('<')) => Cmd::Track(Track::Swap(t, t - 1)),
-        kpat!(Char('>')) => Cmd::Track(Track::Swap(t, t + 1)),
-        kpat!(Delete)    => Cmd::Track(Track::Delete(t)),
-        kpat!(Char('c')) => Cmd::Track(Track::SetColor(t, ItemPalette::random())),
-
-        kpat!(Up)    => return None,
-        kpat!(Down)  => Cmd::Select(Selected::Clip(t, 0)),
-        kpat!(Left)  => Cmd::Select(if t > 0 { Selected::Track(t - 1) } else { Selected::Mix }),
-        kpat!(Right) => Cmd::Select(Selected::Track((t + 1).min(t_len.saturating_sub(1)))),
-
-        _ => return None
-    })
-}
-
-command!(|self: ArrangerCommand, state: Arranger|match self {
-    Self::Clear            => { todo!() },
-    Self::History(_)       => { todo!() },
-    Self::Zoom(_)          => { todo!(); },
-    Self::Clock(cmd)       => cmd.delegate(state, Self::Clock)?,
-    Self::Clip(cmd)        => cmd.delegate(state, Self::Clip)?,
-    Self::Scene(cmd)       => cmd.delegate(state, Self::Scene)?,
-    Self::Track(cmd)       => cmd.delegate(state, Self::Track)?,
-    Self::Editor(cmd)      => cmd.delegate(&mut state.editor, Self::Editor)?,
-    Self::Select(selected) => { state.selected = selected; None },
-    Self::StopAll          => {
-        for track in 0..state.tracks.len() { state.tracks[track].player.enqueue_next(None); }
-        None
-    },
-    Self::Color(palette)   => {
-        let old = state.color;
-        state.color = palette;
-        Some(Self::Color(old))
-    },
-    Self::Phrases(cmd)     => {
-        match cmd {
-            // autoselect: automatically load selected clip in editor
-            PoolCommand::Select(_) => {
-                let undo = cmd.delegate(&mut state.pool, Self::Phrases)?;
-                state.editor.set_clip(state.pool.clip().as_ref());
-                undo
-            },
-            // reload clip in editor to update color
-            PoolCommand::Phrase(MidiPoolCommand::SetColor(index, _)) => {
-                let undo = cmd.delegate(&mut state.pool, Self::Phrases)?;
-                state.editor.set_clip(state.pool.clip().as_ref());
-                undo
-            },
-            _ => cmd.delegate(&mut state.pool, Self::Phrases)?
-        }
-    },
-});
-
-command!(|self: ArrangerClipCommand, state: Arranger|match self {
-    Self::Get(track, scene) => { todo!() },
-    Self::Put(track, scene, clip) => {
-        let old = state.scenes[scene].clips[track].clone();
-        state.scenes[scene].clips[track] = clip;
-        Some(Self::Put(track, scene, old))
-    },
-    Self::Enqueue(track, scene) => {
-        state.tracks[track].player.enqueue_next(state.scenes[scene].clips[track].as_ref());
-        None
-    },
-    _ => None
-});
 
 //pub struct ArrangerVCursor {
     //cols:     Vec<(usize, usize)>,
@@ -983,3 +735,258 @@ command!(|self: ArrangerClipCommand, state: Arranger|match self {
                     //TuiTheme::g(32).into(),
                     //TuiTheme::g(32).into(),
                 //);
+#[derive(PartialEq, Clone, Copy, Debug, Default)]
+/// Represents the current user selection in the arranger
+pub enum ArrangerSelection {
+    /// The whole mix is selected
+    #[default] Mix,
+    /// A track is selected.
+    Track(usize),
+    /// A scene is selected.
+    Scene(usize),
+    /// A clip (track × scene) is selected.
+    Clip(usize, usize),
+}
+/// Focus identification methods
+impl ArrangerSelection {
+    pub fn is_mix   (&self) -> bool { matches!(self, Self::Mix) }
+    pub fn is_track (&self) -> bool { matches!(self, Self::Track(_)) }
+    pub fn is_scene (&self) -> bool { matches!(self, Self::Scene(_)) }
+    pub fn is_clip  (&self) -> bool { matches!(self, Self::Clip(_, _)) }
+    pub fn description (
+        &self,
+        tracks: &[ArrangerTrack],
+        scenes: &[ArrangerScene],
+    ) -> Arc<str> {
+        format!("Selected: {}", match self {
+            Self::Mix => "Everything".to_string(),
+            Self::Track(t) => tracks.get(*t).map(|track|format!("T{t}: {}", &track.name))
+                .unwrap_or_else(||"T??".into()),
+            Self::Scene(s) => scenes.get(*s).map(|scene|format!("S{s}: {}", &scene.name))
+                .unwrap_or_else(||"S??".into()),
+            Self::Clip(t, s) => match (tracks.get(*t), scenes.get(*s)) {
+                (Some(_), Some(scene)) => match scene.clip(*t) {
+                    Some(clip) => format!("T{t} S{s} C{}", &clip.read().unwrap().name),
+                    None       => format!("T{t} S{s}: Empty")
+                },
+                _ => format!("T{t} S{s}: Empty"),
+            }
+        }).into()
+    }
+    pub fn track (&self) -> Option<usize> {
+        use ArrangerSelection::*;
+        match self {
+            Clip(t, _) => Some(*t),
+            Track(t)   => Some(*t),
+            _ => None
+        }
+    }
+    pub fn scene (&self) -> Option<usize> {
+        use ArrangerSelection::*;
+        match self {
+            Clip(_, s) => Some(*s),
+            Scene(s)   => Some(*s),
+            _ => None
+        }
+    }
+}
+impl Arranger {
+    pub fn track_next_name (&self) -> Arc<str> {
+        format!("Trk{:02}", self.tracks.len() + 1).into()
+    }
+    pub fn track_add (&mut self, name: Option<&str>, color: Option<ItemPalette>)
+        -> Usually<&mut ArrangerTrack>
+    {
+        let name = name.map_or_else(||self.track_next_name(), |x|x.to_string().into());
+        let track = ArrangerTrack {
+            width:  (name.len() + 2).max(9),
+            color:  color.unwrap_or_else(ItemPalette::random),
+            player: MidiPlayer::from(&self.clock),
+            name,
+        };
+        self.tracks.push(track);
+        let len = self.tracks.len();
+        let index = len - 1;
+        for scene in self.scenes.iter_mut() {
+            while scene.clips.len() < len {
+                scene.clips.push(None);
+            }
+        }
+        Ok(&mut self.tracks[index])
+    }
+    pub fn track_del (&mut self, index: usize) {
+        self.tracks.remove(index);
+        for scene in self.scenes.iter_mut() {
+            scene.clips.remove(index);
+        }
+    }
+    pub fn tracks_add (
+        &mut self,
+        count: usize,
+        width: usize,
+        midi_from: &[PortConnection],
+        midi_to:   &[PortConnection],
+    ) -> Usually<()> {
+        let jack = self.jack.clone();
+        let track_color_1 = ItemColor::random();
+        let track_color_2 = ItemColor::random();
+        for i in 0..count {
+            let color     = track_color_1.mix(track_color_2, i as f32 / count as f32).into();
+            let mut track = self.track_add(None, Some(color))?;
+            track.width   = width;
+            let port = JackPort::<MidiIn>::new(&jack, &format!("{}I", &track.name), midi_from)?;
+            track.player.midi_ins.push(port);
+            let port = JackPort::<MidiOut>::new(&jack, &format!("{}O", &track.name), midi_to)?;
+            track.player.midi_outs.push(port);
+        }
+        // TODO: port per track:
+        //for connection in midi_from.iter() {
+            //let mut split = connection.as_ref().split("=");
+            //let number = split.next().unwrap().trim();
+            //if let Ok(track) = number.parse::<usize>() {
+                //if track < 1 {
+                    //panic!("Tracks start from 1")
+                //}
+                //if track > count {
+                    //panic!("Tried to connect track {track} or {count}. Pass -t {track} to increase number of tracks.")
+                //}
+                //if let Some(port) = split.next() {
+                    //if let Some(port) = jack.read().unwrap().client().port_by_name(port).as_ref() {
+                        ////jack.read().unwrap().client().connect_ports(port, &self.tracks[track-1].player.midi_ins[0])?;
+                    //} else {
+                        //panic!("Missing MIDI output: {port}. Use jack_lsp to list all port names.");
+                    //}
+                //} else {
+                    //panic!("No port specified for track {track}. Format is TRACK_NUMBER=PORT_NAME")
+                //}
+            //} else {
+                //panic!("Failed to parse track number: {number}")
+            //}
+        //}
+        //for connection in midi_to.iter() {
+            //let mut split = connection.as_ref().split("=");
+            //let number = split.next().unwrap().trim();
+            //if let Ok(track) = number.parse::<usize>() {
+                //if track < 1 {
+                    //panic!("Tracks start from 1")
+                //}
+                //if track > count {
+                    //panic!("Tried to connect track {track} or {count}. Pass -t {track} to increase number of tracks.")
+                //}
+                //if let Some(port) = split.next() {
+                    //if let Some(port) = jack.read().unwrap().client().port_by_name(port).as_ref() {
+                        ////jack.read().unwrap().client().connect_ports(&self.tracks[track-1].player.midi_outs[0], port)?;
+                    //} else {
+                        //panic!("Missing MIDI input: {port}. Use jack_lsp to list all port names.");
+                    //}
+                //} else {
+                    //panic!("No port specified for track {track}. Format is TRACK_NUMBER=PORT_NAME")
+                //}
+            //} else {
+                //panic!("Failed to parse track number: {number}")
+            //}
+        //}
+        Ok(())
+    }
+}
+#[derive(Debug)] pub struct ArrangerTrack {
+    /// Name of track
+    pub name:   Arc<str>,
+    /// Preferred width of track column
+    pub width:  usize,
+    /// Identifying color of track
+    pub color:  ItemPalette,
+    /// MIDI player state
+    pub player: MidiPlayer,
+}
+has_clock!(|self:ArrangerTrack|self.player.clock());
+has_player!(|self:ArrangerTrack|self.player);
+impl ArrangerTrack {
+    fn longest_name (tracks: &[Self]) -> usize {
+        tracks.iter().map(|s|s.name.len()).fold(0, usize::max)
+    }
+    fn width_inc (&mut self) {
+        self.width += 1;
+    }
+    fn width_dec (&mut self) {
+        if self.width > Arranger::TRACK_MIN_WIDTH {
+            self.width -= 1;
+        }
+    }
+}
+impl Arranger {
+    pub fn scene_add (&mut self, name: Option<&str>, color: Option<ItemPalette>)
+        -> Usually<&mut ArrangerScene>
+    {
+        let scene = ArrangerScene {
+            name:  name.map_or_else(||self.scene_default_name(), |x|x.to_string().into()),
+            clips: vec![None;self.tracks.len()],
+            color: color.unwrap_or_else(ItemPalette::random),
+        };
+        self.scenes.push(scene);
+        let index = self.scenes.len() - 1;
+        Ok(&mut self.scenes[index])
+    }
+    pub fn scene_del (&mut self, index: usize) {
+        todo!("delete scene");
+    }
+    fn scene_default_name (&self) -> Arc<str> {
+        format!("Sc{:3>}", self.scenes.len() + 1).into()
+    }
+    pub fn selected_scene (&self) -> Option<&ArrangerScene> {
+        self.selected.scene().and_then(|s|self.scenes.get(s))
+    }
+    pub fn selected_scene_mut (&mut self) -> Option<&mut ArrangerScene> {
+        self.selected.scene().and_then(|s|self.scenes.get_mut(s))
+    }
+    pub fn scenes_add (&mut self, n: usize) -> Usually<()> {
+        let scene_color_1 = ItemColor::random();
+        let scene_color_2 = ItemColor::random();
+        for i in 0..n {
+            let _scene = self.scene_add(None, Some(
+                scene_color_1.mix(scene_color_2, i as f32 / n as f32).into()
+            ))?;
+        }
+        Ok(())
+    }
+}
+#[derive(Default, Debug, Clone)] pub struct ArrangerScene {
+    /// Name of scene
+    pub(crate) name:  Arc<str>,
+    /// Clips in scene, one per track
+    pub(crate) clips: Vec<Option<Arc<RwLock<MidiClip>>>>,
+    /// Identifying color of scene
+    pub(crate) color: ItemPalette,
+}
+impl ArrangerScene {
+    pub fn longest_name (scenes: &[Self]) -> usize {
+        scenes.iter().map(|s|s.name.len()).fold(0, usize::max)
+    }
+    /// Returns the pulse length of the longest clip in the scene
+    pub fn pulses (&self) -> usize {
+        self.clips.iter().fold(0, |a, p|{
+            a.max(p.as_ref().map(|q|q.read().unwrap().length).unwrap_or(0))
+        })
+    }
+    /// Returns true if all clips in the scene are
+    /// currently playing on the given collection of tracks.
+    pub fn is_playing (&self, tracks: &[ArrangerTrack]) -> bool {
+        self.clips.iter().any(|clip|clip.is_some()) && self.clips.iter().enumerate()
+            .all(|(track_index, clip)|match clip {
+                Some(c) => tracks
+                    .get(track_index)
+                    .map(|track|{
+                        if let Some((_, Some(clip))) = track.player().play_clip() {
+                            *clip.read().unwrap() == *c.read().unwrap()
+                        } else {
+                            false
+                        }
+                    })
+                    .unwrap_or(false),
+                None => true
+            })
+    }
+    pub fn clip (&self, index: usize) -> Option<&Arc<RwLock<MidiClip>>> {
+        match self.clips.get(index) { Some(Some(clip)) => Some(clip), _ => None }
+    }
+}

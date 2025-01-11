@@ -646,13 +646,13 @@ impl Content<TuiOut> for AddSampleModal {
 
 handle!(TuiIn: |self: SamplerTui, input|SamplerTuiCommand::execute_with_state(self, input.event()));
 
-pub enum SamplerTuiCommand {
+#[derive(Clone, Debug)] pub enum SamplerTuiCommand {
     Import(FileBrowserCommand),
     Select(usize),
     Sample(SamplerCommand),
 }
 
-pub enum SamplerCommand {
+#[derive(Clone, Debug)] pub enum SamplerCommand {
     RecordBegin(u7),
     RecordCancel,
     RecordFinish,
