@@ -40,7 +40,13 @@ impl Arranger {
             name,
         };
         self.tracks.push(track);
-        let index = self.tracks.len() - 1;
+        let len = self.tracks.len();
+        let index = len - 1;
+        for scene in self.scenes.iter_mut() {
+            while scene.clips.len() < len {
+                scene.clips.push(None);
+            }
+        }
         Ok(&mut self.tracks[index])
     }
     pub fn track_del (&mut self, index: usize) {
