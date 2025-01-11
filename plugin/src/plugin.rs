@@ -1,8 +1,5 @@
 use crate::*;
 
-pub mod lv2; pub(crate) use lv2::*;
-pub use self::lv2::LV2Plugin;
-
 /// A plugin device.
 #[derive(Debug)]
 pub struct Plugin {

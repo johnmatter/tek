@@ -14,7 +14,6 @@ pub mod app;       pub use self::app::*;
 pub mod arranger;  pub use self::arranger::*;
 pub mod groovebox; pub use self::groovebox::*;
 pub mod mixer;     pub use self::mixer::*;
-pub mod plugin;    pub use self::plugin::*;
 pub mod pool;      pub use self::pool::*;
 pub mod sequencer; pub use self::sequencer::*;
 
@@ -22,6 +21,7 @@ pub use ::tek_time; pub use ::tek_time::*;
 pub use ::tek_jack; pub use ::tek_jack::{*, jack::{*, contrib::*}};
 pub use ::tek_midi; pub use ::tek_midi::{*, midly::{*, num::*, live::*}};
 pub use ::tek_sampler::{self, *};
+pub use ::tek_plugin::{self, *};
 pub use ::tek_tui::{
     *,
     tek_edn::*,

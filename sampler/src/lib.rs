@@ -1,6 +1,8 @@
 mod sampler; pub use self::sampler::*;
 mod sampler_tui; pub use self::sampler_tui::*;
 
+pub(crate) use ::tek_jack::{*, jack::*};
+pub(crate) use ::tek_midi::{*, midly::{*, live::*, num::*}};
 pub(crate) use ::tek_tui::{
     *,
     tek_output::*,
@@ -9,8 +11,6 @@ pub(crate) use ::tek_tui::{
     ratatui::prelude::*,
     crossterm::event::*,
 };
-pub(crate) use ::tek_jack::{*, jack::*};
-pub(crate) use ::tek_midi::{*, midly::{*, live::*, num::*}};
 
 pub(crate) use std::sync::{Arc, RwLock, atomic::{AtomicUsize, Ordering::Relaxed}};
 pub(crate) use std::fs::File;

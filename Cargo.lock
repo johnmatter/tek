@@ -1414,11 +1414,11 @@ name = "tek"
 version = "0.2.0"
 dependencies = [
  "backtrace",
- "livi",
  "palette",
  "rand",
  "tek_jack",
  "tek_midi",
+ "tek_plugin",
  "tek_sampler",
  "tek_time",
  "tek_tui",
@@ -1471,6 +1471,17 @@ name = "tek_output"
 version = "0.2.0"
 dependencies = [
  "tek_edn",
+ "tek_tui",
+]
+
+[[package]]
+name = "tek_plugin"
+version = "0.2.0"
+dependencies = [
+ "livi",
+ "tek_jack",
+ "tek_midi",
+ "tek_time",
  "tek_tui",
 ]
 

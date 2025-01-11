@@ -9,18 +9,12 @@ tek_jack    = { path = "../jack"    }
 tek_time    = { path = "../time"    }
 tek_midi    = { path = "../midi"    }
 tek_sampler = { path = "../sampler" }
+tek_plugin  = { path = "../plugin"  }
 
 backtrace = "0.3.72"
-livi = "0.7.4"
 palette = { version = "0.7.6", features = [ "random" ] }
 rand = "0.8.5"
 toml = "0.8.12"
-#once_cell = "1.19.0"
-#no_deadlocks = "1.3.2"
-#suil-rs = { path = "../suil" }
-#vst = "0.4.0"
-#vst3 = "0.1.0"
-#winit = { version = "0.30.4", features = [ "x11" ] }
 
 [features]
 default = []
