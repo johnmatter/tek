@@ -1,7 +1,6 @@
 use crate::*;
-use ClockCommand::{Play, Pause, SetBpm, SetQuant, SetSync};
-//use FocusCommand::{Next, Prev};
-use KeyCode::{Enter, Left, Right, Char};
+use KeyCode::*;
+use ClockCommand::{Play, Pause};
 /// Transport clock app.
 pub struct TransportTui {
     pub jack:  Arc<RwLock<JackConnection>>,

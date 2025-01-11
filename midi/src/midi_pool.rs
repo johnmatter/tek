@@ -36,6 +36,11 @@ pub enum MidiPoolCommand {
     SetLength(usize, usize),
     SetColor(usize, ItemColor),
 }
+impl MidiPoolCommand {
+    pub fn from_edn <'a> (head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
+        todo!()
+    }
+}
 
 impl<T: HasClips> Command<T> for MidiPoolCommand {
     fn execute (self, model: &mut T) -> Perhaps<Self> {
@@ -190,6 +195,11 @@ pub enum PoolCommand {
     Import(FileBrowserCommand),
     /// Export to file
     Export(FileBrowserCommand),
+}
+impl PoolCommand {
+    pub fn from_edn <'a> (head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
+        todo!()
+    }
 }
 
 command!(|self:PoolCommand, state: PoolModel|{

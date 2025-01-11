@@ -663,6 +663,11 @@ handle!(TuiIn: |self: SamplerTui, input|SamplerTuiCommand::execute_with_state(se
     Select(usize),
     Sample(SamplerCommand),
 }
+impl SamplerTuiCommand {
+    pub fn from_edn <'a> (head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
+        todo!()
+    }
+}
 
 #[derive(Clone, Debug)] pub enum SamplerCommand {
     RecordBegin(u7),
@@ -673,6 +678,11 @@ handle!(TuiIn: |self: SamplerTui, input|SamplerTuiCommand::execute_with_state(se
     SetGain(f32),
     NoteOn(u7, u7),
     NoteOff(u7),
+}
+impl SamplerCommand {
+    pub fn from_edn <'a> (head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
+        todo!()
+    }
 }
 
 input_to_command!(SamplerTuiCommand: |state: SamplerTui, input: Event|match state.mode{

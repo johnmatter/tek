@@ -19,7 +19,8 @@ pub(crate) use ::tek_jack::{*, jack::*};
 pub(crate) use ::tek_tui::{
     *,
     tek_input::*,
-    tek_output::*, 
+    tek_output::*,
+    tek_edn::*,
     crossterm::event::*,
     ratatui::style::{Style, Stylize, Color}
 };
