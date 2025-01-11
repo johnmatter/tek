@@ -212,12 +212,15 @@ impl Arranger {
     fn track_cells <'a> (&'a self) -> BoxThunk<'a, TuiOut> {
         let iter = ||self.tracks_with_sizes();
         (move||Align::x(Map::new(iter, move|(_, track, x1, x2), i| {
-            let name  = Push::x(1, &track.name);
-            let color = track.color();
-            let fg    = color.lightest.rgb;
-            let bg    = color.base.rgb;
+            let name   = Push::x(1, &track.name);
+            let color  = track.color();
+            let fg     = color.lightest.rgb;
+            let bg     = color.base.rgb;
+            let active = self.selected.track() == Some(i);
+            let bfg    = if active { Color::Rgb(255,255,255) } else { Color::Rgb(0,0,0) };
+            let border = Style::default().fg(bfg).bg(bg);
             Tui::bg(bg, map_east(x1 as u16, (x2 - x1) as u16,
-                Tui::fg_bg(fg, bg, Tui::bold(true, Fill::x(Align::x(name))))
+                Outer(border).enclose(Tui::fg_bg(fg, bg, Tui::bold(true, Fill::x(Align::x(name)))))
             ))
         })).boxed()).into()
     }

@@ -81,7 +81,7 @@ impl Groovebox {
         Max::y(sample_h, Fill::xy(
             Bsp::a(
                 Fill::x(Align::w(Fixed::y(1, SamplerStatus(&self.sampler, note_pt)))),
-                SampleViewer::from_sampler(&self.sampler, note_pt))))
+                self.sampler.viewer(note_pt))))
     }
     fn pool_view (&self) -> impl Content<TuiOut> + use<'_> {
         let w = self.size.w();

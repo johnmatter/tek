@@ -1417,13 +1417,12 @@ dependencies = [
  "livi",
  "palette",
  "rand",
- "symphonia",
  "tek_jack",
  "tek_midi",
+ "tek_sampler",
  "tek_time",
  "tek_tui",
  "toml",
- "wavers",
 ]
 
 [[package]]
@@ -1473,6 +1472,18 @@ version = "0.2.0"
 dependencies = [
  "tek_edn",
  "tek_tui",
+]
+
+[[package]]
+name = "tek_sampler"
+version = "0.2.0"
+dependencies = [
+ "symphonia",
+ "tek_jack",
+ "tek_midi",
+ "tek_time",
+ "tek_tui",
+ "wavers",
 ]
 
 [[package]]
