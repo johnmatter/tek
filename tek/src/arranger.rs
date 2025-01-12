@@ -1,23 +1,78 @@
 use crate::*;
+use EdnItem::*;
 use ClockCommand::{Play, Pause};
 use self::ArrangerCommand as Cmd;
 pub const TRACK_MIN_WIDTH: usize = 9;
-impl Arrangement for App {
-    fn tracks (&self) -> &Vec<ArrangerTrack> { &self.tracks }
-    fn tracks_mut (&mut self) -> &mut Vec<ArrangerTrack> { &mut self.tracks }
-    fn scenes (&self) -> &Vec<ArrangerScene> { &self.scenes }
-    fn scenes_mut (&mut self) -> &mut Vec<ArrangerScene> { &mut self.scenes }
-    fn selected (&self) -> &ArrangerSelection { &self.selected }
-    fn selected_mut (&mut self) -> &mut ArrangerSelection { &mut self.selected }
+command!(|self: ClipCommand,  state: App|match self { _ => todo!("clip command") });
+command!(|self: SceneCommand, state: App|match self { _ => todo!("scene command") });
+command!(|self: TrackCommand, state: App|match self { _ => todo!("track command") });
+#[derive(Clone, Debug)] pub enum ClipCommand {
+    Get(usize, usize),
+    Put(usize, usize, Option<Arc<RwLock<MidiClip>>>),
+    Enqueue(usize, usize),
+    Edit(Option<Arc<RwLock<MidiClip>>>),
+    SetLoop(usize, usize, bool),
+    SetColor(usize, usize, ItemPalette),
 }
-//impl Arrangement for Arranger {
-    //fn tracks (&self) -> &Vec<ArrangerTrack> { &self.tracks }
-    //fn tracks_mut (&mut self) -> &mut Vec<ArrangerTrack> { &mut self.tracks }
-    //fn scenes (&self) -> &Vec<ArrangerScene> { &self.scenes }
-    //fn scenes_mut (&mut self) -> &mut Vec<ArrangerScene> { &mut self.scenes }
-    //fn selected (&self) -> &ArrangerSelection { &self.selected }
-    //fn selected_mut (&mut self) -> &mut ArrangerSelection { &mut self.selected }
-//}
+impl EdnCommand<App> for ClipCommand {
+    fn from_edn <'a> (state: &App, head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
+        match (head, tail) {
+            (Key("get"),      [a, b     ]) => Self::Get(0, 0),
+            (Key("put"),      [a, b, c  ]) => Self::Put(0, 0, None),
+            (Key("enqueue"),  [a, b     ]) => Self::Enqueue(0, 0),
+            (Key("edit"),     [a        ]) => Self::Edit(None),
+            (Key("loop"),     [a, b, c  ]) => Self::SetLoop(0, 0, true),
+            (Key("color"),    [a, b, c  ]) => Self::SetColor(0, 0, ItemPalette::random()),
+            _ => panic!(),
+        }
+    }
+}
+#[derive(Clone, Debug)] pub enum SceneCommand {
+    Add,
+    Del(usize),
+    Swap(usize, usize),
+    SetSize(usize),
+    SetZoom(usize),
+    SetColor(usize, ItemPalette),
+    Enqueue(usize),
+}
+impl EdnCommand<App> for SceneCommand {
+    fn from_edn <'a> (state: &App, head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
+        match (head, tail) {
+            (Key("add"),     [         ]) => Self::Add,
+            (Key("del"),     [a        ]) => Self::Del(0),
+            (Key("swap"),    [a, b     ]) => Self::Swap(0, 0),
+            (Key("size"),    [a        ]) => Self::SetSize(0),
+            (Key("zoom"),    [a,       ]) => Self::SetZoom(0),
+            (Key("color"),   [a, b,    ]) => Self::SetColor(0, ItemPalette::random()),
+            (Key("enqueue"), [a,       ]) => Self::Enqueue(0),
+            _ => panic!(),
+        }
+    }
+}
+#[derive(Clone, Debug)] pub enum TrackCommand {
+    Add,
+    Del(usize),
+    Stop(usize),
+    Swap(usize, usize),
+    SetSize(usize),
+    SetZoom(usize),
+    SetColor(usize, ItemPalette),
+}
+impl EdnCommand<App> for TrackCommand {
+    fn from_edn <'a> (state: &App, head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
+        match (head, tail) {
+            (Key("add"),     [         ]) => Self::Add,
+            (Key("del"),     [a        ]) => Self::Del(0),
+            (Key("stop"),    [a        ]) => Self::Stop(0),
+            (Key("swap"),    [a, b     ]) => Self::Swap(0, 0),
+            (Key("size"),    [a        ]) => Self::SetSize(0),
+            (Key("zoom"),    [a,       ]) => Self::SetZoom(0),
+            (Key("color"),   [a, b,    ]) => Self::SetColor(0, ItemPalette::random()),
+            _ => panic!(),
+        }
+    }
+}
 pub trait Arrangement: HasClock + HasJack {
     fn tracks (&self) -> &Vec<ArrangerTrack>;
     fn tracks_mut (&mut self) -> &mut Vec<ArrangerTrack>;
@@ -283,3 +338,19 @@ impl ArrangerSelection {
         }).into()
     }
 }
+impl Arrangement for App {
+    fn tracks (&self) -> &Vec<ArrangerTrack> { &self.tracks }
+    fn tracks_mut (&mut self) -> &mut Vec<ArrangerTrack> { &mut self.tracks }
+    fn scenes (&self) -> &Vec<ArrangerScene> { &self.scenes }
+    fn scenes_mut (&mut self) -> &mut Vec<ArrangerScene> { &mut self.scenes }
+    fn selected (&self) -> &ArrangerSelection { &self.selected }
+    fn selected_mut (&mut self) -> &mut ArrangerSelection { &mut self.selected }
+}
+//impl Arrangement for Arranger {
+    //fn tracks (&self) -> &Vec<ArrangerTrack> { &self.tracks }
+    //fn tracks_mut (&mut self) -> &mut Vec<ArrangerTrack> { &mut self.tracks }
+    //fn scenes (&self) -> &Vec<ArrangerScene> { &self.scenes }
+    //fn scenes_mut (&mut self) -> &mut Vec<ArrangerScene> { &mut self.scenes }
+    //fn selected (&self) -> &ArrangerSelection { &self.selected }
+    //fn selected_mut (&mut self) -> &mut ArrangerSelection { &mut self.selected }
+//}
