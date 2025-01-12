@@ -5,7 +5,9 @@ mod input;     pub use self::input::*;
 mod handle;    pub use self::handle::*;
 mod command;   pub use self::command::*;
 mod event_map; pub use self::event_map::*;
+mod edn_cmd;   pub use self::edn_cmd::*;
 
+pub(crate) use ::tek_edn::EdnItem;
 /// Standard error trait.
 pub(crate) use std::error::Error;
 /// Standard result type.

@@ -31,125 +31,42 @@ handle!(TuiIn: |self: App, input| Ok(None));
     Track(TrackCommand),
     Zoom(usize),
 }
-impl AppCommand {
-    pub fn from_edn <'a> (head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
+impl EdnCommand<App> for AppCommand {
+    fn from_edn <'a> (state: &App, head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
         match (head, tail) {
-            (Key("clear"),    [         ]) => Self::Clear,
-            (Key("clip"),     [a, b @ ..]) => Self::Clip(ClipCommand::from_edn(&a.to_ref(), b)),
-            (Key("clock"),    [a, b @ ..]) => Self::Clock(ClockCommand::from_edn(&a.to_ref(), b)),
-            (Key("color"),    [a        ]) => Self::Color(ItemPalette::default()),
-            (Key("compact"),  [a        ]) => Self::Compact(true),
-            (Key("editor"),   [a, b @ ..]) => Self::Editor(MidiEditCommand::from_edn(&a.to_ref(), b)),
-            (Key("enqueue"),  [a        ]) => Self::Enqueue(None),
-            (Key("history"),  [a        ]) => Self::History(0),
-            (Key("pool"),     [a, b @ ..]) => Self::Pool(PoolCommand::from_edn(&a.to_ref(), b)),
-            (Key("sampler"),  [a, b @ ..]) => Self::Sampler(SamplerCommand::from_edn(&a.to_ref(), b)),
-            (Key("scene"),    [a, b @ ..]) => Self::Scene(SceneCommand::from_edn(&a.to_ref(), b)),
-            (Key("select"),   [a        ]) => Self::Select(ArrangerSelection::Mix),
-            (Key("stop-all"), [         ]) => Self::StopAll,
-            (Key("track"),    [a, b @ ..]) => Self::Track(TrackCommand::from_edn(&a.to_ref(), b)),
-            (Key("zoom"),     [a        ]) => Self::Zoom(0),
+            (Key("clear"),    [         ]) =>
+                Self::Clear,
+            (Key("clip"),     [a, b @ ..]) =>
+                Self::Clip(ClipCommand::from_edn(state, &a.to_ref(), b)),
+            (Key("clock"),    [a, b @ ..]) =>
+                Self::Clock(ClockCommand::from_edn(state, &a.to_ref(), b)),
+            (Key("color"),    [a        ]) =>
+                Self::Color(ItemPalette::default()),
+            (Key("compact"),  [a        ]) =>
+                Self::Compact(true),
+            (Key("editor"),   [a, b @ ..]) =>
+                Self::Editor(MidiEditCommand::from_edn(state, &a.to_ref(), b)),
+            (Key("enqueue"),  [a        ]) =>
+                Self::Enqueue(None),
+            (Key("history"),  [a        ]) =>
+                Self::History(0),
+            (Key("pool"),     [a, b @ ..]) =>
+                Self::Pool(PoolCommand::from_edn(state, &a.to_ref(), b)),
+            (Key("sampler"),  [a, b @ ..]) =>
+                Self::Sampler(SamplerCommand::from_edn(state, &a.to_ref(), b)),
+            (Key("scene"),    [a, b @ ..]) =>
+                Self::Scene(SceneCommand::from_edn(state, &a.to_ref(), b)),
+            (Key("select"),   [a        ]) =>
+                Self::Select(ArrangerSelection::Mix),
+            (Key("stop-all"), [         ]) =>
+                Self::StopAll,
+            (Key("track"),    [a, b @ ..]) =>
+                Self::Track(TrackCommand::from_edn(state, &a.to_ref(), b)),
+            (Key("zoom"),     [a        ]) =>
+                Self::Zoom(0),
             _ => panic!(),
         }
     }
-}
-#[derive(Clone, Debug)] pub enum ClipCommand {
-    Get(usize, usize),
-    Put(usize, usize, Option<Arc<RwLock<MidiClip>>>),
-    Enqueue(usize, usize),
-    Edit(Option<Arc<RwLock<MidiClip>>>),
-    SetLoop(usize, usize, bool),
-    SetColor(usize, usize, ItemPalette),
-}
-impl ClipCommand {
-    pub fn from_edn <'a> (head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
-        match (head, tail) {
-            (Key("get"),      [a, b     ]) => Self::Get(0, 0),
-            (Key("put"),      [a, b, c  ]) => Self::Put(0, 0, None),
-            (Key("enqueue"),  [a, b     ]) => Self::Enqueue(0, 0),
-            (Key("edit"),     [a        ]) => Self::Edit(None),
-            (Key("loop"),     [a, b, c  ]) => Self::SetLoop(0, 0, true),
-            (Key("color"),    [a, b, c  ]) => Self::SetColor(0, 0, ItemPalette::random()),
-            _ => panic!(),
-        }
-    }
-}
-#[derive(Clone, Debug)] pub enum SceneCommand {
-    Add,
-    Del(usize),
-    Swap(usize, usize),
-    SetSize(usize),
-    SetZoom(usize),
-    SetColor(usize, ItemPalette),
-    Enqueue(usize),
-}
-impl SceneCommand {
-    pub fn from_edn <'a> (head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
-        match (head, tail) {
-            (Key("add"),     [         ]) => Self::Add,
-            (Key("del"),     [a        ]) => Self::Del(0),
-            (Key("swap"),    [a, b     ]) => Self::Swap(0, 0),
-            (Key("size"),    [a        ]) => Self::SetSize(0),
-            (Key("zoom"),    [a,       ]) => Self::SetZoom(0),
-            (Key("color"),   [a, b,    ]) => Self::SetColor(0, ItemPalette::random()),
-            (Key("enqueue"), [a,       ]) => Self::Enqueue(0),
-            _ => panic!(),
-        }
-    }
-}
-#[derive(Clone, Debug)] pub enum TrackCommand {
-    Add,
-    Del(usize),
-    Stop(usize),
-    Swap(usize, usize),
-    SetSize(usize),
-    SetZoom(usize),
-    SetColor(usize, ItemPalette),
-}
-impl TrackCommand {
-    pub fn from_edn <'a> (head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
-        match (head, tail) {
-            (Key("add"),     [         ]) => Self::Add,
-            (Key("del"),     [a        ]) => Self::Del(0),
-            (Key("stop"),    [a        ]) => Self::Stop(0),
-            (Key("swap"),    [a, b     ]) => Self::Swap(0, 0),
-            (Key("size"),    [a        ]) => Self::SetSize(0),
-            (Key("zoom"),    [a,       ]) => Self::SetZoom(0),
-            (Key("color"),   [a, b,    ]) => Self::SetColor(0, ItemPalette::random()),
-            _ => panic!(),
-        }
-    }
-}
-#[derive(Clone, Debug)] pub enum SequencerCommand {
-    Compact(bool),
-    History(isize),
-    Clock(ClockCommand),
-    Pool(PoolCommand),
-    Editor(MidiEditCommand),
-    Enqueue(Option<Arc<RwLock<MidiClip>>>),
-}
-#[derive(Clone, Debug)] pub enum GrooveboxCommand {
-    Compact(bool),
-    History(isize),
-    Clock(ClockCommand),
-    Pool(PoolCommand),
-    Editor(MidiEditCommand),
-    Enqueue(Option<Arc<RwLock<MidiClip>>>),
-    Sampler(SamplerCommand),
-}
-#[derive(Clone, Debug)] pub enum ArrangerCommand {
-    History(isize),
-    Color(ItemPalette),
-    Clock(ClockCommand),
-    Scene(SceneCommand),
-    Track(TrackCommand),
-    Clip(ClipCommand),
-    Select(ArrangerSelection),
-    Zoom(usize),
-    Pool(PoolCommand),
-    Editor(MidiEditCommand),
-    StopAll,
-    Clear,
 }
 command!(|self: AppCommand, state: App|match self {
     Self::Clear          => { todo!() },
@@ -238,6 +155,107 @@ command!(|self: AppCommand, state: App|match self {
         None
     },
 });
+#[derive(Clone, Debug)] pub enum ClipCommand {
+    Get(usize, usize),
+    Put(usize, usize, Option<Arc<RwLock<MidiClip>>>),
+    Enqueue(usize, usize),
+    Edit(Option<Arc<RwLock<MidiClip>>>),
+    SetLoop(usize, usize, bool),
+    SetColor(usize, usize, ItemPalette),
+}
+impl EdnCommand<App> for ClipCommand {
+    fn from_edn <'a> (state: &App, head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
+        match (head, tail) {
+            (Key("get"),      [a, b     ]) => Self::Get(0, 0),
+            (Key("put"),      [a, b, c  ]) => Self::Put(0, 0, None),
+            (Key("enqueue"),  [a, b     ]) => Self::Enqueue(0, 0),
+            (Key("edit"),     [a        ]) => Self::Edit(None),
+            (Key("loop"),     [a, b, c  ]) => Self::SetLoop(0, 0, true),
+            (Key("color"),    [a, b, c  ]) => Self::SetColor(0, 0, ItemPalette::random()),
+            _ => panic!(),
+        }
+    }
+}
+command!(|self: ClipCommand, state: App|match self { _ => todo!("clip command") });
+#[derive(Clone, Debug)] pub enum SceneCommand {
+    Add,
+    Del(usize),
+    Swap(usize, usize),
+    SetSize(usize),
+    SetZoom(usize),
+    SetColor(usize, ItemPalette),
+    Enqueue(usize),
+}
+impl EdnCommand<App> for SceneCommand {
+    fn from_edn <'a> (state: &App, head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
+        match (head, tail) {
+            (Key("add"),     [         ]) => Self::Add,
+            (Key("del"),     [a        ]) => Self::Del(0),
+            (Key("swap"),    [a, b     ]) => Self::Swap(0, 0),
+            (Key("size"),    [a        ]) => Self::SetSize(0),
+            (Key("zoom"),    [a,       ]) => Self::SetZoom(0),
+            (Key("color"),   [a, b,    ]) => Self::SetColor(0, ItemPalette::random()),
+            (Key("enqueue"), [a,       ]) => Self::Enqueue(0),
+            _ => panic!(),
+        }
+    }
+}
+command!(|self: SceneCommand, state: App|match self { _ => todo!("scene command") });
+#[derive(Clone, Debug)] pub enum TrackCommand {
+    Add,
+    Del(usize),
+    Stop(usize),
+    Swap(usize, usize),
+    SetSize(usize),
+    SetZoom(usize),
+    SetColor(usize, ItemPalette),
+}
+impl EdnCommand<App> for TrackCommand {
+    fn from_edn <'a> (state: &App, head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
+        match (head, tail) {
+            (Key("add"),     [         ]) => Self::Add,
+            (Key("del"),     [a        ]) => Self::Del(0),
+            (Key("stop"),    [a        ]) => Self::Stop(0),
+            (Key("swap"),    [a, b     ]) => Self::Swap(0, 0),
+            (Key("size"),    [a        ]) => Self::SetSize(0),
+            (Key("zoom"),    [a,       ]) => Self::SetZoom(0),
+            (Key("color"),   [a, b,    ]) => Self::SetColor(0, ItemPalette::random()),
+            _ => panic!(),
+        }
+    }
+}
+command!(|self: TrackCommand, state: App|match self { _ => todo!("track command") });
+#[derive(Clone, Debug)] pub enum SequencerCommand {
+    Compact(bool),
+    History(isize),
+    Clock(ClockCommand),
+    Pool(PoolCommand),
+    Editor(MidiEditCommand),
+    Enqueue(Option<Arc<RwLock<MidiClip>>>),
+}
+#[derive(Clone, Debug)] pub enum GrooveboxCommand {
+    Compact(bool),
+    History(isize),
+    Clock(ClockCommand),
+    Pool(PoolCommand),
+    Editor(MidiEditCommand),
+    Enqueue(Option<Arc<RwLock<MidiClip>>>),
+    Sampler(SamplerCommand),
+}
+#[derive(Clone, Debug)] pub enum ArrangerCommand {
+    History(isize),
+    Color(ItemPalette),
+    Clock(ClockCommand),
+    Scene(SceneCommand),
+    Track(TrackCommand),
+    Clip(ClipCommand),
+    Select(ArrangerSelection),
+    Zoom(usize),
+    Pool(PoolCommand),
+    Editor(MidiEditCommand),
+    StopAll,
+    Clear,
+}
 
 //command!(|self: SequencerCommand, state: Sequencer|match self {
     //Self::Clock(cmd)     => cmd.delegate(state, Self::Clock)?,

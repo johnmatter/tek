@@ -4,3 +4,4 @@ edition = "2021"
 version = "0.2.0"
 
 [dependencies]
+tek_edn = { path = "../edn" }
