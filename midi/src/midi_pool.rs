@@ -22,7 +22,7 @@ pub trait HasClips {
     }
 }
 #[derive(Debug)]
-pub struct PoolModel {
+pub struct MidiPool {
     pub visible: bool,
     /// Collection of clips
     pub clips: Arc<RwLock<Vec<Arc<RwLock<MidiClip>>>>>,
@@ -43,7 +43,7 @@ pub enum PoolMode {
     /// Save clip to disk
     Export(usize, FileBrowser),
 }
-impl Default for PoolModel {
+impl Default for MidiPool {
     fn default () -> Self {
         Self {
             visible: true,
@@ -53,15 +53,15 @@ impl Default for PoolModel {
         }
     }
 }
-from!(|clip:&Arc<RwLock<MidiClip>>|PoolModel = {
+from!(|clip:&Arc<RwLock<MidiClip>>|MidiPool = {
     let model = Self::default();
     model.clips.write().unwrap().push(clip.clone());
     model.clip.store(1, Relaxed);
     model
 });
-has_clips!(|self: PoolModel|self.clips);
-has_clip!(|self: PoolModel|self.clips().get(self.clip_index()).map(|c|c.clone()));
-impl PoolModel {
+has_clips!(|self: MidiPool|self.clips);
+has_clip!(|self: MidiPool|self.clips().get(self.clip_index()).map(|c|c.clone()));
+impl MidiPool {
     pub(crate) fn clip_index (&self) -> usize {
         self.clip.load(Relaxed)
     }

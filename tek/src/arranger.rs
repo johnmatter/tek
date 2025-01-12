@@ -2,6 +2,31 @@ use crate::*;
 use EdnItem::*;
 use ClockCommand::{Play, Pause};
 pub const TRACK_MIN_WIDTH: usize = 9;
+impl HasJack for App {
+    fn jack (&self) -> &Arc<RwLock<JackConnection>> { &self.jack }
+}
+/// Hosts the JACK callback for a collection of tracks
+pub struct TracksAudio<'a>(
+    // Track collection
+    pub &'a mut [ArrangerTrack],
+    /// Note buffer
+    pub &'a mut Vec<u8>,
+    /// Note chunk buffer
+    pub &'a mut Vec<Vec<Vec<u8>>>,
+);
+impl Audio for TracksAudio<'_> {
+    #[inline] fn process (&mut self, client: &Client, scope: &ProcessScope) -> Control {
+        let model         = &mut self.0;
+        let note_buffer   = &mut self.1;
+        let output_buffer = &mut self.2;
+        for track in model.iter_mut() {
+            if PlayerAudio(track.player_mut(), note_buffer, output_buffer).process(client, scope) == Control::Quit {
+                return Control::Quit
+            }
+        }
+        Control::Continue
+    }
+}
 command!(|self: ClipCommand,  state: App|match self { _ => todo!("clip command") });
 command!(|self: SceneCommand, state: App|match self { _ => todo!("scene command") });
 command!(|self: TrackCommand, state: App|match self { _ => todo!("track command") });
