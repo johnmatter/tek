@@ -3,6 +3,14 @@ use crate::*;
 /// Implement `EdnProvide` for a type and context
 #[macro_export] macro_rules! edn_provide {
     ($type:ty:|$self:ident:$State:ty|{ $($pat:pat => $expr:expr),* $(,)? }) => {
+        //impl EdnProvide<$type> for $State {
+            //fn get <S: AsRef<str>> (&$self, edn: &EdnItem<S>) -> Option<$type> {
+                //Some(match edn.to_ref() {
+                    //$(EdnItem::Sym($pat) => $expr),*,
+                    //_ => return None
+                //})
+            //}
+        //}
         impl EdnProvide<$type> for $State {
             fn get <S: AsRef<str>> (&$self, edn: &EdnItem<S>) -> Option<$type> {
                 Some(match edn.to_ref() {

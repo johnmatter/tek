@@ -3,10 +3,11 @@
 
 pub(crate) use std::{fmt::{Debug, Formatter, Error as FormatError}};
 
-mod edn_error; pub use self::edn_error::*;
-mod edn_item;  pub use self::edn_item::*;
-mod edn_iter;  pub use self::edn_iter::*;
-mod edn_token; pub use self::edn_token::*;
+mod edn_error;   pub use self::edn_error::*;
+mod edn_item;    pub use self::edn_item::*;
+mod edn_iter;    pub use self::edn_iter::*;
+mod edn_token;   pub use self::edn_token::*;
+mod edn_provide; pub use self::edn_provide::*;
 
 #[cfg(test)] #[test] fn test_edn () -> Result<(), ParseError> {
     use EdnItem::*;

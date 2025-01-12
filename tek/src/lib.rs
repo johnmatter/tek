@@ -57,6 +57,10 @@ pub(crate) use std::time::Duration;
 pub(crate) use std::path::PathBuf;
 pub(crate) use std::ffi::OsString;
 
+#[cfg(test)] fn test_tek () {
+    // TODO
+}
+
 //#[cfg(test)] mod test_focus {
     //use super::focus::*;
     //#[test] fn test_focus () {

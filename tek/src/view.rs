@@ -1,31 +1,22 @@
 use crate::*;
 render!(TuiOut: (self: App) => self.size.of(EdnView::from_source(self, self.edn.as_ref())));
-impl EdnViewData<TuiOut> for &App {
-    fn get_content <'a> (&'a self, item: EdnItem<&'a str>) -> RenderBox<'a, TuiOut> {
-        use EdnItem::*;
-        let w = self.tracks_with_sizes().last().map(|x|x.3 as u16).unwrap_or(0);
-        match item {
-            Nil             => Box::new(()),
-            Exp(items)      => Box::new(EdnView::from_items(*self, items.as_slice())),
-            Sym(":editor")  => (&self.editor).boxed(),
-            Sym(":inputs")  => self.input_row(w, 3).boxed(),
-            Sym(":outputs") => self.output_row(w, 3).boxed(),
-            Sym(":pool")    => self.pool().boxed(),
-            Sym(":sample")  => self.sample().boxed(),
-            Sym(":sampler") => self.sampler().boxed(),
-            Sym(":scenes")  => self.scene_row(w, self.size.h().saturating_sub(9) as u16).boxed(),
-            Sym(":status")  => self.status(0).boxed(),
-            Sym(":toolbar") => self.toolbar().boxed(),
-            Sym(":tracks")  => self.track_row(w, 3).boxed(),
-            _ => panic!("no content for {item:?}")
-        }
-    }
-    fn get_unit (&self, item: EdnItem<&str>) -> u16 {
-        EdnProvide::<u16>::get_or_fail(self, &item)
-    }
-}
+edn_provide!(Box<dyn Render<TuiOut>>: |self: App|{
+    ":editor"  => (&self.editor).boxed(),
+    ":inputs"  => self.input_row(self.w(), 3).boxed(),
+    ":outputs" => self.output_row(self.w(), 3).boxed(),
+    ":pool"    => self.pool().boxed(),
+    ":sample"  => self.sample().boxed(),
+    ":sampler" => self.sampler().boxed(),
+    ":scenes"  => self.scene_row(self.w(), self.size.h().saturating_sub(9) as u16).boxed(),
+    ":status"  => self.status(0).boxed(),
+    ":toolbar" => self.toolbar().boxed(),
+    ":tracks"  => self.track_row(self.w(), 3).boxed(),
+});
 impl App {
     pub fn compact (&self) -> bool { false }
+    fn w (&self) -> u16 {
+        self.tracks_with_sizes().last().map(|x|x.3 as u16).unwrap_or(0)
+    }
     fn toolbar (&self) -> impl Content<TuiOut> + use<'_> {
         Fill::x(Fixed::y(2, Align::x(ClockView::new(true, &self.clock))))
     }
