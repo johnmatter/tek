@@ -21,21 +21,11 @@ impl EdnViewData<TuiOut> for &App {
         }
     }
     fn get_unit (&self, item: EdnItem<&str>) -> u16 {
-        use EdnItem::*;
-        match item.to_str() {
-            ":sample-h"  => if self.compact() { 0 } else { 5 },
-            ":samples-w" => if self.compact() { 4 } else { 11 },
-            ":samples-y" => if self.compact() { 1 } else { 0 },
-            ":pool-w"    => if self.compact() { 5 } else {
-                let w = self.size.w();
-                if w > 60 { 20 } else if w > 40 { 15 } else { 10 }
-            },
-            _ => 0
-        }
+        EdnProvide::<u16>::get_or_fail(self, &item)
     }
 }
 impl App {
-    fn compact (&self) -> bool { false }
+    pub fn compact (&self) -> bool { false }
     fn toolbar (&self) -> impl Content<TuiOut> + use<'_> {
         Fill::x(Fixed::y(2, Align::x(ClockView::new(true, &self.clock))))
     }
@@ -337,6 +327,7 @@ fn cell <T: Content<TuiOut>> (color: ItemPalette, field: T) -> impl Content<TuiO
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
+
 //render!(TuiOut: (self: Sequencer) => self.size.of(EdnView::from_source(self, Self::EDN)));
 //impl EdnViewData<TuiOut> for &Sequencer {
     //fn get_content <'a> (&'a self, item: EdnItem<&'a str>) -> RenderBox<'a, TuiOut> {

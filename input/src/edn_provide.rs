@@ -23,3 +23,12 @@ pub trait EdnProvide<U> {
         self.get(edn).expect("no value")
     }
 }
+
+impl<T: EdnProvide<U>, U> EdnProvide<U> for &T {
+    fn get <S: AsRef<str>> (&self, edn: &EdnItem<S>) -> Option<U> {
+        (*self).get(edn)
+    }
+    fn get_or_fail <S: AsRef<str>> (&self, edn: &EdnItem<S>) -> U {
+        (*self).get_or_fail(edn)
+    }
+}

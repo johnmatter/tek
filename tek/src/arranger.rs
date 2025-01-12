@@ -1,7 +1,6 @@
 use crate::*;
 use EdnItem::*;
 use ClockCommand::{Play, Pause};
-use self::ArrangerCommand as Cmd;
 pub const TRACK_MIN_WIDTH: usize = 9;
 command!(|self: ClipCommand,  state: App|match self { _ => todo!("clip command") });
 command!(|self: SceneCommand, state: App|match self { _ => todo!("scene command") });

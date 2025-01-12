@@ -2,24 +2,16 @@ use crate::*;
 use EdnItem::*;
 use ClockCommand::{Play, Pause};
 use KeyCode::{Tab, Char};
-use SequencerCommand as SeqCmd;
-use GrooveboxCommand as GrvCmd;
-use ArrangerCommand  as ArrCmd;
 use SamplerCommand  as SmplCmd;
 use MidiEditCommand as EditCmd;
 use PoolClipCommand as PoolCmd;
-
 handle!(TuiIn: |self: App, input| Ok(None));
-//handle!(TuiIn: |self: Sequencer, input|SequencerCommand::execute_with_state(self, input.event()));
-//handle!(TuiIn: |self: Groovebox, input|GrooveboxCommand::execute_with_state(self, input.event()));
-//handle!(TuiIn: |self: Arranger,  input|ArrangerCommand::execute_with_state(self,  input.event()));
-
 #[derive(Clone, Debug)] pub enum AppCommand {
     Clear,
     Clip(ClipCommand),
     Clock(ClockCommand),
     Color(ItemPalette),
-    Compact(bool),
+    Compact(Option<bool>),
     Editor(MidiEditCommand),
     Enqueue(Option<Arc<RwLock<MidiClip>>>),
     History(isize),
@@ -29,46 +21,29 @@ handle!(TuiIn: |self: App, input| Ok(None));
     Select(ArrangerSelection),
     StopAll,
     Track(TrackCommand),
-    Zoom(usize),
+    Zoom(Option<usize>),
 }
-impl EdnCommand<App> for AppCommand {
-    fn from_edn <'a> (state: &App, head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
-        match (head, tail) {
-            (Key("clear"),    []) => Self::Clear,
-            (Key("stop-all"), []) => Self::StopAll,
-
-            (Key("color"),   [a]) => Self::Color(ItemPalette::default()),
-            (Key("compact"), [a]) => Self::Compact(true),
-            (Key("enqueue"), [a]) => Self::Enqueue(None),
-            (Key("history"), [a]) => Self::History(0),
-            (Key("select"),  [a]) => Self::Select(ArrangerSelection::Mix),
-            (Key("zoom"),    [a]) => Self::Zoom(0),
-
-            (Key("clock"), [a, b @ ..]) => Self::Clock(
-                ClockCommand::from_edn(state, &a.to_ref(), b)),
-            (Key("track"), [a, b @ ..]) => Self::Track(
-                TrackCommand::from_edn(state, &a.to_ref(), b)),
-            (Key("scene"), [a, b @ ..]) => Self::Scene(
-                SceneCommand::from_edn(state, &a.to_ref(), b)),
-            (Key("clip"),  [a, b @ ..]) => Self::Clip(
-                ClipCommand::from_edn(state, &a.to_ref(), b)),
-
-            (Key("pool"),    [a, b @ ..]) if let Some(pool) = state.pool.as_ref() =>
-                Self::Pool(PoolCommand::from_edn(pool, &a.to_ref(), b)),
-            (Key("editor"),  [a, b @ ..]) if let Some(editor) = state.editor.as_ref() =>
-                Self::Editor(MidiEditCommand::from_edn(editor, &a.to_ref(), b)),
-            (Key("sampler"), [a, b @ ..]) if let Some(sampler) = state.sampler.as_ref() =>
-                Self::Sampler(SamplerCommand::from_edn(sampler, &a.to_ref(), b)),
-
-            _ => panic!(),
-        }
-    }
-}
+edn_command!(AppCommand: |state: App| {
+    ("clear"    []         Self::Clear)
+    ("stop-all" []         Self::StopAll)
+    ("compact"  [c: bool ] Self::Compact(c))
+    ("color"    [c: Color] Self::Color(c.map(ItemPalette::from).unwrap_or_default()))
+    ("history"  [d: isize] Self::History(d.unwrap_or(0)))
+    ("zoom"     [z: usize] Self::Zoom(z))
+    ("clock"    [a, ..b]   Self::Clock(ClockCommand::from_edn(state, &a.to_ref(), b)))
+    ("track"    [a, ..b]   Self::Track(TrackCommand::from_edn(state, &a.to_ref(), b)))
+    ("scene"    [a, ..b]   Self::Scene(SceneCommand::from_edn(state, &a.to_ref(), b)))
+    ("clip"     [a, ..b]   Self::Clip(ClipCommand::from_edn(state, &a.to_ref(), b)))
+    ("pool"     [a, ..b]   Self::Pool(PoolCommand::from_edn(state.pool.as_ref().expect("no pool"), &a.to_ref(), b)))
+    ("editor"   [a, ..b]   Self::Editor(MidiEditCommand::from_edn(state.editor.as_ref().expect("no editor"), &a.to_ref(), b)))
+    ("sampler"  [a, ..b]   Self::Sampler(SamplerCommand::from_edn(state.sampler.as_ref().expect("no sampler"), &a.to_ref(), b)))
+    ("select"   [s: ArrangerSelection] Self::Select(s.expect("no selection")))
+    ("enqueue"  [c: Arc<RwLock<MidiClip>>] Self::Enqueue(c))
+});
 command!(|self: AppCommand, state: App|match self {
     Self::Clear          => { todo!() },
     Self::Zoom(_)        => { todo!(); },
     Self::History(delta) => { todo!("undo/redo") },
-
     Self::Select(s)  => { state.selected = s; None },
     Self::Clock(cmd) => cmd.delegate(state, Self::Clock)?,
     Self::Scene(cmd) => match cmd {
@@ -111,7 +86,6 @@ command!(|self: AppCommand, state: App|match self {
         },
         _ => None
     }.map(Self::Clip),
-
     Self::Editor(cmd)    =>
         state.editor.as_mut().map(|editor|cmd.delegate(editor, Self::Editor)).transpose()?.flatten(),
     Self::Sampler(cmd)   =>
@@ -127,7 +101,6 @@ command!(|self: AppCommand, state: App|match self {
         state.color = palette;
         Some(Self::Color(old))
     },
-
     Self::Pool(cmd) => if let Some(pool) = state.pool.as_mut() {
         let undo = cmd.clone().delegate(pool, Self::Pool)?;
         if let Some(editor) = state.editor.as_mut() {
@@ -143,45 +116,60 @@ command!(|self: AppCommand, state: App|match self {
     } else {
         None
     },
-
-    Self::Compact(compact) => if state.compact != compact {
-        state.compact = compact;
-        Some(Self::Compact(!compact))
-    } else {
-        None
-    },
+    Self::Compact(compact) => match compact {
+        Some(compact) => {
+            if state.compact != compact {
+                state.compact = compact;
+                Some(Self::Compact(Some(!compact)))
+            } else {
+                None
+            }
+        },
+        None => {
+            state.compact = !state.compact;
+            Some(Self::Compact(Some(!state.compact)))
+        }
+    }
 });
-#[derive(Clone, Debug)] pub enum SequencerCommand {
-    Compact(bool),
-    History(isize),
-    Clock(ClockCommand),
-    Pool(PoolCommand),
-    Editor(MidiEditCommand),
-    Enqueue(Option<Arc<RwLock<MidiClip>>>),
-}
-#[derive(Clone, Debug)] pub enum GrooveboxCommand {
-    Compact(bool),
-    History(isize),
-    Clock(ClockCommand),
-    Pool(PoolCommand),
-    Editor(MidiEditCommand),
-    Enqueue(Option<Arc<RwLock<MidiClip>>>),
-    Sampler(SamplerCommand),
-}
-#[derive(Clone, Debug)] pub enum ArrangerCommand {
-    History(isize),
-    Color(ItemPalette),
-    Clock(ClockCommand),
-    Scene(SceneCommand),
-    Track(TrackCommand),
-    Clip(ClipCommand),
-    Select(ArrangerSelection),
-    Zoom(usize),
-    Pool(PoolCommand),
-    Editor(MidiEditCommand),
-    StopAll,
-    Clear,
-}
+
+///////////////////////////////////////////////////////////////////////////////////////////////////
+//handle!(TuiIn: |self: Sequencer, input|SequencerCommand::execute_with_state(self, input.event()));
+//handle!(TuiIn: |self: Groovebox, input|GrooveboxCommand::execute_with_state(self, input.event()));
+//handle!(TuiIn: |self: Arranger,  input|ArrangerCommand::execute_with_state(self,  input.event()));
+//use SequencerCommand as SeqCmd;
+//use GrooveboxCommand as GrvCmd;
+//use ArrangerCommand  as ArrCmd;
+//#[derive(Clone, Debug)] pub enum SequencerCommand {
+    //Compact(bool),
+    //History(isize),
+    //Clock(ClockCommand),
+    //Pool(PoolCommand),
+    //Editor(MidiEditCommand),
+    //Enqueue(Option<Arc<RwLock<MidiClip>>>),
+//}
+//#[derive(Clone, Debug)] pub enum GrooveboxCommand {
+    //Compact(bool),
+    //History(isize),
+    //Clock(ClockCommand),
+    //Pool(PoolCommand),
+    //Editor(MidiEditCommand),
+    //Enqueue(Option<Arc<RwLock<MidiClip>>>),
+    //Sampler(SamplerCommand),
+//}
+//#[derive(Clone, Debug)] pub enum ArrangerCommand {
+    //History(isize),
+    //Color(ItemPalette),
+    //Clock(ClockCommand),
+    //Scene(SceneCommand),
+    //Track(TrackCommand),
+    //Clip(ClipCommand),
+    //Select(ArrangerSelection),
+    //Zoom(usize),
+    //Pool(PoolCommand),
+    //Editor(MidiEditCommand),
+    //StopAll,
+    //Clear,
+//}
 
 //command!(|self: SequencerCommand, state: Sequencer|match self {
     //Self::Clock(cmd)     => cmd.delegate(state, Self::Clock)?,

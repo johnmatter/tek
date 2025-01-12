@@ -94,6 +94,21 @@ has_size!(<TuiOut>|self: App|&self.size);
 has_clock!(|self: App|&self.clock);
 has_clips!(|self: App|self.pool.as_ref().expect("no clip pool").clips);
 has_editor!(|self: App|self.editor.as_ref().expect("no editor"));
+edn_provide!(u16: |self: App|{
+    ":sample-h"  => if self.compact() { 0 } else { 5 },
+    ":samples-w" => if self.compact() { 4 } else { 11 },
+    ":samples-y" => if self.compact() { 1 } else { 0 },
+    ":pool-w"    => if self.compact() { 5 } else {
+        let w = self.size.w();
+        if w > 60 { 20 } else if w > 40 { 15 } else { 10 }
+    }
+});
+edn_provide!(Color: |self: App| { _ => return None });
+edn_provide!(usize: |self: App| { _ => return None });
+edn_provide!(isize: |self: App| { _ => return None });
+edn_provide!(bool:  |self: App| { _ => return None });
+edn_provide!(ArrangerSelection: |self: App| { _ => return None });
+edn_provide!(Arc<RwLock<MidiClip>>: |self: App| { _ => return None });
 
 //#[derive(Default)] pub struct Sequencer {
     //pub jack:      Arc<RwLock<JackConnection>>,

@@ -78,10 +78,12 @@ fn match_exp <'a, E: Output + 'a, State: EdnViewData<E>> (
 ) -> Box<dyn Render<E> + 'a> {
     match (head, tail) {
 
-        (Key("when"),  [c, a]) => When(s.get_bool(c.to_ref()),
+        (Key("when"),  [c, a]) => When(
+            s.get_bool(c.to_ref()),
             s.get_content(a.to_ref())).boxed(),
 
-        (Key("either"),[c, a, b]) => Either(s.get_bool(c.to_ref()),
+        (Key("either"),[c, a, b]) => Either(
+            s.get_bool(c.to_ref()),
             s.get_content(a.to_ref()),
             s.get_content(b.to_ref())).boxed(),
 
