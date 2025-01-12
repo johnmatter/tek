@@ -18,7 +18,7 @@ impl EdnKeymap {
         for item in self.0.iter() {
             if let Exp(items) = item {
                 match items.as_slice() {
-                    [Key(a), b, c @ ..] => if input.matches(a.as_str()) {
+                    [Sym(a), b, c @ ..] => if input.matches(a.as_str()) {
                         return Some(E::from_edn(state, &b.to_ref(), c))
                     },
                     _ => unreachable!()

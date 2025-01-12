@@ -1,4 +1,3 @@
-mod midi_pool;   pub use midi_pool::*;
 mod midi_clip;   pub use midi_clip::*;
 mod midi_launch; pub use midi_launch::*;
 mod midi_player; pub use midi_player::*;
@@ -9,8 +8,15 @@ mod midi_pitch;  pub use midi_pitch::*;
 mod midi_range;  pub use midi_range::*;
 mod midi_point;  pub use midi_point::*;
 mod midi_view;   pub use midi_view::*;
-mod midi_editor; pub use midi_editor::*;
 mod midi_select; pub use midi_select::*;
+
+mod midi_pool;     pub use midi_pool::*;
+mod midi_pool_tui; pub use midi_pool_tui::*;
+mod midi_pool_cmd; pub use midi_pool_cmd::*;
+
+mod midi_editor;   pub use midi_editor::*;
+mod midi_edit_cmd; pub use midi_edit_cmd::*;
+mod midi_edit_tui; pub use midi_edit_tui::*;
 
 mod piano_h; pub use self::piano_h::*;
 
