@@ -1,6 +1,6 @@
 use crate::*;
 render!(TuiOut: (self: App) => self.size.of(EdnView::from_source(self, self.edn.as_ref())));
-edn_provide!(Box<dyn Render<TuiOut>>: |self: App|{
+edn_provide!('a: Box<dyn Render<TuiOut> + 'a>: |self: App|{
     ":editor"  => (&self.editor).boxed(),
     ":inputs"  => self.input_row(self.w(), 3).boxed(),
     ":outputs" => self.output_row(self.w(), 3).boxed(),
