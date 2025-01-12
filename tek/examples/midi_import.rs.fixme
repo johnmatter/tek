@@ -13,6 +13,6 @@ impl HasClips for ExampleClips {
 
 fn main () -> Usually<()> {
     let mut phrases = ExampleClips(vec![]);
-    MidiPoolCommand::Import(0, String::from("./example.mid")).execute(&mut phrases)?;
+    PoolClipCommand::Import(0, String::from("./example.mid")).execute(&mut phrases)?;
     Ok(())
 }
