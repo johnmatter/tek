@@ -14,8 +14,9 @@ pub trait HasEditor {
 }
 /// Contains state for viewing and editing a clip
 pub struct MidiEditor {
-    pub mode: PianoHorizontal,
-    pub size: Measure<TuiOut>
+    pub mode:   PianoHorizontal,
+    pub size:   Measure<TuiOut>,
+    pub keymap: EdnKeymap,
 }
 from!(|clip: &Arc<RwLock<MidiClip>>|MidiEditor = {
     let model = Self::from(Some(clip.clone()));
@@ -30,9 +31,14 @@ from!(|clip: Option<Arc<RwLock<MidiClip>>>|MidiEditor = {
 });
 impl Default for MidiEditor {
     fn default () -> Self {
-        let mode = PianoHorizontal::new(None);
-        mode.redraw();
-        Self { mode, size: Measure::new() }
+        Self {
+            mode: PianoHorizontal::new(None),
+            size: Measure::new(),
+            keymap: EdnKeymap(
+                EdnItem::<String>::read_all(include_str!("../edn/midi-keys.edn"))
+                    .expect("failed to load keymap for MidiEditor")
+            )
+        }
     }
 }
 has_size!(<TuiOut>|self: MidiEditor|&self.size);
