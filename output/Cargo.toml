@@ -3,8 +3,8 @@ name = "tek_output"
 edition = "2021"
 version = "0.2.0"
 
-[dev-dependencies]
-tek_tui = { path = "../tui" }
-
 [dependencies]
 tek_edn = { path = "../edn" }
+
+[dev-dependencies]
+tek_tui = { path = "../tui" }

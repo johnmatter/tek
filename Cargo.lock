@@ -1448,6 +1448,7 @@ name = "tek_input"
 version = "0.2.0"
 dependencies = [
  "tek_edn",
+ "tek_tui",
 ]
 
 [[package]]

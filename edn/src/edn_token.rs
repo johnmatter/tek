@@ -62,10 +62,10 @@ impl<'a> Token<'a> {
                     )),
                     _ => return Err(ParseError::Unexpected(c))
                 },
-                Exp(source, index, length, depth) => match c {
-                    ')' => Exp(source, index, length + 1, depth - 1),
-                    '(' => Exp(source, index, length + 1, depth + 1),
-                    _ => Exp(source, index, length + 1, depth)
+                Exp(source, index, length, balance) => match c {
+                    ')' => Exp(source, index, length + 1, balance - 1),
+                    '(' => Exp(source, index, length + 1, balance + 1),
+                    _ => Exp(source, index, length + 1, balance)
                 },
             };
             chars = next

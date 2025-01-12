@@ -1,18 +1,15 @@
 default:
   bacon -sj test
 
-edn:
+edn-view:
   reset
-  cargo run --example edn
+  cargo run --example edn-view
+edn-keys:
+  reset
+  cargo run --example edn-keys
 
 test:
-  reset
-  cd engine && cargo test && cd ..
-  cd layout && cargo test && cd ..
-  cd edn && cargo test && cd ..
-  cd tui && cargo test && cd ..
-  cargo test
-
+  cargo test --workspace
 cloc:
   for src in {cli,edn/src,input/src,jack/src,midi/src,output/src,plugin/src,sampler/src,tek/src,time/src,tui/src}; do echo; echo $src; cloc --quiet $src; done
 

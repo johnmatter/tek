@@ -1,8 +1,23 @@
 use crate::*;
 use self::MidiEditCommand::*;
 use KeyCode::*;
-#[derive(Clone, Debug)]
-pub enum MidiEditCommand {
+impl EdnCommand<MidiEditor> for MidiEditCommand {
+    fn from_edn <'a> (state: &MidiEditor, head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
+        use EdnItem::*;
+        match (head, tail) {
+            (Key("note/put"),   [a]) => Self::PutNote,
+            (Key("note/del"),   [a]) => Self::AppendNote,
+            (Key("note/dur"),   [a]) => Self::AppendNote,
+            (Key("note/range"), [a]) => Self::AppendNote,
+            (Key("note/pos"),   [a]) => Self::AppendNote,
+            (Key("time/pos"),   [a]) => Self::AppendNote,
+            (Key("time/zoom"),  [a]) => Self::AppendNote,
+            (Key("time/lock"),  [a]) => Self::AppendNote,
+            _ => todo!()
+        }
+    }
+}
+#[derive(Clone, Debug)] pub enum MidiEditCommand {
     // TODO: 1-9 seek markers that by default start every 8th of the clip
     AppendNote,
     PutNote,
@@ -68,10 +83,5 @@ impl Command<MidiEditor> for MidiEditCommand {
             _ => todo!("{:?}", self)
         }
         Ok(None)
-    }
-}
-impl EdnCommand<MidiEditor> for MidiEditCommand {
-    fn from_edn <'a> (state: &MidiEditor, head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
-        todo!()
     }
 }

@@ -38,3 +38,6 @@
   (<   :track-swap-prev)
   (>   :track-swap-next)
   (del :track-delete))
+
+(:q           enqueue    :clip)
+(:0           enqueue    :stop)
