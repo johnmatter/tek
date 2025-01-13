@@ -1,6 +1,7 @@
 use crate::*;
 
 /// Performance counter
+#[derive(Debug)]
 pub struct PerfModel {
     pub enabled: bool,
     clock:  quanta::Clock,

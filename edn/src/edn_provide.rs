@@ -25,7 +25,7 @@ use crate::*;
 }
 
 /// Map EDN tokens to parameters of a given type for a given context
-pub trait EdnProvide<'a, U> {
+pub trait EdnProvide<'a, U>: Sized {
     fn get <S: AsRef<str>> (&'a self, _edn: &'a EdnItem<S>) -> Option<U> {
         None
     }

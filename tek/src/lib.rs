@@ -28,7 +28,7 @@ pub use ::tek_plugin::{self, *};
 pub(crate) use std::error::Error;
 pub(crate) use std::sync::atomic::{AtomicBool, Ordering::{self, *}};
 pub(crate) use std::sync::{Arc, RwLock};
-#[derive(Default)] pub struct App {
+#[derive(Default, Debug)] pub struct App {
     pub jack:       Arc<RwLock<JackConnection>>,
     pub edn:        String,
     pub clock:      Clock,
@@ -202,9 +202,6 @@ has_clock!(|self: Track|self.player.clock());
 has_player!(|self: Track|self.player);
 impl Track {
     const MIN_WIDTH: usize = 9;
-    fn longest_name (tracks: &[Self]) -> usize {
-        tracks.iter().map(|s|s.name.len()).fold(0, usize::max)
-    }
     fn width_inc (&mut self) {
         self.width += 1;
     }
@@ -225,6 +222,9 @@ pub trait HasTracks: HasSelection + HasClock + HasJack + HasEditor + Send + Sync
     fn midi_outs (&self) -> &Vec<JackPort<MidiOut>>;
     fn tracks (&self) -> &Vec<Track>;
     fn tracks_mut (&mut self) -> &mut Vec<Track>;
+    fn track_longest (&self) -> usize {
+        self.tracks().iter().map(|s|s.name.len()).fold(0, usize::max)
+    }
     fn tracks_sizes <'a> (&'a self, editing: bool, bigger: usize)
         -> impl Iterator<Item=(usize, &'a Track, usize, usize)> + Send + Sync + 'a
     {
@@ -341,9 +341,6 @@ impl Device for Plugin {}
     color: ItemPalette,
 }
 impl Scene {
-    pub fn longest_name (scenes: &[Self]) -> usize {
-        scenes.iter().map(|s|s.name.len()).fold(0, usize::max)
-    }
     /// Returns the pulse length of the longest clip in the scene
     pub fn pulses (&self) -> usize {
         self.clips.iter().fold(0, |a, p|{
@@ -397,6 +394,9 @@ impl HasScenes for App {
 pub trait HasScenes: HasSelection + HasEditor + Send + Sync {
     fn scenes (&self) -> &Vec<Scene>;
     fn scenes_mut (&mut self) -> &mut Vec<Scene>;
+    fn scene_longest (&self) -> usize {
+        self.scenes().iter().map(|s|s.name.len()).fold(0, usize::max)
+    }
     fn scenes_sizes (&self, editing: bool, height: usize, larger: usize,)
         -> impl Iterator<Item = (usize, &Scene, usize, usize)> + Send + Sync
     {
@@ -943,7 +943,7 @@ pub trait Arrangement: HasEditor + HasTracks + HasScenes + HasSelection + HasClo
                     bg.into(),
                     bg.into(),
                 ));
-                let cell = Either(active, editor, cell);
+                let cell = Either::new(active, editor, cell);
                 *last_color.write().unwrap() = bg.into();
                 map_south(
                     y1 as u16,

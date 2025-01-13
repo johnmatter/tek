@@ -1,3 +1,1 @@
-(bsp/s (fill/x (fixed/y (align/x :toolbar)))
-  (fill/x (align/c (bsp/w (align/e fixed/x :sidebar-w :pool))
-    (bsp/n :outputs (bsp/n :inputs (bsp/n :tracks :scenes)))))))
+(fill/x :toolbar)
