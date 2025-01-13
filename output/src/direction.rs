@@ -93,7 +93,7 @@ impl<E: Output, A: Content<E>, B: Content<E>> BspAreas<E, A, B> for Bsp<E, A, B>
 }
 impl<'a, T, E, A, B> TryFromEdn<'a, T> for Bsp<E, A, B>
 where
-    T: EdnProvide<'a, bool> + EdnProvide<'a, A> + EdnProvide<'a, B> + 'a,
+    T: EdnProvide<'a, A> + EdnProvide<'a, B> + 'a,
     E: Output,
     A: Render<E> + 'a,
     B: Render<E> + 'a,

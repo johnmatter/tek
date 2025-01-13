@@ -47,7 +47,7 @@ impl<E: Output, A: Content<E>> Content<E> for Align<E, A> {
 }
 impl<'a, T, E, A> TryFromEdn<'a, T> for Align<E, A>
 where
-    T: EdnProvide<'a, bool> + EdnProvide<'a, A> + 'a,
+    T: EdnProvide<'a, A> + 'a,
     E: Output,
     A: Render<E> + 'a,
 {

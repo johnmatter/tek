@@ -29,7 +29,7 @@ macro_rules! transform_xy {
         }
         impl<'a, T, E, A> TryFromEdn<'a, T> for $Enum<E, A>
         where
-            T: EdnProvide<'a, bool> + EdnProvide<'a, A> + 'a,
+            T: EdnProvide<'a, A> + 'a,
             E: Output,
             A: Render<E> + 'a
         {
