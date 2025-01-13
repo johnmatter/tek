@@ -1,6 +1,10 @@
 use crate::*;
 pub trait HasEditor {
-    fn editor (&self) -> &MidiEditor;
+    fn editor (&self) -> &Option<MidiEditor>;
+    fn editor_mut (&mut self) -> &Option<MidiEditor>;
+    fn is_editing (&self) -> bool { true }
+    fn editor_w (&self) -> usize { 0 }
+    fn editor_h (&self) -> usize { 0 }
 }
 #[macro_export] macro_rules! has_editor {
     (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {

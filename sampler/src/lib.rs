@@ -1,6 +1,7 @@
 mod sampler; pub use self::sampler::*;
 mod sampler_tui; pub use self::sampler_tui::*;
 mod sampler_cmd; pub use self::sampler_cmd::*;
+mod has_sampler; pub use self::has_sampler::*;
 
 pub(crate) use ::tek_jack::{*, jack::*};
 pub(crate) use ::tek_midi::{*, midly::{*, live::*, num::*}};
