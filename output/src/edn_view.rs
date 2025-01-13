@@ -58,18 +58,12 @@ pub trait EdnViewData<'a, E: Output>:
                     return builtin.boxed()
                 }
 
+                if let Some(builtin) = Fill::<_, RenderBox<'a, E>>::try_from_edn(self, head, tail) {
+                    return builtin.boxed()
+                }
+
                 panic!("{item:?}");
                 match (head, tail) {
-                    (Key("bsp/a"), [a, b]) => Bsp::a(self.get_content(a), self.get_content(b),).boxed(),
-                    (Key("bsp/b"), [a, b]) => Bsp::b(self.get_content(a), self.get_content(b),).boxed(),
-                    (Key("bsp/e"), [a, b]) => Bsp::e(self.get_content(a), self.get_content(b),).boxed(),
-                    (Key("bsp/n"), [a, b]) => Bsp::n(self.get_content(a), self.get_content(b),).boxed(),
-                    (Key("bsp/s"), [a, b]) => Bsp::s(self.get_content(a), self.get_content(b),).boxed(),
-                    (Key("bsp/w"), [a, b]) => Bsp::w(self.get_content(a), self.get_content(b),).boxed(),
-
-                    (Key("fill/x"),  [a]) => Fill::x(self.get_content(a)).boxed(),
-                    (Key("fill/y"),  [a]) => Fill::y(self.get_content(a)).boxed(),
-                    (Key("fill/xy"), [a]) => Fill::xy(self.get_content(a)).boxed(),
 
                     (Key("fixed/x"),  [x, a])    => Fixed::x(self.arg(x).unwrap(), self.get_content(a)).boxed(),
                     (Key("fixed/y"),  [y, a])    => Fixed::y(self.arg(y).unwrap(), self.get_content(a)).boxed(),
