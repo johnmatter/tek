@@ -1,1 +1,1 @@
-(fill/x :toolbar)
+(fill/x (fixed/y 2 :toolbar))
