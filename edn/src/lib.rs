@@ -32,8 +32,8 @@ mod try_from_edn; pub use self::try_from_edn::*;
 }
 
 #[cfg(test)] #[test] fn test_edn_layout () -> Result<(), ParseError> {
-    EdnItem::<String>::read_all(include_str!("../../tek/examples/edn01.edn"))?;
-    EdnItem::<String>::read_all(include_str!("../../tek/examples/edn02.edn"))?;
+    EdnItem::<String>::read_all(include_str!("../../output/examples/edn01.edn"))?;
+    EdnItem::<String>::read_all(include_str!("../../output/examples/edn02.edn"))?;
     //panic!("{layout:?}");
     //let content = <dyn EdnViewData<::tek_engine::tui::Tui>>::from(&layout);
     Ok(())

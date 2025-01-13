@@ -27,20 +27,15 @@ macro_rules! transform_xy {
                 $area
             }
         }
-        impl<'a, T, E, A> TryFromEdn<'a, T> for $Enum<E, A>
-        where
-            T: EdnProvide<'a, A> + 'a,
-            E: Output,
-            A: Render<E> + 'a
-        {
+        impl<'a, E: Output + 'a, T: EdnViewData<'a, E>> TryFromEdn<'a, T> for $Enum<E, RenderBox<'a, E>> {
             fn try_from_edn (
                 state: &'a T, head: &EdnItem<&str>, tail: &'a [EdnItem<&str>]
             ) -> Option<Self> {
                 use EdnItem::*;
                 Some(match (head, tail) {
-                    (Key($x),  [a]) => Self::x(state.get(a).expect("no content")),
-                    (Key($y),  [a]) => Self::y(state.get(a).expect("no content")),
-                    (Key($xy), [a]) => Self::xy(state.get(a).expect("no content")),
+                    (Key($x),  [a]) => Self::x(state.get_content(a).expect("no content")),
+                    (Key($y),  [a]) => Self::y(state.get_content(a).expect("no content")),
+                    (Key($xy), [a]) => Self::xy(state.get_content(a).expect("no content")),
                     _ => return None
                 })
             }

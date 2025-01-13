@@ -6,12 +6,7 @@ impl<E, A> When<E, A> {
         Self(Default::default(), c, a)
     }
 }
-impl<'a, T, E, A> TryFromEdn<'a, T> for When<E, A>
-where
-    T: EdnProvide<'a, bool> + EdnProvide<'a, A> + 'a,
-    E: Output,
-    A: Render<E> + 'a
-{
+impl<'a, E: Output + 'a, T: EdnViewData<'a, E>> TryFromEdn<'a, T> for When<E, RenderBox<'a, E>> {
     fn try_from_edn (
         state: &'a T, head: &EdnItem<&str>, tail: &'a [EdnItem<&str>]
     ) -> Option<Self> {
@@ -19,8 +14,8 @@ where
         if let (Key("when"), [condition, content]) = (head, tail) {
             Some(Self(
                 Default::default(),
-                state.get(condition).expect("when: no condition"),
-                state.get(content).expect("when: no content")
+                state.get_bool(condition).expect("when: no condition"),
+                state.get_content(content).expect("when: no content")
             ))
         } else {
             None
