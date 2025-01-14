@@ -68,9 +68,9 @@ has_editor!(|self: App|{
     editor_h = 15;
     is_editing = self.editing.load(Relaxed);
 });
+edn_provide!(# usize: |self: App| {});
 edn_view!(TuiOut: |self: App| self.size.of(EdnView::from_source(self, self.edn.as_ref())); {
     bool  {};
-    usize {};
     isize {};
     Color {};
     Selection {};

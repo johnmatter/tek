@@ -6,3 +6,98 @@ pub trait EdnInput: Input {
         None
     }
 }
+
+/// Turns an EDN item sequence into a command enum variant.
+pub trait EdnCommand<C>: Command<C> {
+    fn from_edn <'a> (state: &C, head: &EdnItem<&str>, tail: &'a [EdnItem<&'a str>])
+        -> Option<Self>;
+}
+
+/** Implement `EdnCommand` for given `State` and `Command` */
+#[macro_export] macro_rules! edn_command {
+    ($Command:ty : |$state:ident:$State:ty| { $((
+        // identifier
+        $key:literal [
+            // named parameters
+            $(
+                // argument name
+                $arg:ident
+                // if type is not provided defaults to EdnItem
+                $(
+                    // type:name separator
+                    :
+                    // argument type
+                    $type:ty
+                )?
+            ),*
+            // rest of parameters
+            $(, ..$rest:ident)?
+        ]
+        // bound command:
+        $command:expr
+    ))* }) => {
+        impl EdnCommand<$State> for $Command {
+            fn from_edn <'a> (
+                $state: &$State,
+                head: &EdnItem<&str>,
+                tail: &'a [EdnItem<&'a str>]
+            ) -> Option<Self> {
+                $(if let (EdnItem::Key($key), [ // if the identifier matches
+                    // bind argument ids
+                    $($arg),*
+                    // bind rest parameters
+                    $(, $rest @ ..)?
+                ]) = (head, tail) {
+                    $(
+                        $(let $arg: Option<$type> = EdnProvide::<$type>::get($state, $arg);)?
+                    )*
+                    //$(edn_command!(@bind $state => $arg $(?)? : $type);)*
+                    return Some($command)
+                })*
+                None
+            }
+        }
+    };
+    (@bind $state:ident =>$arg:ident ? : $type:ty) => {
+        let $arg: Option<$type> = EdnProvide::<$type>::get($state, $arg);
+    };
+    (@bind $state:ident => $arg:ident : $type:ty) => {
+        let $arg: $type = EdnProvide::<$type>::get_or_fail($state, $arg);
+    };
+}
+
+pub struct EdnKeyMapToCommand<'a>(Vec<EdnItem<&'a str>>);
+impl<'a> EdnKeyMapToCommand<'a> {
+    /// Construct keymap from source text or fail
+    pub fn new (keymap: &'a str) -> Usually<Self> {
+        Ok(Self(EdnItem::<&str>::read_all(keymap)?))
+    }
+    /// Try to find a binding matching the currently pressed key
+    pub fn from <T, C> (&self, state: &T, input: &impl EdnInput) -> Option<C>
+    where
+        C: Command<T> + EdnCommand<T>
+    {
+        use EdnItem::*;
+        let mut command: Option<C> = None;
+        for item in self.0.iter() {
+            if let Exp(e) = item {
+                match e.as_slice() {
+                    [Sym(key), c, args @ ..] if input.matches_edn(key) => {
+                        command = C::from_edn(state, c, args);
+                        if command.is_some() {
+                            break
+                        }
+                    },
+                    _ => {}
+                }
+            } else {
+                panic!("invalid config")
+            }
+        }
+        command
+    }
+}
+
+#[cfg(test)] #[test] fn test_edn_keymap () {
+    let keymap = EdnKeymapToCommand::new("")?;
+}

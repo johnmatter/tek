@@ -4,10 +4,7 @@
 mod input;     pub use self::input::*;
 mod command;   pub use self::command::*;
 mod event_map; pub use self::event_map::*;
-
-mod edn_command; pub use self::edn_command::*;
-mod edn_input;   pub use self::edn_input::*;
-mod edn_keymap;  pub use self::edn_keymap::*;
+mod edn_input; pub use self::edn_input::*;
 
 pub(crate) use ::tek_edn::EdnItem;
 /// Standard error trait.
