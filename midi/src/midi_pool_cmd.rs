@@ -1,5 +1,11 @@
 use crate::*;
 use KeyCode::*;
+edn_provide!(bool:      |self: MidiPool| {});
+edn_provide!(usize:     |self: MidiPool| {});
+edn_provide!(MidiClip:  |self: MidiPool| {});
+edn_provide!(PathBuf:   |self: MidiPool| {});
+edn_provide!(Arc<str>:  |self: MidiPool| {});
+edn_provide!(ItemColor: |self: MidiPool| {});
 #[derive(Clone, PartialEq, Debug)] pub enum PoolCommand {
     Show(bool),
     /// Update the contents of the clip pool
@@ -20,7 +26,7 @@ edn_command!(PoolCommand: |state: MidiPool| {
     ("select" [i: usize] Self::Select(i.expect("no index")))
     ("clip"   [a, ..b] Self::Clip(PoolClipCommand::from_edn(state, &a.to_ref(), b)))
     ("rename" [a, ..b] Self::Rename(ClipRenameCommand::from_edn(state, &a.to_ref(), b)))
-    ("length" [a, ..b] Self::Length(ClipRenameCommand::from_edn(state, &a.to_ref(), b)))
+    ("length" [a, ..b] Self::Length(ClipLengthCommand::from_edn(state, &a.to_ref(), b)))
     ("import" [a, ..b] Self::Import(FileBrowserCommand::from_edn(state, &a.to_ref(), b)))
     ("export" [a, ..b] Self::Export(FileBrowserCommand::from_edn(state, &a.to_ref(), b)))
 });
@@ -43,6 +49,44 @@ edn_command!(PoolClipCommand: |state: MidiPool| {
     ("set-name"   [i: usize, n: Arc<str>]  Self::SetName(i.expect("no index"), n.expect("no name")))
     ("set-length" [i: usize, l: usize]     Self::SetLength(i.expect("no index"), l.expect("no length")))
     ("set-color"  [i: usize, c: ItemColor] Self::SetColor(i.expect("no index"), c.expect("no color")))
+});
+#[derive(Clone, Debug, PartialEq)] pub enum ClipRenameCommand {
+    Begin,
+    Cancel,
+    Confirm,
+    Set(Arc<str>),
+}
+edn_command!(ClipRenameCommand: |state: MidiPool| {
+    ("begin"   [] Self::Begin)
+    ("cancel"  [] Self::Cancel)
+    ("confirm" [] Self::Confirm)
+    ("set" [n: Arc<str>] Self::Set(n.expect("no name")))
+});
+#[derive(Copy, Clone, Debug, PartialEq)] pub enum ClipLengthCommand {
+    Begin,
+    Cancel,
+    Set(usize),
+    Next,
+    Prev,
+    Inc,
+    Dec,
+}
+edn_command!(ClipLengthCommand: |state: MidiPool| {
+    ("begin"  [] Self::Begin)
+    ("cancel" [] Self::Cancel)
+    ("next"   [] Self::Next)
+    ("prev"   [] Self::Prev)
+    ("inc"    [] Self::Inc)
+    ("dec"    [] Self::Dec)
+    ("set" [l: usize] Self::Set(l.expect("no length")))
+});
+edn_command!(FileBrowserCommand: |state: MidiPool| {
+    ("begin"   [] Self::Begin)
+    ("cancel"  [] Self::Cancel)
+    ("confirm" [] Self::Confirm)
+    ("select"  [i: usize]    Self::Select(i.expect("no index")))
+    ("chdir"   [p: PathBuf]  Self::Chdir(p.expect("no path")))
+    ("filter"  [f: Arc<str>] Self::Filter(f.expect("no filter")))
 });
 impl<T: HasClips> Command<T> for PoolClipCommand {
     fn execute (self, model: &mut T) -> Perhaps<Self> {
@@ -281,16 +325,6 @@ input_to_command!(FileBrowserCommand: |state: MidiPool, input: Event|{
         unreachable!()
     }
 });
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub enum ClipLengthCommand {
-    Begin,
-    Cancel,
-    Set(usize),
-    Next,
-    Prev,
-    Inc,
-    Dec,
-}
 command!(|self: ClipLengthCommand,state:MidiPool|{
     use ClipLengthCommand::*;
     use ClipLengthFocus::*;
@@ -363,13 +397,6 @@ impl InputToCommand<Event, MidiPool> for ClipRenameCommand {
             unreachable!()
         }
     }
-}
-#[derive(Clone, Debug, PartialEq)]
-pub enum ClipRenameCommand {
-    Begin,
-    Cancel,
-    Confirm,
-    Set(Arc<str>),
 }
 impl Command<MidiPool> for ClipRenameCommand {
     fn execute (self, state: &mut MidiPool) -> Perhaps<Self> {

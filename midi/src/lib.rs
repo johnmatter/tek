@@ -13,11 +13,8 @@ mod midi_pool;     pub use midi_pool::*;
 mod midi_pool_tui; pub use midi_pool_tui::*;
 mod midi_pool_cmd; pub use midi_pool_cmd::*;
 
-mod midi_edit;     pub use midi_edit::*;
-mod midi_edit_cmd; pub use midi_edit_cmd::*;
-mod midi_edit_tui; pub use midi_edit_tui::*;
-
-mod piano_h; pub use self::piano_h::*;
+mod midi_edit; pub use midi_edit::*;
+mod piano_h;   pub use self::piano_h::*;
 
 pub(crate) use ::tek_time::*;
 pub(crate) use ::tek_jack::{*, jack::*};

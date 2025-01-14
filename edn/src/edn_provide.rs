@@ -4,14 +4,14 @@ use crate::*;
     ($lt:lifetime: $type:ty:|$self:ident:$State:ty|{ $($pat:pat => $expr:expr),* $(,)? }) => {
         impl<$lt> EdnProvide<$lt, $type> for $State {
             fn get <S: AsRef<str>> (&$lt $self, edn: &$lt EdnItem<S>) -> Option<$type> {
-                Some(match edn.to_ref() { $(EdnItem::Sym($pat) => $expr),*, _ => return None })
+                Some(match edn.to_ref() { $(EdnItem::Sym($pat) => $expr,)* _ => return None })
             }
         }
     };
     ($type:ty:|$self:ident:$State:ty|{ $($pat:pat => $expr:expr),* $(,)? }) => {
         impl<'a> EdnProvide<'a, $type> for $State {
             fn get <S: AsRef<str>> (&'a $self, edn: &'a EdnItem<S>) -> Option<$type> {
-                Some(match edn.to_ref() { $(EdnItem::Sym($pat) => $expr),*, _ => return None })
+                Some(match edn.to_ref() { $(EdnItem::Sym($pat) => $expr,)* _ => return None })
             }
         }
     };
