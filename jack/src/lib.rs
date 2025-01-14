@@ -10,7 +10,6 @@ pub(crate) use ::jack::{
     Unowned, MidiIn, MidiOut, AudioIn, AudioOut,
 };
 
-mod from_jack;    pub use self::from_jack::*;
 mod has_jack;     pub use self::has_jack::*;
 mod jack_audio;   pub use self::jack_audio::*;
 mod jack_connect; pub use self::jack_connect::*;

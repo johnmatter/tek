@@ -1,13 +1,11 @@
 use crate::*;
 
 pub struct Bordered<S: BorderStyle, W: Content<TuiOut>>(pub S, pub W);
-
-render!(TuiOut: (self: Bordered<S: BorderStyle, W: Content<TuiOut>>) => {
-    Fill::xy(lay!(Border(self.0), Padding::xy(1, 1, &self.1)))
-});
+content!(TuiOut: |self: Bordered<S: BorderStyle, W: Content<TuiOut>>|Fill::xy(
+    lay!(Border(self.0), Padding::xy(1, 1, &self.1))
+));
 
 pub struct Border<S: BorderStyle>(pub S);
-
 render!(TuiOut: |self: Border<S: BorderStyle>, to| {
     let area = to.area();
     if area.w() > 0 && area.y() > 0 {

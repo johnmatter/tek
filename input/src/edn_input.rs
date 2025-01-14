@@ -1,5 +1,4 @@
 use crate::*;
-use EdnItem::*;
 
 pub trait EdnInput: Input {
     fn matches (&self, token: &str) -> bool;

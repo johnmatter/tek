@@ -6,10 +6,8 @@ mod coordinate; pub use self::coordinate::*;
 mod size; pub use self::size::*;
 mod area; pub use self::area::*;
 
-mod output;  pub use self::output::*;
-mod content; pub use self::content::*;
-mod render;  pub use self::render::*;
-mod thunk;   pub use self::thunk::*;
+mod output; pub use self::output::*;
+mod thunk;  pub use self::thunk::*;
 
 mod when;   pub use self::when::*;
 mod either; pub use self::either::*;

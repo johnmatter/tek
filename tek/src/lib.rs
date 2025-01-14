@@ -56,9 +56,7 @@ has_size!(<TuiOut>|self: App|&self.size);
 has_clock!(|self: App|&self.clock);
 has_clips!(|self: App|self.pool.as_ref().expect("no clip pool").clips);
 //has_editor!(|self: App|self.editor.as_ref().expect("no editor"));
-impl HasJack for App {
-    fn jack (&self) -> &Arc<RwLock<JackConnection>> { &self.jack }
-}
+has_jack!(|self: App|&self.jack);
 impl HasSampler for App {
     fn sampler (&self) -> &Option<Sampler> { &self.sampler }
     fn sampler_mut (&mut self) -> &mut Option<Sampler> { &mut self.sampler }
@@ -106,10 +104,10 @@ edn_provide!('a: Box<dyn Render<TuiOut> + 'a>: |self: App|{
     ":scenes"  => self.row(self.w(), self.size.h().saturating_sub(9) as u16,
         self.scene_header(), self.scene_cells(self.is_editing())).boxed(),
 });
-render!(TuiOut: (self: App) => self.size.of(EdnView::from_source(self, self.edn.as_ref())));
+content!(TuiOut: |self: App| self.size.of(EdnView::from_source(self, self.edn.as_ref())));
 handle!(TuiIn: |self: App, input| Ok(None));
 #[derive(Debug, Default)] struct Meter<'a>(pub &'a str, pub f32);
-render!(TuiOut: (self: Meter<'a>) => col!(
+content!(TuiOut: |self: Meter<'a>| col!(
     Field(TuiTheme::g(128).into(), self.0, format!("{:>+9.3}", self.1)),
     Fixed::xy(if self.1 >= 0.0  { 13 }
         else if self.1 >= -1.0 { 12 }
@@ -128,7 +126,7 @@ render!(TuiOut: (self: Meter<'a>) => col!(
             else if self.1 >= -3.0 { Color::Yellow }
             else { Color::Green }, ()))));
 #[derive(Debug, Default)] struct Meters<'a>(pub &'a[f32]);
-render!(TuiOut: (self: Meters<'a>) => col!(
+content!(TuiOut: |self: Meters<'a>| col!(
     format!("L/{:>+9.3}", self.0[0]),
     format!("R/{:>+9.3}", self.0[1])
 ));
@@ -182,7 +180,7 @@ pub trait HasSelection {
     fn selected (&self) -> &Selection;
     fn selected_mut (&mut self) -> &mut Selection;
 }
-#[derive(Debug, Default)] struct Track {
+#[derive(Debug, Default)] pub struct Track {
     /// Name of track
     name:       Arc<str>,
     /// Preferred width of track column
@@ -332,7 +330,7 @@ pub trait HasTracks: HasSelection + HasClock + HasJack + HasEditor + Send + Sync
 trait Device: Send + Sync + std::fmt::Debug {}
 impl Device for Sampler {}
 impl Device for Plugin {}
-#[derive(Debug, Default)] struct Scene {
+#[derive(Debug, Default)] pub struct Scene {
     /// Name of scene
     name:  Arc<str>,
     /// Clips in scene, one per track

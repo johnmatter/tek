@@ -20,7 +20,7 @@ pub enum FileBrowserCommand {
     Chdir(PathBuf),
     Filter(Arc<str>),
 }
-render!(TuiOut: (self: FileBrowser) => /*Stack::down(|add|{
+content!(TuiOut: |self: FileBrowser| /*Stack::down(|add|{
     let mut i = 0;
     for (_, name) in self.dirs.iter() {
         if i >= self.scroll {

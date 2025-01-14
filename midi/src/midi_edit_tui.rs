@@ -1,6 +1,6 @@
 use crate::*;
 has_size!(<TuiOut>|self: MidiEditor|&self.size);
-render!(TuiOut: (self: MidiEditor) => {
+content!(TuiOut: |self: MidiEditor| {
     self.autoscroll();
     //self.autozoom();
     self.size.of(&self.mode)
@@ -17,7 +17,6 @@ impl MidiEditor {
             FieldV(color, "Loop", looped.to_string())
         )
     }
-
     pub fn edit_status (&self) -> impl Content<TuiOut> + '_ {
         let (color, length) = if let Some(clip) = self.clip().as_ref().map(|p|p.read().unwrap()) {
             (clip.color, clip.length)
