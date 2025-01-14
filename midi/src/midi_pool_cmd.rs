@@ -1,4 +1,5 @@
 use crate::*;
+use KeyCode::*;
 #[derive(Clone, PartialEq, Debug)]
 pub enum PoolCommand {
     Show(bool),
