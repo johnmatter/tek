@@ -1,2 +1,6 @@
 (bsp/s (fixed/y 2 :toolbar)
-  (bsp/s :sample (bsp/s :status (bsp/w :pool (bsp/e :sampler :editor)))))
+  (bsp/s :sample (bsp/n
+    (fixed/y 2 :status)
+    (bsp/w
+      (fixed/x :pool-w :pool)
+      (bsp/e :sampler :editor)))))
