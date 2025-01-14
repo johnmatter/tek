@@ -1,10 +1,7 @@
 use crate::*;
-use EdnItem::*;
-
 pub trait HasClock: Send + Sync {
     fn clock (&self) -> &Clock;
 }
-
 #[macro_export] macro_rules! has_clock {
     (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
         impl $(<$($L),*$($T $(: $U)?),*>)? HasClock for $Struct $(<$($L),*$($T),*>)? {
@@ -12,17 +9,6 @@ pub trait HasClock: Send + Sync {
         }
     }
 }
-
-/// Hosts the JACK callback for updating the temporal pointer and playback status.
-pub struct ClockAudio<'a, T: HasClock>(pub &'a mut T);
-
-impl<T: HasClock> Audio for ClockAudio<'_, T> {
-    #[inline] fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
-        self.0.clock().update_from_scope(scope).unwrap();
-        Control::Continue
-    }
-}
-
 #[derive(Clone, Debug, PartialEq)]
 pub enum ClockCommand {
     Play(Option<u32>),
@@ -77,25 +63,25 @@ pub struct Clock {
     /// Size of buffer in samples
     pub chunk:     Arc<AtomicUsize>,
 }
-
-from!(|jack: &Arc<RwLock<JackConnection>>| Clock = {
-    let jack      = jack.read().unwrap();
-    let chunk     = jack.client().buffer_size();
-    let transport = jack.client().transport();
-    let timebase  = Arc::new(Timebase::default());
-    Self {
-        quant:     Arc::new(24.into()),
-        sync:      Arc::new(384.into()),
-        transport: Arc::new(Some(transport)),
-        chunk:     Arc::new((chunk as usize).into()),
-        global:    Arc::new(Moment::zero(&timebase)),
-        playhead:  Arc::new(Moment::zero(&timebase)),
-        offset:    Arc::new(Moment::zero(&timebase)),
-        started:   RwLock::new(None).into(),
-        timebase,
+impl From<&Arc<RwLock<JackConnection>>> for Clock {
+    fn from (jack: &Arc<RwLock<JackConnection>>) -> Self {
+        let jack      = jack.read().unwrap();
+        let chunk     = jack.client().buffer_size();
+        let transport = jack.client().transport();
+        let timebase  = Arc::new(Timebase::default());
+        Self {
+            quant:     Arc::new(24.into()),
+            sync:      Arc::new(384.into()),
+            transport: Arc::new(Some(transport)),
+            chunk:     Arc::new((chunk as usize).into()),
+            global:    Arc::new(Moment::zero(&timebase)),
+            playhead:  Arc::new(Moment::zero(&timebase)),
+            offset:    Arc::new(Moment::zero(&timebase)),
+            started:   RwLock::new(None).into(),
+            timebase,
+        }
     }
-});
-
+}
 impl std::fmt::Debug for Clock {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
         f.debug_struct("Clock")
@@ -109,8 +95,14 @@ impl std::fmt::Debug for Clock {
             .finish()
     }
 }
-
 impl Clock {
+    pub fn new (jack: &Arc<RwLock<JackConnection>>, bpm: Option<f64>) -> Self {
+        let clock = Self::from(jack);
+        if let Some(bpm) = bpm {
+            clock.timebase.bpm.set(bpm);
+        }
+        clock
+    }
     pub fn timebase (&self) -> &Arc<Timebase> {
         &self.timebase
     }

@@ -1,10 +1,7 @@
-use std::sync::{Arc, RwLock};
 use tek::*;
-#[allow(unused_imports)] use clap::{self, Parser, Subcommand, ValueEnum};
-
-#[derive(Debug, Parser)]
+use clap::{self, Parser, Subcommand};
 #[command(version, about, long_about = None)]
-pub struct TekCli {
+#[derive(Debug, Parser)] pub struct TekCli {
     /// Which app to initialize
     #[command(subcommand)] mode: TekMode,
     /// Name of JACK client
@@ -34,9 +31,7 @@ pub struct TekCli {
     /// Audio ins to connect from right output
     #[arg(short='R', long)] right_to: Vec<String>,
 }
-
-#[derive(Debug, Clone, Subcommand)]
-pub enum TekMode {
+#[derive(Debug, Clone, Subcommand)] pub enum TekMode {
     /// A standalone transport clock.
     Clock,
     /// A MIDI sequencer.
@@ -61,7 +56,6 @@ pub enum TekMode {
     /// TODO: An audio plugin host
     Plugin,
 }
-
 /// Application entrypoint.
 pub fn main () -> Usually<()> {
     let cli         = TekCli::parse();
@@ -78,114 +72,38 @@ pub fn main () -> Usually<()> {
     let right_tos   = PortConnection::collect(&cli.right_to,   empty, empty);
     let audio_froms = &[left_froms.as_slice(), right_froms.as_slice()];
     let audio_tos   = &[left_tos.as_slice(),   right_tos.as_slice()  ];
-    let default_clip = ||Arc::new(RwLock::new(MidiClip::new(
-        "Clip", true, 384usize, None, Some(ItemColor::random().into()))));
-    let default_player = |jack: &Arc<RwLock<JackConnection>>, clip: Option<&Arc<RwLock<MidiClip>>>|
-        MidiPlayer::new(&jack, name, clip, &midi_froms, &midi_tos);
-    let default_sampler = |jack: &Arc<RwLock<JackConnection>>|
-        Sampler::new(jack, &"sampler", &midi_froms,
-            &[&left_froms, &right_froms], &[&left_tos, &right_tos]);
-    let default_bpm = |clock: Clock|{
-        if let Some(bpm) = cli.bpm {
-            clock.timebase.bpm.set(bpm);
-        }
-        clock
-    };
-    let default_clock = |jack: &Arc<RwLock<JackConnection>>|default_bpm(Clock::from(jack));
-    // TODO: enable sync master/follow
-    //let sync_clock = |jack: &Arc<RwLock<JackConnection>>, app|{
-        //if cli.sync_lead {
-            //jack.read().unwrap().client().register_timebase_callback(false, |mut state|{
-                //app.clock().playhead.update_from_sample(state.position.frame() as f64);
-                //state.position.bbt = Some(app.clock().bbt());
-                //state.position
-            //})
-        //} else if cli.sync_follow {
-            //jack.read().unwrap().client().register_timebase_callback(false, |state|{
-                //app.clock().playhead.update_from_sample(state.position.frame() as f64);
-                //state.position
-            //})
-        //} else {
-            //Ok(())
-        //}
-    //};
     Ok(match cli.mode {
-        TekMode::Clock => engine.run(&jack.activate_with(|jack|Ok(ClockTui {
-            jack: jack.clone(), clock: default_clock(jack),
-        }))?)?,
         TekMode::Sampler => engine.run(&jack.activate_with(|jack|Ok(
             SamplerTui {
                 cursor: (0, 0),
                 editing: None,
-                mode: None,
+                mode:    None,
                 note_lo: 36.into(),
                 note_pt: 36.into(),
-                state: default_sampler(jack)?,
+                size:    Measure::new(),
+                state:   Sampler::new(jack, &"sampler", &midi_froms,
+                    &[&left_froms, &right_froms],
+                    &[&left_tos, &right_tos])?,
                 color,
-                size: Measure::new(),
             }
         ))?)?,
-        TekMode::Sequencer => engine.run(&jack.activate_with(|jack|Ok({
-            let clip = default_clip();
-            let mut player = default_player(jack, Some(&clip))?;
-            player.clock = default_bpm(player.clock);
-            App::sequencer(
-                jack, (&clip).into(), (&clip).into(),
-                Some(player), &midi_froms, &midi_tos, 
-            )
-        }))?)?,
-        TekMode::Groovebox => engine.run(&jack.activate_with(|jack|Ok({
-            let clip = default_clip();
-            let mut player = default_player(jack, Some(&clip))?;
-            player.clock = default_bpm(player.clock);
-            let sampler = default_sampler(jack)?;
-            jack.connect_ports(&player.midi_outs[0].port, &sampler.midi_in.as_ref().unwrap().port)?;
-            App::groovebox(
-                jack, (&clip).into(), (&clip).into(),
-                Some(player), &midi_froms, &midi_tos, 
-                sampler, audio_froms, audio_tos,
-            )
-        }))?)?,
-        TekMode::Arranger { scenes, tracks, track_width, .. } => engine.run(&jack.activate_with(|jack|Ok({
-            App::arranger(
-                jack,
-                MidiPool::default(),
-                MidiEditor::default(),  &midi_froms, &midi_tos,
-                default_sampler(jack)?, audio_froms, audio_tos,
-                scenes, tracks, track_width
-            )
-        }))?)?,
-
-
-                //let clock = default_clock(jack);
-                //let mut app = Arranger {
-                    //jack:      jack.clone(),
-                    //midi_ins:  vec![JackPort::<MidiIn>::new(jack,  format!("M/{name}"), &midi_froms)?,],
-                    //midi_outs: vec![JackPort::<MidiOut>::new(jack, format!("{name}/M"), &midi_tos)?,  ],
-                    //clock,
-                    //pool:      MidiPool::default(),//(&clip).into(),
-                    //editor:    MidiEditor::default(),//(&clip).into(),
-                    //selected:  ArrangerSelection::Clip(0, 0),
-                    //scenes:    vec![],
-                    //tracks:    vec![],
-                    //splits:    [12, 20],
-                    //midi_buf:  vec![vec![];65536],
-                    //note_buf:  vec![],
-                    //compact:   false,
-                    //editing:   true.into(),
-                    //color,
-                    //perf,
-                    //size,
-                //};
-                //app.tracks_add(tracks, track_width, &midi_froms, &midi_tos)?;
-                //app.scenes_add(scenes)?;
-                //app
-            //}))?)?,
-
+        TekMode::Clock =>
+            engine.run(&jack.activate_with(|jack|App::clock(
+                jack, cli.bpm))?)?,
+        TekMode::Sequencer =>
+            engine.run(&jack.activate_with(|jack|App::sequencer(
+                jack, cli.bpm, &midi_froms, &midi_tos))?)?,
+        TekMode::Groovebox =>
+            engine.run(&jack.activate_with(|jack|App::groovebox(
+                jack, cli.bpm, &midi_froms, &midi_tos, &audio_froms, &audio_tos))?)?,
+        TekMode::Arranger { scenes, tracks, track_width, .. } =>
+            engine.run(&jack.activate_with(|jack|App::arranger(
+                jack, cli.bpm, &midi_froms, &midi_tos, &audio_froms, &audio_tos,
+                scenes, tracks, track_width,
+            ))?)?,
         _ => todo!()
     })
 }
-
 #[test] fn verify_cli () {
     use clap::CommandFactory;
     TekCli::command().debug_assert();

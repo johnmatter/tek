@@ -7,6 +7,9 @@ pub(crate) use tek_output::*;
 pub use ::tek_edn;
 pub(crate) use ::tek_edn::*;
 
+pub use ::tek_time;
+pub(crate) use ::tek_time::*;
+
 mod tui_engine;  pub use self::tui_engine::*;
 mod tui_content; pub use self::tui_content::*;
 mod tui_input;   pub use self::tui_input::*;
@@ -39,37 +42,6 @@ pub(crate) use std::ffi::OsString;
     };
 }
 
-pub trait Gettable<T> {
-    /// Returns current value
-    fn get (&self) -> T;
-}
-
-pub trait Mutable<T>: Gettable<T> {
-    /// Sets new value, returns old
-    fn set (&mut self, value: T) -> T;
-}
-
-pub trait InteriorMutable<T>: Gettable<T> {
-    /// Sets new value, returns old
-    fn set (&self, value: T) -> T;
-}
-
-impl Gettable<bool> for AtomicBool {
-    fn get (&self) -> bool { self.load(Relaxed) }
-}
-
-impl InteriorMutable<bool> for AtomicBool {
-    fn set (&self, value: bool) -> bool { self.swap(value, Relaxed) }
-}
-
-impl Gettable<usize> for AtomicUsize {
-    fn get (&self) -> usize { self.load(Relaxed) }
-}
-
-impl InteriorMutable<usize> for AtomicUsize {
-    fn set (&self, value: usize) -> usize { self.swap(value, Relaxed) }
-}
-
 pub use ::better_panic; pub(crate) use better_panic::{Settings, Verbosity};
 pub use ::palette; pub(crate) use ::palette::{*, convert::*, okhsl::*};
 
@@ -88,7 +60,6 @@ pub(crate) use ratatui::{
     layout::{Size, Rect},
     buffer::Cell
 };
-
 
 #[cfg(test)] #[test] fn test_tui_engine () -> Usually<()> {
     use crate::*;

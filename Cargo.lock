@@ -1507,8 +1507,9 @@ version = "0.2.0"
 dependencies = [
  "atomic_float",
  "quanta",
+ "tek_edn",
+ "tek_input",
  "tek_jack",
- "tek_tui",
 ]
 
 [[package]]
@@ -1523,6 +1524,7 @@ dependencies = [
  "tek_edn",
  "tek_input",
  "tek_output",
+ "tek_time",
 ]
 
 [[package]]

@@ -1821,3 +1821,29 @@ from_edn!("mixer/track" => |jack: &Arc<RwLock<JackConnection>>, args| -> MixerTr
         ////})
     ////}
 //}
+
+// TODO:
+//keymap!(TRANSPORT_BPM_KEYS = |state: Clock, input: Event| ClockCommand {
+    //key(Char(',')) => SetBpm(state.bpm().get() - 1.0),
+    //key(Char('.')) => SetBpm(state.bpm().get() + 1.0),
+    //key(Char('<')) => SetBpm(state.bpm().get() - 0.001),
+    //key(Char('>')) => SetBpm(state.bpm().get() + 0.001),
+//});
+//keymap!(TRANSPORT_QUANT_KEYS = |state: Clock, input: Event| ClockCommand {
+    //key(Char(',')) => SetQuant(state.quant.prev()),
+    //key(Char('.')) => SetQuant(state.quant.next()),
+    //key(Char('<')) => SetQuant(state.quant.prev()),
+    //key(Char('>')) => SetQuant(state.quant.next()),
+//});
+//keymap!(TRANSPORT_SYNC_KEYS = |sync: Clock, input: Event | ClockCommand {
+    //key(Char(',')) => SetSync(state.sync.prev()),
+    //key(Char('.')) => SetSync(state.sync.next()),
+    //key(Char('<')) => SetSync(state.sync.prev()),
+    //key(Char('>')) => SetSync(state.sync.next()),
+//});
+//keymap!(TRANSPORT_SEEK_KEYS = |state: Clock, input: Event| ClockCommand {
+    //key(Char(',')) => todo!("transport seek bar"),
+    //key(Char('.')) => todo!("transport seek bar"),
+    //key(Char('<')) => todo!("transport seek beat"),
+    //key(Char('>')) => todo!("transport seek beat"),
+//});

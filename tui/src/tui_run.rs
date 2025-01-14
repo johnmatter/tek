@@ -62,6 +62,7 @@ impl<T: Render<TuiOut> + Handle<TuiIn> + Sized + 'static> TuiRun<T> for Arc<RwLo
             if exited.fetch_and(true, Relaxed) {
                 break
             }
+            let t0 = engine.read().unwrap().perf.get_t0();
             let Size { width, height } = engine.read().unwrap().backend.size()
                 .expect("get size failed");
             if let Ok(state) = state.try_read() {
@@ -76,6 +77,8 @@ impl<T: Render<TuiOut> + Handle<TuiIn> + Sized + 'static> TuiRun<T> for Arc<RwLo
                 state.render(&mut output);
                 buffer = engine.write().unwrap().flip(output.buffer, size);
             }
+            let t1 = engine.read().unwrap().perf.get_t1(t0).unwrap();
+            buffer.set_string(0, 0, &format!("{:>03}.{:>03}ms", t1.as_millis(), t1.as_micros() % 1000), Style::default());
             std::thread::sleep(sleep);
         })
     }

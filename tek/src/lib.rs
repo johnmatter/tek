@@ -5,29 +5,24 @@
 #![feature(if_let_guard)]
 #![feature(impl_trait_in_assoc_type)]
 #![feature(type_alias_impl_trait)]
+pub(crate) use std::sync::{Arc, RwLock, atomic::{AtomicBool, Ordering::{self, *}}};
+pub(crate) use std::error::Error;
 /// Standard result type.
 pub type Usually<T> = std::result::Result<T, Box<dyn Error>>;
 /// Standard optional result type.
 pub type Perhaps<T> = std::result::Result<Option<T>, Box<dyn Error>>;
-pub use ::tek_tui::{
-    *, tek_edn::*, tek_input::*, tek_output::*,
-    crossterm, crossterm::event::{
-        Event, KeyEvent, KeyEventKind, KeyEventState, KeyModifiers,
-        KeyCode::{self, *},
-    },
-    ratatui, ratatui::{
-        prelude::{Color, Style, Stylize, Buffer, Modifier},
-        buffer::Cell,
-    }
-};
 pub use ::tek_time::{self, *};
 pub use ::tek_jack::{self, *, jack::{*, contrib::*}};
 pub use ::tek_midi::{self, *, midly::{*, num::*, live::*}};
 pub use ::tek_sampler::{self, *};
 pub use ::tek_plugin::{self, *};
-pub(crate) use std::error::Error;
-pub(crate) use std::sync::atomic::{AtomicBool, Ordering::{self, *}};
-pub(crate) use std::sync::{Arc, RwLock};
+pub use ::tek_tui::{
+    *, tek_edn::*, tek_input::*, tek_output::*,
+    ratatui, ratatui::{prelude::{Color, Style, Stylize, Buffer, Modifier}, buffer::Cell},
+    crossterm, crossterm::event::{
+        Event, KeyEvent, KeyEventKind, KeyEventState, KeyModifiers, KeyCode::{self, *},
+    },
+};
 #[derive(Default, Debug)] pub struct App {
     pub jack:       Arc<RwLock<JackConnection>>,
     pub edn:        String,
@@ -57,11 +52,10 @@ has_clock!(|self: App|&self.clock);
 has_clips!(|self: App|self.pool.as_ref().expect("no clip pool").clips);
 //has_editor!(|self: App|self.editor.as_ref().expect("no editor"));
 has_jack!(|self: App|&self.jack);
-impl HasSampler for App {
-    fn sampler (&self) -> &Option<Sampler> { &self.sampler }
-    fn sampler_mut (&mut self) -> &mut Option<Sampler> { &mut self.sampler }
-    fn sample_index (&self) -> usize { self.editor.as_ref().map(|e|e.note_point()).unwrap_or(0) }
-}
+has_sampler!(|self: App|{
+    sampler = self.sampler;
+    index   = self.editor.as_ref().map(|e|e.note_point()).unwrap_or(0);
+});
 has_editor!(|self: App|{
     editor = self.editor;
     editor_w = {
@@ -105,53 +99,101 @@ edn_view!(TuiOut: |self: App| self.size.of(EdnView::from_source(self, self.edn.a
         ":scenes"  => self.row(self.w(), self.size.h().saturating_sub(9) as u16,
             self.scene_header(), self.scene_cells(self.is_editing())).boxed() }});
 impl App {
+    pub fn clock (
+        jack: &Arc<RwLock<JackConnection>>,
+        bpm:  Option<f64>,
+    ) -> Usually<Self> {
+        // TODO: enable sync master/follow
+        //let sync_clock = |jack: &Arc<RwLock<JackConnection>>, app|{
+            //if cli.sync_lead {
+                //jack.read().unwrap().client().register_timebase_callback(false, |mut state|{
+                    //app.clock().playhead.update_from_sample(state.position.frame() as f64);
+                    //state.position.bbt = Some(app.clock().bbt());
+                    //state.position
+                //})
+            //} else if cli.sync_follow {
+                //jack.read().unwrap().client().register_timebase_callback(false, |state|{
+                    //app.clock().playhead.update_from_sample(state.position.frame() as f64);
+                    //state.position
+                //})
+            //} else {
+                //Ok(())
+            //}
+        //};
+        Ok(Self {
+            edn:   include_str!("./transport-view.edn").to_string(),
+            jack:  jack.clone(),
+            color: ItemPalette::random(),
+            clock: Clock::new(jack, bpm),
+            ..Default::default()
+        })
+    }
     pub fn sequencer (
-        jack: &Arc<RwLock<JackConnection>>, pool: MidiPool, editor: MidiEditor,
-        player: Option<MidiPlayer>, midi_froms: &[PortConnection], midi_tos: &[PortConnection],
-    ) -> Self {
-        Self {
+        jack:       &Arc<RwLock<JackConnection>>,
+        bpm:        Option<f64>,
+        midi_froms: &[PortConnection],
+        midi_tos:   &[PortConnection],
+    ) -> Usually<Self> {
+        let clip = MidiClip::new("Clip", true, 384usize, None, Some(ItemColor::random().into()));
+        let clip = Arc::new(RwLock::new(clip));
+        Ok(Self {
             edn:      include_str!("./sequencer-view.edn").to_string(),
-            jack:     jack.clone(),
-            pool:     Some(pool),
-            editor:   Some(editor),
-            player:   player,
+            pool:     Some((&clip).into()),
+            editor:   Some((&clip).into()),
             editing:  false.into(),
             midi_buf: vec![vec![];65536],
-            color:    ItemPalette::random(),
-            ..Default::default()
-        }
+            player:   Some(MidiPlayer::new(
+                &jack,
+                "sequencer",
+                Some(&clip),
+                &midi_froms,
+                &midi_tos
+            )?),
+            ..Self::clock(jack, bpm)?
+        })
     }
     pub fn groovebox (
-        jack: &Arc<RwLock<JackConnection>>, pool: MidiPool, editor: MidiEditor,
-        player: Option<MidiPlayer>, midi_froms: &[PortConnection], midi_tos: &[PortConnection],
-        sampler: Sampler, audio_froms: &[&[PortConnection]], audio_tos: &[&[PortConnection]],
-    ) -> Self {
-        Self {
-            edn:     include_str!("./groovebox-view.edn").to_string(),
-            sampler: Some(sampler),
-            ..Self::sequencer(
-                jack, pool, editor,
-                player, midi_froms, midi_tos
-            )
+        jack:        &Arc<RwLock<JackConnection>>,
+        bpm:         Option<f64>,
+        midi_froms:  &[PortConnection],
+        midi_tos:    &[PortConnection],
+        audio_froms: &[&[PortConnection];2],
+        audio_tos:   &[&[PortConnection];2],
+    ) -> Usually<Self> {
+        let app = Self {
+            edn: include_str!("./groovebox-view.edn").to_string(),
+            sampler: Some(Sampler::new(
+                jack,
+                &"sampler",
+                midi_froms,
+                audio_froms,
+                audio_tos
+            )?),
+            ..Self::sequencer(jack, bpm, midi_froms, midi_tos)?
+        };
+        if let Some(sampler) = app.sampler.as_ref().unwrap().midi_in.as_ref() {
+            jack.connect_ports(&app.player.as_ref().unwrap().midi_outs[0].port, &sampler.port)?;
         }
+        Ok(app)
     }
     pub fn arranger (
-        jack: &Arc<RwLock<JackConnection>>, pool: MidiPool, editor: MidiEditor,
-        midi_froms: &[PortConnection], midi_tos: &[PortConnection],
-        sampler: Sampler, audio_froms: &[&[PortConnection]], audio_tos: &[&[PortConnection]],
-        scenes: usize, tracks: usize, track_width: usize,
-    ) -> Self {
+        jack:        &Arc<RwLock<JackConnection>>,
+        bpm:         Option<f64>,
+        midi_froms:  &[PortConnection],
+        midi_tos:    &[PortConnection],
+        audio_froms: &[&[PortConnection];2],
+        audio_tos:   &[&[PortConnection];2],
+        scenes:      usize,
+        tracks:      usize,
+        track_width: usize,
+    ) -> Usually<Self> {
         let mut arranger = Self {
             edn: include_str!("./arranger-view.edn").to_string(),
-            ..Self::groovebox(
-                jack, pool, editor,
-                None, midi_froms, midi_tos,
-                sampler, audio_froms, audio_tos
-            )
+            ..Self::groovebox(jack, bpm, midi_froms, midi_tos, audio_froms, audio_tos)?
         };
         arranger.scenes_add(scenes);
         arranger.tracks_add(tracks, track_width, &[], &[]);
-        arranger
+        Ok(arranger)
     }
     fn compact (&self) -> bool { false }
     fn is_editing (&self) -> bool { self.editing.load(Relaxed) }
@@ -351,20 +393,20 @@ handle!(TuiIn: |self: App, input| Ok(None));
     Zoom(Option<usize>),
 }
 edn_command!(AppCommand: |state: App| {
-    ("stop-all" [] Self::StopAll)
-    ("compact"  [c: bool ] Self::Compact(c))
-    ("color"    [c: Color] Self::Color(c.map(ItemPalette::from).unwrap_or_default()))
-    ("history"  [d: isize] Self::History(d.unwrap_or(0)))
-    ("zoom"     [z: usize] Self::Zoom(z))
-    ("select"   [s: Selection] Self::Select(s.expect("no selection")))
-    ("enqueue"  [c: Arc<RwLock<MidiClip>>] Self::Enqueue(c))
-    ("clock"    [a, ..b] Self::Clock(ClockCommand::from_edn(state, &a.to_ref(), b)))
-    ("track"    [a, ..b] Self::Track(TrackCommand::from_edn(state, &a.to_ref(), b)))
-    ("scene"    [a, ..b] Self::Scene(SceneCommand::from_edn(state, &a.to_ref(), b)))
     ("clip"     [a, ..b] Self::Clip(ClipCommand::from_edn(state, &a.to_ref(), b)))
-    ("pool"     [a, ..b] Self::Pool(PoolCommand::from_edn(state.pool.as_ref().expect("no pool"), &a.to_ref(), b)))
+    ("clock"    [a, ..b] Self::Clock(ClockCommand::from_edn(state, &a.to_ref(), b)))
+    ("color"    [c: Color] Self::Color(c.map(ItemPalette::from).unwrap_or_default()))
+    ("compact"  [c: bool ] Self::Compact(c))
     ("editor"   [a, ..b] Self::Editor(MidiEditCommand::from_edn(state.editor.as_ref().expect("no editor"), &a.to_ref(), b)))
+    ("enqueue"  [c: Arc<RwLock<MidiClip>>] Self::Enqueue(c))
+    ("history"  [d: isize] Self::History(d.unwrap_or(0)))
+    ("pool"     [a, ..b] Self::Pool(PoolCommand::from_edn(state.pool.as_ref().expect("no pool"), &a.to_ref(), b)))
     ("sampler"  [a, ..b] Self::Sampler(SamplerCommand::from_edn(state.sampler.as_ref().expect("no sampler"), &a.to_ref(), b)))
+    ("scene"    [a, ..b] Self::Scene(SceneCommand::from_edn(state, &a.to_ref(), b)))
+    ("select"   [s: Selection] Self::Select(s.expect("no selection")))
+    ("stop-all" [] Self::StopAll)
+    ("track"    [a, ..b] Self::Track(TrackCommand::from_edn(state, &a.to_ref(), b)))
+    ("zoom"     [z: usize] Self::Zoom(z))
 });
 command!(|self: AppCommand, state: App|match self {
     Self::Zoom(_)        => { todo!(); },
@@ -815,9 +857,7 @@ audio!(|self: App, client, scope|{
     // Start profiling cycle
     let t0 = self.perf.get_t0();
     // Update transport clock
-    if Control::Quit == ClockAudio(self).process(client, scope) {
-        return Control::Quit
-    }
+    self.clock().update_from_scope(scope).unwrap();
     // Collect MIDI input (TODO preallocate)
     let midi_in = self.midi_ins.iter()
         .map(|port|port.port.iter(scope)
@@ -957,6 +997,82 @@ content!(TuiOut: |self: Meters<'a>| col!(
     format!("L/{:>+9.3}", self.0[0]),
     format!("R/{:>+9.3}", self.0[1])
 ));
+/// Transport clock app.
+pub struct ClockTui { pub jack: Arc<RwLock<JackConnection>>, pub clock: Clock, }
+handle!(TuiIn: |self: ClockTui, input|ClockCommand::execute_with_state(self, input.event()));
+keymap!(TRANSPORT_KEYS = |state: ClockTui, input: Event| ClockCommand {
+    key(Char(' ')) =>
+        if state.clock().is_stopped() { ClockCommand::Play(None) } else { ClockCommand::Pause(None) },
+    shift(key(Char(' '))) =>
+        if state.clock().is_stopped() { ClockCommand::Play(Some(0)) } else { ClockCommand::Pause(Some(0)) }
+});
+has_clock!(|self: ClockTui|&self.clock);
+content!(TuiOut:|self: ClockTui|ClockView { compact: false, clock: &self.clock });
+pub struct ClockView<'a> { pub compact: bool, pub clock: &'a Clock }
+content!(TuiOut: |self: ClockView<'a>| Outer(Style::default().fg(TuiTheme::g(255))).enclose(row!(
+    OutputStats::new(self.compact, self.clock),
+    " ",
+    PlayPause { compact: false, playing: self.clock.is_rolling() },
+    " ",
+    BeatStats::new(self.compact, self.clock),
+)));
+impl<'a> ClockView<'a> {
+    pub fn new (compact: bool, clock: &'a Clock) -> Self { Self { compact, clock } }
+}
+pub struct PlayPause { pub compact: bool, pub playing: bool }
+content!(TuiOut: |self: PlayPause| Tui::bg(
+    if self.playing{Color::Rgb(0,128,0)}else{Color::Rgb(128,64,0)},
+    Either::new(self.compact,
+        Thunk::new(||Fixed::x(9, Either::new(self.playing,
+            Tui::fg(Color::Rgb(0, 255, 0),   " PLAYING "),
+            Tui::fg(Color::Rgb(255, 128, 0), " STOPPED ")))),
+        Thunk::new(||Fixed::x(5, Either::new(self.playing,
+            Tui::fg(Color::Rgb(0, 255, 0),   Bsp::s(" 🭍🭑🬽 ", " 🭞🭜🭘 ",)),
+            Tui::fg(Color::Rgb(255, 128, 0), Bsp::s(" ▗▄▖ ", " ▝▀▘ ",))))))));
+pub struct BeatStats { compact: bool, bpm: Arc<str>, beat: Arc<str>, time: Arc<str>, }
+content!(TuiOut: |self: BeatStats| Either::new(self.compact,
+    row!(FieldV(TuiTheme::g(128).into(), "BPM",  &self.bpm),
+         FieldV(TuiTheme::g(128).into(), "Beat", &self.beat),
+         FieldV(TuiTheme::g(128).into(), "Time", &self.time),),
+    col!(Bsp::e(Tui::fg(TuiTheme::g(255), &self.bpm), " BPM"),
+         Bsp::e("Beat ", Tui::fg(TuiTheme::g(255), &self.beat)),
+         Bsp::e("Time ", Tui::fg(TuiTheme::g(255), &self.time)))));
+impl BeatStats {
+    fn new (compact: bool, clock: &Clock) -> Self {
+        let bpm = format!("{:.3}", clock.timebase.bpm.get()).into();
+        let (beat, time) = if let Some(started) = clock.started.read().unwrap().as_ref() {
+            let now = clock.global.usec.get() - started.usec.get();
+            (
+                clock.timebase.format_beats_1(clock.timebase.usecs_to_pulse(now)).into(),
+                format!("{:.3}s", now/1000000.).into()
+            )
+        } else {
+            ("-.-.--".to_string().into(), "-.---s".to_string().into())
+        };
+        Self { compact, bpm, beat, time }
+    }
+}
+pub struct OutputStats { compact: bool, sample_rate: Arc<str>, buffer_size: Arc<str>, latency: Arc<str>, }
+content!(TuiOut: |self: OutputStats| Either::new(self.compact,
+    row!(FieldV(TuiTheme::g(128).into(), "SR",  &self.sample_rate),
+         FieldV(TuiTheme::g(128).into(), "Buf", &self.buffer_size),
+         FieldV(TuiTheme::g(128).into(), "Lat", &self.latency)),
+    col!(Bsp::e(Tui::fg(TuiTheme::g(255), format!("{}", self.sample_rate)), " sample rate"),
+         Bsp::e(Tui::fg(TuiTheme::g(255), format!("{}", self.buffer_size)), " sample buffer"),
+         Bsp::e(Tui::fg(TuiTheme::g(255), format!("{:.3}ms", self.latency)), " latency"))));
+impl OutputStats {
+    fn new (compact: bool, clock: &Clock) -> Self {
+        let rate  = clock.timebase.sr.get();
+        let chunk = clock.chunk.load(Relaxed);
+        let sr = if compact {format!("{:.1}kHz", rate / 1000.)} else {format!("{:.0}Hz", rate)};
+        Self {
+            compact,
+            sample_rate: sr.into(),
+            buffer_size: format!("{chunk}").into(),
+            latency:     format!("{:.1}ms", chunk as f64 / rate * 1000.).into(),
+        }
+    }
+}
 #[cfg(test)] fn test_tek () {
     // TODO
 }

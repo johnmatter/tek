@@ -13,3 +13,4 @@ better-panic = "0.3.0"
 tek_edn    = { path = "../edn" }
 tek_input  = { path = "../input" }
 tek_output = { path = "../output" }
+tek_time   = { path = "../time" }
