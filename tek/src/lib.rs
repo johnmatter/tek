@@ -120,7 +120,7 @@ impl App {
             //}
         //};
         Ok(Self {
-            edn:   include_str!("./transport-view.edn").to_string(),
+            edn:   include_str!("./view_transport.edn").to_string(),
             jack:  jack.clone(),
             color: ItemPalette::random(),
             clock: Clock::new(jack, bpm),
@@ -136,7 +136,7 @@ impl App {
         let clip = MidiClip::new("Clip", true, 384usize, None, Some(ItemColor::random().into()));
         let clip = Arc::new(RwLock::new(clip));
         Ok(Self {
-            edn:      include_str!("./sequencer-view.edn").to_string(),
+            edn:      include_str!("./view_sequencer.edn").to_string(),
             pool:     Some((&clip).into()),
             editor:   Some((&clip).into()),
             editing:  false.into(),
@@ -160,7 +160,7 @@ impl App {
         audio_tos:   &[&[PortConnection];2],
     ) -> Usually<Self> {
         let app = Self {
-            edn: include_str!("./groovebox-view.edn").to_string(),
+            edn: include_str!("./view_groovebox.edn").to_string(),
             sampler: Some(Sampler::new(
                 jack,
                 &"sampler",
@@ -187,7 +187,7 @@ impl App {
         track_width: usize,
     ) -> Usually<Self> {
         let mut arranger = Self {
-            edn: include_str!("./arranger-view.edn").to_string(),
+            edn: include_str!("./view_arranger.edn").to_string(),
             ..Self::groovebox(jack, bpm, midi_froms, midi_tos, audio_froms, audio_tos)?
         };
         arranger.scenes_add(scenes);
@@ -373,8 +373,36 @@ impl App {
         }
         Ok(())
     }
+    const KEYS_APP:   &str = include_str!("keys.edn");
+    const KEYS_CLIP:  &str = include_str!("keys_clip.edn");
+    const KEYS_TRACK: &str = include_str!("keys_track.edn");
+    const KEYS_SCENE: &str = include_str!("keys_scene.edn");
 }
-handle!(TuiIn: |self: App, input| Ok(None));
+handle!(TuiIn: |self: App, input|{
+    use EdnItem::*;
+    let mut command: Option<AppCommand> = None;
+    let edns: Vec<EdnItem<&str>> = EdnItem::read_all(Self::KEYS_APP)?;
+    for item in edns {
+        match item {
+            Exp(e) => match e.as_slice() {
+                [Sym(key), c, args @ ..] if input.matches_edn(key) => {
+                    command = AppCommand::from_edn(self, c, args);
+                    if command.is_some() {
+                        break
+                    }
+                }
+                _ => {}
+            },
+            _ => panic!("invalid config")
+        }
+    }
+    Ok(if let Some(command) = command {
+        let _undo = command.execute(self)?;
+        Some(true)
+    } else {
+        None
+    })
+});
 #[derive(Clone, Debug)] pub enum AppCommand {
     Clip(ClipCommand),
     Clock(ClockCommand),
@@ -392,20 +420,28 @@ handle!(TuiIn: |self: App, input| Ok(None));
     Zoom(Option<usize>),
 }
 edn_command!(AppCommand: |state: App| {
-    ("clip"     [a, ..b] Self::Clip(ClipCommand::from_edn(state, &a.to_ref(), b)))
-    ("clock"    [a, ..b] Self::Clock(ClockCommand::from_edn(state, &a.to_ref(), b)))
     ("color"    [c: Color] Self::Color(c.map(ItemPalette::from).unwrap_or_default()))
     ("compact"  [c: bool ] Self::Compact(c))
-    ("editor"   [a, ..b] Self::Editor(MidiEditCommand::from_edn(state.editor.as_ref().expect("no editor"), &a.to_ref(), b)))
     ("enqueue"  [c: Arc<RwLock<MidiClip>>] Self::Enqueue(c))
     ("history"  [d: isize] Self::History(d.unwrap_or(0)))
-    ("pool"     [a, ..b] Self::Pool(PoolCommand::from_edn(state.pool.as_ref().expect("no pool"), &a.to_ref(), b)))
-    ("sampler"  [a, ..b] Self::Sampler(SamplerCommand::from_edn(state.sampler.as_ref().expect("no sampler"), &a.to_ref(), b)))
-    ("scene"    [a, ..b] Self::Scene(SceneCommand::from_edn(state, &a.to_ref(), b)))
     ("select"   [s: Selection] Self::Select(s.expect("no selection")))
     ("stop-all" [] Self::StopAll)
-    ("track"    [a, ..b] Self::Track(TrackCommand::from_edn(state, &a.to_ref(), b)))
     ("zoom"     [z: usize] Self::Zoom(z))
+
+    ("clip"     [a, ..b] Self::Clip(
+        ClipCommand::from_edn(state, &a.to_ref(), b).expect("invalid command")))
+    ("clock"    [a, ..b] Self::Clock(
+        ClockCommand::from_edn(state, &a.to_ref(), b).expect("invalid command")))
+    ("editor"   [a, ..b] Self::Editor(
+        MidiEditCommand::from_edn(state.editor.as_ref().expect("no editor"), &a.to_ref(), b).expect("invalid command")))
+    ("pool"     [a, ..b] Self::Pool(
+        PoolCommand::from_edn(state.pool.as_ref().expect("no pool"), &a.to_ref(), b).expect("invalid command")))
+    ("sampler"  [a, ..b] Self::Sampler(
+        SamplerCommand::from_edn(state.sampler.as_ref().expect("no sampler"), &a.to_ref(), b).expect("invalid command")))
+    ("scene"    [a, ..b] Self::Scene(
+        SceneCommand::from_edn(state, &a.to_ref(), b).expect("invalid command")))
+    ("track"    [a, ..b] Self::Track(
+        TrackCommand::from_edn(state, &a.to_ref(), b).expect("invalid command")))
 });
 command!(|self: AppCommand, state: App|match self {
     Self::Zoom(_)        => { todo!(); },
@@ -950,17 +986,6 @@ content!(TuiOut: |self: Meters<'a>| col!(
     format!("L/{:>+9.3}", self.0[0]),
     format!("R/{:>+9.3}", self.0[1])
 ));
-/// Transport clock app.
-pub struct ClockTui { pub jack: Arc<RwLock<JackConnection>>, pub clock: Clock, }
-handle!(TuiIn: |self: ClockTui, input|ClockCommand::execute_with_state(self, input.event()));
-keymap!(TRANSPORT_KEYS = |state: ClockTui, input: Event| ClockCommand {
-    key(Char(' ')) =>
-        if state.clock().is_stopped() { ClockCommand::Play(None) } else { ClockCommand::Pause(None) },
-    shift(key(Char(' '))) =>
-        if state.clock().is_stopped() { ClockCommand::Play(Some(0)) } else { ClockCommand::Pause(Some(0)) }
-});
-has_clock!(|self: ClockTui|&self.clock);
-content!(TuiOut:|self: ClockTui|ClockView { compact: false, clock: &self.clock });
 pub struct ClockView<'a> { pub compact: bool, pub clock: &'a Clock }
 content!(TuiOut: |self: ClockView<'a>| Outer(Style::default().fg(TuiTheme::g(255))).enclose(row!(
     OutputStats::new(self.compact, self.clock),

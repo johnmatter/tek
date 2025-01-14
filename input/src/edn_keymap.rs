@@ -1,17 +1,17 @@
 use crate::*;
 use EdnItem::*;
 
-pub struct EdnKeymap(pub Vec<EdnItem<String>>);
+pub struct EdnKeymap<'a>(pub Vec<EdnItem<&'a str>>);
 
-impl EdnKeymap {
+impl<'a> EdnKeymap<'a> {
     pub fn command <C, D: Command<C>, E: EdnCommand<C>, I: EdnInput> (
         &self, state: &C, input: &I
     ) -> Option<E> {
         for item in self.0.iter() {
             if let Exp(items) = item {
                 match items.as_slice() {
-                    [Sym(a), b, c @ ..] => if input.matches(a.as_str()) {
-                        return Some(E::from_edn(state, &b.to_ref(), c))
+                    [Sym(a), b, c @ ..] => if input.matches_edn(a) {
+                        return E::from_edn(state, &b.to_ref(), c)
                     },
                     _ => unreachable!()
                 }
@@ -23,9 +23,10 @@ impl EdnKeymap {
     }
 }
 
-impl<T: AsRef<str>> From<T> for EdnKeymap {
-    fn from (source: T) -> Self {
-        Self(EdnItem::<String>::read_all(source.as_ref()).expect("failed to load keymap"))
+impl<'a> From<&'a str> for EdnKeymap<'a> {
+    fn from (source: &'a str) -> Self {
+        let items = EdnItem::<&'a str>::read_all(source.as_ref());
+        Self(items.expect("failed to load keymap"))
     }
 }
 

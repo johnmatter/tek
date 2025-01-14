@@ -8,7 +8,7 @@ handle!(TuiIn: |self: SamplerTui, input|SamplerTuiCommand::execute_with_state(se
     Sample(SamplerCommand),
 }
 impl EdnCommand<SamplerTui> for SamplerTuiCommand {
-    fn from_edn <'a> (state: &SamplerTui, head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
+    fn from_edn <'a> (state: &SamplerTui, head: &EdnItem<&str>, tail: &'a [EdnItem<&str>]) -> Option<Self> {
         todo!()
     }
 }
@@ -24,7 +24,7 @@ impl EdnCommand<SamplerTui> for SamplerTuiCommand {
     NoteOff(u7),
 }
 impl EdnCommand<Sampler> for SamplerCommand {
-    fn from_edn <'a> (state: &Sampler, head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
+    fn from_edn <'a> (state: &Sampler, head: &EdnItem<&str>, tail: &'a [EdnItem<&str>]) -> Option<Self> {
         todo!()
     }
 }

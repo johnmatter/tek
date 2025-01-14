@@ -1,7 +1,8 @@
 use crate::*;
 /// Turns an EDN item sequence into a command enum variant.
 pub trait EdnCommand<C>: Command<C> {
-    fn from_edn <'a> (state: &C, head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self;
+    fn from_edn <'a> (state: &C, head: &EdnItem<&str>, tail: &'a [EdnItem<&'a str>])
+        -> Option<Self>;
 }
 /** Implement `EdnCommand` for given `State` and `Command` */
 #[macro_export] macro_rules! edn_command {
@@ -27,7 +28,11 @@ pub trait EdnCommand<C>: Command<C> {
         $command:expr
     ))* }) => {
         impl EdnCommand<$State> for $Command {
-            fn from_edn <'a> ($state: &$State, head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
+            fn from_edn <'a> (
+                $state: &$State,
+                head: &EdnItem<&str>,
+                tail: &'a [EdnItem<&'a str>]
+            ) -> Option<Self> {
                 $(if let (EdnItem::Key($key), [ // if the identifier matches
                     // bind argument ids
                     $($arg),*
@@ -38,9 +43,9 @@ pub trait EdnCommand<C>: Command<C> {
                         $(let $arg: Option<$type> = EdnProvide::<$type>::get($state, $arg);)?
                     )*
                     //$(edn_command!(@bind $state => $arg $(?)? : $type);)*
-                    return $command
+                    return Some($command)
                 })*
-                panic!("no such command")
+                None
             }
         }
     };

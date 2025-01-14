@@ -9,9 +9,7 @@ mod midi_range;  pub use midi_range::*;
 mod midi_point;  pub use midi_point::*;
 mod midi_view;   pub use midi_view::*;
 
-mod midi_pool;     pub use midi_pool::*;
-mod midi_pool_cmd; pub use midi_pool_cmd::*;
-
+mod midi_pool; pub use midi_pool::*;
 mod midi_edit; pub use midi_edit::*;
 mod piano_h;   pub use self::piano_h::*;
 

@@ -21,7 +21,7 @@ pub enum ClockCommand {
     SetSync(f64),
 }
 impl<T: HasClock> EdnCommand<T> for ClockCommand {
-    fn from_edn <'a> (state: &T, head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
+    fn from_edn <'a> (state: &T, head: &EdnItem<&str>, tail: &'a [EdnItem<&str>]) -> Option<Self> {
         todo!()
     }
 }

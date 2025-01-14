@@ -31,9 +31,8 @@ pub trait HasEditor {
 }
 /// Contains state for viewing and editing a clip
 pub struct MidiEditor {
-    pub mode:   PianoHorizontal,
-    pub size:   Measure<TuiOut>,
-    pub keymap: EdnKeymap,
+    pub mode: PianoHorizontal,
+    pub size: Measure<TuiOut>,
 }
 impl std::fmt::Debug for MidiEditor {
     fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
@@ -47,10 +46,6 @@ impl Default for MidiEditor {
         Self {
             mode: PianoHorizontal::new(None),
             size: Measure::new(),
-            keymap: EdnKeymap(
-                EdnItem::<String>::read_all(include_str!("midi_edit_keys.edn"))
-                    .expect("failed to load keymap for MidiEditor")
-            )
         }
     }
 }
