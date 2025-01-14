@@ -66,42 +66,35 @@ pub type Perhaps<T> = Result<Option<T>, Box<dyn Error>>;
 #[cfg(test)] #[test] fn test_layout () -> Usually<()> {
     use ::tek_tui::{*, tek_output::*};
     let area: [u16;4] = [10, 10, 20, 20];
-
     let unit = ();
-
-    assert_eq!(Content::<TuiOut>::layout(&unit, area), [20, 20, 0, 0]);
-
-    assert_eq!(Content::<TuiOut>::layout(&Fill::<()>::x(unit), area), [10, 20, 20, 0]);
-    assert_eq!(Render::<TuiOut>::layout(&Fill::<()>::x(unit), area), [10, 20, 20, 0]);
-
-    assert_eq!(Fill::<()>::y(unit).layout(area),  [20, 10, 0, 20]);
-    assert_eq!(Fill::<()>::xy(unit).layout(area), area);
-
-    assert_eq!(Fixed::<TuiOut, u16>::x(4, unit).layout(area),     [18, 20, 4, 0]);
-    assert_eq!(Fixed::<TuiOut, u16>::y(4, unit).layout(area),     [20, 18, 0, 4]);
-    assert_eq!(Fixed::<TuiOut, u16>::xy(4, 4, unit).layout(area), [18, 18, 4, 4]);
-
-    let four = ||Fixed::<TuiOut, _>::xy(4, 4, unit);
-
-    assert_eq!(Align::nw(four()).layout(area), [10, 10, 4, 4]);
-    assert_eq!(Align::n(four()).layout(area),  [18, 10, 4, 4]);
-    assert_eq!(Align::ne(four()).layout(area), [26, 10, 4, 4]);
-    assert_eq!(Align::e(four()).layout(area),  [26, 18, 4, 4]);
-    assert_eq!(Align::se(four()).layout(area), [26, 26, 4, 4]);
-    assert_eq!(Align::s(four()).layout(area),  [18, 26, 4, 4]);
-    assert_eq!(Align::sw(four()).layout(area), [10, 26, 4, 4]);
-    assert_eq!(Align::w(four()).layout(area),  [10, 18, 4, 4]);
-
-    let two_by_four = ||Fixed::<TuiOut, _>::xy(4, 2, unit);
-
-    assert_eq!(Align::nw(two_by_four()).layout(area), [10, 10, 4, 2]);
-    assert_eq!(Align::n(two_by_four()).layout(area),  [18, 10, 4, 2]);
-    assert_eq!(Align::ne(two_by_four()).layout(area), [26, 10, 4, 2]);
-    assert_eq!(Align::e(two_by_four()).layout(area),  [26, 19, 4, 2]);
-    assert_eq!(Align::se(two_by_four()).layout(area), [26, 28, 4, 2]);
-    assert_eq!(Align::s(two_by_four()).layout(area),  [18, 28, 4, 2]);
-    assert_eq!(Align::sw(two_by_four()).layout(area), [10, 28, 4, 2]);
-    assert_eq!(Align::w(two_by_four()).layout(area),  [10, 19, 4, 2]);
-
+    fn test (area: [u16;4], item: &impl Content<TuiOut>, expected: [u16;4]) {
+        assert_eq!(Content::layout(item, area), expected);
+        assert_eq!(Render::layout(item, area),  expected);
+    };
+    test(area, &(),                    [20, 20, 0, 0]);
+    test(area, &Fill::xy(()),          area);
+    test(area, &Fill::x(()),           [10, 20, 20, 0]);
+    test(area, &Fill::y(()),           [20, 10, 0, 20]);
+    test(area, &Fixed::x(4, unit),     [18, 20, 4, 0]);
+    test(area, &Fixed::y(4, unit),     [20, 18, 0, 4]);
+    test(area, &Fixed::xy(4, 4, unit), [18, 18, 4, 4]);
+    let four = ||Fixed::<TuiOut, _, _>::xy(4, 4, unit);
+    test(area, &Align::nw(four()), [10, 10, 4, 4]);
+    test(area, &Align::n(four()),  [18, 10, 4, 4]);
+    test(area, &Align::ne(four()), [26, 10, 4, 4]);
+    test(area, &Align::e(four()),  [26, 18, 4, 4]);
+    test(area, &Align::se(four()), [26, 26, 4, 4]);
+    test(area, &Align::s(four()),  [18, 26, 4, 4]);
+    test(area, &Align::sw(four()), [10, 26, 4, 4]);
+    test(area, &Align::w(four()),  [10, 18, 4, 4]);
+    let two_by_four = ||Fixed::<TuiOut, _, _>::xy(4, 2, unit);
+    test(area, &Align::nw(two_by_four()), [10, 10, 4, 2]);
+    test(area, &Align::n(two_by_four()),  [18, 10, 4, 2]);
+    test(area, &Align::ne(two_by_four()), [26, 10, 4, 2]);
+    test(area, &Align::e(two_by_four()),  [26, 19, 4, 2]);
+    test(area, &Align::se(two_by_four()), [26, 28, 4, 2]);
+    test(area, &Align::s(two_by_four()),  [18, 28, 4, 2]);
+    test(area, &Align::sw(two_by_four()), [10, 28, 4, 2]);
+    test(area, &Align::w(two_by_four()),  [10, 19, 4, 2]);
     Ok(())
 }
