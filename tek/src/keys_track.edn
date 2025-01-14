@@ -1,3 +1,7 @@
+(@left   select :track-prev 0)
+(@right  select :track-next 0)
+(@down   select :track down)
+
 (@q      track launch)
 (@c      track color)
 (@comma  track prev)

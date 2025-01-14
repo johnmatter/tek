@@ -1,3 +1,8 @@
+(@up    select :track :scene-prev)
+(@down  select :track :scene-next)
+(@left  select :track-prev :scene)
+(@right select :track-next :scene)
+
 (@q      clip launch)
 (@c      clip color)
 (@g      clip get)

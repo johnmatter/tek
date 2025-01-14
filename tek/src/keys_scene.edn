@@ -1,3 +1,7 @@
+(@up     select 0 :scene-prev)
+(@down   select 0 :scene-next)
+(@right  select 1 :scene)
+
 (@q      scene launch)
 (@c      scene color)
 (@comma  scene prev)
