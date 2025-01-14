@@ -1,1 +1,2 @@
-(bsp/s :toolbar (bsp/s :status (bsp/w :pool :editor)))
+(bsp/s (fixed/y 2 :toolbar)
+  (bsp/s :status (bsp/w :pool :editor)))
