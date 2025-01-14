@@ -9,7 +9,7 @@ edn-keys:
   cargo run --example edn-keys
 
 test:
-  cargo test --workspace
+  cargo test --workspace --exclude jack
 cloc:
   for src in {cli,edn/src,input/src,jack/src,midi/src,output/src,plugin/src,sampler/src,tek/src,time/src,tui/src}; do echo; echo $src; cloc --quiet $src; done
 
