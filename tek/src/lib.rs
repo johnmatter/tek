@@ -48,7 +48,7 @@ pub use ::tek_tui::{
     pub history:    Vec<AppCommand>,
 }
 has_size!(<TuiOut>|self: App|&self.size);
-has_clock!(|self: App|&self.clock);
+has_clock!(|self: App|self.clock);
 has_clips!(|self: App|self.pool.as_ref().expect("no clip pool").clips);
 //has_editor!(|self: App|self.editor.as_ref().expect("no editor"));
 has_jack!(|self: App|&self.jack);
@@ -427,33 +427,33 @@ handle!(TuiIn: |self: App, input|Ok({
 }
 edn_command!(AppCommand: |state: App| {
     ("stop-all" [] Self::StopAll)
-    ("compact"  [c: bool] Self::Compact(c))
-    ("color"    [c: Color] Self::Color(c.map(ItemPalette::from).unwrap_or_default()))
-    ("undo"     [d: usize] Self::History(-(d.unwrap_or(0)as isize)))
-    ("redo"     [d: usize] Self::History(d.unwrap_or(0) as isize))
-    ("zoom"     [z: usize] Self::Zoom(z))
-    ("select"   [t: usize, s: usize] match (t.expect("no track"), s.expect("no scene")) {
+    ("compact" [c: bool] Self::Compact(c))
+    ("color" [c: Color] Self::Color(c.map(ItemPalette::from).unwrap_or_default()))
+    ("undo" [d: usize] Self::History(-(d.unwrap_or(0)as isize)))
+    ("redo" [d: usize] Self::History(d.unwrap_or(0) as isize))
+    ("zoom" [z: usize] Self::Zoom(z))
+    ("enqueue" [c: Arc<RwLock<MidiClip>>] Self::Enqueue(c))
+    ("select" [t: usize, s: usize] match (t.expect("no track"), s.expect("no scene")) {
         (0, 0) => Self::Select(Selection::Mix),
         (t, 0) => Self::Select(Selection::Track(t - 1)),
         (0, s) => Self::Select(Selection::Scene(s - 1)),
         (t, s) => Self::Select(Selection::Clip(t - 1, s - 1)),
     })
-    ("enqueue"  [c: Arc<RwLock<MidiClip>>] Self::Enqueue(c))
 
-    ("clip"     [a, ..b] Self::Clip(
-        ClipCommand::from_edn(state, &a.to_ref(), b).expect("invalid command")))
-    ("clock"    [a, ..b] Self::Clock(
-        ClockCommand::from_edn(state, &a.to_ref(), b).expect("invalid command")))
-    ("editor"   [a, ..b] Self::Editor(
-        MidiEditCommand::from_edn(state.editor.as_ref().expect("no editor"), &a.to_ref(), b).expect("invalid command")))
-    ("pool"     [a, ..b] Self::Pool(
-        PoolCommand::from_edn(state.pool.as_ref().expect("no pool"), &a.to_ref(), b).expect("invalid command")))
-    ("sampler"  [a, ..b] Self::Sampler(
-        SamplerCommand::from_edn(state.sampler.as_ref().expect("no sampler"), &a.to_ref(), b).expect("invalid command")))
-    ("scene"    [a, ..b] Self::Scene(
-        SceneCommand::from_edn(state, &a.to_ref(), b).expect("invalid command")))
-    ("track"    [a, ..b] Self::Track(
-        TrackCommand::from_edn(state, &a.to_ref(), b).expect("invalid command")))
+    ("clip" [a, ..b] Self::Clip(ClipCommand::from_edn(state, &a.to_ref(), b)
+        .expect("invalid command")))
+    ("clock" [a, ..b] Self::Clock(ClockCommand::from_edn(state.clock(), &a.to_ref(), b)
+        .expect("invalid command")))
+    ("editor" [a, ..b] Self::Editor(MidiEditCommand::from_edn(state.editor.as_ref().expect("no editor"), &a.to_ref(), b)
+        .expect("invalid command")))
+    ("pool" [a, ..b] Self::Pool(PoolCommand::from_edn(state.pool.as_ref().expect("no pool"), &a.to_ref(), b)
+        .expect("invalid command")))
+    ("sampler" [a, ..b] Self::Sampler(SamplerCommand::from_edn(state.sampler.as_ref().expect("no sampler"), &a.to_ref(), b)
+        .expect("invalid command")))
+    ("scene" [a, ..b] Self::Scene(SceneCommand::from_edn(state, &a.to_ref(), b)
+        .expect("invalid command")))
+    ("track" [a, ..b] Self::Track(TrackCommand::from_edn(state, &a.to_ref(), b)
+        .expect("invalid command")))
 });
 command!(|self: AppCommand, state: App|match self {
     Self::Zoom(_)        => { println!("\n\rtodo: global zoom"); None },
@@ -574,7 +574,7 @@ pub trait HasSelection {
     /// Device chain
     devices:    Vec<Box<dyn Device>>,
 }
-has_clock!(|self: Track|self.player.clock());
+has_clock!(|self: Track|self.player.clock);
 has_player!(|self: Track|self.player);
 impl Track {
     const MIN_WIDTH: usize = 9;

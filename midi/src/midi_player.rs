@@ -108,7 +108,7 @@ from!(|state: (&Clock, &Arc<RwLock<MidiClip>>)|MidiPlayer = {
     model.play_clip = Some((Moment::zero(&clock.timebase), Some(clip.clone())));
     model
 });
-has_clock!(|self: MidiPlayer|&self.clock);
+has_clock!(|self: MidiPlayer|self.clock);
 impl HasMidiIns for MidiPlayer {
     fn midi_ins (&self) -> &Vec<JackPort<MidiIn>> { &self.midi_ins }
     fn midi_ins_mut (&mut self) -> &mut Vec<JackPort<MidiIn>> { &mut self.midi_ins }
