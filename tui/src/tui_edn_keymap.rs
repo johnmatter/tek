@@ -21,7 +21,7 @@ impl KeyMatcher {
         let token = token.as_ref();
         if token.len() < 2 {
             Self { valid: false, key: None, mods: KeyModifiers::NONE }
-        } else if token.chars().next() != Some(':') {
+        } else if token.chars().next() != Some('@') {
             Self { valid: false, key: None, mods: KeyModifiers::NONE }
         } else {
             Self { valid: true, key: None, mods: KeyModifiers::NONE }.next(&token[1..])

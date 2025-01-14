@@ -45,6 +45,7 @@ pub use ::tek_tui::{
     pub size:       Measure<TuiOut>,
     pub perf:       PerfModel,
     pub compact:    bool,
+    pub history:    Vec<AppCommand>,
 }
 has_size!(<TuiOut>|self: App|&self.size);
 has_clock!(|self: App|&self.clock);
@@ -373,37 +374,34 @@ impl App {
         }
         Ok(())
     }
-    const KEYS_APP:   &str = include_str!("keys.edn");
-    const KEYS_CLIP:  &str = include_str!("keys_clip.edn");
-    const KEYS_TRACK: &str = include_str!("keys_track.edn");
-    const KEYS_SCENE: &str = include_str!("keys_scene.edn");
 }
-handle!(TuiIn: |self: App, input|{
+const KEYS_APP:   &str = include_str!("keys.edn");
+const KEYS_CLIP:  &str = include_str!("keys_clip.edn");
+const KEYS_TRACK: &str = include_str!("keys_track.edn");
+const KEYS_SCENE: &str = include_str!("keys_scene.edn");
+const KEYS_MIX:   &str = include_str!("keys_mix.edn");
+handle!(TuiIn: |self: App, input|Ok({
     use EdnItem::*;
     let mut command: Option<AppCommand> = None;
-    let edns: Vec<EdnItem<&str>> = EdnItem::read_all(Self::KEYS_APP)?;
-    for item in edns {
-        if let Exp(e) = item {
-            match e.as_slice() {
-                [Sym(key), c, args @ ..] if input.matches_edn(key) => {
-                    command = AppCommand::from_edn(self, c, args);
-                    if command.is_some() {
-                        break
-                    }
-                },
-                _ => {}
-            }
-        } else {
-            panic!("invalid config")
-        }
+    // Handle from root keymap
+    if let Some(command) = EdnKeyMapToCommand::new(KEYS_APP)?.from::<_, AppCommand>(self, input) {
+        if let Some(undo) = command.execute(self)? { self.history.push(undo); }
+        return Ok(Some(true))
     }
-    Ok(if let Some(command) = command {
-        let _undo = command.execute(self)?;
-        Some(true)
-    } else {
-        None
-    })
-});
+    // Handle from selection-dependent keymaps
+    if let Some(command) = EdnKeyMapToCommand::new(match self.selected() {
+        Selection::Clip(t, s) => KEYS_CLIP,
+        Selection::Track(t)   => KEYS_TRACK,
+        Selection::Scene(s)   => KEYS_SCENE,
+        Selection::Mix        => KEYS_MIX,
+    })?.from::<_, AppCommand>(
+        self, input
+    ) {
+        if let Some(undo) = command.execute(self)? { self.history.push(undo); }
+        return Ok(Some(true))
+    }
+    None
+}));
 #[derive(Clone, Debug)] pub enum AppCommand {
     Clip(ClipCommand),
     Clock(ClockCommand),
@@ -427,7 +425,12 @@ edn_command!(AppCommand: |state: App| {
     ("undo"     [d: usize] Self::History(-(d.unwrap_or(0)as isize)))
     ("redo"     [d: usize] Self::History(d.unwrap_or(0) as isize))
     ("zoom"     [z: usize] Self::Zoom(z))
-    ("select"   [s: Selection] Self::Select(s.expect("no selection")))
+    ("select"   [t: usize, s: usize] match (t.expect("no track"), s.expect("no scene")) {
+        (0, 0) => Self::Select(Selection::Mix),
+        (t, 0) => Self::Select(Selection::Track(t - 1)),
+        (0, s) => Self::Select(Selection::Scene(s - 1)),
+        (t, s) => Self::Select(Selection::Clip(t - 1, s - 1)),
+    })
     ("enqueue"  [c: Arc<RwLock<MidiClip>>] Self::Enqueue(c))
 
     ("clip"     [a, ..b] Self::Clip(
