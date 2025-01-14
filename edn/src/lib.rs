@@ -1,7 +1,7 @@
 #![feature(type_alias_impl_trait)]
 #![feature(impl_trait_in_fn_trait_return)]
 
-pub(crate) use std::{fmt::{Debug, Formatter, Error as FormatError}};
+pub(crate) use std::{fmt::{Debug, Display, Formatter, Error as FormatError}};
 
 mod edn_error; pub use self::edn_error::*;
 mod edn_item; pub use self::edn_item::*;

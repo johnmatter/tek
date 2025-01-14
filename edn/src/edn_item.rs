@@ -12,15 +12,28 @@ impl<T> Default for EdnItem<T> {
         Self::Nil
     }
 }
+impl<T: Debug + Display> Display for EdnItem<T> {
+    fn fmt (&self, f: &mut Formatter<'_>) -> Result<(), FormatError> {
+        use EdnItem::*;
+        use itertools::join;
+        match self {
+            Nil    => write!(f, ""),
+            Num(u) => write!(f, "{u}"),
+            Sym(u) => write!(f, "{u}"),
+            Key(u) => write!(f, "{u}"),
+            Exp(e) => write!(f, "({})", join(e.iter().map(|i|format!("{}", i)), " "))
+        }
+    }
+}
 impl<T: Debug> Debug for EdnItem<T> {
     fn fmt (&self, f: &mut Formatter<'_>) -> Result<(), FormatError> {
         use EdnItem::*;
         match self {
-            Nil    => write!(f, "Nil"),
-            Num(u) => write!(f, "Num({u})"),
-            Sym(u) => write!(f, "Sym({u:?})"),
-            Key(u) => write!(f, "Key({u:?})"),
-            Exp(e) => write!(f, "Exp({})",
+            Nil    => write!(f, "(nil)"),
+            Num(u) => write!(f, "(num {u})"),
+            Sym(u) => write!(f, "(sym {u:?})"),
+            Key(u) => write!(f, "(key {u:?})"),
+            Exp(e) => write!(f, "(exp {})",
                 itertools::join(e.iter().map(|i|format!("{:?}", i)), ","))
         }
     }
