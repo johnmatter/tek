@@ -11,9 +11,9 @@ impl<'a, E: Output + 'a, T: EdnViewData<'a, E>> TryFromEdn<'a, T> for Either<E, 
         use EdnItem::*;
         if let (Key("either"), [condition, content, alternative]) = (head, tail) {
             Some(Self::new(
-                state.get(condition).expect("either: no condition"),
-                state.get(content).expect("either: no content"),
-                state.get(alternative).expect("either: no alternative")
+                state.get_bool(condition).expect("either: no condition"),
+                state.get_content(content).expect("either: no content"),
+                state.get_content(alternative).expect("either: no alternative")
             ))
         } else {
             None

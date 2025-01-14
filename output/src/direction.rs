@@ -95,12 +95,24 @@ impl<'a, E: Output + 'a, T: EdnViewData<'a, E>> TryFromEdn<'a, T> for Bsp<E, Ren
     fn try_from_edn (s: &'a T, head: &EdnItem<&str>, tail: &'a [EdnItem<&str>]) -> Option<Self> {
         use EdnItem::*;
         Some(match (head, tail) {
-            (Key("bsp/n"), [a, b]) => Self::n(s.get_content(a).expect("no a"), s.get(b).expect("no b")),
-            (Key("bsp/s"), [a, b]) => Self::s(s.get_content(a).expect("no a"), s.get(b).expect("no b")),
-            (Key("bsp/e"), [a, b]) => Self::e(s.get_content(a).expect("no a"), s.get(b).expect("no b")),
-            (Key("bsp/w"), [a, b]) => Self::w(s.get_content(a).expect("no a"), s.get(b).expect("no b")),
-            (Key("bsp/a"), [a, b]) => Self::a(s.get_content(a).expect("no a"), s.get(b).expect("no b")),
-            (Key("bsp/b"), [a, b]) => Self::b(s.get_content(a).expect("no a"), s.get(b).expect("no b")),
+            (Key("bsp/n"), [a, b]) => Self::n(
+                s.get_content(a).expect("no a"),
+                s.get_content(b).expect("no b")),
+            (Key("bsp/s"), [a, b]) => Self::s(
+                s.get_content(a).expect("no a"),
+                s.get_content(b).expect("no b")),
+            (Key("bsp/e"), [a, b]) => Self::e(
+                s.get_content(a).expect("no a"),
+                s.get_content(b).expect("no b")),
+            (Key("bsp/w"), [a, b]) => Self::w(
+                s.get_content(a).expect("no a"),
+                s.get_content(b).expect("no b")),
+            (Key("bsp/a"), [a, b]) => Self::a(
+                s.get_content(a).expect("no a"),
+                s.get_content(b).expect("no b")),
+            (Key("bsp/b"), [a, b]) => Self::b(
+                s.get_content(a).expect("no a"),
+                s.get_content(b).expect("no b")),
             _ => return None
         })
     }
