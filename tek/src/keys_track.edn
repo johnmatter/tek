@@ -1,0 +1,7 @@
+(q   :track-launch)
+(c   :track-color)
+(,   :track-prev)
+(.   :track-next)
+(<   :track-swap-prev)
+(>   :track-swap-next)
+(del :track-delete)
