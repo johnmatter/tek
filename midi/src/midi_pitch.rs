@@ -1,5 +1,3 @@
-use crate::*;
-
 pub struct Note;
 
 impl Note {

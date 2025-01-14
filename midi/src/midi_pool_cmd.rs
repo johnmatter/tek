@@ -1,7 +1,6 @@
 use crate::*;
 use KeyCode::*;
-#[derive(Clone, PartialEq, Debug)]
-pub enum PoolCommand {
+#[derive(Clone, PartialEq, Debug)] pub enum PoolCommand {
     Show(bool),
     /// Update the contents of the clip pool
     Clip(PoolClipCommand),
@@ -16,13 +15,16 @@ pub enum PoolCommand {
     /// Export to file
     Export(FileBrowserCommand),
 }
-impl EdnCommand<MidiPool> for PoolCommand {
-    fn from_edn <'a> (state: &MidiPool, head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
-        todo!()
-    }
-}
-#[derive(Clone, Debug, PartialEq)]
-pub enum PoolClipCommand {
+edn_command!(PoolCommand: |state: MidiPool| {
+    ("show"   [a: bool] Self::Show(a.expect("no flag")))
+    ("select" [i: usize] Self::Select(i.expect("no index")))
+    ("clip"   [a, ..b] Self::Clip(PoolClipCommand::from_edn(state, &a.to_ref(), b)))
+    ("rename" [a, ..b] Self::Rename(ClipRenameCommand::from_edn(state, &a.to_ref(), b)))
+    ("length" [a, ..b] Self::Length(ClipRenameCommand::from_edn(state, &a.to_ref(), b)))
+    ("import" [a, ..b] Self::Import(FileBrowserCommand::from_edn(state, &a.to_ref(), b)))
+    ("export" [a, ..b] Self::Export(FileBrowserCommand::from_edn(state, &a.to_ref(), b)))
+});
+#[derive(Clone, Debug, PartialEq)] pub enum PoolClipCommand {
     Add(usize, MidiClip),
     Delete(usize),
     Swap(usize, usize),
@@ -32,11 +34,16 @@ pub enum PoolClipCommand {
     SetLength(usize, usize),
     SetColor(usize, ItemColor),
 }
-impl PoolClipCommand {
-    pub fn from_edn <'a> (head: &EdnItem<&str>, tail: &'a [EdnItem<String>]) -> Self {
-        todo!()
-    }
-}
+edn_command!(PoolClipCommand: |state: MidiPool| {
+    ("add"        [i: usize, c: MidiClip]  Self::Add(i.expect("no index"), c.expect("no clip")))
+    ("delete"     [i: usize]               Self::Delete(i.expect("no index")))
+    ("swap"       [a: usize, b: usize]     Self::Swap(a.expect("no index"), b.expect("no index")))
+    ("import"     [i: usize, p: PathBuf]   Self::Import(i.expect("no index"), p.expect("no path")))
+    ("export"     [i: usize, p: PathBuf]   Self::Export(i.expect("no index"), p.expect("no path")))
+    ("set-name"   [i: usize, n: Arc<str>]  Self::SetName(i.expect("no index"), n.expect("no name")))
+    ("set-length" [i: usize, l: usize]     Self::SetLength(i.expect("no index"), l.expect("no length")))
+    ("set-color"  [i: usize, c: ItemColor] Self::SetColor(i.expect("no index"), c.expect("no color")))
+});
 impl<T: HasClips> Command<T> for PoolClipCommand {
     fn execute (self, model: &mut T) -> Perhaps<Self> {
         use PoolClipCommand::*;
@@ -102,7 +109,7 @@ impl<T: HasClips> Command<T> for PoolClipCommand {
         })
     }
 }
-command!(|self:PoolCommand, state: MidiPool|{
+command!(|self: PoolCommand, state: MidiPool|{
     use PoolCommand::*;
     match self {
         Show(visible) => {
