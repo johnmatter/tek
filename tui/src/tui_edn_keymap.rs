@@ -1,5 +1,4 @@
 use crate::*;
-
 impl EdnInput for TuiIn {
     fn matches_edn (&self, token: &str) -> bool {
         if let Some(event) = KeyMatcher::new(token).build() {
@@ -80,7 +79,6 @@ impl KeyMatcher {
         }
     }
 }
-
 #[cfg(test)] #[test] fn test_parse_key () {
     use KeyModifiers as Mods;
     let test = |x: &str, y|assert_eq!(KeyMatcher::new(x).build(), Some(Event::Key(y)));
@@ -95,41 +93,3 @@ impl KeyMatcher {
     test(":ctrl-alt-shift-x",
         KeyEvent::new(KeyCode::Char('x'), Mods::CONTROL | Mods::ALT | Mods::SHIFT ));
 }
-
-//fn parse_key (spec: std::str::Chars<'_>, mut mods: KeyModifiers) -> Option<Event> {
-    //Some(Event::Key(match spec.chars() {
-        //":enter"  | ":return" => KeyEvent::new(KeyCode::Enter, mods),
-        //":delete" | ":del"    => KeyEvent::new(KeyCode::Enter, mods),
-
-        //":comma"  => KeyEvent::new(KeyCode::Char(','), mods),
-        //":period" => KeyEvent::new(KeyCode::Char('.'), mods),
-
-        //":plus"       => KeyEvent::new(KeyCode::Char('+'), mods),
-        //":underscore" => KeyEvent::new(KeyCode::Char('_'), mods),
-
-        //":up"    => KeyEvent::new(KeyCode::Up,    mods),
-        //":down"  => KeyEvent::new(KeyCode::Down,  mods),
-        //":left"  => KeyEvent::new(KeyCode::Left,  mods),
-        //":right" => KeyEvent::new(KeyCode::Right, mods),
-
-        //_ => {
-            //let chars = spec.chars().collect::<Vec<_>>();
-            //match chars.as_slice() {
-                //[':', c] => KeyEvent::new(KeyCode::Char(*c), mods),
-                //[':', c @ ..] => {
-                    //let mut splits = c.split(|c|*c=='-');
-                    //while let Some(split) = splits.next() {
-                        //match split {
-                            //['c','t','r','l']     => mods |= KeyModifiers::CONTROL,
-                            //['a','l','t']         => mods |= KeyModifiers::ALT,
-                            //['s','h','i','f','t'] => mods |= KeyModifiers::SHIFT,
-                            //_ => return parse_key(split.iter().collect(), mods)
-                        //}
-                    //}
-                    //panic!("invalid key event {spec:?}")
-                //}
-                //_ => panic!("invalid key event {spec:?}")
-            //}
-        //}
-    //}))
-//}
