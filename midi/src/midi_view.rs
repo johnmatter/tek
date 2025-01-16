@@ -11,13 +11,13 @@ pub trait MidiViewer: HasSize<TuiOut> + MidiRange + MidiPoint + Debug + Send + S
     }
     /// Make sure cursor is within note range
     fn autoscroll (&self) {
-        let note_point = self.note_point().min(127);
+        let note_pos = self.note_pos().min(127);
         let note_lo    = self.note_lo().get();
         let note_hi    = self.note_hi();
-        if note_point < note_lo {
-            self.note_lo().set(note_point);
-        } else if note_point > note_hi {
-            self.note_lo().set((note_lo + note_point).saturating_sub(note_hi));
+        if note_pos < note_lo {
+            self.note_lo().set(note_pos);
+        } else if note_pos > note_hi {
+            self.note_lo().set((note_lo + note_pos).saturating_sub(note_hi));
         }
     }
     /// Make sure time range is within display

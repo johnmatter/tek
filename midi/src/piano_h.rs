@@ -1,5 +1,4 @@
 use crate::*;
-use super::*;
 /// A clip, rendered as a horizontal piano roll.
 pub struct PianoHorizontal {
     pub clip: Option<Arc<RwLock<MidiClip>>>,
@@ -83,7 +82,7 @@ impl PianoHorizontal {
         let style = Style::default().fg(clip.color.base.rgb);//.bg(Color::Rgb(0, 0, 0));
         let mut notes_on = [false;128];
         for (x, time_start) in (0..clip.length).step_by(zoom).enumerate() {
-            for (y, note) in (0..=127).rev().enumerate() {
+            for (_y, note) in (0..=127).rev().enumerate() {
                 if let Some(cell) = buf.get_mut(x, note) {
                     if notes_on[note] {
                         cell.set_char('▂');
@@ -114,19 +113,17 @@ impl PianoHorizontal {
     }
     fn notes (&self) -> impl Content<TuiOut> {
         let time_start = self.time_start().get();
-        let note_axis  = self.note_axis().get();
         let note_lo    = self.note_lo().get();
         let note_hi    = self.note_hi();
-        let note_point = self.note_point();
         let buffer     = self.buffer.clone();
         RenderThunk::new(move|to: &mut TuiOut|{
             let source = buffer.read().unwrap();
-            let [x0, y0, w, h] = to.area().xywh();
+            let [x0, y0, w, _h] = to.area().xywh();
             //if h as usize != note_axis {
                 //panic!("area height mismatch: {h} <> {note_axis}");
             //}
             for (area_x, screen_x) in (x0..x0+w).enumerate() {
-                for (area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
+                for (area_y, screen_y, _note) in note_y_iter(note_lo, note_hi, y0) {
                     let source_x = time_start + area_x;
                     let source_y = note_hi    - area_y;
                     // TODO: enable loop rollover:
@@ -150,19 +147,19 @@ impl PianoHorizontal {
         let note_hi    = self.note_hi();
         let note_len   = self.note_len();
         let note_lo    = self.note_lo().get();
-        let note_point = self.note_point();
-        let time_point = self.time_point();
+        let note_pos = self.note_pos();
+        let time_pos = self.time_pos();
         let time_start = self.time_start().get();
         let time_zoom  = self.time_zoom().get();
         RenderThunk::new(move|to: &mut TuiOut|{
             let [x0, y0, w, _] = to.area().xywh();
             for (_area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
-                if note == note_point {
+                if note == note_pos {
                     for x in 0..w {
                         let screen_x = x0 + x;
                         let time_1 = time_start + x as usize * time_zoom;
                         let time_2 = time_1 + time_zoom;
-                        if time_1 <= time_point && time_point < time_2 {
+                        if time_1 <= time_pos && time_pos < time_2 {
                             to.blit(&"█", screen_x, screen_y, style);
                             let tail = note_len as u16 / time_zoom as u16;
                             for x_tail in (screen_x + 1)..(screen_x + tail) {
@@ -181,18 +178,18 @@ impl PianoHorizontal {
         let color      = state.color;
         let note_lo    = state.note_lo().get();
         let note_hi    = state.note_hi();
-        let note_point = state.note_point();
+        let note_pos = state.note_pos();
         let key_style  = Some(Style::default().fg(Color::Rgb(192, 192, 192)).bg(Color::Rgb(0, 0, 0)));
         let off_style  = Some(Style::default().fg(TuiTheme::g(160)));
         let on_style   = Some(Style::default().fg(TuiTheme::g(255)).bg(color.base.rgb).bold());
         Fill::y(Fixed::x(self.keys_width, RenderThunk::new(move|to: &mut TuiOut|{
-            let [x, y0, w, h] = to.area().xywh();
-            for (area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
+            let [x, y0, _w, _h] = to.area().xywh();
+            for (_area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
                 to.blit(&to_key(note), x, screen_y, key_style);
                 if note > 127 {
                     continue
                 }
-                if note == note_point {
+                if note == note_pos {
                     to.blit(&format!("{:<5}", Note::pitch_to_name(note)), x, screen_y, on_style)
                 } else {
                     to.blit(&Note::pitch_to_name(note), x, screen_y, off_style)
@@ -202,7 +199,7 @@ impl PianoHorizontal {
     }
     fn timeline (&self) -> impl Content<TuiOut> + '_ {
         Fill::x(Fixed::y(1, RenderThunk::new(move|to: &mut TuiOut|{
-            let [x, y, w, h] = to.area();
+            let [x, y, w, _h] = to.area();
             let style = Some(Style::default().dim());
             let length = self.clip.as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
             for (area_x, screen_x) in (0..w).map(|d|(d, d+x)) {
@@ -231,12 +228,12 @@ impl NoteRange for PianoHorizontal {
 impl NotePoint for PianoHorizontal {
     fn note_len (&self) -> usize { self.point.note_len() }
     fn set_note_len (&self, x: usize) { self.point.set_note_len(x) }
-    fn note_point (&self) -> usize { self.point.note_point() }
-    fn set_note_point (&self, x: usize) { self.point.set_note_point(x) }
+    fn note_pos (&self) -> usize { self.point.note_pos() }
+    fn set_note_pos (&self, x: usize) { self.point.set_note_pos(x) }
 }
 impl TimePoint for PianoHorizontal {
-    fn time_point (&self) -> usize { self.point.time_point() }
-    fn set_time_point (&self, x: usize) { self.point.set_time_point(x) }
+    fn time_pos (&self) -> usize { self.point.time_pos() }
+    fn set_time_pos (&self, x: usize) { self.point.set_time_pos(x) }
 }
 impl MidiViewer for PianoHorizontal {
     fn clip (&self) -> &Option<Arc<RwLock<MidiClip>>> {

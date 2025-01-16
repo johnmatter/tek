@@ -44,8 +44,8 @@ command!(|self:FileBrowserCommand,state:SamplerTui|match self {
     //_ => match input {
         //// load sample
         //kpat!(Shift-Char('L')) => Self::Import(FileBrowserCommand::Begin),
-        //kpat!(KeyCode::Up)     => Self::Select(state.note_point().overflowing_add(1).0.min(127)),
-        //kpat!(KeyCode::Down)   => Self::Select(state.note_point().overflowing_sub(1).0.min(127)),
+        //kpat!(KeyCode::Up)     => Self::Select(state.note_pos().overflowing_add(1).0.min(127)),
+        //kpat!(KeyCode::Down)   => Self::Select(state.note_pos().overflowing_sub(1).0.min(127)),
         //_ => return None
     //}
 //});
@@ -58,8 +58,8 @@ command!(|self: SamplerTuiCommand, state: SamplerTui|match self {
         None
     },
     Self::Select(index) => {
-        let old = state.note_point();
-        state.set_note_point(index);
+        let old = state.note_pos();
+        state.set_note_pos(index);
         Some(Self::Select(old))
     },
     Self::Sample(cmd) => cmd.execute(&mut state.state)?.map(Self::Sample),

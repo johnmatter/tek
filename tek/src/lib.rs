@@ -144,7 +144,7 @@ has_clips!(|self: Tek|self.pool.as_ref().expect("no clip pool").clips);
 has_jack!(|self: Tek|&self.jack);
 has_sampler!(|self: Tek|{
     sampler = self.sampler;
-    index   = self.editor.as_ref().map(|e|e.note_point()).unwrap_or(0); });
+    index   = self.editor.as_ref().map(|e|e.note_pos()).unwrap_or(0); });
 has_editor!(|self: Tek|{
     editor = self.editor;
     editor_w = {
@@ -502,20 +502,23 @@ impl Tek {
                 } else {
                     ("⏹ ".to_string(), TuiTheme::g(64), TuiTheme::g(32))
                 };
+                let selected = selected_scene == Some(s) && selected_track == Some(t);
+                let active   = editing && selected;
+                let label    = move||Tui::fg(fg, Push::x(1, Tui::bold(true, name.to_string())));
+                let neighbor = selected_track == Some(t) && selected_scene.map(|s|s+1) == Some(s);
                 map_south(y1 as u16, h, Push::y(1, Fixed::y(h, Either::new(
-                    editing && selected_scene == Some(s) && selected_track == Some(t),
+                    active,
                     Thunk::new(||self.editor()),
-                    Thunk::new(move||phat_sel_3(
-                        selected_track == Some(t) && selected_scene == Some(s),
-                        Tui::fg(fg, Push::x(1, Tui::bold(true, name.to_string()))),
-                        Tui::fg(fg, Push::x(1, Tui::bold(true, name.to_string()))),
-                        if selected_track == Some(t) && selected_scene.map(|s|s+1) == Some(s) {
-                            None
-                        } else {
-                            Some(bg.into())
-                        },
-                        bg.into(),
-                        bg.into(),
+                    Thunk::new(move||Bsp::a(
+                        When::new(selected, Fill::y(Align::n(button(" Tab ".into(), "edit".into())))),
+                        phat_sel_3(
+                            selected,
+                            label(),
+                            label(),
+                            if neighbor { None } else { Some(bg.into()) },
+                            bg.into(),
+                            bg.into(),
+                        )
                     )),
                 ))))
             }))).boxed()
@@ -1108,14 +1111,14 @@ audio!(|self: Tek, client, scope|{
             match event {
                 (time, Ok(LiveEvent::Midi {message, ..})) => match message {
                     MidiMessage::NoteOn {ref key, ..} if let Some(editor) = self.editor.as_ref() => {
-                        editor.set_note_point(key.as_int() as usize);
+                        editor.set_note_pos(key.as_int() as usize);
                     },
                     MidiMessage::Controller {controller, value} if let (Some(editor), Some(sampler)) = (
                         self.editor.as_ref(),
                         self.sampler.as_ref(),
                     ) => {
                         // TODO: give sampler its own cursor
-                        if let Some(sample) = &sampler.mapped[editor.note_point()] {
+                        if let Some(sample) = &sampler.mapped[editor.note_pos()] {
                             sample.write().unwrap().handle_cc(*controller, *value)
                         }
                     }

@@ -42,7 +42,7 @@ content!(TuiOut: |self: SamplerTui| {
             Fill::xy(SamplesTui {
                 color:   self.color,
                 note_hi: self.note_hi(),
-                note_pt: self.note_point(),
+                note_pt: self.note_pos(),
                 height:  self.size.h(),
             }),
         ))),
@@ -74,14 +74,14 @@ impl NoteRange for SamplerTui {
 impl NotePoint for SamplerTui {
     fn note_len (&self) -> usize {0/*TODO*/}
     fn set_note_len (&self, x: usize) {}
-    fn note_point (&self) -> usize { self.note_pt.load(Relaxed) }
-    fn set_note_point (&self, x: usize) { self.note_pt.store(x, Relaxed); }
+    fn note_pos (&self) -> usize { self.note_pt.load(Relaxed) }
+    fn set_note_pos (&self, x: usize) { self.note_pt.store(x, Relaxed); }
 }
 impl Sampler {
     const EMPTY: &[(f64, f64)] = &[(0., 0.), (1., 1.), (2., 2.), (0., 2.), (2., 0.)];
     pub fn list <'a> (&'a self, compact: bool, editor: &MidiEditor) -> impl Content<TuiOut> + 'a {
         let note_lo = editor.note_lo().load(Relaxed);
-        let note_pt = editor.note_point();
+        let note_pt = editor.note_pos();
         let note_hi = editor.note_hi();
         Outer(Style::default().fg(TuiTheme::g(96))).enclose(Map::new(move||(note_lo..=note_hi).rev(), move|note, i| {
             let offset = |a|Push::y(i as u16, Align::n(Fixed::y(1, Fill::x(a))));
