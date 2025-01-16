@@ -1,6 +1,9 @@
 (@left   select :track-prev :scene)
+(@a      select :track-prev :scene)
 (@right  select :track-next :scene)
+(@d      select :track-next :scene)
 (@down   select :track :scene-next)
+(@s      select :track :scene-next)
 
 (@q      track launch)
 (@c      track color)

@@ -1,2 +1,5 @@
 (@down  select 0 1)
+(@s     select 0 1)
+
 (@right select 1 0)
+(@d     select 1 0)

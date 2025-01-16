@@ -1,7 +1,11 @@
 (@up    select :track :scene-prev)
+(@w     select :track :scene-prev)
 (@down  select :track :scene-next)
+(@s     select :track :scene-next)
 (@left  select :track-prev :scene)
+(@a     select :track-prev :scene)
 (@right select :track-next :scene)
+(@d     select :track-next :scene)
 
 (@q      enqueue :clip)
 (@c      clip color)
