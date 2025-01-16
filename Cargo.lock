@@ -1414,6 +1414,7 @@ name = "tek"
 version = "0.2.0"
 dependencies = [
  "backtrace",
+ "clap",
  "palette",
  "rand",
  "tek_jack",
