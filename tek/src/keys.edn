@@ -5,4 +5,4 @@
 (@e           editor show :pool-clip)
 (@ctrl-a      scene add)
 (@ctrl-t      track add)
-(@tab         compact)
+(@tab         edit)
