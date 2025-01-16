@@ -2,10 +2,10 @@ use crate::*;
 
 #[derive(Debug)]
 pub struct JackPort<T: PortSpec> {
-    /// Port name
-    pub name: Arc<str>,
     /// Handle to JACK client, for receiving reconnect events.
     pub jack: Arc<RwLock<JackConnection>>,
+    /// Port name
+    pub name: Arc<str>,
     /// Port handle.
     pub port: Port<T>,
     /// List of ports to connect to.
