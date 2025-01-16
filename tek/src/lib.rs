@@ -120,9 +120,13 @@ impl TekCli {
     }
 }
 #[derive(Default, Debug)] struct Tek {
+    /// Must not be dropped for the duration of the process
     pub jack:       Arc<RwLock<JackConnection>>,
+    /// View definition
     pub edn:        String,
+    /// Source of time
     pub clock:      Clock,
+    /// Theme
     pub color:      ItemPalette,
     pub pool:       Option<MidiPool>,
     pub editor:     Option<MidiEditor>,
@@ -675,16 +679,14 @@ command!(|self: TekCommand, app: Tek|match self {
         if let Some(ref mut editor) = app.editor {
             editor.set_clip(match app.selected {
                 Selection::Clip(t, s) if let Some(Some(Some(clip))) = app
-                    .scenes
-                    .get(s)
-                    .map(|s|s.clips.get(t)) => Some(clip),
+                    .scenes.get(s).map(|s|s.clips.get(t)) => Some(clip),
                 _ => None
             });
         }
         None
     },
     Self::Edit(value) => {
-        // TODO: autocreate: create new clip when entering empty cell
+        // autocreate: create new clip when entering empty cell
         if let Some(value) = value {
             if app.is_editing() != value {
                 app.editing.store(value, Relaxed);
@@ -692,6 +694,22 @@ command!(|self: TekCommand, app: Tek|match self {
         } else {
             app.editing.store(!app.is_editing(), Relaxed);
         };
+        if app.is_editing() {
+            if let Selection::Clip(t, s) = app.selected {
+                if let Some(Some(c)) = app.scenes.get_mut(s).map(|s|s.clips.get_mut(t)) {
+                    if c.is_none() {
+                        if let Some(ref pool) = app.pool {
+                            let (index, clip) = pool.add_new_clip();
+                            if let Some(ref mut editor) = app.editor {
+                                editor.set_clip(Some(&clip));
+                            }
+                            *c = Some(clip);
+                        }
+
+                    }
+                }
+            }
+        }
         None
     },
     Self::Clock(cmd) => cmd.delegate(app, Self::Clock)?,
