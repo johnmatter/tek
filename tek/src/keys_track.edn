@@ -6,7 +6,7 @@
 (@s      select :track :scene-next)
 
 (@q      track launch)
-(@c      track color)
+(@c      track color :track)
 (@comma  track prev)
 (@period track next)
 (@lt     track swap-prev)

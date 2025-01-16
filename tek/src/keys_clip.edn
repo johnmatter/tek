@@ -8,7 +8,7 @@
 (@d     select :track-next :scene)
 
 (@q      enqueue :clip)
-(@c      clip color)
+(@c      clip color :track :scene)
 (@g      clip get)
 (@p      clip put)
 (@delete clip del)
