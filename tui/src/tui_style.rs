@@ -10,11 +10,11 @@ pub trait TuiStyle {
     fn fg_bg <R: Content<TuiOut>> (fg: Color, bg: Color, w: R) -> Background<Foreground<R>> {
         Background(bg, Foreground(fg, w))
     }
-    fn bold <R: Content<TuiOut>> (on: bool, w: R) -> Bold<R> {
-        Bold(on, w)
+    fn bold <R: Content<TuiOut>> (enable: bool, w: R) -> Bold<R> {
+        Bold(enable, w)
     }
-    fn border <R: Content<TuiOut>, S: BorderStyle> (style: S, w: R) -> Bordered<S, R> {
-        Bordered(style, w)
+    fn border <R: Content<TuiOut>, S: BorderStyle> (enable: bool, style: S, w: R) -> Bordered<S, R> {
+        Bordered(enable, style, w)
     }
 }
 

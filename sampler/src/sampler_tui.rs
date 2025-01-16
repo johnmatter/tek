@@ -32,7 +32,7 @@ content!(TuiOut: |self: SamplerTui| {
     let keys        = move||"";//SamplerKeys(self);
     let fg          = self.color.base.rgb;
     let bg          = self.color.darkest.rgb;
-    let border      = Fill::xy(Outer(Style::default().fg(fg).bg(bg)));
+    let border      = Fill::xy(Outer(true, Style::default().fg(fg).bg(bg)));
     let with_border = |x|lay!(border, Fill::xy(x));
     let with_size   = |x|lay!(self.size.clone(), x);
     Tui::bg(bg, Fill::xy(with_border(Bsp::s(
@@ -83,7 +83,7 @@ impl Sampler {
         let note_lo = editor.note_lo().load(Relaxed);
         let note_pt = editor.note_pos();
         let note_hi = editor.note_hi();
-        Outer(Style::default().fg(TuiTheme::g(96))).enclose(Map::new(move||(note_lo..=note_hi).rev(), move|note, i| {
+        Outer(true, Style::default().fg(TuiTheme::g(96))).enclose(Map::new(move||(note_lo..=note_hi).rev(), move|note, i| {
             let offset = |a|Push::y(i as u16, Align::n(Fixed::y(1, Fill::x(a))));
             let mut bg = if note == note_pt { TuiTheme::g(64) } else { Color::Reset };
             let mut fg = TuiTheme::g(160);

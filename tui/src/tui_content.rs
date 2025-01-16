@@ -113,7 +113,8 @@ pub fn phat_sel_3 <T: Content<TuiOut>> (
 ) -> impl Content<TuiOut> {
     let border = Style::default().fg(Color::Rgb(255,255,255)).bg(middle);
     Either::new(selected,
-        Tui::bg(middle, Outer(border).enclose(Align::w(Bsp::s("", Bsp::n("", Fill::y(field_1)))))),
+        Tui::bg(middle, Outer(true, border)
+            .enclose(Align::w(Bsp::s("", Bsp::n("", Fill::y(field_1)))))),
         Bsp::s(Fixed::y(1, top.map(|top|phat_lo(middle, top))),
             Bsp::n(Fixed::y(1, phat_hi(middle, bottom)),
                 Fill::xy(Tui::bg(middle, field_2)),

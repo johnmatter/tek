@@ -200,23 +200,68 @@ edn_view!(TuiOut: |self: Tek| self.size.of(EdnView::from_source(self, self.edn.a
         ":tracks"  => self.view_row(self.w(), 3, self.track_header(), self.track_cells()).boxed(),
         ":inputs"  => self.view_row(self.w(), 3, self.input_header(), self.input_cells()).boxed(),
         ":outputs" => self.view_row(self.w(), 3, self.output_header(), self.output_cells()).boxed(),
-        ":scenes"  => Outer(Style::default().fg(TuiTheme::g(0))).enclose_bg(self.view_row(
+        ":scenes"  => Outer(false, Style::default().fg(TuiTheme::g(0))).enclose_bg(self.view_row(
             self.w(), self.size.h().saturating_sub(12) as u16,
             self.scene_header(), self.clip_columns()
         )).boxed() }});
 impl Tek {
+    fn new_clock (
+        jack: &Arc<RwLock<JackConnection>>,
+        bpm: Option<f64>, sync_lead: bool, sync_follow: bool,
+        midi_froms: &[PortConnection], midi_tos: &[PortConnection],
+    ) -> Usually<Self> {
+        let tek = Self {
+            edn: include_str!("./view_transport.edn").to_string(),
+            jack: jack.clone(),
+            color: ItemPalette::random(),
+            clock: Clock::new(jack, bpm),
+            midi_ins: vec![JackPort::<MidiIn>::new(jack, "GlobalI", midi_froms)?],
+            midi_outs: vec![JackPort::<MidiOut>::new(jack, "GlobalO", midi_tos)?],
+            ..Default::default()
+        };
+        tek.sync_lead(sync_lead);
+        tek.sync_follow(sync_follow);
+        Ok(tek)
+    }
+    fn new_sequencer (
+        jack: &Arc<RwLock<JackConnection>>,
+        bpm: Option<f64>, sync_lead: bool, sync_follow: bool,
+        midi_froms: &[PortConnection], midi_tos: &[PortConnection],
+    ) -> Usually<Self> {
+        let clip = MidiClip::new("Clip", true, 384usize, None, Some(ItemColor::random().into()));
+        let clip = Arc::new(RwLock::new(clip));
+        Ok(Self {
+            edn: include_str!("./view_sequencer.edn").to_string(),
+            pool: Some((&clip).into()),
+            editor: Some((&clip).into()),
+            editing: false.into(),
+            midi_buf: vec![vec![];65536],
+            player: Some(MidiPlayer::new(&jack, "sequencer", Some(&clip), &midi_froms, &midi_tos)?),
+            ..Self::new_clock(jack, bpm, sync_lead, sync_follow, midi_froms, midi_tos)?
+        })
+    }
+    fn new_groovebox (
+        jack: &Arc<RwLock<JackConnection>>,
+        bpm: Option<f64>, sync_lead: bool, sync_follow: bool,
+        midi_froms: &[PortConnection], midi_tos: &[PortConnection],
+        audio_froms: &[&[PortConnection];2], audio_tos: &[&[PortConnection];2],
+    ) -> Usually<Self> {
+        let app = Self {
+            edn: include_str!("./view_groovebox.edn").to_string(),
+            sampler: Some(Sampler::new(jack, &"sampler", midi_froms, audio_froms, audio_tos)?),
+            ..Self::new_sequencer(jack, bpm, sync_lead, sync_follow, midi_froms, midi_tos)?
+        };
+        if let Some(sampler) = app.sampler.as_ref().unwrap().midi_in.as_ref() {
+            jack.connect_ports(&app.player.as_ref().unwrap().midi_outs[0].port, &sampler.port)?;
+        }
+        Ok(app)
+    }
     fn new_arranger (
-        jack:        &Arc<RwLock<JackConnection>>,
-        bpm:         Option<f64>,
-        sync_lead:   bool,
-        sync_follow: bool,
-        midi_froms:  &[PortConnection],
-        midi_tos:    &[PortConnection],
-        audio_froms: &[&[PortConnection];2],
-        audio_tos:   &[&[PortConnection];2],
-        scenes:      usize,
-        tracks:      usize,
-        track_width: usize,
+        jack: &Arc<RwLock<JackConnection>>,
+        bpm: Option<f64>, sync_lead: bool, sync_follow: bool,
+        midi_froms: &[PortConnection], midi_tos: &[PortConnection],
+        audio_froms: &[&[PortConnection];2], audio_tos: &[&[PortConnection];2],
+        scenes: usize, tracks: usize, track_width: usize,
     ) -> Usually<Self> {
         let mut arranger = Self {
             edn: include_str!("./view_arranger.edn").to_string(),
@@ -239,6 +284,21 @@ impl Tek {
             ))?;
         }
         Ok(())
+    }
+    fn scene_add (&mut self, name: Option<&str>, color: Option<ItemPalette>)
+        -> Usually<(usize, &mut Scene)>
+    {
+        let scene = Scene {
+            name:  name.map_or_else(||self.scene_default_name(), |x|x.to_string().into()),
+            clips: vec![None;self.tracks().len()],
+            color: color.unwrap_or_else(ItemPalette::random),
+        };
+        self.scenes_mut().push(scene);
+        let index = self.scenes().len() - 1;
+        Ok((index, &mut self.scenes_mut()[index]))
+    }
+    fn scene_default_name (&self) -> Arc<str> {
+        format!("Sc{:3>}", self.scenes().len() + 1).into()
     }
     fn tracks_add (
         &mut self, count: usize, width: usize,
@@ -282,71 +342,6 @@ impl Tek {
         }
         Ok((index, &mut self.tracks_mut()[index]))
     }
-    fn new_groovebox (
-        jack:        &Arc<RwLock<JackConnection>>,
-        bpm:         Option<f64>,
-        sync_lead:   bool,
-        sync_follow: bool,
-        midi_froms:  &[PortConnection],
-        midi_tos:    &[PortConnection],
-        audio_froms: &[&[PortConnection];2],
-        audio_tos:   &[&[PortConnection];2],
-    ) -> Usually<Self> {
-        let app = Self {
-            edn:     include_str!("./view_groovebox.edn").to_string(),
-            sampler: Some(Sampler::new(jack, &"sampler", midi_froms, audio_froms, audio_tos)?),
-            ..Self::new_sequencer(jack, bpm, sync_lead, sync_follow, midi_froms, midi_tos)?
-        };
-        if let Some(sampler) = app.sampler.as_ref().unwrap().midi_in.as_ref() {
-            jack.connect_ports(&app.player.as_ref().unwrap().midi_outs[0].port, &sampler.port)?;
-        }
-        Ok(app)
-    }
-    fn new_sequencer (
-        jack:       &Arc<RwLock<JackConnection>>,
-        bpm:        Option<f64>,
-        sync_lead:   bool,
-        sync_follow: bool,
-        midi_froms: &[PortConnection],
-        midi_tos:   &[PortConnection],
-    ) -> Usually<Self> {
-        let clip = MidiClip::new("Clip", true, 384usize, None, Some(ItemColor::random().into()));
-        let clip = Arc::new(RwLock::new(clip));
-        Ok(Self {
-            edn:      include_str!("./view_sequencer.edn").to_string(),
-            pool:     Some((&clip).into()),
-            editor:   Some((&clip).into()),
-            editing:  false.into(),
-            midi_buf: vec![vec![];65536],
-            player:   Some(MidiPlayer::new(&jack, "sequencer", Some(&clip), &midi_froms, &midi_tos)?),
-            ..Self::new_clock(jack, bpm, sync_lead, sync_follow, midi_froms, midi_tos)?
-        })
-    }
-    fn new_clock (
-        jack: &Arc<RwLock<JackConnection>>,
-        bpm:  Option<f64>,
-        sync_lead:   bool,
-        sync_follow: bool,
-        midi_froms: &[PortConnection],
-        midi_tos:   &[PortConnection],
-    ) -> Usually<Self> {
-        let tek = Self {
-            edn:   include_str!("./view_transport.edn").to_string(),
-            jack:  jack.clone(),
-            color: ItemPalette::random(),
-            clock: Clock::new(jack, bpm),
-            midi_ins: vec![
-                JackPort::<MidiIn>::new(jack, "GlobalI", midi_froms)?
-            ],
-            midi_outs: vec![
-                JackPort::<MidiOut>::new(jack, "GlobalO", midi_tos)?
-            ],
-            ..Default::default()
-        };
-        tek.sync_lead(sync_lead);
-        tek.sync_follow(sync_follow);
-        Ok(tek)
-    }
     fn sync_lead (&self, enable: bool) -> Usually<()> {
         if enable {
             self.jack.read().unwrap().client().register_timebase_callback(false, |mut state|{
@@ -363,7 +358,7 @@ impl Tek {
         Ok(())
     }
     fn view_clock (&self) -> impl Content<TuiOut> + use<'_> {
-        Outer(Style::default().fg(TuiTheme::g(0))).enclose(row!(
+        Outer(false, Style::default().fg(TuiTheme::g(0))).enclose(row!(
             self.view_engine_stats(), " ",
             self.view_play_pause(),   " ",
             self.view_beat_stats(),
@@ -485,25 +480,13 @@ impl Tek {
             scene.clips.remove(index);
         }
     }
-    fn scene_add (&mut self, name: Option<&str>, color: Option<ItemPalette>)
-        -> Usually<(usize, &mut Scene)>
-    {
-        let scene = Scene {
-            name:  name.map_or_else(||self.scene_default_name(), |x|x.to_string().into()),
-            clips: vec![None;self.tracks().len()],
-            color: color.unwrap_or_else(ItemPalette::random),
-        };
-        self.scenes_mut().push(scene);
-        let index = self.scenes().len() - 1;
-        Ok((index, &mut self.scenes_mut()[index]))
-    }
     fn clip_columns <'a> (&'a self) -> BoxThunk<'a, TuiOut> {
         let editing = self.is_editing();
         let tracks = move||self.tracks_sizes(editing, self.editor_w());
         let scenes = move||self.scenes_sizes(editing, 2, 15);
         let selected_track = self.selected().track();
         let selected_scene = self.selected().scene();
-        let border = |x|Outer(Style::default().fg(TuiTheme::g(0))).enclose(x);
+        let border = |x|Outer(false, Style::default().fg(TuiTheme::g(0))).enclose(x);
         (move||Align::c(Map::new(tracks, move|(_, track, x1, x2), t| {
             let w = (x2 - x1) as u16;
             let color: ItemPalette = track.color.dark.into();
@@ -955,7 +938,8 @@ trait HasTracks: HasSelection + HasClock + HasJack + HasEditor + Send + Sync {
             let bfg    = if active { Color::Rgb(255,255,255) } else { Color::Rgb(0,0,0) };
             let border = Style::default().fg(bfg).bg(bg);
             Tui::bg(bg, map_east(x1 as u16, (x2 - x1) as u16,
-                Outer(border).enclose(Tui::fg_bg(fg, bg, Tui::bold(true, Fill::x(Align::x(name)))))
+                Outer(false, border)
+                    .enclose(Tui::fg_bg(fg, bg, Tui::bold(true, Fill::x(Align::x(name)))))
             ))
         })).boxed()).into()
     }
@@ -1107,9 +1091,6 @@ trait HasScenes: HasSelection + HasEditor + Send + Sync {
             data
         })
     }
-    fn scene_default_name (&self) -> Arc<str> {
-        format!("Sc{:3>}", self.scenes().len() + 1).into()
-    }
     fn scene (&self) -> Option<&Scene> {
         self.selected().scene().and_then(|s|self.scenes().get(s))
     }
@@ -1142,7 +1123,7 @@ trait HasScenes: HasSelection + HasEditor + Send + Sync {
                 );
                 *last_color.write().unwrap() = color;
                 map_south(y1 as u16, h, Push::y(1, Fixed::y(h,
-                    Outer(Style::default().fg(TuiTheme::g(0))).enclose(cell))))
+                    Outer(false, Style::default().fg(TuiTheme::g(0))).enclose(cell))))
             }).boxed()
         }).into()
     }

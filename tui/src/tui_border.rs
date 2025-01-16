@@ -1,44 +1,42 @@
 use crate::*;
 
-pub struct Bordered<S: BorderStyle, W: Content<TuiOut>>(pub S, pub W);
+pub struct Bordered<S: BorderStyle, W: Content<TuiOut>>(pub bool, pub S, pub W);
 content!(TuiOut: |self: Bordered<S: BorderStyle, W: Content<TuiOut>>|Fill::xy(
-    lay!(Border(self.0), Padding::xy(1, 1, &self.1))
+    lay!(When::new(self.0, Border(self.0, self.1)), Padding::xy(1, 1, &self.2))
 ));
 
-pub struct Border<S: BorderStyle>(pub S);
+pub struct Border<S: BorderStyle>(pub bool, pub S);
 render!(TuiOut: |self: Border<S: BorderStyle>, to| {
-    let area = to.area();
-    if area.w() > 0 && area.y() > 0 {
-        to.blit(&self.0.nw(), area.x(), area.y(), self.0.style());
-        to.blit(&self.0.ne(), area.x() + area.w() - 1, area.y(), self.0.style());
-        to.blit(&self.0.sw(), area.x(), area.y() + area.h() - 1, self.0.style());
-        to.blit(&self.0.se(), area.x() + area.w() - 1, area.y() + area.h() - 1, self.0.style());
-        for x in area.x()+1..area.x()+area.w()-1 {
-            to.blit(&self.0.n(), x, area.y(), self.0.style());
-            to.blit(&self.0.s(), x, area.y() + area.h() - 1, self.0.style());
-        }
-        for y in area.y()+1..area.y()+area.h()-1 {
-            to.blit(&self.0.w(), area.x(), y, self.0.style());
-            to.blit(&self.0.e(), area.x() + area.w() - 1, y, self.0.style());
+    if self.0 {
+        let area = to.area();
+        if area.w() > 0 && area.y() > 0 {
+            to.blit(&self.1.nw(), area.x(), area.y(), self.1.style());
+            to.blit(&self.1.ne(), area.x() + area.w() - 1, area.y(), self.1.style());
+            to.blit(&self.1.sw(), area.x(), area.y() + area.h() - 1, self.1.style());
+            to.blit(&self.1.se(), area.x() + area.w() - 1, area.y() + area.h() - 1, self.1.style());
+            for x in area.x()+1..area.x()+area.w()-1 {
+                to.blit(&self.1.n(), x, area.y(), self.1.style());
+                to.blit(&self.1.s(), x, area.y() + area.h() - 1, self.1.style());
+            }
+            for y in area.y()+1..area.y()+area.h()-1 {
+                to.blit(&self.1.w(), area.x(), y, self.1.style());
+                to.blit(&self.1.e(), area.x() + area.w() - 1, y, self.1.style());
+            }
         }
     }
 });
 
 pub trait BorderStyle: Send + Sync + Copy {
-    fn wrap <W: Content<TuiOut>> (self, w: W) -> Bordered<Self, W> {
-        Bordered(self, w)
-    }
+    fn enabled (&self) -> bool;
     fn enclose <W: Content<TuiOut>> (self, w: W) -> impl Content<TuiOut> {
-        lay!(Fill::xy(Border(self)), w)
+        Bsp::b(Fill::xy(Border(self.enabled(), self)), w)
     }
     fn enclose2 <W: Content<TuiOut>> (self, w: W) -> impl Content<TuiOut> {
-        Bsp::b(Margin::xy(1, 1, Fill::xy(Border(self))), w)
+        Bsp::b(Margin::xy(1, 1, Fill::xy(Border(self.enabled(), self))), w)
     }
     fn enclose_bg <W: Content<TuiOut>> (self, w: W) -> impl Content<TuiOut> {
-        Tui::bg(self.style().unwrap().bg.unwrap_or(Color::Reset), lay!(
-            Fill::xy(Border(self)),
-            w
-        ))
+        Tui::bg(self.style().unwrap().bg.unwrap_or(Color::Reset),
+            Bsp::b(Fill::xy(Border(self.enabled(), self)), w))
     }
     const NW: &'static str = "";
     const N:  &'static str = "";
@@ -65,9 +63,11 @@ pub trait BorderStyle: Send + Sync + Copy {
     #[inline] fn draw <'a> (
         &self, to: &mut TuiOut
     ) -> Usually<()> {
-        self.draw_horizontal(to, None)?;
-        self.draw_vertical(to, None)?;
-        self.draw_corners(to, None)?;
+        if self.enabled() {
+            self.draw_horizontal(to, None)?;
+            self.draw_vertical(to, None)?;
+            self.draw_corners(to, None)?;
+        }
         Ok(())
     }
     #[inline] fn draw_horizontal (
@@ -135,11 +135,13 @@ macro_rules! border {
             const S:  &'static str = $s;
             const SE: &'static str = $se;
             $($x)*
+            fn enabled (&self) -> bool { self.0 }
         }
-        #[derive(Copy, Clone)]
-        pub struct $T(pub Style);
+        #[derive(Copy, Clone)] pub struct $T(pub bool, pub Style);
         impl Content<TuiOut> for $T {
-            fn render (&self, to: &mut TuiOut) { let _ = self.draw(to); }
+            fn render (&self, to: &mut TuiOut) {
+                if self.enabled() { let _ = self.draw(to); }
+            }
         }
     )+}
 }
@@ -148,57 +150,57 @@ border! {
     Square {
         "┌" "─" "┐"
         "│"     "│"
-        "└" "─" "┘" fn style (&self) -> Option<Style> { Some(self.0) }
+        "└" "─" "┘" fn style (&self) -> Option<Style> { Some(self.1) }
     },
     SquareBold {
         "┏" "━" "┓"
         "┃"     "┃"
-        "┗" "━" "┛" fn style (&self) -> Option<Style> { Some(self.0) }
+        "┗" "━" "┛" fn style (&self) -> Option<Style> { Some(self.1) }
     },
     TabLike {
         "╭" "─" "╮"
         "│"     "│"
-        "│" " " "│" fn style (&self) -> Option<Style> { Some(self.0) }
+        "│" " " "│" fn style (&self) -> Option<Style> { Some(self.1) }
     },
     Lozenge {
         "╭" "─" "╮"
         "│"     "│"
-        "╰" "─" "╯" fn style (&self) -> Option<Style> { Some(self.0) }
+        "╰" "─" "╯" fn style (&self) -> Option<Style> { Some(self.1) }
     },
     Brace {
         "╭" "" "╮"
         "│"    "│"
-        "╰" "" "╯" fn style (&self) -> Option<Style> { Some(self.0) }
+        "╰" "" "╯" fn style (&self) -> Option<Style> { Some(self.1) }
     },
     LozengeDotted {
         "╭" "┅" "╮"
         "┇"     "┇"
-        "╰" "┅" "╯" fn style (&self) -> Option<Style> { Some(self.0) }
+        "╰" "┅" "╯" fn style (&self) -> Option<Style> { Some(self.1) }
     },
     Quarter {
         "▎" "▔" "🮇"
         "▎"     "🮇"
-        "▎" "▁" "🮇" fn style (&self) -> Option<Style> { Some(self.0) }
+        "▎" "▁" "🮇" fn style (&self) -> Option<Style> { Some(self.1) }
     },
     QuarterV {
         "▎" "" "🮇"
         "▎"    "🮇"
-        "▎" "" "🮇" fn style (&self) -> Option<Style> { Some(self.0) }
+        "▎" "" "🮇" fn style (&self) -> Option<Style> { Some(self.1) }
     },
     Chamfer {
         "🭂" "▔" "🭍"
         "▎"     "🮇"
-        "🭓" "▁" "🭞" fn style (&self) -> Option<Style> { Some(self.0) }
+        "🭓" "▁" "🭞" fn style (&self) -> Option<Style> { Some(self.1) }
     },
     Corners {
         "🬆" "" "🬊" // 🬴 🬸
         ""     ""
-        "🬱" "" "🬵" fn style (&self) -> Option<Style> { Some(self.0) }
+        "🬱" "" "🬵" fn style (&self) -> Option<Style> { Some(self.1) }
     },
     CornersTall {
         "🭽" "" "🭾"
         ""     ""
-        "🭼" "" "🭿" fn style (&self) -> Option<Style> { Some(self.0) }
+        "🭼" "" "🭿" fn style (&self) -> Option<Style> { Some(self.1) }
     },
     Outer {
         "🭽" "▔" "🭾"
@@ -208,25 +210,25 @@ border! {
         const E0: &'static str = "]";
         const N0: &'static str = "⎴";
         const S0: &'static str = "⎵";
-        fn style (&self) -> Option<Style> { Some(self.0) }
+        fn style (&self) -> Option<Style> { Some(self.1) }
     },
     Phat {
         "▄" "▄" "▄"
         "█"     "█"
         "▀" "▀" "▀"
-        fn style (&self) -> Option<Style> { Some(self.0) }
+        fn style (&self) -> Option<Style> { Some(self.1) }
     },
     Rugged {
         "▄" "▂" "▄"
         "▐"     "▌"
         "▀" "🮂" "▀"
-        fn style (&self) -> Option<Style> { Some(self.0) }
+        fn style (&self) -> Option<Style> { Some(self.1) }
     },
     Skinny {
         "▗" "▄" "▖"
         "▐"     "▌"
         "▝" "▀" "▘"
-        fn style (&self) -> Option<Style> { Some(self.0) }
+        fn style (&self) -> Option<Style> { Some(self.1) }
     },
     Brackets {
         "⎡" "" "⎤"
@@ -236,7 +238,7 @@ border! {
         const E0: &'static str = "]";
         const N0: &'static str = "⎴";
         const S0: &'static str = "⎵";
-        fn style (&self) -> Option<Style> { Some(self.0) }
+        fn style (&self) -> Option<Style> { Some(self.1) }
     },
     Reticle {
         "⎡" "" "⎤"
@@ -246,22 +248,6 @@ border! {
         const E0: &'static str = "╢";
         const N0: &'static str = "┯";
         const S0: &'static str = "┷";
-        fn style (&self) -> Option<Style> { Some(self.0) }
+        fn style (&self) -> Option<Style> { Some(self.1) }
     }
 }
-
-pub const CORNERS: Brackets = Brackets(Style {
-    fg:              Some(Color::Rgb(96, 255, 32)),
-    bg:              None,
-    underline_color: None,
-    add_modifier:    Modifier::empty(),
-    sub_modifier:    Modifier::DIM
-});
-
-pub const RETICLE: Reticle = Reticle(Style {
-    fg:              Some(Color::Rgb(96, 255, 32)),
-    bg:              None,
-    underline_color: None,
-    add_modifier:    Modifier::empty(),
-    sub_modifier:    Modifier::DIM
-});
