@@ -144,10 +144,10 @@ impl PianoHorizontal {
     }
     fn cursor (&self) -> impl Content<TuiOut> {
         let style = Some(Style::default().fg(self.color.lightest.rgb));
-        let note_hi    = self.note_hi();
-        let note_len   = self.note_len();
-        let note_lo    = self.note_lo().get();
+        let note_hi = self.note_hi();
+        let note_lo = self.note_lo().get();
         let note_pos = self.note_pos();
+        let note_len = self.note_len();
         let time_pos = self.time_pos();
         let time_start = self.time_start().get();
         let time_zoom  = self.time_zoom().get();

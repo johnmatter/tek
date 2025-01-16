@@ -3,7 +3,7 @@
 (@left  select :track-prev :scene)
 (@right select :track-next :scene)
 
-(@q      clip launch)
+(@q      enqueue :clip)
 (@c      clip color)
 (@g      clip get)
 (@p      clip put)

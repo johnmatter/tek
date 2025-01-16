@@ -2,7 +2,7 @@
 (@shift-u     redo 1)
 (@space       clock toggle)
 (@shift-space clock toggle 0)
-(@e           editor show :pool-clip)
 (@ctrl-a      scene add)
 (@ctrl-t      track add)
 (@tab         edit)
+(@c           color)

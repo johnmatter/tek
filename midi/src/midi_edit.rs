@@ -94,11 +94,11 @@ impl Default for MidiEditor {
     }
 }
 impl MidiEditor {
-    pub fn clip_length (&self) -> usize {
-        self.clip().as_ref().map(|p|p.read().unwrap().length).unwrap_or(1)
-    }
+    //fn clip_length (&self) -> usize {
+        //self.clip().as_ref().map(|p|p.read().unwrap().length).unwrap_or(1)
+    //}
     /// Put note at current position
-    pub fn put_note (&mut self, advance: bool) {
+    fn put_note (&mut self, advance: bool) {
         let mut redraw = false;
         if let Some(clip) = self.clip() {
             let mut clip   = clip.write().unwrap();
@@ -126,6 +126,34 @@ impl MidiEditor {
         if redraw {
             self.mode.redraw();
         }
+    }
+    pub fn clip_status (&self) -> impl Content<TuiOut> + '_ {
+        let (color, name, length, looped) = if let Some(clip) = self.clip().as_ref().map(|p|p.read().unwrap()) {
+            (clip.color, clip.name.clone(), clip.length, clip.looped)
+        } else {
+            (ItemPalette::from(TuiTheme::g(64)), String::new().into(), 0, false)
+        };
+        row!(
+            FieldV(color, "Edit", format!("{name} ({length})")),
+            FieldV(color, "Loop", looped.to_string())
+        )
+    }
+    pub fn edit_status (&self) -> impl Content<TuiOut> + '_ {
+        let (color, length) = if let Some(clip) = self.clip().as_ref().map(|p|p.read().unwrap()) {
+            (clip.color, clip.length)
+        } else {
+            (ItemPalette::from(TuiTheme::g(64)), 0)
+        };
+        let time_pos = self.time_pos();
+        let time_zoom  = self.time_zoom().get();
+        let time_lock  = if self.time_lock().get() { "[lock]" } else { "      " };
+        let note_pos = format!("{:>3}", self.note_pos());
+        let note_name  = format!("{:4}",  Note::pitch_to_name(self.note_pos()));
+        let note_len   = format!("{:>4}", self.note_len());
+        Bsp::e(
+            FieldV(color, "Time", format!("{length}/{time_zoom}+{time_pos} {time_lock}")),
+            FieldV(color, "Note", format!("{note_name} {note_pos} {note_len}")),
+        )
     }
 }
 impl TimeRange for MidiEditor {
@@ -156,39 +184,9 @@ impl MidiViewer for MidiEditor {
     fn clip_mut (&mut self) -> &mut Option<Arc<RwLock<MidiClip>>> { self.mode.clip_mut() }
     fn set_clip (&mut self, p: Option<&Arc<RwLock<MidiClip>>>) { self.mode.set_clip(p) }
 }
-impl MidiEditor {
-    pub fn clip_status (&self) -> impl Content<TuiOut> + '_ {
-        let (color, name, length, looped) = if let Some(clip) = self.clip().as_ref().map(|p|p.read().unwrap()) {
-            (clip.color, clip.name.clone(), clip.length, clip.looped)
-        } else {
-            (ItemPalette::from(TuiTheme::g(64)), String::new().into(), 0, false)
-        };
-        row!(
-            FieldV(color, "Edit", format!("{name} ({length})")),
-            FieldV(color, "Loop", looped.to_string())
-        )
-    }
-    pub fn edit_status (&self) -> impl Content<TuiOut> + '_ {
-        let (color, length) = if let Some(clip) = self.clip().as_ref().map(|p|p.read().unwrap()) {
-            (clip.color, clip.length)
-        } else {
-            (ItemPalette::from(TuiTheme::g(64)), 0)
-        };
-        let time_pos = self.time_pos();
-        let time_zoom  = self.time_zoom().get();
-        let time_lock  = if self.time_lock().get() { "[lock]" } else { "      " };
-        let note_pos = format!("{:>3}", self.note_pos());
-        let note_name  = format!("{:4}",  Note::pitch_to_name(self.note_pos()));
-        let note_len   = format!("{:>4}", self.note_len());
-        Bsp::e(
-            FieldV(color, "Time", format!("{length}/{time_zoom}+{time_pos} {time_lock}")),
-            FieldV(color, "Note", format!("{note_name} {note_pos} {note_len}")),
-        )
-    }
-}
 edn_command!(MidiEditCommand: |state: MidiEditor| {
-    ("note/put"  [a: bool]  Self::PutNote)
-    ("note/del"  [a: bool]  Self::PutNote)
+    ("note/put"  [_a: bool]  Self::PutNote)
+    ("note/del"  [_a: bool]  Self::PutNote)
     ("note/pos"  [a: usize] Self::SetNoteCursor(a.expect("no note cursor")))
     ("note/len"  [a: usize] Self::SetNoteLength(a.expect("no note length")))
     ("time/pos"  [a: usize] Self::SetTimeCursor(a.expect("no time cursor")))
@@ -210,7 +208,7 @@ edn_command!(MidiEditCommand: |state: MidiEditor| {
     Show(Option<Arc<RwLock<MidiClip>>>),
 }
 impl MidiEditCommand {
-    pub fn from_tui_event (state: &MidiEditor, input: &impl EdnInput) -> Usually<Option<Self>> {
+    fn from_tui_event (state: &MidiEditor, input: &impl EdnInput) -> Usually<Option<Self>> {
         use EdnItem::*;
         let edns = EdnItem::<&str>::read_all(KEYS_EDIT)?;
         for item in edns.iter() {
