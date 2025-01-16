@@ -1,10 +1,6 @@
 use crate::*;
 use rand::{thread_rng, distributions::uniform::UniformSampler};
-
-pub trait HasColor {
-    fn color (&self) -> ItemColor;
-}
-
+pub trait HasColor { fn color (&self) -> ItemColor; }
 #[macro_export] macro_rules! has_color {
     (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
         impl $(<$($L),*$($T $(: $U)?),*>)? HasColor for $Struct $(<$($L),*$($T),*>)? {
@@ -12,16 +8,13 @@ pub trait HasColor {
         }
     }
 }
-
 /// A color in OKHSL and RGB representations.
-#[derive(Debug, Default, Copy, Clone, PartialEq)]
-pub struct ItemColor {
+#[derive(Debug, Default, Copy, Clone, PartialEq)] pub struct ItemColor {
     pub okhsl: Okhsl<f32>,
     pub rgb:   Color,
 }
 /// A color in OKHSL and RGB with lighter and darker variants.
-#[derive(Debug, Default, Copy, Clone, PartialEq)]
-pub struct ItemPalette {
+#[derive(Debug, Default, Copy, Clone, PartialEq)] pub struct ItemPalette {
     pub base:     ItemColor,
     pub light:    ItemColor,
     pub lighter:  ItemColor,
@@ -62,7 +55,6 @@ from!(|base: ItemColor|ItemPalette = {
     lighter.lightness  = (lighter.lightness  * 1.3).min(Okhsl::<f32>::max_lightness());
     let mut lightest   = base.okhsl;
     lightest.lightness = 0.95;
-
     let mut dark       = base.okhsl;
     dark.lightness     = (dark.lightness     * 0.75).max(Okhsl::<f32>::min_lightness());
     dark.saturation    = (dark.saturation    * 0.75).max(Okhsl::<f32>::min_saturation());
@@ -72,7 +64,6 @@ from!(|base: ItemColor|ItemPalette = {
     let mut darkest    = darker;
     darkest.lightness  = 0.1;
     darkest.saturation = (darkest.saturation * 0.50).max(Okhsl::<f32>::min_saturation());
-
     Self {
         base,
         light:    light.into(),
@@ -84,9 +75,7 @@ from!(|base: ItemColor|ItemPalette = {
     }
 });
 impl ItemPalette {
-    pub fn random () -> Self {
-        ItemColor::random().into()
-    }
+    pub fn random () -> Self { ItemColor::random().into() }
     pub fn random_near (color: Self, distance: f32) -> Self {
         color.base.mix(ItemColor::random(), distance).into()
     }

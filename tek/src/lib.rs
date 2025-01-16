@@ -95,29 +95,24 @@ impl TekCli {
         let right_tos   = PortConnection::collect(&self.right_to,   empty, empty);
         let audio_froms = &[left_froms.as_slice(), right_froms.as_slice()];
         let audio_tos   = &[left_tos.as_slice(),   right_tos.as_slice()  ];
-        Ok(match self.mode {
-            TekMode::Clock =>
-                engine.run(&jack.activate_with(|jack|Tek::new_clock(
-                    jack, self.bpm, self.sync_lead, self.sync_follow,
-                    &midi_froms, &midi_tos))?)?,
-            TekMode::Sequencer =>
-                engine.run(&jack.activate_with(|jack|Tek::new_sequencer(
-                    jack, self.bpm, self.sync_lead, self.sync_follow,
-                    &midi_froms, &midi_tos))?)?,
-            TekMode::Groovebox =>
-                engine.run(&jack.activate_with(|jack|Tek::new_groovebox(
-                    jack, self.bpm, self.sync_lead, self.sync_follow,
-                    &midi_froms, &midi_tos,
-                    &audio_froms, &audio_tos))?)?,
-            TekMode::Arranger { scenes, tracks, track_width, .. } =>
-                engine.run(&jack.activate_with(|jack|Tek::new_arranger(
-                    jack, self.bpm, self.sync_lead, self.sync_follow,
-                    &midi_froms, &midi_tos,
-                    &audio_froms, &audio_tos,
-                    scenes, tracks, track_width
-                ))?)?,
+        engine.run(&jack.activate_with(|jack|match self.mode {
+            TekMode::Clock => Tek::new_clock(
+                jack, self.bpm, self.sync_lead, self.sync_follow,
+                &midi_froms, &midi_tos),
+            TekMode::Sequencer => Tek::new_sequencer(
+                jack, self.bpm, self.sync_lead, self.sync_follow,
+                &midi_froms, &midi_tos),
+            TekMode::Groovebox => Tek::new_groovebox(
+                jack, self.bpm, self.sync_lead, self.sync_follow,
+                &midi_froms, &midi_tos,
+                &audio_froms, &audio_tos),
+            TekMode::Arranger { scenes, tracks, track_width, .. } => Tek::new_arranger(
+                jack, self.bpm, self.sync_lead, self.sync_follow,
+                &midi_froms, &midi_tos,
+                &audio_froms, &audio_tos,
+                scenes, tracks, track_width),
             _ => todo!()
-        })
+        })?)
     }
 }
 #[derive(Default, Debug)] struct Tek {

@@ -479,8 +479,8 @@ edn_command!(FileBrowserCommand: |state: MidiPool| {
     ("begin"   [] Self::Begin)
     ("cancel"  [] Self::Cancel)
     ("confirm" [] Self::Confirm)
-    ("select"  [i: usize]    Self::Select(i.expect("no index")))
-    ("chdir"   [p: PathBuf]  Self::Chdir(p.expect("no path")))
+    ("select"  [i: usize] Self::Select(i.expect("no index")))
+    ("chdir"   [p: PathBuf] Self::Chdir(p.expect("no path")))
     ("filter"  [f: Arc<str>] Self::Filter(f.expect("no filter")))
 });
 command!(|self: FileBrowserCommand, state: MidiPool|{

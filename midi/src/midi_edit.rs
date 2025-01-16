@@ -185,8 +185,8 @@ impl MidiViewer for MidiEditor {
     fn set_clip (&mut self, p: Option<&Arc<RwLock<MidiClip>>>) { self.mode.set_clip(p) }
 }
 edn_command!(MidiEditCommand: |state: MidiEditor| {
-    ("note/put"  [_a: bool]  Self::PutNote)
-    ("note/del"  [_a: bool]  Self::PutNote)
+    ("note/put"  [_a: bool] Self::PutNote)
+    ("note/del"  [_a: bool] Self::PutNote)
     ("note/pos"  [a: usize] Self::SetNoteCursor(a.expect("no note cursor")))
     ("note/len"  [a: usize] Self::SetNoteLength(a.expect("no note length")))
     ("time/pos"  [a: usize] Self::SetTimeCursor(a.expect("no time cursor")))

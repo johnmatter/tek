@@ -1,35 +1,32 @@
-pub use ::tek_input;
-pub(crate) use tek_input::*;
-
-pub use ::tek_output;
-pub(crate) use tek_output::*;
-
-pub use ::tek_edn;
-pub(crate) use ::tek_edn::*;
-
-pub use ::tek_time;
-pub(crate) use ::tek_time::*;
-
-mod tui_engine;  pub use self::tui_engine::*;
+mod tui_buffer; pub use self::tui_buffer::*;
+mod tui_color;  pub use self::tui_color::*;
 mod tui_content; pub use self::tui_content::*;
+mod tui_engine;  pub use self::tui_engine::*;
+mod tui_file;   pub use self::tui_file::*;
 mod tui_input;   pub use self::tui_input::*;
 mod tui_output;  pub use self::tui_output::*;
-mod tui_run;     pub use self::tui_run::*;
-
-mod tui_color;  pub use self::tui_color::*;
-mod tui_style;  pub use self::tui_style::*;
-mod tui_theme;  pub use self::tui_theme::*;
-mod tui_border; pub use self::tui_border::*;
-mod tui_field;  pub use self::tui_field::*;
-mod tui_buffer; pub use self::tui_buffer::*;
-mod tui_file;   pub use self::tui_file::*;
+pub use ::tek_edn;      pub(crate) use ::tek_edn::*;
+pub use ::tek_time;     pub(crate) use ::tek_time::*;
+pub use ::tek_input;    pub(crate) use tek_input::*;
+pub use ::tek_output;   pub(crate) use tek_output::*;
+pub use ::better_panic; pub(crate) use better_panic::{Settings, Verbosity};
+pub use ::palette;      pub(crate) use ::palette::{*, convert::*, okhsl::*};
+pub use ::crossterm;    pub(crate) use crossterm::{
+    ExecutableCommand,
+    terminal::{EnterAlternateScreen, LeaveAlternateScreen, enable_raw_mode, disable_raw_mode},
+    event::{Event, KeyEvent, KeyCode, KeyModifiers, KeyEventKind, KeyEventState},
+};
+pub use ::ratatui;      pub(crate) use ratatui::{
+    prelude::{Color, Style, Buffer},
+    style::Modifier,
+    backend::{Backend, CrosstermBackend, ClearType},
+    layout::{Size, Rect},
+    buffer::Cell
+};
 pub(crate) use std::sync::{Arc, RwLock, atomic::{AtomicBool, Ordering::*}};
 pub(crate) use std::io::{stdout, Stdout};
 pub(crate) use std::path::PathBuf;
 pub(crate) use std::ffi::OsString;
-
-/// Prototypal case of implementor macro.
-/// Saves 4loc per data pats.
 #[macro_export] macro_rules! from {
     ($(<$($lt:lifetime),+>)?|$state:ident:$Source:ty|$Target:ty=$cb:expr) => {
         impl $(<$($lt),+>)? From<$Source> for $Target {
@@ -37,26 +34,6 @@ pub(crate) use std::ffi::OsString;
         }
     };
 }
-
-pub use ::better_panic; pub(crate) use better_panic::{Settings, Verbosity};
-pub use ::palette; pub(crate) use ::palette::{*, convert::*, okhsl::*};
-
-pub use ::crossterm;
-pub(crate) use crossterm::{
-    ExecutableCommand,
-    terminal::{EnterAlternateScreen, LeaveAlternateScreen, enable_raw_mode, disable_raw_mode},
-    event::{Event, KeyEvent, KeyCode, KeyModifiers, KeyEventKind, KeyEventState},
-};
-
-pub use ::ratatui;
-pub(crate) use ratatui::{
-    prelude::{Color, Style, Buffer},
-    style::Modifier,
-    backend::{Backend, CrosstermBackend, ClearType},
-    layout::{Size, Rect},
-    buffer::Cell
-};
-
 #[cfg(test)] #[test] fn test_tui_engine () -> Usually<()> {
     use crate::*;
     use std::sync::{Arc, RwLock};
