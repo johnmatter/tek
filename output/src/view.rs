@@ -5,7 +5,7 @@ use std::{sync::Arc, marker::PhantomData};
 /// This consists of:
 /// * render callback (implementation of [Content])
 /// * value providers (implementations of [Context])
-#[macro_export] macro_rules! edn_view {
+#[macro_export] macro_rules! view {
     ($Output:ty: |$self:ident: $App:ty| $content:expr; {
         $( $type:ty { $($sym:literal => $value:expr),* } );*
     }) => {
@@ -22,7 +22,7 @@ use std::{sync::Arc, marker::PhantomData};
     }
 }
 /// Implements `Context` for content components and expressions
-#[macro_export] macro_rules! edn_provide_content {
+#[macro_export] macro_rules! provide_content {
     (|$self:ident:$State:ty|{ $($pat:pat => $expr:expr),* $(,)? }) => {
         impl<'a, E: Output> Context<'a, Box<dyn Render<E> + 'a>> for $State {
             fn get (&'a $self, edn: &'a impl Atom<'a>) -> Option<Box<dyn Render<E> + 'a>> {

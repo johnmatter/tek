@@ -45,7 +45,7 @@ const EXAMPLES: &'static [&'static str] = &[
     include_str!("edn12.edn"),
     include_str!("edn13.edn"),
 ];
-edn_view!(TuiOut: |self: Example|{
+view!(TuiOut: |self: Example|{
     let title = Tui::bg(Color::Rgb(60,10,10),
         Push::y(1, Align::n(format!("Example {}/{} in {:?}", self.0 + 1, EXAMPLES.len(), &self.1.wh()))));
     let code = Tui::bg(Color::Rgb(10,60,10),

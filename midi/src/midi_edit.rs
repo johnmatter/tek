@@ -49,13 +49,13 @@ from!(|clip: Option<Arc<RwLock<MidiClip>>>|MidiEditor = {
     model.redraw();
     model
 });
-edn_provide!(bool: |self: MidiEditor| {
+provide!(bool: |self: MidiEditor| {
     ":true" => true,
     ":false" => false,
     ":time-lock" => self.time_lock().get(),
     ":time-lock-toggle" => !self.time_lock().get(),
 });
-edn_provide!(usize: |self: MidiEditor| {
+provide!(usize: |self: MidiEditor| {
     ":note-length" => self.note_len(),
 
     ":note-pos"      => self.note_pos(),

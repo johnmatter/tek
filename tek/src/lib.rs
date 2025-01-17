@@ -161,14 +161,14 @@ has_editor!(|self: Tek|{
     };
     editor_h = 15;
     is_editing = self.editing.load(Relaxed); });
-edn_provide_num!(usize: |self: Tek| {
+provide_num!(usize: |self: Tek| {
     ":scene"      => self.selected.scene().unwrap_or(0),
     ":scene-next" => (self.selected.scene().unwrap_or(0) + 1).min(self.scenes.len()),
     ":scene-prev" => self.selected.scene().unwrap_or(0).saturating_sub(1),
     ":track"      => self.selected.track().unwrap_or(0),
     ":track-next" => (self.selected.track().unwrap_or(0) + 1).min(self.tracks.len()),
     ":track-prev" => self.selected.track().unwrap_or(0).saturating_sub(1) });
-edn_view!(TuiOut: |self: Tek| self.size.of(EdnView::from_source(self, self.edn.as_ref())); {
+view!(TuiOut: |self: Tek| self.size.of(EdnView::from_source(self, self.edn.as_ref())); {
     bool  {};
     isize {};
     Color {};

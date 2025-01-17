@@ -220,7 +220,7 @@ handle!(TuiIn: |self: MidiPool, input|{
         None
     })
 });
-edn_provide!(bool: |self: MidiPool| {});
+provide!(bool: |self: MidiPool| {});
 impl MidiPool {
     pub fn new_clip (&self) -> MidiClip {
         MidiClip::new("Clip", true, 4 * PPQ, None, Some(ItemPalette::random()))
@@ -242,19 +242,19 @@ impl MidiPool {
         (index, clip)
     }
 }
-edn_provide!(MidiClip: |self: MidiPool| {
+provide!(MidiClip: |self: MidiPool| {
     ":new-clip"    => self.new_clip(),
     ":cloned-clip" => self.cloned_clip(),
 });
-edn_provide!(PathBuf:  |self: MidiPool| {});
-edn_provide!(Arc<str>: |self: MidiPool| {});
-edn_provide!(usize: |self: MidiPool| {
+provide!(PathBuf:  |self: MidiPool| {});
+provide!(Arc<str>: |self: MidiPool| {});
+provide!(usize: |self: MidiPool| {
     ":current"  => 0,
     ":after"    => 0,
     ":previous" => 0,
     ":next"     => 0
 });
-edn_provide!(ItemColor: |self: MidiPool| {
+provide!(ItemColor: |self: MidiPool| {
     ":random-color" => ItemColor::random()
 });
 #[derive(Clone, PartialEq, Debug)] pub enum PoolCommand {
