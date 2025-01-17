@@ -71,7 +71,7 @@ impl<'a> KeyMap for ArcKeyMap {
 /// [Input] state that can be matched against an [Atom].
 pub trait EdnInput: Input {
     fn matches_edn (&self, token: &str) -> bool;
-    fn get_event <'a> (_: &impl Atom<'a>) -> Option<Self::Event> {
+    fn get_event <'a> (_: &impl Atom) -> Option<Self::Event> {
         None
     }
 }
@@ -79,8 +79,8 @@ pub trait EdnInput: Input {
 pub trait EdnCommand<C>: Command<C> {
     fn from_edn <'a> (
         state: &C,
-        head: &impl Atom<'a>,
-        tail: &'a [impl Atom<'a>]
+        head: &impl Atom,
+        tail: &'a [impl Atom]
     ) -> Option<Self>;
 }
 /** Implement `EdnCommand` for given `State` and `Command` */
