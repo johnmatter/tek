@@ -1,5 +1,46 @@
 use crate::*;
-
+/// Defines an enum that transforms its content
+/// along either the X axis, the Y axis, or both.
+///
+/// The `_Unused` variant wraps the `Output` type
+/// using `PhantomData` to permit the double generic.
+macro_rules! transform_xy {
+    ($x:literal $y:literal $xy:literal |$self:ident : $Enum:ident, $to:ident|$area:expr) => {
+        pub enum $Enum<E, T> { _Unused(PhantomData<E>), X(T), Y(T), XY(T) }
+        impl<E, T> $Enum<E, T> {
+            pub fn x (item: T)  -> Self { Self::X(item) }
+            pub fn y (item: T)  -> Self { Self::Y(item) }
+            pub fn xy (item: T) -> Self { Self::XY(item) }
+        }
+        impl<E: Output, T: Content<E>> Content<E> for $Enum<E, T> {
+            fn content (&self) -> impl Render<E> {
+                match self {
+                    Self::X(item)  => item,
+                    Self::Y(item)  => item,
+                    Self::XY(item) => item,
+                    _ => unreachable!(),
+                }
+            }
+            fn layout (&$self, $to: <E as Output>::Area) -> <E as Output>::Area {
+                use $Enum::*;
+                $area
+            }
+        }
+        impl<'a, E: Output + 'a, T: EdnViewData<'a, E>> TryFromEdn<'a, T> for $Enum<E, RenderBox<'a, E>> {
+            fn try_from_edn (
+                state: &'a T, head: &EdnItem<impl AsRef<str>>, tail: &'a [EdnItem<impl AsRef<str>>]
+            ) -> Option<Self> {
+                use EdnItem::*;
+                Some(match (head.to_ref(), tail) {
+                    (Key($x),  [a]) => Self::x(state.get_content(a).expect("no content")),
+                    (Key($y),  [a]) => Self::y(state.get_content(a).expect("no content")),
+                    (Key($xy), [a]) => Self::xy(state.get_content(a).expect("no content")),
+                    _ => return None
+                })
+            }
+        }
+    }
+}
 /// Defines an enum that parametrically transforms its content
 /// along either the X axis, the Y axis, or both.
 macro_rules! transform_xy_unit {
@@ -43,10 +84,10 @@ macro_rules! transform_xy_unit {
         }
         impl<'a, E: Output + 'a, T: EdnViewData<'a, E>> TryFromEdn<'a, T> for $Enum<E, E::Unit, RenderBox<'a, E>> {
             fn try_from_edn (
-                state: &'a T, head: &EdnItem, tail: &'a [EdnItem]
+                state: &'a T, head: &EdnItem<impl AsRef<str>>, tail: &'a [EdnItem<impl AsRef<str>>]
             ) -> Option<Self> {
                 use EdnItem::*;
-                Some(match (head, tail) {
+                Some(match (head.to_ref(), tail) {
                     (Key($x),  [x, a]) => Self::x(
                         state.get_unit(x).expect("no x"),
                         state.get_content(a).expect("no content"),
@@ -66,7 +107,16 @@ macro_rules! transform_xy_unit {
         }
     }
 }
-
+transform_xy!("fill/x" "fill/y" "fill/xy" |self: Fill, to|{
+    let [x0, y0, wmax, hmax] = to.xywh();
+    let [x, y, w, h] = self.content().layout(to).xywh();
+    match self {
+        X(_)  => [x0, y, wmax, h],
+        Y(_)  => [x, y0, w, hmax],
+        XY(_) => [x0, y0, wmax, hmax],
+        _ => unreachable!()
+    }.into()
+});
 transform_xy_unit!("fixed/x" "fixed/y" "fixed/xy"|self: Fixed, area|{
     let [x, y, w, h] = area.xywh();
     let fixed_area = match self {

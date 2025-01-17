@@ -72,7 +72,17 @@ impl<'a> Token<'a> {
         }
         Ok(("", state))
     }
-
+    pub fn string (&self) -> &str {
+        use Token::*;
+        match self {
+            Nil => "",
+            Num(src, start, len) => &src[*start..start+len],
+            Sym(src, start, len) => &src[*start..start+len],
+            Key(src, start, len) => &src[*start..start+len],
+            Exp(src, start, len, 0) => &src[*start..(start+len).saturating_sub(1)],
+            _ => panic!("unclosed delimiter")
+        }
+    }
     pub const fn number (digits: &str) -> usize {
         let mut value = 0;
         let mut chars = konst::string::char_indices(digits);
@@ -82,7 +92,6 @@ impl<'a> Token<'a> {
         }
         value
     }
-
     pub const fn digit (c: char) -> usize {
         match c { '0' => 0, '1' => 1, '2' => 2, '3' => 3, '4' => 4,
                   '5' => 5, '6' => 6, '7' => 7, '8' => 8, '9' => 9, _ => panic!("not a digit") }

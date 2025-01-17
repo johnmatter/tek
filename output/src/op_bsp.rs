@@ -15,6 +15,7 @@ impl Direction {
         }
     }
 }
+/// A split or layer.
 pub struct Bsp<E, X, Y>(PhantomData<E>, Direction, X, Y);
 impl<E: Output, A: Content<E>, B: Content<E>> Content<E> for Bsp<E, A, B> {
     fn layout (&self, outer: E::Area) -> E::Area {
@@ -92,27 +93,27 @@ impl<E: Output, A: Content<E>, B: Content<E>> BspAreas<E, A, B> for Bsp<E, A, B>
     fn contents (&self) -> (&A, &B) { (&self.2, &self.3) }
 }
 impl<'a, E: Output + 'a, T: EdnViewData<'a, E>> TryFromEdn<'a, T> for Bsp<E, RenderBox<'a, E>, RenderBox<'a, E>> {
-    fn try_from_edn (s: &'a T, head: &EdnItem, tail: &'a [EdnItem]) -> Option<Self> {
+    fn try_from_edn (s: &'a T, head: &EdnItem<impl AsRef<str>>, tail: &'a [EdnItem<impl AsRef<str>>]) -> Option<Self> {
         use EdnItem::*;
-        Some(match (head, tail) {
+        Some(match (head.to_ref(), tail) {
             (Key("bsp/n"), [a, b]) => Self::n(
-                s.get_content(a).expect("no a"),
-                s.get_content(b).expect("no b")),
+                s.get_content(a).expect("no south"),
+                s.get_content(b).expect("no north")),
             (Key("bsp/s"), [a, b]) => Self::s(
-                s.get_content(a).expect("no a"),
-                s.get_content(b).expect("no b")),
+                s.get_content(a).expect("no north"),
+                s.get_content(b).expect("no south")),
             (Key("bsp/e"), [a, b]) => Self::e(
-                s.get_content(a).expect("no a"),
-                s.get_content(b).expect("no b")),
+                s.get_content(a).expect("no west"),
+                s.get_content(b).expect("no east")),
             (Key("bsp/w"), [a, b]) => Self::w(
-                s.get_content(a).expect("no a"),
-                s.get_content(b).expect("no b")),
+                s.get_content(a).expect("no east"),
+                s.get_content(b).expect("no west")),
             (Key("bsp/a"), [a, b]) => Self::a(
-                s.get_content(a).expect("no a"),
-                s.get_content(b).expect("no b")),
+                s.get_content(a).expect("no above"),
+                s.get_content(b).expect("no below")),
             (Key("bsp/b"), [a, b]) => Self::b(
-                s.get_content(a).expect("no a"),
-                s.get_content(b).expect("no b")),
+                s.get_content(a).expect("no above"),
+                s.get_content(b).expect("no below")),
             _ => return None
         })
     }

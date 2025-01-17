@@ -1,6 +1,5 @@
 use crate::*;
-#[derive(Debug, Copy, Clone, Default)]
-pub enum Alignment { #[default] Center, X, Y, NW, N, NE, E, SE, S, SW, W }
+#[derive(Debug, Copy, Clone, Default)] pub enum Alignment { #[default] Center, X, Y, NW, N, NE, E, SE, S, SW, W }
 pub struct Align<E, A>(PhantomData<E>, Alignment, A);
 impl<E, A> Align<E, A> {
     pub fn c  (a: A) -> Self { Self(Default::default(), Alignment::Center, a) }
@@ -46,9 +45,13 @@ impl<E: Output, A: Content<E>> Content<E> for Align<E, A> {
     }
 }
 impl<'a, E: Output + 'a, T: EdnViewData<'a, E>> TryFromEdn<'a, T> for Align<E, RenderBox<'a, E>> {
-    fn try_from_edn (state: &'a T, head: &EdnItem, tail: &'a [EdnItem]) -> Option<Self> {
+    fn try_from_edn (
+        state: &'a T,
+        head: &EdnItem<impl AsRef<str>>,
+        tail: &'a [EdnItem<impl AsRef<str>>]
+    ) -> Option<Self> {
         use EdnItem::*;
-        Some(match (head, tail) {
+        Some(match (head.to_ref(), tail) {
             (Key("align/c"),  [a]) => Self::c(state.get_content(a).expect("no content")),
             (Key("align/x"),  [a]) => Self::x(state.get_content(a).expect("no content")),
             (Key("align/y"),  [a]) => Self::y(state.get_content(a).expect("no content")),

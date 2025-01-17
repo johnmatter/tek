@@ -22,7 +22,7 @@ pub enum ClockCommand {
     SetQuant(f64),
     SetSync(f64),
 }
-edn_provide!(# u32: |self: Clock| {});
+edn_provide_num!(u32: |self: Clock| {});
 edn_provide!(f64: |self: Clock| {});
 edn_command!(ClockCommand: |state: Clock| {
     ("play"        [] Self::Play(None))

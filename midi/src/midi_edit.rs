@@ -210,7 +210,7 @@ edn_command!(MidiEditCommand: |state: MidiEditor| {
 impl MidiEditCommand {
     fn from_tui_event (state: &MidiEditor, input: &impl EdnInput) -> Usually<Option<Self>> {
         use EdnItem::*;
-        let edns = EdnItem::<&str>::read_all(KEYS_EDIT)?;
+        let edns = EdnItem::read_all(KEYS_EDIT)?;
         for item in edns.iter() {
             if let Exp(e) = item {
                 match e.as_slice() {

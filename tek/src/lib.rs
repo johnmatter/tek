@@ -161,7 +161,7 @@ has_editor!(|self: Tek|{
     };
     editor_h = 15;
     is_editing = self.editing.load(Relaxed); });
-edn_provide!(# usize: |self: Tek| {
+edn_provide_num!(usize: |self: Tek| {
     ":scene"      => self.selected.scene().unwrap_or(0),
     ":scene-next" => (self.selected.scene().unwrap_or(0) + 1).min(self.scenes.len()),
     ":scene-prev" => self.selected.scene().unwrap_or(0).saturating_sub(1),

@@ -1,14 +1,34 @@
 use crate::*;
 use std::sync::Arc;
-#[derive(Default, Clone, PartialEq)] pub enum EdnItem {
+#[derive(Default, Clone, PartialEq)] pub enum EdnItem<T> {
     #[default] Nil,
     Num(usize),
-    Sym(Arc<str>),
-    Key(Arc<str>),
-    Exp(Vec<EdnItem>),
+    Sym(T),
+    Key(T),
+    Exp(Vec<EdnItem<T>>),
 }
-impl EdnItem {
-    pub fn read_all (mut source: &str) -> Result<Vec<Self>, ParseError> {
+impl<'a, T: 'a> EdnItem<T> {
+    pub fn transform <U: 'a, F: Fn(&'a T)->U + Clone> (&'a self, f: F) -> EdnItem<U> {
+        use EdnItem::*;
+        match self {
+            Nil => Nil,
+            Num(n) => Num(*n),
+            Sym(t) => Sym(f(t)),
+            Key(t) => Key(f(t)),
+            Exp(e) => Exp(e.iter().map(|i|i.transform(f.clone())).collect())
+        }
+    }
+}
+impl<'a, T: AsRef<str>> EdnItem<T> {
+    pub fn to_ref (&'a self) -> EdnItem<&'a str> {
+        self.transform(|t|t.as_ref())
+    }
+    pub fn to_arc (&'a self) -> EdnItem<Arc<str>> {
+        self.transform(|t|t.as_ref().into())
+    }
+}
+impl<'a> EdnItem<Arc<str>> {
+    pub fn read_all (mut source: &'a str) -> Result<Vec<Self>, ParseError> {
         let mut items = vec![];
         loop {
             if source.len() == 0 {
@@ -20,7 +40,7 @@ impl EdnItem {
         }
         Ok(items)
     }
-    pub fn read_one (source: &str) -> Result<(Self, &str), ParseError> {
+    pub fn read_one (source: &'a str) -> Result<(Self, &'a str), ParseError> {
         Ok({
             if source.len() == 0 {
                 return Err(ParseError::Code(5))
@@ -29,23 +49,19 @@ impl EdnItem {
             (Self::read(token)?, remaining)
         })
     }
-    pub fn read <'a> (token: Token<'a>) -> Result<Self, ParseError> {
-        use Token::*;
+    pub fn read (token: Token<'a>) -> Result<Self, ParseError> {
+        use EdnItem::*;
         Ok(match token {
-            Nil => EdnItem::Nil,
-            Num(chars, index, length) =>
-                Self::Num(Token::number(&chars[index..index+length])),
-            Sym(chars, index, length) =>
-                Self::Sym((&chars[index..index+length]).into()),
-            Key(chars, index, length) =>
-                Self::Key((&chars[index..index+length]).into()),
-            Exp(chars, index, length, 0) =>
-                Self::Exp(Self::read_all(&chars[index+1..(index+length).saturating_sub(1)])?),
+            Token::Nil => Nil,
+            Token::Num(_, _, _) => Num(Token::number(token.string())),
+            Token::Sym(_, _, _) => Sym(token.string().into()),
+            Token::Key(_, _, _) => Key(token.string().into()),
+            Token::Exp(_, _, _, 0) => Exp(EdnItem::read_all(token.string())?),
             _ => panic!("unclosed delimiter")
         })
     }
 }
-impl Debug for EdnItem {
+impl<T: Debug> Debug for EdnItem<T> {
     fn fmt (&self, f: &mut Formatter<'_>) -> Result<(), FormatError> {
         use EdnItem::*;
         match self {
@@ -58,7 +74,7 @@ impl Debug for EdnItem {
         }
     }
 }
-impl Display for EdnItem {
+impl<T: Display> Display for EdnItem<T> {
     fn fmt (&self, f: &mut Formatter<'_>) -> Result<(), FormatError> {
         use EdnItem::*;
         use itertools::join;
@@ -69,20 +85,5 @@ impl Display for EdnItem {
             Key(u) => write!(f, "{u}"),
             Exp(e) => write!(f, "({})", join(e.iter().map(|i|format!("{}", i)), " "))
         }
-    }
-}
-impl<'a> TryFrom<Token<'a>> for EdnItem {
-    type Error = ParseError;
-    fn try_from (token: Token<'a>) -> Result<Self, Self::Error> {
-        use Token::*;
-        Ok(match token {
-            Nil => Self::Nil,
-            Num(chars, index, length) => Self::Num(Token::number(&chars[index..index+length])),
-            Sym(chars, index, length) => Self::Sym((&chars[index..index+length]).into()),
-            Key(chars, index, length) => Self::Key((&chars[index..index+length]).into()),
-            Exp(chars, index, length, 0) => Self::Exp(Self::read_all(
-                &chars[index+1..(index+length).saturating_sub(1)])?),
-            _ => panic!("unclosed delimiter")
-        })
     }
 }
