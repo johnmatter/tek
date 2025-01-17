@@ -7,7 +7,7 @@ impl<E, A, B> Either<E, A, B> {
     }
 }
 impl<'a, E: Output + 'a, T: EdnViewData<'a, E>> TryFromEdn<'a, T> for Either<E, RenderBox<'a, E>, RenderBox<'a, E>> {
-    fn try_from_edn (state: &'a T, head: &EdnItem<&str>, tail: &'a [EdnItem<&str>]) -> Option<Self> {
+    fn try_from_edn (state: &'a T, head: &EdnItem, tail: &'a [EdnItem]) -> Option<Self> {
         use EdnItem::*;
         if let (Key("either"), [condition, content, alternative]) = (head, tail) {
             Some(Self::new(

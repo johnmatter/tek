@@ -1,11 +1,9 @@
 use crate::*;
-
-#[derive(Debug)]
-pub enum ParseError {
-    Unknown(u8),
+#[derive(Debug)] pub enum ParseError {
     Empty,
     Incomplete,
     Unexpected(char),
+    Code(u8),
 }
 impl std::fmt::Display for ParseError {
     fn fmt (&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
@@ -13,7 +11,7 @@ impl std::fmt::Display for ParseError {
             Self::Empty => write!(f, "empty"),
             Self::Incomplete => write!(f, "incomplete"),
             Self::Unexpected(c) => write!(f, "unexpected '{c}'"),
-            Self::Unknown(i) => write!(f, "unknown #{i}"),
+            Self::Code(i) => write!(f, "error #{i}"),
         }
     }
 }

@@ -1,28 +1,29 @@
 use crate::*;
-pub enum EdnIterator<'a, T>{
+use std::sync::Arc;
+pub enum EdnIterator {
     Nil,
-    Sym(&'a T),
-    Exp(Vec<EdnIterator<'a, T>>)
+    Sym(Arc<str>),
+    Exp(Vec<EdnIterator>)
 }
-impl<'a, T: AsRef<str>> EdnIterator<'a, T> {
-    pub fn new (item: &'a EdnItem<T>) -> Self {
+impl EdnIterator {
+    pub fn new (item: &EdnItem) -> Self {
         use EdnItem::*;
         match item {
-            Sym(t) => Self::Sym(t),
+            Sym(t) => Self::Sym(t.clone()),
             Exp(i) => Self::Exp(i.iter().map(EdnIterator::new).collect()),
             _ => Self::Nil,
         }
     }
 }
-impl<'a, T: AsRef<str>> Iterator for EdnIterator<'a, T> {
-    type Item = &'a T;
+impl Iterator for EdnIterator {
+    type Item = EdnItem;
     fn next (&mut self) -> Option<Self::Item> {
         use EdnIterator::*;
         match self {
             Sym(t) => {
                 let t = *t;
                 *self = Nil;
-                Some(t)
+                Some(Sym(t))
             },
             Exp(v) => match v.as_mut_slice() {
                 [a] => if let Some(next) = a.next() {

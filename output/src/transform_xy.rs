@@ -29,7 +29,7 @@ macro_rules! transform_xy {
         }
         impl<'a, E: Output + 'a, T: EdnViewData<'a, E>> TryFromEdn<'a, T> for $Enum<E, RenderBox<'a, E>> {
             fn try_from_edn (
-                state: &'a T, head: &EdnItem<&str>, tail: &'a [EdnItem<&str>]
+                state: &'a T, head: &EdnItem, tail: &'a [EdnItem]
             ) -> Option<Self> {
                 use EdnItem::*;
                 Some(match (head, tail) {

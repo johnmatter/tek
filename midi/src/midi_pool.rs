@@ -192,7 +192,7 @@ content!(TuiOut: |self: ClipLength| {
 impl PoolCommand {
     pub fn from_tui_event (state: &MidiPool, input: &impl EdnInput) -> Usually<Option<Self>> {
         use EdnItem::*;
-        let edns: Vec<EdnItem<&str>> = EdnItem::read_all(match state.mode() {
+        let edns: Vec<EdnItem> = EdnItem::read_all(match state.mode() {
             Some(PoolMode::Rename(..)) => KEYS_RENAME,
             Some(PoolMode::Length(..)) => KEYS_LENGTH,
             Some(PoolMode::Import(..)) | Some(PoolMode::Export(..)) => KEYS_FILE,

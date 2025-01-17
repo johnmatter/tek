@@ -54,7 +54,7 @@ impl EdnInput for TuiIn {
             false
         }
     }
-    fn get_event <S: AsRef<str>> (item: &EdnItem<S>) -> Option<Event> {
+    fn get_event (item: &EdnItem) -> Option<Event> {
         match item { EdnItem::Sym(s) => KeyMatcher::new(s).build(), _ => None }
     }
 }
