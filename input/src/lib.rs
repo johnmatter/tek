@@ -3,7 +3,7 @@ mod input;   pub use self::input::*;
 mod command; pub use self::command::*;
 mod keymap;  pub use self::keymap::*;
 //mod event_map; pub use self::event_map::*;
-pub(crate) use ::tek_edn::Atom;
+pub(crate) use ::tek_edn::*;
 /// Standard error trait.
 pub(crate) use std::error::Error;
 /// Standard result type.
