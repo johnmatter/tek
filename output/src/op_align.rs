@@ -47,10 +47,10 @@ impl<E: Output, A: Content<E>> Content<E> for Align<E, A> {
 impl<'a, E: Output + 'a, T: EdnViewData<'a, E>> TryFromEdn<'a, T> for Align<E, RenderBox<'a, E>> {
     fn try_from_edn (
         state: &'a T,
-        head: &EdnItem<impl AsRef<str>>,
-        tail: &'a [EdnItem<impl AsRef<str>>]
+        head: &Atom<impl AsRef<str>>,
+        tail: &'a [Atom<impl AsRef<str>>]
     ) -> Option<Self> {
-        use EdnItem::*;
+        use Atom::*;
         Some(match (head.to_ref(), tail) {
             (Key("align/c"),  [a]) => Self::c(state.get_content(a).expect("no content")),
             (Key("align/x"),  [a]) => Self::x(state.get_content(a).expect("no content")),

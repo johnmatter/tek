@@ -587,8 +587,6 @@ const KEYS_TRACK: &str = include_str!("keys_track.edn");
 const KEYS_SCENE: &str = include_str!("keys_scene.edn");
 const KEYS_MIX:   &str = include_str!("keys_mix.edn");
 handle!(TuiIn: |self: Tek, input|Ok({
-    use EdnItem::*;
-    let mut command: Option<TekCommand> = None;
     // If editing, editor keys take priority
     if self.is_editing() {
         if self.editor.handle(input)? == Some(true) {
@@ -596,17 +594,17 @@ handle!(TuiIn: |self: Tek, input|Ok({
         }
     }
     // Handle from root keymap
-    if let Some(command) = EdnKeyMapToCommand::new(KEYS_APP)?.from::<_, TekCommand>(self, input) {
+    if let Some(command) = KeyMap::new(KEYS_APP)?.command::<_, TekCommand>(self, input) {
         if let Some(undo) = command.execute(self)? { self.history.push(undo); }
         return Ok(Some(true))
     }
     // Handle from selection-dependent keymaps
-    if let Some(command) = EdnKeyMapToCommand::new(match self.selected() {
+    if let Some(command) = KeyMap::new(match self.selected() {
         Selection::Clip(t, s) => KEYS_CLIP,
         Selection::Track(t)   => KEYS_TRACK,
         Selection::Scene(s)   => KEYS_SCENE,
         Selection::Mix        => KEYS_MIX,
-    })?.from::<_, TekCommand>(
+    })?.command::<_, TekCommand>(
         self, input
     ) {
         if let Some(undo) = command.execute(self)? { self.history.push(undo); }

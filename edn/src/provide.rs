@@ -1,26 +1,26 @@
 use crate::*;
 /// Map EDN tokens to parameters of a given type for a given context
 pub trait EdnProvide<'a, U>: Sized {
-    fn get (&'a self, _edn: &'a EdnItem<impl AsRef<str>>) -> Option<U> {
+    fn get (&'a self, _edn: &'a Atom<impl AsRef<str>>) -> Option<U> {
         None
     }
-    fn get_or_fail (&'a self, edn: &'a EdnItem<impl AsRef<str>>) -> U {
+    fn get_or_fail (&'a self, edn: &'a Atom<impl AsRef<str>>) -> U {
         self.get(edn).expect("no value")
     }
 }
 impl<'a, T: EdnProvide<'a, U>, U> EdnProvide<'a, U> for &T {
-    fn get (&'a self, edn: &'a EdnItem<impl AsRef<str>>) -> Option<U> {
+    fn get (&'a self, edn: &'a Atom<impl AsRef<str>>) -> Option<U> {
         (*self).get(edn)
     }
-    fn get_or_fail (&'a self, edn: &'a EdnItem<impl AsRef<str>>) -> U {
+    fn get_or_fail (&'a self, edn: &'a Atom<impl AsRef<str>>) -> U {
         (*self).get_or_fail(edn)
     }
 }
 impl<'a, T: EdnProvide<'a, U>, U> EdnProvide<'a, U> for Option<T> {
-    fn get (&'a self, edn: &'a EdnItem<impl AsRef<str>>) -> Option<U> {
+    fn get (&'a self, edn: &'a Atom<impl AsRef<str>>) -> Option<U> {
         self.as_ref().map(|s|s.get(edn)).flatten()
     }
-    fn get_or_fail (&'a self, edn: &'a EdnItem<impl AsRef<str>>) -> U {
+    fn get_or_fail (&'a self, edn: &'a Atom<impl AsRef<str>>) -> U {
         self.as_ref().map(|s|s.get_or_fail(edn)).expect("no provider")
     }
 }
@@ -29,8 +29,8 @@ impl<'a, T: EdnProvide<'a, U>, U> EdnProvide<'a, U> for Option<T> {
     // Provide a value to the EDN template
     ($type:ty:|$self:ident:$State:ty|{ $($pat:pat => $expr:expr),* $(,)? }) => {
         impl<'a> EdnProvide<'a, $type> for $State {
-            fn get (&'a $self, edn: &'a EdnItem<impl AsRef<str>>) -> Option<$type> {
-                use EdnItem::*;
+            fn get (&'a $self, edn: &'a Atom<impl AsRef<str>>) -> Option<$type> {
+                use Atom::*;
                 Some(match edn.to_ref() { $(Sym($pat) => $expr,)* _ => return None })
             }
         }
@@ -38,8 +38,8 @@ impl<'a, T: EdnProvide<'a, U>, U> EdnProvide<'a, U> for Option<T> {
     // Provide a value more generically
     ($lt:lifetime: $type:ty:|$self:ident:$State:ty|{ $($pat:pat => $expr:expr),* $(,)? }) => {
         impl<$lt> EdnProvide<$lt, $type> for $State {
-            fn get (&$lt $self, edn: &$lt EdnItem<impl AsRef<str>>) -> Option<$type> {
-                use EdnItem::*;
+            fn get (&$lt $self, edn: &$lt Atom<impl AsRef<str>>) -> Option<$type> {
+                use Atom::*;
                 Some(match edn.to_ref() { $(Sym($pat) => $expr,)* _ => return None })
             }
         }
@@ -52,8 +52,8 @@ impl<'a, T: EdnProvide<'a, U>, U> EdnProvide<'a, U> for Option<T> {
     // Provide a value that may also be a numeric literal in the EDN, to a generic implementation.
     ($type:ty:|$self:ident:<$T:ident:$Trait:path>|{ $($pat:pat => $expr:expr),* $(,)? }) => {
         impl<'a, $T: $Trait> EdnProvide<'a, $type> for $T {
-            fn get (&'a $self, edn: &'a EdnItem<impl AsRef<str>>) -> Option<$type> {
-                use EdnItem::*;
+            fn get (&'a $self, edn: &'a Atom<impl AsRef<str>>) -> Option<$type> {
+                use Atom::*;
                 Some(match edn.to_ref() { $(Sym($pat) => $expr,)* Num(n) => n as $type, _ => return None })
             }
         }
@@ -61,8 +61,8 @@ impl<'a, T: EdnProvide<'a, U>, U> EdnProvide<'a, U> for Option<T> {
     // Provide a value that may also be a numeric literal in the EDN, to a concrete implementation.
     ($type:ty:|$self:ident:$State:ty|{ $($pat:pat => $expr:expr),* $(,)? }) => {
         impl<'a> EdnProvide<'a, $type> for $State {
-            fn get (&'a $self, edn: &'a EdnItem<impl AsRef<str>>) -> Option<$type> {
-                use EdnItem::*;
+            fn get (&'a $self, edn: &'a Atom<impl AsRef<str>>) -> Option<$type> {
+                use Atom::*;
                 Some(match edn.to_ref() { $(Sym($pat) => $expr,)* Num(n) => n as $type, _ => return None })
             }
         }
@@ -74,9 +74,9 @@ impl<'a, T: EdnProvide<'a, U>, U> EdnProvide<'a, U> for Option<T> {
 #[macro_export] macro_rules! edn_provide_content {
     (|$self:ident:$State:ty|{ $($pat:pat => $expr:expr),* $(,)? }) => {
         impl<'a, E: Output> EdnProvide<'a, Box<dyn Render<E> + 'a>> for $State {
-            fn get (&'a $self, edn: &'a EdnItem<impl AsRef<str>>) -> Option<Box<dyn Render<E> + 'a>> {
+            fn get (&'a $self, edn: &'a Atom<impl AsRef<str>>) -> Option<Box<dyn Render<E> + 'a>> {
                 Some(match edn.to_ref() {
-                    $(EdnItem::Sym($pat) => $expr),*,
+                    $(Atom::Sym($pat) => $expr),*,
                     _ => return None
                 })
             }
@@ -84,9 +84,9 @@ impl<'a, T: EdnProvide<'a, U>, U> EdnProvide<'a, U> for Option<T> {
     };
     ($Output:ty: |$self:ident:$State:ty|{ $($pat:pat => $expr:expr),* $(,)? }) => {
         impl<'a> EdnProvide<'a, Box<dyn Render<$Output> + 'a>> for $State {
-            fn get (&'a $self, edn: &'a EdnItem<impl AsRef<str>>) -> Option<Box<dyn Render<$Output> + 'a>> {
+            fn get (&'a $self, edn: &'a Atom<impl AsRef<str>>) -> Option<Box<dyn Render<$Output> + 'a>> {
                 Some(match edn.to_ref() {
-                    $(EdnItem::Sym($pat) => $expr),*,
+                    $(Atom::Sym($pat) => $expr),*,
                     _ => return None
                 })
             }

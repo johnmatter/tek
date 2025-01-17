@@ -12,7 +12,7 @@ mod op_iter;      pub use self::op_iter::*;
 mod op_align;     pub use self::op_align::*;
 mod op_bsp;       pub use self::op_bsp::*;
 mod op_transform; pub use self::op_transform::*;
-mod edn_view;     pub use self::edn_view::*;
+mod view;         pub use self::view::*;
 pub(crate) use std::marker::PhantomData;
 pub(crate) use std::error::Error;
 pub(crate) use ::tek_edn::*;

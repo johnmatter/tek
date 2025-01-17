@@ -1,12 +1,9 @@
 default:
   bacon -sj test
 
-edn-view:
+tui:
   reset
-  cargo run --example edn-view
-edn-keys:
-  reset
-  cargo run --example edn-keys
+  cargo run --example tui
 
 test:
   cargo test --workspace --exclude jack

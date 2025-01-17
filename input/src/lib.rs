@@ -1,19 +1,15 @@
 #![feature(associated_type_defaults)]
-
-//mod component; pub use self::component::*;
-mod input;     pub use self::input::*;
-mod command;   pub use self::command::*;
-mod event_map; pub use self::event_map::*;
-mod edn_input; pub use self::edn_input::*;
-
-pub(crate) use ::tek_edn::EdnItem;
+mod input;   pub use self::input::*;
+mod command; pub use self::command::*;
+mod keymap;  pub use self::keymap::*;
+//mod event_map; pub use self::event_map::*;
+pub(crate) use ::tek_edn::Atom;
 /// Standard error trait.
 pub(crate) use std::error::Error;
 /// Standard result type.
 pub(crate) type Usually<T> = Result<T, Box<dyn Error>>;
 /// Standard optional result type.
 pub(crate) type Perhaps<T> = Result<Option<T>, Box<dyn Error>>;
-
 #[cfg(test)] #[test] fn test_stub_input () -> Usually<()> {
     use crate::*;
     struct TestInput(bool);
