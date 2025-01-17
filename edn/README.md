@@ -69,7 +69,7 @@ keys are implemented by the underlying subsystem:
 ### symbols
 
 symbols that start with `:` represent the names of variables
-provided by the `EdnProvide` trait - such as command parameters,
+provided by the `Context` trait - such as command parameters,
 or entire layout components:
 
 ```edn
