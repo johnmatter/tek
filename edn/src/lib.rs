@@ -91,7 +91,7 @@ pub(crate) use std::fmt::{Debug, Display, Formatter, Result as FormatResult, Err
         source: src,
         start:  0,
         length: src.len(),
-        value:  Exp(0, TokenIter(src))
+        value:  Exp(0, TokenIter(&src[1..]))
     }));
     //panic!("{view:?}");
     //panic!("{:#?}", expr);

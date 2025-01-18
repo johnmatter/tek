@@ -28,6 +28,9 @@ impl<'a> Token<'a> {
     pub const fn slice_source <'b> (&'a self, source: &'b str) -> &'b str {
         str_range(source, self.start, self.end())
     }
+    pub const fn slice_source_exp <'b> (&'a self, source: &'b str) -> &'b str {
+        str_range(source, self.start + 1, self.end())
+    }
     pub const fn value (&self) -> Value {
         self.value
     }
@@ -56,7 +59,7 @@ impl<'a> Token<'a> {
     pub const fn grow_exp (self) -> Self {
         let mut token = self.grow();
         if let Exp(depth, _) = token.value {
-            token.value = Exp(depth, TokenIter(token.slice_source(self.source)));
+            token.value = Exp(depth, TokenIter(token.slice_source_exp(self.source)));
         } else {
             unreachable!()
         }
