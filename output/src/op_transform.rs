@@ -55,16 +55,16 @@ macro_rules! transform_xy_unit {
             fn try_from_expr (state: &'a T, iter: TokenIter<'a>) -> Option<Self> {
                 Some(if let Some((Token { value: Value::Key($x), .. }, iter)) = iter.next() {
                     let (x, iter) = iter.next().map(|(x, iter)|(state.get(&x.value).expect("no x provided"), iter)).expect("no x specified");
-                    let (c, _) = iter.next().map(|(x, iter)|(state.get_content(&x.value).expect("no content provided"), iter)).expect("no content specified");
+                    let (c, _) = iter.next().map(|(c, iter)|(state.get_content(&c.value).expect("no content provided"), iter)).expect("no content specified");
                     Self::x(x, c)
                 } else if let Some((Token { value: Value::Key($y), .. }, iter)) = iter.next() {
                     let (y, iter) = iter.next().map(|(y, iter)|(state.get(&y.value).expect("no y provided"), iter)).expect("no y specified");
-                    let (c, _) = iter.next().map(|(x, iter)|(state.get_content(&x.value).expect("no content provided"), iter)).expect("no content specified");
+                    let (c, _) = iter.next().map(|(c, iter)|(state.get_content(&c.value).expect("no content provided"), iter)).expect("no content specified");
                     Self::y(y, c)
                 } else if let Some((Token { value: Value::Key($xy), .. }, iter)) = iter.next() {
                     let (x, iter) = iter.next().map(|(x, iter)|(state.get(&x.value).expect("no x provided"), iter)).expect("no x specified");
                     let (y, iter) = iter.next().map(|(y, iter)|(state.get(&y.value).expect("no y provided"), iter)).expect("no y specified");
-                    let (c, _) = iter.next().map(|(x, iter)|(state.get_content(&x.value).expect("no content provided"), iter)).expect("no content specified");
+                    let (c, _) = iter.next().map(|(c, iter)|(state.get_content(&c.value).expect("no content provided"), iter)).expect("no content specified");
                     Self::xy(x, y, c)
                 } else {
                     return None
