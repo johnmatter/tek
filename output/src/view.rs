@@ -145,12 +145,8 @@ pub trait ViewContext<'a, E: Output>: Sized + Send + Sync
 }
 #[macro_export] macro_rules! try_delegate {
     ($s:ident, $atom:expr, $T:ty) => {
-        if $atom.kind() == TokenKind::Exp {
-            if let [head, tail @ ..] = $atom.as_slice() {
-                if let Some(value) = <$T>::try_from_atoms($s, head, tail) {
-                    return Some(value.boxed())
-                }
-            }
+        if let Some(value) = <$T>::try_from_atoms($s, $atom) {
+            return Some(value.boxed())
         }
     }
 }
