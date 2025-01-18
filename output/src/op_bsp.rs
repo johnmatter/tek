@@ -32,7 +32,6 @@ impl<E: Output, A: Content<E>, B: Content<E>> Content<E> for Bsp<A, B> {
     }
 }
 try_from_expr!(<'a, E>: Bsp<RenderBox<'a, E>, RenderBox<'a, E>>: |state, iter| {
-    panic!("bsp:\n{iter:#?}\n{:#?}", iter.peek());
     if let Some(Token { value: Value::Key(key), .. }) = iter.peek() {
         let iter = iter.clone().next().unwrap().1;
         match key {
