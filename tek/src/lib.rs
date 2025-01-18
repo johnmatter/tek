@@ -142,6 +142,12 @@ impl TekCli {
     pub perf:       PerfModel,
     pub editing:    AtomicBool,
     pub history:    Vec<TekCommand>,
+
+    keys:       TokenIter<'static>,
+    keys_clip:  TokenIter<'static>,
+    keys_track: TokenIter<'static>,
+    keys_scene: TokenIter<'static>,
+    keys_mix:   TokenIter<'static>,
 }
 has_size!(<TuiOut>|self: Tek|&self.size);
 has_clock!(|self: Tek|self.clock);
@@ -643,19 +649,19 @@ atom_command!(TekCommand: |app: Tek| {
         (0, s) => Self::Select(Selection::Scene(s)),
         (t, s) => Self::Select(Selection::Clip(t, s)),
     })
-    ("clip" [a, ..b] Self::Clip(ClipCommand::from_atom(app, &a.to_ref(), b)
+    ("clip" [,..a] Self::Clip(ClipCommand::try_from_expr(app, a)
         .expect("invalid command")))
-    ("clock" [a, ..b] Self::Clock(ClockCommand::from_atom(app.clock(), &a.to_ref(), b)
+    ("clock" [,..a] Self::Clock(ClockCommand::try_from_expr(app.clock(), a)
         .expect("invalid command")))
-    ("editor" [a, ..b] Self::Editor(MidiEditCommand::from_atom(app.editor.as_ref().expect("no editor"), &a.to_ref(), b)
+    ("editor" [,..a] Self::Editor(MidiEditCommand::try_from_expr(app.editor.as_ref().expect("no editor"), a)
         .expect("invalid command")))
-    ("pool" [a, ..b] Self::Pool(PoolCommand::from_atom(app.pool.as_ref().expect("no pool"), &a.to_ref(), b)
+    ("pool" [,..a] Self::Pool(PoolCommand::try_from_expr(app.pool.as_ref().expect("no pool"), a)
         .expect("invalid command")))
-    ("sampler" [a, ..b] Self::Sampler(SamplerCommand::from_atom(app.sampler.as_ref().expect("no sampler"), &a.to_ref(), b)
+    ("sampler" [,..a] Self::Sampler(SamplerCommand::try_from_expr(app.sampler.as_ref().expect("no sampler"), a)
         .expect("invalid command")))
-    ("scene" [a, ..b] Self::Scene(SceneCommand::from_atom(app, &a.to_ref(), b)
+    ("scene" [,..a] Self::Scene(SceneCommand::try_from_expr(app, a)
         .expect("invalid command")))
-    ("track" [a, ..b] Self::Track(TrackCommand::from_atom(app, &a.to_ref(), b)
+    ("track" [,..a] Self::Track(TrackCommand::try_from_expr(app, a)
         .expect("invalid command")))
 });
 command!(|self: TekCommand, app: Tek|match self {

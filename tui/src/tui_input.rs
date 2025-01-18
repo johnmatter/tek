@@ -54,9 +54,9 @@ impl AtomInput for TuiIn {
             false
         }
     }
-    fn get_event (item: &AtomItem<impl AsRef<str>>) -> Option<Event> {
-        match item { AtomItem::Sym(s) => KeyMatcher::new(s).build(), _ => None }
-    }
+    //fn get_event (item: &AtomItem<impl AsRef<str>>) -> Option<Event> {
+        //match item { AtomItem::Sym(s) => KeyMatcher::new(s).build(), _ => None }
+    //}
 }
 struct KeyMatcher {
     valid: bool,
