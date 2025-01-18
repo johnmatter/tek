@@ -175,7 +175,21 @@ provide_num!(usize: |self: Tek| {
     ":track"      => self.selected.track().unwrap_or(0),
     ":track-next" => (self.selected.track().unwrap_or(0) + 1).min(self.tracks.len()),
     ":track-prev" => self.selected.track().unwrap_or(0).saturating_sub(1) });
-view!(TuiOut: |self: Tek| self.size.of(View(self, self.view)));
+view!(TuiOut: |self: Tek| self.size.of(View(self, self.view)); {
+    ":editor"  => (&self.editor).boxed(),
+    ":pool"    => self.view_pool().boxed(),
+    ":sample"  => self.view_sample(self.is_editing()).boxed(),
+    ":sampler" => self.view_sampler(self.is_editing(), &self.editor).boxed(),
+    ":status"  => self.view_editor().boxed(),
+    ":toolbar" => self.view_clock().boxed(),
+    ":tracks"  => self.view_row(self.w(), 3, self.track_header(), self.track_cells()).boxed(),
+    ":inputs"  => self.view_row(self.w(), 3, self.input_header(), self.input_cells()).boxed(),
+    ":outputs" => self.view_row(self.w(), 3, self.output_header(), self.output_cells()).boxed(),
+    ":scenes"  => Outer(false, Style::default().fg(TuiTheme::g(0))).enclose_bg(self.view_row(
+        self.w(), self.size.h().saturating_sub(12) as u16,
+        self.scene_header(), self.clip_columns()
+    )).boxed()
+});
 provide_bool!(bool: |self: Tek| {});
 provide_num!(isize: |self: Tek| {});
 provide!(Color: |self: Tek| {});
@@ -191,20 +205,6 @@ provide_num!(u16: |self: Tek| {
         let w = self.size.w();
         if w > 60 { 20 } else if w > 40 { 15 } else { 10 } }
 });
-provide_content!(TuiOut: |self: Tek| {
-    ":editor"  => (&self.editor).boxed(),
-    ":pool"    => self.view_pool().boxed(),
-    ":sample"  => self.view_sample(self.is_editing()).boxed(),
-    ":sampler" => self.view_sampler(self.is_editing(), &self.editor).boxed(),
-    ":status"  => self.view_editor().boxed(),
-    ":toolbar" => self.view_clock().boxed(),
-    ":tracks"  => self.view_row(self.w(), 3, self.track_header(), self.track_cells()).boxed(),
-    ":inputs"  => self.view_row(self.w(), 3, self.input_header(), self.input_cells()).boxed(),
-    ":outputs" => self.view_row(self.w(), 3, self.output_header(), self.output_cells()).boxed(),
-    ":scenes"  => Outer(false, Style::default().fg(TuiTheme::g(0))).enclose_bg(self.view_row(
-        self.w(), self.size.h().saturating_sub(12) as u16,
-        self.scene_header(), self.clip_columns()
-    )).boxed() });
 impl Tek {
     fn new_clock (
         jack: &Arc<RwLock<JackConnection>>,
