@@ -44,7 +44,7 @@ pub trait KeyMap {
     //}
 //}
 pub struct ArcKeyMap(Vec<ArcAtom>);
-impl<'a> KeyMap for ArcKeyMap {
+impl KeyMap for ArcKeyMap {
     fn command <S, C: AtomCommand<S>> (&self, state: &S, input: &impl AtomInput) -> Option<C> {
         for atom in self.0.iter() {
             match atom {
