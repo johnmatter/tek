@@ -20,7 +20,7 @@ handle!(TuiIn: |self: Example, input|{
     return Ok(None)
 });
 enum ExampleCommand { Next, Previous }
-edn_command!(ExampleCommand: |app: Example| {
+atom_command!(ExampleCommand: |app: Example| {
     (":prev" [] Self::Previous)
     (":next" [] Self::Next)
 });
@@ -51,7 +51,7 @@ view!(TuiOut: |self: Example|{
     let code = Tui::bg(Color::Rgb(10,60,10),
         Push::y(2, Align::n(format!("{}", EXAMPLES[self.0]))));
     let content = Tui::bg(Color::Rgb(10,10,60),
-        EdnView::from_source(self, EXAMPLES[self.0]));
+        AtomView::from_source(self, EXAMPLES[self.0]));
     self.1.of(Bsp::s(title, Bsp::n(""/*code*/, content)))
 }; {
     bool {};

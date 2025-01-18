@@ -190,19 +190,19 @@ content!(TuiOut: |self: ClipLength| {
     }
 });
 impl PoolCommand {
-    pub fn from_tui_event (state: &MidiPool, input: &impl EdnInput) -> Usually<Option<Self>> {
-        use EdnItem::*;
-        let edns: Vec<EdnItem<_>> = EdnItem::read_all(match state.mode() {
+    pub fn from_tui_event (state: &MidiPool, input: &impl AtomInput) -> Usually<Option<Self>> {
+        use AtomItem::*;
+        let atoms: Vec<AtomItem<_>> = AtomItem::read_all(match state.mode() {
             Some(PoolMode::Rename(..)) => KEYS_RENAME,
             Some(PoolMode::Length(..)) => KEYS_LENGTH,
             Some(PoolMode::Import(..)) | Some(PoolMode::Export(..)) => KEYS_FILE,
             _ => KEYS_POOL
         })?;
-        for item in edns {
+        for item in atoms {
             match item {
                 Exp(e) => match e.as_slice() {
-                    [Sym(key), command, args @ ..] if input.matches_edn(key) => {
-                        return Ok(PoolCommand::from_edn(state, command, args))
+                    [Sym(key), command, args @ ..] if input.matches_atom(key) => {
+                        return Ok(PoolCommand::from_atom(state, command, args))
                     }
                     _ => {}
                 },
@@ -273,14 +273,14 @@ provide!(ItemColor: |self: MidiPool| {
     /// Update the contents of the clip pool
     Clip(PoolClipCommand),
 }
-edn_command!(PoolCommand: |state: MidiPool| {
+atom_command!(PoolCommand: |state: MidiPool| {
     ("show"   [a: bool]  Self::Show(a.expect("no flag")))
     ("select" [i: usize] Self::Select(i.expect("no index")))
-    ("rename" [a, ..b] ClipRenameCommand::from_edn(state, &a.to_ref(), b).map(Self::Rename).expect("invalid command"))
-    ("length" [a, ..b] ClipLengthCommand::from_edn(state, &a.to_ref(), b).map(Self::Length).expect("invalid command"))
-    ("import" [a, ..b] FileBrowserCommand::from_edn(state, &a.to_ref(), b).map(Self::Import).expect("invalid command"))
-    ("export" [a, ..b] FileBrowserCommand::from_edn(state, &a.to_ref(), b).map(Self::Export).expect("invalid command"))
-    ("clip"   [a, ..b] PoolClipCommand::from_edn(state, &a.to_ref(), b).map(Self::Clip).expect("invalid command"))
+    ("rename" [a, ..b] ClipRenameCommand::from_atom(state, &a.to_ref(), b).map(Self::Rename).expect("invalid command"))
+    ("length" [a, ..b] ClipLengthCommand::from_atom(state, &a.to_ref(), b).map(Self::Length).expect("invalid command"))
+    ("import" [a, ..b] FileBrowserCommand::from_atom(state, &a.to_ref(), b).map(Self::Import).expect("invalid command"))
+    ("export" [a, ..b] FileBrowserCommand::from_atom(state, &a.to_ref(), b).map(Self::Export).expect("invalid command"))
+    ("clip"   [a, ..b] PoolClipCommand::from_atom(state, &a.to_ref(), b).map(Self::Clip).expect("invalid command"))
 });
 command!(|self: PoolCommand, state: MidiPool|{
     use PoolCommand::*;
@@ -308,7 +308,7 @@ command!(|self: PoolCommand, state: MidiPool|{
     SetLength(usize, usize),
     SetColor(usize, ItemColor),
 }
-edn_command!(PoolClipCommand: |state: MidiPool| {
+atom_command!(PoolClipCommand: |state: MidiPool| {
     ("add"        [i: usize, c: MidiClip] Self::Add(i.expect("no index"), c.expect("no clip")))
     ("delete"     [i: usize] Self::Delete(i.expect("no index")))
     ("swap"       [a: usize, b: usize] Self::Swap(a.expect("no index"), b.expect("no index")))
@@ -389,7 +389,7 @@ impl<T: HasClips> Command<T> for PoolClipCommand {
     Confirm,
     Set(Arc<str>),
 }
-edn_command!(ClipRenameCommand: |state: MidiPool| {
+atom_command!(ClipRenameCommand: |state: MidiPool| {
     ("begin"   [] Self::Begin)
     ("cancel"  [] Self::Cancel)
     ("confirm" [] Self::Confirm)
@@ -429,7 +429,7 @@ command!(|self: ClipRenameCommand, state: MidiPool|{
     Inc,
     Dec,
 }
-edn_command!(ClipLengthCommand: |state: MidiPool| {
+atom_command!(ClipLengthCommand: |state: MidiPool| {
     ("begin"  [] Self::Begin)
     ("cancel" [] Self::Cancel)
     ("next"   [] Self::Next)
@@ -475,7 +475,7 @@ command!(|self: ClipLengthCommand, state: MidiPool|{
     }
     None
 });
-edn_command!(FileBrowserCommand: |state: MidiPool| {
+atom_command!(FileBrowserCommand: |state: MidiPool| {
     ("begin"   [] Self::Begin)
     ("cancel"  [] Self::Cancel)
     ("confirm" [] Self::Confirm)

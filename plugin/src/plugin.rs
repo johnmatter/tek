@@ -257,15 +257,15 @@ fn draw_header (state: &Plugin, to: &mut TuiOut, x: u16, y: u16, w: u16) {
     //}
 //});
 
-from_edn!("plugin/lv2" => |jack: &Arc<RwLock<JackConnection>>, args| -> Plugin {
+from_atom!("plugin/lv2" => |jack: &Arc<RwLock<JackConnection>>, args| -> Plugin {
     let mut name = String::new();
     let mut path = String::new();
-    edn!(edn in args {
-        Edn::Map(map) => {
-            if let Some(Edn::Str(n)) = map.get(&Edn::Key(":name")) {
+    atom!(atom in args {
+        Atom::Map(map) => {
+            if let Some(Atom::Str(n)) = map.get(&Atom::Key(":name")) {
                 name = String::from(*n);
             }
-            if let Some(Edn::Str(p)) = map.get(&Edn::Key(":path")) {
+            if let Some(Atom::Str(p)) = map.get(&Atom::Key(":path")) {
                 path = String::from(*p);
             }
         },

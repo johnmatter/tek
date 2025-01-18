@@ -24,7 +24,7 @@ pub enum ClockCommand {
 }
 provide_num!(u32: |self: Clock| {});
 provide!(f64: |self: Clock| {});
-edn_command!(ClockCommand: |state: Clock| {
+atom_command!(ClockCommand: |state: Clock| {
     ("play"        [] Self::Play(None))
     ("play"        [t: u32] Self::Play(t))
     ("pause"       [] Self::Pause(None))

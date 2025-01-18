@@ -119,7 +119,7 @@ impl TekCli {
     /// Must not be dropped for the duration of the process
     pub jack:       Arc<RwLock<JackConnection>>,
     /// View definition
-    pub edn:        String,
+    pub atom:        String,
     /// Source of time
     pub clock:      Clock,
     /// Theme
@@ -168,7 +168,7 @@ provide_num!(usize: |self: Tek| {
     ":track"      => self.selected.track().unwrap_or(0),
     ":track-next" => (self.selected.track().unwrap_or(0) + 1).min(self.tracks.len()),
     ":track-prev" => self.selected.track().unwrap_or(0).saturating_sub(1) });
-view!(TuiOut: |self: Tek| self.size.of(EdnView::from_source(self, self.edn.as_ref())); {
+view!(TuiOut: |self: Tek| self.size.of(AtomView::from_source(self, self.atom.as_ref())); {
     bool  {};
     isize {};
     Color {};
@@ -206,7 +206,7 @@ impl Tek {
         midi_froms: &[PortConnection], midi_tos: &[PortConnection],
     ) -> Usually<Self> {
         let tek = Self {
-            edn: include_str!("./view_transport.edn").to_string(),
+            atom: include_str!("./view_transport.edn").to_string(),
             jack: jack.clone(),
             color: ItemPalette::random(),
             clock: Clock::new(jack, bpm),
@@ -226,7 +226,7 @@ impl Tek {
         let clip = MidiClip::new("Clip", true, 384usize, None, Some(ItemColor::random().into()));
         let clip = Arc::new(RwLock::new(clip));
         Ok(Self {
-            edn: include_str!("./view_sequencer.edn").to_string(),
+            atom: include_str!("./view_sequencer.edn").to_string(),
             pool: Some((&clip).into()),
             editor: Some((&clip).into()),
             editing: false.into(),
@@ -242,7 +242,7 @@ impl Tek {
         audio_froms: &[&[PortConnection];2], audio_tos: &[&[PortConnection];2],
     ) -> Usually<Self> {
         let app = Self {
-            edn: include_str!("./view_groovebox.edn").to_string(),
+            atom: include_str!("./view_groovebox.edn").to_string(),
             sampler: Some(Sampler::new(jack, &"sampler", midi_froms, audio_froms, audio_tos)?),
             ..Self::new_sequencer(jack, bpm, sync_lead, sync_follow, midi_froms, midi_tos)?
         };
@@ -259,7 +259,7 @@ impl Tek {
         scenes: usize, tracks: usize, track_width: usize,
     ) -> Usually<Self> {
         let mut arranger = Self {
-            edn: include_str!("./view_arranger.edn").to_string(),
+            atom: include_str!("./view_arranger.edn").to_string(),
             ..Self::new_groovebox(
                 jack, bpm, sync_lead, sync_follow,
                 midi_froms, midi_tos, audio_froms, audio_tos,
@@ -628,7 +628,7 @@ handle!(TuiIn: |self: Tek, input|Ok({
     Track(TrackCommand),
     Zoom(Option<usize>),
 }
-edn_command!(TekCommand: |app: Tek| {
+atom_command!(TekCommand: |app: Tek| {
     ("stop-all" [] Self::StopAll)
     ("undo" [d: usize] Self::History(-(d.unwrap_or(0)as isize)))
     ("redo" [d: usize] Self::History(d.unwrap_or(0) as isize))
@@ -643,19 +643,19 @@ edn_command!(TekCommand: |app: Tek| {
         (0, s) => Self::Select(Selection::Scene(s)),
         (t, s) => Self::Select(Selection::Clip(t, s)),
     })
-    ("clip" [a, ..b] Self::Clip(ClipCommand::from_edn(app, &a.to_ref(), b)
+    ("clip" [a, ..b] Self::Clip(ClipCommand::from_atom(app, &a.to_ref(), b)
         .expect("invalid command")))
-    ("clock" [a, ..b] Self::Clock(ClockCommand::from_edn(app.clock(), &a.to_ref(), b)
+    ("clock" [a, ..b] Self::Clock(ClockCommand::from_atom(app.clock(), &a.to_ref(), b)
         .expect("invalid command")))
-    ("editor" [a, ..b] Self::Editor(MidiEditCommand::from_edn(app.editor.as_ref().expect("no editor"), &a.to_ref(), b)
+    ("editor" [a, ..b] Self::Editor(MidiEditCommand::from_atom(app.editor.as_ref().expect("no editor"), &a.to_ref(), b)
         .expect("invalid command")))
-    ("pool" [a, ..b] Self::Pool(PoolCommand::from_edn(app.pool.as_ref().expect("no pool"), &a.to_ref(), b)
+    ("pool" [a, ..b] Self::Pool(PoolCommand::from_atom(app.pool.as_ref().expect("no pool"), &a.to_ref(), b)
         .expect("invalid command")))
-    ("sampler" [a, ..b] Self::Sampler(SamplerCommand::from_edn(app.sampler.as_ref().expect("no sampler"), &a.to_ref(), b)
+    ("sampler" [a, ..b] Self::Sampler(SamplerCommand::from_atom(app.sampler.as_ref().expect("no sampler"), &a.to_ref(), b)
         .expect("invalid command")))
-    ("scene" [a, ..b] Self::Scene(SceneCommand::from_edn(app, &a.to_ref(), b)
+    ("scene" [a, ..b] Self::Scene(SceneCommand::from_atom(app, &a.to_ref(), b)
         .expect("invalid command")))
-    ("track" [a, ..b] Self::Track(TrackCommand::from_edn(app, &a.to_ref(), b)
+    ("track" [a, ..b] Self::Track(TrackCommand::from_atom(app, &a.to_ref(), b)
         .expect("invalid command")))
 });
 command!(|self: TekCommand, app: Tek|match self {
@@ -852,7 +852,7 @@ impl Track {
     SetZoom(usize),
     SetColor(usize, ItemPalette),
 }
-edn_command!(TrackCommand: |app: Tek| {
+atom_command!(TrackCommand: |app: Tek| {
     ("add"   [] Self::Add)
     ("size"  [a: usize] Self::SetSize(a.unwrap()))
     ("zoom"  [a: usize] Self::SetZoom(a.unwrap()))
@@ -1025,7 +1025,7 @@ impl Scene {
     SetColor(usize, ItemPalette),
     Enqueue(usize),
 }
-edn_command!(SceneCommand: |app: Tek| {
+atom_command!(SceneCommand: |app: Tek| {
     ("add"     [] Self::Add)
     ("del"     [a: usize] Self::Del(0))
     ("zoom"    [a: usize] Self::SetZoom(a.unwrap()))
@@ -1129,7 +1129,7 @@ trait HasScenes: HasSelection + HasEditor + Send + Sync {
     SetLoop(usize, usize, bool),
     SetColor(usize, usize, ItemPalette),
 }
-edn_command!(ClipCommand: |app: Tek| {
+atom_command!(ClipCommand: |app: Tek| {
     ("get"     [a: usize ,b: usize]
         Self::Get(a.unwrap().saturating_sub(1), b.unwrap().saturating_sub(1)))
     ("put"     [a: usize, b: usize, c: Option<Arc<RwLock<MidiClip>>>]

@@ -27,8 +27,8 @@ macro_rules! transform_xy {
                 $area
             }
         }
-        impl<'a, E: Output + 'a, T: ViewContext<'a, E>> TryFromEdn<'a, T> for $Enum<E, RenderBox<'a, E>> {
-            fn try_from_edn (
+        impl<'a, E: Output + 'a, T: ViewContext<'a, E>> TryFromAtom<'a, T> for $Enum<E, RenderBox<'a, E>> {
+            fn try_from_atom (
                 state: &'a T, head: &impl Atom, tail: &'a [impl Atom]
             ) -> Option<Self> {
                 Some(match (head.to_ref(), tail) {
@@ -82,8 +82,8 @@ macro_rules! transform_xy_unit {
                 $layout.into()
             }
         }
-        impl<'a, E: Output + 'a, T: ViewContext<'a, E>> TryFromEdn<'a, T> for $Enum<E, E::Unit, RenderBox<'a, E>> {
-            fn try_from_edn (
+        impl<'a, E: Output + 'a, T: ViewContext<'a, E>> TryFromAtom<'a, T> for $Enum<E, E::Unit, RenderBox<'a, E>> {
+            fn try_from_atom (
                 state: &'a T, head: &impl Atom, tail: &'a [impl Atom]
             ) -> Option<Self> {
                 Some(match (head.to_ref(), tail) {
