@@ -5,17 +5,17 @@ try_from_atoms!(<'a, E>: Align<RenderBox<'a, E>>: |state, atoms| {
     let head = atoms.next()?;
     if head.kind() != TokenKind::Key { return None }
     match head.text() {
-        "align/c"  => return Some(Self::c(state.get_content(atoms.next()?).expect("no content"))),
-        "align/x"  => return Some(Self::x(state.get_content(atoms.next()?).expect("no content"))),
-        "align/y"  => return Some(Self::y(state.get_content(atoms.next()?).expect("no content"))),
-        "align/n"  => return Some(Self::n(state.get_content(atoms.next()?).expect("no content"))),
-        "align/s"  => return Some(Self::s(state.get_content(atoms.next()?).expect("no content"))),
-        "align/e"  => return Some(Self::e(state.get_content(atoms.next()?).expect("no content"))),
-        "align/w"  => return Some(Self::w(state.get_content(atoms.next()?).expect("no content"))),
-        "align/nw" => return Some(Self::nw(state.get_content(atoms.next()?).expect("no content"))),
-        "align/ne" => return Some(Self::ne(state.get_content(atoms.next()?).expect("no content"))),
-        "align/sw" => return Some(Self::sw(state.get_content(atoms.next()?).expect("no content"))),
-        "align/se" => return Some(Self::se(state.get_content(atoms.next()?).expect("no content"))),
+        "align/c"  => return Some(Self::c(state.get_content(&atoms.next()?).expect("no content"))),
+        "align/x"  => return Some(Self::x(state.get_content(&atoms.next()?).expect("no content"))),
+        "align/y"  => return Some(Self::y(state.get_content(&atoms.next()?).expect("no content"))),
+        "align/n"  => return Some(Self::n(state.get_content(&atoms.next()?).expect("no content"))),
+        "align/s"  => return Some(Self::s(state.get_content(&atoms.next()?).expect("no content"))),
+        "align/e"  => return Some(Self::e(state.get_content(&atoms.next()?).expect("no content"))),
+        "align/w"  => return Some(Self::w(state.get_content(&atoms.next()?).expect("no content"))),
+        "align/nw" => return Some(Self::nw(state.get_content(&atoms.next()?).expect("no content"))),
+        "align/ne" => return Some(Self::ne(state.get_content(&atoms.next()?).expect("no content"))),
+        "align/sw" => return Some(Self::sw(state.get_content(&atoms.next()?).expect("no content"))),
+        "align/se" => return Some(Self::se(state.get_content(&atoms.next()?).expect("no content"))),
         _ => {}
     }
 });

@@ -110,7 +110,7 @@ pub trait AtomCommand<C>: Command<C> {
             fn from_atom <'a> (
                 $state: &$T, head: &impl Atom, tail: &'a [impl Atom]
             ) -> Option<Self> {
-                $(if let (TokenType::Key, $key, [ // if the identifier matches
+                $(if let (TokenKind::Key, $key, [ // if the identifier matches
                     // bind argument ids
                     $($arg),*
                     // bind rest parameters
@@ -153,7 +153,7 @@ pub trait AtomCommand<C>: Command<C> {
                 head: &impl Atom,
                 tail: &'a [impl Atom],
             ) -> Option<Self> {
-                $(if let (TokenType::Key, $key, [ // if the identifier matches
+                $(if let (TokenKind::Key, $key, [ // if the identifier matches
                     // bind argument ids
                     $($arg),*
                     // bind rest parameters
