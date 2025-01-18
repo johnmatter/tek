@@ -4,7 +4,7 @@ use self::Value::*;
     pub source: &'a str,
     pub start:  usize, 
     pub length: usize,
-    pub value: Value<'a>,
+    pub value:  Value<'a>,
 }
 #[derive(Debug, Copy, Clone, Default, PartialEq)] pub enum Value<'a> {
     #[default] Nil,
@@ -37,25 +37,51 @@ impl<'a> Token<'a> {
     pub const fn grow (self) -> Self {
         Self { length: self.length + 1, ..self }
     }
-    pub const fn grow_in (self) -> Self {
-        match self.value {
-            Value::Exp(depth, source) => Self {
-                value: Value::Exp(depth + 1, TokenIter(self.grow().slice_source(source.0))),
-                ..self.grow()
-            },
-            _ => self.grow()
+    pub const fn grow_num (self, m: usize, c: char) -> Self {
+        match to_digit(c) {
+            Ok(n) => Self { value: Num(10*m+n), ..self.grow() },
+            Result::Err(e) => Self { value: Err(e), ..self.grow() },
+        } 
+    }
+    pub const fn grow_key (self) -> Self {
+        let mut token = self.grow();
+        token.value = Key(token.slice_source(self.source));
+        token
+    }
+    pub const fn grow_sym (self) -> Self {
+        let mut token = self.grow();
+        token.value = Sym(token.slice_source(self.source));
+        token
+    }
+    pub const fn grow_exp (self) -> Self {
+        let mut token = self.grow();
+        if let Exp(depth, _) = token.value {
+            token.value = Exp(depth, TokenIter(token.slice_source(self.source)));
+        } else {
+            unreachable!()
         }
+        token
+    }
+    pub const fn grow_in (self) -> Self {
+        let mut token = self.grow_exp();
+        if let Value::Exp(depth, source) = token.value {
+            token.value = Value::Exp(depth + 1, source)
+        } else {
+            unreachable!()
+        }
+        token
     }
     pub const fn grow_out (self) -> Self {
-        match self.value {
-            Value::Exp(depth, source) => match depth {
-                0 => self.error(Unexpected(')')),
-                d => Self {
-                    value: Value::Exp(d - 1, TokenIter(self.grow().slice_source(source.0))),
-                    ..self.grow()
-                }
-            },
-            _ => self.grow()
+        let mut token = self.grow_exp();
+        if let Value::Exp(depth, source) = token.value {
+            if depth > 0 {
+                token.value = Value::Exp(depth - 1, source)
+            } else {
+                return self.error(Unexpected(')'))
+            }
+        } else {
+            unreachable!()
         }
+        token
     }
 }

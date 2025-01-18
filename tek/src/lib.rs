@@ -203,7 +203,8 @@ provide_num!(u16: |self: Tek| {
     ":samples-y" => if self.is_editing() { 1 } else { 0 },
     ":pool-w"    => if self.is_editing() { 5 } else {
         let w = self.size.w();
-        if w > 60 { 20 } else if w > 40 { 15 } else { 10 } }
+        if w > 60 { 20 } else if w > 40 { 15 } else { 10 }
+    }
 });
 impl Tek {
     fn new_clock (

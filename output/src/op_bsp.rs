@@ -32,7 +32,9 @@ impl<E: Output, A: Content<E>, B: Content<E>> Content<E> for Bsp<A, B> {
     }
 }
 try_from_expr!(<'a, E>: Bsp<RenderBox<'a, E>, RenderBox<'a, E>>: |state, iter| {
-    if let Some((Token { value: Value::Key(key), .. }, _)) = iter.next() {
+    panic!("bsp:\n{iter:#?}\n{:#?}", iter.peek());
+    if let Some(Token { value: Value::Key(key), .. }) = iter.peek() {
+        let iter = iter.clone().next().unwrap().1;
         match key {
             "bsp/n" => return Some(Self::n(
                 state.get_content(&iter.next()?.0.value).expect("no south"),
