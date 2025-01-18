@@ -15,8 +15,8 @@ use self::Value::*;
     Exp(usize, TokenIter<'a>),
 }
 impl<'a> Token<'a> {
-    pub const fn new (source: &'a str, value: Value<'a>, start: usize, length: usize) -> Self {
-        Self { source, value, start, length }
+    pub const fn new (source: &'a str, start: usize, length: usize, value: Value<'a>) -> Self {
+        Self { source, start, length, value }
     }
     pub const fn end (&self) -> usize {
         self.start + self.length
