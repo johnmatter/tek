@@ -884,7 +884,7 @@ impl Sampler {
             None
         };
         let min_db = -40.0;
-        RenderThunk::new(move|to: &mut TuiOut|{
+        ThunkRender::new(move|to: &mut TuiOut|{
             let [x, y, width, height] = to.area();
             let area = Rect { x, y, width, height };
             let (x_bounds, y_bounds, lines): ([f64;2], [f64;2], Vec<Line>) =

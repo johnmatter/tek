@@ -1,3 +1,23 @@
+//! [Content] items that modify the inherent
+//! dimensions of their inner [Render]ables.
+//!
+//! Transform may also react to the [Area] provided.
+//! ```
+//! use ::tek_tui::{*, tek_output::*};
+//! let area: [u16;4] = [10, 10, 20, 20];
+//! let unit = ();
+//! fn test (area: [u16;4], item: &impl Content<TuiOut>, expected: [u16;4]) {
+//!     assert_eq!(Content::layout(item, area), expected);
+//!     assert_eq!(Render::layout(item, area),  expected);
+//! };
+//! test(area, &(),                    [20, 20, 0, 0]);
+//! test(area, &Fill::xy(()),          area);
+//! test(area, &Fill::x(()),           [10, 20, 20, 0]);
+//! test(area, &Fill::y(()),           [20, 10, 0, 20]);
+//! test(area, &Fixed::x(4, unit),     [18, 20, 4, 0]);
+//! test(area, &Fixed::y(4, unit),     [20, 18, 0, 4]);
+//! test(area, &Fixed::xy(4, 4, unit), [18, 18, 4, 4]);
+//! ```
 use crate::*;
 /// Defines an enum that transforms its content
 /// along either the X axis, the Y axis, or both.
@@ -5,8 +25,8 @@ macro_rules! transform_xy {
     ($x:literal $y:literal $xy:literal |$self:ident : $Enum:ident, $to:ident|$area:expr) => {
         pub enum $Enum<T> { X(T), Y(T), XY(T) }
         impl<T> $Enum<T> {
-            pub fn x (item: T)  -> Self { Self::X(item) }
-            pub fn y (item: T)  -> Self { Self::Y(item) }
+            pub fn x (item: T) -> Self { Self::X(item) }
+            pub fn y (item: T) -> Self { Self::Y(item) }
             pub fn xy (item: T) -> Self { Self::XY(item) }
         }
         impl<'a, E: Output + 'a, T: ViewContext<'a, E>> TryFromAtom<'a, T>

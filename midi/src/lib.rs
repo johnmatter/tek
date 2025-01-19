@@ -1,17 +1,15 @@
 mod midi_clip;   pub use midi_clip::*;
-mod midi_launch; pub use midi_launch::*;
-mod midi_player; pub use midi_player::*;
+mod midi_edit;   pub use midi_edit::*;
 mod midi_in;     pub use midi_in::*;
+mod midi_launch; pub use midi_launch::*;
 mod midi_out;    pub use midi_out::*;
-
 mod midi_pitch;  pub use midi_pitch::*;
-mod midi_range;  pub use midi_range::*;
+mod midi_player; pub use midi_player::*;
 mod midi_point;  pub use midi_point::*;
+mod midi_pool;   pub use midi_pool::*;
+mod midi_range;  pub use midi_range::*;
 mod midi_view;   pub use midi_view::*;
-
-mod midi_pool; pub use midi_pool::*;
-mod midi_edit; pub use midi_edit::*;
-mod piano_h;   pub use self::piano_h::*;
+mod piano_h;     pub use self::piano_h::*;
 
 pub(crate) use ::tek_time::*;
 pub(crate) use ::tek_jack::{*, jack::*};
@@ -20,7 +18,6 @@ pub(crate) use ::tek_tui::{
     tek_input::*,
     tek_output::*,
     tek_edn::*,
-    crossterm::event::*,
     ratatui::style::{Style, Stylize, Color}
 };
 

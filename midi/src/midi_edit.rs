@@ -1,5 +1,4 @@
 use crate::*;
-use Value::*;
 pub trait HasEditor {
     fn editor (&self) -> &Option<MidiEditor>;
     fn editor_mut (&mut self) -> &Option<MidiEditor>;

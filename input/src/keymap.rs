@@ -1,5 +1,5 @@
 use crate::*;
-/// [Input] state that can be matched against an [Atom].
+/// [Input] state that can be matched against a [Value].
 pub trait AtomInput: Input {
     fn matches_atom (&self, token: &str) -> bool;
 }
@@ -222,6 +222,6 @@ impl<'a, C, T: TryFromAtom<'a, C> + Command<C>> AtomCommand<'a, C> for T {}
     //}
 //}
 #[cfg(test)] #[test] fn test_atom_keymap () -> Usually<()> {
-    let keymap = KeyMap::new("")?;
+    let keymap = SourceIter::new("");
     Ok(())
 }

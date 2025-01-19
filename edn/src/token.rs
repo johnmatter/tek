@@ -1,3 +1,24 @@
+//! [Token]s are parsed substrings with an associated [Value].
+//!
+//! * [ ] FIXME: Value may be [Err] which may shadow [Result::Err]
+//! * [Value::Exp] wraps an expression depth and a [SourceIter]
+//!   with the remaining part of the expression.
+//!   * expression depth other that 0 mean unclosed parenthesis.
+//!   * closing and unopened parenthesis panics during reading.
+//!   * [ ] TODO: signed depth might be interesting
+//! * [Value::Sym] and [Value::Key] are stringish literals
+//!   with slightly different parsing rules.
+//! * [Value::Num] is an unsigned integer literal.
+//!```
+//! let src = include_str!("../../tek/src/view_arranger.edn")
+//! let mut view = TokenIter(src);
+//! assert_eq!(source.peek(), Some(Token {
+//!     source,
+//!     start: 0,
+//!     length: source.len() - 1,
+//!     value: Exp(0, SourceIter(&source[1..]))
+//! })))
+//!```
 use crate::*;
 use self::Value::*;
 #[derive(Debug, Copy, Clone, Default, PartialEq)] pub struct Token<'a> {

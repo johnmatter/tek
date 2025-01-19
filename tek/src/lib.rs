@@ -487,7 +487,7 @@ impl Tek {
             scene.clips.remove(index);
         }
     }
-    fn clip_columns <'a> (&'a self) -> BoxThunk<'a, TuiOut> {
+    fn clip_columns <'a> (&'a self) -> ThunkBox<'a, TuiOut> {
         let editing = self.is_editing();
         let tracks = move||self.tracks_sizes(editing, self.editor_w());
         let scenes = move||self.scenes_sizes(editing, 2, 15);
@@ -555,7 +555,7 @@ impl Tek {
         }
         Ok(())
     }
-    fn input_header <'a> (&'a self) -> BoxThunk<'a, TuiOut> {
+    fn input_header <'a> (&'a self) -> ThunkBox<'a, TuiOut> {
         let fg = TuiTheme::g(224);
         let bg = TuiTheme::g(64);
         (move||Bsp::s(Fill::x(Align::w(self.button(" I ".to_string(), format!(" midi ins ({})", self.midi_ins().len())))), self.midi_ins().get(0).map(|inp|Bsp::s(
@@ -564,7 +564,7 @@ impl Tek {
                 Tui::fg_bg(fg, bg, connect.info()))))),
         ))).boxed()).into()
     }
-    fn output_header <'a> (&'a self) -> BoxThunk<'a, TuiOut> {
+    fn output_header <'a> (&'a self) -> ThunkBox<'a, TuiOut> {
         let fg = TuiTheme::g(224);
         let bg = TuiTheme::g(64);
         (move||Bsp::s(Fill::x(Align::w(self.button(" O ".to_string(), format!(" midi outs ({}) ", self.midi_outs().len())))), self.midi_outs().get(0).map(|out|Bsp::s(
@@ -573,7 +573,7 @@ impl Tek {
                 Tui::fg_bg(fg, bg, connect.info()))))),
         ))).boxed()).into()
     }
-    fn track_header <'a> (&'a self) -> BoxThunk<'a, TuiOut> {
+    fn track_header <'a> (&'a self) -> ThunkBox<'a, TuiOut> {
         let add_scene = ||self.button(" C-a ".to_string(), format!(" add scene ({}/{})",
             self.selected.scene().unwrap_or(0),
             self.scenes().len()));
@@ -930,7 +930,7 @@ trait HasTracks: HasSelection + HasClock + HasJack + HasEditor + Send + Sync {
     fn track_mut (&mut self) -> Option<&mut Track> {
         self.selected().track().and_then(|s|self.tracks_mut().get_mut(s))
     }
-    fn track_cells <'a> (&'a self) -> BoxThunk<'a, TuiOut> {
+    fn track_cells <'a> (&'a self) -> ThunkBox<'a, TuiOut> {
         let iter = ||self.tracks_sizes(self.is_editing(), self.editor_w());
         (move||Align::x(Map::new(iter, move|(_, track, x1, x2), i| {
             let name   = Push::x(1, &track.name);
@@ -946,7 +946,7 @@ trait HasTracks: HasSelection + HasClock + HasJack + HasEditor + Send + Sync {
             ))
         })).boxed()).into()
     }
-    fn input_cells <'a> (&'a self) -> BoxThunk<'a, TuiOut> {
+    fn input_cells <'a> (&'a self) -> ThunkBox<'a, TuiOut> {
         (move||Align::x(Map::new(||self.tracks_sizes(self.is_editing(), self.editor_w()), move|(_, track, x1, x2), i| {
             let w = (x2 - x1) as u16;
             let color: ItemPalette = track.color.dark.into();
@@ -965,7 +965,7 @@ trait HasTracks: HasSelection + HasClock + HasJack + HasEditor + Send + Sync {
           Tui::fg_bg(if mon { Color::White } else { bg }, bg, "▌"),
         )
     }
-    fn output_cells <'a> (&'a self) -> BoxThunk<'a, TuiOut> {
+    fn output_cells <'a> (&'a self) -> ThunkBox<'a, TuiOut> {
         (move||Align::x(Map::new(||self.tracks_sizes(self.is_editing(), self.editor_w()), move|(_, track, x1, x2), i| {
             let w = (x2 - x1) as u16;
             let color: ItemPalette = track.color.dark.into();
@@ -1103,7 +1103,7 @@ trait HasScenes: HasSelection + HasEditor + Send + Sync {
     fn scene_del (&mut self, index: usize) {
         self.selected().scene().and_then(|s|Some(self.scenes_mut().remove(index)));
     }
-    fn scene_header <'a> (&'a self) -> BoxThunk<'a, TuiOut> {
+    fn scene_header <'a> (&'a self) -> ThunkBox<'a, TuiOut> {
         (move||{
             let last_color = Arc::new(RwLock::new(ItemPalette::from(Color::Rgb(0, 0, 0))));
             let selected   = self.selected().scene();
