@@ -115,7 +115,7 @@ impl TekCli {
         })?)
     }
 }
-#[derive(Default, Debug)] struct Tek {
+#[derive(Default, Debug)] pub struct Tek {
     /// Must not be dropped for the duration of the process
     pub jack:       Arc<RwLock<JackConnection>>,
     /// Source of time
@@ -185,17 +185,17 @@ view!(TuiOut: |self: Tek| self.size.of(View(self, self.view)); {
     ":tracks"  => self.view_row(self.w(), 3, self.track_header(), self.track_cells()).boxed(),
     ":inputs"  => self.view_row(self.w(), 3, self.input_header(), self.input_cells()).boxed(),
     ":outputs" => self.view_row(self.w(), 3, self.output_header(), self.output_cells()).boxed(),
-    ":scenes"  => Outer(false, Style::default().fg(TuiTheme::g(0))).enclose_bg(self.view_row(
+    ":scenes"  => Outer(false, Style::default().fg(Tui::g(0))).enclose_bg(self.view_row(
         self.w(), self.size.h().saturating_sub(12) as u16,
         self.scene_header(), self.clip_columns()
     )).boxed()
 });
-provide_bool!(bool: |self: Tek| {});
-provide_num!(isize: |self: Tek| {});
 provide!(Color: |self: Tek| {});
 provide!(Selection: |self: Tek| {});
 provide!(Arc<RwLock<MidiClip>>: |self: Tek| {});
 provide!(Option<Arc<RwLock<MidiClip>>>: |self: Tek| {});
+provide_bool!(bool: |self: Tek| {});
+provide_num!(isize: |self: Tek| {});
 provide_num!(u16: |self: Tek| {
     ":sidebar-w" => self.sidebar_w(),
     ":sample-h"  => if self.is_editing() { 0 } else { 5 },
@@ -365,7 +365,7 @@ impl Tek {
         Ok(())
     }
     fn view_clock (&self) -> impl Content<TuiOut> + use<'_> {
-        Outer(false, Style::default().fg(TuiTheme::g(0))).enclose(row!(
+        Outer(false, Style::default().fg(Tui::g(0))).enclose(row!(
             self.view_engine_stats(), " ",
             self.view_play_pause(),   " ",
             self.view_beat_stats(),
@@ -381,12 +381,12 @@ impl Tek {
             .unwrap_or("-.---s".into());
         let bpm   = ||format!("{:.3}", clock.timebase.bpm.get());
         Either::new(compact,
-            row!(Field(TuiTheme::g(128).into(), "BPM",  bpm()),
-                 Field(TuiTheme::g(128).into(), "Beat", beat()),
-                 Field(TuiTheme::g(128).into(), "Time", time())),
-            row!(FieldV(TuiTheme::g(128).into(), "BPM",  bpm()),
-                 FieldV(TuiTheme::g(128).into(), "Beat", beat()),
-                 FieldV(TuiTheme::g(128).into(), "Time", time())))
+            row!(Field(Tui::g(128).into(), "BPM",  bpm()),
+                 Field(Tui::g(128).into(), "Beat", beat()),
+                 Field(Tui::g(128).into(), "Time", time())),
+            row!(FieldV(Tui::g(128).into(), "BPM",  bpm()),
+                 FieldV(Tui::g(128).into(), "Beat", beat()),
+                 FieldV(Tui::g(128).into(), "Time", time())))
     }
     fn view_engine_stats (&self) -> impl Content<TuiOut> + use<'_> {
         let compact = self.size.w() > 80;
@@ -397,16 +397,16 @@ impl Tek {
         let buf     = move||format!("{chunk}");
         let latency = move||format!("{:.1}ms", chunk as f64 / rate * 1000.);
         Either::new(compact,
-            row!(Field(TuiTheme::g(128).into(), "SR",  sr()),
-                 Field(TuiTheme::g(128).into(), "Buf", buf()),
-                 Field(TuiTheme::g(128).into(), "Lat", latency())),
-            row!(FieldV(TuiTheme::g(128).into(), "SR",  sr()),
-                 FieldV(TuiTheme::g(128).into(), "Buf", buf()),
-                 FieldV(TuiTheme::g(128).into(), "Lat", latency())))
+            row!(Field(Tui::g(128).into(), "SR",  sr()),
+                 Field(Tui::g(128).into(), "Buf", buf()),
+                 Field(Tui::g(128).into(), "Lat", latency())),
+            row!(FieldV(Tui::g(128).into(), "SR",  sr()),
+                 FieldV(Tui::g(128).into(), "Buf", buf()),
+                 FieldV(Tui::g(128).into(), "Lat", latency())))
     }
     fn view_meter <'a> (&'a self, label: &'a str, value: f32) -> impl Content<TuiOut> + 'a {
         col!(
-            Field(TuiTheme::g(128).into(), label, format!("{:>+9.3}", value)),
+            Field(Tui::g(128).into(), label, format!("{:>+9.3}", value)),
             Fixed::xy(if value >= 0.0  { 13 }
                 else if value >= -1.0 { 12 }
                 else if value >= -2.0 { 11 }
@@ -493,41 +493,43 @@ impl Tek {
         let scenes = move||self.scenes_sizes(editing, 2, 15);
         let selected_track = self.selected().track();
         let selected_scene = self.selected().scene();
-        let border = |x|Outer(false, Style::default().fg(TuiTheme::g(0))).enclose(x);
-        (move||Align::c(Map::new(tracks, move|(_, track, x1, x2), t| {
-            let w = (x2 - x1) as u16;
-            let color: ItemPalette = track.color.dark.into();
-            let last_color = Arc::new(RwLock::new(ItemPalette::from(Color::Rgb(0, 0, 0))));
-            map_east(x1 as u16, w, border(Map::new(scenes, move|(_, scene, y1, y2), s| {
-                let last_color = last_color.clone();
-                let h = (1 + y2 - y1) as u16;
-                let color = scene.color;
-                let (name, fg, bg) = if let Some(c) = &scene.clips[t] {
-                    let c = c.read().unwrap();
-                    (c.name.to_string(), c.color.lightest.rgb, c.color)
-                } else {
-                    ("⏹ ".to_string(), TuiTheme::g(64), TuiTheme::g(32).into())
-                };
-                let same_track = selected_track == Some(t+1);
-                let selected = same_track && Some(s+1) == selected_scene;
-                let neighbor = same_track && Some(s)   == selected_scene;
-                let active = editing && selected;
-                let label = move||Tui::fg(fg, Push::x(1, Tui::bold(true, name.to_string())));
-                let mid = if active { bg.light } else { bg.base };
-                let top = if neighbor { None } else { Some(last_color.read().unwrap().base.rgb) };
-                let mid = mid.rgb;
-                let low = Color::Rgb(0, 0, 0);
-                *last_color.write().unwrap() = bg;
-                map_south(y1 as u16, h, Push::y(1, Fixed::y(h, Either::new(active,
-                    Thunk::new(||Bsp::a(
-                        Fill::xy(Align::nw(button(" Tab ".into(), "".into()))),
-                        &self.editor)),
-                    Thunk::new(move||Bsp::a(
-                        When::new(selected, Fill::y(Align::n(button(" Tab ".into(), "edit".into())))),
-                        phat_sel_3(selected, label(), label(), top, mid, low)
-                    )),
-                ))))
-            }))).boxed()
+        let border = |x|Outer(false, Style::default().fg(Tui::g(0))).enclose(x);
+        (move||Align::c(Map::new(tracks, {
+            move|(_, track, x1, x2), t| {
+                let last_color = Arc::new(RwLock::new(ItemPalette::default()));
+                let w = (x2 - x1) as u16;
+                let color: ItemPalette = track.color;
+                map_east(x1 as u16, w, border(Map::new(scenes, move|(_, scene, y1, y2), s| {
+                    let last_color = last_color.clone();
+                    let h = (1 + y2 - y1) as u16;
+                    let color = scene.color;
+                    let (name, fg, bg) = if let Some(c) = &scene.clips[t] {
+                        let c = c.read().unwrap();
+                        (c.name.to_string(), c.color.lightest.rgb, c.color)
+                    } else {
+                        ("⏹ ".to_string(), Tui::g(64), Tui::g(32).into())
+                    };
+                    let same_track = selected_track == Some(t+1);
+                    let selected = same_track && Some(s+1) == selected_scene;
+                    let neighbor = same_track && Some(s)   == selected_scene;
+                    let active = editing && selected;
+                    let label = move||Tui::fg(fg, Push::x(1, Tui::bold(true, name.to_string())));
+                    let mid = if active { bg.light } else { bg.base };
+                    let top = if neighbor { None } else { Some(last_color.read().unwrap().base.rgb) };
+                    let mid = mid.rgb;
+                    let low = Color::Rgb(0, 0, 0);
+                    *last_color.write().unwrap() = bg;
+                    map_south(y1 as u16, h, Push::y(1, Fixed::y(h, Either::new(active,
+                        Thunk::new(||Bsp::a(
+                            Fill::xy(Align::nw(button(" Tab ".into(), "".into()))),
+                            &self.editor)),
+                        Thunk::new(move||Bsp::a(
+                            When::new(selected, Fill::y(Align::n(button(" Tab ".into(), "edit".into())))),
+                            phat_sel_3(selected, label(), label(), top, mid, low)
+                        )),
+                    ))))
+                }))).boxed()
+            }
         })).boxed()).into()
     }
     fn activate (&mut self) -> Usually<()> {
@@ -556,8 +558,8 @@ impl Tek {
         Ok(())
     }
     fn input_header <'a> (&'a self) -> ThunkBox<'a, TuiOut> {
-        let fg = TuiTheme::g(224);
-        let bg = TuiTheme::g(64);
+        let fg = Tui::g(224);
+        let bg = Tui::g(64);
         (move||Bsp::s(Fill::x(Align::w(self.button(" I ".to_string(), format!(" midi ins ({})", self.midi_ins().len())))), self.midi_ins().get(0).map(|inp|Bsp::s(
             Fill::x(Tui::bold(true, Tui::fg_bg(fg, bg, Align::w(inp.name.clone())))),
             inp.connect.get(0).map(|connect|Fill::x(Align::w(Tui::bold(false,
@@ -565,8 +567,8 @@ impl Tek {
         ))).boxed()).into()
     }
     fn output_header <'a> (&'a self) -> ThunkBox<'a, TuiOut> {
-        let fg = TuiTheme::g(224);
-        let bg = TuiTheme::g(64);
+        let fg = Tui::g(224);
+        let bg = Tui::g(64);
         (move||Bsp::s(Fill::x(Align::w(self.button(" O ".to_string(), format!(" midi outs ({}) ", self.midi_outs().len())))), self.midi_outs().get(0).map(|out|Bsp::s(
             Fill::x(Tui::bold(true, Tui::fg_bg(fg, bg, Align::w(out.name.clone())))),
             out.connect.get(0).map(|connect|Fill::x(Align::w(Tui::bold(false,
@@ -580,7 +582,7 @@ impl Tek {
         let add_track = ||self.button(" C-t ".to_string(), format!(" add track ({}/{})",
             self.selected.track().unwrap_or(0),
             self.tracks().len()));
-        (move||Tui::bg(TuiTheme::g(32), Bsp::s(
+        (move||Tui::bg(Tui::g(32), Bsp::s(
             Fill::x(Align::w(add_scene())),
             Fill::x(Align::w(add_track())),
         )).boxed()).into()
@@ -588,8 +590,8 @@ impl Tek {
     fn button (&self, key: String, label: String) -> impl Content<TuiOut> {
         let compact = !self.is_editing();
         Tui::bold(true, Bsp::e(
-            Margin::x(1, Tui::fg_bg(TuiTheme::g(0), TuiTheme::orange(), key)),
-            When::new(compact, Margin::x(1, Tui::fg_bg(TuiTheme::g(255), TuiTheme::g(96), label))),
+            Margin::x(1, Tui::fg_bg(Tui::g(0), Tui::orange(), key)),
+            When::new(compact, Margin::x(1, Tui::fg_bg(Tui::g(255), Tui::g(96), label))),
         ))
     }
 }
@@ -830,21 +832,21 @@ trait HasSelection {
     fn selected (&self) -> &Selection;
     fn selected_mut (&mut self) -> &mut Selection;
 }
-#[derive(Debug, Default)] struct Track {
+#[derive(Debug, Default)] pub struct Track {
     /// Name of track
-    name: Arc<str>,
+    pub name: Arc<str>,
     /// Preferred width of track column
-    width: usize,
+    pub width: usize,
     /// Identifying color of track
-    color: ItemPalette,
+    pub color: ItemPalette,
     /// MIDI player state
-    player: MidiPlayer,
+    pub player: MidiPlayer,
     /// Device chain
-    devices: Vec<Box<dyn Device>>,
+    pub devices: Vec<Box<dyn Device>>,
     /// Inputs of 1st device
-    audio_ins:  Vec<JackPort<AudioIn>>,
+    pub audio_ins:  Vec<JackPort<AudioIn>>,
     /// Outputs of last device
-    audio_outs: Vec<JackPort<AudioOut>>,
+    pub audio_outs: Vec<JackPort<AudioOut>>,
 }
 has_clock!(|self: Track|self.player.clock);
 has_player!(|self: Track|self.player);
@@ -949,7 +951,7 @@ trait HasTracks: HasSelection + HasClock + HasJack + HasEditor + Send + Sync {
     fn input_cells <'a> (&'a self) -> ThunkBox<'a, TuiOut> {
         (move||Align::x(Map::new(||self.tracks_sizes(self.is_editing(), self.editor_w()), move|(_, track, x1, x2), i| {
             let w = (x2 - x1) as u16;
-            let color: ItemPalette = track.color.dark.into();
+            let color: ItemPalette = track.color;
             map_east(x1 as u16, w, Fixed::x(w, Self::cell(color, Bsp::n(
                 Self::rec_mon(color.base.rgb, false, false),
                 phat_hi(color.base.rgb, color.dark.rgb)
@@ -968,7 +970,7 @@ trait HasTracks: HasSelection + HasClock + HasJack + HasEditor + Send + Sync {
     fn output_cells <'a> (&'a self) -> ThunkBox<'a, TuiOut> {
         (move||Align::x(Map::new(||self.tracks_sizes(self.is_editing(), self.editor_w()), move|(_, track, x1, x2), i| {
             let w = (x2 - x1) as u16;
-            let color: ItemPalette = track.color.dark.into();
+            let color: ItemPalette = track.color;
             map_east(x1 as u16, w, Fixed::x(w, Self::cell(color, Bsp::n(
                 Self::mute_solo(color.base.rgb, false, false),
                 phat_hi(color.dark.rgb, color.darker.rgb)
@@ -989,13 +991,13 @@ trait HasTracks: HasSelection + HasClock + HasJack + HasEditor + Send + Sync {
 trait Device: Send + Sync + std::fmt::Debug {}
 impl Device for Sampler {}
 impl Device for Plugin {}
-#[derive(Debug, Default)] struct Scene {
+#[derive(Debug, Default)] pub struct Scene {
     /// Name of scene
-    name:  Arc<str>,
+    pub name:  Arc<str>,
     /// Clips in scene, one per track
-    clips: Vec<Option<Arc<RwLock<MidiClip>>>>,
+    pub clips: Vec<Option<Arc<RwLock<MidiClip>>>>,
     /// Identifying color of scene
-    color: ItemPalette,
+    pub color: ItemPalette,
 }
 impl Scene {
     /// Returns the pulse length of the longest clip in the scene
@@ -1126,7 +1128,7 @@ trait HasScenes: HasSelection + HasEditor + Send + Sync {
                 );
                 *last_color.write().unwrap() = color;
                 map_south(y1 as u16, h, Push::y(1, Fixed::y(h,
-                    Outer(false, Style::default().fg(TuiTheme::g(0))).enclose(cell))))
+                    Outer(false, Style::default().fg(Tui::g(0))).enclose(cell))))
             }).boxed()
         }).into()
     }
@@ -1237,8 +1239,8 @@ audio!(|self: Tek, client, scope|{
 });
 fn button (key: String, label: String) -> impl Content<TuiOut> {
     Tui::bold(true, Bsp::e(
-        Margin::x(1, Tui::fg_bg(TuiTheme::g(0),   TuiTheme::orange(), key)),
-        Margin::x(1, Tui::fg_bg(TuiTheme::g(255), TuiTheme::g(96),    label)),
+        Margin::x(1, Tui::fg_bg(Tui::g(0),   Tui::orange(), key)),
+        Margin::x(1, Tui::fg_bg(Tui::g(255), Tui::g(96),    label)),
     ))
 }
 #[cfg(test)] fn test_tek () {
