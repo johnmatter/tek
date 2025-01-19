@@ -1,10 +1,8 @@
 use crate::*;
 pub trait TryFromAtom<'a, T>: Sized {
+    fn try_from_expr (_state: &'a T, _iter: TokenIter<'a>) -> Option<Self> { None }
     fn try_from_atom (state: &'a T, value: Value<'a>) -> Option<Self> {
         if let Exp(0, iter) = value { return Self::try_from_expr(state, iter) }
-        None
-    }
-    fn try_from_expr (_state: &'a T, _iter: TokenIter<'a>) -> Option<Self> {
         None
     }
 }

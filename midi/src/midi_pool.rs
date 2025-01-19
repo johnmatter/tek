@@ -31,10 +31,10 @@ pub struct MidiPool {
     /// Mode switch
     pub mode: Option<PoolMode>,
 
-    keys:        TokenIter<'static>,
-    keys_rename: TokenIter<'static>,
-    keys_length: TokenIter<'static>,
-    keys_file:   TokenIter<'static>,
+    keys:        SourceIter<'static>,
+    keys_rename: SourceIter<'static>,
+    keys_length: SourceIter<'static>,
+    keys_file:   SourceIter<'static>,
 }
 /// Modes for clip pool
 #[derive(Debug, Clone)]
@@ -55,10 +55,10 @@ impl Default for MidiPool {
             clips:   Arc::from(RwLock::from(vec![])),
             clip:    0.into(),
             mode:    None,
-            keys:        TokenIter(KEYS_POOL),
-            keys_rename: TokenIter(KEYS_RENAME),
-            keys_length: TokenIter(KEYS_LENGTH),
-            keys_file:   TokenIter(KEYS_FILE),
+            keys:        SourceIter(KEYS_POOL),
+            keys_rename: SourceIter(KEYS_RENAME),
+            keys_length: SourceIter(KEYS_LENGTH),
+            keys_file:   SourceIter(KEYS_FILE),
         }
     }
 }

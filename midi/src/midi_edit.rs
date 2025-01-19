@@ -32,7 +32,7 @@ pub trait HasEditor {
 pub struct MidiEditor {
     pub mode: PianoHorizontal,
     pub size: Measure<TuiOut>,
-    keys: TokenIter<'static>
+    keys: SourceIter<'static>
 }
 has_size!(<TuiOut>|self: MidiEditor|&self.size);
 content!(TuiOut: |self: MidiEditor| {
@@ -92,7 +92,7 @@ impl Default for MidiEditor {
         Self {
             mode: PianoHorizontal::new(None),
             size: Measure::new(),
-            keys: TokenIter(KEYS_EDIT),
+            keys: SourceIter(KEYS_EDIT),
         }
     }
 }

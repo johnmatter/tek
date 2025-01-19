@@ -1,24 +1,33 @@
 use crate::*;
 #[derive(Debug, Copy, Clone, Default)] pub enum Alignment { #[default] Center, X, Y, NW, N, NE, E, SE, S, SW, W }
 pub struct Align<A>(Alignment, A);
-try_from_expr!(<'a, E>: Align<RenderBox<'a, E>>: |state, iter| {
-    if let Some((Token { value: Value::Key(key), .. }, iter)) = iter.next() {
+try_from_expr!(<'a, E>: Align<RenderBox<'a, E>>: |state, iter|
+    if let Some(Token { value: Value::Key(key), .. }) = iter.peek() {
         match key {
-            "align/c"  => return Some(Self::c(state.get_content(&iter.next()?.0.value).expect("no content"))),
-            "align/x"  => return Some(Self::x(state.get_content(&iter.next()?.0.value).expect("no content"))),
-            "align/y"  => return Some(Self::y(state.get_content(&iter.next()?.0.value).expect("no content"))),
-            "align/n"  => return Some(Self::n(state.get_content(&iter.next()?.0.value).expect("no content"))),
-            "align/s"  => return Some(Self::s(state.get_content(&iter.next()?.0.value).expect("no content"))),
-            "align/e"  => return Some(Self::e(state.get_content(&iter.next()?.0.value).expect("no content"))),
-            "align/w"  => return Some(Self::w(state.get_content(&iter.next()?.0.value).expect("no content"))),
-            "align/nw" => return Some(Self::nw(state.get_content(&iter.next()?.0.value).expect("no content"))),
-            "align/ne" => return Some(Self::ne(state.get_content(&iter.next()?.0.value).expect("no content"))),
-            "align/sw" => return Some(Self::sw(state.get_content(&iter.next()?.0.value).expect("no content"))),
-            "align/se" => return Some(Self::se(state.get_content(&iter.next()?.0.value).expect("no content"))),
+            "align/c"|"align/x"|"align/y"|
+            "align/n"|"align/s"|"align/e"|"align/w"|
+            "align/nw"|"align/sw"|"align/ne"|"align/se" => {
+                let _ = iter.next().unwrap();
+                let c = iter.next().expect("no content specified");
+                let c = state.get_content(&c.value).expect("no content provided");
+                return Some(match key {
+                    "align/c"  => Self::c(c),
+                    "align/x"  => Self::x(c),
+                    "align/y"  => Self::y(c),
+                    "align/n"  => Self::n(c),
+                    "align/s"  => Self::s(c),
+                    "align/e"  => Self::e(c),
+                    "align/w"  => Self::w(c),
+                    "align/nw" => Self::nw(c),
+                    "align/ne" => Self::ne(c),
+                    "align/sw" => Self::sw(c),
+                    "align/se" => Self::se(c),
+                    _ => unreachable!()
+                })
+            },
             _ => return None
         }
-    }
-});
+    });
 impl<A> Align<A> {
     pub fn c  (a: A) -> Self { Self(Alignment::Center, a) }
     pub fn x  (a: A) -> Self { Self(Alignment::X,      a) }

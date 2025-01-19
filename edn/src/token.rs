@@ -59,7 +59,7 @@ impl<'a> Token<'a> {
     pub const fn grow_exp (self) -> Self {
         let mut token = self.grow();
         if let Exp(depth, _) = token.value {
-            token.value = Exp(depth, TokenIter(token.slice_source_exp(self.source)));
+            token.value = Exp(depth, TokenIter::new(token.slice_source_exp(self.source)));
         } else {
             unreachable!()
         }

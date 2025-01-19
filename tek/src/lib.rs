@@ -142,13 +142,13 @@ impl TekCli {
     pub history:    Vec<TekCommand>,
 
     /// View definition
-    pub view:       TokenIter<'static>,
+    pub view:       SourceIter<'static>,
     // Input definitions
-    pub keys:       TokenIter<'static>,
-    pub keys_clip:  TokenIter<'static>,
-    pub keys_track: TokenIter<'static>,
-    pub keys_scene: TokenIter<'static>,
-    pub keys_mix:   TokenIter<'static>,
+    pub keys:       SourceIter<'static>,
+    pub keys_clip:  SourceIter<'static>,
+    pub keys_track: SourceIter<'static>,
+    pub keys_scene: SourceIter<'static>,
+    pub keys_mix:   SourceIter<'static>,
 }
 has_size!(<TuiOut>|self: Tek|&self.size);
 has_clock!(|self: Tek|self.clock);
@@ -213,17 +213,17 @@ impl Tek {
         midi_froms: &[PortConnection], midi_tos: &[PortConnection],
     ) -> Usually<Self> {
         let tek = Self {
-            view:       TokenIter(include_str!("./view_transport.edn")),
+            view:       SourceIter(include_str!("./view_transport.edn")),
             jack:       jack.clone(),
             color:      ItemPalette::random(),
             clock:      Clock::new(jack, bpm),
             midi_ins:   vec![JackPort::<MidiIn>::new(jack, "GlobalI", midi_froms)?],
             midi_outs:  vec![JackPort::<MidiOut>::new(jack, "GlobalO", midi_tos)?],
-            keys:       TokenIter(KEYS_APP),
-            keys_clip:  TokenIter(KEYS_CLIP),
-            keys_track: TokenIter(KEYS_TRACK),
-            keys_scene: TokenIter(KEYS_SCENE),
-            keys_mix:   TokenIter(KEYS_MIX),
+            keys:       SourceIter(KEYS_APP),
+            keys_clip:  SourceIter(KEYS_CLIP),
+            keys_track: SourceIter(KEYS_TRACK),
+            keys_scene: SourceIter(KEYS_SCENE),
+            keys_mix:   SourceIter(KEYS_MIX),
             ..Default::default()
         };
         tek.sync_lead(sync_lead);
@@ -238,7 +238,7 @@ impl Tek {
         let clip = MidiClip::new("Clip", true, 384usize, None, Some(ItemColor::random().into()));
         let clip = Arc::new(RwLock::new(clip));
         Ok(Self {
-            view: TokenIter(include_str!("./view_sequencer.edn")),
+            view: SourceIter(include_str!("./view_sequencer.edn")),
             pool: Some((&clip).into()),
             editor: Some((&clip).into()),
             editing: false.into(),
@@ -254,7 +254,7 @@ impl Tek {
         audio_froms: &[&[PortConnection];2], audio_tos: &[&[PortConnection];2],
     ) -> Usually<Self> {
         let app = Self {
-            view: TokenIter(include_str!("./view_groovebox.edn")),
+            view: SourceIter(include_str!("./view_groovebox.edn")),
             sampler: Some(Sampler::new(jack, &"sampler", midi_froms, audio_froms, audio_tos)?),
             ..Self::new_sequencer(jack, bpm, sync_lead, sync_follow, midi_froms, midi_tos)?
         };
@@ -271,7 +271,7 @@ impl Tek {
         scenes: usize, tracks: usize, track_width: usize,
     ) -> Usually<Self> {
         let mut arranger = Self {
-            view: TokenIter(include_str!("./view_arranger.edn")),
+            view: SourceIter(include_str!("./view_arranger.edn")),
             ..Self::new_groovebox(
                 jack, bpm, sync_lead, sync_follow,
                 midi_froms, midi_tos, audio_froms, audio_tos,

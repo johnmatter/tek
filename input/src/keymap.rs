@@ -8,19 +8,46 @@ pub trait KeyMap<'a> {
     fn command <S, C: AtomCommand<'a, S>, I: AtomInput> (&'a self, state: &'a S, input: &'a I)
         -> Option<C>;
 }
+impl<'a> KeyMap<'a> for SourceIter<'a> {
+    fn command <S, C: AtomCommand<'a, S>, I: AtomInput> (&'a self, state: &'a S, input: &'a I)
+        -> Option<C>
+    {
+        let mut iter = self.clone();
+        while let Some((token, rest)) = iter.next() {
+            iter = rest;
+            match token {
+                Token { value: Value::Exp(0, exp_iter), .. } => {
+                    let mut exp_iter = exp_iter.clone();
+                    match exp_iter.next() {
+                        Some(Token { value: Value::Sym(binding), .. }) => {
+                            if input.matches_atom(binding) {
+                                if let Some(command) = C::try_from_expr(state, exp_iter.clone()) {
+                                    return Some(command)
+                                }
+                            }
+                        },
+                        _ => panic!("invalid config (expected symbol)")
+                    }
+                },
+                _ => panic!("invalid config (expected expression)")
+            }
+        }
+        None
+    }
+}
 impl<'a> KeyMap<'a> for TokenIter<'a> {
     fn command <S, C: AtomCommand<'a, S>, I: AtomInput> (&'a self, state: &'a S, input: &'a I)
         -> Option<C>
     {
-        let iter = self.clone();
+        let mut iter = self.clone();
         while let Some(next) = iter.next() {
             match next {
-                (Token { value: Value::Exp(0, iter), .. }, _) => {
-                    let next = iter.next();
-                    match next {
-                        Some((Token { value: Value::Sym(binding), .. }, _)) => {
+                Token { value: Value::Exp(0, exp_iter), .. } => {
+                    let mut exp_iter = exp_iter.clone();
+                    match exp_iter.next() {
+                        Some(Token { value: Value::Sym(binding), .. }) => {
                             if input.matches_atom(binding) {
-                                if let Some(command) = C::try_from_expr(state, iter.clone()) {
+                                if let Some(command) = C::try_from_expr(state, exp_iter.clone()) {
                                     return Some(command)
                                 }
                             }
@@ -62,13 +89,14 @@ impl<'a, C, T: TryFromAtom<'a, C> + Command<C>> AtomCommand<'a, C> for T {}
     ))* }) => {
         impl<'a, $State: $Trait> TryFromAtom<'a, $State> for $Command {
             fn try_from_expr ($state: &$State, iter: TokenIter) -> Option<Self> {
-                match $iter.next() {
-                    $(Some((Token { value: Value::Key($key), .. }, _)) => {
+                let iter = iter.clone();
+                match iter.next() {
+                    $(Some(Token { value: Value::Key($key), .. }) => {
                         let iter = iter.clone();
                         $(
                             let next = iter.next();
                             if next.is_none() { panic!("no argument: {}", stringify!($arg)); }
-                            let ($arg, _) = next.unwrap();
+                            let $arg = next.unwrap();
                             $(let $arg: Option<$type> = Context::<$type>::get($state, &$arg.value);)?
                         )*
                         $(let $rest = iter.clone();)?
@@ -103,13 +131,14 @@ impl<'a, C, T: TryFromAtom<'a, C> + Command<C>> AtomCommand<'a, C> for T {}
     ))* }) => {
         impl<'a> TryFromAtom<'a, $State> for $Command {
             fn try_from_expr ($state: &$State, iter: TokenIter) -> Option<Self> {
+                let mut iter = iter.clone();
                 match iter.next() {
-                    $(Some((Token { value: Value::Key($key), .. }, _)) => {
-                        let iter = iter.clone();
+                    $(Some(Token { value: Value::Key($key), .. }) => {
+                        let mut iter = iter.clone();
                         $(
                             let next = iter.next();
                             if next.is_none() { panic!("no argument: {}", stringify!($arg)); }
-                            let ($arg, _) = next.unwrap();
+                            let $arg = next.unwrap();
                             $(let $arg: Option<$type> = Context::<$type>::get($state, &$arg.value);)?
                         )*
                         $(let $rest = iter.clone();)?

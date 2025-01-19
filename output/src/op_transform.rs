@@ -12,16 +12,21 @@ macro_rules! transform_xy {
         impl<'a, E: Output + 'a, T: ViewContext<'a, E>> TryFromAtom<'a, T>
         for $Enum<RenderBox<'a, E>> {
             fn try_from_expr (state: &'a T, iter: TokenIter<'a>) -> Option<Self> {
-                let iter = iter.clone();
-                Some(if let Some((Token { value: Value::Key($x), .. }, iter)) = iter.next() {
-                    Self::x(state.get_content(&iter.next().expect("no content").0.value).expect("no content"))
-                } else if let Some((Token { value: Value::Key($y), .. }, iter)) = iter.next() {
-                    Self::y(state.get_content(&iter.next().expect("no content").0.value).expect("no content"))
-                } else if let Some((Token { value: Value::Key($xy), .. }, iter)) = iter.next() {
-                    Self::xy(state.get_content(&iter.next().expect("no content").0.value).expect("no content"))
-                } else {
-                    return None
-                })
+                let mut iter = iter.clone();
+                if let Some(Token { value: Value::Key(k), .. }) = iter.peek() {
+                    if k == $x || k == $y || k == $xy {
+                        let _ = iter.next().unwrap();
+                        let token = iter.next().expect("no content specified");
+                        let content = state.get_content(&token.value).expect("no content provided");
+                        return Some(match k {
+                            $x => Self::x(content),
+                            $y => Self::y(content),
+                            $xy => Self::xy(content),
+                            _ => unreachable!()
+                        })
+                    }
+                }
+                None
             }
         }
         impl<E: Output, T: Content<E>> Content<E> for $Enum<T> {
@@ -53,22 +58,31 @@ macro_rules! transform_xy_unit {
         impl<'a, E: Output + 'a, T: ViewContext<'a, E>> TryFromAtom<'a, T>
         for $Enum<E::Unit, RenderBox<'a, E>> {
             fn try_from_expr (state: &'a T, iter: TokenIter<'a>) -> Option<Self> {
-                Some(if let Some((Token { value: Value::Key($x), .. }, iter)) = iter.next() {
-                    let (x, iter) = iter.next().map(|(x, iter)|(state.get(&x.value).expect("no x provided"), iter)).expect("no x specified");
-                    let (c, _) = iter.next().map(|(c, iter)|(state.get_content(&c.value).expect("no content provided"), iter)).expect("no content specified");
-                    Self::x(x, c)
-                } else if let Some((Token { value: Value::Key($y), .. }, iter)) = iter.next() {
-                    let (y, iter) = iter.next().map(|(y, iter)|(state.get(&y.value).expect("no y provided"), iter)).expect("no y specified");
-                    let (c, _) = iter.next().map(|(c, iter)|(state.get_content(&c.value).expect("no content provided"), iter)).expect("no content specified");
-                    Self::y(y, c)
-                } else if let Some((Token { value: Value::Key($xy), .. }, iter)) = iter.next() {
-                    let (x, iter) = iter.next().map(|(x, iter)|(state.get(&x.value).expect("no x provided"), iter)).expect("no x specified");
-                    let (y, iter) = iter.next().map(|(y, iter)|(state.get(&y.value).expect("no y provided"), iter)).expect("no y specified");
-                    let (c, _) = iter.next().map(|(c, iter)|(state.get_content(&c.value).expect("no content provided"), iter)).expect("no content specified");
-                    Self::xy(x, y, c)
-                } else {
-                    return None
-                })
+                let mut iter = iter.clone();
+                if let Some(Token { value: Value::Key(k), .. }) = iter.peek() {
+                    if k == $x || k == $y {
+                        let _ = iter.next().unwrap();
+                        let u = iter.next().expect("no unit specified");
+                        let c = iter.next().expect("no content specified");
+                        let u = state.get(&u.value).expect("no unit provided");
+                        let c = state.get_content(&c.value).expect("not content provided");
+                        return Some(match k {
+                            $x => Self::x(u, c),
+                            $y => Self::y(u, c),
+                            _ => unreachable!(),
+                        })
+                    } else if k == $xy {
+                        let _ = iter.next().unwrap();
+                        let u = iter.next().expect("no unit specified");
+                        let v = iter.next().expect("no unit specified");
+                        let c = iter.next().expect("no content specified");
+                        let u = state.get(&u.value).expect("no unit provided");
+                        let v = state.get(&v.value).expect("no unit provided");
+                        let c = state.get_content(&c.value).expect("not content provided");
+                        return Some(Self::xy(u, v, c))
+                    }
+                }
+                None
             }
         }
         impl<E: Output, T: Content<E>> Content<E> for $Enum<E::Unit, T> {
