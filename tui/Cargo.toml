@@ -9,6 +9,7 @@ rand = "0.8.5"
 crossterm = "0.28.1"
 ratatui = { version = "0.29.0", features = [ "unstable-widget-ref", "underline-color" ] }
 better-panic = "0.3.0"
+konst = { version = "0.3.16", features = [ "rust_1_83" ] }
 
 tek_edn    = { path = "../edn" }
 tek_input  = { path = "../input" }

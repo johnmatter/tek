@@ -1107,7 +1107,7 @@ trait HasScenes: HasSelection + HasEditor + Send + Sync {
     }
     fn scene_header <'a> (&'a self) -> ThunkBox<'a, TuiOut> {
         (move||{
-            let last_color = Arc::new(RwLock::new(ItemPalette::from(Color::Rgb(0, 0, 0))));
+            let last_color = Arc::new(RwLock::new(ItemPalette::G[0]));
             let selected   = self.selected().scene();
             let iter       = ||self.scenes_sizes(self.is_editing(), 2, 15);
             Map::new(iter, move|(_, scene, y1, y2), i| {

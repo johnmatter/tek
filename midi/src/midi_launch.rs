@@ -47,7 +47,7 @@ pub trait HasPlayClip: HasClock {
     fn next_status (&self) -> impl Content<TuiOut> {
         let mut time: Arc<str> = String::from("--.-.--").into();
         let mut name: Arc<str> = String::from("").into();
-        let mut color = ItemPalette::from(Tui::g(64));
+        let mut color = ItemPalette::G[64];
         let clock = self.clock();
         if let Some((t, Some(clip))) = self.next_clip() {
             let clip = clip.read().unwrap();

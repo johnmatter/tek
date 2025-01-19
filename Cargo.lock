@@ -1519,6 +1519,7 @@ version = "0.2.0"
 dependencies = [
  "better-panic",
  "crossterm",
+ "konst",
  "palette",
  "rand",
  "ratatui",

@@ -73,6 +73,14 @@ impl ItemColor {
     pub darkest:  ItemColor,
 }
 impl ItemPalette {
+    pub const G: [Self;256] = {
+        let mut builder = konst::ArrayBuilder::new();
+        let mut index = 0;
+        while !builder.is_full() {
+            builder.push(ItemPalette::G[index]);
+            index++;
+        }
+    };
     pub fn random () -> Self { ItemColor::random().into() }
     pub fn random_near (color: Self, distance: f32) -> Self {
         color.base.mix(ItemColor::random(), distance).into()
