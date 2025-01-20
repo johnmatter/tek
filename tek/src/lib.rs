@@ -22,6 +22,7 @@ pub use ::tek_tui::{
         Event, KeyEvent, KeyEventKind, KeyEventState, KeyModifiers, KeyCode::{self, *},
     },
 };
+use std::fmt::Write;
 use clap::{self, Parser, Subcommand};
 #[derive(Debug, Parser)]
 #[command(version, about, long_about = None)]
@@ -149,6 +150,10 @@ impl TekCli {
     pub keys_track: SourceIter<'static>,
     pub keys_scene: SourceIter<'static>,
     pub keys_mix:   SourceIter<'static>,
+
+    pub fmt_beat: String,
+    pub fmt_time: String,
+    pub fmt_bpm:  String,
 }
 has_size!(<TuiOut>|self: Tek|&self.size);
 has_clock!(|self: Tek|self.clock);
@@ -224,6 +229,9 @@ impl Tek {
             keys_track: SourceIter(KEYS_TRACK),
             keys_scene: SourceIter(KEYS_SCENE),
             keys_mix:   SourceIter(KEYS_MIX),
+            fmt_beat:   String::with_capacity(16),
+            fmt_time:   String::with_capacity(16),
+            fmt_bpm:    String::with_capacity(16),
             ..Default::default()
         };
         tek.sync_lead(sync_lead);
@@ -373,17 +381,24 @@ impl Tek {
     }
     fn view_beat_stats (&self) -> impl Content<TuiOut> + use<'_> {
         let compact = self.size.w() > 80;
-        let clock = self.clock();
-        let now   = clock.started.read().unwrap().as_ref().map(|start|clock.global.usec.get() - start.usec.get());
-        let beat  = ||now.map(|now|clock.timebase.format_beats_1(clock.timebase.usecs_to_pulse(now)))
-            .unwrap_or("-.-.--".into());
-        let time  = ||now.map(|now|format!("{:.3}s", now/1000000.))
-            .unwrap_or("-.---s".into());
-        let bpm   = ||format!("{:.3}", clock.timebase.bpm.get());
+        let clock   = self.clock();
+        let delta   = |start: &Moment|clock.global.usec.get() - start.usec.get();
+        if let Some(now) = clock.started.read().unwrap().as_ref().map(delta) {
+            clock.timebase.format_beats_1_to(&mut self.fmt_beat, clock.timebase.usecs_to_pulse(now));
+            write!(&mut self.fmt_time, "{:.3}s", now/1000000.);
+            write!(&mut self.fmt_bpm,  "{:.3}", clock.timebase.bpm.get());
+        } else {
+            write!(&mut self.fmt_beat, "-.-.--");
+            write!(&mut self.fmt_time, "-.---s");
+            write!(&mut self.fmt_bpm,  "---.---");
+        }
         let theme = ItemPalette::G[128];
+        let fh = |name, value|Field(theme, name, value);
+        let fv = |name, value|FieldV(theme, name, value);
         Either::new(compact,
-            row!(Field(theme, "BPM",  bpm()), Field(theme, "Beat", beat()), Field(theme, "Time", time())),
-            row!(FieldV(theme, "BPM",  bpm()), FieldV(theme, "Beat", beat()), FieldV(theme, "Time", time())))
+            row!(fh("BPM", &self.fmt_bpm), fh("Beat", &self.fmt_beat), fh("Time", &self.fmt_time)),
+            row!(fv("BPM", &self.fmt_bpm), fv("Beat", &self.fmt_beat), fv("Time", &self.fmt_time))
+        )
     }
     fn view_engine_stats (&self) -> impl Content<TuiOut> + use<'_> {
         let compact = self.size.w() > 80;
