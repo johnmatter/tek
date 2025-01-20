@@ -20,6 +20,24 @@ impl Content<TuiOut> for String {
     }
 }
 
+impl<T: Content<TuiOut>> Content<TuiOut> for std::sync::Arc<T> {
+    fn layout (&self, to: [u16;4]) -> [u16;4] {
+        Content::<TuiOut>::layout(&**self, to)
+    }
+    fn render (&self, to: &mut TuiOut) {
+        Content::<TuiOut>::render(&**self, to)
+    }
+}
+
+impl Content<TuiOut> for std::sync::RwLock<String> {
+    fn layout (&self, to: [u16;4]) -> [u16;4] {
+        Content::<TuiOut>::layout(&self.read().unwrap(), to)
+    }
+    fn render (&self, to: &mut TuiOut) {
+        Content::<TuiOut>::render(&self.read().unwrap(), to)
+    }
+}
+
 impl Content<TuiOut> for std::sync::RwLockReadGuard<'_, String> {
     fn layout (&self, to: [u16;4]) -> [u16;4] {
         Content::<TuiOut>::layout(&**self, to)
