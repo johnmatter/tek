@@ -15,7 +15,7 @@
 (@minus time/zoom :time-zoom-next)
 (@z     time/lock)
 
-(@enter       add :false)
-(@shift-enter add :true)
-(@del         del :false)
-(@shift-del   del :true)
+(@enter       note/put)
+(@shift-enter note/append)
+(@del         note/del)
+(@shift-del   note/del)

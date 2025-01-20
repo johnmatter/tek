@@ -1,5 +1,3 @@
-(bsp/s (fixed/y 2 :toolbar)
+(bsp/s (max/y 1 :toolbar)
   (fill/x (align/c (bsp/w (fixed/x :pool-w :pool)
-    (bsp/n (fixed/y 3 :outputs)
-      (bsp/n (fixed/y 3 :inputs)
-        (bsp/n (fixed/y 3 :tracks) :scenes)))))))
+    (bsp/n :outputs (bsp/n :inputs (bsp/n :tracks :scenes)))))))
