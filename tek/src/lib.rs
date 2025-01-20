@@ -151,9 +151,9 @@ impl TekCli {
     pub keys_scene: SourceIter<'static>,
     pub keys_mix:   SourceIter<'static>,
 
-    pub fmt_beat: String,
-    pub fmt_time: String,
-    pub fmt_bpm:  String,
+    pub fmt_beat: RwLock<String>,
+    pub fmt_time: RwLock<String>,
+    pub fmt_bpm:  RwLock<String>,
 }
 has_size!(<TuiOut>|self: Tek|&self.size);
 has_clock!(|self: Tek|self.clock);
@@ -229,9 +229,9 @@ impl Tek {
             keys_track: SourceIter(KEYS_TRACK),
             keys_scene: SourceIter(KEYS_SCENE),
             keys_mix:   SourceIter(KEYS_MIX),
-            fmt_beat:   String::with_capacity(16),
-            fmt_time:   String::with_capacity(16),
-            fmt_bpm:    String::with_capacity(16),
+            fmt_beat:   String::with_capacity(16).into(),
+            fmt_time:   String::with_capacity(16).into(),
+            fmt_bpm:    String::with_capacity(16).into(),
             ..Default::default()
         };
         tek.sync_lead(sync_lead);
@@ -381,24 +381,31 @@ impl Tek {
     }
     fn view_beat_stats (&self) -> impl Content<TuiOut> + use<'_> {
         let compact = self.size.w() > 80;
-        let clock   = self.clock();
-        let delta   = |start: &Moment|clock.global.usec.get() - start.usec.get();
+        let clock = self.clock();
+        let delta = |start: &Moment|clock.global.usec.get() - start.usec.get();
+        let mut fmt_beat = self.fmt_beat.write().unwrap();
+        let mut fmt_time = self.fmt_time.write().unwrap();
+        let mut fmt_bpm  = self.fmt_bpm.write().unwrap();
+        fmt_beat.clear();
+        fmt_time.clear();
+        fmt_bpm.clear();
         if let Some(now) = clock.started.read().unwrap().as_ref().map(delta) {
-            clock.timebase.format_beats_1_to(&mut self.fmt_beat, clock.timebase.usecs_to_pulse(now));
-            write!(&mut self.fmt_time, "{:.3}s", now/1000000.);
-            write!(&mut self.fmt_bpm,  "{:.3}", clock.timebase.bpm.get());
+            clock.timebase.format_beats_1_to(&mut*fmt_beat, clock.timebase.usecs_to_pulse(now));
+            write!(&mut fmt_time, "{:.3}s", now/1000000.);
+            write!(&mut fmt_bpm,  "{:.3}", clock.timebase.bpm.get());
         } else {
-            write!(&mut self.fmt_beat, "-.-.--");
-            write!(&mut self.fmt_time, "-.---s");
-            write!(&mut self.fmt_bpm,  "---.---");
+            write!(&mut fmt_beat, "-.-.--");
+            write!(&mut fmt_time, "-.---s");
+            write!(&mut fmt_bpm,  "---.---");
         }
         let theme = ItemPalette::G[128];
-        let fh = |name, value|Field(theme, name, value);
-        let fv = |name, value|FieldV(theme, name, value);
-        Either::new(compact,
-            row!(fh("BPM", &self.fmt_bpm), fh("Beat", &self.fmt_beat), fh("Time", &self.fmt_time)),
-            row!(fv("BPM", &self.fmt_bpm), fv("Beat", &self.fmt_beat), fv("Time", &self.fmt_time))
-        )
+        Thunk::new(move||Either::new(compact,
+            row!(FieldH(theme, "BPM",  self.fmt_bpm.read().unwrap()),
+                 FieldH(theme, "Beat", self.fmt_beat.read().unwrap()),
+                 FieldH(theme, "Time", self.fmt_time.read().unwrap())),
+            row!(FieldV(theme, "BPM",  self.fmt_bpm.read().unwrap()),
+                 FieldV(theme, "Beat", self.fmt_beat.read().unwrap()),
+                 FieldV(theme, "Time", self.fmt_time.read().unwrap()))))
     }
     fn view_engine_stats (&self) -> impl Content<TuiOut> + use<'_> {
         let compact = self.size.w() > 80;
@@ -410,12 +417,12 @@ impl Tek {
         let latency = move||format!("{:.1}ms", chunk as f64 / rate * 1000.);
         let theme   = ItemPalette::G[128];
         Either::new(compact,
-            row!(Field(theme, "SR", sr()), Field(theme, "Buf", buf()), Field(theme, "Lat", latency())),
+            row!(FieldH(theme, "SR", sr()), FieldH(theme, "Buf", buf()), FieldH(theme, "Lat", latency())),
             row!(FieldV(theme, "SR", sr()), FieldV(theme, "Buf", buf()), FieldV(theme, "Lat", latency())))
     }
     fn view_meter <'a> (&'a self, label: &'a str, value: f32) -> impl Content<TuiOut> + 'a {
         col!(
-            Field(ItemPalette::G[128], label, format!("{:>+9.3}", value)),
+            FieldH(ItemPalette::G[128], label, format!("{:>+9.3}", value)),
             Fixed::xy(if value >= 0.0  { 13 }
                 else if value >= -1.0 { 12 }
                 else if value >= -2.0 { 11 }
