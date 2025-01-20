@@ -1,5 +1,5 @@
 use crate::*;
-pub fn map_south<O: Output>(
+#[inline] pub fn map_south<O: Output>(
     item_offset: O::Unit,
     item_height: O::Unit,
     item: impl Content<O>
@@ -7,7 +7,7 @@ pub fn map_south<O: Output>(
     Push::y(item_offset, Fixed::y(item_height, Fill::x(item)))
 }
 
-pub fn map_south_west<O: Output>(
+#[inline] pub fn map_south_west<O: Output>(
     item_offset: O::Unit,
     item_height: O::Unit,
     item: impl Content<O>
@@ -15,7 +15,7 @@ pub fn map_south_west<O: Output>(
     Push::y(item_offset, Align::nw(Fixed::y(item_height, Fill::x(item))))
 }
 
-pub fn map_east<O: Output>(
+#[inline] pub fn map_east<O: Output>(
     item_offset: O::Unit,
     item_width:  O::Unit,
     item: impl Content<O>

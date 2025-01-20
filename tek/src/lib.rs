@@ -380,13 +380,10 @@ impl Tek {
         let time  = ||now.map(|now|format!("{:.3}s", now/1000000.))
             .unwrap_or("-.---s".into());
         let bpm   = ||format!("{:.3}", clock.timebase.bpm.get());
+        let theme = ItemPalette::G[128];
         Either::new(compact,
-            row!(Field(Tui::g(128).into(), "BPM",  bpm()),
-                 Field(Tui::g(128).into(), "Beat", beat()),
-                 Field(Tui::g(128).into(), "Time", time())),
-            row!(FieldV(Tui::g(128).into(), "BPM",  bpm()),
-                 FieldV(Tui::g(128).into(), "Beat", beat()),
-                 FieldV(Tui::g(128).into(), "Time", time())))
+            row!(Field(theme, "BPM",  bpm()), Field(theme, "Beat", beat()), Field(theme, "Time", time())),
+            row!(FieldV(theme, "BPM",  bpm()), FieldV(theme, "Beat", beat()), FieldV(theme, "Time", time())))
     }
     fn view_engine_stats (&self) -> impl Content<TuiOut> + use<'_> {
         let compact = self.size.w() > 80;
@@ -396,17 +393,14 @@ impl Tek {
         let sr      = move||format!("{}", if compact {format!("{:.1}kHz", rate / 1000.)} else {format!("{:.0}Hz", rate)});
         let buf     = move||format!("{chunk}");
         let latency = move||format!("{:.1}ms", chunk as f64 / rate * 1000.);
+        let theme   = ItemPalette::G[128];
         Either::new(compact,
-            row!(Field(Tui::g(128).into(), "SR",  sr()),
-                 Field(Tui::g(128).into(), "Buf", buf()),
-                 Field(Tui::g(128).into(), "Lat", latency())),
-            row!(FieldV(Tui::g(128).into(), "SR",  sr()),
-                 FieldV(Tui::g(128).into(), "Buf", buf()),
-                 FieldV(Tui::g(128).into(), "Lat", latency())))
+            row!(Field(theme, "SR", sr()), Field(theme, "Buf", buf()), Field(theme, "Lat", latency())),
+            row!(FieldV(theme, "SR", sr()), FieldV(theme, "Buf", buf()), FieldV(theme, "Lat", latency())))
     }
     fn view_meter <'a> (&'a self, label: &'a str, value: f32) -> impl Content<TuiOut> + 'a {
         col!(
-            Field(Tui::g(128).into(), label, format!("{:>+9.3}", value)),
+            Field(ItemPalette::G[128], label, format!("{:>+9.3}", value)),
             Fixed::xy(if value >= 0.0  { 13 }
                 else if value >= -1.0 { 12 }
                 else if value >= -2.0 { 11 }
@@ -507,7 +501,7 @@ impl Tek {
                         let c = c.read().unwrap();
                         (c.name.to_string(), c.color.lightest.rgb, c.color)
                     } else {
-                        ("⏹ ".to_string(), Tui::g(64), Tui::g(32).into())
+                        ("⏹ ".to_string(), Tui::g(64), ItemPalette::G[32])
                     };
                     let same_track = selected_track == Some(t+1);
                     let selected = same_track && Some(s+1) == selected_scene;

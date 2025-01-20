@@ -25,9 +25,9 @@ macro_rules! transform_xy {
     ($x:literal $y:literal $xy:literal |$self:ident : $Enum:ident, $to:ident|$area:expr) => {
         pub enum $Enum<T> { X(T), Y(T), XY(T) }
         impl<T> $Enum<T> {
-            pub fn x (item: T) -> Self { Self::X(item) }
-            pub fn y (item: T) -> Self { Self::Y(item) }
-            pub fn xy (item: T) -> Self { Self::XY(item) }
+            #[inline] pub fn x (item: T) -> Self { Self::X(item) }
+            #[inline] pub fn y (item: T) -> Self { Self::Y(item) }
+            #[inline] pub fn xy (item: T) -> Self { Self::XY(item) }
         }
         impl<'a, E: Output + 'a, T: ViewContext<'a, E>> TryFromAtom<'a, T>
         for $Enum<RenderBox<'a, E>> {
@@ -71,9 +71,9 @@ macro_rules! transform_xy_unit {
     ($x:literal $y:literal $xy:literal |$self:ident : $Enum:ident, $to:ident|$layout:expr) => {
         pub enum $Enum<U, T> { X(U, T), Y(U, T), XY(U, U, T), }
         impl<U, T> $Enum<U, T> {
-            pub fn x (x: U, item: T) -> Self { Self::X(x, item) }
-            pub fn y (y: U, item: T) -> Self { Self::Y(y, item) }
-            pub fn xy (x: U, y: U, item: T) -> Self { Self::XY(x, y, item) }
+            #[inline] pub fn x (x: U, item: T) -> Self { Self::X(x, item) }
+            #[inline] pub fn y (y: U, item: T) -> Self { Self::Y(y, item) }
+            #[inline] pub fn xy (x: U, y: U, item: T) -> Self { Self::XY(x, y, item) }
         }
         impl<'a, E: Output + 'a, T: ViewContext<'a, E>> TryFromAtom<'a, T>
         for $Enum<E::Unit, RenderBox<'a, E>> {
@@ -118,12 +118,12 @@ macro_rules! transform_xy_unit {
             }
         }
         impl<U: Copy + Coordinate, T> $Enum<U, T> {
-            pub fn dx (&self) -> U {
+            #[inline] pub fn dx (&self) -> U {
                 match self {
                     Self::X(x, _) => *x, Self::Y(_, _) => 0.into(), Self::XY(x, _, _) => *x,
                 }
             }
-            pub fn dy (&self) -> U {
+            #[inline] pub fn dy (&self) -> U {
                 match self {
                     Self::X(_, _) => 0.into(), Self::Y(y, _) => *y, Self::XY(_, y, _) => *y,
                 }

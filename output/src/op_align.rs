@@ -50,17 +50,17 @@ try_from_expr!(<'a, E>: Align<RenderBox<'a, E>>: |state, iter|
         }
     });
 impl<A> Align<A> {
-    pub fn c  (a: A) -> Self { Self(Alignment::Center, a) }
-    pub fn x  (a: A) -> Self { Self(Alignment::X,      a) }
-    pub fn y  (a: A) -> Self { Self(Alignment::Y,      a) }
-    pub fn n  (a: A) -> Self { Self(Alignment::N,      a) }
-    pub fn s  (a: A) -> Self { Self(Alignment::S,      a) }
-    pub fn e  (a: A) -> Self { Self(Alignment::E,      a) }
-    pub fn w  (a: A) -> Self { Self(Alignment::W,      a) }
-    pub fn nw (a: A) -> Self { Self(Alignment::NW,     a) }
-    pub fn sw (a: A) -> Self { Self(Alignment::SW,     a) }
-    pub fn ne (a: A) -> Self { Self(Alignment::NE,     a) }
-    pub fn se (a: A) -> Self { Self(Alignment::SE,     a) }
+    #[inline] pub fn c  (a: A) -> Self { Self(Alignment::Center, a) }
+    #[inline] pub fn x  (a: A) -> Self { Self(Alignment::X,      a) }
+    #[inline] pub fn y  (a: A) -> Self { Self(Alignment::Y,      a) }
+    #[inline] pub fn n  (a: A) -> Self { Self(Alignment::N,      a) }
+    #[inline] pub fn s  (a: A) -> Self { Self(Alignment::S,      a) }
+    #[inline] pub fn e  (a: A) -> Self { Self(Alignment::E,      a) }
+    #[inline] pub fn w  (a: A) -> Self { Self(Alignment::W,      a) }
+    #[inline] pub fn nw (a: A) -> Self { Self(Alignment::NW,     a) }
+    #[inline] pub fn sw (a: A) -> Self { Self(Alignment::SW,     a) }
+    #[inline] pub fn ne (a: A) -> Self { Self(Alignment::NE,     a) }
+    #[inline] pub fn se (a: A) -> Self { Self(Alignment::SE,     a) }
 }
 impl<E: Output, A: Content<E>> Content<E> for Align<A> {
     fn content (&self) -> impl Render<E> {

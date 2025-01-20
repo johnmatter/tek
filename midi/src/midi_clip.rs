@@ -92,7 +92,7 @@ impl MidiClip {
                 controller: 123.into(),
                 value: 0.into()
             }]]),
-            Some(ItemColor::from(Color::Rgb(32, 32, 32)).into())
+            Some(ItemColor::from_rgb(Color::Rgb(32, 32, 32)).into())
         )
     }
 }
