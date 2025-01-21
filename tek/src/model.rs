@@ -8,8 +8,6 @@ use crate::*;
     pub color:      ItemPalette,
     pub pool:       Option<MidiPool>,
     pub editor:     Option<MidiEditor>,
-    pub player:     Option<MidiPlayer>,
-    pub sampler:    Option<Sampler>,
     pub midi_buf:   Vec<Vec<Vec<u8>>>,
     pub midi_ins:   Vec<JackMidiIn>,
     pub midi_outs:  Vec<JackMidiOut>,
@@ -39,9 +37,9 @@ use crate::*;
 has_size!(<TuiOut>|self: Tek|&self.size);
 has_clock!(|self: Tek|self.clock);
 has_clips!(|self: Tek|self.pool.as_ref().expect("no clip pool").clips);
-has_sampler!(|self: Tek|{
-    sampler = self.sampler;
-    index   = self.editor.as_ref().map(|e|e.note_pos()).unwrap_or(0); });
+//has_sampler!(|self: Tek|{
+    //sampler = self.sampler;
+    //index   = self.editor.as_ref().map(|e|e.note_pos()).unwrap_or(0); });
 has_editor!(|self: Tek|{
     editor = self.editor;
     editor_w = {
@@ -108,24 +106,33 @@ impl Tek {
     }
     pub fn track_add (
         &mut self, name: Option<&str>, color: Option<ItemPalette>,
-        midi_from: &[PortConnect], midi_to: &[PortConnect],
+        midi_froms: &[PortConnect],
+        midi_tos:   &[PortConnect],
     ) -> Usually<(usize, &mut Track)> {
         let name = name.map_or_else(||self.track_next_name(), |x|x.to_string().into());
         let mut track = Track {
             width:  (name.len() + 2).max(9),
             color:  color.unwrap_or_else(ItemPalette::random),
-            player: MidiPlayer::from(self.clock()),
+            player: MidiPlayer::new(
+                &format!("{name}"),
+                self.jack(),
+                Some(self.clock()),
+                None,
+                midi_froms,
+                midi_tos
+            )?,
             name,
             ..Default::default()
         };
 
-        let midi_in = JackMidiIn::new(&self.jack, &format!("{}I", &track.name), midi_from)?;
-        midi_in.connect_to_matching()?;
-        track.player.midi_ins.push(midi_in);
+        //let midi_in = JackMidiIn::new(&self.jack, &format!("{}I", &track.name), midi_from)?;
+        //midi_in.connect_to_matching()?;
+        //track.player.midi_ins.push(midi_in);
 
-        let midi_out = JackMidiOut::new(&self.jack, &format!("{}O", &track.name), midi_to)?;
-        midi_out.connect_to_matching()?;
-        track.player.midi_outs.push(midi_out);
+        //let midi_out = JackMidiOut::new(&self.jack, &format!("{}O", &track.name), midi_to)?;
+        //midi_out.connect_to_matching()?;
+        //track.player.midi_outs.push(midi_out);
+
         self.tracks_mut().push(track);
         let len = self.tracks().len();
         let index = len - 1;
@@ -293,7 +300,9 @@ pub trait HasTracks: HasSelection + HasClock + HasJack + HasEditor + Send + Sync
         self.selected().track().and_then(|s|self.tracks_mut().get_mut(s))
     }
 }
-pub trait Device: Send + Sync + std::fmt::Debug {}
+pub trait Device: Send + Sync + std::fmt::Debug {
+    fn boxed <'a> (self) -> Box<dyn Device + 'a> where Self: Sized + 'a { Box::new(self) }
+}
 impl Device for Sampler {}
 impl Device for Plugin {}
 #[derive(Debug, Default)] pub struct Scene {

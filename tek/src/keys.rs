@@ -69,8 +69,8 @@ atom_command!(TekCommand: |app: Tek| {
         MidiEditCommand::try_from_expr(app.editor.as_ref().expect("no editor"), a).expect("invalid command")))
     ("pool"    [,..a] Self::Pool(
         PoolCommand::try_from_expr(app.pool.as_ref().expect("no pool"), a).expect("invalid command")))
-    ("sampler" [,..a] Self::Sampler(
-        SamplerCommand::try_from_expr(app.sampler.as_ref().expect("no sampler"), a).expect("invalid command")))
+    //("sampler" [,..a] Self::Sampler(
+        //SamplerCommand::try_from_expr(app.sampler().as_ref().expect("no sampler"), a).expect("invalid command")))
     ("scene"   [,..a] Self::Scene(
         SceneCommand::try_from_expr(app, a).expect("invalid command")))
     ("track"   [,..a] Self::Track(
@@ -133,10 +133,10 @@ command!(|self: TekCommand, app: Tek|match self {
     Self::Clip(cmd)  => cmd.delegate(app, Self::Clip)?,
     Self::Editor(cmd) => app.editor.as_mut()
         .map(|editor|cmd.delegate(editor, Self::Editor)).transpose()?.flatten(),
-    Self::Sampler(cmd) => app.sampler.as_mut()
-        .map(|sampler|cmd.delegate(sampler, Self::Sampler)).transpose()?.flatten(),
-    Self::Enqueue(clip) => app.player.as_mut()
-        .map(|player|{player.enqueue_next(clip.as_ref());None}).flatten(),
+    //Self::Sampler(cmd) => app.sampler.as_mut()
+        //.map(|sampler|cmd.delegate(sampler, Self::Sampler)).transpose()?.flatten(),
+    //Self::Enqueue(clip) => app.player.as_mut()
+        //.map(|player|{player.enqueue_next(clip.as_ref());None}).flatten(),
     Self::Color(palette) => {
         use Selection::*;
         Some(Self::Color(match app.selected {
@@ -190,6 +190,7 @@ command!(|self: TekCommand, app: Tek|match self {
     } else {
         None
     },
+    _ => todo!()
 });
 #[derive(Clone, Debug)] pub enum TrackCommand {
     Add,

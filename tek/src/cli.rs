@@ -103,9 +103,9 @@ impl Tek {
             view:       SourceIter(include_str!("./view_transport.edn")),
             jack:       jack.clone(),
             color:      ItemPalette::random(),
-            clock:      Clock::new(jack, bpm),
-            midi_ins:   vec![JackMidiIn::new(jack, "GlobalI", midi_froms)?],
-            midi_outs:  vec![JackMidiOut::new(jack, "GlobalO", midi_tos)?],
+            clock:      Clock::new(jack, bpm)?,
+            midi_ins:   vec![],
+            midi_outs:  vec![],
             keys:       SourceIter(KEYS_APP),
             keys_clip:  SourceIter(KEYS_CLIP),
             keys_track: SourceIter(KEYS_TRACK),
@@ -129,14 +129,16 @@ impl Tek {
     ) -> Usually<Self> {
         let clip = MidiClip::new("Clip", true, 384usize, None, Some(ItemColor::random().into()));
         let clip = Arc::new(RwLock::new(clip));
+        let this = Self::new_clock(jack, bpm, sync_lead, sync_follow, midi_froms, midi_tos)?;
         Ok(Self {
             view: SourceIter(include_str!("./view_sequencer.edn")),
             pool: Some((&clip).into()),
             editor: Some((&clip).into()),
             editing: false.into(),
             midi_buf: vec![vec![];65536],
-            player: Some(MidiPlayer::new(&jack, "sequencer", Some(&clip), &midi_froms, &midi_tos)?),
-            ..Self::new_clock(jack, bpm, sync_lead, sync_follow, midi_froms, midi_tos)?
+            tracks: vec![Track::default()],
+            //player: Some(MidiPlayer::new("sequencer", &jack, Some(&this.clock), Some(&clip), &midi_froms, &midi_tos)?),
+            ..this
         })
     }
     pub fn new_groovebox (
@@ -147,12 +149,15 @@ impl Tek {
     ) -> Usually<Self> {
         let app = Self {
             view: SourceIter(include_str!("./view_groovebox.edn")),
-            sampler: Some(Sampler::new(jack, &"sampler", midi_froms, audio_froms, audio_tos)?),
+            tracks: vec![Track {
+                devices: vec![Sampler::new(jack, &"sampler", midi_froms, audio_froms, audio_tos)?.boxed()],
+                ..Track::default()
+            }],
             ..Self::new_sequencer(jack, bpm, sync_lead, sync_follow, midi_froms, midi_tos)?
         };
-        if let Some(sampler) = app.sampler.as_ref().unwrap().midi_in.as_ref() {
-            app.player.as_ref().unwrap().midi_outs[0].connect_to(sampler.port())?;
-        }
+        //if let Some(sampler) = app.sampler.as_ref().unwrap().midi_in.as_ref() {
+            //app.player.as_ref().unwrap().midi_outs[0].connect_to(sampler.port())?;
+        //}
         Ok(app)
     }
     pub fn new_arranger (
@@ -164,10 +169,11 @@ impl Tek {
     ) -> Usually<Self> {
         let mut arranger = Self {
             view: SourceIter(include_str!("./view_arranger.edn")),
-            ..Self::new_groovebox(
-                jack, bpm, sync_lead, sync_follow,
-                midi_froms, midi_tos, audio_froms, audio_tos,
-            )?
+            pool: Some(Default::default()),
+            editor: Some(Default::default()),
+            editing: false.into(),
+            midi_buf: vec![vec![];65536],
+            ..Self::new_clock(jack, bpm, sync_lead, sync_follow, midi_froms, midi_tos)?
         };
         arranger.scenes_add(scenes);
         arranger.tracks_add(tracks, track_width, midi_froms, midi_tos);
