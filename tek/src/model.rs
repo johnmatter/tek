@@ -34,7 +34,7 @@ use crate::*;
     pub keys_scene: SourceIter<'static>,
     pub keys_mix:   SourceIter<'static>,
 
-    pub fmtd: ViewCache,
+    pub(crate) fmtd: Arc<RwLock<ViewCache>>,
 }
 has_size!(<TuiOut>|self: Tek|&self.size);
 has_clock!(|self: Tek|self.clock);
