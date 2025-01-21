@@ -48,7 +48,7 @@ pub struct TekCli {
         /// Number of tracks
         #[arg(short = 'x', long, default_value_t = 1)] tracks: usize,
         /// Width of tracks
-        #[arg(short = 'w', long, default_value_t = 9)] track_width: usize,
+        #[arg(short = 'w', long, default_value_t = 12)] track_width: usize,
     },
     /// TODO: A MIDI-controlled audio mixer
     Mixer,
@@ -111,6 +111,8 @@ impl Tek {
             keys_track: SourceIter(KEYS_TRACK),
             keys_scene: SourceIter(KEYS_SCENE),
             keys_mix:   SourceIter(KEYS_MIX),
+            tracks:     vec![],
+            scenes:     vec![],
             ..Default::default()
         };
         jack.sync_lead(sync_lead, |mut state|{
@@ -173,10 +175,12 @@ impl Tek {
             editor: Some(Default::default()),
             editing: false.into(),
             midi_buf: vec![vec![];65536],
+            tracks: vec![],
+            scenes: vec![],
             ..Self::new_clock(jack, bpm, sync_lead, sync_follow, midi_froms, midi_tos)?
         };
         arranger.scenes_add(scenes);
-        arranger.tracks_add(tracks, track_width, midi_froms, midi_tos);
+        arranger.tracks_add(tracks, Some(track_width), midi_froms, midi_tos);
         arranger.selected = Selection::Clip(1, 1);
         Ok(arranger)
     }

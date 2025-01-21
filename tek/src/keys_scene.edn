@@ -5,7 +5,7 @@
 (@right  select :track-next :scene)
 (@d      select :track-next :scene)
 
-(@q      scene launch)
+(@q      scene launch :scene)
 (@c      scene color :scene)
 (@comma  scene prev)
 (@period scene next)

@@ -62,7 +62,7 @@ atom_command!(TekCommand: |app: Tek| {
         (t, s) => Self::Select(Selection::Clip(t, s)),
     })
     ("clip"    [,..a] Self::Clip(
-        ClipCommand::try_from_expr(app, a).expect("invalid command")))
+        ClipCommand::try_from_expr(app, a).expect("invalid command: {a:?}")))
     ("clock"   [,..a] Self::Clock(
         ClockCommand::try_from_expr(app.clock(), a).expect("invalid command")))
     ("editor"  [,..a] Self::Editor(
@@ -190,7 +190,7 @@ command!(|self: TekCommand, app: Tek|match self {
     } else {
         None
     },
-    _ => todo!()
+    _ => todo!("{self:?}")
 });
 #[derive(Clone, Debug)] pub enum TrackCommand {
     Add,

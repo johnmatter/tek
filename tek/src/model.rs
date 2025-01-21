@@ -91,7 +91,7 @@ impl Tek {
         format!("Sc{:3>}", self.scenes().len() + 1).into()
     }
     pub fn tracks_add (
-        &mut self, count: usize, width: usize,
+        &mut self, count: usize, width: Option<usize>,
         midi_from: &[PortConnect], midi_to: &[PortConnect],
     ) -> Usually<()> {
         let jack = self.jack().clone();
@@ -100,7 +100,9 @@ impl Tek {
         for i in 0..count {
             let color = track_color_1.mix(track_color_2, i as f32 / count as f32).into();
             let mut track = self.track_add(None, Some(color), midi_from, midi_to)?.1;
-            track.width   = width;
+            if let Some(width) = width {
+                track.width = width;
+            }
         }
         Ok(())
     }
@@ -111,7 +113,7 @@ impl Tek {
     ) -> Usually<(usize, &mut Track)> {
         let name = name.map_or_else(||self.track_next_name(), |x|x.to_string().into());
         let mut track = Track {
-            width:  (name.len() + 2).max(9),
+            width:  (name.len() + 2).max(12),
             color:  color.unwrap_or_else(ItemPalette::random),
             player: MidiPlayer::new(
                 &format!("{name}"),

@@ -5,7 +5,11 @@
 #![feature(if_let_guard)]
 #![feature(impl_trait_in_assoc_type)]
 #![feature(type_alias_impl_trait)]
-pub(crate) use std::sync::{Arc, RwLock, atomic::{AtomicBool, Ordering::Relaxed}};
+mod cli;   pub use self::cli::*;
+mod model; pub use self::model::*;
+mod view;  pub use self::view::*;
+mod keys;  pub use self::keys::*;
+mod audio; pub use self::audio::*;
 /// Standard result type.
 pub type Usually<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 /// Standard optional result type.
@@ -22,8 +26,5 @@ pub use ::tek_tui::{
         Event, KeyEvent, KeyEventKind, KeyEventState, KeyModifiers, KeyCode::{self, *},
     },
 };
-mod cli;   pub use self::cli::*;
-mod model; pub use self::model::*;
-mod view;  pub use self::view::*;
-mod keys;  pub use self::keys::*;
-mod audio; pub use self::audio::*;
+
+pub(crate) use std::sync::{Arc, RwLock, atomic::{AtomicBool, Ordering::Relaxed}};

@@ -53,8 +53,8 @@ impl Default for ViewCache {
 view!(TuiOut: |self: Tek| self.size.of(View(self, self.view)); {
     ":editor"    => (&self.editor).boxed(),
     ":pool"      => self.view_pool().boxed(),
-    //":sample"    => self.view_sample(self.is_editing()).boxed(),
-    //":sampler"   => self.view_sampler(self.is_editing(), &self.editor).boxed(),
+    ":sample"    => ().boxed(),//self.view_sample(self.is_editing()).boxed(),
+    ":sampler"   => ().boxed(),//self.view_sampler(self.is_editing(), &self.editor).boxed(),
     ":status"    => self.view_editor().boxed(),
     ":toolbar"   => self.view_clock().boxed(),
     ":tracks"    => self.view_tracks().boxed(),
