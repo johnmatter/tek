@@ -30,8 +30,8 @@ debug    := "reset && cargo run --"
 release  := "reset && cargo run --release --"
 name     := "-n tek"
 bpm      := "-b 174"
-midi-in  := "-i '.*nanoKey.*capture.*'"
-midi-out := "-o '.*Komplete.*playback.*MIDI*'"
+midi-in  := "-i 'Midi-Bridge:.*nanoKEY.*:.*capture.*'"
+midi-out := "-o 'Midi-Bridge:.*playback.*'"
 
 # TODO: arranger track mappings
 #-i "1=Midi-Bridge:nanoKEY Studio 2:(capture_0) nanoKEY Studio nanoKEY Studio _"

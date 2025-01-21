@@ -118,12 +118,14 @@ impl Tek {
             name,
             ..Default::default()
         };
-        track.player.midi_ins.push(JackMidiIn::new(
-            &self.jack, &format!("{}I", &track.name), midi_from
-        )?);
-        track.player.midi_outs.push(JackMidiOut::new(
-            &self.jack, &format!("{}O", &track.name), midi_to
-        )?);
+
+        let midi_in = JackMidiIn::new(&self.jack, &format!("{}I", &track.name), midi_from)?;
+        midi_in.connect_to_matching()?;
+        track.player.midi_ins.push(midi_in);
+
+        let midi_out = JackMidiOut::new(&self.jack, &format!("{}O", &track.name), midi_to)?;
+        midi_out.connect_to_matching()?;
+        track.player.midi_outs.push(midi_out);
         self.tracks_mut().push(track);
         let len = self.tracks().len();
         let index = len - 1;

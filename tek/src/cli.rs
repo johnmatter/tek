@@ -64,8 +64,8 @@ impl TekCli {
         let jack        = Jack::new(name)?;
         let engine      = Tui::new()?;
         let empty       = &[] as &[&str];
-        let midi_froms  = PortConnect::collect(&self.midi_from,  &self.midi_from_re, empty);
-        let midi_tos    = PortConnect::collect(&self.midi_to,    &self.midi_to_re,   empty);
+        let midi_froms  = PortConnect::collect(&self.midi_from,  empty, &self.midi_from_re);
+        let midi_tos    = PortConnect::collect(&self.midi_to,    empty, &self.midi_to_re);
         let left_froms  = PortConnect::collect(&self.left_from,  empty, empty);
         let left_tos    = PortConnect::collect(&self.left_to,    empty, empty);
         let right_froms = PortConnect::collect(&self.right_from, empty, empty);

@@ -97,13 +97,15 @@ pub trait JackPortAutoconnect: JackPort + for<'a>JackPortConnect<&'a Port<Unowne
         for connect in self.conn().iter() {
             let status = match &connect.name {
                 Exact(name) => self.connect_exact(name),
-                RegExp(re)  => self.connect_regexp(re),
+                RegExp(re)  => self.connect_regexp(re, connect.scope),
             }?;
             *connect.status.write().unwrap() = status;
         }
         Ok(())
     }
-    fn connect_exact (&self, name: &str) -> Usually<Vec<(Port<Unowned>, Arc<str>, PortConnectStatus)>> {
+    fn connect_exact (
+        &self, name: &str
+    ) -> Usually<Vec<(Port<Unowned>, Arc<str>, PortConnectStatus)>> {
         self.with_client(|c|{
             let mut status = vec![];
             for port in c.ports(None, None, PortFlags::empty()).iter() {
@@ -121,18 +123,20 @@ pub trait JackPortAutoconnect: JackPort + for<'a>JackPortConnect<&'a Port<Unowne
             Ok(status)
         })
     }
-    fn connect_regexp (&self, re: &str) -> Usually<Vec<(Port<Unowned>, Arc<str>, PortConnectStatus)>> {
+    fn connect_regexp (
+        &self, re: &str, scope: PortConnectScope
+    ) -> Usually<Vec<(Port<Unowned>, Arc<str>, PortConnectStatus)>> {
         self.with_client(|c|{
             let mut status = vec![];
-            for port in c.ports(Some(&re), None, PortFlags::empty()).iter() {
+            let ports = c.ports(Some(&re), None, PortFlags::empty());
+            for port in ports.iter() {
                 if let Some(port) = c.port_by_name(port.as_str()) {
                     let port_status = self.connect_to(&port)?;
                     let name = port.name()?.into();
                     status.push((port, name, port_status));
-                    // TODO
-                    //if port_status == Connected && connect.scope == One {
-                        //break
-                    //}
+                    if port_status == Connected && scope == One {
+                        break
+                    }
                 }
             }
             Ok(status)
@@ -185,12 +189,22 @@ impl PortConnect {
         Self { name, scope: All, status: Arc::new(RwLock::new(vec![])) }
     }
     pub fn info (&self) -> Arc<str> {
-        format!("{} {} {}", match self.scope {
-            One => " ",
-            All => "*",
-        }, match &self.name {
-            Exact(name)  => format!("= {name}"),
-            RegExp(name) => format!("~ {name}"),
-        }, self.status.read().unwrap().len()).into()
+        let status = {
+            let status = self.status.read().unwrap();
+            let mut ok = 0;
+            for (_, _, state) in status.iter() {
+                if *state == Connected {
+                    ok += 1
+                }
+            }
+            format!("{ok}/{}", status.len())
+        };
+        let scope  = match self.scope {
+            One => " ", All => "*",
+        };
+        let name   = match &self.name {
+            Exact(name) => format!("= {name}"), RegExp(name) => format!("~ {name}"),
+        };
+        format!("({}) {} {}", status, scope, name).into()
     }
 }

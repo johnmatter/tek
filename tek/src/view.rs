@@ -198,19 +198,23 @@ impl Tek {
         ))
     }
     fn view_inputs (&self) -> impl Content<TuiOut> + use<'_> {
+        let w = self.w();
         let fg = Tui::g(224);
         let bg = Tui::g(64);
-        let h = 1 + self.midi_ins.len() as u16;
+        let mut h = 1 + self.midi_ins.len();
+        for midi_in in self.midi_ins.iter() { h += midi_in.conn().len() }
+        let conn = move|conn: &PortConnect|{
+            Fill::x(Align::w(Tui::bold(false, Tui::fg_bg(fg, bg, conn.info()))))
+        };
         let header: ThunkBox<_> = io_header!(
             self,
             "   I ",
             " midi ins",
             self.midi_ins.len(),
-            self.midi_ins().get(0).map(
-                move|input: &JackMidiIn|Bsp::s(
-                    Fill::x(Tui::bold(true, Tui::fg_bg(fg, bg, Align::w(input.name().clone())))),
-                    input.conn().get(0).map(|connect|Fill::x(Align::w(Tui::bold(false,
-                        Tui::fg_bg(fg, bg, connect.info()))))))));
+            self.midi_ins().get(0).map(move|input: &JackMidiIn|Bsp::s(
+                Fill::x(Tui::bold(true, Tui::fg_bg(fg, bg, Align::w(input.name())))),
+                input.conn().get(0).map(conn)
+            )));
         let rec = false;
         let mon = false;
         let cells: ThunkBox<_> = per_track!(self.size.w();|self, track, _t|Bsp::s(Tui::bold(true, row!(
@@ -222,15 +226,20 @@ impl Tek {
             Tui::fg_bg(if rec { White } else { track.color.dark.rgb },  track.color.darker.rgb, "▐"),
             Tui::fg_bg(if mon { White } else { track.color.light.rgb }, track.color.darker.rgb, "CH**"),
         )));
-        self.view_row(self.w(), h, header, cells)
+        self.view_row(w, h as u16, header, cells)
     }
     fn view_outputs (&self) -> impl Content<TuiOut> + use<'_> {
         let fg = Tui::g(224);
         let bg = Tui::g(64);
-        let h = 1 + self.midi_outs.len() as u16;
-        let header: ThunkBox<_> = io_header!(self, "   O ", " midi outs", self.midi_outs.len(), self.midi_outs().get(0).map(
-            move|output: &JackMidiOut|Bsp::s(
-                Fill::x(Tui::bold(true, Tui::fg_bg(fg, bg, Align::w(output.name().clone())))),
+        let mut h = 1 + self.midi_outs.len();
+        for midi_out in self.midi_outs.iter() { h += midi_out.conn().len() }
+        let header: ThunkBox<_> = io_header!(
+            self,
+            "   O ",
+            " midi outs",
+            self.midi_outs.len(),
+            self.midi_outs().get(0).map(move|output: &JackMidiOut|Bsp::s(
+                Fill::x(Tui::bold(true, Tui::fg_bg(fg, bg, Align::w(output.name())))),
                 output.conn().get(0).map(|connect|Fill::x(Align::w(Tui::bold(false,
                     Tui::fg_bg(fg, bg, connect.info()))))))));
         let mute = false;
@@ -244,7 +253,7 @@ impl Tek {
             Tui::fg_bg(if mute { White } else { track.color.darker.rgb }, track.color.darker.rgb, "▐"),
             Tui::fg_bg(if solo { White } else { track.color.light.rgb  }, track.color.darker.rgb, "CH**"),
         )));
-        self.view_row(self.w(), h, header, cells)
+        self.view_row(self.w(), h as u16, header, cells)
     }
     fn view_tracks (&self) -> impl Content<TuiOut> + use<'_> {
         let h = 1;
