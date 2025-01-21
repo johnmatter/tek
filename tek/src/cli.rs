@@ -110,13 +110,6 @@ impl Tek {
             keys_track: SourceIter(KEYS_TRACK),
             keys_scene: SourceIter(KEYS_SCENE),
             keys_mix:   SourceIter(KEYS_MIX),
-            fmtd_beat:  Arc::new(RwLock::new(String::with_capacity(16))),
-            fmtd_time:  Arc::new(RwLock::new(String::with_capacity(16))),
-            fmtd_bpm:   Arc::new(RwLock::new(String::with_capacity(16))),
-            fmtd_sr:    Arc::new(RwLock::new(String::with_capacity(16))),
-            fmtd_buf:   Arc::new(RwLock::new(String::with_capacity(16))),
-            fmtd_lat:   Arc::new(RwLock::new(String::with_capacity(16))),
-            fmtd_stop:  "⏹".into(),
             ..Default::default()
         };
         tek.sync_lead(sync_lead);
