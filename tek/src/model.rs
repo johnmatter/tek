@@ -1,7 +1,7 @@
 use crate::*;
 #[derive(Default, Debug)] pub struct Tek {
     /// Must not be dropped for the duration of the process
-    pub jack:       JackClient,
+    pub jack:       Jack,
     /// Source of time
     pub clock:      Clock,
     /// Theme
@@ -94,7 +94,7 @@ impl Tek {
     }
     pub fn tracks_add (
         &mut self, count: usize, width: usize,
-        midi_from: &[PortConnection], midi_to: &[PortConnection],
+        midi_from: &[PortConnect], midi_to: &[PortConnect],
     ) -> Usually<()> {
         let jack = self.jack().clone();
         let track_color_1 = ItemColor::random();
@@ -108,7 +108,7 @@ impl Tek {
     }
     pub fn track_add (
         &mut self, name: Option<&str>, color: Option<ItemPalette>,
-        midi_from: &[PortConnection], midi_to: &[PortConnection],
+        midi_from: &[PortConnect], midi_to: &[PortConnect],
     ) -> Usually<(usize, &mut Track)> {
         let name = name.map_or_else(||self.track_next_name(), |x|x.to_string().into());
         let mut track = Track {

@@ -4,7 +4,7 @@ use crate::*;
 #[derive(Debug)]
 pub struct Plugin {
     /// JACK client handle (needs to not be dropped for standalone mode to work).
-    pub jack:       JackClient,
+    pub jack:       Jack,
     pub name:       Arc<str>,
     pub path:       Option<Arc<str>>,
     pub plugin:     Option<PluginKind>,
@@ -37,7 +37,7 @@ impl Debug for PluginKind {
 }
 impl Plugin {
     pub fn new_lv2 (
-        jack: &JackClient,
+        jack: &Jack,
         name: &str,
         path: &str,
     ) -> Usually<Self> {
@@ -128,7 +128,7 @@ audio!(|self: PluginAudio, client, scope|{
 impl Plugin {
     /// Create a plugin host device.
     pub fn new (
-        jack: &JackClient,
+        jack: &Jack,
         name: &str,
     ) -> Usually<Self> {
         Ok(Self {
@@ -257,7 +257,7 @@ fn draw_header (state: &Plugin, to: &mut TuiOut, x: u16, y: u16, w: u16) {
     //}
 //});
 
-//from_atom!("plugin/lv2" => |jack: &JackClient, args| -> Plugin {
+//from_atom!("plugin/lv2" => |jack: &Jack, args| -> Plugin {
     //let mut name = String::new();
     //let mut path = String::new();
     //atom!(atom in args {

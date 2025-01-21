@@ -27,7 +27,7 @@ pub trait MidiRecordApi: HasClock + HasPlayClip + HasMidiIns {
         let notes_in = self.notes_in().clone();
         let monitoring = self.monitoring();
         for input in self.midi_ins_mut().iter() {
-            for (sample, event, bytes) in parse_midi_input(input.port.iter(scope)) {
+            for (sample, event, bytes) in parse_midi_input(input.port().iter(scope)) {
                 if let LiveEvent::Midi { message, .. } = event {
                     if monitoring {
                         midi_buf[sample].push(bytes.to_vec());
@@ -67,7 +67,7 @@ pub trait MidiRecordApi: HasClock + HasPlayClip + HasMidiIns {
             let mut clip = clip.write().unwrap();
             let length     = clip.length;
             for input in self.midi_ins_mut().iter() {
-                for (sample, event, bytes) in parse_midi_input(input.port.iter(scope)) {
+                for (sample, event, bytes) in parse_midi_input(input.port().iter(scope)) {
                     if let LiveEvent::Midi { message, .. } = event {
                         clip.record_event({
                             let sample    = (sample0 + sample - start) as f64;

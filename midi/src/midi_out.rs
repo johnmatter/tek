@@ -143,7 +143,7 @@ pub trait MidiPlaybackApi: HasPlayClip + HasClock + HasMidiOuts {
     fn write (&mut self, scope: &ProcessScope, out: &[Vec<Vec<u8>>]) {
         let samples = scope.n_frames() as usize;
         for port in self.midi_outs_mut().iter_mut() {
-            Self::write_port(&mut port.port.writer(scope), samples, out)
+            Self::write_port(&mut port.port_mut().writer(scope), samples, out)
         }
     }
 

@@ -1,5 +1,5 @@
 use crate::*;
-has_jack!(|self: Tek|&self.jack);
+impl HasJack for Tek { fn jack (&self) -> &Jack { &self.jack } }
 audio!(|self: Tek, client, scope|{
     // Start profiling cycle
     let t0 = self.perf.get_t0();
@@ -7,7 +7,7 @@ audio!(|self: Tek, client, scope|{
     self.clock().update_from_scope(scope).unwrap();
     // Collect MIDI input (TODO preallocate)
     let midi_in = self.midi_ins.iter()
-        .map(|port|port.port.iter(scope)
+        .map(|port|port.port().iter(scope)
             .map(|RawMidi { time, bytes }|(time, LiveEvent::parse(bytes)))
             .collect::<Vec<_>>())
         .collect::<Vec<_>>();

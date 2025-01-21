@@ -61,18 +61,18 @@ impl TekCli {
     pub fn run (&self) -> Usually<()> {
         let name        = self.name.as_ref().map_or("tek", |x|x.as_str());
         //let color       = ItemPalette::random();
-        let jack        = JackClient::new(name)?;
+        let jack        = Jack::new(name)?;
         let engine      = Tui::new()?;
         let empty       = &[] as &[&str];
-        let midi_froms  = PortConnection::collect(&self.midi_from,  &self.midi_from_re, empty);
-        let midi_tos    = PortConnection::collect(&self.midi_to,    &self.midi_to_re,   empty);
-        let left_froms  = PortConnection::collect(&self.left_from,  empty, empty);
-        let left_tos    = PortConnection::collect(&self.left_to,    empty, empty);
-        let right_froms = PortConnection::collect(&self.right_from, empty, empty);
-        let right_tos   = PortConnection::collect(&self.right_to,   empty, empty);
+        let midi_froms  = PortConnect::collect(&self.midi_from,  &self.midi_from_re, empty);
+        let midi_tos    = PortConnect::collect(&self.midi_to,    &self.midi_to_re,   empty);
+        let left_froms  = PortConnect::collect(&self.left_from,  empty, empty);
+        let left_tos    = PortConnect::collect(&self.left_to,    empty, empty);
+        let right_froms = PortConnect::collect(&self.right_from, empty, empty);
+        let right_tos   = PortConnect::collect(&self.right_to,   empty, empty);
         let audio_froms = &[left_froms.as_slice(), right_froms.as_slice()];
         let audio_tos   = &[left_tos.as_slice(),   right_tos.as_slice()  ];
-        engine.run(&jack.activate_with(|jack|match self.mode {
+        let jack = jack.run(|jack|match self.mode {
             TekMode::Clock => Tek::new_clock(
                 jack, self.bpm, self.sync_lead, self.sync_follow,
                 &midi_froms, &midi_tos),
@@ -89,14 +89,15 @@ impl TekCli {
                 &audio_froms, &audio_tos,
                 scenes, tracks, track_width),
             _ => todo!()
-        })?)
+        })?;
+        engine.run(&jack)
     }
 }
 impl Tek {
     pub fn new_clock (
-        jack: &JackClient,
+        jack: &Jack,
         bpm: Option<f64>, sync_lead: bool, sync_follow: bool,
-        midi_froms: &[PortConnection], midi_tos: &[PortConnection],
+        midi_froms: &[PortConnect], midi_tos: &[PortConnect],
     ) -> Usually<Self> {
         let tek = Self {
             view:       SourceIter(include_str!("./view_transport.edn")),
@@ -122,9 +123,9 @@ impl Tek {
         Ok(tek)
     }
     pub fn new_sequencer (
-        jack: &JackClient,
+        jack: &Jack,
         bpm: Option<f64>, sync_lead: bool, sync_follow: bool,
-        midi_froms: &[PortConnection], midi_tos: &[PortConnection],
+        midi_froms: &[PortConnect], midi_tos: &[PortConnect],
     ) -> Usually<Self> {
         let clip = MidiClip::new("Clip", true, 384usize, None, Some(ItemColor::random().into()));
         let clip = Arc::new(RwLock::new(clip));
@@ -139,10 +140,10 @@ impl Tek {
         })
     }
     pub fn new_groovebox (
-        jack: &JackClient,
+        jack: &Jack,
         bpm: Option<f64>, sync_lead: bool, sync_follow: bool,
-        midi_froms: &[PortConnection], midi_tos: &[PortConnection],
-        audio_froms: &[&[PortConnection];2], audio_tos: &[&[PortConnection];2],
+        midi_froms: &[PortConnect], midi_tos: &[PortConnect],
+        audio_froms: &[&[PortConnect];2], audio_tos: &[&[PortConnect];2],
     ) -> Usually<Self> {
         let app = Self {
             view: SourceIter(include_str!("./view_groovebox.edn")),
@@ -150,15 +151,15 @@ impl Tek {
             ..Self::new_sequencer(jack, bpm, sync_lead, sync_follow, midi_froms, midi_tos)?
         };
         if let Some(sampler) = app.sampler.as_ref().unwrap().midi_in.as_ref() {
-            jack.connect_ports(&app.player.as_ref().unwrap().midi_outs[0].port, &sampler.port)?;
+            app.player.as_ref().unwrap().midi_outs[0].connect_to(sampler.port())?;
         }
         Ok(app)
     }
     pub fn new_arranger (
-        jack: &JackClient,
+        jack: &Jack,
         bpm: Option<f64>, sync_lead: bool, sync_follow: bool,
-        midi_froms: &[PortConnection], midi_tos: &[PortConnection],
-        audio_froms: &[&[PortConnection];2], audio_tos: &[&[PortConnection];2],
+        midi_froms: &[PortConnect], midi_tos: &[PortConnect],
+        audio_froms: &[&[PortConnect];2], audio_tos: &[&[PortConnect];2],
         scenes: usize, tracks: usize, track_width: usize,
     ) -> Usually<Self> {
         let mut arranger = Self {

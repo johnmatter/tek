@@ -62,11 +62,11 @@ impl Default for MidiPlayer {
 }
 impl MidiPlayer {
     pub fn new (
-        jack: &JackClient,
+        jack: &Jack,
         name: impl AsRef<str>,
         clip: Option<&Arc<RwLock<MidiClip>>>,
-        midi_from: &[PortConnection],
-        midi_to:   &[PortConnection],
+        midi_from: &[PortConnect],
+        midi_to:   &[PortConnect],
     ) -> Usually<Self> {
         let name  = name.as_ref();
         let clock = Clock::from(jack);

@@ -208,7 +208,7 @@ impl Tek {
             self.midi_ins.len(),
             self.midi_ins().get(0).map(
                 move|input: &JackMidiIn|Bsp::s(
-                    Fill::x(Tui::bold(true, Tui::fg_bg(fg, bg, Align::w(input.name.clone())))),
+                    Fill::x(Tui::bold(true, Tui::fg_bg(fg, bg, Align::w(input.name().clone())))),
                     input.conn().get(0).map(|connect|Fill::x(Align::w(Tui::bold(false,
                         Tui::fg_bg(fg, bg, connect.info()))))))));
         let rec = false;
@@ -230,7 +230,7 @@ impl Tek {
         let h = 1 + self.midi_outs.len() as u16;
         let header: ThunkBox<_> = io_header!(self, "   O ", " midi outs", self.midi_outs.len(), self.midi_outs().get(0).map(
             move|output: &JackMidiOut|Bsp::s(
-                Fill::x(Tui::bold(true, Tui::fg_bg(fg, bg, Align::w(output.name.clone())))),
+                Fill::x(Tui::bold(true, Tui::fg_bg(fg, bg, Align::w(output.name().clone())))),
                 output.conn().get(0).map(|connect|Fill::x(Align::w(Tui::bold(false,
                     Tui::fg_bg(fg, bg, connect.info()))))))));
         let mute = false;
