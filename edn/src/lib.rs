@@ -10,7 +10,7 @@ pub(crate) use self::ParseError::*;
 pub(crate) use konst::iter::{ConstIntoIter, IsIteratorKind};
 pub(crate) use konst::string::{split_at, str_range, char_indices};
 pub(crate) use std::error::Error;
-pub(crate) use std::fmt::{Debug, Display, Formatter, Result as FormatResult, Error as FormatError};
+pub(crate) use std::fmt::{Debug, Display, Formatter, Result as FormatResult};
 /// Static iteration helper.
 #[macro_export] macro_rules! iterate {
     ($expr:expr => $arg: pat => $body:expr) => {
