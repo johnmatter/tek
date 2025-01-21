@@ -30,6 +30,8 @@ impl<T: PartialEq, U> ViewMemo<T, U> {
     scns: ViewMemo<Option<(usize, usize)>, String>,
     trks: ViewMemo<Option<(usize, usize)>, String>,
     stop: Arc<str>,
+    edit: Arc<str>,
+    last_color: Arc<RwLock<ItemPalette>>
 }
 impl Default for ViewCache {
     fn default () -> Self {
@@ -43,6 +45,8 @@ impl Default for ViewCache {
             scns: ViewMemo::new(None, String::with_capacity(16)),
             trks: ViewMemo::new(None, String::with_capacity(16)),
             stop: "⏹".into(),
+            edit: "edit".into(),
+            last_color: Arc::new(RwLock::new(ItemPalette::G[0]))
         }
     }
 }
@@ -65,17 +69,16 @@ provide_num!(u16: |self: Tek| {
     ":sample-h"  => if self.is_editing() { 0 } else { 5 },
     ":samples-w" => if self.is_editing() { 4 } else { 11 },
     ":samples-y" => if self.is_editing() { 1 } else { 0 },
-    ":pool-w"    => if self.is_editing() { 5 } else {
-        let w = self.size.w();
-        if w > 60 { 20 } else if w > 40 { 15 } else { 10 } } });
+});
 macro_rules! per_track {
-    (|$self:ident,$track:ident,$index:ident|$content:expr) => {{
+    ($area:expr;|$self:ident,$track:ident,$index:ident|$content:expr) => {{
         let tracks = ||$self.tracks_sizes($self.is_editing(), $self.editor_w());
         Box::new(move||Align::x(Map::new(tracks, move|(_, $track, x1, x2), $index| {
             let width   = (x2 - x1) as u16;
             let content = Fixed::y(1, $content);
             let styled  = Tui::fg_bg($track.color.lightest.rgb, $track.color.base.rgb, content);
-            map_east(x1 as u16, width, Fixed::x(width, styled)) }))).into() }} }
+            Either(x2 >= $area, (),
+                map_east(x1 as u16, width, Fixed::x(width, styled))) }))).into() }} }
 macro_rules! io_header {
     ($self:ident, $key:expr, $label:expr, $count:expr, $content:expr) => {
         (move||{
@@ -204,13 +207,13 @@ impl Tek {
             " midi ins",
             self.midi_ins.len(),
             self.midi_ins().get(0).map(
-                move|input: &JackPort<MidiIn>|Bsp::s(
+                move|input: &JackMidiIn|Bsp::s(
                     Fill::x(Tui::bold(true, Tui::fg_bg(fg, bg, Align::w(input.name.clone())))),
-                    input.connect.get(0).map(|connect|Fill::x(Align::w(Tui::bold(false,
+                    input.conn().get(0).map(|connect|Fill::x(Align::w(Tui::bold(false,
                         Tui::fg_bg(fg, bg, connect.info()))))))));
         let rec = false;
         let mon = false;
-        let cells: ThunkBox<_> = per_track!(|self, track, _t|Bsp::s(Tui::bold(true, row!(
+        let cells: ThunkBox<_> = per_track!(self.size.w();|self, track, _t|Bsp::s(Tui::bold(true, row!(
             Tui::fg_bg(if rec { White } else { track.color.light.rgb }, track.color.dark.rgb, "Rcrd"),
             Tui::fg_bg(if rec { White } else { track.color.dark.rgb },  track.color.dark.rgb, "▐"),
             Tui::fg_bg(if mon { White } else { track.color.light.rgb }, track.color.dark.rgb, "Mntr"),
@@ -226,13 +229,13 @@ impl Tek {
         let bg = Tui::g(64);
         let h = 1 + self.midi_outs.len() as u16;
         let header: ThunkBox<_> = io_header!(self, "   O ", " midi outs", self.midi_outs.len(), self.midi_outs().get(0).map(
-            move|output: &JackPort<MidiOut>|Bsp::s(
+            move|output: &JackMidiOut|Bsp::s(
                 Fill::x(Tui::bold(true, Tui::fg_bg(fg, bg, Align::w(output.name.clone())))),
-                output.connect.get(0).map(|connect|Fill::x(Align::w(Tui::bold(false,
+                output.conn().get(0).map(|connect|Fill::x(Align::w(Tui::bold(false,
                     Tui::fg_bg(fg, bg, connect.info()))))))));
         let mute = false;
         let solo = false;
-        let cells: ThunkBox<_> = per_track!(|self, track, _t|Bsp::s(Tui::bold(true, row!(
+        let cells: ThunkBox<_> = per_track!(self.size.w();|self, track, _t|Bsp::s(Tui::bold(true, row!(
             Tui::fg_bg(if mute { White } else { track.color.light.rgb }, track.color.dark.rgb, "Mute"),
             Tui::fg_bg(if mute { White } else { track.color.dark.rgb  }, track.color.dark.rgb, "▐"),
             Tui::fg_bg(if solo { White } else { track.color.light.rgb }, track.color.dark.rgb, "Solo"),
@@ -247,7 +250,7 @@ impl Tek {
         let h = 1;
         let header: ThunkBox<_> =
             (move||Tui::bg(Tui::g(32), Fill::x(Align::w(self.view_track_add()))).boxed()).into();
-        let cells: ThunkBox<_> = per_track!(|self, track, t|{
+        let cells: ThunkBox<_> = per_track!(self.size.w();|self, track, t|{
             let active = self.selected().track() == Some(t+1);
             let name = &track.name;
             let fg = track.color.lightest.rgb;
@@ -277,110 +280,101 @@ impl Tek {
             self.fmtd.read().unwrap().scns.view.clone()))
     }
     fn view_scenes (&self) -> impl Content<TuiOut> + use<'_> {
-        let header: ThunkBox<_> = (move||{
+        let bstyle  = Style::default().fg(Tui::g(0));
+        let size_w  = self.size.w();
+        let size_h  = self.size.h();
+        let editing = self.is_editing();
+        let tracks  = move||self.tracks_sizes(editing, self.editor_w());
+        let scenes  = move||self.scenes_sizes(editing, 2, 15);
+        let selected_track = self.selected().track();
+        let selected_scene = self.selected().scene();
+        let border  = move|h, cell|Push::y(1, Fixed::y(h, Outer(false, bstyle).enclose(cell)));
+        let header  = move||{
             let last_color = Arc::new(RwLock::new(ItemPalette::G[0]));
-            let iter = ||self.scenes_sizes(self.is_editing(), 2, 15);
-            Map::new(iter, move|(_, scene, y1, y2), i| {
-                let cell = phat_sel_3(
+            let iter  = ||self.scenes_sizes(self.is_editing(), 2, 15);
+            let cell  = {
+                let last_color = last_color.clone();
+                move|i, color: &ItemPalette, name: Arc<str>|phat_sel_3(
                     self.selected().scene() == Some(i),
-                    Tui::bold(true, Bsp::e("🭬", &scene.name)),
-                    Tui::bold(true, Bsp::e("🭬", &scene.name)),
+                    Tui::bold(true, Bsp::e("🭬", name.clone())),
+                    Tui::bold(true, Bsp::e("🭬", name)),
                     if i == 0 { Some(Reset) }
                         else if self.selected().scene() == Some(i) { None }
                         else { Some(last_color.read().unwrap().base.rgb) },
-                    if self.selected().scene() == Some(i+1) { scene.color.light } else { scene.color.base }.rgb,
+                    if self.selected().scene() == Some(i+1) { color.light } else { color.base }.rgb,
                     Some(Reset)
-                );
-                let h = (1 + y2 - y1) as u16;
+                )
+            };
+            Map::new(iter, move|(_, scene, y1, y2), s| {
+                let cell   = cell(s, &scene.color, scene.name.clone());
+                let height = (1 + y2 - y1) as u16;
                 *last_color.write().unwrap() = scene.color;
-                map_south(y1 as u16, h, Push::y(1, Fixed::y(h,
-                    Outer(false, Style::default().fg(Tui::g(0))).enclose(cell))))
+                map_south(y1 as u16, height, border(height, cell))
             }).boxed()
-        }).into();
-        let editing = self.is_editing();
-        let tracks = move||self.tracks_sizes(editing, self.editor_w());
-        let scenes = move||self.scenes_sizes(editing, 2, 15);
-        let selected_track = self.selected().track();
-        let selected_scene = self.selected().scene();
-        let border = |x|Outer(false, Style::default().fg(Tui::g(0))).enclose(x);
-        let d = 6 + self.midi_ins.len() + self.midi_outs.len();
-        let cells: ThunkBox<_> = (move||Align::c(Map::new(tracks, {
-            let last_color = Arc::new(RwLock::new(ItemPalette::default()));
-            let area = self.size.w().saturating_sub(self.w_sidebar() as usize * 2);
-            move|(_, track, x1, x2), t| {
+        };
+        let border = move|x|Outer(false, bstyle).enclose_bg(x);
+        let content: ThunkBox<_> = per_track!(size_w; |self, track, t|{
+            let last_color = self.fmtd.read().unwrap().last_color.clone();
+            let same_track = selected_track == Some(t+1);
+            border(Map::new(scenes, move|(_, scene, y1, y2), s|{
                 let last_color = last_color.clone();
-                let same_track = selected_track == Some(t+1);
-                let w = (x2 - x1) as u16;
-                map_east(x1 as u16, w, border(Map::new(scenes, move|(_, scene, y1, y2), s|{
+                Thunk::new(move||{
                     let last_color = last_color.clone();
-                    Either(x2 >= area, (), Thunk::new(move||{
-                        let last_color = last_color.clone();
-                        let mut fg = Tui::g(64);
-                        let mut bg = ItemPalette::G[32];
-                        if let Some(clip) = &scene.clips[t] {
-                            let clip = clip.read().unwrap();
-                            fg = clip.color.lightest.rgb;
-                            bg = clip.color
-                        };
-
-                        // weird offsetting:
-                        let selected = same_track && selected_scene == Some(s+1);
-                        let neighbor = same_track && selected_scene == Some(s);
-                        let active = editing && selected;
-
-                        //let top = if neighbor { None } else { Some(last_color.read().unwrap().base.rgb) };
-                        let top = if s == 0 {
-                            Some(Reset)
-                        } else if neighbor {
-                            Some(last_color.read().unwrap().light.rgb)
-                        } else {
-                            Some(last_color.read().unwrap().base.rgb)
-                        };
-                        let mid = if selected { bg.light } else { bg.base }.rgb;
-                        let low = Some(Reset);
-                        let h = (1 + y2 - y1) as u16;
-                        *last_color.write().unwrap() = bg;
-                        let tab = " Tab ";
-                        let name = if active {
-                            self.editor.as_ref()
-                                .map(|e|e.clip().as_ref().map(|c|c.clone()))
-                                .flatten()
-                                .map(|c|c.read().unwrap().name.clone())
-                                .unwrap_or_else(||"".into())
-                        } else {
-                            "edit".into()
-                        };
-                        let label = move||{
-                            let clip = scene.clips[t].clone();
-                            let icon = " ⏹ ";
-                            let name = clip.map(|c|c.read().unwrap().name.clone());
-                            Align::nw(Tui::fg(fg, Bsp::e(icon, Bsp::e(Tui::bold(true, name), " "))))
-                        };
-                        let area = self.size.h().saturating_sub(d);//self.w_sidebar() as usize * 2);
-                        Either(y2 > area, (), map_south(y1 as u16, h, Push::y(1, Fixed::y(h, Either::new(active,
-                            Thunk::new(move||Bsp::a(
-                                Fill::xy(Align::nw(button(tab, label()))),
-                                &self.editor)),
-                            Thunk::new(move||Bsp::a(
-                                When::new(selected, Fill::y(Align::n(button(tab, "edit")))),
-                                phat_sel_3(
-                                    selected,
-                                    Fill::xy(label()),
-                                    Fill::xy(label()),
-                                    top, mid, low
-                                )
-                            )),
-                        )))))
-
-                    }))
-                }))).boxed()
-            }
-        })).boxed()).into();
-        Outer(false, Style::default().fg(Tui::g(0))).enclose_bg({
-            let w = self.w();
-            let d = 6 + self.midi_ins.len() + self.midi_outs.len();
-            let h = self.size.h().saturating_sub(d) as u16;
-            self.view_row(w, h, header, cells)})
+                    let mut fg = Tui::g(64);
+                    let mut bg = ItemPalette::G[32];
+                    if let Some(clip) = &scene.clips[t] {
+                        let clip = clip.read().unwrap();
+                        fg = clip.color.lightest.rgb;
+                        bg = clip.color
+                    };
+                    // weird offsetting:
+                    let selected = same_track && selected_scene == Some(s+1);
+                    let neighbor = same_track && selected_scene == Some(s);
+                    let active = editing && selected;
+                    let top = if s == 0 {
+                        Some(Reset)
+                    } else if neighbor {
+                        Some(last_color.read().unwrap().light.rgb)
+                    } else {
+                        Some(last_color.read().unwrap().base.rgb)
+                    };
+                    let mid  = if selected { bg.light } else { bg.base }.rgb;
+                    let low  = Some(Reset);
+                    let h    = (1 + y2 - y1) as u16;
+                    *last_color.write().unwrap() = bg;
+                    let tab  = " Tab ";
+                    let name = if active {
+                        self.editor.as_ref()
+                            .map(|e|e.clip().as_ref().map(|c|c.clone()))
+                            .flatten()
+                            .map(|c|c.read().unwrap().name.clone())
+                            .unwrap_or_else(||"".into())
+                    } else {
+                        self.fmtd.read().unwrap().edit.clone()
+                    };
+                    let label = move||{
+                        let clip = scene.clips[t].clone();
+                        let icon = " ⏹ ";
+                        let name = clip.map(|c|c.read().unwrap().name.clone());
+                        Align::nw(Tui::fg(fg, Bsp::e(icon, Bsp::e(Tui::bold(true, name), " "))))};
+                    let editor = Thunk::new(move||Bsp::a(
+                        Fill::xy(Align::nw(button(tab, label()))),
+                        &self.editor));
+                    let cell = Thunk::new(move||Bsp::a(
+                        When::new(selected, Fill::y(Align::n(button(tab, "edit")))),
+                        phat_sel_3(selected, Fill::xy(label()), Fill::xy(label()), top, mid, low)));
+                    let cell = Either::new(active, editor, cell);
+                    Either(y2 > size_h, (), map_south(y1 as u16, h, Push::y(1, Fixed::y(h, cell))))
+                })
+            }))
+        });
+        let border = move|x|Outer(false, bstyle).enclose_bg(x);
+        border(self.view_row(
+            size_w as u16,
+            size_h as u16,
+            <_ as Into<ThunkBox<_>>>::into(header),
+            <_ as Into<ThunkBox<_>>>::into(content),
+        ))
     }
     fn w (&self) -> u16 {
         self.tracks_sizes(self.is_editing(), self.editor_w())
@@ -390,8 +384,9 @@ impl Tek {
     }
     fn w_sidebar (&self) -> u16 {
         let w = self.size.w();
-        let w = if w > 60 { 20 } else if w > 40 { 15 } else { 10 };
-        let w = if self.is_editing() { 8 } else { w };
+        let w = if w > 80 { 20 } else if w > 70 { 18 } else if w > 60 { 16 }
+            else if w > 50 { 14 } else if w > 40 { 12 } else { 10 };
+        let w = if self.is_editing() { w / 2 } else { w };
         w
     }
     fn button <'a> (

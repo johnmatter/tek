@@ -2,8 +2,8 @@ use crate::*;
 
 /// Trait for thing that may output MIDI.
 pub trait HasMidiOuts {
-    fn midi_outs (&self) -> &Vec<JackPort<MidiOut>>;
-    fn midi_outs_mut (&mut self) -> &mut Vec<JackPort<MidiOut>>;
+    fn midi_outs (&self) -> &Vec<JackMidiOut>;
+    fn midi_outs_mut (&mut self) -> &mut Vec<JackMidiOut>;
     fn has_midi_outs (&self) -> bool {
         !self.midi_outs().is_empty()
     }

@@ -61,7 +61,7 @@ impl TekCli {
     pub fn run (&self) -> Usually<()> {
         let name        = self.name.as_ref().map_or("tek", |x|x.as_str());
         //let color       = ItemPalette::random();
-        let jack        = JackConnection::new(name)?;
+        let jack        = JackClient::new(name)?;
         let engine      = Tui::new()?;
         let empty       = &[] as &[&str];
         let midi_froms  = PortConnection::collect(&self.midi_from,  &self.midi_from_re, empty);
@@ -94,7 +94,7 @@ impl TekCli {
 }
 impl Tek {
     pub fn new_clock (
-        jack: &Arc<RwLock<JackConnection>>,
+        jack: &JackClient,
         bpm: Option<f64>, sync_lead: bool, sync_follow: bool,
         midi_froms: &[PortConnection], midi_tos: &[PortConnection],
     ) -> Usually<Self> {
@@ -103,8 +103,8 @@ impl Tek {
             jack:       jack.clone(),
             color:      ItemPalette::random(),
             clock:      Clock::new(jack, bpm),
-            midi_ins:   vec![JackPort::<MidiIn>::new(jack, "GlobalI", midi_froms)?],
-            midi_outs:  vec![JackPort::<MidiOut>::new(jack, "GlobalO", midi_tos)?],
+            midi_ins:   vec![JackMidiIn::new(jack, "GlobalI", midi_froms)?],
+            midi_outs:  vec![JackMidiOut::new(jack, "GlobalO", midi_tos)?],
             keys:       SourceIter(KEYS_APP),
             keys_clip:  SourceIter(KEYS_CLIP),
             keys_track: SourceIter(KEYS_TRACK),
@@ -112,12 +112,17 @@ impl Tek {
             keys_mix:   SourceIter(KEYS_MIX),
             ..Default::default()
         };
-        tek.sync_lead(sync_lead);
-        tek.sync_follow(sync_follow);
+        jack.sync_lead(sync_lead, |mut state|{
+            let clock = tek.clock();
+            clock.playhead.update_from_sample(state.position.frame() as f64);
+            state.position.bbt = Some(clock.bbt());
+            state.position
+        });
+        jack.sync_follow(sync_follow);
         Ok(tek)
     }
     pub fn new_sequencer (
-        jack: &Arc<RwLock<JackConnection>>,
+        jack: &JackClient,
         bpm: Option<f64>, sync_lead: bool, sync_follow: bool,
         midi_froms: &[PortConnection], midi_tos: &[PortConnection],
     ) -> Usually<Self> {
@@ -134,7 +139,7 @@ impl Tek {
         })
     }
     pub fn new_groovebox (
-        jack: &Arc<RwLock<JackConnection>>,
+        jack: &JackClient,
         bpm: Option<f64>, sync_lead: bool, sync_follow: bool,
         midi_froms: &[PortConnection], midi_tos: &[PortConnection],
         audio_froms: &[&[PortConnection];2], audio_tos: &[&[PortConnection];2],
@@ -150,7 +155,7 @@ impl Tek {
         Ok(app)
     }
     pub fn new_arranger (
-        jack: &Arc<RwLock<JackConnection>>,
+        jack: &JackClient,
         bpm: Option<f64>, sync_lead: bool, sync_follow: bool,
         midi_froms: &[PortConnection], midi_tos: &[PortConnection],
         audio_froms: &[&[PortConnection];2], audio_tos: &[&[PortConnection];2],

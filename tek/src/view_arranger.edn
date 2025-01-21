@@ -1,5 +1,5 @@
 (bsp/a (fill/xy (align/n (max/y 1 :toolbar)))
-  (fill/x (align/c (bsp/a (fill/xy (align/e (fixed/x :pool-w :pool)))
+  (fill/x (align/c (bsp/a (fill/xy (align/e (fixed/x :sidebar-w :pool)))
     (bsp/a
       (fill/xy (align/s (bsp/s :scene-add (bsp/s :tracks (bsp/n :inputs :outputs)))))
       (fill/xy :scenes))))))

@@ -30,9 +30,9 @@ pub struct MidiPlayer {
     /// Send all notes off
     pub reset:       bool, // TODO?: after Some(nframes)
     /// Record from MIDI ports to current sequence.
-    pub midi_ins:    Vec<JackPort<MidiIn>>,
+    pub midi_ins:    Vec<JackMidiIn>,
     /// Play from current sequence to MIDI ports
-    pub midi_outs:   Vec<JackPort<MidiOut>>,
+    pub midi_outs:   Vec<JackMidiOut>,
     /// Notes currently held at input
     pub notes_in:    Arc<RwLock<[bool; 128]>>,
     /// Notes currently held at output
@@ -62,7 +62,7 @@ impl Default for MidiPlayer {
 }
 impl MidiPlayer {
     pub fn new (
-        jack: &Arc<RwLock<JackConnection>>,
+        jack: &JackClient,
         name: impl AsRef<str>,
         clip: Option<&Arc<RwLock<MidiClip>>>,
         midi_from: &[PortConnection],
@@ -71,8 +71,8 @@ impl MidiPlayer {
         let name  = name.as_ref();
         let clock = Clock::from(jack);
         Ok(Self {
-            midi_ins:  vec![JackPort::<MidiIn>::new(jack,  format!("M/{name}"), midi_from)?,],
-            midi_outs: vec![JackPort::<MidiOut>::new(jack, format!("{name}/M"), midi_to)?,  ],
+            midi_ins:  vec![JackMidiIn::new(jack,  format!("M/{name}"), midi_from)?,],
+            midi_outs: vec![JackMidiOut::new(jack, format!("{name}/M"), midi_to)?,  ],
             play_clip: Some((Moment::zero(&clock.timebase), clip.cloned())),
             clock,
             ..Default::default()
@@ -89,18 +89,18 @@ impl std::fmt::Debug for MidiPlayer {
     }
 }
 from!(|clock: &Clock| MidiPlayer = Self {
-    clock:       clock.clone(),
-    midi_ins:    vec![],
-    midi_outs:   vec![],
-    note_buf:    vec![0;8],
-    reset:       true,
-    recording:   false,
-    monitoring:  false,
-    overdub:     false,
-    play_clip: None,
-    next_clip: None,
-    notes_in:    RwLock::new([false;128]).into(),
-    notes_out:   RwLock::new([false;128]).into(),
+    clock:      clock.clone(),
+    midi_ins:   vec![],
+    midi_outs:  vec![],
+    note_buf:   vec![0;8],
+    reset:      true,
+    recording:  false,
+    monitoring: false,
+    overdub:    false,
+    play_clip:  None,
+    next_clip:  None,
+    notes_in:   RwLock::new([false;128]).into(),
+    notes_out:  RwLock::new([false;128]).into(),
 });
 from!(|state: (&Clock, &Arc<RwLock<MidiClip>>)|MidiPlayer = {
     let (clock, clip) = state;
@@ -110,12 +110,12 @@ from!(|state: (&Clock, &Arc<RwLock<MidiClip>>)|MidiPlayer = {
 });
 has_clock!(|self: MidiPlayer|self.clock);
 impl HasMidiIns for MidiPlayer {
-    fn midi_ins (&self) -> &Vec<JackPort<MidiIn>> { &self.midi_ins }
-    fn midi_ins_mut (&mut self) -> &mut Vec<JackPort<MidiIn>> { &mut self.midi_ins }
+    fn midi_ins (&self) -> &Vec<JackMidiIn> { &self.midi_ins }
+    fn midi_ins_mut (&mut self) -> &mut Vec<JackMidiIn> { &mut self.midi_ins }
 }
 impl HasMidiOuts for MidiPlayer {
-    fn midi_outs (&self) -> &Vec<JackPort<MidiOut>> { &self.midi_outs }
-    fn midi_outs_mut (&mut self) -> &mut Vec<JackPort<MidiOut>> { &mut self.midi_outs }
+    fn midi_outs (&self) -> &Vec<JackMidiOut> { &self.midi_outs }
+    fn midi_outs_mut (&mut self) -> &mut Vec<JackMidiOut> { &mut self.midi_outs }
     fn midi_note (&mut self) -> &mut Vec<u8> { &mut self.note_buf }
 }
 /// Hosts the JACK callback for a single MIDI player

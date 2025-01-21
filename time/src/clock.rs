@@ -81,11 +81,10 @@ pub struct Clock {
     /// Size of buffer in samples
     pub chunk:     Arc<AtomicUsize>,
 }
-impl From<&Arc<RwLock<JackConnection>>> for Clock {
-    fn from (jack: &Arc<RwLock<JackConnection>>) -> Self {
-        let jack      = jack.read().unwrap();
-        let chunk     = jack.client().buffer_size();
-        let transport = jack.client().transport();
+impl From<&JackClient> for Clock {
+    fn from (jack: &JackClient) -> Self {
+        let chunk     = jack.inner().buffer_size();
+        let transport = jack.inner().transport();
         let timebase  = Arc::new(Timebase::default());
         Self {
             quant:     Arc::new(24.into()),
@@ -114,7 +113,7 @@ impl std::fmt::Debug for Clock {
     }
 }
 impl Clock {
-    pub fn new (jack: &Arc<RwLock<JackConnection>>, bpm: Option<f64>) -> Self {
+    pub fn new (jack: &JackClient, bpm: Option<f64>) -> Self {
         let clock = Self::from(jack);
         if let Some(bpm) = bpm {
             clock.timebase.bpm.set(bpm);

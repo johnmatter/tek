@@ -1,7 +1,7 @@
 use crate::*;
 #[derive(Default, Debug)] pub struct Tek {
     /// Must not be dropped for the duration of the process
-    pub jack:       Arc<RwLock<JackConnection>>,
+    pub jack:       JackClient,
     /// Source of time
     pub clock:      Clock,
     /// Theme
@@ -11,10 +11,10 @@ use crate::*;
     pub player:     Option<MidiPlayer>,
     pub sampler:    Option<Sampler>,
     pub midi_buf:   Vec<Vec<Vec<u8>>>,
-    pub midi_ins:   Vec<JackPort<MidiIn>>,
-    pub midi_outs:  Vec<JackPort<MidiOut>>,
-    pub audio_ins:  Vec<JackPort<AudioIn>>,
-    pub audio_outs: Vec<JackPort<AudioOut>>,
+    pub midi_ins:   Vec<JackMidiIn>,
+    pub midi_outs:  Vec<JackMidiOut>,
+    pub audio_ins:  Vec<JackAudioIn>,
+    pub audio_outs: Vec<JackAudioOut>,
     pub note_buf:   Vec<u8>,
     pub tracks:     Vec<Track>,
     pub scenes:     Vec<Scene>,
@@ -118,10 +118,10 @@ impl Tek {
             name,
             ..Default::default()
         };
-        track.player.midi_ins.push(JackPort::<MidiIn>::new(
+        track.player.midi_ins.push(JackMidiIn::new(
             &self.jack, &format!("{}I", &track.name), midi_from
         )?);
-        track.player.midi_outs.push(JackPort::<MidiOut>::new(
+        track.player.midi_outs.push(JackMidiOut::new(
             &self.jack, &format!("{}O", &track.name), midi_to
         )?);
         self.tracks_mut().push(track);
@@ -133,21 +133,6 @@ impl Tek {
             }
         }
         Ok((index, &mut self.tracks_mut()[index]))
-    }
-    pub fn sync_lead (&self, enable: bool) -> Usually<()> {
-        if enable {
-            self.jack.read().unwrap().client().register_timebase_callback(false, |mut state|{
-                let clock = self.clock();
-                clock.playhead.update_from_sample(state.position.frame() as f64);
-                state.position.bbt = Some(clock.bbt());
-                state.position
-            })?;
-        }
-        Ok(())
-    }
-    pub fn sync_follow (&self, enable: bool) -> Usually<()> {
-        // TODO: sync follow
-        Ok(())
     }
     fn clip (&self) -> Option<Arc<RwLock<MidiClip>>> {
         self.scene()?.clips.get(self.selected().track()?)?.clone()
@@ -254,9 +239,9 @@ pub trait HasSelection {
     /// Device chain
     pub devices: Vec<Box<dyn Device>>,
     /// Inputs of 1st device
-    pub audio_ins:  Vec<JackPort<AudioIn>>,
+    pub audio_ins:  Vec<JackAudioIn>,
     /// Outputs of last device
-    pub audio_outs: Vec<JackPort<AudioOut>>,
+    pub audio_outs: Vec<JackAudioOut>,
 }
 has_clock!(|self: Track|self.player.clock);
 has_player!(|self: Track|self.player);
@@ -266,14 +251,14 @@ impl Track {
     fn width_dec (&mut self) { if self.width > Track::MIN_WIDTH { self.width -= 1; } }
 }
 impl HasTracks for Tek {
-    fn midi_ins (&self) -> &Vec<JackPort<MidiIn>> { &self.midi_ins }
-    fn midi_outs (&self) -> &Vec<JackPort<MidiOut>> { &self.midi_outs }
+    fn midi_ins (&self) -> &Vec<JackMidiIn> { &self.midi_ins }
+    fn midi_outs (&self) -> &Vec<JackMidiOut> { &self.midi_outs }
     fn tracks (&self) -> &Vec<Track> { &self.tracks }
     fn tracks_mut (&mut self) -> &mut Vec<Track> { &mut self.tracks }
 }
 pub trait HasTracks: HasSelection + HasClock + HasJack + HasEditor + Send + Sync {
-    fn midi_ins (&self) -> &Vec<JackPort<MidiIn>>;
-    fn midi_outs (&self) -> &Vec<JackPort<MidiOut>>;
+    fn midi_ins (&self) -> &Vec<JackMidiIn>;
+    fn midi_outs (&self) -> &Vec<JackMidiOut>;
     fn tracks (&self) -> &Vec<Track>;
     fn tracks_mut (&mut self) -> &mut Vec<Track>;
     fn track_longest (&self) -> usize {

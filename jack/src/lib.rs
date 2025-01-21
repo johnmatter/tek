@@ -1,20 +1,22 @@
+#![feature(type_alias_impl_trait)]
+
+mod has_jack;     pub use self::has_jack::*;
+mod jack_audio;   pub use self::jack_audio::*;
+mod jack_connect; pub use self::jack_connect::*;
+mod jack_client;  pub use self::jack_client::*;
+mod jack_event;   pub use self::jack_event::*;
+mod jack_port;    pub use self::jack_port::*;
+mod jack_sync;    pub use self::jack_sync::*;
+
 pub(crate) use std::sync::{Arc, RwLock};
 pub(crate) use std::collections::BTreeMap;
-
-pub use ::jack;
-pub(crate) use ::jack::{
+pub use ::jack; pub(crate) use ::jack::{
     contrib::ClosureProcessHandler, NotificationHandler,
     Client, AsyncClient, ClientOptions, ClientStatus,
     ProcessScope, Control, Frames,
     Port, PortId, PortSpec, PortFlags,
     Unowned, MidiIn, MidiOut, AudioIn, AudioOut,
 };
-
-mod has_jack;     pub use self::has_jack::*;
-mod jack_audio;   pub use self::jack_audio::*;
-mod jack_connect; pub use self::jack_connect::*;
-mod jack_event;   pub use self::jack_event::*;
-mod jack_port;    pub use self::jack_port::*;
 
 pub(crate) type Usually<T> = Result<T, Box<dyn std::error::Error>>;
 
