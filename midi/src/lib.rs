@@ -59,3 +59,25 @@ pub fn update_keys (keys: &mut[bool;128], message: &MidiMessage) {
         _ => {}
     }
 }
+
+#[cfg(test)] #[test] pub fn test_midi_clip () {
+    let clip = MidiClip::stop_all();
+    println!("{clip:?}");
+    let clip = MidiClip::default();
+    let mut clip = MidiClip::new("clip", true, 1, None, None);
+    clip.set_length(96);
+    clip.toggle_loop();
+    clip.record_event(12, midly::MidiMessage::NoteOn { key: 36.into(), vel: 100.into() });
+    assert!(clip.contains_note_on(36.into(), 6, 18));
+    assert_eq!(&clip.notes, &clip.duplicate().notes);
+    let clip = std::sync::Arc::new(clip);
+    assert_eq!(clip.clone(), clip);
+}
+#[cfg(test)] #[test] pub fn test_midi_edit () {
+    let editor = MidiEditor::default();
+    println!("{editor:?}");
+}
+#[cfg(test)] #[test] pub fn test_midi_player () {
+    let player = MidiPlayer::default();
+    println!("{player:?}");
+}

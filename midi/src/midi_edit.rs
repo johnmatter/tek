@@ -1,3 +1,4 @@
+//! MIDI editor.
 use crate::*;
 pub trait HasEditor {
     fn editor (&self) -> &Option<MidiEditor>;

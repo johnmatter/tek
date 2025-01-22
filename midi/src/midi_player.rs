@@ -1,3 +1,4 @@
+//! MIDI player
 use crate::*;
 pub trait HasPlayer {
     fn player (&self) -> &impl MidiPlayerApi;

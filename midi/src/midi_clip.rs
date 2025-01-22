@@ -1,3 +1,4 @@
+//! MIDI clip data.
 use crate::*;
 
 pub trait HasMidiClip {

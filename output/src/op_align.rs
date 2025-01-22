@@ -1,6 +1,13 @@
 //! Aligns things to the container. Comes with caveats.
 //! ```
-//! let four = ||Fixed::<TuiOut, _, _>::xy(4, 4, unit);
+//! use ::tek_tui::{*, tek_output::*};
+//! let area: [u16;4] = [10, 10, 20, 20];
+//! fn test (area: [u16;4], item: &impl Content<TuiOut>, expected: [u16;4]) {
+//!     assert_eq!(Content::layout(item, area), expected);
+//!     assert_eq!(Render::layout(item, area),  expected);
+//! };
+//!
+//! let four = ||Fixed::xy(4, 4, "");
 //! test(area, &Align::nw(four()), [10, 10, 4, 4]);
 //! test(area, &Align::n(four()),  [18, 10, 4, 4]);
 //! test(area, &Align::ne(four()), [26, 10, 4, 4]);
@@ -9,7 +16,8 @@
 //! test(area, &Align::s(four()),  [18, 26, 4, 4]);
 //! test(area, &Align::sw(four()), [10, 26, 4, 4]);
 //! test(area, &Align::w(four()),  [10, 18, 4, 4]);
-//! let two_by_four = ||Fixed::<TuiOut, _, _>::xy(4, 2, unit);
+//!
+//! let two_by_four = ||Fixed::xy(4, 2, "");
 //! test(area, &Align::nw(two_by_four()), [10, 10, 4, 2]);
 //! test(area, &Align::n(two_by_four()),  [18, 10, 4, 2]);
 //! test(area, &Align::ne(two_by_four()), [26, 10, 4, 2]);

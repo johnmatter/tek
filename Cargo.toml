@@ -16,3 +16,7 @@ members = [
 
 [profile.release]
 lto = true
+
+[profile.coverage]
+inherits = "test"
+lto = false
