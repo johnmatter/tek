@@ -6,6 +6,8 @@ cloc:
   for src in {cli,edn/src,input/src,jack/src,midi/src,output/src,plugin/src,sampler/src,tek/src,time/src,tui/src}; do echo; echo $src; cloc --quiet $src; done
 test:
   cargo test --workspace --exclude jack
+cov:
+  CARGO_INCREMENTAL=0 RUSTFLAGS='-Cinstrument-coverage' LLVM_PROFILE_FILE='cov/cargo-test-%p-%m.profraw' cargo test --workspace --exclude jack
 prof:
   CARGO_PROFILE_RELEASE_DEBUG=true cargo flamegraph -- arranger
 status:

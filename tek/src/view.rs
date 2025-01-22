@@ -201,7 +201,7 @@ impl Tek {
         let w = self.w();
         let fg = Tui::g(224);
         let bg = Tui::g(64);
-        let mut h = 1 + self.midi_ins.len();
+        let mut h = 2.max(1 + self.midi_ins.len());
         for midi_in in self.midi_ins.iter() { h += midi_in.conn().len() }
         let conn = move|conn: &PortConnect|{
             Fill::x(Align::w(Tui::bold(false, Tui::fg_bg(fg, bg, conn.info()))))
@@ -231,7 +231,7 @@ impl Tek {
     fn view_outputs (&self) -> impl Content<TuiOut> + use<'_> {
         let fg = Tui::g(224);
         let bg = Tui::g(64);
-        let mut h = 1 + self.midi_outs.len();
+        let mut h = 2.max(1 + self.midi_outs.len());
         for midi_out in self.midi_outs.iter() { h += midi_out.conn().len() }
         let header: ThunkBox<_> = io_header!(
             self,
@@ -269,7 +269,10 @@ impl Tek {
             let bs = Style::default().fg(bfg).bg(bg);
             let cell = Bsp::e(
                 Tui::fg_bg(bg, bg2, "▐"),
-                Tui::fg_bg(fg, bg, Tui::bold(true, Fill::x(Align::nw(name)))));
+                Bsp::w(
+                    Tui::fg_bg(bg, Reset, "▌"),
+                    Tui::fg_bg(fg, bg, Tui::bold(true, Fill::x(Align::nw(name)))),
+                ));
             Outer(active, bs).enclose(cell)
         });
         self.view_row(self.w(), 1, header, cells)
