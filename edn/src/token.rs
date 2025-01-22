@@ -10,14 +10,15 @@
 //!   with slightly different parsing rules.
 //! * [Value::Num] is an unsigned integer literal.
 //!```
-//! let src = include_str!("../../tek/src/view_arranger.edn")
-//! let mut view = TokenIter(src);
-//! assert_eq!(source.peek(), Some(Token {
+//! use tek_edn::{*, Value::*};
+//! let source = include_str!("../../tek/src/view_arranger.edn");
+//! let mut view = TokenIter::new(source);
+//! assert_eq!(view.peek(), Some(Token {
 //!     source,
 //!     start: 0,
-//!     length: source.len() - 1,
-//!     value: Exp(0, SourceIter(&source[1..]))
-//! })))
+//!     length: source.len(),
+//!     value: Exp(0, TokenIter::new(&source[1..]))
+//! }));
 //!```
 use crate::*;
 use self::Value::*;

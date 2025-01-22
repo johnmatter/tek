@@ -3,4 +3,5 @@ perf.data*
 flamegraph*.svg
 vgcore*
 example.mid
+cov
 */cov

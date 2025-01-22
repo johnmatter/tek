@@ -4,10 +4,10 @@
 //! Both iterators are `peek`able:
 //!
 //! ```
-//! let src = include_str!("../../tek/src/view_arranger.edn")
-//! let mut view = TokenIter(src);
+//! let src = include_str!("../../tek/src/view_arranger.edn");
+//! let mut view = tek_edn::TokenIter::new(src);
 //! assert_eq!(view.0.0, src);
-//! assert_eq!(src.peek(), src.0.peek()))
+//! assert_eq!(view.peek(), view.0.peek())
 //! ```
 use crate::*;
 /// Provides a native [Iterator] API over the [ConstIntoIter] [SourceIter]
