@@ -59,9 +59,11 @@ provide_bool!(bool: |self: Tek| {});
 provide_num!(isize: |self: Tek| {});
 provide_num!(usize: |self: Tek| {
     ":scene"      => self.selected.scene().unwrap_or(0),
+    ":scene-last" => self.scenes.len(),
     ":scene-next" => (self.selected.scene().unwrap_or(0) + 1).min(self.scenes.len()),
     ":scene-prev" => self.selected.scene().unwrap_or(0).saturating_sub(1),
     ":track"      => self.selected.track().unwrap_or(0),
+    ":track-last" => self.tracks.len(),
     ":track-next" => (self.selected.track().unwrap_or(0) + 1).min(self.tracks.len()),
     ":track-prev" => self.selected.track().unwrap_or(0).saturating_sub(1) });
 impl Tek {
