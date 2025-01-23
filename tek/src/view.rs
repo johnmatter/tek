@@ -245,7 +245,7 @@ impl Tek {
         let mute = false;
         let solo = false;
         let cells: ThunkBox<_> = per_track!(self.size.w();|self, track, _t|Bsp::s(Tui::bold(true, row!(
-            Tui::fg_bg(if mute { White } else { track.color.light.rgb }, track.color.dark.rgb, "Mute"),
+            Tui::fg_bg(if mute { White } else { track.color.light.rgb }, track.color.dark.rgb, "Play"),
             Tui::fg_bg(if mute { White } else { track.color.dark.rgb  }, track.color.dark.rgb, "▐"),
             Tui::fg_bg(if solo { White } else { track.color.light.rgb }, track.color.dark.rgb, "Solo"),
         )), row!(

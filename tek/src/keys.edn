@@ -4,5 +4,6 @@
 (@shift-space clock toggle 0)
 (@ctrl-a      scene add)
 (@ctrl-t      track add)
+(@t           select :track 0)
 (@tab         edit :clip)
 (@c           color)
