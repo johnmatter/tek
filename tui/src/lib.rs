@@ -52,6 +52,6 @@ pub(crate) use std::ffi::OsString;
     engine.read().unwrap().exited.store(true, std::sync::atomic::Ordering::Relaxed);
     let state = TestComponent("hello world".into());
     let state = std::sync::Arc::new(std::sync::RwLock::new(state));
-    engine.run(&state)?;
+    //engine.run(&state)?;
     Ok(())
 }

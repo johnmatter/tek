@@ -259,23 +259,21 @@ impl Tek {
         let h = 1;
         let header: ThunkBox<_> =
             (move||Tui::bg(Tui::g(32), Fill::x(Align::w(self.view_track_add()))).boxed()).into();
-        let cells: ThunkBox<_> = per_track!(self.size.w();|self, track, t|{
+        let content: ThunkBox<_> = per_track!(self.size.w();|self, track, t|{
             let active = self.selected().track() == Some(t+1);
-            let name = &track.name;
-            let fg = track.color.lightest.rgb;
-            let bg = if active { track.color.light.rgb } else { track.color.base.rgb };
-            let bg2 = if t > 0 { self.tracks()[t - 1].color.base.rgb } else { Reset };
-            let bfg = if active { Rgb(255,255,255) } else { Rgb(0,0,0) };
-            let bs = Style::default().fg(bfg).bg(bg);
-            let cell = Bsp::e(
+            let name   = &track.name;
+            let fg     = track.color.lightest.rgb;
+            let bg     = if active { track.color.light.rgb } else { track.color.base.rgb };
+            let bg2    = if t > 0 { self.tracks()[t - 1].color.base.rgb } else { Reset };
+            let bfg    = if active { Rgb(255,255,255) } else { Rgb(0,0,0) };
+            Outer(active, Style::default().fg(bfg).bg(bg)).enclose(Bsp::e(
                 Tui::fg_bg(bg, bg2, "▐"),
                 Bsp::w(
                     Tui::fg_bg(bg, Reset, "▌"),
                     Tui::fg_bg(fg, bg, Tui::bold(true, Fill::x(Align::nw(name)))),
-                ));
-            Outer(active, bs).enclose(cell)
+                )))
         });
-        self.view_row(self.w(), 1, header, cells)
+        self.view_row(self.w(), 1, header, content)
     }
     fn view_track_add (&self) -> impl Content<TuiOut> + use<'_> {
         let data = (self.selected.track().unwrap_or(0), self.tracks().len());
@@ -324,8 +322,8 @@ impl Tek {
                 map_south(y1 as u16, height, border(height, cell))
             }).boxed()
         };
-        let border = move|x|Outer(false, bstyle).enclose_bg(x);
-        let content: ThunkBox<_> = per_track!(size_w; |self, track, t|{
+        let border = move|x|Outer(true, bstyle).enclose_bg(x);
+        let content: ThunkBox<_> = per_track!(self.size.w(); |self, track, t|{
             let last_color = self.fmtd.read().unwrap().last_color.clone();
             let same_track = selected_track == Some(t+1);
             border(Map::new(scenes, move|(_, scene, y1, y2), s|{
@@ -376,13 +374,15 @@ impl Tek {
                         When::new(selected, Fill::y(Align::n(button(tab, "edit")))),
                         phat_sel_3(selected, Fill::xy(label()), Fill::xy(label()), top, mid, low)));
                     let cell = Either::new(active, editor, cell);
-                    Either(y2 > size_h, (), map_south(y1 as u16, h, Push::y(1, Fixed::y(h, cell))))
+                    Either(y2 > size_h,
+                        (),
+                        map_south(y1 as u16, h, Push::y(1, Fixed::y(h, cell))))
                 })
             }))
         });
         let border = move|x|Outer(false, bstyle).enclose_bg(x);
         border(self.view_row(
-            size_w as u16,
+            self.w(),
             size_h as u16,
             <_ as Into<ThunkBox<_>>>::into(header),
             <_ as Into<ThunkBox<_>>>::into(content),
