@@ -69,6 +69,7 @@ provide_num!(u16: |self: Tek| {
     ":sample-h"  => if self.is_editing() { 0 } else { 5 },
     ":samples-w" => if self.is_editing() { 4 } else { 11 },
     ":samples-y" => if self.is_editing() { 1 } else { 0 },
+    ":outs-y"    => self.size.h().saturating_sub(self.midi_outs.len() + 7) as u16,
 });
 macro_rules! per_track {
     ($area:expr;|$self:ident,$track:ident,$index:ident|$content:expr) => {{
@@ -172,7 +173,7 @@ impl Tek {
     }
     fn view_play_pause (&self) -> impl Content<TuiOut> + use<'_> {
         let playing = self.clock.is_rolling();
-        let compact = self.is_editing();
+        let compact = true;//self.is_editing();
         Tui::bg(
             if playing{Rgb(0,128,0)}else{Rgb(128,64,0)},
             Either::new(compact,
