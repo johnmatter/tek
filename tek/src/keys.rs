@@ -200,6 +200,10 @@ command!(|self: TekCommand, app: Tek|match self {
     SetSize(usize),
     SetZoom(usize),
     SetColor(usize, ItemPalette),
+    TogglePlay,
+    ToggleSolo,
+    ToggleRecord,
+    ToggleMonitor,
 }
 atom_command!(TrackCommand: |app: Tek| {
     ("add"   [] Self::Add)
@@ -209,6 +213,10 @@ atom_command!(TrackCommand: |app: Tek| {
     ("del"   [a: usize] Self::Del(a.unwrap().saturating_sub(1)))
     ("stop"  [a: usize] Self::Stop(a.unwrap().saturating_sub(1)))
     ("swap"  [a: usize, b: usize] Self::Swap(a.unwrap(), b.unwrap()))
+    ("play"  [] Self::TogglePlay)
+    ("solo"  [] Self::ToggleSolo)
+    ("rec"   [] Self::ToggleRecord)
+    ("mon"   [] Self::ToggleMonitor)
 });
 command!(|self: TrackCommand, app: Tek|match self {
     Self::Add => {
@@ -227,6 +235,24 @@ command!(|self: TrackCommand, app: Tek|match self {
         let old = app.tracks[index].color;
         app.tracks[index].color = color;
         Some(Self::SetColor(index, old))
+    },
+    Self::TogglePlay => {
+        Some(Self::TogglePlay)
+    },
+    Self::ToggleSolo => {
+        Some(Self::ToggleSolo)
+    },
+    Self::ToggleRecord => {
+        if let Some(t) = app.selected.track() {
+            app.tracks[t-1].player.recording = !app.tracks[t-1].player.recording;
+        }
+        Some(Self::ToggleRecord)
+    },
+    Self::ToggleMonitor => {
+        if let Some(t) = app.selected.track() {
+            app.tracks[t-1].player.monitoring = !app.tracks[t-1].player.monitoring;
+        }
+        Some(Self::ToggleMonitor)
     },
     _ => None
 });

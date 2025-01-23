@@ -14,3 +14,8 @@
 (@lt     track swap-prev)
 (@gt     track swap-next)
 (@delete track delete)
+
+(@r track rec)
+(@m track mon)
+(@p track play)
+(@P track solo)

@@ -76,13 +76,13 @@ audio!(
             SampleRate(sr) =>
                 { self.clock.timebase.sr.set(sr as f64); },
             PortRegistration(id, true)  =>
-                { println!("\rport add: {id}") },
+                { /*println!("\rport add: {id}")*/ },
             PortRegistration(id, false) =>
-                { println!("\rport del: {id}") },
+                { /*println!("\rport del: {id}")*/ },
             PortsConnected(a, b, true) =>
-                { println!("\rport conn: {a} {b}") },
+                { /*println!("\rport conn: {a} {b}")*/ },
             PortsConnected(a, b, false) =>
-                { println!("\rport disc: {a} {b}") },
+                { /*println!("\rport disc: {a} {b}")*/ },
             ClientRegistration(id, true) =>
                 {},
             ClientRegistration(id, false) =>

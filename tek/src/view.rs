@@ -119,31 +119,19 @@ impl Tek {
     }
     fn view_clock (&self) -> impl Content<TuiOut> + use<'_> {
         self.update_clock();
-        let compact = self.size.w() > 80;
-        let theme   = ItemPalette::G[96];
-        Outer(false, Style::default().fg(Tui::g(0))).enclose(row!(
-            Thunk::new(move||{
-                let fmtd = self.fmtd.read().unwrap();
-                Either::new(compact,
-                    row!(FieldH(theme, "SR",  fmtd.sr.view.clone()),
-                         FieldH(theme, "Buf", fmtd.buf.view.clone()),
-                         FieldH(theme, "Lat", fmtd.lat.view.clone())),
-                    row!(FieldV(theme, "SR",  fmtd.sr.view.clone()),
-                         FieldV(theme, "Buf", fmtd.buf.view.clone()),
-                         FieldV(theme, "Lat", fmtd.lat.view.clone()))) }),
-            " ",
-            self.view_play_pause(),
-            " ",
-            Thunk::new(move||{
-                let fmtd = self.fmtd.read().unwrap();
-                Either::new(compact,
-                    row!(FieldH(theme, "BPM",  fmtd.bpm.view.clone()),
-                         FieldH(theme, "Beat", fmtd.beat.view.clone()),
-                         FieldH(theme, "Time", fmtd.time.view.clone())),
-                    row!(FieldV(theme, "BPM",  fmtd.bpm.view.clone()),
-                         FieldV(theme, "Beat", fmtd.beat.view.clone()),
-                         FieldV(theme, "Time", fmtd.time.view.clone()))) }),
-        ))
+        let theme = ItemPalette::G[96];
+        let fmtd  = self.fmtd.read().unwrap();
+        Bsp::a(
+            Fill::xy(Align::w(self.view_play_pause())),
+            Fill::xy(Align::e(row!(
+                FieldH(theme, "SR",   fmtd.sr.view.clone()),
+                FieldH(theme, "Buf",  fmtd.buf.view.clone()),
+                FieldH(theme, "Lat",  fmtd.lat.view.clone()),
+                FieldH(theme, "BPM",  fmtd.bpm.view.clone()),
+                FieldH(theme, "Beat", fmtd.beat.view.clone()),
+                FieldH(theme, "Time", fmtd.time.view.clone())
+            )))
+        )
     }
     fn view_meter <'a> (&'a self, label: &'a str, value: f32) -> impl Content<TuiOut> + 'a {
         col!(
@@ -216,9 +204,9 @@ impl Tek {
                 Fill::x(Tui::bold(true, Tui::fg_bg(fg, bg, Align::w(input.name())))),
                 input.conn().get(0).map(conn)
             )));
-        let rec = false;
-        let mon = false;
         let cells: ThunkBox<_> = per_track!(self.size.w();|self, track, t|{
+            let rec = track.player.recording;
+            let mon = track.player.monitoring;
             let bg  = if self.selected().track() == Some(t+1) { track.color.light.rgb } else { track.color.base.rgb };
             let bg2 = if t > 0 { self.tracks()[t - 1].color.base.rgb } else { Reset };
             Bsp::s(
@@ -227,8 +215,8 @@ impl Tek {
                     Tui::fg_bg(if mon { White } else { track.color.darkest.rgb }, bg, "Monit"),
                 ))),
                 Self::wrap(bg, fg, row!(
-                    Tui::fg_bg(if rec { White } else { track.color.darkest.rgb  }, bg, "P▞▞▞▞"),
-                    Tui::fg_bg(if mon { White } else { track.color.darkest.rgb  }, bg, "S▞▞▞▞"),
+                    Tui::fg_bg(if rec { White } else { track.color.darkest.rgb  }, bg, "R▞▞▞▞"),
+                    Tui::fg_bg(if mon { White } else { track.color.darkest.rgb  }, bg, "M▞▞▞▞"),
                 ))
             )
         });
@@ -289,7 +277,7 @@ impl Tek {
         let data = (self.selected.track().unwrap_or(0), self.tracks().len());
         self.fmtd.write().unwrap().trks.update(Some(data),
             rewrite!(buf, "({}/{})", data.0, data.1));
-        button(" T ", Bsp::e(" track ",
+        button(" T ", Bsp::e(" track   ",
             self.fmtd.read().unwrap().trks.view.clone()))
     }
     fn view_scene_add (&self) -> impl Content<TuiOut> + use<'_> {
