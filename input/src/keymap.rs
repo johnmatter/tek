@@ -100,7 +100,7 @@ impl<'a, C, T: TryFromAtom<'a, C> + Command<C>> AtomCommand<'a, C> for T {}
                             $(let $arg: Option<$type> = Context::<$type>::get($state, &$arg.value);)?
                         )*
                         $(let $rest = iter.clone();)?
-                        return Some($command)
+                        return $command
                     },)*
                     _ => None
                 }
@@ -142,7 +142,7 @@ impl<'a, C, T: TryFromAtom<'a, C> + Command<C>> AtomCommand<'a, C> for T {}
                             $(let $arg: Option<$type> = Context::<$type>::get($state, &$arg.value);)?
                         )*
                         $(let $rest = iter.clone();)?
-                        return Some($command)
+                        return $command
                     }),*
                     _ => None
                 }

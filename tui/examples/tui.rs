@@ -21,8 +21,8 @@ handle!(TuiIn: |self: Example, input|{
 });
 enum ExampleCommand { Next, Previous }
 atom_command!(ExampleCommand: |app: Example| {
-    (":prev" [] Self::Previous)
-    (":next" [] Self::Next)
+    (":prev" [] Some(Self::Previous))
+    (":next" [] Some(Self::Next))
 });
 command!(|self: ExampleCommand, state: Example|match self {
     Self::Next =>

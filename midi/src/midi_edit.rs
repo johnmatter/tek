@@ -184,15 +184,15 @@ impl MidiViewer for MidiEditor {
     fn set_clip (&mut self, p: Option<&Arc<RwLock<MidiClip>>>) { self.mode.set_clip(p) }
 }
 atom_command!(MidiEditCommand: |state: MidiEditor| {
-    ("note/append" [] Self::AppendNote)
-    ("note/put"    [] Self::PutNote)
-    ("note/del"    [] Self::DelNote)
-    ("note/pos"  [a: usize] Self::SetNoteCursor(a.expect("no note cursor")))
-    ("note/len"  [a: usize] Self::SetNoteLength(a.expect("no note length")))
-    ("time/pos"  [a: usize] Self::SetTimeCursor(a.expect("no time cursor")))
-    ("time/zoom" [a: usize] Self::SetTimeZoom(a.expect("no time zoom")))
-    ("time/lock" [a: bool]  Self::SetTimeLock(a.expect("no time lock")))
-    ("time/lock" []         Self::SetTimeLock(!state.time_lock().get()))
+    ("note/append" []         Some(Self::AppendNote))
+    ("note/put"    []         Some(Self::PutNote))
+    ("note/del"    []         Some(Self::DelNote))
+    ("note/pos"    [a: usize] Some(Self::SetNoteCursor(a.expect("no note cursor"))))
+    ("note/len"    [a: usize] Some(Self::SetNoteLength(a.expect("no note length"))))
+    ("time/pos"    [a: usize] Some(Self::SetTimeCursor(a.expect("no time cursor"))))
+    ("time/zoom"   [a: usize] Some(Self::SetTimeZoom(a.expect("no time zoom"))))
+    ("time/lock"   [a: bool]  Some(Self::SetTimeLock(a.expect("no time lock"))))
+    ("time/lock"   []         Some(Self::SetTimeLock(!state.time_lock().get())))
 });
 #[derive(Clone, Debug)] pub enum MidiEditCommand {
     // TODO: 1-9 seek markers that by default start every 8th of the clip

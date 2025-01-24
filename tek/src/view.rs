@@ -197,15 +197,10 @@ impl Tek {
         let conn = move|conn: &PortConnect|{
             Fill::x(Align::w(Tui::bold(false, Tui::fg_bg(fg, bg, conn.info()))))
         };
-        let header: ThunkBox<_> = io_header!(
-            self,
-            " I ",
-            " midi ins",
-            self.midi_ins.len(),
-            self.midi_ins().get(0).map(move|input: &JackMidiIn|Bsp::s(
+        let header: ThunkBox<_> = io_header!(self, " I ", " midi ins", self.midi_ins.len(),
+            Map::new(||self.midi_ins.iter(), move|input, index|map_south(index as u16, 1u16, Bsp::s(
                 Fill::x(Tui::bold(true, Tui::fg_bg(fg, bg, Align::w(input.name())))),
-                input.conn().get(0).map(conn)
-            )));
+                input.conn().get(0).map(conn)))));
         let cells: ThunkBox<_> = per_track!(self.size.w();|self, track, t|{
             let rec = track.player.recording;
             let mon = track.player.monitoring;
@@ -229,15 +224,11 @@ impl Tek {
         let bg = Tui::g(64);
         let mut h = 2.max(1 + self.midi_outs.len());
         for midi_out in self.midi_outs.iter() { h += midi_out.conn().len() }
-        let header: ThunkBox<_> = io_header!(
-            self,
-            " O ",
-            " midi outs",
-            self.midi_outs.len(),
-            self.midi_outs().get(0).map(move|output: &JackMidiOut|Bsp::s(
+        let header: ThunkBox<_> = io_header!(self, " O ", " midi outs", self.midi_outs.len(),
+            Map::new(||self.midi_outs.iter(), move|output, index|map_south(index as u16, 1u16, Bsp::s(
                 Fill::x(Tui::bold(true, Tui::fg_bg(fg, bg, Align::w(output.name())))),
                 output.conn().get(0).map(|connect|Fill::x(Align::w(Tui::bold(false,
-                    Tui::fg_bg(fg, bg, connect.info()))))))));
+                    Tui::fg_bg(fg, bg, connect.info())))))))));
         let mute = false;
         let solo = false;
         let cells: ThunkBox<_> = per_track!(self.size.w();|self, track, t|{

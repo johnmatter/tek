@@ -265,13 +265,13 @@ provide!(ItemColor: |self: MidiPool| {
     Clip(PoolClipCommand),
 }
 atom_command!(PoolCommand: |state: MidiPool| {
-    ("show"   [a: bool]  Self::Show(a.expect("no flag")))
-    ("select" [i: usize] Self::Select(i.expect("no index")))
-    ("rename" [,..a] ClipRenameCommand::try_from_expr(state, a).map(Self::Rename).expect("invalid command"))
-    ("length" [,..a] ClipLengthCommand::try_from_expr(state, a).map(Self::Length).expect("invalid command"))
-    ("import" [,..a] FileBrowserCommand::try_from_expr(state, a).map(Self::Import).expect("invalid command"))
-    ("export" [,..a] FileBrowserCommand::try_from_expr(state, a).map(Self::Export).expect("invalid command"))
-    ("clip"   [,..a] PoolClipCommand::try_from_expr(state, a).map(Self::Clip).expect("invalid command"))
+    ("show"   [a: bool]  Some(Self::Show(a.expect("no flag"))))
+    ("select" [i: usize] Some(Self::Select(i.expect("no index"))))
+    ("rename" [,..a] ClipRenameCommand::try_from_expr(state, a).map(Self::Rename))
+    ("length" [,..a] ClipLengthCommand::try_from_expr(state, a).map(Self::Length))
+    ("import" [,..a] FileBrowserCommand::try_from_expr(state, a).map(Self::Import))
+    ("export" [,..a] FileBrowserCommand::try_from_expr(state, a).map(Self::Export))
+    ("clip"   [,..a] PoolClipCommand::try_from_expr(state, a).map(Self::Clip))
 });
 command!(|self: PoolCommand, state: MidiPool|{
     use PoolCommand::*;
@@ -300,14 +300,22 @@ command!(|self: PoolCommand, state: MidiPool|{
     SetColor(usize, ItemColor),
 }
 atom_command!(PoolClipCommand: |state: MidiPool| {
-    ("add"        [i: usize, c: MidiClip] Self::Add(i.expect("no index"), c.expect("no clip")))
-    ("delete"     [i: usize] Self::Delete(i.expect("no index")))
-    ("swap"       [a: usize, b: usize] Self::Swap(a.expect("no index"), b.expect("no index")))
-    ("import"     [i: usize, p: PathBuf] Self::Import(i.expect("no index"), p.expect("no path")))
-    ("export"     [i: usize, p: PathBuf] Self::Export(i.expect("no index"), p.expect("no path")))
-    ("set-name"   [i: usize, n: Arc<str>] Self::SetName(i.expect("no index"), n.expect("no name")))
-    ("set-length" [i: usize, l: usize] Self::SetLength(i.expect("no index"), l.expect("no length")))
-    ("set-color"  [i: usize, c: ItemColor] Self::SetColor(i.expect("no index"), c.expect("no color")))
+    ("add"        [i: usize, c: MidiClip]
+        Some(Self::Add(i.expect("no index"), c.expect("no clip"))))
+    ("delete"     [i: usize]
+        Some(Self::Delete(i.expect("no index"))))
+    ("swap"       [a: usize, b: usize]
+        Some(Self::Swap(a.expect("no index"), b.expect("no index"))))
+    ("import"     [i: usize, p: PathBuf]
+        Some(Self::Import(i.expect("no index"), p.expect("no path"))))
+    ("export"     [i: usize, p: PathBuf]
+        Some(Self::Export(i.expect("no index"), p.expect("no path"))))
+    ("set-name"   [i: usize, n: Arc<str>]
+        Some(Self::SetName(i.expect("no index"), n.expect("no name"))))
+    ("set-length" [i: usize, l: usize]
+        Some(Self::SetLength(i.expect("no index"), l.expect("no length"))))
+    ("set-color"  [i: usize, c: ItemColor]
+        Some(Self::SetColor(i.expect("no index"), c.expect("no color"))))
 });
 impl<T: HasClips> Command<T> for PoolClipCommand {
     fn execute (self, model: &mut T) -> Perhaps<Self> {
@@ -381,10 +389,10 @@ impl<T: HasClips> Command<T> for PoolClipCommand {
     Set(Arc<str>),
 }
 atom_command!(ClipRenameCommand: |state: MidiPool| {
-    ("begin"   [] Self::Begin)
-    ("cancel"  [] Self::Cancel)
-    ("confirm" [] Self::Confirm)
-    ("set" [n: Arc<str>] Self::Set(n.expect("no name")))
+    ("begin"   [] Some(Self::Begin))
+    ("cancel"  [] Some(Self::Cancel))
+    ("confirm" [] Some(Self::Confirm))
+    ("set" [n: Arc<str>] Some(Self::Set(n.expect("no name"))))
 });
 command!(|self: ClipRenameCommand, state: MidiPool|{
     use ClipRenameCommand::*;
@@ -421,13 +429,13 @@ command!(|self: ClipRenameCommand, state: MidiPool|{
     Dec,
 }
 atom_command!(ClipLengthCommand: |state: MidiPool| {
-    ("begin"  [] Self::Begin)
-    ("cancel" [] Self::Cancel)
-    ("next"   [] Self::Next)
-    ("prev"   [] Self::Prev)
-    ("inc"    [] Self::Inc)
-    ("dec"    [] Self::Dec)
-    ("set" [l: usize] Self::Set(l.expect("no length")))
+    ("begin"  [] Some(Self::Begin))
+    ("cancel" [] Some(Self::Cancel))
+    ("next"   [] Some(Self::Next))
+    ("prev"   [] Some(Self::Prev))
+    ("inc"    [] Some(Self::Inc))
+    ("dec"    [] Some(Self::Dec))
+    ("set" [l: usize] Some(Self::Set(l.expect("no length"))))
 });
 command!(|self: ClipLengthCommand, state: MidiPool|{
     use ClipLengthCommand::*;
@@ -467,12 +475,12 @@ command!(|self: ClipLengthCommand, state: MidiPool|{
     None
 });
 atom_command!(FileBrowserCommand: |state: MidiPool| {
-    ("begin"   [] Self::Begin)
-    ("cancel"  [] Self::Cancel)
-    ("confirm" [] Self::Confirm)
-    ("select"  [i: usize] Self::Select(i.expect("no index")))
-    ("chdir"   [p: PathBuf] Self::Chdir(p.expect("no path")))
-    ("filter"  [f: Arc<str>] Self::Filter(f.expect("no filter")))
+    ("begin"   [] Some(Self::Begin))
+    ("cancel"  [] Some(Self::Cancel))
+    ("confirm" [] Some(Self::Confirm))
+    ("select"  [i: usize] Some(Self::Select(i.expect("no index"))))
+    ("chdir"   [p: PathBuf] Some(Self::Chdir(p.expect("no path"))))
+    ("filter"  [f: Arc<str>] Some(Self::Filter(f.expect("no filter"))))
 });
 command!(|self: FileBrowserCommand, state: MidiPool|{
     use PoolMode::*;

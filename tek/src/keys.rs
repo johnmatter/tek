@@ -38,6 +38,8 @@ handle!(TuiIn: |self: Tek, input|Ok({
     Editor(MidiEditCommand),
     Enqueue(Option<Arc<RwLock<MidiClip>>>),
     History(isize),
+    Input(InputCommand),
+    Output(OutputCommand),
     Pool(PoolCommand),
     Sampler(SamplerCommand),
     Scene(SceneCommand),
@@ -47,34 +49,29 @@ handle!(TuiIn: |self: Tek, input|Ok({
     Zoom(Option<usize>),
 }
 atom_command!(TekCommand: |app: Tek| {
-    ("stop"    [] Self::StopAll)
-    ("undo"    [d: usize] Self::History(-(d.unwrap_or(0)as isize)))
-    ("redo"    [d: usize] Self::History(d.unwrap_or(0) as isize))
-    ("zoom"    [z: usize] Self::Zoom(z))
-    ("edit"    [] Self::Edit(None))
-    ("edit"    [c: bool] Self::Edit(c))
-    ("color"   [c: Color] Self::Color(c.map(ItemPalette::from).unwrap_or_default()))
-    ("enqueue" [c: Arc<RwLock<MidiClip>>] Self::Enqueue(c))
-    ("select"  [t: usize, s: usize] match (t.expect("no track"), s.expect("no scene")) {
+    ("stop"    [] Some(Self::StopAll))
+    ("undo"    [d: usize] Some(Self::History(-(d.unwrap_or(0)as isize))))
+    ("redo"    [d: usize] Some(Self::History(d.unwrap_or(0) as isize)))
+    ("zoom"    [z: usize] Some(Self::Zoom(z)))
+    ("edit"    [] Some(Self::Edit(None)))
+    ("edit"    [c: bool] Some(Self::Edit(c)))
+    ("color"   [c: Color] Some(Self::Color(c.map(ItemPalette::from).unwrap_or_default())))
+    ("enqueue" [c: Arc<RwLock<MidiClip>>] Some(Self::Enqueue(c)))
+    ("clip"    [,..a] ClipCommand::try_from_expr(app, a).map(Self::Clip))
+    ("clock"   [,..a] ClockCommand::try_from_expr(app.clock(), a).map(Self::Clock))
+    ("editor"  [,..a] MidiEditCommand::try_from_expr(app.editor.as_ref().expect("no editor"), a).map(Self::Editor))
+    ("pool"    [,..a] PoolCommand::try_from_expr(app.pool.as_ref().expect("no pool"), a).map(Self::Pool))
+    //("sampler" [,..a] Self::Sampler( //SamplerCommand::try_from_expr(app.sampler().as_ref().expect("no sampler"), a).expect("invalid command")))
+    ("scene"   [,..a] SceneCommand::try_from_expr(app, a).map(Self::Scene))
+    ("track"   [,..a] TrackCommand::try_from_expr(app, a).map(Self::Track))
+    ("input"   [,..a] InputCommand::try_from_expr(app, a).map(Self::Input))
+    ("output"  [,..a] OutputCommand::try_from_expr(app, a).map(Self::Output))
+    ("select"  [t: usize, s: usize] Some(match (t.expect("no track"), s.expect("no scene")) {
         (0, 0) => Self::Select(Selection::Mix),
         (t, 0) => Self::Select(Selection::Track(t)),
         (0, s) => Self::Select(Selection::Scene(s)),
         (t, s) => Self::Select(Selection::Clip(t, s)),
-    })
-    ("clip"    [,..a] Self::Clip(
-        ClipCommand::try_from_expr(app, a).expect("invalid command: {a:?}")))
-    ("clock"   [,..a] Self::Clock(
-        ClockCommand::try_from_expr(app.clock(), a).expect("invalid command")))
-    ("editor"  [,..a] Self::Editor(
-        MidiEditCommand::try_from_expr(app.editor.as_ref().expect("no editor"), a).expect("invalid command")))
-    ("pool"    [,..a] Self::Pool(
-        PoolCommand::try_from_expr(app.pool.as_ref().expect("no pool"), a).expect("invalid command")))
-    //("sampler" [,..a] Self::Sampler(
-        //SamplerCommand::try_from_expr(app.sampler().as_ref().expect("no sampler"), a).expect("invalid command")))
-    ("scene"   [,..a] Self::Scene(
-        SceneCommand::try_from_expr(app, a).expect("invalid command")))
-    ("track"   [,..a] Self::Track(
-        TrackCommand::try_from_expr(app, a).expect("invalid command")))
+    }))
 });
 command!(|self: TekCommand, app: Tek|match self {
     Self::Zoom(_) => { println!("\n\rtodo: global zoom"); None },
@@ -127,10 +124,12 @@ command!(|self: TekCommand, app: Tek|match self {
         }
         None
     },
-    Self::Clock(cmd) => cmd.delegate(app, Self::Clock)?,
-    Self::Scene(cmd) => cmd.delegate(app, Self::Scene)?,
-    Self::Track(cmd) => cmd.delegate(app, Self::Track)?,
-    Self::Clip(cmd)  => cmd.delegate(app, Self::Clip)?,
+    Self::Clock(cmd)  => cmd.delegate(app, Self::Clock)?,
+    Self::Scene(cmd)  => cmd.delegate(app, Self::Scene)?,
+    Self::Track(cmd)  => cmd.delegate(app, Self::Track)?,
+    Self::Input(cmd)  => cmd.delegate(app, Self::Input)?,
+    Self::Output(cmd) => cmd.delegate(app, Self::Output)?,
+    Self::Clip(cmd)   => cmd.delegate(app, Self::Clip)?,
     Self::Editor(cmd) => app.editor.as_mut()
         .map(|editor|cmd.delegate(editor, Self::Editor)).transpose()?.flatten(),
     //Self::Sampler(cmd) => app.sampler.as_mut()
@@ -192,6 +191,26 @@ command!(|self: TekCommand, app: Tek|match self {
     },
     _ => todo!("{self:?}")
 });
+#[derive(Clone, Debug)] pub enum InputCommand { Add }
+atom_command!(InputCommand: |app: Tek| {
+    ("add" [] Some(Self::Add))
+});
+command!(|self: InputCommand, app: Tek|match self {
+    Self::Add => {
+        app.midi_ins.push(JackMidiIn::new(&app.jack, &format!("M/{}", app.midi_ins.len()), &[])?);
+        None
+    },
+});
+#[derive(Clone, Debug)] pub enum OutputCommand { Add }
+atom_command!(OutputCommand: |app: Tek| {
+    ("add" [] Some(Self::Add))
+});
+command!(|self: OutputCommand, app: Tek|match self {
+    Self::Add => {
+        app.midi_outs.push(JackMidiOut::new(&app.jack, &format!("{}/M", app.midi_outs.len()), &[])?);
+        None
+    },
+});
 #[derive(Clone, Debug)] pub enum TrackCommand {
     Add,
     Del(usize),
@@ -206,17 +225,17 @@ command!(|self: TekCommand, app: Tek|match self {
     ToggleMonitor,
 }
 atom_command!(TrackCommand: |app: Tek| {
-    ("add"   [] Self::Add)
-    ("size"  [a: usize] Self::SetSize(a.unwrap()))
-    ("zoom"  [a: usize] Self::SetZoom(a.unwrap()))
-    ("color" [a: usize] Self::SetColor(a.unwrap().saturating_sub(1), ItemPalette::random()))
-    ("del"   [a: usize] Self::Del(a.unwrap().saturating_sub(1)))
-    ("stop"  [a: usize] Self::Stop(a.unwrap().saturating_sub(1)))
-    ("swap"  [a: usize, b: usize] Self::Swap(a.unwrap(), b.unwrap()))
-    ("play"  [] Self::TogglePlay)
-    ("solo"  [] Self::ToggleSolo)
-    ("rec"   [] Self::ToggleRecord)
-    ("mon"   [] Self::ToggleMonitor)
+    ("add"   [] Some(Self::Add))
+    ("size"  [a: usize] Some(Self::SetSize(a.unwrap())))
+    ("zoom"  [a: usize] Some(Self::SetZoom(a.unwrap())))
+    ("color" [a: usize] Some(Self::SetColor(a.unwrap().saturating_sub(1), ItemPalette::random())))
+    ("del"   [a: usize] Some(Self::Del(a.unwrap().saturating_sub(1))))
+    ("stop"  [a: usize] Some(Self::Stop(a.unwrap().saturating_sub(1))))
+    ("swap"  [a: usize, b: usize] Some(Self::Swap(a.unwrap(), b.unwrap())))
+    ("play"  [] Some(Self::TogglePlay))
+    ("solo"  [] Some(Self::ToggleSolo))
+    ("rec"   [] Some(Self::ToggleRecord))
+    ("mon"   [] Some(Self::ToggleMonitor))
 });
 command!(|self: TrackCommand, app: Tek|match self {
     Self::Add => {
@@ -266,12 +285,12 @@ command!(|self: TrackCommand, app: Tek|match self {
     Enqueue(usize),
 }
 atom_command!(SceneCommand: |app: Tek| {
-    ("add"     [] Self::Add)
-    ("del"     [a: usize] Self::Del(0))
-    ("zoom"    [a: usize] Self::SetZoom(a.unwrap()))
-    ("color"   [a: usize] Self::SetColor(a.unwrap().saturating_sub(1), ItemPalette::random()))
-    ("enqueue" [a: usize] Self::Enqueue(a.unwrap().saturating_sub(1)))
-    ("swap"    [a: usize, b: usize] Self::Swap(a.unwrap(), b.unwrap()))
+    ("add" [] Some(Self::Add))
+    ("del" [a: usize] Some(Self::Del(0)))
+    ("zoom" [a: usize] Some(Self::SetZoom(a.unwrap())))
+    ("color" [a: usize] Some(Self::SetColor(a.unwrap().saturating_sub(1), ItemPalette::random())))
+    ("enqueue" [a: usize] Some(Self::Enqueue(a.unwrap().saturating_sub(1))))
+    ("swap" [a: usize, b: usize] Some(Self::Swap(a.unwrap(), b.unwrap())))
 });
 command!(|self: SceneCommand, app: Tek|match self {
     Self::Add => {
@@ -307,18 +326,12 @@ command!(|self: SceneCommand, app: Tek|match self {
     SetColor(usize, usize, ItemPalette),
 }
 atom_command!(ClipCommand: |app: Tek| {
-    ("get"     [a: usize ,b: usize]
-        Self::Get(a.unwrap().saturating_sub(1), b.unwrap().saturating_sub(1)))
-    ("put"     [a: usize, b: usize, c: Option<Arc<RwLock<MidiClip>>>]
-        Self::Put(a.unwrap().saturating_sub(1), b.unwrap().saturating_sub(1), c.unwrap()))
-    ("enqueue" [a: usize, b: usize]
-        Self::Enqueue(a.unwrap().saturating_sub(1), b.unwrap().saturating_sub(1)))
-    ("edit"    [a: Option<Arc<RwLock<MidiClip>>>]
-        Self::Edit(a.unwrap()))
-    ("loop"    [a: usize, b: usize, c: bool]
-        Self::SetLoop(a.unwrap().saturating_sub(1), b.unwrap().saturating_sub(1), c.unwrap()))
-    ("color"   [a: usize, b: usize]
-        Self::SetColor(a.unwrap().saturating_sub(1), b.unwrap().saturating_sub(1), ItemPalette::random()))
+    ("get" [a: usize ,b: usize] Some(Self::Get(a.unwrap().saturating_sub(1), b.unwrap().saturating_sub(1))))
+    ("put" [a: usize, b: usize, c: Option<Arc<RwLock<MidiClip>>>] Some(Self::Put(a.unwrap().saturating_sub(1), b.unwrap().saturating_sub(1), c.unwrap())))
+    ("enqueue" [a: usize, b: usize] Some(Self::Enqueue(a.unwrap().saturating_sub(1), b.unwrap().saturating_sub(1))))
+    ("edit" [a: Option<Arc<RwLock<MidiClip>>>] Some(Self::Edit(a.unwrap())))
+    ("loop" [a: usize, b: usize, c: bool] Some(Self::SetLoop(a.unwrap().saturating_sub(1), b.unwrap().saturating_sub(1), c.unwrap())))
+    ("color" [a: usize, b: usize] Some(Self::SetColor(a.unwrap().saturating_sub(1), b.unwrap().saturating_sub(1), ItemPalette::random())))
 });
 command!(|self: ClipCommand,  app: Tek|match self {
     Self::Get(track, scene) => { todo!() },

@@ -70,7 +70,7 @@ pub const fn peek_src <'a> (source: &'a str) -> Option<Token<'a>> {
             _ => token.error(Unexpected(c))
         },
         Sym(_) => match c {
-            'a'..='z'|'0'..='9'|'-' => token.grow_sym(),
+            'a'..='z'|'A'..='Z'|'0'..='9'|'-' => token.grow_sym(),
             ' '|'\n'|'\r'|'\t'|')' => return Some(token),
             _ => token.error(Unexpected(c))
         },

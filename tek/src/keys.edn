@@ -7,3 +7,5 @@
 (@t           select :track 0)
 (@tab         edit :clip)
 (@c           color)
+(@shift-I     input add)
+(@shift-O     output add)
