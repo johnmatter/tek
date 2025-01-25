@@ -269,22 +269,6 @@ pub trait HasTracks: HasSelection + HasClock + HasJack + HasEditor + Send + Sync
         self.tracks().iter().map(|s|s.name.len()).fold(0, usize::max)
     }
     const WIDTH_OFFSET: usize = 1;
-    fn tracks_sizes <'a> (&'a self, editing: bool, bigger: usize)
-        -> impl Iterator<Item=(usize, &'a Track, usize, usize)> + Send + Sync + 'a
-    {
-        let mut x = 0;
-        let active = match self.selected() {
-            Selection::Track(t)   if editing => Some(t.saturating_sub(1)),
-            Selection::Clip(t, _) if editing => Some(t.saturating_sub(1)),
-            _ => None
-        };
-        self.tracks().iter().enumerate().map(move |(index, track)|{
-            let width = if Some(index) == active { bigger } else { track.width.max(8) };
-            let data = (index, track, x, x + width);
-            x += width + Self::WIDTH_OFFSET;
-            data
-        })
-    }
     fn track_next_name (&self) -> Arc<str> {
         format!("Track{:02}", self.tracks().len() + 1).into()
     }

@@ -104,8 +104,22 @@ impl Tek {
             jack:       jack.clone(),
             color:      ItemPalette::random(),
             clock:      Clock::new(jack, bpm)?,
-            midi_ins:   vec![],
-            midi_outs:  vec![],
+            midi_ins: {
+                let mut midi_ins  = vec![];
+                for (index, connect) in midi_froms.iter().enumerate() {
+                    let port = JackMidiIn::new(jack, &format!("m/{index}"), &[connect.clone()])?;
+                    midi_ins.push(port);
+                }
+                midi_ins
+            },
+            midi_outs: {
+                let mut midi_outs = vec![];
+                for (index, connect) in midi_tos.iter().enumerate() {
+                    let port = JackMidiOut::new(jack, &format!("{index}/m"), &[connect.clone()])?;
+                    midi_outs.push(port);
+                }
+                midi_outs
+            },
             keys:       SourceIter(KEYS_APP),
             keys_clip:  SourceIter(KEYS_CLIP),
             keys_track: SourceIter(KEYS_TRACK),
