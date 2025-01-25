@@ -339,7 +339,10 @@ impl Tek {
                         let clip = scene.clips[t].clone();
                         let icon = " ⏹ ";
                         let name = clip.map(|c|c.read().unwrap().name.clone());
-                        Align::nw(Tui::fg(fg, Bsp::e(icon, Bsp::e(Tui::bold(true, name), " "))))
+                        Bsp::a(
+                            Fill::xy(Align::nw(Tui::fg(fg, Bsp::e(icon, Bsp::e(Tui::bold(true, name), " "))))),
+                            When(active, &self.editor)
+                        )
                     };
                     map_south(y1 as u16, height, Fixed::y(height, Phat {
                         width:  0,
