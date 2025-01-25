@@ -22,6 +22,7 @@ use crate::*;
     pub perf:       PerfModel,
     pub editing:    AtomicBool,
     pub history:    Vec<TekCommand>,
+    pub ports:      std::collections::BTreeMap<u32, Port<Unowned>>,
 
     /// View definition
     pub view:       SourceIter<'static>,
@@ -330,22 +331,6 @@ pub trait HasScenes: HasSelection + HasEditor + Send + Sync {
     fn scenes_mut (&mut self) -> &mut Vec<Scene>;
     fn scene_longest (&self) -> usize {
         self.scenes().iter().map(|s|s.name.len()).fold(0, usize::max)
-    }
-    fn scenes_sizes (&self, editing: bool, height: usize, larger: usize,)
-        -> impl Iterator<Item = (usize, &Scene, usize, usize)> + Send + Sync
-    {
-        let mut y = 0;
-        let (selected_track, selected_scene) = match self.selected() {
-            Selection::Clip(t, s) => (Some(t.saturating_sub(1)), Some(s.saturating_sub(1))),
-            _ => (None, None)
-        };
-        self.scenes().iter().enumerate().map(move|(s, scene)|{
-            let active = editing && selected_track.is_some() && selected_scene == Some(s);
-            let height = if active { larger } else { height };
-            let data   = (s, scene, y, y + height);
-            y += height;
-            data
-        })
     }
     fn scene (&self) -> Option<&Scene> {
         self.selected().scene().and_then(|s|self.scenes().get(s))

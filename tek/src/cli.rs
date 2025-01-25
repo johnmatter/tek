@@ -107,7 +107,7 @@ impl Tek {
             midi_ins: {
                 let mut midi_ins  = vec![];
                 for (index, connect) in midi_froms.iter().enumerate() {
-                    let port = JackMidiIn::new(jack, &format!("m/{index}"), &[connect.clone()])?;
+                    let port = JackMidiIn::new(jack, &format!("M/{index}"), &[connect.clone()])?;
                     midi_ins.push(port);
                 }
                 midi_ins
@@ -115,7 +115,7 @@ impl Tek {
             midi_outs: {
                 let mut midi_outs = vec![];
                 for (index, connect) in midi_tos.iter().enumerate() {
-                    let port = JackMidiOut::new(jack, &format!("{index}/m"), &[connect.clone()])?;
+                    let port = JackMidiOut::new(jack, &format!("{index}/M"), &[connect.clone()])?;
                     midi_outs.push(port);
                 }
                 midi_outs

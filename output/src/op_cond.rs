@@ -55,4 +55,3 @@ impl<E: Output, A: Render<E>, B: Render<E>> Content<E> for Either<A, B> {
         if *cond { a.render(to) } else { b.render(to) }
     }
 }
-
