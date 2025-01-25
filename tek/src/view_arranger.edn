@@ -1,4 +1,4 @@
-(bsp/s
+(bsp/n
   (fixed/y 1 :toolbar)
   (fill/xy (align/c (bsp/a (fill/xy (align/e :pool))
     (bsp/a
