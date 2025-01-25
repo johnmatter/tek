@@ -1,12 +1,3 @@
-(@left   select :track-prev :scene)
-(@a      select :track-prev :scene)
-(@right  select :track-next :scene)
-(@d      select :track-next :scene)
-(@down   select :track :scene-next)
-(@s      select :track :scene-next)
-(@up     select :track :scene-last)
-(@w      select :track :scene-last)
-
 (@q      track launch :track)
 (@c      track color :track)
 (@comma  track prev)

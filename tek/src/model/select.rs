@@ -28,7 +28,7 @@ impl Selection {
         use Selection::*;
         match self { Clip(_, s) => Some(*s), Scene(s) => Some(*s), _ => None }
     }
-    fn description (&self, tracks: &[Track], scenes: &[Scene]) -> Arc<str> {
+    pub fn describe (&self, tracks: &[Track], scenes: &[Scene]) -> Arc<str> {
         format!("Selected: {}", match self {
             Self::Mix => "Everything".to_string(),
             Self::Track(t) => tracks.get(*t).map(|track|format!("T{t}: {}", &track.name))

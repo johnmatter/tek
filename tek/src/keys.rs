@@ -66,6 +66,7 @@ atom_command!(TekCommand: |app: Tek| {
     ("track"   [,..a] TrackCommand::try_from_expr(app, a).map(Self::Track))
     ("input"   [,..a] InputCommand::try_from_expr(app, a).map(Self::Input))
     ("output"  [,..a] OutputCommand::try_from_expr(app, a).map(Self::Output))
+    ("select"  [t: Selection] Some(t.map(Self::Select).expect("no selection")))
     ("select"  [t: usize, s: usize] Some(match (t.expect("no track"), s.expect("no scene")) {
         (0, 0) => Self::Select(Selection::Mix),
         (t, 0) => Self::Select(Selection::Track(t)),

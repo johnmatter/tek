@@ -121,6 +121,7 @@ impl Tek {
         Bsp::a(
             Fill::xy(Align::w(self.view_play_pause())),
             Fill::xy(Align::e(row!(
+                FieldH(theme, "Sel",  self.selected.describe(&self.tracks, &self.scenes)),
                 FieldH(theme, "SR",   fmtd.sr.view.clone()),
                 FieldH(theme, "Buf",  fmtd.buf.view.clone()),
                 FieldH(theme, "Lat",  fmtd.lat.view.clone()),
@@ -261,15 +262,8 @@ impl Tek {
     fn per_track <'a, T: Content<TuiOut> + 'a> (
         &'a self, f: impl Fn(usize, &'a Track)->T + Send + Sync + 'a
     ) -> impl Content<TuiOut> + 'a {
-        let width  = self.size.w();
-        let filter = move|(t, track, x1, x2)|if x2 >= width {None} else {Some((t, track, x1, x2))};
-        let tracks = move||self.tracks_sizes(self.is_editing(), self.editor_w()).map_while(filter);
-        Align::x(Tui::bg(Yellow, Map::new(tracks, move|(index, track, x1, x2), _|{
-            let width   = (x2 - x1) as u16;
-            map_east(x1 as u16, width, Fixed::x(width, Tui::fg_bg(
-                track.color.lightest.rgb,
-                track.color.base.rgb,
-                Fill::y(Align::y(Fixed::y(1, f(index, track))))))) }))) }
+        self.per_track_top(move|index, track|Fill::y(Align::y(f(index, track))))
+    }
     fn per_track_top <'a, T: Content<TuiOut> + 'a> (
         &'a self, f: impl Fn(usize, &'a Track)->T + Send + Sync + 'a
     ) -> impl Content<TuiOut> + 'a {
@@ -281,7 +275,7 @@ impl Tek {
             map_east(x1 as u16, width, Fixed::x(width, Tui::fg_bg(
                 track.color.lightest.rgb,
                 track.color.base.rgb,
-                Fixed::y(1, f(index, track))))) }))) }
+                f(index, track)))) }))) }
     fn io_ports <'a, T: PortsSizes<'a>> (
         &'a self, fg: Color, bg: Color, iter: impl Fn()->T + Send + Sync + 'a
     ) -> impl Content<TuiOut> + 'a {

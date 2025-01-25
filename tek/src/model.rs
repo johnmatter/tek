@@ -56,20 +56,51 @@ has_editor!(|self: Tek|{
     editor_h = 15;
     is_editing = self.editing.load(Relaxed); });
 provide!(Color: |self: Tek| {});
-provide!(Selection: |self: Tek| {});
 provide!(Arc<RwLock<MidiClip>>: |self: Tek| {});
-provide!(Option<Arc<RwLock<MidiClip>>>: |self: Tek| {});
+provide!(Option<Arc<RwLock<MidiClip>>>: |self: Tek| {
+    ":clip" => match self.selected {
+        Selection::Clip(t, s) => self.scenes[s].clips[t].clone(),
+        _ => None
+    }
+});
 provide_bool!(bool: |self: Tek| {});
 provide_num!(isize: |self: Tek| {});
 provide_num!(usize: |self: Tek| {
-    ":scene"      => self.selected.scene().unwrap_or(0),
     ":scene-last" => self.scenes.len(),
-    ":scene-next" => (self.selected.scene().unwrap_or(0) + 1).min(self.scenes.len()),
-    ":scene-prev" => self.selected.scene().unwrap_or(0).saturating_sub(1),
-    ":track"      => self.selected.track().unwrap_or(0),
-    ":track-last" => self.tracks.len(),
-    ":track-next" => (self.selected.track().unwrap_or(0) + 1).min(self.tracks.len()),
-    ":track-prev" => self.selected.track().unwrap_or(0).saturating_sub(1) });
+    ":track-last" => self.tracks.len() });
+provide!(Option<usize>: |self: Tek| {
+    ":scene" => self.selected.scene(),
+    ":track" => self.selected.track() });
+provide!(Selection: |self: Tek| {
+    ":scene-next" => match self.selected {
+        Selection::Mix => Selection::Scene(0),
+        Selection::Track(t) => Selection::Clip(t, 0),
+        Selection::Scene(s) => Selection::Scene(s + 1),
+        Selection::Clip(t, s) => Selection::Clip(t, s + 1),
+    },
+    ":scene-prev" => match self.selected {
+        Selection::Mix => Selection::Mix,
+        Selection::Track(t) => Selection::Track(t),
+        Selection::Scene(0) => Selection::Mix,
+        Selection::Scene(s) => Selection::Scene(s - 1),
+        Selection::Clip(t, 0) => Selection::Track(t),
+        Selection::Clip(t, s) => Selection::Clip(t, s - 1),
+    },
+    ":track-next" => match self.selected {
+        Selection::Mix => Selection::Track(0),
+        Selection::Track(t) => Selection::Track(t + 1),
+        Selection::Scene(s) => Selection::Clip(0, s),
+        Selection::Clip(t, s) => Selection::Clip(t + 1, s),
+    },
+    ":track-prev" => match self.selected {
+        Selection::Mix => Selection::Mix,
+        Selection::Scene(s) => Selection::Scene(s),
+        Selection::Track(0) => Selection::Mix,
+        Selection::Track(t) => Selection::Track(t - 1),
+        Selection::Clip(0, s) => Selection::Scene(s),
+        Selection::Clip(t, s) => Selection::Clip(t - 1, s),
+    },
+});
 impl Tek {
     pub fn scenes_add (&mut self, n: usize) -> Usually<()> {
         let scene_color_1 = ItemColor::random();
