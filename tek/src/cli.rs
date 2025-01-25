@@ -194,7 +194,7 @@ impl Tek {
             ..Self::new_clock(jack, bpm, sync_lead, sync_follow, midi_froms, midi_tos)?
         };
         arranger.scenes_add(scenes);
-        arranger.tracks_add(tracks, Some(track_width), midi_froms, midi_tos);
+        arranger.tracks_add(tracks, Some(track_width), &[], &[]);
         arranger.selected = Selection::Clip(1, 1);
         Ok(arranger)
     }
