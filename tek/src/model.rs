@@ -269,7 +269,6 @@ pub trait HasTracks: HasSelection + HasClock + HasJack + HasEditor + Send + Sync
     fn track_longest (&self) -> usize {
         self.tracks().iter().map(|s|s.name.len()).fold(0, usize::max)
     }
-    const WIDTH_OFFSET: usize = 1;
     fn track_next_name (&self) -> Arc<str> {
         format!("Track{:02}", self.tracks().len() + 1).into()
     }
