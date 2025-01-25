@@ -13,7 +13,7 @@ macro_rules! impl_port {
         }
         impl AsRef<Port<$Spec>> for $Name { fn as_ref (&self) -> &Port<$Spec> { &self.port } }
         impl $Name {
-            pub fn name (&self) -> &str { self.name.as_ref() }
+            pub fn name (&self) -> &Arc<str> { &self.name }
             pub fn port (&self) -> &Port<$Spec> { &self.port }
             pub fn port_mut (&mut self) -> &mut Port<$Spec> { &mut self.port }
             pub fn new ($jack: &Jack, name: impl AsRef<str>, connect: &[PortConnect])

@@ -5,6 +5,7 @@
 #![feature(if_let_guard)]
 #![feature(impl_trait_in_assoc_type)]
 #![feature(type_alias_impl_trait)]
+#![feature(trait_alias)]
 mod cli;   pub use self::cli::*;
 mod model; pub use self::model::*;
 mod view;  pub use self::view::*;
