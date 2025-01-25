@@ -67,7 +67,6 @@ view!(TuiOut: |self: Tek| self.size.of(View(self, self.view)); {
     ":scenes"    => self.view_scenes().boxed(),
     ":status"    => self.view_editor().boxed(),
     ":toolbar"   => self.view_clock().boxed(),
-    ":track-add" => self.view_track_add().boxed(),
     ":tracks"    => self.view_tracks().boxed(),
 });
 provide_num!(u16: |self: Tek| {
@@ -291,12 +290,6 @@ impl Tek {
             let content = Fixed::y(1, f(index, track));
             let styled  = Tui::fg_bg(track.color.lightest.rgb, track.color.base.rgb, content);
             map_east(x1 as u16, width, Fixed::x(width, styled)) }) }
-    fn io_heading <'a, T: PortsSizes<'a>> (
-        &'a self, key: &'a str, label: &'a str, count: usize,
-        fg: Color, bg: Color, iter: impl Fn()->T + Send + Sync + 'a,
-    ) -> impl Content<TuiOut> + 'a {
-        self.heading(key, label, count, self.io_ports(fg, bg, iter))
-    }
     fn io_ports <'a, T: PortsSizes<'a>> (
         &'a self, fg: Color, bg: Color, iter: impl Fn()->T + Send + Sync + 'a
     ) -> impl Content<TuiOut> + 'a {
@@ -305,7 +298,7 @@ impl Tek {
                 Fill::x(Tui::bold(true, Tui::fg_bg(fg, bg, Align::w(Bsp::e(" 󰣲 ", name))))),
                 Map::new(||connections.iter(), move|connect, index|map_south(index as u16, 1,
                     Fill::x(Align::w(Tui::bold(false, Tui::fg_bg(fg, bg,
-                        &connect.info[..(self.w_sidebar() as usize).min(connect.info.len())])))))))))}
+                        &connect.info)))))))))}
     fn io_connections <'a, T: PortsSizes<'a>> (
         &'a self, fg: Color, bg: Color, iter: impl Fn()->T + Send + Sync + 'a
     ) -> impl Content<TuiOut> + 'a {
@@ -351,10 +344,15 @@ impl Tek {
 
     // TRACKS /////////////////////////////////////////////////////////////////////////////////////
     fn view_tracks (&self) -> impl Content<TuiOut> + use<'_> {
-        let height = 3;
-        let heading: ThunkBox<_> =
-            (move||Tui::bg(Tui::g(32), Fill::x(Align::w(self.view_track_add()))).boxed()).into();
-        let content = self.per_track(|t, track|{
+        self.row(self.w(), 3, Tui::bg(Tui::g(32), Fill::x(Align::w({
+            let data = (self.selected.track().unwrap_or(0), self.tracks().len());
+            self.fmtd.write().unwrap().trks.update(Some(data),
+                rewrite!(buf, "({}/{})", data.0, data.1));
+            Bsp::e(
+                self.button3(" t", "track", self.fmtd.read().unwrap().trks.view.clone()),
+                self.button2(" T", "add track"),
+            )
+        }))), self.per_track(|t, track|{
             let active = self.selected().track() == Some(t+1);
             let name   = &track.name;
             let fg     = track.color.lightest.rgb;
@@ -362,14 +360,7 @@ impl Tek {
             let bg2    = Reset;//if t > 0 { self.tracks()[t - 1].color.base.rgb } else { Reset };
             let bfg    = if active { Rgb(255,255,255) } else { Rgb(0,0,0) };
             Self::wrap(bg, fg, Tui::bold(true, Fill::x(Align::nw(name))))
-        });
-        self.row(self.w(), height, heading, content)
-    }
-    fn view_track_add (&self) -> impl Content<TuiOut> + use<'_> {
-        let data = (self.selected.track().unwrap_or(0), self.tracks().len());
-        self.fmtd.write().unwrap().trks.update(Some(data),
-            rewrite!(buf, "({}/{})", data.0, data.1));
-        self.button3(" T", "track", self.fmtd.read().unwrap().trks.view.clone())
+        }))
     }
 
     // ACTIVE CLIPS ///////////////////////////////////////////////////////////////////////////////
@@ -392,13 +383,16 @@ impl Tek {
     // INPUTS /////////////////////////////////////////////////////////////////////////////////////
     fn view_inputs (&self) -> impl Content<TuiOut> + use<'_> {
         let fg    = Tui::g(224);
-        let key   = " I";
+        let key   = " i";
         let label = "midi ins";
         let count = self.midi_ins.len();
         Bsp::s(
             Bsp::s(
                 self.row_top(self.w(), 1,
-                    Fill::x(Align::w(self.button3(key, label, format!("{count}")))),
+                    Fill::x(Align::w(Bsp::e(
+                        self.button3(" i", "midi ins", format!("{count}")),
+                        self.button2(" I", "add midi in"),
+                    ))),
                     self.per_track_top(move|t, track|{
                         let rec = track.player.recording;
                         let mon = track.player.monitoring;
@@ -412,7 +406,7 @@ impl Tek {
                         let bg2 = if t > 0 { self.tracks()[t - 1].color.base.rgb } else { Reset };
                         Self::wrap(bg, fg, Tui::bold(true, Fill::x(Bsp::e(
                             Tui::fg_bg(rec, bg, "Rec  "),
-                            Tui::fg_bg(rec, bg, "Mon  ")))))})),
+                            Tui::fg_bg(mon, bg, "Mon  ")))))})),
                 self.row_top(self.w(), self.h_inputs() - 1,
                     self.io_ports(fg, Tui::g(32), ||self.inputs_sizes()),
                     self.per_track_top(move|t, track|self.io_connections(
@@ -428,7 +422,7 @@ impl Tek {
     // OUTPUTS ////////////////////////////////////////////////////////////////////////////////////
     fn view_outputs (&self) -> impl Content<TuiOut> + use<'_> {
         let fg    = Tui::g(224);
-        let key   = " O";
+        let key   = " o";
         let label = "midi outs";
         let count = self.midi_outs.len();
         Align::n(Bsp::s(
@@ -438,7 +432,10 @@ impl Tek {
             ),
             Bsp::s(
                 self.row_top(self.w(), 1,
-                    Fill::x(Align::w(self.button3(key, label, format!("{count}")))),
+                    Fill::x(Align::w(Bsp::e(
+                        self.button3(" o", "midi outs", format!("{count}")),
+                        self.button2(" O", "add midi out"),
+                    ))),
                     self.per_track_top(move|t, track|{
                         let mute = false;
                         let solo = false;
