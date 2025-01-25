@@ -266,9 +266,10 @@ impl Tek {
         let tracks = move||self.tracks_sizes(self.is_editing(), self.editor_w()).map_while(filter);
         Align::x(Tui::bg(Yellow, Map::new(tracks, move|(index, track, x1, x2), _|{
             let width   = (x2 - x1) as u16;
-            let content = Fixed::y(1, f(index, track));
-            let styled  = Tui::fg_bg(track.color.lightest.rgb, track.color.base.rgb, content);
-            map_east(x1 as u16, width, Align::y(Fixed::x(width, styled))) }))) }
+            map_east(x1 as u16, width, Fixed::x(width, Tui::fg_bg(
+                track.color.lightest.rgb,
+                track.color.base.rgb,
+                Fill::y(Align::y(Fixed::y(1, f(index, track))))))) }))) }
     fn per_track_top <'a, T: Content<TuiOut> + 'a> (
         &'a self, f: impl Fn(usize, &'a Track)->T + Send + Sync + 'a
     ) -> impl Content<TuiOut> + 'a {
@@ -277,9 +278,10 @@ impl Tek {
         let tracks = move||self.tracks_sizes(self.is_editing(), self.editor_w()).map_while(filter);
         Align::x(Tui::bg(Green, Map::new(tracks, move|(index, track, x1, x2), _|{
             let width   = (x2 - x1) as u16;
-            let content = Fixed::y(1, f(index, track));
-            let styled  = Tui::fg_bg(track.color.lightest.rgb, track.color.base.rgb, content);
-            map_east(x1 as u16, width, Fixed::x(width, styled)) }))) }
+            map_east(x1 as u16, width, Fixed::x(width, Tui::fg_bg(
+                track.color.lightest.rgb,
+                track.color.base.rgb,
+                Fixed::y(1, f(index, track))))) }))) }
     fn io_ports <'a, T: PortsSizes<'a>> (
         &'a self, fg: Color, bg: Color, iter: impl Fn()->T + Send + Sync + 'a
     ) -> impl Content<TuiOut> + 'a {

@@ -3,7 +3,7 @@ impl Tek {
     pub fn view_tracks (&self) -> impl Content<TuiOut> + use<'_> {
         let data = (self.selected.track().unwrap_or(0), self.tracks().len());
         self.fmtd.write().unwrap().trks.update(Some(data), rewrite!(buf, "({}/{})", data.0, data.1));
-        self.row(self.w(), 3, Align::w(Bsp::e(
+        self.row(self.w(), 1, Align::w(Bsp::e(
             self.button3(" t", "track", self.fmtd.read().unwrap().trks.view.clone()),
             self.button2(" T", "add track"),
         )), self.per_track(|t, track|{
@@ -34,20 +34,24 @@ impl Tek {
                     })) }),
                 move|(_, scene, y1, y2, prev), s| {
                     let height = (1 + y2 - y1) as u16;
-                    let bg     = scene.color;
-                    let fg     = scene.color.lightest.rgb;
-                    let name   = Some(scene.name.clone());
-                    map_south(y1 as u16, height, Fixed::y(height, self.view_clip_cell(
-                        true, s, &bg, prev, name, " ⯈ ", fg)))
-                })).boxed(),
+                    let bg   = scene.color;
+                    let fg   = scene.color.lightest.rgb;
+                    let name = Some(scene.name.clone());
+                    let cell = self.clip_cell(true, s, &bg, prev, name, " ⯈ ", fg);
+                    map_south(y1 as u16, height, Fixed::y(height, cell)) })).boxed(),
             self.per_track(move|t, track|{
                 let same_track = selected_track == Some(t+1);
                 Map::new(
                     move||self.scenes_sizes(editing, 2, 15).map_while(
-                        move|(s, scene, y1, y2)|if y2 as u16 > h { None } else { Some((s, scene, y1, y2, if s == 0 {
-                            None } else { Some(self.scenes[s-1].clips[t].as_ref()
+                        move|(s, scene, y1, y2)|if y2 as u16 > h {
+                            None
+                        } else { Some((s, scene, y1, y2, if s == 0 {
+                            None
+                        } else {
+                            Some(self.scenes[s-1].clips[t].as_ref()
                                 .map(|c|c.read().unwrap().color)
-                                .unwrap_or(ItemPalette::G[32])) })) }),
+                                .unwrap_or(ItemPalette::G[32]))
+                        })) }),
                     move|(_, scene, y1, y2, prev), s| {
                         let height = (1 + y2 - y1) as u16;
                         let (name, fg, bg) = if let Some(clip) = &scene.clips[t] {
@@ -58,12 +62,10 @@ impl Tek {
                         };
                         let active = editing && same_track && selected_scene == Some(s+1);
                         let edit = |x|Bsp::b(x, When(active, &self.editor));
-                        map_south(y1 as u16, height, edit(Fixed::y(height, self.view_clip_cell(
-                            same_track, s, &bg, prev, name, " ⏹ ", fg))))})
-            }))
-    }
+                        let cell = self.clip_cell(same_track, s, &bg, prev, name, " ⏹ ", fg);
+                        map_south(y1 as u16, height, edit(Fixed::y(height, cell)))}) })) }
     const TAB: &str = " Tab";
-    fn view_clip_cell <'a> (
+    fn clip_cell <'a> (
         &self,
         same_track: bool,
         scene:      usize,

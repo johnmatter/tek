@@ -181,9 +181,6 @@ impl Tek {
         }
         Ok(())
     }
-    fn cell <T: Content<TuiOut>> (theme: ItemPalette, field: T) -> impl Content<TuiOut> {
-        Tui::fg_bg(theme.lightest.rgb, theme.base.rgb, Fixed::y(1, field))
-    }
 }
 pub trait Device: Send + Sync + std::fmt::Debug {
     fn boxed <'a> (self) -> Box<dyn Device + 'a> where Self: Sized + 'a { Box::new(self) }
