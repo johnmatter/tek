@@ -1,9 +1,10 @@
 use crate::*;
 impl Tek {
     pub fn view_tracks (&self) -> impl Content<TuiOut> + use<'_> {
+        let w = (self.size.w() as u16).saturating_sub(2 * self.w_sidebar());
         let data = (self.selected.track().unwrap_or(0), self.tracks().len());
-        self.fmtd.write().unwrap().trks.update(Some(data), rewrite!(buf, "({}/{})", data.0, data.1));
-        self.row(self.w(), 1, Align::w(Bsp::e(
+        self.fmtd.write().unwrap().trks.update(Some(data), rewrite!(buf, "{}/{}", data.0, data.1));
+        self.row(w, 1, Align::w(Bsp::e(
             self.button3(" t", "track", self.fmtd.read().unwrap().trks.view.clone()),
             self.button2(" T", "add track"),
         )), self.per_track(|t, track|{
@@ -17,8 +18,8 @@ impl Tek {
         }))
     }
     pub fn view_scenes (&self) -> impl Content<TuiOut> + use<'_> {
-        let w = self.size.w() as u16;
-        let h = self.size.h() as u16;
+        let w = (self.size.w() as u16).saturating_sub(2 * self.w_sidebar());
+        let h = (self.size.h() as u16).saturating_sub(self.h_inputs() + self.h_outputs() + 1);
         let editing = self.is_editing();
         let selected_track = self.selected().track();
         let selected_scene = self.selected().scene();

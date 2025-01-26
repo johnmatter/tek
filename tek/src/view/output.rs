@@ -1,6 +1,7 @@
 use crate::*;
 impl Tek {
     pub fn view_outputs (&self) -> impl Content<TuiOut> + use<'_> {
+        let w = (self.size.w() as u16).saturating_sub(2 * self.w_sidebar());
         let fg = Tui::g(224);
         Align::n(Bsp::s(
             Bsp::s(
@@ -8,7 +9,7 @@ impl Tek {
                 self.view_clips_from(),
             ),
             Bsp::s(
-                self.row_top(self.w(), 1,
+                self.row_top(w, 1,
                     Fill::x(Align::w(Bsp::e(
                         self.button3(" o", "midi outs", format!("{}", self.midi_outs.len())),
                         self.button2(" O", "add midi out"),
@@ -31,16 +32,12 @@ impl Tek {
         ))
     }
     fn view_clips_from (&self) -> impl Content<TuiOut> + use<'_> {
-        let heading = Align::e("From:");
-        let content = self.per_track_top(|_, _|Tui::bg(Reset, Align::c(Bsp::s(
-            OctaveVertical::default(),
-            " ------ "
-        ))));
-        self.row_top(self.w(), 2, heading, content)
-    }
+        let w = (self.size.w() as u16).saturating_sub(2 * self.w_sidebar());
+        self.row_top(w, 2, Align::e("From:"),
+            self.per_track_top(|_, _|Tui::bg(Reset,
+                Align::c(Bsp::s(" ------ ", OctaveVertical::default(),))))) }
     fn view_clips_next (&self) -> impl Content<TuiOut> + use<'_> {
-        let heading = Align::e("Next:");
-        let content = self.per_track_top(|_, _|Tui::bg(Reset, " ----- "));
-        self.row_top(self.w(), 1, heading, content)
-    }
+        let w = (self.size.w() as u16).saturating_sub(2 * self.w_sidebar());
+        self.row_top(w, 1, Align::e("Next:"),
+            self.per_track_top(|_, _|Tui::bg(Reset, " ------ "))) }
 }

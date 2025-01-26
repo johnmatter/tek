@@ -1,5 +1,5 @@
 (bsp/n
-  (fixed/y 1 :toolbar)
+  (fixed/y 2 :toolbar)
   (fill/xy (align/c (bsp/a (fill/xy (align/e :pool))
     (bsp/a
       (fill/xy (align/n (bsp/s :tracks :inputs)))
