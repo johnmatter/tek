@@ -18,8 +18,8 @@ impl Tek {
         }))
     }
     pub fn view_scenes (&self) -> impl Content<TuiOut> + use<'_> {
-        let w = (self.size.w() as u16).saturating_sub(2 * self.w_sidebar());
-        let h = (self.size.h() as u16).saturating_sub(self.h_inputs() + self.h_outputs() + 1);
+        let w = self.w_tracks_area();
+        let h = self.h_tracks_area();
         let editing = self.is_editing();
         let selected_track = self.selected().track();
         let selected_scene = self.selected().scene();
