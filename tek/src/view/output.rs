@@ -32,7 +32,10 @@ impl Tek {
     }
     fn view_clips_from (&self) -> impl Content<TuiOut> + use<'_> {
         let heading = Align::e("From:");
-        let content = self.per_track_top(|_, _|Tui::bg(Reset, Align::c(Bsp::s("▙▙█▙▙▙█", " ----- "))));
+        let content = self.per_track_top(|_, _|Tui::bg(Reset, Align::c(Bsp::s(
+            OctaveVertical::default(),
+            " ------ "
+        ))));
         self.row_top(self.w(), 2, heading, content)
     }
     fn view_clips_next (&self) -> impl Content<TuiOut> + use<'_> {

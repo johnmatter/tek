@@ -18,7 +18,7 @@ pub struct PianoHorizontal {
 impl PianoHorizontal {
     pub fn new (clip: Option<&Arc<RwLock<MidiClip>>>) -> Self {
         let size = Measure::new();
-        let mut range  = MidiRangeModel::from((24, true));
+        let mut range  = MidiRangeModel::from((12, true));
         range.time_axis = size.x.clone();
         range.note_axis = size.y.clone();
         let piano = Self {

@@ -37,6 +37,9 @@ impl Tek {
     fn view_clips_into (&self) -> impl Content<TuiOut> + use<'_> {
         self.row_top(self.w(), 2,
             Bsp::s(Align::e("Input:"), Align::e("Into:")),
-            self.per_track_top(|_, _|Tui::bg(Reset, Align::c(Bsp::s("▙▙█▙▙▙█", " ----- ")))))
+            self.per_track_top(|_, _|Tui::bg(Reset, Align::c(Bsp::s(
+                OctaveVertical::default(),
+                " ------ "
+            )))))
     }
 }

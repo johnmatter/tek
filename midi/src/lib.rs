@@ -10,6 +10,7 @@ mod midi_pool;   pub use midi_pool::*;
 mod midi_range;  pub use midi_range::*;
 mod midi_view;   pub use midi_view::*;
 mod piano_h;     pub use self::piano_h::*;
+mod piano_v;     pub use self::piano_v::*;
 
 pub(crate) use ::tek_time::*;
 pub(crate) use ::tek_jack::{*, jack::*};
