@@ -5,8 +5,8 @@ impl Tek {
         let data = (self.selected.track().unwrap_or(0), self.tracks().len());
         self.fmtd.write().unwrap().trks.update(Some(data), rewrite!(buf, "{}/{}", data.0, data.1));
         self.row(w, 1, Align::w(Bsp::e(
-            self.button3(" t", "track", self.fmtd.read().unwrap().trks.view.clone()),
-            self.button2(" T", "add track"),
+            self.button3("t", "track", self.fmtd.read().unwrap().trks.view.clone()),
+            self.button2("T", "add track"),
         )), self.per_track(|t, track|{
             let active = self.selected().track() == Some(t+1);
             let name   = &track.name;
@@ -87,7 +87,7 @@ impl Tek {
     pub fn view_scene_add (&self) -> impl Content<TuiOut> + use<'_> {
         let data = (self.selected().scene().unwrap_or(0), self.scenes().len());
         self.fmtd.write().unwrap().scns.update(Some(data), rewrite!(buf, "({}/{})", data.0, data.1));
-        self.button3(" S", "add scene", self.fmtd.read().unwrap().scns.view.clone())
+        self.button3("S", "add scene", self.fmtd.read().unwrap().scns.view.clone())
     }
     fn colors (
         this: &ItemPalette,

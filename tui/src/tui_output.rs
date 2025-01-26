@@ -51,7 +51,7 @@ impl TuiOut {
                 buffer = engine.write().unwrap().flip(output.buffer, size);
             }
             let t1 = engine.read().unwrap().perf.get_t1(t0).unwrap();
-            buffer.set_string(0, 0, &format!("{:>3}.{:>3}ms", t1.as_millis(), t1.as_micros() % 1000), Style::default());
+            //buffer.set_string(0, 0, &format!("{:>3}.{:>3}ms", t1.as_millis(), t1.as_micros() % 1000), Style::default());
             std::thread::sleep(timer);
         })
     }

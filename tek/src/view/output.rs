@@ -10,8 +10,8 @@ impl Tek {
                 Align::c(Bsp::s(" ------ ", OctaveVertical::default(),)))));
         let ports = self.row_top(w, 1,
             Fill::x(Align::w(Bsp::e(
-                self.button3(" o", "midi outs", format!("{}", self.midi_outs.len())),
-                self.button2(" O", "add midi out"),
+                self.button3("o", "midi outs", format!("{}", self.midi_outs.len())),
+                self.button2("O", "add midi out"),
             ))),
             self.per_track_top(move|t, track|{
                 let mute = false;

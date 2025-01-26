@@ -308,28 +308,29 @@ impl Tek {
     }
     fn button2 <'a, K, L> (&'a self, key: K, label: L) -> impl Content<TuiOut> + 'a
     where K: Content<TuiOut> + 'a, L: Content<TuiOut> + 'a {
-        Tui::bold(true, Bsp::e(
-            Tui::fg_bg(Tui::g(0), Tui::orange(), Bsp::e(key, Tui::fg(Tui::g(96), "▐"))),
+        let key = Tui::fg_bg(Tui::g(0), Tui::orange(),
+            Bsp::e(Tui::fg_bg(Tui::orange(), Reset, "▐"), Bsp::e(key, Tui::fg(Tui::g(96), "▐"))));
+        Tui::bold(true, Bsp::e(key,
             When::new(!self.is_editing(), Tui::fg_bg(Tui::g(255), Tui::g(96), label)))) }
     fn button3 <'a, K, L, V> (&'a self, key: K, label: L, value: V) -> impl Content<TuiOut> + 'a
     where K: Content<TuiOut> + 'a, L: Content<TuiOut> + 'a, V: Content<TuiOut> + 'a {
         let editing = self.is_editing();
-        Tui::bold(true, Bsp::e(
-            Tui::fg_bg(Tui::g(0), Tui::orange(), Bsp::e(key, Tui::fg(if editing {
+        let key = Tui::fg_bg(Tui::g(0), Tui::orange(),
+            Bsp::e(Tui::fg_bg(Tui::orange(), Reset, "▐"), Bsp::e(key, Tui::fg(if editing {
                 Tui::g(128)
             } else {
                 Tui::g(96)
-            }, "▐"))),
+            }, "▐"))));
+        Tui::bold(true, Bsp::e(key, Bsp::e(
+            When::new(!editing, Bsp::e(
+                Tui::fg_bg(Tui::g(255), Tui::g(96), label),
+                Tui::fg_bg(Tui::g(128), Tui::g(96), "▐"),
+            )),
             Bsp::e(
-                When::new(!editing, Bsp::e(
-                    Tui::fg_bg(Tui::g(255), Tui::g(96), label),
-                    Tui::fg_bg(Tui::g(128), Tui::g(96), "▐"),
-                )),
-                Bsp::e(
-                    Tui::fg_bg(Tui::g(224), Tui::g(128), value),
-                    Tui::fg_bg(Tui::g(128), Reset, "▌"),
-                )
-            ))) }
+                Tui::fg_bg(Tui::g(224), Tui::g(128), value),
+                Tui::fg_bg(Tui::g(128), Reset, "▌"),
+            )
+        ))) }
     fn wrap (bg: Color, fg: Color, content: impl Content<TuiOut>) -> impl Content<TuiOut> {
         Bsp::e(Tui::fg_bg(bg, Reset, "▐"), Bsp::w(Tui::fg_bg(bg, Reset, "▌"),
             Tui::fg_bg(fg, bg, content))) }
