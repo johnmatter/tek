@@ -1,10 +1,11 @@
 use crate::*;
 impl Tek {
     pub fn view_inputs (&self) -> impl Content<TuiOut> + use<'_> {
+        let w = (self.size.w() as u16).saturating_sub(2 * self.w_sidebar());
         let fg = Tui::g(224);
         Bsp::s(
             Bsp::s(
-                self.row_top(self.w(), 1,
+                self.row_top(w, 1,
                     Fill::x(Align::w(Bsp::e(
                         self.button3(" i", "midi ins", format!("{}", self.midi_ins.len())),
                         self.button2(" I", "add midi in"),
@@ -23,7 +24,7 @@ impl Tek {
                         Self::wrap(bg, fg, Tui::bold(true, Fill::x(Bsp::e(
                             Tui::fg_bg(rec, bg, "Rec  "),
                             Tui::fg_bg(mon, bg, "Mon  ")))))})),
-                self.row_top(self.w(), self.h_inputs() - 1,
+                self.row_top(w, self.h_inputs() - 1,
                     self.io_ports(fg, Tui::g(32), ||self.inputs_sizes()),
                     self.per_track_top(move|t, track|self.io_connections(
                         track.color.dark.rgb,
@@ -31,16 +32,11 @@ impl Tek {
                         ||self.inputs_sizes()
                     ))),
             ),
-            self.view_clips_into()
+            self.row_top(w, 2,
+                Bsp::s(Align::e("Input:"), Align::e("Into:")),
+                self.per_track_top(|_, _|Tui::bg(Reset, Align::c(Bsp::s(
+                    OctaveVertical::default(),
+                    " ------ ")))))
         )
-    }
-    fn view_clips_into (&self) -> impl Content<TuiOut> + use<'_> {
-        let w = (self.size.w() as u16).saturating_sub(2 * self.w_sidebar());
-        self.row_top(w, 2,
-            Bsp::s(Align::e("Input:"), Align::e("Into:")),
-            self.per_track_top(|_, _|Tui::bg(Reset, Align::c(Bsp::s(
-                OctaveVertical::default(),
-                " ------ "
-            )))))
     }
 }
