@@ -1,6 +1,7 @@
 //#![feature(lazy_type_alias)]
 #![feature(type_alias_impl_trait)]
 #![feature(impl_trait_in_assoc_type)]
+mod direction;    pub use self::direction::*;
 mod coordinate;   pub use self::coordinate::*;
 mod size;         pub use self::size::*;
 mod area;         pub use self::area::*;

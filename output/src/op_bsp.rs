@@ -1,20 +1,5 @@
 use crate::*;
-pub use self::Direction::*;
-/// A cardinal direction.
-#[derive(Copy, Clone, PartialEq)]
-pub enum Direction { North, South, East, West, Above, Below }
-impl Direction {
-    pub fn split_fixed <N: Coordinate> (self, area: impl Area<N>, a: N) -> ([N;4],[N;4]) {
-        let [x, y, w, h] = area.xywh();
-        match self {
-            North => ([x, (y+h).minus(a), w, a], [x, y, w, h.minus(a)]),
-            South => ([x, y, w, a], [x, y + a, w, h.minus(a)]),
-            East  => ([x, y, a, h], [x + a, y, w.minus(a), h]),
-            West  => ([(x+w).minus(a), y, a, h], [x, y, w - a, h]),
-            Above | Below => (area.xywh(), area.xywh())
-        }
-    }
-}
+pub use Direction::*;
 /// A split or layer.
 pub struct Bsp<X, Y>(Direction, X, Y);
 impl<E: Output, A: Content<E>, B: Content<E>> Content<E> for Bsp<A, B> {

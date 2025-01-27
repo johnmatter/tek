@@ -38,3 +38,26 @@ impl<N: Coordinate> Size<N> for [N;2] {
     #[inline] fn x (&self) -> N { self[0] }
     #[inline] fn y (&self) -> N { self[1] }
 }
+
+#[cfg(test)] mod test_size {
+    use super::*;
+    use proptest::prelude::*;
+    proptest! {
+        #[test] fn test_size (
+            x in u16::MIN..u16::MAX,
+            y in u16::MIN..u16::MAX,
+            a in u16::MIN..u16::MAX,
+            b in u16::MIN..u16::MAX,
+        ) {
+            let size = [x, y];
+            let _ = size.w();
+            let _ = size.h();
+            let _ = size.wh();
+            let _ = size.clip_w(a);
+            let _ = size.clip_h(b);
+            let _ = size.expect_min(a, b);
+            let _ = size.to_area_pos();
+            let _ = size.to_area_size();
+        }
+    }
+}
