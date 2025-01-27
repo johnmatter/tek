@@ -9,12 +9,9 @@ impl Tek {
                 track.color.dark.rgb,
                 track.color.darker.rgb,
                 ||self.inputs_sizes()
-            )));
+            )), ());
         let ports = self.row_top(w, 1,
-            Fill::x(Align::w(Bsp::e(
-                self.button3("i", "midi ins", format!("{}", self.midi_ins.len())),
-                self.button2("I", "add midi in"),
-            ))),
+            self.button3("i", "midi ins", format!("{}", self.midi_ins.len())),
             self.per_track_top(move|t, track|{
                 let rec = track.player.recording;
                 let mon = track.player.monitoring;
@@ -28,14 +25,16 @@ impl Tek {
                 let bg2 = if t > 0 { self.tracks()[t - 1].color.base.rgb } else { Reset };
                 Self::wrap(bg, fg, Tui::bold(true, Fill::x(Bsp::e(
                     Tui::fg_bg(rec, bg, "Rec  "),
-                    Tui::fg_bg(mon, bg, "Mon  ")))))}));
+                    Tui::fg_bg(mon, bg, "Mon  ")))))
+            }),
+            self.button2("I", "add midi in"));
         Bsp::s(
             Bsp::s(routes, ports),
             self.row_top(w, 2,
                 Bsp::s(Align::e("Input:"), Align::e("Into:")),
                 self.per_track_top(|_, _|Tui::bg(Reset, Align::c(Bsp::s(
                     OctaveVertical::default(),
-                    " ------ ")))))
+                    " ------ ")))), ())
         )
     }
 }

@@ -5,23 +5,19 @@ mod input; pub use self::input::*;
 mod output; pub use self::output::*;
 macro_rules! def_sizes_iter {
     ($Type:ident => $($Item:ty),+) => {
-        trait $Type<'a> = Iterator<Item=(usize, $(&'a $Item,)+ usize, usize)> + Send + Sync + 'a;
-    }
-}
+        pub(crate) trait $Type<'a> =
+            Iterator<Item=(usize, $(&'a $Item,)+ usize, usize)> + Send + Sync + 'a;}}
 def_sizes_iter!(ScenesSizes  => Scene);
 def_sizes_iter!(TracksSizes  => Track);
 def_sizes_iter!(InputsSizes  => JackMidiIn);
 def_sizes_iter!(OutputsSizes => JackMidiOut);
 def_sizes_iter!(PortsSizes   => Arc<str>, [PortConnect]);
+pub(crate) trait ScenesColors<'a> = Iterator<Item=SceneColor<'a>>;
+pub(crate) type SceneColor<'a> = (usize, &'a Scene, usize, usize, Option<ItemPalette>);
 
 #[derive(Debug, Default)] struct ViewMemo<T, U> { value: T, view:  Arc<RwLock<U>> }
 impl<T: PartialEq, U> ViewMemo<T, U> {
-    fn new (value: T, view: U) -> Self {
-        Self {
-            value,
-            view: Arc::new(view.into())
-        }
-    }
+    fn new (value: T, view: U) -> Self { Self { value, view: Arc::new(view.into()) } }
     fn update <R> (&mut self, newval: T, render: impl Fn(&mut U, &T, &T)->R) -> Option<R> {
         if newval != self.value {
             let result = render(&mut*self.view.write().unwrap(), &newval, &self.value);
@@ -254,17 +250,37 @@ impl Tek {
     }
     /// COMPONENTS ////////////////////////////////////////////////////////////////////////////////
     fn row <'a> (
-        &'a self, w: u16, h: u16, a: impl Content<TuiOut> + 'a, b: impl Content<TuiOut> + 'a
+        &'a self, 
+        w: u16,
+        h: u16,
+        a: impl Content<TuiOut> + 'a,
+        b: impl Content<TuiOut> + 'a,
+        c: impl Content<TuiOut> + 'a,
     ) -> impl Content<TuiOut> + 'a {
         Fixed::y(h, Bsp::a(
-            Fill::xy(Align::w(Fixed::x(self.w_sidebar() as u16, a))),
-            Fill::xy(Align::c(Fixed::x(w, Align::x(b))))))}
+            Fill::xy(Align::c(Fixed::x(w, Align::x(b)))),
+            Bsp::a(
+                Fill::xy(Align::w(Fixed::x(self.w_sidebar() as u16, a))),
+                Fill::xy(Align::e(Fixed::x(self.w_sidebar() as u16, c))),
+            ),
+        ))
+    }
     fn row_top <'a> (
-        &'a self, w: u16, h: u16, a: impl Content<TuiOut> + 'a, b: impl Content<TuiOut> + 'a
+        &'a self,
+        w: u16,
+        h: u16,
+        a: impl Content<TuiOut> + 'a,
+        b: impl Content<TuiOut> + 'a,
+        c: impl Content<TuiOut> + 'a,
     ) -> impl Content<TuiOut> + 'a {
         Fixed::y(h, Bsp::a(
-            Fill::xy(Align::nw(Fixed::xy(self.w_sidebar() as u16, h, a))),
-            Fill::xy(Align::n(Fixed::xy(w, h, Align::x(b))))))}
+            Fill::x(Align::n(Fixed::x(w, Align::x(Tui::bg(Green, b))))),
+            Bsp::a(
+                Fill::x(Align::nw(Fixed::x(self.w_sidebar() as u16, Tui::bg(Red, a)))),
+                Fill::x(Align::ne(Fixed::x(self.w_sidebar() as u16, Tui::bg(Yellow, c)))),
+            ),
+        ))
+    }
     fn per_track <'a, T: Content<TuiOut> + 'a> (
         &'a self, f: impl Fn(usize, &'a Track)->T + Send + Sync + 'a
     ) -> impl Content<TuiOut> + 'a {

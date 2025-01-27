@@ -18,6 +18,9 @@ pub trait HasJack {
     fn port_by_name (&self, name: &str) -> Option<Port<Unowned>> {
         self.with_client(|client|client.port_by_name(name))
     }
+    fn port_by_id (&self, id: u32) -> Option<Port<Unowned>> {
+        self.with_client(|c|c.port_by_id(id))
+    }
     fn register_port <PS: PortSpec + Default> (&self, name: impl AsRef<str>) -> Usually<Port<PS>> {
         self.with_client(|client|Ok(client.register_port(name.as_ref(), PS::default())?))
     }
