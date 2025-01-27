@@ -13,3 +13,4 @@ default = []
 
 [dev-dependencies]
 tek_tui = { path = "../tui" }
+proptest = "^1.6.0"

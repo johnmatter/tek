@@ -108,3 +108,20 @@ pub const fn to_digit (c: char) -> Result<usize, ParseError> {
         _ => return Result::Err(Unexpected(c))
     })
 }
+#[cfg(test)] mod test_token_iter {
+    use proptest::prelude::*;
+    proptest! {
+        #[test] fn proptest_source_iter (
+            source in "\\PC*"
+        ) {
+            let mut iter = crate::SourceIter::new(&source);
+            let _ = iter.next();
+        }
+        #[test] fn proptest_token_iter (
+            source in "\\PC*"
+        ) {
+            let mut iter = crate::TokenIter::new(&source);
+            let _ = iter.next();
+        }
+    }
+}

@@ -41,7 +41,7 @@ impl<'a> Token<'a> {
         Self { source, start, length, value }
     }
     pub const fn end (&self) -> usize {
-        self.start + self.length
+        self.start.saturating_add(self.length)
     }
     pub const fn slice (&'a self) -> &'a str {
         self.slice_source(self.source)
@@ -51,7 +51,7 @@ impl<'a> Token<'a> {
         str_range(source, self.start, self.end())
     }
     pub const fn slice_source_exp <'b> (&'a self, source: &'b str) -> &'b str {
-        str_range(source, self.start + 1, self.end())
+        str_range(source, self.start.saturating_add(1), self.end())
     }
     pub const fn value (&self) -> Value {
         self.value
@@ -60,7 +60,7 @@ impl<'a> Token<'a> {
         Self { value: Value::Err(error), ..self }
     }
     pub const fn grow (self) -> Self {
-        Self { length: self.length + 1, ..self }
+        Self { length: self.length.saturating_add(1), ..self }
     }
     pub const fn grow_num (self, m: usize, c: char) -> Self {
         match to_digit(c) {
@@ -90,7 +90,7 @@ impl<'a> Token<'a> {
     pub const fn grow_in (self) -> Self {
         let mut token = self.grow_exp();
         if let Value::Exp(depth, source) = token.value {
-            token.value = Value::Exp(depth + 1, source)
+            token.value = Value::Exp(depth.saturating_add(1), source)
         } else {
             unreachable!()
         }
@@ -109,4 +109,61 @@ impl<'a> Token<'a> {
         }
         token
     }
+}
+#[cfg(test)] mod test_token_prop {
+    use proptest::prelude::*;
+    proptest! {
+        #[test] fn test_token_prop (
+            source in "\\PC*",
+            start  in usize::MIN..usize::MAX,
+            length in usize::MIN..usize::MAX,
+        ) {
+            let token = crate::Token {
+                source: &source,
+                start,
+                length,
+                value: crate::Value::Nil
+            };
+            let _ = token.slice();
+        }
+    }
+}
+#[cfg(test)] #[test] fn test_token () -> Result<(), Box<dyn std::error::Error>> {
+    let source = ":f00";
+    let mut token = Token { source, start: 0, length: 1, value: Sym(":") };
+    token = token.grow_sym();
+    assert_eq!(token, Token { source, start: 0, length: 2, value: Sym(":f") }); 
+    token = token.grow_sym();
+    assert_eq!(token, Token { source, start: 0, length: 3, value: Sym(":f0") }); 
+    token = token.grow_sym();
+    assert_eq!(token, Token { source, start: 0, length: 4, value: Sym(":f00") }); 
+
+    let src = "";
+    assert_eq!(None, SourceIter(src).next());
+
+    let src = "  \n    \r   \t  ";
+    assert_eq!(None, SourceIter(src).next());
+
+    let src = "7";
+    assert_eq!(Num(7), SourceIter(src).next().unwrap().0.value);
+
+    let src = "     100         ";
+    assert_eq!(Num(100), SourceIter(src).next().unwrap().0.value);
+
+    let src = "     9a         ";
+    assert_eq!(Err(Unexpected('a')), SourceIter(src).next().unwrap().0.value);
+
+    let src = "     :123foo      ";
+    assert_eq!(Sym(":123foo"), SourceIter(src).next().unwrap().0.value);
+
+    let src = " \r\r\r\n\n\n@bar456\t\t\t\t\t\t";
+    assert_eq!(Sym("@bar456"), SourceIter(src).next().unwrap().0.value);
+
+    let src = "foo123";
+    assert_eq!(Key("foo123"), SourceIter(src).next().unwrap().0.value);
+
+    let src = "foo/bar";
+    assert_eq!(Key("foo/bar"), SourceIter(src).next().unwrap().0.value);
+
+    Ok(())
 }

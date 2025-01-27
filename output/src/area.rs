@@ -96,7 +96,7 @@ impl<N: Coordinate> Area<N> for [N;4] {
     use super::*;
     use proptest::prelude::*;
     proptest! {
-        #[test] fn test_area (
+        #[test] fn test_area_prop (
             x in u16::MIN..u16::MAX,
             y in u16::MIN..u16::MAX,
             w in u16::MIN..u16::MAX,

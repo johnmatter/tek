@@ -953,6 +953,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "proptest-derive"
+version = "0.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4ee1c9ac207483d5e7db4940700de86a9aae46ef90c48b57f99fe7edb8345e49"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn",
+]
+
+[[package]]
 name = "quanta"
 version = "0.12.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1496,6 +1507,7 @@ dependencies = [
  "clojure-reader",
  "itertools 0.14.0",
  "konst",
+ "proptest",
  "tek_tui",
 ]
 
@@ -1530,6 +1542,7 @@ name = "tek_output"
 version = "0.2.0"
 dependencies = [
  "proptest",
+ "proptest-derive",
  "tek_edn",
  "tek_tui",
 ]
