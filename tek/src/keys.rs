@@ -241,7 +241,7 @@ atom_command!(TrackCommand: |app: Tek| {
 command!(|self: TrackCommand, app: Tek|match self {
     Self::Add => {
         use Selection::*;
-        let index = app.track_add(None, None, &[], &[])?.0 + 1;
+        let index = app.track_add(None, None, &[], &[])?.0;
         app.selected = match app.selected {
             Track(t)   => Track(index),
             Clip(t, s) => Clip(index, s),
@@ -296,7 +296,7 @@ atom_command!(SceneCommand: |app: Tek| {
 command!(|self: SceneCommand, app: Tek|match self {
     Self::Add => {
         use Selection::*;
-        let index = app.scene_add(None, None)?.0 + 1;
+        let index = app.scene_add(None, None)?.0;
         app.selected = match app.selected {
             Scene(s)   => Scene(index),
             Clip(t, s) => Clip(t, index),
