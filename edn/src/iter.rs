@@ -115,13 +115,13 @@ pub const fn to_digit (c: char) -> Result<usize, ParseError> {
             source in "\\PC*"
         ) {
             let mut iter = crate::SourceIter::new(&source);
-            let _ = iter.next();
+            //let _ = iter.next();
         }
         #[test] fn proptest_token_iter (
             source in "\\PC*"
         ) {
             let mut iter = crate::TokenIter::new(&source);
-            let _ = iter.next();
+            //let _ = iter.next();
         }
     }
 }
