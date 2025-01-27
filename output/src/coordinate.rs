@@ -1,7 +1,11 @@
 use std::fmt::{Debug, Display};
 use std::ops::{Add, Sub, Mul, Div};
 
-impl Coordinate for u16 {}
+impl Coordinate for u16 {
+    #[inline] fn plus (self, other: Self) -> Self {
+        self.saturating_add(other)
+    }
+}
 
 /// A linear coordinate.
 pub trait Coordinate: Send + Sync + Copy
@@ -15,6 +19,7 @@ pub trait Coordinate: Send + Sync + Copy
     + Into<usize>
     + Into<f64>
 {
+    #[inline] fn zero () -> Self { 0.into() }
     #[inline] fn minus (self, other: Self) -> Self {
         if self >= other {
             self - other
@@ -22,7 +27,5 @@ pub trait Coordinate: Send + Sync + Copy
             0.into()
         }
     }
-    #[inline] fn zero () -> Self {
-        0.into()
-    }
+    fn plus (self, other: Self) -> Self;
 }

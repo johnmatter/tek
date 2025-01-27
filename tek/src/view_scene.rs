@@ -1,23 +1,37 @@
 use crate::*;
 impl Tek {
+    pub(crate) fn h_scenes (&self, editing: bool, height: usize, larger: usize) -> u16 {
+        self.scenes_sizes(editing, height, larger).last().map(|(_, _, _, y)|y as u16).unwrap_or(0)}
+    pub(crate) fn scenes_sizes (&self, editing: bool, height: usize, larger: usize) -> impl ScenesSizes<'_> {
+        let mut y = 0;
+        let (selected_track, selected_scene) = match self.selected() {
+            Selection::Track(t)   => (Some(*t), None),
+            Selection::Scene(s)   => (None,     Some(*s)),
+            Selection::Clip(t, s) => (Some(*t), Some(*s)),
+            _ => (None, None)
+        };
+        self.scenes().iter().enumerate().map(move|(s, scene)|{
+            let active = editing && selected_track.is_some() && selected_scene == Some(s);
+            let height = if active { larger } else { height };
+            let data   = (s, scene, y, y + height);
+            y += height;
+            data})}
     pub fn view_scenes (&self) -> impl Content<TuiOut> + use<'_> {
         let w_full = self.w();
         let h = self.h_tracks_area();
         let editing = self.is_editing();
         let selected_track = self.selected().track();
         let selected_scene = self.selected().scene();
-        Tui::bg(Black, self.row_top(
-            self.w_tracks_area(),
-            h,
-            Map::new(
-                move||self.scenes_with_colors(editing, h),
-                move|(s, scene, y1, y2, prev): SceneColor, _|self.view_scene_name(
-                    w_full, (1 + y2 - y1) as u16, y1 as u16, s, scene, prev)),
-            self.per_track(move|t, track|Map::new(
-                move||self.scenes_with_track_colors(editing, h, t),
-                move|(s, scene, y1, y2, prev): SceneColor, _|self.view_scene_clip(
-                    (1 + y2 - y1) as u16, y1 as u16,
-                    scene, prev, s, t, editing, selected_track == Some(t+1), selected_scene))), ())) }
+        let scene_names = Map::new(
+            move||self.scenes_with_colors(editing, h),
+            move|(s, scene, y1, y2, prev): SceneColor, _|self.view_scene_name(
+                w_full, (1 + y2 - y1) as u16, y1 as u16, s, scene, prev));
+        let scene_clips = self.per_track(move|t, track|Map::new(
+            move||self.scenes_with_track_colors(editing, h, t),
+            move|(s, scene, y1, y2, prev): SceneColor, _|self.view_scene_clip(
+                (1 + y2 - y1) as u16, y1 as u16,
+                scene, prev, s, t, editing, selected_track == Some(t+1), selected_scene)));
+        Tui::bg(Black, self.row_top(self.w_tracks_area(), h, scene_names, scene_clips, ())) }
     fn scenes_with_colors (&self, editing: bool, h: u16) -> impl ScenesColors<'_> {
         self.scenes_sizes(editing, 2, 15).map_while(
             move|(s, scene, y1, y2)|if y2 as u16 > h {
@@ -79,6 +93,11 @@ impl Tek {
         let colors   = Self::colors(color, prev, selected, neighbor, is_last);
         let content  = Fill::x(Align::w(Tui::fg(fg, Tui::bold(true, Bsp::e(icon, name)))));
         Phat { width: 0, height: 0, selected, content, colors, } }
+    const TAB: &str = " Tab";
+    pub fn view_scene_add (&self) -> impl Content<TuiOut> + use<'_> {
+        let data = (self.selected().scene().unwrap_or(0), self.scenes().len());
+        self.fmtd.write().unwrap().scns.update(Some(data), rewrite!(buf, "({}/{})", data.0, data.1));
+        self.button3("S", "add scene", self.fmtd.read().unwrap().scns.view.clone()) }
     fn colors (
         theme: &ItemPalette, prev: Option<ItemPalette>,
         selected: bool, neighbor: bool, is_last: bool,
@@ -92,26 +111,4 @@ impl Tek {
         prev.map(|prev|if neighbor { prev.light.rgb } else { prev.base.rgb }).unwrap_or(Reset) }
     fn color_lo (theme: &ItemPalette, is_last: bool, selected: bool) -> Color {
         if is_last { Reset } else if selected { theme.light.rgb } else { theme.base.rgb } }
-    const TAB: &str = " Tab";
-    pub fn view_scene_add (&self) -> impl Content<TuiOut> + use<'_> {
-        let data = (self.selected().scene().unwrap_or(0), self.scenes().len());
-        self.fmtd.write().unwrap().scns.update(Some(data), rewrite!(buf, "({}/{})", data.0, data.1));
-        self.button3("S", "add scene", self.fmtd.read().unwrap().scns.view.clone()) }
-    pub(crate) fn h_scenes (&self, editing: bool, height: usize, larger: usize) -> u16 {
-        self.scenes_sizes(editing, height, larger).last().map(|(_, _, _, y)|y as u16).unwrap_or(0)
-    }
-    pub(crate) fn scenes_sizes (&self, editing: bool, height: usize, larger: usize) -> impl ScenesSizes<'_> {
-        let mut y = 0;
-        let (selected_track, selected_scene) = match self.selected() {
-            Selection::Clip(t, s) => (Some(t.saturating_sub(1)), Some(s.saturating_sub(1))),
-            _ => (None, None)
-        };
-        self.scenes().iter().enumerate().map(move|(s, scene)|{
-            let active = editing && selected_track.is_some() && selected_scene == Some(s);
-            let height = if active { larger } else { height };
-            let data   = (s, scene, y, y + height);
-            y += height;
-            data
-        })
-    }
 }

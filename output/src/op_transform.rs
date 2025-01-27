@@ -139,8 +139,7 @@ transform_xy!("fill/x" "fill/y" "fill/xy" |self: Fill, to|{
         X(_)  => [x0, y, wmax, h],
         Y(_)  => [x, y0, w, hmax],
         XY(_) => [x0, y0, wmax, hmax],
-    }.into()
-});
+    }.into() });
 transform_xy_unit!("fixed/x" "fixed/y" "fixed/xy"|self: Fixed, area|{
     let [x, y, w, h] = area.xywh();
     let fixed_area = match self {
@@ -154,8 +153,7 @@ transform_xy_unit!("fixed/x" "fixed/y" "fixed/xy"|self: Fixed, area|{
         Self::Y(fh, _) => [x, y, w, *fh],
         Self::XY(fw, fh, _) => [x, y, *fw, *fh],
     };
-    fixed_area
-});
+    fixed_area });
 transform_xy_unit!("min/x" "min/y" "min/xy"|self: Min, area|{
     let area = Render::layout(&self.content(), area);
     match self {
@@ -175,24 +173,60 @@ transform_xy_unit!("shrink/x" "shrink/y" "shrink/xy"|self: Shrink, area|Render::
     [area.x(), area.y(), area.w().minus(self.dx()), area.h().minus(self.dy())].into()));
 transform_xy_unit!("expand/x" "expand/y" "expand/xy"|self: Expand, area|Render::layout(
     &self.content(),
-    [area.x(), area.y(), area.w() + self.dx(), area.h() + self.dy()].into()));
+    [area.x(), area.y(), area.w().plus(self.dx()), area.h().plus(self.dy())].into()));
 transform_xy_unit!("push/x" "push/y" "push/xy"|self: Push, area|{
     let area = Render::layout(&self.content(), area);
-    [area.x() + self.dx(), area.y() + self.dy(), area.w(), area.h()]
-});
+    [area.x().plus(self.dx()), area.y().plus(self.dy()), area.w(), area.h()] });
 transform_xy_unit!("pull/x" "pull/y" "pull/xy"|self: Pull, area|{
     let area = Render::layout(&self.content(), area);
-    [area.x().minus(self.dx()), area.y().minus(self.dy()), area.w(), area.h()]
-});
+    [area.x().minus(self.dx()), area.y().minus(self.dy()), area.w(), area.h()] });
 transform_xy_unit!("margin/x" "margin/y" "margin/xy"|self: Margin, area|{
     let area = Render::layout(&self.content(), area);
     let dx = self.dx();
     let dy = self.dy();
-    [area.x().minus(dx), area.y().minus(dy), area.w() + dy + dy, area.h() + dy + dy]
-});
+    [area.x().minus(dx), area.y().minus(dy), area.w().plus(dy.plus(dy)), area.h().plus(dy.plus(dy))] });
 transform_xy_unit!("padding/x" "padding/y" "padding/xy"|self: Padding, area|{
     let area = Render::layout(&self.content(), area);
     let dx = self.dx();
     let dy = self.dy();
-    [area.x() + dx, area.y() + dy, area.w().minus(dy + dy), area.h().minus(dy + dy), ]
-});
+    [area.x().plus(dx), area.y().plus(dy), area.w().minus(dy.plus(dy)), area.h().minus(dy.plus(dy)), ] });
+
+#[cfg(test)] mod test_op_transform {
+    use super::*;
+    use proptest::prelude::*;
+    use proptest::option::of;
+    macro_rules! test_op_transform {
+        ($fn:ident, $Op:ident) => {
+            proptest! {
+                #[test] fn $fn (
+                    op_x in of(u16::MIN..u16::MAX),
+                    op_y in of(u16::MIN..u16::MAX),
+                    content in "\\PC*",
+                    x in u16::MIN..u16::MAX,
+                    y in u16::MIN..u16::MAX,
+                    w in u16::MIN..u16::MAX,
+                    h in u16::MIN..u16::MAX,
+                ) {
+                    if let Some(op) = match (op_x, op_y) {
+                        (Some(x), Some(y)) => Some($Op::xy(x, y, content)),
+                        (Some(x), None)    => Some($Op::x(x, content)),
+                        (Some(y), None)    => Some($Op::y(y, content)),
+                        _ => None
+                    } {
+                        assert_eq!(Content::layout(&op, [x, y, w, h]),
+                                   Render::layout(&op,  [x, y, w, h]));
+                    }
+                }
+            }
+        }
+    }
+    test_op_transform!(test_op_fixed,   Fixed);
+    test_op_transform!(test_op_min,     Min);
+    test_op_transform!(test_op_max,     Max);
+    test_op_transform!(test_op_push,    Push);
+    test_op_transform!(test_op_pull,    Pull);
+    test_op_transform!(test_op_shrink,  Shrink);
+    test_op_transform!(test_op_expand,  Expand);
+    test_op_transform!(test_op_margin,  Margin);
+    test_op_transform!(test_op_padding, Padding);
+}
