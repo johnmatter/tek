@@ -1,7 +1,4 @@
 use crate::*;
-mod scene; pub use self::scene::*;
-mod select; pub use self::select::*;
-mod track; pub use self::track::*;
 #[derive(Default, Debug)] pub struct Tek {
     /// Must not be dropped for the duration of the process
     pub jack:       Jack,

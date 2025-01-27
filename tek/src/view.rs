@@ -137,3 +137,24 @@ impl Tek {
         Bsp::e(Tui::fg_bg(bg, Reset, "▐"), Bsp::w(Tui::fg_bg(bg, Reset, "▌"),
             Tui::fg_bg(fg, bg, content))) }
 }
+#[cfg(test)] mod test {
+    use super::*;
+    #[test] fn test_view () {
+        let app = Tek::default();
+        let _ = app.view_editor();
+        let _ = app.view_pool();
+        let _ = app.w();
+        let _ = app.w_sidebar();
+        let _ = app.w_tracks_area();
+        let _ = app.h();
+        let _ = app.h_tracks_area();
+        let _ = app.row(0, 0, "", "", "");
+        let _ = app.row_top(0, 0, "", "", "");
+        //let _ = app.io_ports(Reset, Reset, ||[].iter());
+        //let _ = app.io_connections(Reset, Reset, ||[].iter());
+        let _ = app.button2("", "");
+        let _ = app.button3("", "", "");
+        let _ = app.heading("", "", 0, "");
+        let _ = Tek::wrap(Reset, Reset, "");
+    }
+}
