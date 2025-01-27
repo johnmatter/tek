@@ -73,7 +73,7 @@ impl Tek {
         } else {
             (None, Tui::g(96), ItemPalette::G[32])
         };
-        let active = editing && same_track && selected_scene == Some(s+1);
+        let active = editing && same_track && selected_scene == Some(s);
         let edit = |x|Bsp::b(x, When(active, &self.editor));
         let cell = self.view_scene_cell(same_track, s, &bg, prev, name, " ⏹ ", fg);
         map_south(offset, height, edit(Fixed::y(height, cell))) }

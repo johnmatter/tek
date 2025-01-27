@@ -101,8 +101,8 @@ command!(|self: TekCommand, app: Tek|match self {
         if let Some(ref pool) = app.pool {
             if app.is_editing() {
                 if let Selection::Clip(t, s) = app.selected {
-                    if let Some(scene) = app.scenes.get_mut(s.saturating_sub(1)) {
-                        if let Some(slot) = scene.clips.get_mut(t.saturating_sub(1)) {
+                    if let Some(scene) = app.scenes.get_mut(s) {
+                        if let Some(slot) = scene.clips.get_mut(t) {
                             if slot.is_none() {
                                 let (index, mut clip) = pool.add_new_clip();
                                 // autocolor: new clip colors from scene and track color

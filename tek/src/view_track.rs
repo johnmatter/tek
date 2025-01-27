@@ -39,12 +39,12 @@ impl Tek {
     fn tracks_sizes <'a> (&'a self, editing: bool, bigger: usize) -> impl TracksSizes<'a> {
         let mut x = 0;
         let active = match self.selected() {
-            Selection::Track(t)   if editing => Some(t.saturating_sub(1)),
-            Selection::Clip(t, _) if editing => Some(t.saturating_sub(1)),
+            Selection::Track(t)   if editing => Some(t),
+            Selection::Clip(t, _) if editing => Some(t),
             _ => None
         };
         self.tracks().iter().enumerate().map(move |(index, track)|{
-            let width = if Some(index) == active { bigger } else { track.width.max(8) };
+            let width = if Some(index) == active.copied() { bigger } else { track.width.max(8) };
             let data = (index, track, x, x + width);
             x += width + Self::TRACK_SPACING;
             data
