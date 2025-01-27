@@ -55,7 +55,8 @@ atom_command!(TekCommand: |app: Tek| {
     ("zoom"    [z: usize] Some(Self::Zoom(z)))
     ("edit"    [] Some(Self::Edit(None)))
     ("edit"    [c: bool] Some(Self::Edit(c)))
-    ("color"   [c: Color] Some(Self::Color(c.map(ItemPalette::from).unwrap_or_default())))
+    ("color"   [c: Color] Some(Self::Color(ItemPalette::random())))
+    ("color"   [c: Color] Some(Self::Color(c.map(ItemPalette::from).expect("no color"))))
     ("enqueue" [c: Arc<RwLock<MidiClip>>] Some(Self::Enqueue(c)))
     ("clip"    [,..a] ClipCommand::try_from_expr(app, a).map(Self::Clip))
     ("clock"   [,..a] ClockCommand::try_from_expr(app.clock(), a).map(Self::Clock))
@@ -107,7 +108,7 @@ command!(|self: TekCommand, app: Tek|match self {
                                 let (index, mut clip) = pool.add_new_clip();
                                 // autocolor: new clip colors from scene and track color
                                 clip.write().unwrap().color = ItemColor::random_near(
-                                    app.tracks[t.saturating_sub(1)].color.base.mix(
+                                    app.tracks[t].color.base.mix(
                                         scene.color.base,
                                         0.5
                                     ),
@@ -146,20 +147,16 @@ command!(|self: TekCommand, app: Tek|match self {
                 old
             },
             Track(t) => {
-                let t = t.saturating_sub(1);
                 let old = app.tracks[t].color;
                 app.tracks[t].color = palette;
                 old
             }
             Scene(s) => {
-                let s = s.saturating_sub(1);
                 let old = app.scenes[s].color;
                 app.scenes[s].color = palette;
                 old
             }
             Clip(t, s) => {
-                let t = t.saturating_sub(1);
-                let s = s.saturating_sub(1);
                 if let Some(ref clip) = app.scenes[s].clips[t] {
                     let mut clip = clip.write().unwrap();
                     let old = clip.color;
@@ -229,9 +226,9 @@ atom_command!(TrackCommand: |app: Tek| {
     ("add"   [] Some(Self::Add))
     ("size"  [a: usize] Some(Self::SetSize(a.unwrap())))
     ("zoom"  [a: usize] Some(Self::SetZoom(a.unwrap())))
-    ("color" [a: usize] Some(Self::SetColor(a.unwrap().saturating_sub(1), ItemPalette::random())))
-    ("del"   [a: usize] Some(Self::Del(a.unwrap().saturating_sub(1))))
-    ("stop"  [a: usize] Some(Self::Stop(a.unwrap().saturating_sub(1))))
+    ("color" [a: usize] Some(Self::SetColor(a.unwrap(), ItemPalette::random())))
+    ("del"   [a: usize] Some(Self::Del(a.unwrap())))
+    ("stop"  [a: usize] Some(Self::Stop(a.unwrap())))
     ("swap"  [a: usize, b: usize] Some(Self::Swap(a.unwrap(), b.unwrap())))
     ("play"  [] Some(Self::TogglePlay))
     ("solo"  [] Some(Self::ToggleSolo))
@@ -289,8 +286,8 @@ atom_command!(SceneCommand: |app: Tek| {
     ("add" [] Some(Self::Add))
     ("del" [a: usize] Some(Self::Del(0)))
     ("zoom" [a: usize] Some(Self::SetZoom(a.unwrap())))
-    ("color" [a: usize] Some(Self::SetColor(a.unwrap().saturating_sub(1), ItemPalette::random())))
-    ("enqueue" [a: usize] Some(Self::Enqueue(a.unwrap().saturating_sub(1))))
+    ("color" [a: usize] Some(Self::SetColor(a.unwrap(), ItemPalette::G[128])))
+    ("enqueue" [a: usize] Some(Self::Enqueue(a.unwrap())))
     ("swap" [a: usize, b: usize] Some(Self::Swap(a.unwrap(), b.unwrap())))
 });
 command!(|self: SceneCommand, app: Tek|match self {
@@ -327,12 +324,12 @@ command!(|self: SceneCommand, app: Tek|match self {
     SetColor(usize, usize, ItemPalette),
 }
 atom_command!(ClipCommand: |app: Tek| {
-    ("get" [a: usize ,b: usize] Some(Self::Get(a.unwrap().saturating_sub(1), b.unwrap().saturating_sub(1))))
-    ("put" [a: usize, b: usize, c: Option<Arc<RwLock<MidiClip>>>] Some(Self::Put(a.unwrap().saturating_sub(1), b.unwrap().saturating_sub(1), c.unwrap())))
-    ("enqueue" [a: usize, b: usize] Some(Self::Enqueue(a.unwrap().saturating_sub(1), b.unwrap().saturating_sub(1))))
+    ("get" [a: usize, b: usize] Some(Self::Get(a.unwrap(), b.unwrap())))
+    ("put" [a: usize, b: usize, c: Option<Arc<RwLock<MidiClip>>>] Some(Self::Put(a.unwrap(), b.unwrap(), c.unwrap())))
+    ("enqueue" [a: usize, b: usize] Some(Self::Enqueue(a.unwrap(), b.unwrap())))
     ("edit" [a: Option<Arc<RwLock<MidiClip>>>] Some(Self::Edit(a.unwrap())))
-    ("loop" [a: usize, b: usize, c: bool] Some(Self::SetLoop(a.unwrap().saturating_sub(1), b.unwrap().saturating_sub(1), c.unwrap())))
-    ("color" [a: usize, b: usize] Some(Self::SetColor(a.unwrap().saturating_sub(1), b.unwrap().saturating_sub(1), ItemPalette::random())))
+    ("loop" [a: usize, b: usize, c: bool] Some(Self::SetLoop(a.unwrap(), b.unwrap(), c.unwrap())))
+    ("color" [a: usize, b: usize] Some(Self::SetColor(a.unwrap(), b.unwrap(), ItemPalette::random())))
 });
 command!(|self: ClipCommand,  app: Tek|match self {
     Self::Get(track, scene) => { todo!() },
@@ -344,6 +341,15 @@ command!(|self: ClipCommand,  app: Tek|match self {
     Self::Enqueue(track, scene) => {
         app.tracks[track].player.enqueue_next(app.scenes[scene].clips[track].as_ref());
         None
+    },
+    Self::SetColor(track, scene, color) => {
+        app.scenes[scene].clips[track].as_ref().map(|clip|{
+            let mut clip = clip.write().unwrap();
+            let old = clip.color.clone();
+            clip.color = color.clone();
+            panic!("{color:?} {old:?}");
+            Self::SetColor(track, scene, old)
+        })
     },
     _ => None
 });

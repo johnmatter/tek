@@ -20,8 +20,9 @@ view!(TuiOut: |self: Tek| self.size.of(View(self, self.view)); {
     ":sampler"   => ().boxed(),//self.view_sampler(self.is_editing(), &self.editor).boxed(),
     ":scene-add" => self.view_scene_add().boxed(),
     ":scenes"    => self.view_scenes().boxed(),
-    ":status"    => self.view_editor().boxed(),
     ":toolbar"   => self.view_clock().boxed(),
+    ":transport" => self.view_transport().boxed(),
+    ":status"    => self.view_status().boxed(),
     ":tracks"    => self.view_tracks().boxed(),
 });
 provide_num!(u16: |self: Tek| {
@@ -50,8 +51,6 @@ impl Tek {
     pub(crate) fn w (&self) -> u16 { self.size.w() as u16 }
     pub(crate) fn h (&self) -> u16 { self.size.h() as u16 }
     pub(crate) fn w_sidebar (&self) -> u16 { self.w() / if self.is_editing() { 16 } else { 8 } as u16 }
-    pub(crate) fn w_tracks_area (&self) -> u16 { self.w().saturating_sub(2 * self.w_sidebar()) }
-    pub(crate) fn h_tracks_area (&self) -> u16 { self.h().saturating_sub(self.h_inputs() + self.h_outputs() + 10) }
     pub(crate) fn row <'a> (
         &'a self, 
         w: u16,
@@ -77,10 +76,10 @@ impl Tek {
         c: impl Content<TuiOut> + 'a,
     ) -> impl Content<TuiOut> + 'a {
         Fixed::y(h, Bsp::a(
-            Fill::x(Align::n(Fixed::x(w, Align::x(Tui::bg(Green, b))))),
+            Fill::x(Align::n(Fixed::x(w, Align::x(Tui::bg(Reset, b))))),
             Bsp::a(
-                Fill::x(Align::nw(Fixed::x(self.w_sidebar() as u16, Tui::bg(Red, a)))),
-                Fill::x(Align::ne(Fixed::x(self.w_sidebar() as u16, Tui::bg(Yellow, c)))),
+                Fill::x(Align::nw(Fixed::x(self.w_sidebar() as u16, Tui::bg(Reset, a)))),
+                Fill::x(Align::ne(Fixed::x(self.w_sidebar() as u16, Tui::bg(Reset, c)))),
             ),
         ))
     }

@@ -116,7 +116,6 @@ pub struct Phat<T> {
     pub height:   u16,
     pub content:  T,
     pub colors:   [Color;4],
-    pub selected: bool,
 }
 impl<T> Phat<T> {
     /// A phat line

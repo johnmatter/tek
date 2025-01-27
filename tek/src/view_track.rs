@@ -1,5 +1,15 @@
 use crate::*;
 impl Tek {
+    pub(crate) fn w_tracks_area (&self) -> u16 {
+        self.w().saturating_sub(2 * self.w_sidebar()) 
+    }
+    pub(crate) fn w_tracks (&self, editing: bool, bigger: usize) -> u16 {
+        self.tracks_sizes(editing, bigger).last().map(|(_, _, _, x)|x as u16).unwrap_or(0)
+    }
+    pub(crate) fn h_tracks_area (&self) -> u16 {
+        self.h().saturating_sub(self.h_inputs() + self.h_outputs() + 10)
+    }
+
     pub fn view_tracks (&self) -> impl Content<TuiOut> + use<'_> {
         let w = (self.size.w() as u16).saturating_sub(2 * self.w_sidebar());
         let data = (self.selected.track().unwrap_or(0), self.tracks().len());
@@ -27,15 +37,12 @@ impl Tek {
         let width  = self.w_tracks_area();
         let filter = move|(t, track, x1, x2)|if x2 as u16 >= width {None} else {Some((t, track, x1, x2))};
         let tracks = move||self.tracks_sizes(self.is_editing(), self.editor_w()).map_while(filter);
-        Align::x(Tui::bg(Green, Map::new(tracks, move|(index, track, x1, x2), _|{
+        Align::x(Tui::bg(Reset, Map::new(tracks, move|(index, track, x1, x2), _|{
             let width   = (x2 - x1) as u16;
             map_east(x1 as u16, width, Fixed::x(width, Tui::fg_bg(
                 track.color.lightest.rgb,
                 track.color.base.rgb,
                 f(index, track)))) }))) }
-    pub(crate) fn w_tracks (&self, editing: bool, bigger: usize) -> u16 {
-        self.tracks_sizes(editing, bigger).last().map(|(_, _, _, x)|x as u16).unwrap_or(0)
-    }
     fn tracks_sizes <'a> (&'a self, editing: bool, bigger: usize) -> impl TracksSizes<'a> {
         let mut x = 0;
         let active = match self.selected() {

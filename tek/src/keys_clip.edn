@@ -1,4 +1,4 @@
-(@q      clip launch :track :scene)
+(@q      clip enqueue :track :scene)
 (@c      clip color :track :scene)
 (@g      clip get)
 (@p      clip put)
