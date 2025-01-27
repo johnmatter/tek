@@ -5,6 +5,7 @@
 (@t           select :track 0)
 (@tab         edit :clip)
 (@c           color)
+(@q           launch)
 (@shift-I     input add)
 (@shift-O     output add)
 (@shift-S     scene add)

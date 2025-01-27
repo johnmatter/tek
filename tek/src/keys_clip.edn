@@ -1,5 +1,3 @@
-(@q      clip enqueue :track :scene)
-(@c      clip color :track :scene)
 (@g      clip get)
 (@p      clip put)
 (@delete clip del)

@@ -3,7 +3,10 @@ impl Tek {
     pub fn view_outputs (&self) -> impl Content<TuiOut> + use<'_> {
         let w = self.w_tracks_area();
         let fg = Tui::g(224);
-        let nexts = self.per_track_top(|_, _|Tui::bg(Reset, " ------ "));
+        let nexts = self.per_track_top(|t, track|Either(
+            track.player.next_clip.is_some(),
+            Thunk::new(||Tui::bg(Reset, " QUEUED ")),
+            Thunk::new(||Tui::bg(Reset, " ------ "))));
         let nexts = self.row_top(w, 1, Align::e("Next:"), nexts, ());
         let froms = self.per_track_top(|_, _|Tui::bg(Reset, Align::c(Bsp::s(" ------ ", OctaveVertical::default(),))));
         let froms = self.row_top(w, 2, Align::e("From:"), froms, ());

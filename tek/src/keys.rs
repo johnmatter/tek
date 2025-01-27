@@ -39,6 +39,7 @@ handle!(TuiIn: |self: Tek, input|Ok({
     Enqueue(Option<Arc<RwLock<MidiClip>>>),
     History(isize),
     Input(InputCommand),
+    Launch,
     Output(OutputCommand),
     Pool(PoolCommand),
     Sampler(SamplerCommand),
@@ -58,6 +59,7 @@ atom_command!(TekCommand: |app: Tek| {
     ("color"   [c: Color] Some(Self::Color(ItemPalette::random())))
     ("color"   [c: Color] Some(Self::Color(c.map(ItemPalette::from).expect("no color"))))
     ("enqueue" [c: Arc<RwLock<MidiClip>>] Some(Self::Enqueue(c)))
+    ("launch"  [] Some(Self::Launch))
     ("clip"    [,..a] ClipCommand::try_from_expr(app, a).map(Self::Clip))
     ("clock"   [,..a] ClockCommand::try_from_expr(app.clock(), a).map(Self::Clock))
     ("editor"  [,..a] MidiEditCommand::try_from_expr(app.editor.as_ref().expect("no editor"), a).map(Self::Editor))
@@ -138,6 +140,15 @@ command!(|self: TekCommand, app: Tek|match self {
         //.map(|sampler|cmd.delegate(sampler, Self::Sampler)).transpose()?.flatten(),
     //Self::Enqueue(clip) => app.player.as_mut()
         //.map(|player|{player.enqueue_next(clip.as_ref());None}).flatten(),
+    Self::Launch => {
+        use Selection::*;
+        match app.selected {
+            Track(t) => app.tracks[t].player.enqueue_next(None),
+            Clip(t, s) => app.tracks[t].player.enqueue_next(app.scenes[s].clips[t].as_ref()),
+            _ => {}
+        };
+        None
+    },
     Self::Color(palette) => {
         use Selection::*;
         Some(Self::Color(match app.selected {
