@@ -5,7 +5,11 @@ impl Tek {
         let fg = Tui::g(224);
         let nexts = self.per_track_top(|t, track|Either(
             track.player.next_clip.is_some(),
-            Thunk::new(||Tui::bg(Reset, " QUEUED ")),
+            Thunk::new(||Tui::bg(Reset, format!("{:?}",
+                track.player.next_clip.as_ref()
+                    .map(|(moment, clip)|clip.as_ref()
+                        .map(|clip|clip.read().unwrap().name.clone()))
+                    .flatten().as_ref()))),
             Thunk::new(||Tui::bg(Reset, " ------ "))));
         let nexts = self.row_top(w, 1, Align::e("Next:"), nexts, ());
         let froms = self.per_track_top(|_, _|Tui::bg(Reset, Align::c(Bsp::s(" ------ ", OctaveVertical::default(),))));
