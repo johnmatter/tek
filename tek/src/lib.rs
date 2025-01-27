@@ -7,8 +7,14 @@
 #![feature(type_alias_impl_trait)]
 #![feature(trait_alias)]
 mod cli;   pub use self::cli::*;
-mod keys;  pub use self::keys::*;
 mod audio; pub use self::audio::*;
+
+mod keys;       pub use self::keys::*;
+mod keys_clip;  pub use self::keys_clip::*;
+mod keys_ins;   pub use self::keys_ins::*;
+mod keys_outs;  pub use self::keys_outs::*;
+mod keys_scene; pub use self::keys_scene::*;
+mod keys_track; pub use self::keys_track::*;
 
 mod model; pub use self::model::*;
 mod model_track;  pub use self::model_track::*;
