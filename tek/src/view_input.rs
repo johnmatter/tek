@@ -37,4 +37,16 @@ impl Tek {
                     " ------ ")))), ())
         )
     }
+    pub(crate) fn h_inputs (&self) -> u16 {
+        1 + self.inputs_sizes().last().map(|(_, _, _, _, y)|y as u16).unwrap_or(0)
+    }
+    pub(crate) fn inputs_sizes (&self) -> impl PortsSizes<'_> {
+        let mut y = 0;
+        self.midi_ins.iter().enumerate().map(move|(i, input)|{
+            let height = 1 + input.conn().len();
+            let data   = (i, input.name(), input.conn(), y, y + height);
+            y += height;
+            data
+        })
+    }
 }

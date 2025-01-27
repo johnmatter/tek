@@ -8,9 +8,16 @@
 #![feature(trait_alias)]
 mod cli;   pub use self::cli::*;
 mod model; pub use self::model::*;
-mod view;  pub use self::view::*;
 mod keys;  pub use self::keys::*;
 mod audio; pub use self::audio::*;
+mod view;        pub use self::view::*;
+mod view_memo;   pub use self::view_memo::*;
+mod view_clock;  pub use self::view_clock::*;
+mod view_meter;  pub use self::view_meter::*;
+mod view_scene;  pub use self::view_scene::*;
+mod view_track;  pub use self::view_track::*;
+mod view_input;  pub use self::view_input::*;
+mod view_output; pub use self::view_output::*;
 /// Standard result type.
 pub type Usually<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 /// Standard optional result type.

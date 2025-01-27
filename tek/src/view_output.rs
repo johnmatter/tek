@@ -27,4 +27,17 @@ impl Tek {
 
         Align::n(Bsp::s(Bsp::s(nexts, froms), Bsp::s(ports, routes)))
     }
+    pub(crate) fn h_outputs (&self) -> u16 {
+        1 + self.outputs_sizes().last().map(|(_, _, _, _, y)|y as u16).unwrap_or(0)
+    }
+    pub(crate) fn outputs_sizes (&self) -> impl PortsSizes<'_> {
+        let mut y = 0;
+        self.midi_outs.iter().enumerate().map(move|(i, output)|{
+            let height = 1 + output.conn().len();
+            let data   = (i, output.name(), output.conn(), y, y + height);
+            y += height;
+            data
+        })
+    }
 }
+

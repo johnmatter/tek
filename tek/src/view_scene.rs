@@ -1,22 +1,5 @@
 use crate::*;
 impl Tek {
-    pub fn view_tracks (&self) -> impl Content<TuiOut> + use<'_> {
-        let w = (self.size.w() as u16).saturating_sub(2 * self.w_sidebar());
-        let data = (self.selected.track().unwrap_or(0), self.tracks().len());
-        self.fmtd.write().unwrap().trks.update(Some(data), rewrite!(buf, "{}/{}", data.0, data.1));
-        self.row(w, 1, self.button3("t", "track", self.fmtd.read().unwrap().trks.view.clone()),
-                       self.per_track(|t, track|self.view_track_header(t, track)),
-                       self.button2("T", "add track")) }
-    fn view_track_header <'a> (
-        &self, t: usize, track: &'a Track
-    ) -> impl Content<TuiOut> + use<'a> {
-        let active = self.selected().track() == Some(t+1);
-        let name = &track.name;
-        let fg = track.color.lightest.rgb;
-        let bg = if active { track.color.light.rgb } else { track.color.base.rgb };
-        let bg2 = Reset;//if t > 0 { self.tracks()[t - 1].color.base.rgb } else { Reset };
-        let bfg = if active { Rgb(255,255,255) } else { Rgb(0,0,0) };
-        Self::wrap(bg, fg, Tui::bold(true, Fill::x(Align::nw(name)))) }
     pub fn view_scenes (&self) -> impl Content<TuiOut> + use<'_> {
         let w_full = self.w();
         let h = self.h_tracks_area();
@@ -32,7 +15,7 @@ impl Tek {
                     w_full, (1 + y2 - y1) as u16, y1 as u16, s, scene, prev)),
             self.per_track(move|t, track|Map::new(
                 move||self.scenes_with_track_colors(editing, h, t),
-                move|(s, scene, y1, y2, prev): SceneColor, _|self.view_scene_track(
+                move|(s, scene, y1, y2, prev): SceneColor, _|self.view_scene_clip(
                     (1 + y2 - y1) as u16, y1 as u16,
                     scene, prev, s, t, editing, selected_track == Some(t+1), selected_scene))), ())) }
     fn scenes_with_colors (&self, editing: bool, h: u16) -> impl ScenesColors<'_> {
@@ -51,7 +34,7 @@ impl Tek {
         let bg   = scene.color;
         let fg   = scene.color.lightest.rgb;
         let name = Some(scene.name.clone());
-        let cell = self.clip_cell(true, s, &bg, prev, name, " ⯈ ", fg);
+        let cell = self.view_scene_cell(true, s, &bg, prev, name, " ⯈ ", fg);
         Fixed::x(width, map_south(offset, height, Fixed::y(height, cell))) }
     fn scenes_with_track_colors (&self, editing: bool, h: u16, t: usize) -> impl ScenesColors<'_> {
         self.scenes_sizes(editing, 2, 15).map_while(
@@ -64,7 +47,7 @@ impl Tek {
                     .map(|c|c.read().unwrap().color)
                     .unwrap_or(ItemPalette::G[32]))
             })) }) }
-    fn view_scene_track (
+    fn view_scene_clip (
         &self, height: u16, offset: u16,
         scene: &Scene, prev: Option<ItemPalette>, s: usize, t: usize,
         editing: bool, same_track: bool, selected_scene: Option<usize>
@@ -77,9 +60,9 @@ impl Tek {
         };
         let active = editing && same_track && selected_scene == Some(s+1);
         let edit = |x|Bsp::b(x, When(active, &self.editor));
-        let cell = self.clip_cell(same_track, s, &bg, prev, name, " ⏹ ", fg);
+        let cell = self.view_scene_cell(same_track, s, &bg, prev, name, " ⏹ ", fg);
         map_south(offset, height, edit(Fixed::y(height, cell))) }
-    fn clip_cell <'a> (
+    fn view_scene_cell <'a> (
         &self,
         same_track: bool,
         scene: usize,
@@ -114,4 +97,21 @@ impl Tek {
         let data = (self.selected().scene().unwrap_or(0), self.scenes().len());
         self.fmtd.write().unwrap().scns.update(Some(data), rewrite!(buf, "({}/{})", data.0, data.1));
         self.button3("S", "add scene", self.fmtd.read().unwrap().scns.view.clone()) }
+    pub(crate) fn h_scenes (&self, editing: bool, height: usize, larger: usize) -> u16 {
+        self.scenes_sizes(editing, height, larger).last().map(|(_, _, _, y)|y as u16).unwrap_or(0)
+    }
+    pub(crate) fn scenes_sizes (&self, editing: bool, height: usize, larger: usize) -> impl ScenesSizes<'_> {
+        let mut y = 0;
+        let (selected_track, selected_scene) = match self.selected() {
+            Selection::Clip(t, s) => (Some(t.saturating_sub(1)), Some(s.saturating_sub(1))),
+            _ => (None, None)
+        };
+        self.scenes().iter().enumerate().map(move|(s, scene)|{
+            let active = editing && selected_track.is_some() && selected_scene == Some(s);
+            let height = if active { larger } else { height };
+            let data   = (s, scene, y, y + height);
+            y += height;
+            data
+        })
+    }
 }
