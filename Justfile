@@ -20,7 +20,7 @@ test:
 prof:
   CARGO_PROFILE_RELEASE_DEBUG=true cargo flamegraph -- arranger
 doc:
-  cargo doc --workspace --document-private-items
+  cargo doc -j4 --workspace --document-private-items
 covfig := "CARGO_INCREMENTAL=0 RUSTFLAGS='-Cinstrument-coverage' RUSTDOCFLAGS='-Cinstrument-coverage' LLVM_PROFILE_FILE='cov/cargo-test-%p-%m.profraw'"
 cov:
   rm -rf target/coverage/html || true
@@ -45,6 +45,8 @@ run:
   {{debug}}
 release:
   {{release}}
+build-release:
+  time cargo build -j4 --release
 
 clock:
   {{debug}} {{name}} {{bpm}} clock
