@@ -21,8 +21,8 @@ impl Tek {
                 let solo = false;
                 let mute = if mute { White } else { track.color.darkest.rgb };
                 let solo = if solo { White } else { track.color.darkest.rgb };
-                let bg   = if self.selected().track() == Some(t+1) { track.color.light.rgb } else { track.color.base.rgb };
-                let bg2  = if t > 0 { self.tracks()[t - 1].color.base.rgb } else { Reset };
+                let bg   = if self.selected().track() == Some(t) { track.color.light.rgb } else { track.color.base.rgb };
+                let bg2  = if t > 0 { self.tracks()[t].color.base.rgb } else { Reset };
                 Self::wrap(bg, fg, Tui::bold(true, Fill::x(Bsp::e(
                     Tui::fg_bg(mute, bg, "Play "),
                     Tui::fg_bg(solo, bg, "Solo ")))))}),

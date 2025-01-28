@@ -145,6 +145,11 @@ command!(|self: TekCommand, app: Tek|match self {
         match app.selected {
             Track(t) => app.tracks[t].player.enqueue_next(None),
             Clip(t, s) => app.tracks[t].player.enqueue_next(app.scenes[s].clips[t].as_ref()),
+            Scene(s) => {
+                for t in 0..app.tracks.len() {
+                    app.tracks[t].player.enqueue_next(app.scenes[s].clips[t].as_ref())
+                }
+            },
             _ => {}
         };
         None

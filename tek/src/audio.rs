@@ -77,7 +77,7 @@ audio!(
             PortRegistration(id, true) => {
                 //let port = self.jack().port_by_id(id);
                 //println!("\rport add: {id} {port:?}");
-                println!("\rport add: {id}");
+                //println!("\rport add: {id}");
             },
             PortRegistration(id, false) => {
                 /*println!("\rport del: {id}")*/

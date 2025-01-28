@@ -18,7 +18,7 @@ impl Tek {
                        self.per_track(|t, track|self.view_track_header(t, track)),
                        self.button2("T", "add track")) }
     fn view_track_header <'a> (&self, t: usize, track: &'a Track) -> impl Content<TuiOut> + use<'a> {
-        let active = self.selected().track() == Some(t+1);
+        let active = self.selected().track() == Some(t);
         let name = &track.name;
         let fg = track.color.lightest.rgb;
         let bg = if active { track.color.light.rgb } else { track.color.base.rgb };

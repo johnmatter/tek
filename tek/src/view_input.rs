@@ -17,7 +17,7 @@ impl Tek {
                 let mon = track.player.monitoring;
                 let rec = if rec { White } else { track.color.darkest.rgb };
                 let mon = if mon { White } else { track.color.darkest.rgb };
-                let bg  = if self.selected().track() == Some(t+1) {
+                let bg  = if self.selected().track() == Some(t) {
                     track.color.light.rgb
                 } else {
                     track.color.base.rgb
