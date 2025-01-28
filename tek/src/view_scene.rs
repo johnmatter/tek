@@ -23,14 +23,13 @@ impl Tek {
             Bsp::n(Tui::fg_bg(Rgb(255,255,255), Rgb(0,0,0),"▼"), Bsp::a(
                 Fill::y(Align::nw(Fixed::xy(1, 1, Tui::fg(Rgb(255,255,255), "┃")))),
                 Fill::y(Fixed::x(1, Tui::fg(Rgb(0,0,0), RepeatV("┊")))),
-            )))
-    }
+            ))) }
     fn track_scrollbar (&self) -> impl Content<TuiOut> + use<'_> {
-        Bsp::e("◀", Bsp::w("▶", Bsp::a(
-            Fill::x(Align::nw(Fixed::xy(1, 1, Tui::fg(Rgb(255,255,255), "━")))),
-            Fill::x(Fixed::y(1, Tui::fg(Rgb(0,0,0), RepeatH("┈")))),
-        )))
-    }
+        Bsp::e(Tui::fg_bg(Rgb(255,255,255), Rgb(0,0,0), "🞀"),
+            Bsp::w(Tui::fg_bg(Rgb(255,255,255), Rgb(0,0,0), "🞂"), Bsp::a(
+                Fill::x(Align::nw(Fixed::xy(1, 1, Tui::fg(Rgb(255,255,255), "━")))),
+                Fill::x(Fixed::y(1, Tui::fg(Rgb(0,0,0), RepeatH("┈")))),
+            ))) }
     pub fn view_scenes (&self) -> impl Content<TuiOut> + use<'_> {
         let w_full = self.w();
         let w = self.w_tracks_area();

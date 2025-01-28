@@ -29,7 +29,7 @@ impl Selection {
         match self { Clip(_, s) => Some(*s), Scene(s) => Some(*s), _ => None }
     }
     pub fn describe (&self, tracks: &[Track], scenes: &[Scene]) -> Arc<str> {
-        format!("Selected: {}", match self {
+        format!("{}", match self {
             Self::Mix => "Everything".to_string(),
             Self::Track(t) => tracks.get(*t).map(|track|format!("T{t}: {}", &track.name))
                 .unwrap_or_else(||"T??".into()),

@@ -64,7 +64,7 @@ impl Tek {
         let theme = ItemPalette::G[96];
         let fmtd  = self.fmtd.read().unwrap();
         Tui::bg(Black, row!(Bsp::a(
-            Fill::xy(Align::w(FieldH(theme, "Sel",  self.selected.describe(&self.tracks, &self.scenes)))),
+            Fill::xy(Align::w(FieldH(theme, "Selected",  self.selected.describe(&self.tracks, &self.scenes)))),
             Fill::xy(Align::e(row!(
                 FieldH(theme, "SR",   fmtd.sr.view.clone()),
                 FieldH(theme, "Buf",  fmtd.buf.view.clone()),
