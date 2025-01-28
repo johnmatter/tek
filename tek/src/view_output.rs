@@ -11,9 +11,9 @@ impl Tek {
                         .map(|clip|clip.read().unwrap().name.clone()))
                     .flatten().as_ref()))),
             Thunk::new(||Tui::bg(Reset, " ------ "))));
-        let nexts = self.row_top(w, 1, Align::e("Next:"), nexts, ());
+        let nexts = self.row_top(w, 2, Align::ne("Next:"), nexts, ());
         let froms = self.per_track_top(|_, _|Tui::bg(Reset, Align::c(Bsp::s(" ------ ", OctaveVertical::default(),))));
-        let froms = self.row_top(w, 2, Align::e("From:"), froms, ());
+        let froms = self.row_top(w, 2, Align::ne("From:"), froms, ());
         let ports = self.row_top(w, 1,
             self.button3("o", "midi outs", format!("{}", self.midi_outs.len())),
             self.per_track_top(move|t, track|{

@@ -3,8 +3,7 @@ impl Tek {
     const H_SCENE:  usize = 2;
     const H_EDITOR: usize = 15;
     pub(crate) fn h_scenes (&self, editing: bool, height: usize, larger: usize) -> u16 {
-        self.scenes_sizes(editing, height, larger).last().map(|(_, _, _, y)|y as u16).unwrap_or(0)
-    }
+        self.scenes_sizes(editing, height, larger).last().map(|(_, _, _, y)|y as u16).unwrap_or(0) }
     pub(crate) fn scenes_sizes (&self, editing: bool, height: usize, larger: usize) -> impl ScenesSizes<'_> {
         let (selected_track, selected_scene) = match self.selected() {
             Selection::Track(t)   => (Some(*t), None),
@@ -27,17 +26,19 @@ impl Tek {
         let selected_track = self.selected().track();
         let selected_scene = self.selected().scene();
         let h = self.h_scenes(editing, Self::H_SCENE, Self::H_EDITOR);
-        let scene_names = Map::new(
-            move||self.scenes_with_colors(editing, h_area),
-            move|(s, scene, y1, y2, prev): SceneColor, _|self.view_scene_name(
-                w_full, (1 + y2 - y1) as u16, y1 as u16, s, scene, prev));
-        let scene_clips = self.per_track(move|t, track|Map::new(
-            move||self.scenes_with_track_colors(editing, h_area, t),
-            move|(s, scene, y1, y2, prev): SceneColor, _|self.view_scene_clip(
-                w, (1 + y2 - y1) as u16, y1 as u16,
-                scene, prev, s, t, editing, selected_track == Some(t), selected_scene)));
-        Tui::bg(Reset, Fixed::y(self.h_tracks_area(),
-            self.row(self.w_tracks_area(), h, scene_names, scene_clips, ()))) }
+        let scrollbar = Fill::y(Fixed::x(1, RepeatV(" ")));
+        Tui::bg(Reset, Fixed::y(self.h_tracks_area(), self.row(self.w_tracks_area(), h,
+            Bsp::e(scrollbar, Map::new(
+                move||self.scenes_with_colors(editing, h_area),
+                move|(s, scene, y1, y2, prev): SceneColor, _|self.view_scene_name(
+                    w_full, (1 + y2 - y1) as u16, y1 as u16, s, scene, prev))),
+            self.per_track(move|t, track|Map::new(
+                move||self.scenes_with_track_colors(editing, h_area, t),
+                move|(s, scene, y1, y2, prev): SceneColor, _|self.view_scene_clip(
+                    w, (1 + y2 - y1) as u16, y1 as u16,
+                    scene, prev, s, t, editing, selected_track == Some(t), selected_scene))),
+            (),
+        ))) }
     fn scenes_with_colors (&self, editing: bool, h: u16) -> impl ScenesColors<'_> {
         self.scenes_sizes(editing, Self::H_SCENE, Self::H_EDITOR).map_while(
             move|(s, scene, y1, y2)|if y2 as u16 > h {

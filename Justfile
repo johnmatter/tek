@@ -24,7 +24,7 @@ doc:
 covfig := "CARGO_INCREMENTAL=0 RUSTFLAGS='-Cinstrument-coverage' RUSTDOCFLAGS='-Cinstrument-coverage' LLVM_PROFILE_FILE='cov/cargo-test-%p-%m.profraw'"
 cov:
   rm -rf target/coverage/html || true
-  {{covfig}} time cargo test --workspace --exclude jack --profile coverage
+  {{covfig}} time cargo test -j4 --workspace --exclude jack --profile coverage
   {{covfig}} time grcov . --binary-path ./target/coverage/deps/ -s . -t html --ignore-not-existing --ignore '../*' --ignore "/*" --ignore 'target/*' -o target/coverage/html
 llcov:
   time cargo llvm-cov --workspace --exclude jack --profile coverage --no-report
