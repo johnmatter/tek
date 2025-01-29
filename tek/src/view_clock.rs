@@ -29,23 +29,6 @@ impl Tek {
             fmtd.bpm.update(None, rewrite!(buf, "---.---"));
         }
     }
-    pub(crate) fn view_clock (&self) -> impl Content<TuiOut> + use<'_> {
-        self.update_clock();
-        let theme = ItemPalette::G[96];
-        let fmtd  = self.fmtd.read().unwrap();
-        Bsp::a(
-            Fill::xy(Align::w(self.view_play_pause())),
-            Fill::xy(Align::e(row!(
-                FieldH(theme, "Sel",  self.selected.describe(&self.tracks, &self.scenes)),
-                FieldH(theme, "SR",   fmtd.sr.view.clone()),
-                FieldH(theme, "Buf",  fmtd.buf.view.clone()),
-                FieldH(theme, "Lat",  fmtd.lat.view.clone()),
-                FieldH(theme, "BPM",  fmtd.bpm.view.clone()),
-                FieldH(theme, "Beat", fmtd.beat.view.clone()),
-                FieldH(theme, "Time", fmtd.time.view.clone())
-            )))
-        )
-    }
     pub(crate) fn view_status (&self) -> impl Content<TuiOut> + use<'_> {
         self.update_clock();
         let theme = ItemPalette::G[96];
@@ -66,9 +49,9 @@ impl Tek {
         Tui::bg(Black, row!(Bsp::a(
             Fill::xy(Align::w(FieldH(theme, "Selected",  self.selected.describe(&self.tracks, &self.scenes)))),
             Fill::xy(Align::e(row!(
-                FieldH(theme, "SR",   fmtd.sr.view.clone()),
-                FieldH(theme, "Buf",  fmtd.buf.view.clone()),
-                FieldH(theme, "Lat",  fmtd.lat.view.clone()),
+                FieldH(theme, "SR",  fmtd.sr.view.clone()),
+                FieldH(theme, "Buf", fmtd.buf.view.clone()),
+                FieldH(theme, "Lat", fmtd.lat.view.clone()),
             )))
         )))
     }

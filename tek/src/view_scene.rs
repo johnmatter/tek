@@ -19,17 +19,19 @@ impl Tek {
             y += height;
             data})}
     fn scene_scrollbar (&self) -> impl Content<TuiOut> + use<'_> {
-        Bsp::s(Tui::fg_bg(Rgb(255,255,255), Rgb(0,0,0),"▲"),
-            Bsp::n(Tui::fg_bg(Rgb(255,255,255), Rgb(0,0,0),"▼"), Bsp::a(
-                Fill::y(Align::nw(Fixed::xy(1, 1, Tui::fg(Rgb(255,255,255), "┃")))),
-                Fill::y(Fixed::x(1, Tui::fg(Rgb(0,0,0), RepeatV("┊")))),
-            ))) }
+        Fill::y(Fixed::x(1, ScrollbarV {
+            offset: self.scene_scroll,
+            length: 0,
+            total:  self.tracks.len()
+        }))
+    }
     fn track_scrollbar (&self) -> impl Content<TuiOut> + use<'_> {
-        Bsp::e(Tui::fg_bg(Rgb(255,255,255), Rgb(0,0,0), "🞀"),
-            Bsp::w(Tui::fg_bg(Rgb(255,255,255), Rgb(0,0,0), "🞂"), Bsp::a(
-                Fill::x(Align::nw(Fixed::xy(1, 1, Tui::fg(Rgb(255,255,255), "━")))),
-                Fill::x(Fixed::y(1, Tui::fg(Rgb(0,0,0), RepeatH("┈")))),
-            ))) }
+        Fill::x(Fixed::y(1, ScrollbarH {
+            offset: self.track_scroll,
+            length: 0,// self.view_track_count(),
+            total:  self.tracks.len()
+        }))
+    }
     pub fn view_scenes (&self) -> impl Content<TuiOut> + use<'_> {
         let w_full = self.w();
         let w = self.w_tracks_area();

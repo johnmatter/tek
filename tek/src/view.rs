@@ -20,7 +20,6 @@ view!(TuiOut: |self: Tek| self.size.of(View(self, self.view)); {
     ":sampler"   => ().boxed(),//self.view_sampler(self.is_editing(), &self.editor).boxed(),
     ":scene-add" => self.view_scene_add().boxed(),
     ":scenes"    => self.view_scenes().boxed(),
-    ":toolbar"   => self.view_clock().boxed(),
     ":transport" => self.view_transport().boxed(),
     ":status"    => self.view_status().boxed(),
     ":tracks"    => self.view_tracks().boxed(),
