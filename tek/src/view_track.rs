@@ -1,10 +1,10 @@
 use crate::*;
 impl Tek {
-    pub(crate) fn w_tracks_area (&self) -> u16 {
-        self.w().saturating_sub(2 * self.w_sidebar()) 
-    }
     pub(crate) fn w_tracks (&self, editing: bool, bigger: usize) -> u16 {
         self.tracks_sizes(editing, bigger).last().map(|(_, _, _, x)|x as u16).unwrap_or(0)
+    }
+    pub(crate) fn w_tracks_area (&self) -> u16 {
+        self.w().saturating_sub(2 * self.w_sidebar())
     }
     pub(crate) fn h_tracks_area (&self) -> u16 {
         self.h().saturating_sub(self.h_inputs() + self.h_outputs() + 10)

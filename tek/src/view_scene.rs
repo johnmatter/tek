@@ -21,25 +21,25 @@ impl Tek {
     fn scene_scrollbar (&self) -> impl Content<TuiOut> + use<'_> {
         Fill::y(Fixed::x(1, ScrollbarV {
             offset: self.scene_scroll,
-            length: 0,
+            length: self.h_tracks_area() as usize,
             total:  self.tracks.len()
         }))
     }
     fn track_scrollbar (&self) -> impl Content<TuiOut> + use<'_> {
         Fill::x(Fixed::y(1, ScrollbarH {
             offset: self.track_scroll,
-            length: 0,// self.view_track_count(),
+            length: self.w_tracks() as usize,
             total:  self.tracks.len()
         }))
     }
     pub fn view_scenes (&self) -> impl Content<TuiOut> + use<'_> {
-        let w_full = self.w();
-        let w = self.w_tracks_area();
-        let h_area = self.h_tracks_area();
         let editing = self.is_editing();
+        let w       = self.w_tracks_area();
+        let w_full  = self.w();
+        let h       = self.h_scenes(editing, Self::H_SCENE, Self::H_EDITOR);
+        let h_area  = self.h_tracks_area();
         let selected_track = self.selected().track();
         let selected_scene = self.selected().scene();
-        let h = self.h_scenes(editing, Self::H_SCENE, Self::H_EDITOR);
         Tui::bg(Reset, Bsp::s(self.track_scrollbar(), Bsp::e(self.scene_scrollbar(),
             Fixed::y(self.h_tracks_area(), self.row(self.w_tracks_area(), h,
                 Map::new(
