@@ -7,7 +7,8 @@ pub(crate) use PortConnectScope::*;
 pub(crate) use PortConnectStatus::*;
 pub(crate) use std::sync::{Arc, RwLock};
 pub use ::jack; pub(crate) use ::jack::{
-    contrib::ClosureProcessHandler, NotificationHandler,
+    //contrib::ClosureProcessHandler,
+    NotificationHandler,
     Client, AsyncClient, ClientOptions, ClientStatus,
     ProcessScope, Control, Frames,
     Port, PortId, PortSpec, PortFlags,

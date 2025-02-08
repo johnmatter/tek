@@ -24,9 +24,8 @@ mod model_select; pub use self::model_select::*;
 mod view;        pub use self::view::*;
 mod view_memo;   pub use self::view_memo::*;
 mod view_clock;  pub use self::view_clock::*;
+mod view_clips;  pub use self::view_clips::*;
 mod view_meter;  pub use self::view_meter::*;
-mod view_scene;  pub use self::view_scene::*;
-mod view_track;  pub use self::view_track::*;
 mod view_input;  pub use self::view_input::*;
 mod view_output; pub use self::view_output::*;
 /// Standard result type.

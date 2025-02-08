@@ -6,18 +6,25 @@ use crate::*;
     pub clock: Clock,
     /// Theme
     pub color: ItemPalette,
+    /// Contains all clips in the project
     pub pool: Option<MidiPool>,
+    /// Contains the currently edited MIDI clip
     pub editor: Option<MidiEditor>,
-    pub midi_buf: Vec<Vec<Vec<u8>>>,
+    /// Contains the project arrangement
+    pub arranger: BigBuffer,
     pub midi_ins: Vec<JackMidiIn>,
     pub midi_outs: Vec<JackMidiOut>,
     pub audio_ins: Vec<JackAudioIn>,
     pub audio_outs: Vec<JackAudioOut>,
     pub note_buf: Vec<u8>,
+    pub midi_buf: Vec<Vec<Vec<u8>>>,
+
     pub tracks: Vec<Track>,
     pub track_scroll: usize,
+
     pub scenes: Vec<Scene>,
     pub scene_scroll: usize,
+
     pub selected: Selection,
     pub size: Measure<TuiOut>,
     pub perf: PerfModel,

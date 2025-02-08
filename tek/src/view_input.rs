@@ -11,7 +11,7 @@ impl Tek {
                 ||self.inputs_sizes()
             )), ());
         let ports = self.row_top(w, 1,
-            self.button3("i", "midi ins", format!("{}", self.midi_ins.len())),
+            self.button_3("i", "midi ins", format!("{}", self.midi_ins.len())),
             self.per_track_top(move|t, track|{
                 let rec = track.player.recording;
                 let mon = track.player.monitoring;
@@ -27,7 +27,7 @@ impl Tek {
                     Tui::fg_bg(rec, bg, "Rec  "),
                     Tui::fg_bg(mon, bg, "Mon  ")))))
             }),
-            self.button2("I", "add midi in"));
+            self.button_2("I", "add midi in"));
         Bsp::s(
             Bsp::s(routes, ports),
             self.row_top(w, 2,

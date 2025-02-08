@@ -9,7 +9,7 @@ pub struct TekCli {
     #[arg(short='n', long)] name: Option<String>,
     /// Whether to attempt to become transport master
     #[arg(short='S', long, default_value_t = false)] sync_lead: bool,
-    /// Whether to sync to external transport master
+   /// Whether to sync to external transport master
     #[arg(short='s', long, default_value_t = true)] sync_follow: bool,
     /// Initial tempo in beats per minute
     #[arg(short='b', long, default_value = None)] bpm: Option<f64>,
@@ -196,6 +196,10 @@ impl Tek {
         arranger.scenes_add(scenes);
         arranger.tracks_add(tracks, Some(track_width), &[], &[]);
         arranger.selected = Selection::Clip(1, 1);
+        arranger.arranger = BigBuffer::new(
+            arranger.w_tracks() as usize,
+            arranger.h_scenes() as usize,
+        );
         Ok(arranger)
     }
 }

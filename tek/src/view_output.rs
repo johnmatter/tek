@@ -15,7 +15,7 @@ impl Tek {
         let froms = self.per_track_top(|_, _|Tui::bg(Reset, Align::c(Bsp::s(" ------ ", OctaveVertical::default(),))));
         let froms = self.row_top(w, 2, Align::ne("From:"), froms, ());
         let ports = self.row_top(w, 1,
-            self.button3("o", "midi outs", format!("{}", self.midi_outs.len())),
+            self.button_3("o", "midi outs", format!("{}", self.midi_outs.len())),
             self.per_track_top(move|t, track|{
                 let mute = false;
                 let solo = false;
@@ -26,7 +26,7 @@ impl Tek {
                 Self::wrap(bg, fg, Tui::bold(true, Fill::x(Bsp::e(
                     Tui::fg_bg(mute, bg, "Play "),
                     Tui::fg_bg(solo, bg, "Solo ")))))}),
-            self.button2("O", "add midi out"));
+            self.button_2("O", "add midi out"));
         let routes = self.row_top(w, self.h_outputs() - 1,
             self.io_ports(fg, Tui::g(32), ||self.outputs_sizes()),
             self.per_track_top(move|t, track|self.io_connections(

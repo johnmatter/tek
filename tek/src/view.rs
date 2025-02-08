@@ -104,15 +104,15 @@ impl Tek {
         content: impl Content<TuiOut> + Send + Sync + 'a
     ) -> impl Content<TuiOut> + 'a {
         let count = format!("{count}");
-        Fill::xy(Align::w(Bsp::s(Fill::x(Align::w(self.button3(key, label, count))), content)))
+        Fill::xy(Align::w(Bsp::s(Fill::x(Align::w(self.button_3(key, label, count))), content)))
     }
-    pub(crate) fn button2 <'a, K, L> (&'a self, key: K, label: L) -> impl Content<TuiOut> + 'a
+    pub(crate) fn button_2 <'a, K, L> (&'a self, key: K, label: L) -> impl Content<TuiOut> + 'a
     where K: Content<TuiOut> + 'a, L: Content<TuiOut> + 'a {
         let key = Tui::fg_bg(Tui::g(0), Tui::orange(),
             Bsp::e(Tui::fg_bg(Tui::orange(), Reset, "▐"), Bsp::e(key, Tui::fg(Tui::g(96), "▐"))));
         Tui::bold(true, Bsp::e(key,
             When::new(!self.is_editing(), Tui::fg_bg(Tui::g(255), Tui::g(96), label)))) }
-    pub(crate) fn button3 <'a, K, L, V> (&'a self, key: K, label: L, value: V) -> impl Content<TuiOut> + 'a
+    pub(crate) fn button_3 <'a, K, L, V> (&'a self, key: K, label: L, value: V) -> impl Content<TuiOut> + 'a
     where K: Content<TuiOut> + 'a, L: Content<TuiOut> + 'a, V: Content<TuiOut> + 'a {
         let editing = self.is_editing();
         let key = Tui::fg_bg(Tui::g(0), Tui::orange(),
@@ -150,8 +150,8 @@ impl Tek {
         let _ = app.row_top(0, 0, "", "", "");
         //let _ = app.io_ports(Reset, Reset, ||[].iter());
         //let _ = app.io_connections(Reset, Reset, ||[].iter());
-        let _ = app.button2("", "");
-        let _ = app.button3("", "", "");
+        let _ = app.button_2("", "");
+        let _ = app.button_3("", "", "");
         let _ = app.heading("", "", 0, "");
         let _ = Tek::wrap(Reset, Reset, "");
     }
