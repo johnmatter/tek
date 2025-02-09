@@ -71,3 +71,14 @@ fn button_play_pause (playing: bool) -> impl Content<TuiOut> {
                 Tui::fg(Rgb(0, 255, 0),   Bsp::s(" 🭍🭑🬽 ", " 🭞🭜🭘 ",)),
                 Tui::fg(Rgb(255, 128, 0), Bsp::s(" ▗▄▖ ", " ▝▀▘ ",)))))))
 }
+
+#[cfg(test)] mod test {
+    use super::*;
+    #[test] fn test_view_clock () {
+        let _ = button_play_pause(true);
+        let mut app = Tek::default();
+        let _ = app.view_transport();
+        let _ = app.view_status();
+        let _ = app.update_clock();
+    }
+}

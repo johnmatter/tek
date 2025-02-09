@@ -145,5 +145,7 @@ fn heading <'a> (
         let _ = heading("", "", 0, "", true);
         let _ = heading("", "", 0, "", false);
         let _ = wrap(Reset, Reset, "");
+        let _ = row(0, 0, 0, "", "", "");
+        let _ = row_top(0, 0, 0, "", "", "");
     }
 }
