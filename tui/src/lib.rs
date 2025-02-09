@@ -39,7 +39,7 @@ pub(crate) use std::ffi::OsString;
     use std::sync::{Arc, RwLock};
     struct TestComponent(String);
     impl Content<TuiOut> for TestComponent {
-        fn content (&self) -> Option<impl Content<TuiOut>> {
+        fn content (&self) -> impl Render<TuiOut> {
             Some(self.0.as_str())
         }
     }

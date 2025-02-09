@@ -6,8 +6,8 @@ mod keymap;  pub use self::keymap::*;
 pub(crate) use ::tek_edn::*;
 /// Standard error trait.
 pub(crate) use std::error::Error;
-///// Standard result type.
-//pub(crate) type Usually<T> = Result<T, Box<dyn Error>>;
+/// Standard result type.
+#[cfg(test)] pub(crate) type Usually<T> = Result<T, Box<dyn Error>>;
 /// Standard optional result type.
 pub(crate) type Perhaps<T> = Result<Option<T>, Box<dyn Error>>;
 #[cfg(test)] #[test] fn test_stub_input () -> Usually<()> {
