@@ -10,8 +10,8 @@ use crate::*;
     pub pool: Option<MidiPool>,
     /// Contains the currently edited MIDI clip
     pub editor: Option<MidiEditor>,
-    /// Contains the project arrangement
-    pub arranger: BigBuffer,
+    /// Contains a render of the project arrangement, redrawn on update.
+    pub arranger: Arc<RwLock<Buffer>>,
     pub midi_ins: Vec<JackMidiIn>,
     pub midi_outs: Vec<JackMidiOut>,
     pub audio_ins: Vec<JackAudioIn>,

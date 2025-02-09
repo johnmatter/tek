@@ -104,36 +104,55 @@ impl Tek {
         content: impl Content<TuiOut> + Send + Sync + 'a
     ) -> impl Content<TuiOut> + 'a {
         let count = format!("{count}");
-        Fill::xy(Align::w(Bsp::s(Fill::x(Align::w(self.button_3(key, label, count))), content)))
+        Fill::xy(Align::w(Bsp::s(Fill::x(Align::w(button_3(key, label, count, self.is_editing()))), content)))
     }
-    pub(crate) fn button_2 <'a, K, L> (&'a self, key: K, label: L) -> impl Content<TuiOut> + 'a
-    where K: Content<TuiOut> + 'a, L: Content<TuiOut> + 'a {
-        let key = Tui::fg_bg(Tui::g(0), Tui::orange(),
-            Bsp::e(Tui::fg_bg(Tui::orange(), Reset, "▐"), Bsp::e(key, Tui::fg(Tui::g(96), "▐"))));
-        Tui::bold(true, Bsp::e(key,
-            When::new(!self.is_editing(), Tui::fg_bg(Tui::g(255), Tui::g(96), label)))) }
-    pub(crate) fn button_3 <'a, K, L, V> (&'a self, key: K, label: L, value: V) -> impl Content<TuiOut> + 'a
-    where K: Content<TuiOut> + 'a, L: Content<TuiOut> + 'a, V: Content<TuiOut> + 'a {
-        let editing = self.is_editing();
-        let key = Tui::fg_bg(Tui::g(0), Tui::orange(),
-            Bsp::e(Tui::fg_bg(Tui::orange(), Reset, "▐"), Bsp::e(key, Tui::fg(if editing {
-                Tui::g(128)
-            } else {
-                Tui::g(96)
-            }, "▐"))));
-        Tui::bold(true, Bsp::e(key, Bsp::e(
-            When::new(!editing, Bsp::e(
-                Tui::fg_bg(Tui::g(255), Tui::g(96), label),
-                Tui::fg_bg(Tui::g(128), Tui::g(96), "▐"),
-            )),
-            Bsp::e(
-                Tui::fg_bg(Tui::g(224), Tui::g(128), value),
-                Tui::fg_bg(Tui::g(128), Reset, "▌"),
-            )
-        ))) }
     pub(crate) fn wrap (bg: Color, fg: Color, content: impl Content<TuiOut>) -> impl Content<TuiOut> {
         Bsp::e(Tui::fg_bg(bg, Reset, "▐"), Bsp::w(Tui::fg_bg(bg, Reset, "▌"),
             Tui::fg_bg(fg, bg, content))) }
+}
+
+pub(crate) fn button_2 <'a, K, L> (
+    key:     K,
+    label:   L,
+    editing: bool,
+) -> impl Content<TuiOut> + 'a where
+    K: Content<TuiOut> + 'a,
+    L: Content<TuiOut> + 'a,
+{
+    let key = Tui::fg_bg(Tui::g(0), Tui::orange(), Bsp::e(
+        Tui::fg_bg(Tui::orange(), Reset, "▐"),
+        Bsp::e(key, Tui::fg(Tui::g(96), "▐"))
+    ));
+    let label = When::new(!editing, Tui::fg_bg(Tui::g(255), Tui::g(96), label));
+    Tui::bold(true, Bsp::e(key, label))
+}
+
+pub(crate) fn button_3 <'a, K, L, V> (
+    key:     K,
+    label:   L,
+    value:   V,
+    editing: bool,
+) -> impl Content<TuiOut> + 'a where
+    K: Content<TuiOut> + 'a,
+    L: Content<TuiOut> + 'a,
+    V: Content<TuiOut> + 'a,
+{
+    let key = Tui::fg_bg(Tui::g(0), Tui::orange(),
+        Bsp::e(Tui::fg_bg(Tui::orange(), Reset, "▐"), Bsp::e(key, Tui::fg(if editing {
+            Tui::g(128)
+        } else {
+            Tui::g(96)
+        }, "▐"))));
+    let label = Bsp::e(
+        When::new(!editing, Bsp::e(
+            Tui::fg_bg(Tui::g(255), Tui::g(96), label),
+            Tui::fg_bg(Tui::g(128), Tui::g(96), "▐"),
+        )),
+        Bsp::e(
+            Tui::fg_bg(Tui::g(224), Tui::g(128), value),
+            Tui::fg_bg(Tui::g(128), Reset, "▌"),
+        ));
+    Tui::bold(true, Bsp::e(key, label))
 }
 #[cfg(test)] mod test {
     use super::*;
@@ -150,8 +169,10 @@ impl Tek {
         let _ = app.row_top(0, 0, "", "", "");
         //let _ = app.io_ports(Reset, Reset, ||[].iter());
         //let _ = app.io_connections(Reset, Reset, ||[].iter());
-        let _ = app.button_2("", "");
-        let _ = app.button_3("", "", "");
+        let _ = app.button_2("", "", true);
+        let _ = app.button_2("", "", false);
+        let _ = app.button_3("", "", "", true);
+        let _ = app.button_3("", "", "", false);
         let _ = app.heading("", "", 0, "");
         let _ = Tek::wrap(Reset, Reset, "");
     }

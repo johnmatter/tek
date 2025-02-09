@@ -1,0 +1,244 @@
+use crate::*;
+impl Tek {
+    const TAB:           &str  = " Tab";
+
+    /// Blit the currently visible section of the arranger to the output.
+    ///
+    /// If the arranger is larger than the available display area,
+    /// the scrollbars determine the portion that will be shown.
+    pub fn view_arranger (&self) -> impl Content<TuiOut> + use<'_> {
+        ()
+    }
+    /// Draw the full arranger to the arranger view buffer.
+    ///
+    /// This should happen on changes to the arrangement view
+    /// other than scrolling. Scrolling should just determine
+    /// which part of the arranger buffer to blit to output.
+    pub fn redraw_arranger (&self) {
+        let width  = self.w_tracks();
+        let height = self.h_scenes() + self.h_inputs() + self.h_outputs();
+        let buffer = Buffer::empty(ratatui::prelude::Rect { x: 0, y: 0, width, height });
+        let mut output = TuiOut { buffer, area: [0, 0, width, height] };
+        let content = Bsp::s(self.view_inputs(),
+            Bsp::s(self.view_tracks(),
+                Bsp::n(self.view_outputs(), self.view_scenes())));
+        Content::render(&content, &mut output);
+        *self.arranger.write().unwrap() = output.buffer;
+    }
+    /// Display the current scene scroll state.
+    fn scene_scrollbar (&self) -> impl Content<TuiOut> + use<'_> {
+        Fill::y(Fixed::x(1, ScrollbarV {
+            offset: self.scene_scroll,
+            length: self.h_tracks_area() as usize,
+            total:  self.h_scenes() as usize,
+        }))
+    }
+    /// Display the current track scroll state.
+    fn track_scrollbar (&self) -> impl Content<TuiOut> + use<'_> {
+        Fill::x(Fixed::y(1, ScrollbarH {
+            offset: self.track_scroll,
+            length: self.w_tracks_area() as usize,
+            total:  self.w_tracks() as usize,
+        }))
+    }
+
+    fn per_track <'a, T: Content<TuiOut> + 'a> (
+        &'a self, f: impl Fn(usize, &'a Track)->T + Send + Sync + 'a
+    ) -> impl Content<TuiOut> + 'a {
+        self.per_track_top(move|index, track|Fill::y(Align::y(f(index, track))))
+    }
+    fn per_track_top <'a, T: Content<TuiOut> + 'a> (
+        &'a self, f: impl Fn(usize, &'a Track)->T + Send + Sync + 'a
+    ) -> impl Content<TuiOut> + 'a {
+        let width  = self.w_tracks_area();
+        let filter = move|(t, track, x1, x2)|if x2 as u16 >= width {None} else {Some((t, track, x1, x2))};
+        let tracks = move||self.tracks_sizes().map_while(filter);
+        Align::x(Tui::bg(Reset, Map::new(tracks, move|(index, track, x1, x2), _|{
+            let width   = (x2 - x1) as u16;
+            map_east(x1 as u16, width, Fixed::x(width, Tui::fg_bg(
+                track.color.lightest.rgb,
+                track.color.base.rgb,
+                f(index, track))))
+        })))
+    }
+
+    pub fn view_tracks (&self) -> impl Content<TuiOut> + use<'_> {
+        let w = (self.size.w() as u16).saturating_sub(2 * self.w_sidebar());
+        let data = (self.selected.track().unwrap_or(0), self.tracks().len());
+        let editing = self.is_editing();
+        self.fmtd.write().unwrap().trks.update(Some(data), rewrite!(buf, "{}/{}", data.0, data.1));
+        self.row(w, 1, button_3("t", "track", self.fmtd.read().unwrap().trks.view.clone(), editing),
+                       self.per_track(|t, track|self.view_track_header(t, track)),
+                       button_2("T", "add track", editing))
+    }
+
+    fn view_track_header <'a> (&self, t: usize, track: &'a Track) -> impl Content<TuiOut> + use<'a> {
+        let active = self.selected().track() == Some(t);
+        let name = &track.name;
+        let fg = track.color.lightest.rgb;
+        let bg = if active { track.color.light.rgb } else { track.color.base.rgb };
+        let bg2 = Reset;//if t > 0 { self.tracks()[t - 1].color.base.rgb } else { Reset };
+        let bfg = if active { Rgb(255,255,255) } else { Rgb(0,0,0) };
+        Self::wrap(bg, fg, Tui::bold(true, Fill::x(Align::nw(name))))
+    }
+
+    pub fn view_scenes (&self) -> impl Content<TuiOut> + use<'_> {
+        let editing = self.is_editing();
+        let w       = self.w_tracks_area();
+        let w_full  = self.w();
+        let h       = self.h_scenes();
+        let h_area  = self.h_tracks_area();
+        let selected_track = self.selected().track();
+        let selected_scene = self.selected().scene();
+        Tui::bg(Reset, Bsp::s(self.track_scrollbar(), Bsp::e(self.scene_scrollbar(),
+            Fixed::y(self.h_tracks_area(), self.row(self.w_tracks_area(), h,
+                Map::new(
+                    move||self.scenes_with_colors(editing, h_area),
+                    move|(s, scene, y1, y2, prev): SceneColor, _|self.view_scene_name(
+                        w_full, (1 + y2 - y1) as u16, y1 as u16, s, scene, prev)),
+                self.per_track(move|t, track|Map::new(
+                    move||self.scenes_with_track_colors(editing, h_area, t),
+                    move|(s, scene, y1, y2, prev): SceneColor, _|self.view_scene_clip(
+                        w, (1 + y2 - y1) as u16, y1 as u16,
+                        scene, prev, s, t, editing, selected_track == Some(t), selected_scene))),
+                () )))))
+    }
+
+    fn view_scene_name (
+        &self, width: u16, height: u16, offset: u16,
+        s: usize, scene: &Scene, prev: Option<ItemPalette>,
+    ) -> impl Content<TuiOut> + use<'_> {
+        let bg   = scene.color;
+        let fg   = scene.color.lightest.rgb;
+        let name = Some(scene.name.clone());
+        let cell = self.view_scene_cell(true, s, &bg, prev, name, " ⯈ ", fg);
+        Fill::x(map_south(offset, height, Fixed::y(height, cell)))
+    }
+
+    fn view_scene_clip (
+        &self,
+        width:          u16,
+        height:         u16,
+        offset:         u16,
+        scene:          &Scene,
+        prev:           Option<ItemPalette>,
+        s:              usize,
+        t:              usize,
+        editing:        bool,
+        same_track:     bool,
+        selected_scene: Option<usize>
+    ) -> impl Content<TuiOut> + use<'_> {
+        let (name, fg, bg) = if let Some(clip) = &scene.clips[t] {
+            let clip = clip.read().unwrap();
+            (Some(clip.name.clone()), clip.color.lightest.rgb, clip.color)
+        } else {
+            (None, Tui::g(96), ItemPalette::G[32])
+        };
+        let active = editing && same_track && selected_scene == Some(s);
+        let edit = |x|Bsp::b(x, When(active, &self.editor));
+        let cell = self.view_scene_cell(same_track, s, &bg, prev, name, " ⏹ ", fg);
+        map_south(offset, height, edit(Fixed::y(height, cell)))
+    }
+
+    fn view_scene_cell <'a> (
+        &self,
+        same_track: bool,
+        scene: usize,
+        color: &ItemPalette,
+        prev: Option<ItemPalette>,
+        name: Option<Arc<str>>,
+        icon: &'a str,
+        fg: Color,
+    ) -> impl Content<TuiOut> + use<'a> {
+        let selected_scene = self.selected().scene();
+        let selected = same_track && selected_scene == Some(scene);
+        let neighbor = same_track && scene > 0 && selected_scene == Some(scene - 1);
+        let is_last  = scene == self.scenes.len().saturating_sub(1);
+        Phat {
+            width:  0,
+            height: 0,
+            colors: Self::colors(color, prev, selected, neighbor, is_last),
+            content: Fill::x(Align::w(Tui::bold(true, Bsp::e(icon, name))))
+        }
+    }
+
+    pub fn view_scene_add (&self) -> impl Content<TuiOut> + use<'_> {
+        let editing = self.is_editing();
+        let data = (self.selected().scene().unwrap_or(0), self.scenes().len());
+        self.fmtd.write().unwrap().scns.update(Some(data), rewrite!(buf, "({}/{})", data.0, data.1));
+        button_3("S", "add scene", self.fmtd.read().unwrap().scns.view.clone(), editing)
+    }
+    pub fn view_outputs (&self) -> impl Content<TuiOut> + use<'_> {
+        let editing = self.is_editing();
+        let w = self.w_tracks_area();
+        let fg = Tui::g(224);
+        let nexts = self.per_track_top(|t, track|Either(
+            track.player.next_clip.is_some(),
+            Thunk::new(||Tui::bg(Reset, format!("{:?}",
+                track.player.next_clip.as_ref()
+                    .map(|(moment, clip)|clip.as_ref()
+                        .map(|clip|clip.read().unwrap().name.clone()))
+                    .flatten().as_ref()))),
+            Thunk::new(||Tui::bg(Reset, " ------ "))));
+        let nexts = self.row_top(w, 2, Align::ne("Next:"), nexts, ());
+        let froms = self.per_track_top(|_, _|Tui::bg(Reset, Align::c(Bsp::s(" ------ ", OctaveVertical::default(),))));
+        let froms = self.row_top(w, 2, Align::ne("From:"), froms, ());
+        let ports = self.row_top(w, 1,
+            button_3("o", "midi outs", format!("{}", self.midi_outs.len()), editing),
+            self.per_track_top(move|t, track|{
+                let mute = false;
+                let solo = false;
+                let mute = if mute { White } else { track.color.darkest.rgb };
+                let solo = if solo { White } else { track.color.darkest.rgb };
+                let bg   = if self.selected().track() == Some(t) { track.color.light.rgb } else { track.color.base.rgb };
+                let bg2  = if t > 0 { self.tracks()[t].color.base.rgb } else { Reset };
+                Self::wrap(bg, fg, Tui::bold(true, Fill::x(Bsp::e(
+                    Tui::fg_bg(mute, bg, "Play "),
+                    Tui::fg_bg(solo, bg, "Solo ")))))}),
+            button_2("O", "add midi out", editing));
+        let routes = self.row_top(w, self.h_outputs() - 1,
+            self.io_ports(fg, Tui::g(32), ||self.outputs_sizes()),
+            self.per_track_top(move|t, track|self.io_connections(
+                track.color.dark.rgb, track.color.darker.rgb, ||self.outputs_sizes())), ());
+
+        Align::n(Bsp::s(Bsp::s(nexts, froms), Bsp::s(ports, routes)))
+    }
+    pub fn view_inputs (&self) -> impl Content<TuiOut> + use<'_> {
+        let editing = self.is_editing();
+        let w = (self.size.w() as u16).saturating_sub(2 * self.w_sidebar());
+        let fg = Tui::g(224);
+        let routes = self.row_top(w, self.h_inputs() - 1,
+            self.io_ports(fg, Tui::g(32), ||self.inputs_sizes()),
+            self.per_track_top(move|t, track|self.io_connections(
+                track.color.dark.rgb,
+                track.color.darker.rgb,
+                ||self.inputs_sizes()
+            )), ());
+        let ports = self.row_top(w, 1,
+            button_3("i", "midi ins", format!("{}", self.midi_ins.len()), editing),
+            self.per_track_top(move|t, track|{
+                let rec = track.player.recording;
+                let mon = track.player.monitoring;
+                let rec = if rec { White } else { track.color.darkest.rgb };
+                let mon = if mon { White } else { track.color.darkest.rgb };
+                let bg  = if self.selected().track() == Some(t) {
+                    track.color.light.rgb
+                } else {
+                    track.color.base.rgb
+                };
+                let bg2 = if t > 0 { self.tracks()[t - 1].color.base.rgb } else { Reset };
+                Self::wrap(bg, fg, Tui::bold(true, Fill::x(Bsp::e(
+                    Tui::fg_bg(rec, bg, "Rec  "),
+                    Tui::fg_bg(mon, bg, "Mon  ")))))
+            }),
+            button_2("I", "add midi in", editing));
+        Bsp::s(
+            Bsp::s(routes, ports),
+            self.row_top(w, 2,
+                Bsp::s(Align::e("Input:"), Align::e("Into:")),
+                self.per_track_top(|_, _|Tui::bg(Reset, Align::c(Bsp::s(
+                    OctaveVertical::default(),
+                    " ------ ")))), ())
+        )
+    }
+}

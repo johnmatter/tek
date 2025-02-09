@@ -163,7 +163,7 @@ impl Tek {
         midi_froms: &[PortConnect], midi_tos: &[PortConnect],
         audio_froms: &[&[PortConnect];2], audio_tos: &[&[PortConnect];2],
     ) -> Usually<Self> {
-        let app = Self {
+        let tek = Self {
             view: SourceIter(include_str!("./view_groovebox.edn")),
             tracks: vec![Track {
                 devices: vec![Sampler::new(jack, &"sampler", midi_froms, audio_froms, audio_tos)?.boxed()],
@@ -171,10 +171,10 @@ impl Tek {
             }],
             ..Self::new_sequencer(jack, bpm, sync_lead, sync_follow, midi_froms, midi_tos)?
         };
-        //if let Some(sampler) = app.sampler.as_ref().unwrap().midi_in.as_ref() {
-            //app.player.as_ref().unwrap().midi_outs[0].connect_to(sampler.port())?;
+        //if let Some(sampler) = tek.sampler.as_ref().unwrap().midi_in.as_ref() {
+            //tek.player.as_ref().unwrap().midi_outs[0].connect_to(sampler.port())?;
         //}
-        Ok(app)
+        Ok(tek)
     }
     pub fn new_arranger (
         jack: &Jack,
@@ -183,7 +183,7 @@ impl Tek {
         audio_froms: &[&[PortConnect];2], audio_tos: &[&[PortConnect];2],
         scenes: usize, tracks: usize, track_width: usize,
     ) -> Usually<Self> {
-        let mut arranger = Self {
+        let mut tek = Self {
             view: SourceIter(include_str!("./view_arranger.edn")),
             pool: Some(Default::default()),
             editor: Some(Default::default()),
@@ -193,14 +193,12 @@ impl Tek {
             scenes: vec![],
             ..Self::new_clock(jack, bpm, sync_lead, sync_follow, midi_froms, midi_tos)?
         };
-        arranger.scenes_add(scenes);
-        arranger.tracks_add(tracks, Some(track_width), &[], &[]);
-        arranger.selected = Selection::Clip(1, 1);
-        arranger.arranger = BigBuffer::new(
-            arranger.w_tracks() as usize,
-            arranger.h_scenes() as usize,
-        );
-        Ok(arranger)
+        tek.scenes_add(scenes);
+        tek.tracks_add(tracks, Some(track_width), &[], &[]);
+        tek.selected = Selection::Clip(1, 1);
+        tek.arranger = Default::default();
+        tek.redraw_arranger();
+        Ok(tek)
     }
 }
 #[cfg(test)] fn test_tek_cli () {
