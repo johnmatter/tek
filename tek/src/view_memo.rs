@@ -4,7 +4,9 @@ use crate::*;
     pub(crate) view: Arc<RwLock<U>>
 }
 impl<T: PartialEq, U> ViewMemo<T, U> {
-    fn new (value: T, view: U) -> Self { Self { value, view: Arc::new(view.into()) } }
+    fn new (value: T, view: U) -> Self {
+        Self { value, view: Arc::new(view.into()) }
+    }
     pub(crate) fn update <R> (&mut self, newval: T, render: impl Fn(&mut U, &T, &T)->R) -> Option<R> {
         if newval != self.value {
             let result = render(&mut*self.view.write().unwrap(), &newval, &self.value);

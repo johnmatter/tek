@@ -1,19 +1,11 @@
 use crate::*;
 impl Tek {
 
-    /// Blit the currently visible section of the arranger to the output.
-    ///
-    /// If the arranger is larger than the available display area,
-    /// the scrollbars determine the portion that will be shown.
-    pub fn view_arranger (&self) -> impl Content<TuiOut> + use<'_> {
-        () // TODO
-    }
-
     /// Draw the full arranger to the arranger view buffer.
     ///
-    /// This should happen on changes to the arrangement view
-    /// other than scrolling. Scrolling should just determine
-    /// which part of the arranger buffer to blit to output.
+    /// This should happen on changes to the arrangement contents,
+    /// i.e. not on scroll. Scrolling just determines which
+    /// part of the arranger buffer to blit in [view_arranger]
     pub fn redraw_arranger (&self) {
         let width  = self.w_tracks();
         let height = self.h_scenes() + self.h_inputs() + self.h_outputs();
@@ -22,6 +14,34 @@ impl Tek {
         Content::render(&Bsp::s(self.view_inputs(), Bsp::s(self.view_tracks(),
             Bsp::n(self.view_outputs(), self.view_scenes()))), &mut output);
         *self.arranger.write().unwrap() = output.buffer;
+    }
+
+    /// Blit the currently visible section of the arranger view buffer to the output.
+    ///
+    /// If the arranger is larger than the available display area,
+    /// the scrollbars determine the portion that will be shown.
+    ///
+    /// This function is called on every frame, but is relatively cheap
+    /// as the rendering logic of [redraw_arranger] is only invoked on
+    /// changes to the content.
+    pub fn view_arranger (&self) -> impl Content<TuiOut> + use<'_> {
+        ThunkRender::new(move|to: &mut TuiOut|{
+            let [x0, y0, w, h] = to.area().xywh();
+            let source = self.arranger.read().unwrap();
+            for (source_x, target_x) in (x0..x0+w).enumerate() {
+                for (source_y, target_y) in (y0..y0+h).enumerate() {
+                    let source_pos = Position::from((source_x as u16, source_y as u16));
+                    let target_pos = Position::from((target_x, target_y));
+                    if let Some(target) = to.buffer.cell_mut(target_pos) {
+                        if let Some(source) = source.cell(source_pos) {
+                            *target = source.clone();
+                        }
+                    }
+                }
+            }
+            // TODO
+            ()
+        })
     }
 
     /// Display the current scene scroll state.
@@ -89,11 +109,11 @@ impl Tek {
             Fixed::y(self.h_tracks_area(), row(self.w_tracks_area(), h, s,
                 Map::new(
                     move||self.scenes_with_colors(editing, h_area),
-                    move|(s, scene, y1, y2, prev): SceneColor, _|self.view_scene_name(
+                    move|(s, scene, y1, y2, prev): SceneWithColor, _|self.view_scene_name(
                         w_full, (1 + y2 - y1) as u16, y1 as u16, s, scene, prev)),
                 self.per_track(move|t, track|Map::new(
                     move||self.scenes_with_track_colors(editing, h_area, t),
-                    move|(s, scene, y1, y2, prev): SceneColor, _|self.view_scene_clip(
+                    move|(s, scene, y1, y2, prev): SceneWithColor, _|self.view_scene_clip(
                         w, (1 + y2 - y1) as u16, y1 as u16,
                         scene, prev, s, t, editing, selected_track == Some(t), selected_scene))),
                 () )))))

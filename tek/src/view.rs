@@ -1,5 +1,10 @@
 use crate::*;
 pub(crate) use std::fmt::Write;
+pub(crate) use ::tek_tui::ratatui::prelude::Position;
+/// Clear a pre-allocated buffer, then write into it.
+#[macro_export] macro_rules! rewrite {
+    ($buf:ident, $($rest:tt)*) => { |$buf,_,_|{$buf.clear();write!($buf, $($rest)*)} } }
+/// Define a type alias for iterators of sized items (columns).
 macro_rules! def_sizes_iter {
     ($Type:ident => $($Item:ty),+) => {
         pub(crate) trait $Type<'a> =
@@ -9,13 +14,13 @@ def_sizes_iter!(TracksSizes  => Track);
 def_sizes_iter!(InputsSizes  => JackMidiIn);
 def_sizes_iter!(OutputsSizes => JackMidiOut);
 def_sizes_iter!(PortsSizes   => Arc<str>, [PortConnect]);
-pub(crate) trait ScenesColors<'a> = Iterator<Item=SceneColor<'a>>;
-pub(crate) type SceneColor<'a> = (usize, &'a Scene, usize, usize, Option<ItemPalette>);
+pub(crate) trait ScenesColors<'a> = Iterator<Item=SceneWithColor<'a>>;
+pub(crate) type  SceneWithColor<'a> = (usize, &'a Scene, usize, usize, Option<ItemPalette>);
 view!(TuiOut: |self: Tek| self.size.of(View(self, self.view)); {
-    ":editor"    => (&self.editor).boxed(),
+    ":arranger"  => self.view_arranger().boxed(),
+    ":editor"    => self.editor.as_ref().map(|e|Bsp::e(e.clip_status(), e.edit_status())).boxed(),
     ":inputs"    => self.view_inputs().boxed(),
     ":outputs"   => self.view_outputs().boxed(),
-    ":pool"      => self.view_pool().boxed(),
     ":sample"    => ().boxed(),//self.view_sample(self.is_editing()).boxed(),
     ":sampler"   => ().boxed(),//self.view_sampler(self.is_editing(), &self.editor).boxed(),
     ":scene-add" => self.view_scene_add().boxed(),
@@ -23,6 +28,9 @@ view!(TuiOut: |self: Tek| self.size.of(View(self, self.view)); {
     ":transport" => self.view_transport().boxed(),
     ":status"    => self.view_status().boxed(),
     ":tracks"    => self.view_tracks().boxed(),
+    ":pool"      => self.pool.as_ref()
+        .map(|pool|Fixed::x(self.w_sidebar(), PoolView(self.is_editing(), pool)))
+        .boxed(),
 });
 provide_num!(u16: |self: Tek| {
     ":h-ins"     => self.h_inputs(),
@@ -34,21 +42,6 @@ provide_num!(u16: |self: Tek| {
     ":y-outs"    => (self.size.h() as u16).saturating_sub(self.h_outputs() + 1),
     ":y-samples" => if self.is_editing() { 1 } else { 0 },
 });
-#[macro_export] macro_rules! rewrite {
-    ($buf:ident, $($rest:tt)*) => { |$buf,_,_|{$buf.clear();write!($buf, $($rest)*)} }
-}
-impl Tek {
-    fn view_editor (&self) -> impl Content<TuiOut> + use<'_> {
-        self.editor.as_ref()
-            .map(|e|Bsp::e(e.clip_status(), e.edit_status()))
-    }
-    fn view_pool (&self) -> impl Content<TuiOut> + use<'_> {
-        self.pool.as_ref()
-            .map(|pool|Fixed::x(self.w_sidebar(), PoolView(self.is_editing(), pool)))
-    }
-
-}
-
 pub(crate) fn row <'a> (
     w: u16,
     h: u16,
@@ -65,7 +58,6 @@ pub(crate) fn row <'a> (
         ),
     ))
 }
-
 pub(crate) fn row_top <'a> (
     w: u16,
     h: u16,
@@ -82,7 +74,6 @@ pub(crate) fn row_top <'a> (
         ),
     ))
 }
-
 pub(crate) fn wrap (
     bg: Color,
     fg: Color,
@@ -92,7 +83,6 @@ pub(crate) fn wrap (
         Bsp::w(Tui::fg_bg(bg, Reset, "▌"),
             Tui::fg_bg(fg, bg, content)))
 }
-
 pub(crate) fn button_2 <'a, K, L> (
     key:     K,
     label:   L,
@@ -108,7 +98,6 @@ pub(crate) fn button_2 <'a, K, L> (
     let label = When::new(!editing, Tui::fg_bg(Tui::g(255), Tui::g(96), label));
     Tui::bold(true, Bsp::e(key, label))
 }
-
 pub(crate) fn button_3 <'a, K, L, V> (
     key:     K,
     label:   L,
@@ -136,7 +125,6 @@ pub(crate) fn button_3 <'a, K, L, V> (
         ));
     Tui::bold(true, Bsp::e(key, label))
 }
-
 fn heading <'a> (
     key:     &'a str,
     label:   &'a str,
@@ -147,7 +135,6 @@ fn heading <'a> (
     let count = format!("{count}");
     Fill::xy(Align::w(Bsp::s(Fill::x(Align::w(button_3(key, label, count, editing))), content)))
 }
-
 #[cfg(test)] mod test {
     use super::*;
     #[test] fn test_view () {
