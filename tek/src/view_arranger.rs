@@ -1,21 +1,6 @@
 use crate::*;
 impl Tek {
 
-    /// Draw the full arranger to the arranger view buffer.
-    ///
-    /// This should happen on changes to the arrangement contents,
-    /// i.e. not on scroll. Scrolling just determines which
-    /// part of the arranger buffer to blit in [view_arranger]
-    pub fn redraw_arranger (&self) {
-        let width  = self.w_tracks();
-        let height = self.h_scenes() + self.h_inputs() + self.h_outputs();
-        let buffer = Buffer::empty(ratatui::prelude::Rect { x: 0, y: 0, width, height });
-        let mut output = TuiOut { buffer, area: [0, 0, width, height] };
-        Content::render(&Bsp::s(self.view_inputs(), Bsp::s(self.view_tracks(),
-            Bsp::n(self.view_outputs(), self.view_scenes()))), &mut output);
-        *self.arranger.write().unwrap() = output.buffer;
-    }
-
     /// Blit the currently visible section of the arranger view buffer to the output.
     ///
     /// If the arranger is larger than the available display area,
@@ -30,17 +15,36 @@ impl Tek {
             let source = self.arranger.read().unwrap();
             for (source_x, target_x) in (x0..x0+w).enumerate() {
                 for (source_y, target_y) in (y0..y0+h).enumerate() {
-                    let source_pos = Position::from((source_x as u16, source_y as u16));
                     let target_pos = Position::from((target_x, target_y));
                     if let Some(target) = to.buffer.cell_mut(target_pos) {
-                        //target.set_bg(Color::Red);
+                        target.set_bg(Color::Rgb(128,0,0));
+                        let source_pos = Position::from((source_x as u16, source_y as u16));
                         if let Some(source) = source.cell(source_pos) {
                             *target = source.clone();
+                            target.set_bg(Color::Rgb(0,128,0));
                         }
                     }
                 }
             }
         }))
+    }
+
+    /// Draw the full arranger to the arranger view buffer.
+    ///
+    /// This should happen on changes to the arrangement contents,
+    /// i.e. not on scroll. Scrolling just determines which
+    /// part of the arranger buffer to blit in [view_arranger].
+    pub fn redraw_arranger (&self) {
+        let width  = self.w_tracks();
+        let height = self.h_scenes() + self.h_inputs() + self.h_outputs();
+        let buffer = Buffer::empty(ratatui::prelude::Rect { x: 0, y: 0, width, height });
+        let mut output = TuiOut { buffer, area: [0, 0, width, height] };
+        let layout = Bsp::s(self.view_inputs(),
+            Bsp::s(self.view_tracks(),
+                Bsp::n(self.view_outputs(),
+                    self.view_scenes())));
+        Content::render(&layout, &mut output);
+        *self.arranger.write().unwrap() = output.buffer;
     }
 
     /// Display the current scene scroll state.
@@ -98,26 +102,27 @@ impl Tek {
     }
 
     pub fn view_scenes (&self) -> impl Content<TuiOut> + use<'_> {
-        let editing = self.is_editing();
-        let s       = self.w_sidebar() as u16;
-        let w       = self.w_tracks_area();
-        let w_full  = self.w();
-        let h       = self.h_scenes();
-        let h_area  = self.h_tracks_area();
+        let editing        = self.is_editing();
+        let s              = self.w_sidebar() as u16;
+        let w              = self.w_tracks_area();
+        let w_full         = self.w();
+        let h              = self.h_scenes();
+        let h_area         = self.h_tracks_area();
         let selected_track = self.selected().track();
         let selected_scene = self.selected().scene();
-        Tui::bg(Reset, Bsp::s(self.track_scrollbar(), Bsp::e(self.scene_scrollbar(),
-            Fixed::y(self.h_tracks_area(), row(self.w_tracks_area(), h, s,
-                Map::new(
-                    move||self.scenes_with_colors(editing, h_area),
-                    move|(s, scene, y1, y2, prev): SceneWithColor, _|self.view_scene_name(
-                        w_full, (1 + y2 - y1) as u16, y1 as u16, s, scene, prev)),
-                self.per_track(move|t, track|Map::new(
-                    move||self.scenes_with_track_colors(editing, h_area, t),
-                    move|(s, scene, y1, y2, prev): SceneWithColor, _|self.view_scene_clip(
-                        w, (1 + y2 - y1) as u16, y1 as u16,
-                        scene, prev, s, t, editing, selected_track == Some(t), selected_scene))),
-                () )))))
+        let track_scroll   = self.track_scrollbar();
+        let scene_scroll   = self.scene_scrollbar();
+        Tui::bg(Reset, Bsp::s(track_scroll, Bsp::e(scene_scroll, Fixed::y(h_area, row(w, h, s,
+            Map::new(
+                move||self.scenes_with_colors(editing, h_area),
+                move|(s, scene, y1, y2, prev): SceneWithColor, _|self.view_scene_name(
+                    w_full, (1 + y2 - y1) as u16, y1 as u16, s, scene, prev)),
+            self.per_track(move|t, track|Map::new(
+                move||self.scenes_with_track_colors(editing, h_area, t),
+                move|(s, scene, y1, y2, prev): SceneWithColor, _|self.view_scene_clip(
+                    w, (1 + y2 - y1) as u16, y1 as u16,
+                    scene, prev, s, t, editing, selected_track == Some(t), selected_scene))),
+            () )))))
     }
 
     fn view_scene_name (

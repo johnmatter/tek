@@ -1,4 +1,59 @@
 use crate::*;
+impl Tek {
+    pub fn tracks_add (
+        &mut self, count: usize, width: Option<usize>,
+        midi_from: &[PortConnect], midi_to: &[PortConnect],
+    ) -> Usually<()> {
+        let jack = self.jack().clone();
+        let track_color_1 = ItemColor::random();
+        let track_color_2 = ItemColor::random();
+        for i in 0..count {
+            let color = track_color_1.mix(track_color_2, i as f32 / count as f32).into();
+            let mut track = self.track_add(None, Some(color), midi_from, midi_to)?.1;
+            if let Some(width) = width {
+                track.width = width;
+            }
+        }
+        self.redraw_arranger();
+        Ok(())
+    }
+    pub fn track_add (
+        &mut self, name: Option<&str>, color: Option<ItemPalette>,
+        midi_froms: &[PortConnect],
+        midi_tos:   &[PortConnect],
+    ) -> Usually<(usize, &mut Track)> {
+        let name = name.map_or_else(||self.track_next_name(), |x|x.to_string().into());
+        let mut track = Track {
+            width:  (name.len() + 2).max(12),
+            color:  color.unwrap_or_else(ItemPalette::random),
+            player: MidiPlayer::new(
+                &format!("{name}"),
+                self.jack(),
+                Some(self.clock()),
+                None,
+                midi_froms,
+                midi_tos
+            )?,
+            name,
+            ..Default::default()
+        };
+        self.tracks_mut().push(track);
+        let len = self.tracks().len();
+        let index = len - 1;
+        for scene in self.scenes_mut().iter_mut() {
+            while scene.clips.len() < len {
+                scene.clips.push(None);
+            }
+        }
+        Ok((index, &mut self.tracks_mut()[index]))
+    }
+    pub fn track_del (&mut self, index: usize) {
+        self.tracks_mut().remove(index);
+        for scene in self.scenes_mut().iter_mut() {
+            scene.clips.remove(index);
+        }
+    }
+}
 pub trait HasTracks: HasSelection + HasClock + HasJack + HasEditor + Send + Sync {
     fn midi_ins (&self) -> &Vec<JackMidiIn>;
     fn midi_outs (&self) -> &Vec<JackMidiOut>;

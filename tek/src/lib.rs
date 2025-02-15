@@ -8,6 +8,7 @@
 #![feature(trait_alias)]
 mod cli;           pub use self::cli::*;
 mod audio;         pub use self::audio::*;
+mod device;        pub use self::device::*;
 mod keys;          pub use self::keys::*;
 mod keys_clip;     pub use self::keys_clip::*;
 mod keys_ins;      pub use self::keys_ins::*;

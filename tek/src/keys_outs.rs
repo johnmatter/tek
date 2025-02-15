@@ -6,6 +6,7 @@ atom_command!(OutputCommand: |app: Tek| {
 command!(|self: OutputCommand, app: Tek|match self {
     Self::Add => {
         app.midi_outs.push(JackMidiOut::new(&app.jack, &format!("{}/M", app.midi_outs.len()), &[])?);
+        app.redraw_arranger();
         None
     },
 });

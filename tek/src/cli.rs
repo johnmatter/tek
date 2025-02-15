@@ -193,11 +193,10 @@ impl Tek {
             scenes: vec![],
             ..Self::new_clock(jack, bpm, sync_lead, sync_follow, midi_froms, midi_tos)?
         };
+        tek.arranger = Default::default();
+        tek.selected = Selection::Clip(1, 1);
         tek.scenes_add(scenes);
         tek.tracks_add(tracks, Some(track_width), &[], &[]);
-        tek.selected = Selection::Clip(1, 1);
-        tek.arranger = Default::default();
-        tek.redraw_arranger();
         Ok(tek)
     }
 }

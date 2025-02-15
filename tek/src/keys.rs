@@ -4,8 +4,6 @@ pub const KEYS_CLIP:  &str = include_str!("keys_clip.edn");
 pub const KEYS_TRACK: &str = include_str!("keys_track.edn");
 pub const KEYS_SCENE: &str = include_str!("keys_scene.edn");
 pub const KEYS_MIX:   &str = include_str!("keys_mix.edn");
-pub struct Keymaps {
-}
 handle!(TuiIn: |self: Tek, input|Ok({
     // If editing, editor keys take priority
     if self.is_editing() {
