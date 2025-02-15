@@ -30,7 +30,7 @@ cov:
   {{covfig}} time grcov . -s . {{grcov-binary}} {{grcov-ignore}} -t html -o target/coverage/html
 cov-md:
   {{covfig}} time cargo test -j4 --workspace --exclude jack --profile coverage
-  {{covfig}} time grcov . -s . {{grcov-binary}} {{grcov-ignore}} -t markdown
+  {{covfig}} time grcov . -s . {{grcov-binary}} {{grcov-ignore}} -t markdown | sort
 llcov:
   time cargo llvm-cov --workspace --exclude jack --profile coverage --no-report
   time cargo llvm-cov --workspace --exclude jack --profile coverage --no-report --doc

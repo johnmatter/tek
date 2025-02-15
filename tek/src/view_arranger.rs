@@ -82,7 +82,7 @@ impl Tek {
         };
         let tracks = move||self.tracks_sizes().map_while(filter);
         Align::x(Tui::bg(Reset, Map::new(tracks, move|(index, track, x1, x2), _|{
-            let width   = (x2 - x1) as u16;
+            let width = (x2 - x1) as u16;
             map_east(x1 as u16, width, Fixed::x(width, Tui::fg_bg(
                 track.color.lightest.rgb,
                 track.color.base.rgb,
@@ -332,20 +332,42 @@ fn io_conns <'a, T: PortsSizes<'a>> (
 #[cfg(test)] mod test {
     use super::*;
     #[test] fn test_view_arranger () {
-        let mut app = Tek::default();
         let mut output = TuiOut::default();
+        output.area[2] = 9;
+        output.area[3] = 9;
+
+        let mut app = Tek::default();
         app.editor = Some(Default::default());
         app.scenes_add(5);
         app.tracks_add(5, Some(5), &[], &[]);
+
         Content::render(&io_ports(Reset, Reset, ||app.inputs_sizes()),  &mut output);
         Content::render(&io_conns(Reset, Reset, ||app.outputs_sizes()), &mut output);
-        Content::render(&app.per_track(|_, _|()), &mut output);
+        Content::render(&app.per_track(|_, _|()),     &mut output);
         Content::render(&app.per_track_top(|_, _|()), &mut output);
+
         app.redraw_arranger();
         Content::render(&app.view_arranger(), &mut output);
         Content::render(&app.view_inputs(),   &mut output);
         Content::render(&app.view_outputs(),  &mut output);
-        Content::render(&track_header(0, &Default::default(), true), &mut output);
+        Content::render(&app.view_scenes(),   &mut output);
+
+        Content::render(
+            &app.view_scene_name(0, 0, 0, 0, &Default::default(), None),
+            &mut output);
+
+        Content::render(
+            &app.view_scene_clip(0, 0, 0, &{
+                let mut scene: Scene = Default::default();
+                scene.clips.push(Some(Default::default()));
+                scene
+            }, None, 0, 0, false, false, None),
+            &mut output);
+
+        Content::render(
+            &track_header(0, &Default::default(), true),
+            &mut output);
+
         Content::render(&scene_cell(
             false,
             None,
