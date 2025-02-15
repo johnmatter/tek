@@ -104,9 +104,10 @@ impl PianoHorizontal {
                     match event {
                         MidiMessage::NoteOn { key, .. } => {
                             let note = key.as_int() as usize;
-                            let cell = buf.get_mut(x, note).unwrap();
-                            cell.set_char('█');
-                            cell.set_style(style);
+                            if let Some(cell) = buf.get_mut(x, note) {
+                                cell.set_char('█');
+                                cell.set_style(style);
+                            }
                             notes_on[note] = true
                         },
                         MidiMessage::NoteOff { key, .. } => {

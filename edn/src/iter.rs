@@ -109,19 +109,32 @@ pub const fn to_digit (c: char) -> Result<usize, ParseError> {
     })
 }
 #[cfg(test)] mod test_token_iter {
-    use proptest::prelude::*;
-    proptest! {
-        #[test] fn proptest_source_iter (
-            source in "\\PC*"
-        ) {
-            let mut iter = crate::SourceIter::new(&source);
-            //let _ = iter.next();
-        }
-        #[test] fn proptest_token_iter (
-            source in "\\PC*"
-        ) {
-            let mut iter = crate::TokenIter::new(&source);
-            //let _ = iter.next();
-        }
+    use super::*;
+    //use proptest::prelude::*;
+    //proptest! {
+        //#[test] fn proptest_source_iter (
+            //source in "\\PC*"
+        //) {
+            //let mut iter = crate::SourceIter::new(&source);
+            ////let _ = iter.next();
+        //}
+        //#[test] fn proptest_token_iter (
+            //source in "\\PC*"
+        //) {
+            //let mut iter = crate::TokenIter::new(&source);
+            ////let _ = iter.next();
+        //}
+    //}
+    #[test] fn test_iters () {
+        let mut iter = crate::SourceIter::new(&":foo :bar");
+        let _ = iter.next();
+        let mut iter = crate::TokenIter::new(&":foo :bar");
+        let _ = iter.next();
+    }
+    #[test] fn test_num () {
+        let digit  = to_digit('0');
+        let digit  = to_digit('x');
+        let number = to_number(&"123");
+        let number = to_number(&"12asdf3");
     }
 }
