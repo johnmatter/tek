@@ -333,11 +333,29 @@ fn io_conns <'a, T: PortsSizes<'a>> (
     use super::*;
     #[test] fn test_view_arranger () {
         let mut app = Tek::default();
+        let mut output = TuiOut::default();
         app.editor = Some(Default::default());
-        let _ = io_ports(Reset, Reset, ||app.inputs_sizes());
-        let _ = io_conns(Reset, Reset, ||app.outputs_sizes());
-        let _ = app.per_track(|_, _|());
-        let _ = app.per_track_top(|_, _|());
-        let _ = app.redraw_arranger();
+        app.scenes_add(5);
+        app.tracks_add(5, Some(5), &[], &[]);
+        Content::render(&io_ports(Reset, Reset, ||app.inputs_sizes()),  &mut output);
+        Content::render(&io_conns(Reset, Reset, ||app.outputs_sizes()), &mut output);
+        Content::render(&app.per_track(|_, _|()), &mut output);
+        Content::render(&app.per_track_top(|_, _|()), &mut output);
+        app.redraw_arranger();
+        Content::render(&app.view_arranger(), &mut output);
+        Content::render(&app.view_inputs(),   &mut output);
+        Content::render(&app.view_outputs(),  &mut output);
+        Content::render(&track_header(0, &Default::default(), true), &mut output);
+        Content::render(&scene_cell(
+            false,
+            None,
+            false,
+            0,
+            &Default::default(),
+            None,
+            None,
+            &"",
+            Default::default(),
+        ), &mut output);
     }
 }
