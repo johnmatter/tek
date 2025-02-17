@@ -200,7 +200,13 @@ impl Tek {
         Ok(tek)
     }
 }
-#[cfg(test)] fn test_tek_cli () {
+#[cfg(test)] #[test] fn test_tek_cli () {
     use clap::CommandFactory;
     TekCli::command().debug_assert();
+    let jack = Jack::default();
+    //TODO:
+    //let _ = Tek::new_clock(&jack, None, false, false, &[], &[]);
+    //let _ = Tek::new_sequencer(&jack, None, false, false, &[], &[]);
+    //let _ = Tek::new_groovebox(&jack, None, false, false, &[], &[], &[&[], &[]], &[&[], &[]]);
+    //let _ = Tek::new_arranger(&jack, None, false, false, &[], &[], &[&[], &[]], &[&[], &[]], 0, 0, 0);
 }

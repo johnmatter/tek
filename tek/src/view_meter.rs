@@ -25,7 +25,24 @@ fn view_meters (values: &[f32;2]) -> impl Content<TuiOut> + use<'_> {
         format!("R/{:>+9.3}", values[1]),
     )
 }
-#[cfg(test)] #[test] fn test_view_meter () {
-    let _ = view_meter("", 0.0);
-    let _ = view_meters(&[0.0, 0.0]);
+#[cfg(test)] mod test_view_meter {
+    use super::*;
+    use proptest::prelude::*;
+    #[test] fn test_view_meter () {
+        let _ = view_meter("", 0.0);
+        let _ = view_meters(&[0.0, 0.0]);
+    }
+    proptest! {
+        #[test] fn proptest_view_meter (
+            label in "\\PC*", value in f32::MIN..f32::MAX
+        ) {
+            let _ = view_meter(&label, value);
+        }
+        #[test] fn proptest_view_meters (
+            value1 in f32::MIN..f32::MAX,
+            value2 in f32::MIN..f32::MAX
+        ) {
+            let _ = view_meters(&[value1, value2]);
+        }
+    }
 }
