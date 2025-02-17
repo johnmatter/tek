@@ -1,4 +1,9 @@
 use crate::*;
+
+/// Clear a pre-allocated buffer, then write into it.
+#[macro_export] macro_rules! rewrite {
+    ($buf:ident, $($rest:tt)*) => { |$buf,_,_|{$buf.clear();write!($buf, $($rest)*)} } }
+
 #[derive(Debug, Default)] pub(crate) struct ViewMemo<T, U> {
     pub(crate) value: T,
     pub(crate) view: Arc<RwLock<U>>
