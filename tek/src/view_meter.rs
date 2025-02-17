@@ -1,6 +1,4 @@
 use crate::*;
-impl Tek {
-}
 fn view_meter <'a> (label: &'a str, value: f32) -> impl Content<TuiOut> + 'a {
     col!(
         FieldH(ItemPalette::G[128], label, format!("{:>+9.3}", value)),
@@ -26,4 +24,8 @@ fn view_meters (values: &[f32;2]) -> impl Content<TuiOut> + use<'_> {
         format!("L/{:>+9.3}", values[0]),
         format!("R/{:>+9.3}", values[1]),
     )
+}
+#[cfg(test)] #[test] fn test_view_meter () {
+    let _ = view_meter("", 0.0);
+    let _ = view_meters(&[0.0, 0.0]);
 }

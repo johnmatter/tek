@@ -25,8 +25,8 @@ covfig := "CARGO_INCREMENTAL=0 RUSTFLAGS='-Cinstrument-coverage' RUSTDOCFLAGS='-
 grcov-binary := "--binary-path ./target/coverage/deps/"
 grcov-ignore := "--ignore-not-existing --ignore '../*' --ignore \"/*\" --ignore 'target/*'"
 cov:
-  rm -rf target/coverage/html || true
   {{covfig}} time cargo test -j4 --workspace --exclude jack --profile coverage
+  rm -rf target/coverage/html || true
   {{covfig}} time grcov . -s . {{grcov-binary}} {{grcov-ignore}} -t html -o target/coverage/html
 cov-md:
   {{covfig}} time cargo test -j4 --workspace --exclude jack --profile coverage

@@ -145,3 +145,9 @@ impl Tek {
         Ok(())
     }
 }
+#[cfg(test)] #[test] fn test_model () {
+    let mut tek = Tek::default();
+    let _ = tek.clip();
+    let _ = tek.toggle_loop();
+    let _ = tek.activate();
+}

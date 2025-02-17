@@ -84,3 +84,15 @@ impl HasScenes for Tek {
     fn scenes (&self) -> &Vec<Scene> { &self.scenes }
     fn scenes_mut (&mut self) -> &mut Vec<Scene> { &mut self.scenes }
 }
+#[cfg(test)] #[test] fn test_model_scene () {
+    let mut app = Tek::default();
+    let _ = app.scene_longest();
+    let _ = app.scene();
+    let _ = app.scene_mut();
+    let _ = app.scene_add(None, None);
+    app.scene_del(0);
+
+    let scene = Scene::default();
+    let _ = scene.pulses();
+    let _ = scene.is_playing(&[]);
+}

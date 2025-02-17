@@ -75,3 +75,14 @@ impl Tek {
         })
     }
 }
+
+#[cfg(test)] #[test] fn test_view_iter () {
+    let mut tek = Tek::default();
+    tek.editor = Some(Default::default());
+    let _: Vec<_> = tek.inputs_sizes().collect();
+    let _: Vec<_> = tek.outputs_sizes().collect();
+    let _: Vec<_> = tek.tracks_sizes().collect();
+    let _: Vec<_> = tek.scenes_sizes(true, 10, 10).collect();
+    let _: Vec<_> = tek.scenes_with_colors(true, 10).collect();
+    let _: Vec<_> = tek.scenes_with_track_colors(true, 10, 10).collect();
+}
