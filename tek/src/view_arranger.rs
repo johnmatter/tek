@@ -1,6 +1,11 @@
 use crate::*;
 impl Tek {
 
+    // FIXME: The memoized arranger is too complex.
+    // Just render a slice of the arranger for now,
+    // starting from tracks[scroll_offset] and ending
+    // at the last track that fits fully.
+
     /// Blit the currently visible section of the arranger view buffer to the output.
     ///
     /// If the arranger is larger than the available display area,
@@ -32,8 +37,8 @@ impl Tek {
     /// Draw the full arranger to the arranger view buffer.
     ///
     /// This should happen on changes to the arrangement contents,
-    /// i.e. not on scroll. Scrolling just determines which
-    /// part of the arranger buffer to blit in [view_arranger].
+    /// i.e. not on scroll. Scrolling just determines which part
+    /// of the arranger buffer to blit in [view_arranger].
     pub fn redraw_arranger (&self) {
         let width  = self.w_tracks();
         let height = self.h_scenes() + self.h_inputs() + self.h_outputs();

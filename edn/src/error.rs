@@ -1,21 +1,15 @@
 use crate::*;
+use thiserror::Error;
 pub type ParseResult<T> = Result<T, ParseError>;
-#[derive(Debug, Copy, Clone, PartialEq)] pub enum ParseError {
+#[derive(Error, Debug, Copy, Clone, PartialEq)] pub enum ParseError {
+    #[error("parse failed: not implemented")]
     Unimplemented,
+    #[error("parse failed: empty")]
     Empty,
+    #[error("parse failed: incomplete")]
     Incomplete,
+    #[error("parse failed: unexpected character '{0}'")]
     Unexpected(char), 
+    #[error("parse failed: error #{0}")]
     Code(u8),
-}
-impl Error for ParseError {}
-impl Display for ParseError {
-    fn fmt (&self, f: &mut Formatter) -> FormatResult {
-        match self {
-            Unimplemented => write!(f, "unimplemented"),
-            Empty         => write!(f, "empty"),
-            Incomplete    => write!(f, "incomplete"),
-            Unexpected(c) => write!(f, "unexpected '{c}'"),
-            Code(i)       => write!(f, "error #{i}"),
-        }
-    }
 }
