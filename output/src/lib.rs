@@ -1,4 +1,5 @@
 //#![feature(lazy_type_alias)]
+#![feature(step_trait)]
 #![feature(type_alias_impl_trait)]
 #![feature(impl_trait_in_assoc_type)]
 mod direction;    pub use self::direction::*;
