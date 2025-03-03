@@ -1,17 +1,13 @@
 [workspace]
 resolver = "2"
 members = [
+  "./app",
   "./cli",
-  "./edn",
-  "./input",
   "./jack",
   "./midi",
-  "./output",
   "./plugin",
   "./sampler",
-  "./tek",
-  "./time",
-  "./tui"
+  "./time"
 ]
 
 [profile.release]

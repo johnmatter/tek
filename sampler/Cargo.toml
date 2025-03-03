@@ -4,7 +4,8 @@ edition = "2021"
 version = "0.2.0"
 
 [dependencies]
-tek_tui  = { path = "../tui"  }
+tek_tui = { git = "https://codeberg.org/unspeaker/tengri", ref = "5352a9d" }
+
 tek_jack = { path = "../jack" }
 tek_time = { path = "../time" }
 tek_midi = { path = "../midi" }

@@ -4,9 +4,11 @@ edition = "2021"
 version = "0.2.0"
 
 [dependencies]
+tek_input = { git = "https://codeberg.org/unspeaker/tengri", ref = "5352a9d" }
+tek_edn   = { git = "https://codeberg.org/unspeaker/tengri", ref = "5352a9d" }
+
 tek_jack  = { path = "../jack"  }
-tek_edn   = { path = "../edn"  }
-tek_input = { path = "../input"  }
+
 atomic_float = "1.0.0"
 quanta = "0.12.3"
 #jack = { path = "../rust-jack" }
