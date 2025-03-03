@@ -1,22 +1,15 @@
-{pkgs?import<nixpkgs>{}}: pkgs.mkShell (with pkgs; {
-  nativeBuildInputs = [
-    rustup
-    pkg-config
-    freetype
-    libclang
-    cloc
-    #bear
-  ];
-  buildInputs = [
-    jack2
-    lilv
-    serd
-    libclang
-    #suil
-    glib
-    gtk3
-  ];
-  LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [
+{pkgs?import<nixpkgs>{}}:let
+  stdenv = pkgs.clang19Stdenv;
+  name = "tek";
+  nativeBuildInputs = with pkgs; [ grcov time rustup cloc just pkg-config freetype libclang ];
+  buildInputs = with pkgs; let
+    #suil = pkgs.enableDebugging (pkgs.suil.overrideAttrs (a: b: {
+      #dontStrip = true; separateDebugInfo = true;
+    #}));
+  in [ jack2 lilv serd libclang /*suil*/ glib gtk3 ];
+  VST3_SDK_DIR = "/home/user/Lab/Music/tek/vst3sdk/";
+  LIBCLANG_PATH = "${pkgs.libclang.lib.outPath}/lib";
+  LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath (with pkgs; [
     pipewire.jack
     # for ChowKick.lv2:
     freetype
@@ -32,7 +25,9 @@
     curl
     libglvnd
     #xorg_sys_opengl
-  ];
-  VST3_SDK_DIR = "/home/user/Lab/Music/tek/vst3sdk/";
-  LIBCLANG_PATH = "${pkgs.libclang.lib.outPath}/lib";
-})
+  ]);
+in pkgs.mkShell.override {
+  inherit stdenv;
+} {
+  inherit name nativeBuildInputs buildInputs VST3_SDK_DIR LIBCLANG_PATH LD_LIBRARY_PATH;
+}
