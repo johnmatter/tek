@@ -118,7 +118,7 @@ pub struct ClipLength {
     focus:  Option<ClipLengthFocus>,
 }
 impl ClipLength {
-    fn new (pulses: usize, focus: Option<ClipLengthFocus>) -> Self {
+    fn _new (pulses: usize, focus: Option<ClipLengthFocus>) -> Self {
         Self { ppq: PPQ, bpb: 4, pulses, focus }
     }
     fn bars  (&self) -> usize {
@@ -458,7 +458,7 @@ command!(|self: ClipLengthCommand, state: MidiPool|{
                 Tick => { *length = length.saturating_sub(1) },
             },
             Set(length) => {
-                let mut old_length = None;
+                let old_length;
                 {
                     let clip = state.clips()[clip].clone();//.write().unwrap();
                     old_length = Some(clip.read().unwrap().length);

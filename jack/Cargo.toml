@@ -4,4 +4,4 @@ edition = "2021"
 version = "0.2.0"
 
 [dependencies]
-jack = { git = "https://codeberg.org/unspeaker/rust-jack", ref = "a13c1c4" }
+jack = { git = "https://codeberg.org/unspeaker/rust-jack", rev = "a13c1c4" }

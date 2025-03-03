@@ -6,7 +6,7 @@ pub(crate) use ::tek_tui::tek_output::*;
 pub(crate) use ::tek_tui::tek_input::*;
 pub(crate) use ::tek_tui::tek_edn::*;
 pub(crate) use ::tek_tui::ratatui::prelude::*;
-pub(crate) use ::tek_tui::crossterm::event::*;
+//pub(crate) use ::tek_tui::crossterm::event::*;
 pub(crate) use std::sync::{Arc, RwLock, atomic::{AtomicUsize, Ordering::Relaxed}};
 pub(crate) use std::fs::File;
 pub(crate) use std::path::PathBuf;
@@ -16,7 +16,7 @@ pub(crate) use symphonia::{
     core::{
         formats::Packet,
         codecs::{Decoder, CODEC_TYPE_NULL},
-        errors::Error as SymphoniaError,
+        //errors::Error as SymphoniaError,
         io::MediaSourceStream,
         probe::Hint,
         audio::SampleBuffer,

@@ -8,8 +8,8 @@ pub(crate) use ::tek_jack::{*, jack::*};
 pub(crate) use ::tek_tui::{
     *,
     tek_output::*,
-    tek_input::*,
-    tek_edn::*,
+    //tek_input::*,
+    //tek_edn::*,
     ratatui::prelude::*,
-    crossterm::event::*,
+    //crossterm::event::*,
 };

@@ -64,13 +64,13 @@ impl Default for MidiPlayer {
 impl MidiPlayer {
     pub fn new (
         name:  impl AsRef<str>,
-        jack:  &Jack,
+        _jack: &Jack,
         clock: Option<&Clock>,
         clip:  Option<&Arc<RwLock<MidiClip>>>,
         _midi_from: &[PortConnect],
         _midi_to:   &[PortConnect],
     ) -> Usually<Self> {
-        let name  = name.as_ref();
+        let _name = name.as_ref();
         let clock = clock.cloned().unwrap_or_default();
         Ok(Self {
             midi_ins:   vec![],//JackMidiIn::new(jack,  format!("M/{name}"), midi_from)?,],

@@ -1,13 +1,16 @@
-upstreams  := "codeberg origin" # TODO!
-debug      := "reset && cargo run --"
-release    := "reset && cargo run --release --"
-name       := "-n tek"
-bpm        := "-b 174"
-midi-in    := "-i 'Midi-Bridge:.*nanoKEY.*:.*capture.*'"
-midi-out   := "-o 'Midi-Bridge:.*playback.*'"
-audio-in   := "-l 'Komplete Audio 6 Pro:capture_AUX1' -r 'Komplete Audio 6 Pro:capture_AUX1'"
-audio-out  := "-L 'Komplete Audio 6 Pro:playback_AUX1' -R 'Komplete Audio 6 Pro:playback_AUX1'"
-firefox-in := "-l 'Firefox:output_FL' -r 'Firefox:output_FR'"
+upstreams    := "codeberg origin" # TODO!
+debug        := "reset && cargo run --"
+release      := "reset && cargo run --release --"
+name         := "-n tek"
+bpm          := "-b 174"
+midi-in      := "-i 'Midi-Bridge:.*nanoKEY.*:.*capture.*'"
+midi-out     := "-o 'Midi-Bridge:.*playback.*'"
+audio-in     := "-l 'Komplete Audio 6 Pro:capture_AUX1' -r 'Komplete Audio 6 Pro:capture_AUX1'"
+audio-out    := "-L 'Komplete Audio 6 Pro:playback_AUX1' -R 'Komplete Audio 6 Pro:playback_AUX1'"
+firefox-in   := "-l 'Firefox:output_FL' -r 'Firefox:output_FR'"
+covfig       := "CARGO_INCREMENTAL=0 RUSTFLAGS='-Cinstrument-coverage' RUSTDOCFLAGS='-Cinstrument-coverage' LLVM_PROFILE_FILE='cov/cargo-test-%p-%m.profraw'"
+grcov-binary := "--binary-path ./target/coverage/deps/"
+grcov-ignore := "--ignore-not-existing --ignore '../*' --ignore \"/*\" --ignore 'target/*'"
 
 default:
   bacon -s
@@ -21,9 +24,6 @@ prof:
   CARGO_PROFILE_RELEASE_DEBUG=true cargo flamegraph -- arranger
 doc:
   cargo doc -j4 --workspace --document-private-items
-covfig := "CARGO_INCREMENTAL=0 RUSTFLAGS='-Cinstrument-coverage' RUSTDOCFLAGS='-Cinstrument-coverage' LLVM_PROFILE_FILE='cov/cargo-test-%p-%m.profraw'"
-grcov-binary := "--binary-path ./target/coverage/deps/"
-grcov-ignore := "--ignore-not-existing --ignore '../*' --ignore \"/*\" --ignore 'target/*'"
 cov:
   {{covfig}} time cargo test -j4 --workspace --exclude jack --profile coverage
   rm -rf target/coverage/html || true

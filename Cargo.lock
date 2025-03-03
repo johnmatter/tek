@@ -560,7 +560,7 @@ checksum = "d75a2a4b1b190afb6f5425f10f6a8f959d2ea0b9c2b1d79553551850539e4674"
 [[package]]
 name = "jack"
 version = "0.13.0"
-source = "git+https://codeberg.org/unspeaker/rust-jack#a13c1c4d20343e574787a703eaeea7aeda63b084"
+source = "git+https://codeberg.org/unspeaker/rust-jack?rev=a13c1c4#a13c1c4d20343e574787a703eaeea7aeda63b084"
 dependencies = [
  "bitflags 2.9.0",
  "jack-sys",
@@ -572,7 +572,7 @@ dependencies = [
 [[package]]
 name = "jack-sys"
 version = "0.5.1"
-source = "git+https://codeberg.org/unspeaker/rust-jack#a13c1c4d20343e574787a703eaeea7aeda63b084"
+source = "git+https://codeberg.org/unspeaker/rust-jack?rev=a13c1c4#a13c1c4d20343e574787a703eaeea7aeda63b084"
 dependencies = [
  "bitflags 2.9.0",
  "lazy_static",
@@ -1499,7 +1499,7 @@ dependencies = [
 [[package]]
 name = "tek_edn"
 version = "0.1.0"
-source = "git+https://codeberg.org/unspeaker/tengri#5352a9d5484198e35760d62a2cd6ef202990fb2c"
+source = "git+https://codeberg.org/unspeaker/tengri?rev=d5a304e#d5a304e64593fc38b4a393b5e1fdf3fc60baf35d"
 dependencies = [
  "itertools 0.14.0",
  "konst",
@@ -1509,7 +1509,7 @@ dependencies = [
 [[package]]
 name = "tek_input"
 version = "0.2.0"
-source = "git+https://codeberg.org/unspeaker/tengri#5352a9d5484198e35760d62a2cd6ef202990fb2c"
+source = "git+https://codeberg.org/unspeaker/tengri?rev=d5a304e#d5a304e64593fc38b4a393b5e1fdf3fc60baf35d"
 dependencies = [
  "tek_edn",
 ]
@@ -1535,7 +1535,7 @@ dependencies = [
 [[package]]
 name = "tek_output"
 version = "0.2.0"
-source = "git+https://codeberg.org/unspeaker/tengri#5352a9d5484198e35760d62a2cd6ef202990fb2c"
+source = "git+https://codeberg.org/unspeaker/tengri?rev=d5a304e#d5a304e64593fc38b4a393b5e1fdf3fc60baf35d"
 dependencies = [
  "tek_edn",
 ]
@@ -1577,7 +1577,7 @@ dependencies = [
 [[package]]
 name = "tek_tui"
 version = "0.2.0"
-source = "git+https://codeberg.org/unspeaker/tengri#5352a9d5484198e35760d62a2cd6ef202990fb2c"
+source = "git+https://codeberg.org/unspeaker/tengri?rev=d5a304e#d5a304e64593fc38b4a393b5e1fdf3fc60baf35d"
 dependencies = [
  "atomic_float",
  "better-panic",

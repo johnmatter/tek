@@ -33,7 +33,7 @@ pub trait HasJack {
         }
         Ok(())
     }
-    fn sync_follow (&self, enable: bool) -> Usually<()> {
+    fn sync_follow (&self, _enable: bool) -> Usually<()> {
         // TODO: sync follow
         Ok(())
     }
