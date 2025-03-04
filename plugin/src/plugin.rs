@@ -58,7 +58,7 @@ impl Plugin {
 
 pub struct PluginAudio(Arc<RwLock<Plugin>>);
 from!(|model: &Arc<RwLock<Plugin>>| PluginAudio = Self(model.clone()));
-audio!(|self: PluginAudio, client, scope|{
+audio!(|self: PluginAudio, _client, scope|{
     let state = &mut*self.0.write().unwrap();
     match state.plugin.as_mut() {
         Some(PluginKind::LV2(LV2Plugin {

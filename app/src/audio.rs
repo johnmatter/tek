@@ -67,7 +67,7 @@ audio!(
             }
         }
         // End profiling cycle
-        self.perf.update(t0, scope);
+        self.perf.update_from_jack_scope(t0, scope);
         Control::Continue
     };
     |self, event|{
