@@ -1,4 +1,11 @@
 use crate::*;
+mod view_arranger; pub use self::view_arranger::*;
+mod view_clock;    pub use self::view_clock::*;
+mod view_color;    pub use self::view_color::*;
+mod view_iter;     pub use self::view_iter::*;
+mod view_memo;     pub use self::view_memo::*;
+mod view_meter;    pub use self::view_meter::*;
+mod view_sizes;    pub use self::view_sizes::*;
 pub(crate) use std::fmt::Write;
 pub(crate) use ::tek_tui::ratatui::prelude::Position;
 pub(crate) trait ScenesColors<'a> = Iterator<Item=SceneWithColor<'a>>;

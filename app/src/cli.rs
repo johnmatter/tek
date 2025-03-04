@@ -100,7 +100,7 @@ impl Tek {
         midi_froms: &[PortConnect], midi_tos: &[PortConnect],
     ) -> Usually<Self> {
         let tek = Self {
-            view:       SourceIter(include_str!("./view_transport.edn")),
+            view:       SourceIter(include_str!("../edn/view_transport.edn")),
             jack:       jack.clone(),
             color:      ItemPalette::random(),
             clock:      Clock::new(jack, bpm)?,
@@ -147,7 +147,7 @@ impl Tek {
         let clip = Arc::new(RwLock::new(clip));
         let this = Self::new_clock(jack, bpm, sync_lead, sync_follow, midi_froms, midi_tos)?;
         Ok(Self {
-            view: SourceIter(include_str!("./view_sequencer.edn")),
+            view: SourceIter(include_str!("../edn/view_sequencer.edn")),
             pool: Some((&clip).into()),
             editor: Some((&clip).into()),
             editing: false.into(),
@@ -164,7 +164,7 @@ impl Tek {
         audio_froms: &[&[PortConnect];2], audio_tos: &[&[PortConnect];2],
     ) -> Usually<Self> {
         let tek = Self {
-            view: SourceIter(include_str!("./view_groovebox.edn")),
+            view: SourceIter(include_str!("../edn/view_groovebox.edn")),
             tracks: vec![Track {
                 devices: vec![Sampler::new(jack, &"sampler", midi_froms, audio_froms, audio_tos)?.boxed()],
                 ..Track::default()
@@ -184,7 +184,7 @@ impl Tek {
         scenes: usize, tracks: usize, track_width: usize,
     ) -> Usually<Self> {
         let mut tek = Self {
-            view: SourceIter(include_str!("./view_arranger.edn")),
+            view: SourceIter(include_str!("../edn/view_arranger.edn")),
             pool: Some(Default::default()),
             editor: Some(Default::default()),
             editing: false.into(),

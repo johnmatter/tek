@@ -10,23 +10,8 @@ mod cli;           pub use self::cli::*;
 mod audio;         pub use self::audio::*;
 mod device;        pub use self::device::*;
 mod keys;          pub use self::keys::*;
-mod keys_clip;     pub use self::keys_clip::*;
-mod keys_ins;      pub use self::keys_ins::*;
-mod keys_outs;     pub use self::keys_outs::*;
-mod keys_scene;    pub use self::keys_scene::*;
-mod keys_track;    pub use self::keys_track::*;
 mod model;         pub use self::model::*;
-mod model_track;   pub use self::model_track::*;
-mod model_scene;   pub use self::model_scene::*;
-mod model_select;  pub use self::model_select::*;
 mod view;          pub use self::view::*;
-mod view_arranger; pub use self::view_arranger::*;
-mod view_clock;    pub use self::view_clock::*;
-mod view_color;    pub use self::view_color::*;
-mod view_iter;     pub use self::view_iter::*;
-mod view_memo;     pub use self::view_memo::*;
-mod view_meter;    pub use self::view_meter::*;
-mod view_sizes;    pub use self::view_sizes::*;
 /// Standard result type.
 pub type Usually<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 /// Standard optional result type.

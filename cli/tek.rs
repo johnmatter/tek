@@ -1,5 +1,5 @@
 pub use tek::*;
-pub(crate) use clap::{self, Parser, Subcommand};
+pub(crate) use clap::{self, Parser};
 /// Application entrypoint.
 pub fn main () -> Usually<()> {
     TekCli::parse().run()
