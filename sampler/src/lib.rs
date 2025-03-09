@@ -1,3 +1,5 @@
+#![allow(unused)]
+#![allow(dead_code)]
 mod sampler; pub use self::sampler::*;
 pub(crate) use ::tek_jack::{*, jack::*};
 pub(crate) use ::tek_midi::{*, midly::{*, live::*, num::*}};
