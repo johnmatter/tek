@@ -80,7 +80,11 @@ requires rust nightly.
 cargo install --git https://codeberg.org/unspeaker/tek
 ```
 
-### arch linux
+### from distro repositories
+
+[![Packaging status](https://repology.org/badge/vertical-allrepos/tek.svg)](https://repology.org/project/tek/versions)
+
+#### arch linux
 
 [tek](https://codeberg.org/unspeaker/tek) is available as a package in the AUR.
 you can install it using an AUR helper (e.g. `paru`):
