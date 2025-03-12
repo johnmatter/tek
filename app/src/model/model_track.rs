@@ -14,7 +14,6 @@ impl Tek {
                 track.width = width;
             }
         }
-        self.redraw_arranger();
         Ok(())
     }
     pub fn track_add (

@@ -57,17 +57,14 @@ impl Tek {
             .map(|(_, _, _, y)|y as u16).unwrap_or(0)
     }
 }
-#[cfg(test)] mod test {
-    use super::*;
-    #[test] fn test_view_size () {
-        let app = Tek::default();
-        let _ = app.w();
-        let _ = app.w_sidebar();
-        let _ = app.w_tracks_area();
-        let _ = app.h();
-        let _ = app.h_tracks_area();
-        let _ = app.h_inputs();
-        let _ = app.h_outputs();
-        let _ = app.h_scenes();
-    }
+#[cfg(test)] #[test] fn test_view_sizes () {
+    let app = Tek::default();
+    let _ = app.w();
+    let _ = app.w_sidebar();
+    let _ = app.w_tracks_area();
+    let _ = app.h();
+    let _ = app.h_tracks_area();
+    let _ = app.h_inputs();
+    let _ = app.h_outputs();
+    let _ = app.h_scenes();
 }

@@ -8,7 +8,6 @@ impl Tek {
                 scene_color_1.mix(scene_color_2, i as f32 / n as f32).into()
             ))?;
         }
-        self.redraw_arranger();
         Ok(())
     }
     pub fn scene_add (&mut self, name: Option<&str>, color: Option<ItemPalette>)

@@ -6,22 +6,27 @@ mod view_iter;     pub use self::view_iter::*;
 mod view_memo;     pub use self::view_memo::*;
 mod view_meter;    pub use self::view_meter::*;
 mod view_sizes;    pub use self::view_sizes::*;
+mod view_track;    pub use self::view_track::*;
+mod view_scene;    pub use self::view_scene::*;
+mod view_input;    pub use self::view_input::*;
+mod view_output;   pub use self::view_output::*;
+mod view_layout;   pub use self::view_layout::*;
 pub(crate) use std::fmt::Write;
 pub(crate) use ::tek_tui::ratatui::prelude::Position;
-pub(crate) trait ScenesColors<'a> = Iterator<Item=SceneWithColor<'a>>;
+pub(crate) trait ScenesColors<'a>   = Iterator<Item=SceneWithColor<'a>>;
 pub(crate) type  SceneWithColor<'a> = (usize, &'a Scene, usize, usize, Option<ItemPalette>);
 view!(TuiOut: |self: Tek| self.size.of(View(self, self.view)); {
+    //":inputs"    => self.view_inputs().boxed(),
+    //":outputs"   => self.view_outputs().boxed(),
+    //":scene-add" => self.view_scene_add().boxed(),
+    //":scenes"    => self.view_scenes().boxed(),
+    //":tracks"    => self.view_tracks().boxed(),
     ":arranger"  => self.view_arranger().boxed(),
     ":editor"    => self.editor.as_ref().map(|e|Bsp::e(e.clip_status(), e.edit_status())).boxed(),
-    ":inputs"    => self.view_inputs().boxed(),
-    ":outputs"   => self.view_outputs().boxed(),
     ":sample"    => ().boxed(),//self.view_sample(self.is_editing()).boxed(),
     ":sampler"   => ().boxed(),//self.view_sampler(self.is_editing(), &self.editor).boxed(),
-    ":scene-add" => self.view_scene_add().boxed(),
-    ":scenes"    => self.view_scenes().boxed(),
-    ":transport" => self.view_transport().boxed(),
     ":status"    => self.view_status().boxed(),
-    ":tracks"    => self.view_tracks().boxed(),
+    ":transport" => self.view_transport().boxed(),
     ":pool"      => self.pool.as_ref()
         .map(|pool|Fixed::x(self.w_sidebar(), PoolView(self.is_editing(), pool)))
         .boxed(),
