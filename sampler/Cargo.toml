@@ -4,11 +4,11 @@ edition = "2021"
 version = "0.2.0"
 
 [dependencies]
-tek_tui = { git = "https://codeberg.org/unspeaker/tengri", rev = "6cd85ef" }
+tengri = { workspace = true }
 
-tek_jack = { path = "../jack" }
-tek_time = { path = "../time" }
-tek_midi = { path = "../midi" }
+tek_jack = { workspace = true }
+tek_time = { workspace = true }
+tek_midi = { workspace = true }
 
-symphonia = { version = "0.5.4", features = [ "all" ] }
-wavers = "1.4.3"
+symphonia = { workspace = true }
+wavers    = { workspace = true }

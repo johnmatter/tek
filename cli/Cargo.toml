@@ -4,8 +4,9 @@ edition = "2021"
 version = "0.2.0"
 
 [dependencies]
-tek = { path = "../app" }
-clap = { version = "4.5.4", features = [ "derive" ] }
+tek = { workspace = true }
+
+clap = { workspace = true }
 
 [[bin]]
 name = "tek"
