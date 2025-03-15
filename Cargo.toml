@@ -19,7 +19,7 @@ lto = false
 
 [workspace.dependencies.tengri]
 git = "https://codeberg.org/unspeaker/tengri"
-rev = "d30eda33d1"
+rev = "877b344765"
 features = [ "tui", "dsl" ]
 
 [workspace.dependencies]
@@ -35,7 +35,7 @@ atomic_float = { version = "1.0.0" }
 backtrace    = { version = "0.3.72" }
 clap         = { version = "4.5.4", features = [ "derive" ] }
 gtk          = { version = "0.18.1" }
-jack         = { git = "https://codeberg.org/unspeaker/rust-jack", ref = "a13c1c4" }
+jack         = { git = "https://codeberg.org/unspeaker/rust-jack", rev = "a13c1c4" }
 livi         = { version = "0.7.4" }
 midly        = { version = "0.5" }
 palette      = { version = "0.7.6", features = [ "random" ] }
@@ -51,7 +51,5 @@ wavers       = { version = "1.4.3" }
 #vst = "0.4.0"
 #vst3 = "0.1.0"
 #winit = { version = "0.30.4", features = [ "x11" ] }
-
-[workspace.dev-dependencies]
-proptest        = "^1"
-proptest-derive = "^0.5.1"
+proptest        = { version = "^1" }
+proptest-derive = { version = "^0.5.1" }
