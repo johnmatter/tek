@@ -53,3 +53,131 @@ where A: Content<TuiOut>, B: Content<TuiOut>, C: Content<TuiOut> {
         }
     }
 }
+
+pub(crate) fn wrap (
+    bg: Color,
+    fg: Color,
+    content: impl Content<TuiOut>
+) -> impl Content<TuiOut> {
+    Bsp::e(Tui::fg_bg(bg, Reset, "▐"),
+        Bsp::w(Tui::fg_bg(bg, Reset, "▌"),
+            Tui::fg_bg(fg, bg, content)))
+}
+
+pub(crate) fn button_2 <'a, K, L> (
+    key:     K,
+    label:   L,
+    editing: bool,
+) -> impl Content<TuiOut> + 'a where
+    K: Content<TuiOut> + 'a,
+    L: Content<TuiOut> + 'a,
+{
+    let key = Tui::fg_bg(Tui::g(0), Tui::orange(), Bsp::e(
+        Tui::fg_bg(Tui::orange(), Reset, "▐"),
+        Bsp::e(key, Tui::fg(Tui::g(96), "▐"))
+    ));
+    let label = When::new(!editing, Tui::fg_bg(Tui::g(255), Tui::g(96), label));
+    Tui::bold(true, Bsp::e(key, label))
+}
+
+pub(crate) fn button_3 <'a, K, L, V> (
+    key:     K,
+    label:   L,
+    value:   V,
+    editing: bool,
+) -> impl Content<TuiOut> + 'a where
+    K: Content<TuiOut> + 'a,
+    L: Content<TuiOut> + 'a,
+    V: Content<TuiOut> + 'a,
+{
+    let key = Tui::fg_bg(Tui::g(0), Tui::orange(),
+        Bsp::e(Tui::fg_bg(Tui::orange(), Reset, "▐"), Bsp::e(key, Tui::fg(if editing {
+            Tui::g(128)
+        } else {
+            Tui::g(96)
+        }, "▐"))));
+    let label = Bsp::e(
+        When::new(!editing, Bsp::e(
+            Tui::fg_bg(Tui::g(255), Tui::g(96), label),
+            Tui::fg_bg(Tui::g(128), Tui::g(96), "▐"),
+        )),
+        Bsp::e(
+            Tui::fg_bg(Tui::g(224), Tui::g(128), value),
+            Tui::fg_bg(Tui::g(128), Reset, "▌"),
+        ));
+    Tui::bold(true, Bsp::e(key, label))
+}
+
+pub(crate) fn heading <'a> (
+    key:     &'a str,
+    label:   &'a str,
+    count:   usize,
+    content: impl Content<TuiOut> + Send + Sync + 'a,
+    editing: bool,
+) -> impl Content<TuiOut> + 'a {
+    let count = format!("{count}");
+    Fill::xy(Align::w(Bsp::s(Fill::x(Align::w(button_3(key, label, count, editing))), content)))
+}
+
+pub(crate) fn io_ports <'a, T: PortsSizes<'a>> (
+    fg: Color, bg: Color, iter: impl Fn()->T + Send + Sync + 'a
+) -> impl Content<TuiOut> + 'a {
+    Map::new(iter,
+        move|(index, name, connections, y, y2), _|map_south(y as u16, (y2-y) as u16, Bsp::s(
+            Fill::x(Tui::bold(true, Tui::fg_bg(fg, bg, Align::w(Bsp::e(" 󰣲 ", name))))),
+            Map::new(||connections.iter(), move|connect, index|map_south(index as u16, 1,
+                Fill::x(Align::w(Tui::bold(false, Tui::fg_bg(fg, bg,
+                    &connect.info)))))))))
+}
+
+pub(crate) fn io_conns <'a, T: PortsSizes<'a>> (
+    fg: Color, bg: Color, iter: impl Fn()->T + Send + Sync + 'a
+) -> impl Content<TuiOut> + 'a {
+    Map::new(iter,
+        move|(index, name, connections, y, y2), _|map_south(y as u16, (y2-y) as u16, Bsp::s(
+            Fill::x(Tui::bold(true, wrap(bg, fg, Fill::x(Align::w("▞▞▞▞ ▞▞▞▞"))))),
+            Map::new(||connections.iter(), move|connect, index|map_south(index as u16, 1,
+                Fill::x(Align::w(Tui::bold(false, wrap(bg, fg, Fill::x(""))))))))))
+}
+
+pub(crate) fn per_track_top <'a, T: Content<TuiOut> + 'a> (
+    width:    u16,
+    tracks:   impl TracksSizes<'a>,
+    callback: impl Fn(usize, &'a Track)->T + Send + Sync + 'a
+) -> impl Content<TuiOut> + 'a {
+    Align::x(Tui::bg(Reset, Map::new(||tracks, move|(index, track, x1, x2), _|{
+        let width = (x2 - x1) as u16;
+        map_east(x1 as u16, width, Fixed::x(width, Tui::fg_bg(
+            track.color.lightest.rgb,
+            track.color.base.rgb,
+            callback(index, track)
+        )))
+    })))
+}
+
+pub(crate) fn per_track <'a, T: Content<TuiOut> + 'a, U: TracksSizes<'a>> (
+    width:    u16,
+    tracks:   impl Fn() -> U + Send + Sync + 'a,
+    callback: impl Fn(usize, &'a Track)->T + Send + Sync + 'a
+) -> impl Content<TuiOut> + 'a {
+    per_track_top(
+        width,
+        tracks,
+        move|index, track|Fill::y(Align::y(callback(index, track)))
+    )
+}
+
+#[cfg(test)] mod test {
+    use super::*;
+    #[test] fn test_view () {
+        let _ = button_2("", "", true);
+        let _ = button_2("", "", false);
+        let _ = button_3("", "", "", true);
+        let _ = button_3("", "", "", false);
+        let _ = heading("", "", 0, "", true);
+        let _ = heading("", "", 0, "", false);
+        let _ = wrap(Reset, Reset, "");
+        let _ = row(0, 0, 0, "", "", "");
+        let _ = row_top(0, 0, 0, "", "", "");
+    }
+}
