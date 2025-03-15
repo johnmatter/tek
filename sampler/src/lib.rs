@@ -3,12 +3,7 @@
 mod sampler; pub use self::sampler::*;
 pub(crate) use ::tek_jack::{*, jack::*};
 pub(crate) use ::tek_midi::{*, midly::{*, live::*, num::*}};
-pub(crate) use ::tek_tui::*;
-pub(crate) use ::tek_tui::tek_output::*;
-pub(crate) use ::tek_tui::tek_input::*;
-pub(crate) use ::tek_tui::tek_edn::*;
-pub(crate) use ::tek_tui::ratatui::prelude::*;
-//pub(crate) use ::tek_tui::crossterm::event::*;
+pub(crate) use ::tengri::{dsl::*, input::*, output::*, tui::{*, ratatui::prelude::*}};
 pub(crate) use std::sync::{Arc, RwLock, atomic::{AtomicUsize, Ordering::Relaxed}};
 pub(crate) use std::fs::File;
 pub(crate) use std::path::PathBuf;

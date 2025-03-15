@@ -1,5 +1,5 @@
 use tek_midi::*;
-use tek_tui::tek_input::*;
+use tengri::input::*;
 use std::sync::*;
 struct ExampleClips(Arc<RwLock<Vec<Arc<RwLock<MidiClip>>>>>);
 impl HasClips for ExampleClips {

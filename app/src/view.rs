@@ -12,7 +12,7 @@ mod view_input;    pub use self::view_input::*;
 mod view_output;   pub use self::view_output::*;
 mod view_layout;   pub use self::view_layout::*;
 pub(crate) use std::fmt::Write;
-pub(crate) use ::tek_tui::ratatui::prelude::Position;
+pub(crate) use ::tengri::tui::ratatui::prelude::Position;
 pub(crate) trait ScenesColors<'a>   = Iterator<Item=SceneWithColor<'a>>;
 pub(crate) type  SceneWithColor<'a> = (usize, &'a Scene, usize, usize, Option<ItemPalette>);
 view!(TuiOut: |self: Tek| self.size.of(View(self, self.view)); {

@@ -9,3 +9,9 @@ tengri = { workspace = true }
 tek_jack = { workspace = true }
 tek_time = { workspace = true }
 tek_midi = { workspace = true }
+
+livi = { workspace = true, optional = true }
+
+[features]
+default = [ "lv2" ]
+lv2 = [ "livi" ]

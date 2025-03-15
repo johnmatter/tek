@@ -12,9 +12,8 @@ mod unit;          pub use self::unit::*;
 pub(crate) use ::tek_jack::{*, jack::{*, contrib::*}};
 pub(crate) use std::sync::{Arc, RwLock, atomic::{AtomicBool, AtomicUsize, Ordering::*}};
 pub(crate) use std::ops::{Add, Sub, Mul, Div, Rem};
+pub(crate) use ::tengri::{input::*, dsl::*};
 pub use ::atomic_float; pub(crate) use atomic_float::*;
-pub(crate) use ::tek_edn::*;
-pub(crate) use ::tek_input::*;
 
 /// Standard result type.
 pub(crate) type Usually<T> = Result<T, Box<dyn std::error::Error>>;

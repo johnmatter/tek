@@ -14,12 +14,14 @@ mod piano_v;     pub use self::piano_v::*;
 
 pub(crate) use ::tek_time::*;
 pub(crate) use ::tek_jack::{*, jack::*};
-pub(crate) use ::tek_tui::{
-    *,
-    tek_input::*,
-    tek_output::*,
-    tek_edn::*,
-    ratatui::style::{Style, Stylize, Color}
+pub(crate) use ::tengri::{
+    input::*,
+    output::*,
+    dsl::*,
+    tui::{
+        *,
+        ratatui::style::{Style, Stylize, Color}
+    }
 };
 
 pub(crate) use std::sync::{Arc, RwLock, atomic::{AtomicUsize, AtomicBool, Ordering::Relaxed}};
