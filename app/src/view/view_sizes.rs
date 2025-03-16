@@ -29,7 +29,7 @@ impl Tek {
     }
     /// Width taken by all tracks.
     pub(crate) fn w_tracks (&self) -> u16 {
-        self.tracks_sizes().last().map(|(_, _, _, x)|x as u16).unwrap_or(0)
+        self.tracks_with_sizes().last().map(|(_, _, _, x)|x as u16).unwrap_or(0)
     }
     /// Width available to display tracks.
     pub(crate) fn w_tracks_area (&self) -> u16 {
@@ -45,15 +45,15 @@ impl Tek {
     }
     /// Height taken by all inputs.
     pub(crate) fn h_inputs (&self) -> u16 {
-        1 + self.inputs_sizes().last().map(|(_, _, _, _, y)|y as u16).unwrap_or(0)
+        1 + self.inputs_with_sizes().last().map(|(_, _, _, _, y)|y as u16).unwrap_or(0)
     }
     /// Height taken by all outputs.
     pub(crate) fn h_outputs (&self) -> u16 {
-        1 + self.outputs_sizes().last().map(|(_, _, _, _, y)|y as u16).unwrap_or(0)
+        1 + self.outputs_with_sizes().last().map(|(_, _, _, _, y)|y as u16).unwrap_or(0)
     }
     /// Height taken by all scenes.
     pub(crate) fn h_scenes (&self) -> u16 {
-        self.scenes_sizes(self.is_editing(), Self::H_SCENE, Self::H_EDITOR).last()
+        self.scenes_with_sizes(self.is_editing(), Self::H_SCENE, Self::H_EDITOR).last()
             .map(|(_, _, _, y)|y as u16).unwrap_or(0)
     }
 }

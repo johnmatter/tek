@@ -8,13 +8,16 @@ impl<'a> ArrangerView<'a> {
 
     fn input_routes (&'a self) -> impl Content<TuiOut> + 'a {
         Tryptich::top(self.inputs_height)
-            .left(self.width_side, io_ports(Tui::g(224), Tui::g(32), ||self.inputs_with_sizes()))
-            .middle(self.width_mid, per_track_top(
-                self.width_mid,
-                ||self.tracks_with_sizes(),
-                move|_, &Track { color, .. }|{
-                    io_conns(color.dark.rgb, color.darker.rgb, ||self.inputs_with_sizes())
-                }))
+            .left(self.width_side,
+                io_ports(Tui::g(224), Tui::g(32), ||self.app.inputs_with_sizes()))
+            .middle(self.width_mid,
+                per_track_top(
+                    self.width_mid,
+                    ||self.app.tracks_with_sizes(),
+                    move|_, &Track { color, .. }|{
+                        io_conns(color.dark.rgb, color.darker.rgb, ||self.app.inputs_with_sizes())
+                    }
+                ))
     }
 
     fn input_ports (&'a self) -> impl Content<TuiOut> + 'a {
@@ -26,7 +29,7 @@ impl<'a> ArrangerView<'a> {
             .middle(self.width_mid,
                 per_track_top(
                     self.width_mid,
-                    ||self.tracks_with_sizes(),
+                    ||self.app.tracks_with_sizes(),
                     move|t, track|{
                         let rec = track.player.recording;
                         let mon = track.player.monitoring;
@@ -52,7 +55,7 @@ impl<'a> ArrangerView<'a> {
             .middle(self.width_mid,
                 per_track_top(
                     self.width_mid,
-                    ||self.tracks_with_sizes(),
+                    ||self.app.tracks_with_sizes(),
                     |_, _|{
                         Tui::bg(Reset, Align::c(Bsp::s(OctaveVertical::default(), " ------ ")))
                     }))
@@ -77,7 +80,7 @@ impl<'a> ArrangerView<'a> {
             .left(self.width_side, Align::ne("From:"))
             .middle(self.width_mid, per_track_top(
                 self.width_mid,
-                ||self.tracks_with_sizes(),
+                ||self.tracks_with_sizes_scrolled(),
                 |_, _|{
                     Tui::bg(Reset, Align::c(Bsp::s(" ------ ", OctaveVertical::default())))
                 }))
@@ -87,7 +90,7 @@ impl<'a> ArrangerView<'a> {
             .left(self.width_side, Align::ne("Next:"))
             .middle(self.width_mid, per_track_top(
                 self.width_mid,
-                ||self.tracks_with_sizes(),
+                ||self.tracks_with_sizes_scrolled(),
                 |t, track|Either(
                     track.player.next_clip.is_some(),
                     Thunk::new(||Tui::bg(Reset, format!("{:?}",
@@ -107,7 +110,7 @@ impl<'a> ArrangerView<'a> {
             .middle(self.width_mid,
                 per_track_top(
                     self.width_mid,
-                    ||self.tracks_with_sizes(),
+                    ||self.tracks_with_sizes_scrolled(),
                     move|i, t|{
                         let mute = false;
                         let solo = false;
@@ -123,12 +126,14 @@ impl<'a> ArrangerView<'a> {
     fn output_conns (&'a self) -> impl Content<TuiOut> + 'a {
         Tryptich::top(self.outputs_height)
             .left(self.width_side,
-                io_ports(Tui::g(224), Tui::g(32), ||self.outputs_with_sizes()))
+                io_ports(Tui::g(224), Tui::g(32), ||self.app.outputs_with_sizes()))
             .middle(self.width_mid, per_track_top(
                 self.width_mid,
-                ||self.tracks_with_sizes(),
-                |_, t|{
-                    io_conns(t.color.dark.rgb, t.color.darker.rgb, ||self.outputs_with_sizes())
-                }))
+                ||self.tracks_with_sizes_scrolled(),
+                |_, t|io_conns(
+                    t.color.dark.rgb,
+                    t.color.darker.rgb,
+                    ||self.app.outputs_with_sizes()
+                )))
     }
 }
