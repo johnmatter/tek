@@ -74,9 +74,11 @@ impl<'a> ArrangerView<'a> {
     }
 
     fn track_counter (&'a self) -> Arc<RwLock<String>> {
-        let track_counter_data = (self.track_selected.unwrap_or(0), self.tracks().len());
-        let track_counter = rewrite!(buf, "{}/{}", track_counter_data.0, track_counter_data.1);
-        self.app.fmtd.write().unwrap().trks.update(Some(track_counter_data), track_counter);
+        let track_counter_data = (self.track_selected.unwrap_or(0), self.track_count);
+        self.app.fmtd.write().unwrap().trks.update(
+            Some(track_counter_data),
+            rewrite!(buf, "{}/{}", track_counter_data.0, track_counter_data.1)
+        );
         self.app.fmtd.read().unwrap().trks.view.clone()
     }
 

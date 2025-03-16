@@ -56,11 +56,11 @@ pub(crate) struct ArrangerView<'a> {
 
     scene_last:     usize,
     scene_count:    usize,
-    scene_scroll:   Fill<Fixed<ScrollbarV>>,
+    scene_scroll:   Fill<Fixed<u16, ScrollbarV>>,
     scene_selected: Option<usize>,
     scenes_height:  u16,
 
-    track_scroll:   Fill<Fixed<ScrollbarH>>,
+    track_scroll:   Fill<Fixed<u16, ScrollbarH>>,
     track_count:    usize,
     track_selected: Option<usize>,
     tracks_height:  u16,
@@ -70,9 +70,11 @@ impl<'a> Content<TuiOut> for ArrangerView<'a> {
     fn content (&self) -> impl Render<TuiOut> {
         Bsp::s(self.inputs(),
             Bsp::s(self.tracks(),
-                Bsp::n(self.outputs(), Tui::bg(Reset, Bsp::s(self.track_scroll,
-                    Bsp::e(self.scene_scroll,
-                        Fixed::y(self.scenes_height,self.scenes())))))))
+                Bsp::n(self.outputs(), Tui::bg(Reset, Bsp::s(
+                    &self.track_scroll,
+                    Bsp::e(
+                        &self.scene_scroll,
+                        Fixed::y(self.scenes_height, self.scenes())))))))
     }
 }
 

@@ -1,7 +1,16 @@
 use crate::*;
 use clap::{self, Parser, Subcommand};
+const HEADER: &'static str = r#"
+
+░▒▓████████▓▒░▒▓███████▓▒░▒▓█▓▒░░▒▓█▓▒░░
+░░░░▒▓█▓▒░░░░░▒▓█▓▒░░░░░░░▒▓█▓▒░▒▓█▓▒░░░
+░░░░▒▓█▓▒░░░░░▒▓█████▓▒░░░▒▓██████▓▒░░░░
+░░░░▒▓█▓▒░░░░░▒▓█▓▒░░░░░░░▒▓█▓▒░▒▓█▓▒░░░
+░░░░▒▓█▓▒░░░░░▒▓█▓▒░░░░░░░▒▓█▓▒░░▒▓█▓▒░░
+░░░░▒▓█▓▒░░░░░▒▓███████▓▒░▒▓█▓▒░░▒▓█▓▒░░"#;
+
 #[derive(Debug, Parser)]
-#[command(version, about, long_about = None)]
+#[command(version, about = Some(HEADER), long_about = Some(HEADER))]
 pub struct TekCli {
     /// Which app to initialize
     #[command(subcommand)] mode: TekMode,
