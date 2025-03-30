@@ -21,9 +21,9 @@ impl<'a> ArrangerView<'a> {
     }
 
     fn input_ports (&'a self) -> impl Content<TuiOut> + 'a {
-        Tryptich::top(1)
+        Tryptich::top(self.inputs_count as u16)
             .left(self.width_side,
-                button_3("i", "midi ins", format!("{}", self.outputs_count), self.is_editing))
+                button_3("i", "midi ins", format!("{}", self.inputs_count), self.is_editing))
             .right(self.width_side,
                 button_2("I", "add midi in", self.is_editing))
             .middle(self.width_mid,
@@ -63,7 +63,7 @@ impl<'a> ArrangerView<'a> {
 
     /// Render output matrix.
     pub(crate) fn outputs (&'a self) -> impl Content<TuiOut> + 'a {
-        Align::n(Bsp::s(
+        Fixed::y(3, Align::n(Bsp::s(
             Bsp::s(
                 self.output_nexts(),
                 self.output_froms(),
@@ -72,21 +72,21 @@ impl<'a> ArrangerView<'a> {
                 self.output_ports(),
                 self.output_conns(),
             )
-        ))
+        )))
     }
 
     fn output_nexts (&'a self) -> impl Content<TuiOut> + 'a {
-        Tryptich::top(2)
+        Fixed::y(1, Tryptich::top(2)
             .left(self.width_side, Align::ne("From:"))
             .middle(self.width_mid, per_track_top(
                 self.width_mid,
                 ||self.tracks_with_sizes_scrolled(),
                 |_, _|{
                     Tui::bg(Reset, Align::c(Bsp::s(" ------ ", OctaveVertical::default())))
-                }))
+                })))
     }
     fn output_froms (&'a self) -> impl Content<TuiOut> + 'a {
-        Tryptich::top(2)
+        Fixed::y(1, Tryptich::top(2)
             .left(self.width_side, Align::ne("Next:"))
             .middle(self.width_mid, per_track_top(
                 self.width_mid,
@@ -99,10 +99,10 @@ impl<'a> ArrangerView<'a> {
                                 .map(|clip|clip.read().unwrap().name.clone()))
                             .flatten().as_ref()))),
                     Thunk::new(||Tui::bg(Reset, " ------ "))
-                )))
+                ))))
     }
     fn output_ports (&'a self) -> impl Content<TuiOut> + 'a {
-        Tryptich::top(1)
+        Fixed::y(3, Tryptich::top(1)
             .left(self.width_side,
                 button_3("o", "midi outs", format!("{}", self.outputs_count), self.is_editing))
             .right(self.width_side,
@@ -121,10 +121,10 @@ impl<'a> ArrangerView<'a> {
                         let mute = Tui::fg_bg(mute, bg_1, "Play ");
                         let solo = Tui::fg_bg(solo, bg_1, "Solo ");
                         wrap(bg_1, Tui::g(224), Tui::bold(true, Fill::x(Bsp::e(mute, solo))))
-                    }))
+                    })))
     }
     fn output_conns (&'a self) -> impl Content<TuiOut> + 'a {
-        Tryptich::top(self.outputs_height)
+        Fixed::y(3, Tryptich::top(self.outputs_height)
             .left(self.width_side,
                 io_ports(Tui::g(224), Tui::g(32), ||self.app.outputs_with_sizes()))
             .middle(self.width_mid, per_track_top(
@@ -134,6 +134,6 @@ impl<'a> ArrangerView<'a> {
                     t.color.dark.rgb,
                     t.color.darker.rgb,
                     ||self.app.outputs_with_sizes()
-                )))
+                ))))
     }
 }

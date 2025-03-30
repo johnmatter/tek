@@ -4,7 +4,7 @@ impl<'a> ArrangerView<'a> {
 
     /// Render track headers
     pub(crate) fn tracks (&'a self) -> impl Content<TuiOut> + 'a {
-        Tryptich::center(1)
+        Tryptich::center(3)
             .left(self.width_side,
                 button_3("t", "track", format!("{}", self.track_count), self.is_editing))
             .right(self.width_side,

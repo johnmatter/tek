@@ -33,14 +33,14 @@ impl Tek {
         self.update_clock();
         let theme = ItemPalette::G[96];
         let fmtd  = self.fmtd.read().unwrap();
-        Tui::bg(Black, row!(Bsp::a(
+        Fixed::y(1, Tui::bg(Black, row!(Bsp::a(
             Fill::xy(Align::w(button_play_pause(self.clock.is_rolling()))),
             Fill::xy(Align::e(row!(
                 FieldH(theme, "BPM",  fmtd.bpm.view.clone()),
                 FieldH(theme, "Beat", fmtd.beat.view.clone()),
                 FieldH(theme, "Time", fmtd.time.view.clone())
             )))
-        )))
+        ))))
     }
     pub(crate) fn view_transport (&self) -> impl Content<TuiOut> + use<'_> {
         self.update_clock();
