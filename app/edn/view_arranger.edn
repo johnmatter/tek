@@ -1,7 +1,7 @@
 (bsp/n
-  (fixed/y 2 :transport)
+  (fixed/y 1 :transport)
   (bsp/s
-    (fixed/y 2 :status)
+    (fixed/y 1 :status)
     (fill/xy
       (bsp/a
         (fill/xy

@@ -35,7 +35,7 @@ impl<'a> ArrangerView<'a> {
                 ||self.tracks_with_sizes_scrolled(),
                 move|track_index, track|Map::new(
                     ||self.scenes_with_track_colors(),
-                    move|(scene_index, scene, y1, y2, prev_scene): SceneWithColor, _|
+                    move|(scene_index, scene, y1, y2, prev_scene): SceneWithColor<'a>, _|
                         view_scene_clip(
                             self.width_mid,
                             (1 + y2 - y1) as u16,

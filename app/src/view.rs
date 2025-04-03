@@ -48,7 +48,7 @@ impl<'a> Content<TuiOut> for ArrangerView<'a> {
         let bg           = |x|Tui::bg(Reset, x);
         let track_scroll = |x|Bsp::s(&self.track_scroll, x);
         let scene_scroll = |x|Bsp::e(&self.scene_scroll, x);
-        ins(tracks(outs(bg(track_scroll(scene_scroll(self.scenes()))))))
+        ins(scene_scroll(track_scroll(tracks(outs(bg(self.scenes()))))))
     }
 }
 

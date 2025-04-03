@@ -1580,8 +1580,8 @@ dependencies = [
 
 [[package]]
 name = "tengri"
-version = "0.5.1"
-source = "git+https://codeberg.org/unspeaker/tengri?rev=829d35b#829d35b61fc4323273613695f02bb1e6bfde0cbd"
+version = "0.5.2"
+source = "git+https://codeberg.org/unspeaker/tengri?rev=86236b7#86236b76cd421a67ece0633d38436cd38c770d9e"
 dependencies = [
  "tengri_dsl",
  "tengri_input",
@@ -1591,8 +1591,8 @@ dependencies = [
 
 [[package]]
 name = "tengri_dsl"
-version = "0.5.1"
-source = "git+https://codeberg.org/unspeaker/tengri?rev=829d35b#829d35b61fc4323273613695f02bb1e6bfde0cbd"
+version = "0.5.2"
+source = "git+https://codeberg.org/unspeaker/tengri?rev=86236b7#86236b76cd421a67ece0633d38436cd38c770d9e"
 dependencies = [
  "itertools 0.14.0",
  "konst",
@@ -1601,24 +1601,24 @@ dependencies = [
 
 [[package]]
 name = "tengri_input"
-version = "0.5.1"
-source = "git+https://codeberg.org/unspeaker/tengri?rev=829d35b#829d35b61fc4323273613695f02bb1e6bfde0cbd"
+version = "0.5.2"
+source = "git+https://codeberg.org/unspeaker/tengri?rev=86236b7#86236b76cd421a67ece0633d38436cd38c770d9e"
 dependencies = [
  "tengri_dsl",
 ]
 
 [[package]]
 name = "tengri_output"
-version = "0.5.1"
-source = "git+https://codeberg.org/unspeaker/tengri?rev=829d35b#829d35b61fc4323273613695f02bb1e6bfde0cbd"
+version = "0.5.2"
+source = "git+https://codeberg.org/unspeaker/tengri?rev=86236b7#86236b76cd421a67ece0633d38436cd38c770d9e"
 dependencies = [
  "tengri_dsl",
 ]
 
 [[package]]
 name = "tengri_tui"
-version = "0.5.1"
-source = "git+https://codeberg.org/unspeaker/tengri?rev=829d35b#829d35b61fc4323273613695f02bb1e6bfde0cbd"
+version = "0.5.2"
+source = "git+https://codeberg.org/unspeaker/tengri?rev=86236b7#86236b76cd421a67ece0633d38436cd38c770d9e"
 dependencies = [
  "atomic_float",
  "better-panic",

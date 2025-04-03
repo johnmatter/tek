@@ -53,9 +53,9 @@ pub struct TekCli {
     /// Multi-track MIDI sequencer.
     Arranger {
         /// Number of scenes
-        #[arg(short = 'y', long, default_value_t = 12)] scenes: usize,
+        #[arg(short = 'y', long, default_value_t = 4)] scenes: usize,
         /// Number of tracks
-        #[arg(short = 'x', long, default_value_t = 16)] tracks: usize,
+        #[arg(short = 'x', long, default_value_t = 4)] tracks: usize,
         /// Width of tracks
         #[arg(short = 'w', long, default_value_t = 12)] track_width: usize,
     },

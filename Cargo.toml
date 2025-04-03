@@ -19,7 +19,7 @@ lto = false
 
 [workspace.dependencies.tengri]
 git = "https://codeberg.org/unspeaker/tengri"
-rev = "829d35b"
+rev = "86236b7"
 features = [ "tui", "dsl" ]
 
 [workspace.dependencies]

@@ -41,7 +41,7 @@ impl Tek {
     }
     /// Height available to display tracks.
     pub(crate) fn h_tracks_area (&self) -> u16 {
-        self.h().saturating_sub(self.h_inputs() + self.h_outputs() + 10)
+        self.h().saturating_sub(self.h_inputs() + self.h_outputs())
     }
     /// Height available to display tracks.
     pub(crate) fn h_scenes_area (&self) -> u16 {
