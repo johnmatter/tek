@@ -62,7 +62,7 @@ impl<'a> ArrangerView<'a> {
             width_mid:      app.w_tracks_area(),
             width_side:     app.w_sidebar(),
 
-            inputs_height:  app.h_inputs(),
+            inputs_height:  app.h_inputs().saturating_sub(1),
             inputs_count:   app.midi_ins.len(),
 
             outputs_height: app.h_outputs().saturating_sub(1),
