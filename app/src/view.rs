@@ -233,6 +233,6 @@ provide_num!(u16: |self: Tek| {
     let _: Vec<_> = tek.outputs_with_sizes().collect();
     let _: Vec<_> = tek.tracks_with_sizes().collect();
     let _: Vec<_> = tek.scenes_with_sizes(true, 10, 10).collect();
-    let _: Vec<_> = tek.scenes_with_colors(true, 10).collect();
-    let _: Vec<_> = tek.scenes_with_track_colors(true, 10, 10).collect();
+    //let _: Vec<_> = tek.scenes_with_colors(true, 10).collect();
+    //let _: Vec<_> = tek.scenes_with_track_colors(true, 10, 10).collect();
 }
