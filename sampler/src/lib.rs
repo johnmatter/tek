@@ -25,3 +25,5 @@ pub(crate) use ratatui::{prelude::Rect, widgets::{Widget, canvas::{Canvas, Line}
     // TODO!
     let sample = Sample::new("test", 0, 0, vec![]);
 }
+
+mod has_sampler; pub use self::has_sampler::*;
