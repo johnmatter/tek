@@ -63,18 +63,18 @@ impl Default for MidiPlayer {
 }
 impl MidiPlayer {
     pub fn new (
-        name:  impl AsRef<str>,
-        _jack: &Jack,
-        clock: Option<&Clock>,
-        clip:  Option<&Arc<RwLock<MidiClip>>>,
-        _midi_from: &[PortConnect],
-        _midi_to:   &[PortConnect],
+        name:      impl AsRef<str>,
+        jack:      &Jack,
+        clock:     Option<&Clock>,
+        clip:      Option<&Arc<RwLock<MidiClip>>>,
+        midi_from: &[PortConnect],
+        midi_to:   &[PortConnect],
     ) -> Usually<Self> {
         let _name = name.as_ref();
         let clock = clock.cloned().unwrap_or_default();
         Ok(Self {
-            midi_ins:   vec![],//JackMidiIn::new(jack,  format!("M/{name}"), midi_from)?,],
-            midi_outs:  vec![],//JackMidiOut::new(jack, format!("{name}/M"), midi_to)?,  ],
+            midi_ins:   vec![JackMidiIn::new(jack,  format!("M/{}", name.as_ref()), midi_from)?,],
+            midi_outs:  vec![JackMidiOut::new(jack, format!("{}/M", name.as_ref()), midi_to)?,  ],
             play_clip:  clip.map(|clip|(Moment::zero(&clock.timebase), Some(clip.clone()))),
             clock,
             note_buf:   vec![0;8],
