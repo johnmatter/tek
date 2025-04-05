@@ -1,9 +1,4 @@
-(bsp/n
-  (fixed/y 1 :transport)
-  (bsp/s
-    (fixed/y 1 :status)
-    (fill/xy
-      (bsp/a
-        (fill/xy
-          (align/e :pool))
-        :arranger))))
+(bsp/s (fixed/y 1 :transport)
+  (bsp/n (fixed/y 1 :status)
+    (fill/xy (bsp/a (fill/xy (align/e :pool))
+      :arranger))))

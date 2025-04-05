@@ -29,7 +29,7 @@ impl Tek {
             fmtd.bpm.update(None, rewrite!(buf, "---.---"));
         }
     }
-    pub(crate) fn view_status (&self) -> impl Content<TuiOut> + use<'_> {
+    pub(crate) fn view_transport (&self) -> impl Content<TuiOut> + use<'_> {
         self.update_clock();
         let theme = ItemPalette::G[96];
         let fmtd  = self.fmtd.read().unwrap();
@@ -42,7 +42,7 @@ impl Tek {
             )))
         ))))
     }
-    pub(crate) fn view_transport (&self) -> impl Content<TuiOut> + use<'_> {
+    pub(crate) fn view_status (&self) -> impl Content<TuiOut> + use<'_> {
         self.update_clock();
         let theme = ItemPalette::G[96];
         let fmtd  = self.fmtd.read().unwrap();
