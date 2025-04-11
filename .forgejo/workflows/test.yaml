@@ -7,6 +7,9 @@ jobs:
       - name: install deps
         run:  apk add --no-cache nodejs tree rustup git just cloc build-base clang20-dev pipewire-jack-dev lilv-dev serd-dev
 
+      - run: git clone --depth 1 --recursive $GITHUB_SERVER_URL/$GITHUB_REPOSITORY .
+      - run: whoami && pwd && tree && cloc src/ && cloc .
+
       - id:   cache
         name: cache restore
         uses: https://data.forgejo.org/actions/cache/restore@v4
@@ -19,12 +22,16 @@ jobs:
             ~/.cargo/git/db/
             target/
 
-      - run: git clone --depth 1 --recursive $GITHUB_SERVER_URL/$GITHUB_REPOSITORY .
-      - run: whoami && pwd && tree
+      - name: cache hit
+        if: steps.cache.outputs.cache-hit == 'true'
+        run: echo "cache hit! :)"
+      - name: cache miss
+        if: steps.cache.outputs.cache-miss != 'true'
+        run: echo "cache miss! :("
+
       - run: cloc src/ && cloc .
       - run: rustup-init -y
       - run: source "$HOME/.cargo/env" && rustup install nightly && rustup default nightly && cargo version -vv
-      #- run: source "$HOME/.cargo/env" && RUSTFLAGS="-Ctarget-feature=-crt-static" just doc
       - run: source "$HOME/.cargo/env" && RUSTFLAGS="-Ctarget-feature=-crt-static" just test
       - run: tree
 

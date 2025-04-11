@@ -1,11 +1,16 @@
-on: [tag]
+on:
+  push:
+    tags: '*'
 jobs:
   build:
     container: { image: "alpine:edge" }
     steps:
 
       - name: install deps
-        run:  apk add --no-cache nodejs tree rustup git just cloc build-base clang20-dev pipewire-jack-dev lilv-dev serd-dev
+        run:  apk add --no-cache bash nodejs tree rustup git just cloc build-base clang20-dev pipewire-jack-dev lilv-dev serd-dev
+
+      - run: git clone --depth 1 --recursive $GITHUB_SERVER_URL/$GITHUB_REPOSITORY .
+      - run: whoami && pwd && tree && cloc src/ && cloc .
 
       - id:   cache
         name: cache restore
@@ -19,9 +24,13 @@ jobs:
             ~/.cargo/git/db/
             target/
 
-      - run: git clone --depth 1 --recursive $GITHUB_SERVER_URL/$GITHUB_REPOSITORY .
-      - run: whoami && pwd && tree
-      - run: cloc src/ && cloc .
+      - name: cache hit
+        if: steps.cache.outputs.cache-hit == 'true'
+        run: echo "cache hit! :)"
+      - name: cache miss
+        if: steps.cache.outputs.cache-miss != 'true'
+        run: echo "cache miss! :("
+
       - run: rustup-init -y
       - run: source "$HOME/.cargo/env" && rustup install nightly && rustup default nightly && cargo version -vv
       #- run: source "$HOME/.cargo/env" && RUSTFLAGS="-Ctarget-feature=-crt-static" just doc
