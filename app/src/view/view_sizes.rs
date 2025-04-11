@@ -39,12 +39,14 @@ impl Tek {
     pub(crate) fn h (&self) -> u16 {
         self.size.h() as u16
     }
-    /// Height available to display tracks.
+    /// Height available to display track headers.
     pub(crate) fn h_tracks_area (&self) -> u16 {
+        //5
         self.h().saturating_sub(self.h_inputs() + self.h_outputs())
     }
     /// Height available to display tracks.
     pub(crate) fn h_scenes_area (&self) -> u16 {
+        //15
         self.h().saturating_sub(self.h_tracks_area())
     }
     /// Height taken by all inputs.
