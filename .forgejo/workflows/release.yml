@@ -1,4 +1,4 @@
-on: [push]
+on: [tag]
 jobs:
   build:
     container: { image: "alpine:edge" }
@@ -27,7 +27,6 @@ jobs:
       #- run: source "$HOME/.cargo/env" && RUSTFLAGS="-Ctarget-feature=-crt-static" just doc
       - run: source "$HOME/.cargo/env" && RUSTFLAGS="-Ctarget-feature=-crt-static" just test
       - run: source "$HOME/.cargo/env" && RUSTFLAGS="-Ctarget-feature=-crt-static" just build-release
-      - run: tree
 
       - name: cache save
         uses: https://data.forgejo.org/actions/cache/save@v4
@@ -39,3 +38,19 @@ jobs:
             ~/.cargo/registry/cache/
             ~/.cargo/git/db/
             target/
+
+      - run: tree && mkdir -p .release && mv -v target/release/tek .release
+
+      - name: publish release
+        uses: https://data.forgejo.org/actions/forgejo-release@v2.6.0
+        with:
+          url: "https://codeberg.org"
+          direction: upload
+          tag: "${{ github.ref_name }}"
+          sha: "${{ github.sha }}"
+          release-dir: .release
+          override: true
+          verbose: true
+          #hide-archive-link: true
+          #token: ${{ secrets.TOKEN }}
+          #release-notes-assistant: true
