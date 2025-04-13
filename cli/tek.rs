@@ -73,10 +73,7 @@ impl Cli {
         let left_tos    = PortConnect::collect(&self.left_to,    empty, empty);
         let right_froms = PortConnect::collect(&self.right_from, empty, empty);
         let right_tos   = PortConnect::collect(&self.right_to,   empty, empty);
-        let audio_froms = &[
-            left_froms.as_slice(),
-            right_froms.as_slice()
-        ];
+        let audio_froms = &[left_froms.as_slice(), right_froms.as_slice()];
         let audio_tos   = &[left_tos.as_slice(), right_tos.as_slice()];
         let clip = match mode {
             Mode::Sequencer | Mode::Groovebox => Some(Arc::new(RwLock::new(MidiClip::new(
