@@ -5,7 +5,6 @@ version = "0.2.0"
 
 [dependencies]
 tek = { workspace = true }
-
 clap = { workspace = true }
 
 [[bin]]
