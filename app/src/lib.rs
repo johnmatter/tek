@@ -14,7 +14,6 @@
 #![feature(type_alias_impl_trait)]
 #![feature(trait_alias)]
 #![feature(type_changing_struct_update)]
-mod cli;    pub use self::cli::*;
 mod audio;  pub use self::audio::*;
 mod device; pub use self::device::*;
 mod keys;   pub use self::keys::*;
