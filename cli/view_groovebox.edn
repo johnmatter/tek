@@ -1,6 +1,6 @@
-(bsp/s (fixed/y 2 :transport)
+(bsp/s (fixed/y 1 :transport)
   (bsp/s :sample
-    (bsp/n (fixed/y 2 :status)
+    (bsp/n (fixed/y 1 :status)
       (bsp/w (fixed/x :w-sidebar :pool)
         (bsp/e :sampler
           (fill/y :editor))))))

@@ -1,4 +1,4 @@
-(bsp/s (fixed/y 2 :transport)
-  (bsp/n (fixed/y 2 :status)
+(bsp/s (fixed/y 1 :transport)
+  (bsp/n (fixed/y 1 :status)
     (bsp/w (fixed/x :w-sidebar :pool)
       (fill/y :editor))))
