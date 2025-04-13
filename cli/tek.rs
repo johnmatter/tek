@@ -82,8 +82,7 @@ impl Cli {
             _ => None,
         };
         let scenes = vec![];
-        let jack = Jack::new(name)?;
-        let jack = jack.run(|jack|{
+        Tui::new()?.run(&Jack::new(name)?.run(|jack|{
             let mut midi_ins  = vec![];
             let mut midi_outs = vec![];
             for (index, connect) in midi_froms.iter().enumerate() {
@@ -160,8 +159,7 @@ impl Cli {
             });
             jack.sync_follow(self.sync_follow);
             Ok(app)
-        })?;
-        Tui::new()?.run(&jack)
+        })?)
     }
 }
 
