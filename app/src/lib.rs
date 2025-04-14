@@ -14,11 +14,6 @@
 #![feature(type_alias_impl_trait)]
 #![feature(trait_alias)]
 #![feature(type_changing_struct_update)]
-mod audio;  pub use self::audio::*;
-mod device; pub use self::device::*;
-mod keys;   pub use self::keys::*;
-mod model;  pub use self::model::*;
-mod view;   pub use self::view::*;
 /// Standard result type.
 pub type Usually<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 /// Standard optional result type.
@@ -39,3 +34,17 @@ pub use ::tengri::tui::ratatui::prelude::{Style, Stylize, Buffer, Modifier};
 pub use ::tengri::tui::crossterm;
 pub use ::tengri::tui::crossterm::event::{Event, KeyCode::{self, *}};
 pub(crate) use std::sync::{Arc, RwLock, atomic::{AtomicBool, Ordering::Relaxed}};
+
+mod api;    pub use self::api::*;
+mod audio;  pub use self::audio::*;
+mod device; pub use self::device::*;
+mod keys;   pub use self::keys::*;
+mod model;  pub use self::model::*;
+mod view;   pub use self::view::*;
+
+#[cfg(test)] #[test] fn test_model () {
+    let mut tek = Tek::default();
+    let _ = tek.clip();
+    let _ = tek.toggle_loop();
+    let _ = tek.activate();
+}

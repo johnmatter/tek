@@ -12,19 +12,6 @@ use crate::*;
     ToggleRecord,
     ToggleMonitor,
 }
-atom_command!(TrackCommand: |app: Tek| {
-    ("add"   [] Some(Self::Add))
-    ("size"  [a: usize] Some(Self::SetSize(a.unwrap())))
-    ("zoom"  [a: usize] Some(Self::SetZoom(a.unwrap())))
-    ("color" [a: usize] Some(Self::SetColor(a.unwrap(), ItemPalette::random())))
-    ("del"   [a: usize] Some(Self::Del(a.unwrap())))
-    ("stop"  [a: usize] Some(Self::Stop(a.unwrap())))
-    ("swap"  [a: usize, b: usize] Some(Self::Swap(a.unwrap(), b.unwrap())))
-    ("play"  [] Some(Self::TogglePlay))
-    ("solo"  [] Some(Self::ToggleSolo))
-    ("rec"   [] Some(Self::ToggleRecord))
-    ("mon"   [] Some(Self::ToggleMonitor))
-});
 command!(|self: TrackCommand, app: Tek|match self {
     Self::Add => {
         use Selection::*;

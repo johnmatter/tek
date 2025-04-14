@@ -8,14 +8,6 @@ use crate::*;
     SetColor(usize, ItemPalette),
     Enqueue(usize),
 }
-atom_command!(SceneCommand: |app: Tek| {
-    ("add" [] Some(Self::Add))
-    ("del" [a: usize] Some(Self::Del(0)))
-    ("zoom" [a: usize] Some(Self::SetZoom(a.unwrap())))
-    ("color" [a: usize] Some(Self::SetColor(a.unwrap(), ItemPalette::G[128])))
-    ("enqueue" [a: usize] Some(Self::Enqueue(a.unwrap())))
-    ("swap" [a: usize, b: usize] Some(Self::Swap(a.unwrap(), b.unwrap())))
-});
 command!(|self: SceneCommand, app: Tek|match self {
     Self::Add => {
         use Selection::*;

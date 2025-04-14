@@ -52,34 +52,6 @@ handle!(TuiIn: |self: Tek, input|Ok({
     Track(TrackCommand),
     Zoom(Option<usize>),
 }
-atom_command!(TekCommand: |app: Tek| {
-    ("stop"    [] Some(Self::StopAll))
-    ("undo"    [d: usize] Some(Self::History(-(d.unwrap_or(0)as isize))))
-    ("redo"    [d: usize] Some(Self::History(d.unwrap_or(0) as isize)))
-    ("zoom"    [z: usize] Some(Self::Zoom(z)))
-    ("edit"    [] Some(Self::Edit(None)))
-    ("edit"    [c: bool] Some(Self::Edit(c)))
-    ("color"   [c: Color] Some(Self::Color(ItemPalette::random())))
-    ("color"   [c: Color] Some(Self::Color(c.map(ItemPalette::from).expect("no color"))))
-    ("enqueue" [c: Arc<RwLock<MidiClip>>] Some(Self::Enqueue(c)))
-    ("launch"  [] Some(Self::Launch))
-    ("clip"    [,..a] ClipCommand::try_from_expr(app, a).map(Self::Clip))
-    ("clock"   [,..a] ClockCommand::try_from_expr(app.clock(), a).map(Self::Clock))
-    ("editor"  [,..a] MidiEditCommand::try_from_expr(app.editor.as_ref().expect("no editor"), a).map(Self::Editor))
-    ("pool"    [,..a] PoolCommand::try_from_expr(app.pool.as_ref().expect("no pool"), a).map(Self::Pool))
-    //("sampler" [,..a] Self::Sampler( //SamplerCommand::try_from_expr(app.sampler().as_ref().expect("no sampler"), a).expect("invalid command")))
-    ("scene"   [,..a] SceneCommand::try_from_expr(app, a).map(Self::Scene))
-    ("track"   [,..a] TrackCommand::try_from_expr(app, a).map(Self::Track))
-    ("input"   [,..a] InputCommand::try_from_expr(app, a).map(Self::Input))
-    ("output"  [,..a] OutputCommand::try_from_expr(app, a).map(Self::Output))
-    ("select"  [t: Selection] Some(t.map(Self::Select).expect("no selection")))
-    ("select"  [t: usize, s: usize] Some(match (t.expect("no track"), s.expect("no scene")) {
-        (0, 0) => Self::Select(Selection::Mix),
-        (t, 0) => Self::Select(Selection::Track(t)),
-        (0, s) => Self::Select(Selection::Scene(s)),
-        (t, s) => Self::Select(Selection::Clip(t, s)),
-    }))
-});
 command!(|self: TekCommand, app: Tek|match self {
     Self::Zoom(_) => { println!("\n\rtodo: global zoom"); None },
     Self::History(delta) => { println!("\n\rtodo: undo/redo"); None },
