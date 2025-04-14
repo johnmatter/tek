@@ -60,7 +60,7 @@ mod model_select; pub use self::model_select::*;
     // Input definitions when the mix is focused
     pub keys_mix:   SourceIter<'static>,
     // Cache of formatted strings
-    pub fmtd: Arc<RwLock<ViewCache>>,
+    pub view_cache: Arc<RwLock<ViewCache>>,
 }
 has_size!(<TuiOut>|self: Tek|&self.size);
 has_clock!(|self: Tek|self.clock);

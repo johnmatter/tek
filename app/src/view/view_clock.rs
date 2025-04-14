@@ -7,10 +7,10 @@ impl Tek {
         let chunk   = clock.chunk.load(Relaxed) as f64;
         let lat     = chunk / rate * 1000.;
         let delta   = |start: &Moment|clock.global.usec.get() - start.usec.get();
-        let mut fmtd = self.fmtd.write().unwrap();
-        fmtd.buf.update(Some(chunk), rewrite!(buf, "{chunk}"));
-        fmtd.lat.update(Some(lat),   rewrite!(buf, "{lat:.1}ms"));
-        fmtd.sr.update(Some((compact, rate)), |buf,_,_|if compact {
+        let mut view_cache = self.view_cache.write().unwrap();
+        view_cache.buf.update(Some(chunk), rewrite!(buf, "{chunk}"));
+        view_cache.lat.update(Some(lat),   rewrite!(buf, "{lat:.1}ms"));
+        view_cache.sr.update(Some((compact, rate)), |buf,_,_|if compact {
             buf.clear(); write!(buf, "{:.1}kHz", rate / 1000.)
         } else {
             buf.clear(); write!(buf, "{:.0}Hz", rate)
@@ -19,41 +19,41 @@ impl Tek {
             let pulse = clock.timebase.usecs_to_pulse(now);
             let time  = now/1000000.;
             let bpm   = clock.timebase.bpm.get();
-            fmtd.beat.update(Some(pulse),
+            view_cache.beat.update(Some(pulse),
                 |buf, _, _|{buf.clear();clock.timebase.format_beats_1_to(buf, pulse)});
-            fmtd.time.update(Some(time), rewrite!(buf, "{:.3}s", time));
-            fmtd.bpm.update(Some(bpm), rewrite!(buf, "{:.3}",  bpm));
+            view_cache.time.update(Some(time), rewrite!(buf, "{:.3}s", time));
+            view_cache.bpm.update(Some(bpm), rewrite!(buf, "{:.3}",  bpm));
         } else {
-            fmtd.beat.update(None, rewrite!(buf, "-.-.--"));
-            fmtd.time.update(None, rewrite!(buf, "-.---s"));
-            fmtd.bpm.update(None, rewrite!(buf, "---.---"));
+            view_cache.beat.update(None, rewrite!(buf, "{}", ViewCache::BEAT_EMPTY));
+            view_cache.time.update(None, rewrite!(buf, "{}", ViewCache::TIME_EMPTY));
+            view_cache.bpm.update(None, rewrite!(buf, "{}", ViewCache::BPM_EMPTY));
         }
     }
     pub(crate) fn view_transport (&self) -> impl Content<TuiOut> + use<'_> {
         self.update_clock();
         let theme = ItemPalette::G[96];
-        let fmtd  = self.fmtd.read().unwrap();
+        let view_cache  = self.view_cache.read().unwrap();
         Fixed::y(1, Tui::bg(Black, row!(Bsp::a(
             Fill::xy(Align::w(button_play_pause(self.clock.is_rolling()))),
             Fill::xy(Align::e(row!(
-                FieldH(theme, "BPM",  fmtd.bpm.view.clone()),
-                FieldH(theme, "Beat", fmtd.beat.view.clone()),
-                FieldH(theme, "Time", fmtd.time.view.clone())
+                FieldH(theme, "BPM",  view_cache.bpm.view.clone()),
+                FieldH(theme, "Beat", view_cache.beat.view.clone()),
+                FieldH(theme, "Time", view_cache.time.view.clone())
             )))
         ))))
     }
     pub(crate) fn view_status (&self) -> impl Content<TuiOut> + use<'_> {
         self.update_clock();
         let theme = ItemPalette::G[96];
-        let fmtd  = self.fmtd.read().unwrap();
+        let view_cache  = self.view_cache.read().unwrap();
         Tui::bg(Black, row!(Bsp::a(
             Fill::xy(Align::w(
                 FieldH(theme, "Selected", self.selected.describe(&self.tracks, &self.scenes))
             )),
             Fill::xy(Align::e(row!(
-                FieldH(theme, "SR",  fmtd.sr.view.clone()),
-                FieldH(theme, "Buf", fmtd.buf.view.clone()),
-                FieldH(theme, "Lat", fmtd.lat.view.clone()),
+                FieldH(theme, "SR",  view_cache.sr.view.clone()),
+                FieldH(theme, "Buf", view_cache.buf.view.clone()),
+                FieldH(theme, "Lat", view_cache.lat.view.clone()),
             )))
         )))
     }

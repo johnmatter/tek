@@ -19,7 +19,11 @@ impl<T: PartialEq, U> ViewMemo<T, U> {
     fn new (value: T, view: U) -> Self {
         Self { value, view: Arc::new(view.into()) }
     }
-    pub(crate) fn update <R> (&mut self, newval: T, render: impl Fn(&mut U, &T, &T)->R) -> Option<R> {
+    pub(crate) fn update <R> (
+        &mut self,
+        newval: T,
+        render: impl Fn(&mut U, &T, &T)->R
+    ) -> Option<R> {
         if newval != self.value {
             let result = render(&mut*self.view.write().unwrap(), &newval, &self.value);
             self.value = newval;
@@ -42,12 +46,24 @@ impl<T: PartialEq, U> ViewMemo<T, U> {
     pub(crate) edit: Arc<str>,
 }
 
+impl ViewCache {
+    pub const BEAT_EMPTY: &'static str = "-.-.--";
+    pub const TIME_EMPTY: &'static str = "-.---s";
+    pub const BPM_EMPTY:  &'static str = "---.---";
+}
+
 impl Default for ViewCache {
     fn default () -> Self {
+        let mut beat = String::with_capacity(16);
+        write!(beat, "{}", Self::BEAT_EMPTY);
+        let mut time = String::with_capacity(16);
+        write!(time, "{}", Self::TIME_EMPTY);
+        let mut bpm  = String::with_capacity(16);
+        write!(bpm,  "{}", Self::BPM_EMPTY);
         Self {
-            beat: ViewMemo::new(None, String::with_capacity(16)),
-            time: ViewMemo::new(None, String::with_capacity(16)),
-            bpm:  ViewMemo::new(None, String::with_capacity(16)),
+            beat: ViewMemo::new(None, beat),
+            time: ViewMemo::new(None, time),
+            bpm:  ViewMemo::new(None, bpm),
             sr:   ViewMemo::new(None, String::with_capacity(16)),
             buf:  ViewMemo::new(None, String::with_capacity(16)),
             lat:  ViewMemo::new(None, String::with_capacity(16)),
