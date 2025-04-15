@@ -96,10 +96,10 @@ impl Cli {
             let mut app = Tek {
                 jack: jack.clone(),
                 view: SourceIter(match mode {
-                    Mode::Clock           => include_str!("./view_transport.edn"),
-                    Mode::Sequencer       => include_str!("./view_sequencer.edn"),
-                    Mode::Groovebox       => include_str!("./view_groovebox.edn"),
-                    Mode::Arranger { .. } => include_str!("./view_arranger.edn"),
+                    Mode::Clock           => include_str!("./edn/transport.edn"),
+                    Mode::Sequencer       => include_str!("./edn/sequencer.edn"),
+                    Mode::Groovebox       => include_str!("./edn/groovebox.edn"),
+                    Mode::Arranger { .. } => include_str!("./edn/arranger.edn"),
                     _ => todo!("{mode:?}"),
                 }),
                 pool: match mode {
@@ -121,11 +121,11 @@ impl Cli {
                 },
                 color:      ItemPalette::random(),
                 clock:      Clock::new(jack, self.bpm)?,
-                keys:       SourceIter(KEYS_APP),
-                keys_clip:  SourceIter(KEYS_CLIP),
-                keys_track: SourceIter(KEYS_TRACK),
-                keys_scene: SourceIter(KEYS_SCENE),
-                keys_mix:   SourceIter(KEYS_MIX),
+                keys:       SourceIter(include_str!("./edn/arranger_keys.edn")),
+                keys_clip:  SourceIter(include_str!("./edn/arranger_keys_clip.edn")),
+                keys_track: SourceIter(include_str!("./edn/arranger_keys_track.edn")),
+                keys_scene: SourceIter(include_str!("./edn/arranger_keys_scene.edn")),
+                keys_mix:   SourceIter(include_str!("./edn/arranger_keys_mix.edn")),
                 tracks: match mode {
                     Mode::Sequencer => vec![Track::default()],
                     Mode::Groovebox => vec![Track {
