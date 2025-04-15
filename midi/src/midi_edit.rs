@@ -143,12 +143,12 @@ impl MidiEditor {
         let (color, length) = if let Some(clip) = self.clip().as_ref().map(|p|p.read().unwrap()) {
             (clip.color, clip.length)
         } else { (ItemPalette::G[64], 0) };
-        let time_pos = self.time_pos();
-        let time_zoom  = self.time_zoom().get();
-        let time_lock  = if self.time_lock().get() { "[lock]" } else { "      " };
-        let note_pos = format!("{:>3}", self.note_pos());
-        let note_name  = format!("{:4}",  Note::pitch_to_name(self.note_pos()));
-        let note_len   = format!("{:>4}", self.note_len());
+        let time_pos  = self.time_pos();
+        let time_zoom = self.time_zoom().get();
+        let time_lock = if self.time_lock().get() { "[lock]" } else { "      " };
+        let note_pos  = format!("{:>3}", self.note_pos());
+        let note_name = format!("{:4}",  Note::pitch_to_name(self.note_pos()));
+        let note_len  = format!("{:>4}", self.note_len());
         Bsp::e(
             FieldH(color, "Time", format!("{length}/{time_zoom}+{time_pos} {time_lock}")),
             FieldH(color, "Note", format!("{note_name} {note_pos} {note_len}")),

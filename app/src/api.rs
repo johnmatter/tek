@@ -1,33 +1,40 @@
 use crate::*;
 
-macro_rules! expose {
-    ($([$self:ident:$State:ty] { $($Type:ty => { $($pat:pat => $expr:expr),* $(,)? })* })*) => {
-        $(expose!(@impl [$self: $State] { $($Type => { $($pat => $expr),* })* });)*
-    };
-    (@impl [$self:ident:$State:ty] { $($Type:ty => { $($pat:pat => $expr:expr),* $(,)? })* }) => {
-        $(expose!(@type $Type [$self: $State] => { $($pat => $expr),* });)*
-    };
-    (@type bool [$self:ident: $State:ty] => { $($pat:pat => $expr:expr),* $(,)? }) => {
-        provide_bool!(bool: |$self: $State| { $($pat => $expr),* });
-    };
-    (@type isize [$self:ident: $State:ty] => { $($pat:pat => $expr:expr),* $(,)? }) => {
-        provide_num!(isize: |$self: $State| { $($pat => $expr),* });
-    };
-    (@type usize [$self:ident: $State:ty] => { $($pat:pat => $expr:expr),* $(,)? }) => {
-        provide_num!(usize: |$self: $State| { $($pat => $expr),* });
-    };
-    (@type $Type:ty [$self:ident: $State:ty] => { $($pat:pat => $expr:expr),* $(,)? }) => {
-        provide!($Type: |$self: $State| { $($pat => $expr),* });
-    };
-}
+view!(TuiOut: |self: Tek| self.size.of(View(self, self.view)); {
+    //":inputs"    => self.view_inputs().boxed(),
+    //":outputs"   => self.view_outputs().boxed(),
+    //":scene-add" => self.view_scene_add().boxed(),
+    //":scenes"    => self.view_scenes().boxed(),
+    //":tracks"    => self.view_tracks().boxed(),
+    ":nil"       => Box::new("nil"),
+    ":transport" => self.view_transport().boxed(),
+    ":arranger"  => ArrangerView::new(self).boxed(),
+    ":editor"    => self.editor.as_ref().map(|e|Bsp::e(e.clip_status(), e.edit_status())).boxed(),
+    ":sample"    => ().boxed(),//self.view_sample(self.is_editing()).boxed(),
+    ":sampler"   => ().boxed(),//self.view_sampler(self.is_editing(), &self.editor).boxed(),
+    ":status"    => self.view_status().boxed(),
+    ":pool"      => self.pool.as_ref()
+        .map(|pool|Fixed::x(self.w_sidebar(), PoolView(self.is_editing(), pool)))
+        .boxed(),
+});
 
 expose!([self: Tek] {
     bool => {}
-    isize => {}
+    u16 => {
+        ":h-ins"     => self.h_inputs(),
+        ":h-outs"    => self.h_outputs(),
+        ":h-sample"  => if self.is_editing() { 0 } else { 5 },
+        ":w-samples" => if self.is_editing() { 4 } else { 11 },
+        ":w-sidebar" => self.w_sidebar(),
+        ":y-ins"     => (self.size.h() as u16).saturating_sub(self.h_inputs() + 1),
+        ":y-outs"    => (self.size.h() as u16).saturating_sub(self.h_outputs() + 1),
+        ":y-samples" => if self.is_editing() { 1 } else { 0 },
+    }
     usize => {
         ":scene-last" => self.scenes.len(),
         ":track-last" => self.tracks.len(),
     }
+    isize => {}
     Option<usize> => {
         ":scene" => self.selected.scene(),
         ":track" => self.selected.track(),
@@ -75,12 +82,6 @@ expose!([self: Tek] {
         },
     }
 });
-
-macro_rules! impose {
-    ([$self:ident:$Struct:ty] { $($Command:ty => $variants:tt)* }) => {
-        $(atom_command!($Command: |$self: $Struct| $variants);)*
-    };
-}
 
 impose!([app: Tek] {
 
