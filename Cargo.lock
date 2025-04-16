@@ -919,9 +919,9 @@ dependencies = [
 
 [[package]]
 name = "proc-macro2"
-version = "1.0.94"
+version = "1.0.95"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a31971752e70b8b2686d7e46ec17fb38dad4051d94024c88df49b667caea9c84"
+checksum = "02b3e5e68a3a1a02aad3ec490a98007cbc13c37cbe84a3cd7b8e406d76e7f778"
 dependencies = [
  "unicode-ident",
 ]
@@ -1581,7 +1581,6 @@ dependencies = [
 [[package]]
 name = "tengri"
 version = "0.9.1"
-source = "git+https://codeberg.org/unspeaker/tengri?rev=6048d24#6048d24880324a6b411b6a8723ad95546e2edbe3"
 dependencies = [
  "tengri_dsl",
  "tengri_input",
@@ -1592,7 +1591,6 @@ dependencies = [
 [[package]]
 name = "tengri_dsl"
 version = "0.9.1"
-source = "git+https://codeberg.org/unspeaker/tengri?rev=6048d24#6048d24880324a6b411b6a8723ad95546e2edbe3"
 dependencies = [
  "itertools 0.14.0",
  "konst",
@@ -1602,7 +1600,6 @@ dependencies = [
 [[package]]
 name = "tengri_input"
 version = "0.9.1"
-source = "git+https://codeberg.org/unspeaker/tengri?rev=6048d24#6048d24880324a6b411b6a8723ad95546e2edbe3"
 dependencies = [
  "tengri_dsl",
 ]
@@ -1610,7 +1607,6 @@ dependencies = [
 [[package]]
 name = "tengri_output"
 version = "0.9.1"
-source = "git+https://codeberg.org/unspeaker/tengri?rev=6048d24#6048d24880324a6b411b6a8723ad95546e2edbe3"
 dependencies = [
  "tengri_dsl",
 ]
@@ -1618,7 +1614,6 @@ dependencies = [
 [[package]]
 name = "tengri_tui"
 version = "0.9.1"
-source = "git+https://codeberg.org/unspeaker/tengri?rev=6048d24#6048d24880324a6b411b6a8723ad95546e2edbe3"
 dependencies = [
  "atomic_float",
  "better-panic",

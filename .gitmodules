@@ -2,3 +2,6 @@
 	path = rust-jack
 	url = https://codeberg.org/unspeaker/rust-jack
 	branch = timebase
+[submodule "tengri"]
+	path = tengri
+	url = ../tengri/

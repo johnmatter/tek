@@ -1,5 +1,6 @@
 [workspace]
 resolver = "2"
+exclude = [ "./tengri" ]
 members = [
   "./app",
   "./cli",
@@ -18,8 +19,9 @@ inherits = "test"
 lto = false
 
 [workspace.dependencies.tengri]
-git = "https://codeberg.org/unspeaker/tengri"
-rev = "6048d24"
+path = "./tengri/tengri"
+#git = "https://codeberg.org/unspeaker/tengri"
+#rev = "6048d24"
 features = [ "tui", "dsl" ]
 
 [workspace.dependencies]
