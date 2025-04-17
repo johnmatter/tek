@@ -1580,7 +1580,7 @@ dependencies = [
 
 [[package]]
 name = "tengri"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "tengri_dsl",
  "tengri_input",
@@ -1590,7 +1590,7 @@ dependencies = [
 
 [[package]]
 name = "tengri_dsl"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "itertools 0.14.0",
  "konst",
@@ -1599,21 +1599,21 @@ dependencies = [
 
 [[package]]
 name = "tengri_input"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "tengri_dsl",
 ]
 
 [[package]]
 name = "tengri_output"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "tengri_dsl",
 ]
 
 [[package]]
 name = "tengri_tui"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "atomic_float",
  "better-panic",
