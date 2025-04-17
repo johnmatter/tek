@@ -3,7 +3,8 @@ use crate::*;
 impl<'a> ArrangerView<'a> {
     /// Render input matrix.
     pub(crate) fn inputs (&'a self) -> impl Content<TuiOut> + 'a {
-        Bsp::s(Bsp::s(self.input_routes(), self.input_ports()), self.input_intos())
+        Tui::bg(Color::Reset,
+            Bsp::s(Bsp::s(self.input_routes(), self.input_ports()), self.input_intos()))
     }
 
     fn input_routes (&'a self) -> impl Content<TuiOut> + 'a {
@@ -63,7 +64,7 @@ impl<'a> ArrangerView<'a> {
 
     /// Render output matrix.
     pub(crate) fn outputs (&'a self) -> impl Content<TuiOut> + 'a {
-        Fixed::y(3, Align::n(Bsp::s(
+        Tui::bg(Color::Reset, Align::n(Bsp::s(
             Bsp::s(
                 self.output_nexts(),
                 self.output_froms(),
