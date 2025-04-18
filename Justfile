@@ -1,4 +1,3 @@
-upstreams    := "codeberg origin" # TODO!
 debug        := "reset && cargo run --"
 release      := "reset && cargo run --release --"
 name         := "-n tek"
@@ -13,7 +12,7 @@ grcov-binary := "--binary-path ./target/coverage/deps/"
 grcov-ignore := "--ignore-not-existing --ignore '../*' --ignore \"/*\" --ignore 'target/*'"
 
 default:
-  bacon -s
+  just -l
 tui:
   cargo run --example tui
 cloc:
