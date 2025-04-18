@@ -3,6 +3,7 @@ on:
     tags: '*'
 jobs:
   build:
+    runs-on: codeberg-small-lazy
     container: { image: "alpine:edge" }
     steps:
 
