@@ -6,3 +6,6 @@ example.mid
 cov
 */cov
 *.profraw
+bin/*
+!bin/README.md
+!bin/*.sh

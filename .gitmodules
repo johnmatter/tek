@@ -5,3 +5,6 @@
 [submodule "tengri"]
 	path = deps/tengri
 	url = ../tengri/
+[submodule "deps/rust-jack"]
+	path = deps/rust-jack
+	url = https://codeberg.org/unspeaker/rust-jack
