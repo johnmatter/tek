@@ -22,7 +22,7 @@ pub use ::tek_time::{self, *};
 pub use ::tek_jack::{self, *, jack::*};
 pub use ::tek_midi::{self, *, midly::{MidiMessage, num::*, live::*}};
 pub use ::tek_sampler::{self, *};
-pub use ::tek_plugin::{self, *};
+#[cfg(feature = "host")] pub use ::tek_plugin::{self, *};
 pub use ::tengri::dsl::*;
 pub use ::tengri::input::*;
 pub use ::tengri::output::*;

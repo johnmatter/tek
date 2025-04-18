@@ -29,7 +29,7 @@ tek         = { path = "./app"     }
 tek_cli     = { path = "./cli"     }
 tek_jack    = { path = "./jack"    }
 tek_midi    = { path = "./midi"    }
-tek_plugin  = { path = "./plugin"  }
+tek_plugin  = { path = "./plugin", default-features = false }
 tek_sampler = { path = "./sampler" }
 tek_time    = { path = "./time"    }
 
