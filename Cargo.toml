@@ -30,7 +30,7 @@ features = [ "tui", "dsl" ]
 #git = "https://codeberg.org/unspeaker/rust-jack"
 #rev = "a13c1c4"
 path = "./deps/rust-jack"
-default-features = false
+#default-features = false
 
 [workspace.dependencies]
 tek         = { path = "./crates/app"     }

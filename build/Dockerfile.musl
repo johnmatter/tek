@@ -1,8 +1,6 @@
 FROM docker.io/library/alpine:edge
 
-RUN apk add --no-cache \
-  build-base bash tree rustup git just cloc clang20-dev \
-  pipewire-jack-dev lilv-dev serd-dev
+RUN apk add --no-cache build-base bash tree rustup git just cloc clang20-dev pipewire-jack-dev
 
 RUN adduser -Du1000 build
 

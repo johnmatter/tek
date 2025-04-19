@@ -6,6 +6,7 @@ example.mid
 cov
 */cov
 *.profraw
-bin/*
-!bin/README.md
-!bin/*.sh
+build/*
+!build/README.md
+!build/*.sh
+!build/Dockerfile.*

@@ -56,8 +56,8 @@ requires docker
 ```
 git clone https://codeberg.org/unspeaker/tek # obtain source
 cd tek                                       # enter directory
-cat bin/release.sh                           # preview build script
-sudo bin/release.sh                          # run build script
+cat bin/release-glibc.sh                     # preview build script
+sudo bin/release-glibc.sh                    # run build script
 sudo cp bin/tek /usr/local/bin/tek           # install
 ```
 
