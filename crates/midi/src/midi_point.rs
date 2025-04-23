@@ -15,7 +15,7 @@ impl Default for MidiPointModel {
         Self {
             time_pos: Arc::new(0.into()),
             note_pos: Arc::new(36.into()),
-            note_len:   Arc::new(24.into()),
+            note_len: Arc::new(24.into()),
         }
     }
 }
