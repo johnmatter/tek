@@ -9,7 +9,9 @@ view!(TuiOut: |self: Tek| self.size.of(View(self, self.view)); {
     ":nil"       => Box::new("nil"),
     ":transport" => self.view_transport().boxed(),
     ":arranger"  => ArrangerView::new(self).boxed(),
-    ":editor"    => self.editor.as_ref().map(|e|Bsp::e(e.clip_status(), e.edit_status())).boxed(),
+    ":editor"    => self.editor.as_ref()
+        .map(|e|Bsp::s(Bsp::e(e.clip_status(), e.edit_status()), e))
+        .boxed(),
     ":sample"    => ().boxed(),//self.view_sample(self.is_editing()).boxed(),
     ":sampler"   => ().boxed(),//self.view_sampler(self.is_editing(), &self.editor).boxed(),
     ":status"    => self.view_status().boxed(),
