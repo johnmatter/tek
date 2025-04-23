@@ -1,7 +1,7 @@
 [package]
-name = "tek_cli"
-edition = "2021"
-version = "0.2.0"
+name    = "tek_cli"
+edition = { workspace = true }
+version = { workspace = true }
 
 [dependencies]
 tek = { workspace = true }
