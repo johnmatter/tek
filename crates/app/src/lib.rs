@@ -38,7 +38,6 @@ pub(crate) use std::sync::{Arc, RwLock, atomic::{AtomicBool, Ordering::Relaxed}}
 mod api;    pub use self::api::*;
 mod audio;  pub use self::audio::*;
 mod device; pub use self::device::*;
-mod keys;   pub use self::keys::*;
 mod model;  pub use self::model::*;
 mod view;   pub use self::view::*;
 
