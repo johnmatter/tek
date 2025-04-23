@@ -100,7 +100,7 @@ impose!([app: Tek] {
             Some(Self::Edit(None)))
         ("edit"    [c: bool]
             Some(Self::Edit(c)))
-        ("color"   [c: Color]
+        ("color"   []
             Some(Self::Color(ItemPalette::random())))
         ("color"   [c: Color]
             Some(Self::Color(c.map(ItemPalette::from).expect("no color"))))

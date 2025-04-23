@@ -1,4 +1,5 @@
 use crate::*;
+
 handle!(TuiIn: |self: Tek, input|Ok({
     // If editing, editor keys take priority
     if self.is_editing() {
@@ -23,61 +24,75 @@ handle!(TuiIn: |self: Tek, input|Ok({
     }
     None
 }));
-#[derive(Clone, Debug)] pub enum TekCommand {
-    Clip(ClipCommand),
-    Clock(ClockCommand),
-    Color(ItemPalette),
-    Edit(Option<bool>),
-    Editor(MidiEditCommand),
-    Enqueue(Option<Arc<RwLock<MidiClip>>>),
-    History(isize),
-    Input(InputCommand),
-    Launch,
-    Output(OutputCommand),
-    Pool(PoolCommand),
-    Sampler(SamplerCommand),
-    Scene(SceneCommand),
-    Select(Selection),
-    StopAll,
-    Track(TrackCommand),
-    Zoom(Option<usize>),
+
+macro_rules! defcom {
+    ($($Command:ident { $(
+        $Variant:ident $(($($Param:ty),+))?
+    )* $(,)? })*) => {
+        $(#[derive(Clone, Debug)] pub enum $Command {
+            $($Variant $(($($Param),+))?),*
+        })*
+    }
 }
-#[derive(Clone, Debug)] pub enum InputCommand {
-    Add
+
+defcom! {
+    TekCommand {
+        Clip(ClipCommand)
+        Clock(ClockCommand)
+        Color(ItemPalette)
+        Edit(Option<bool>)
+        Editor(MidiEditCommand)
+        Enqueue(Option<Arc<RwLock<MidiClip>>>)
+        History(isize)
+        Input(InputCommand)
+        Launch
+        Output(OutputCommand)
+        Pool(PoolCommand)
+        Sampler(SamplerCommand)
+        Scene(SceneCommand)
+        Select(Selection)
+        StopAll
+        Track(TrackCommand)
+        Zoom(Option<usize>)
+    }
+    InputCommand {
+        Add
+    }
+    OutputCommand {
+        Add
+    }
+    TrackCommand {
+        Add
+        Del(usize)
+        Stop(usize)
+        Swap(usize, usize)
+        SetSize(usize)
+        SetZoom(usize)
+        SetColor(usize, ItemPalette)
+        TogglePlay
+        ToggleSolo
+        ToggleRecord
+        ToggleMonitor
+    }
+    SceneCommand {
+        Add
+        Del(usize)
+        Swap(usize, usize)
+        SetSize(usize)
+        SetZoom(usize)
+        SetColor(usize, ItemPalette)
+        Enqueue(usize)
+    }
+    ClipCommand {
+        Get(usize, usize)
+        Put(usize, usize, Option<Arc<RwLock<MidiClip>>>)
+        Enqueue(usize, usize)
+        Edit(Option<Arc<RwLock<MidiClip>>>)
+        SetLoop(usize, usize, bool)
+        SetColor(usize, usize, ItemPalette)
+    }
 }
-#[derive(Clone, Debug)] pub enum OutputCommand {
-    Add
-}
-#[derive(Clone, Debug)] pub enum TrackCommand {
-    Add,
-    Del(usize),
-    Stop(usize),
-    Swap(usize, usize),
-    SetSize(usize),
-    SetZoom(usize),
-    SetColor(usize, ItemPalette),
-    TogglePlay,
-    ToggleSolo,
-    ToggleRecord,
-    ToggleMonitor,
-}
-#[derive(Clone, Debug)] pub enum SceneCommand {
-    Add,
-    Del(usize),
-    Swap(usize, usize),
-    SetSize(usize),
-    SetZoom(usize),
-    SetColor(usize, ItemPalette),
-    Enqueue(usize),
-}
-#[derive(Clone, Debug)] pub enum ClipCommand {
-    Get(usize, usize),
-    Put(usize, usize, Option<Arc<RwLock<MidiClip>>>),
-    Enqueue(usize, usize),
-    Edit(Option<Arc<RwLock<MidiClip>>>),
-    SetLoop(usize, usize, bool),
-    SetColor(usize, usize, ItemPalette),
-}
+
 command!(|self: TekCommand, app: Tek|match self {
     Self::Zoom(_) => { println!("\n\rtodo: global zoom"); None },
     Self::History(delta) => { println!("\n\rtodo: undo/redo"); None },
