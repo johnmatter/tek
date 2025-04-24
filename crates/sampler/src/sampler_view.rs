@@ -1,5 +1,11 @@
 use crate::*;
 
+impl Sampler {
+    pub fn view_grid (&self) -> impl Content<TuiOut> {
+        "sampler grid view"
+    }
+}
+
 content!(TuiOut: |self: Sampler| {
     let keys_width  = 5;
     let keys        = move||"";//SamplerKeys(self);

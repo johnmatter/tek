@@ -20,7 +20,8 @@ pub trait MidiPlaybackApi: HasPlayClip + HasClock + HasMidiOuts {
     fn clear (
         &mut self, scope: &ProcessScope, out: &mut [Vec<Vec<u8>>], reset: bool
     ) {
-        for frame in &mut out[0..scope.n_frames() as usize] {
+        let n_frames = (scope.n_frames() as usize).min(out.len());
+        for frame in &mut out[0..n_frames] {
             frame.clear();
         }
         if reset {

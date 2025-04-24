@@ -4,7 +4,7 @@ edition = { workspace = true }
 version = { workspace = true }
 
 [dependencies]
-tek = { workspace = true }
+tek  = { workspace = true }
 clap = { workspace = true }
 
 [[bin]]

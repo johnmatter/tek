@@ -15,6 +15,8 @@ view!(TuiOut: |self: Tek| self.size.of(View(self, self.view)); {
         ().boxed(),//self.view_sample(self.is_editing()).boxed(),
     ":sampler" =>
         ().boxed(),//self.view_sampler(self.is_editing(), &self.editor).boxed(),
+    ":samples-grid" =>
+        self.tracks[0].sampler(0).map(|s|s.view_grid()).boxed(),
     ":status" =>
         self.view_status().boxed(),
     ":pool" => self.pool.as_ref()
