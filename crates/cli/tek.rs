@@ -129,7 +129,7 @@ impl Cli {
                 keys_mix:   SourceIter(include_str!("./edn/arranger_keys_mix.edn")),
                 tracks: match mode {
                     Mode::Sequencer => vec![Track::default()],
-                    Mode::Groovebox => vec![Track {
+                    Mode::Groovebox | Mode::Sampler => vec![Track {
                         devices: vec![
                             Device::boxed(Sampler::new(
                                 jack,

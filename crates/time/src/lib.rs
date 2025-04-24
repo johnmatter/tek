@@ -1,13 +1,13 @@
-mod clock;         pub use self::clock::*;
-mod microsecond;   pub use self::microsecond::*;
-mod moment;        pub use self::moment::*;
-mod note_duration; pub use self::note_duration::*;
-mod perf;          pub use self::perf::*;
-mod pulse;         pub use self::pulse::*;
-mod sample_count;  pub use self::sample_count::*;
-mod sample_rate;   pub use self::sample_rate::*;
-mod timebase;      pub use self::timebase::*;
-mod unit;          pub use self::unit::*;
+mod time_clock;        pub use self::time_clock::*;
+mod time_moment;       pub use self::time_moment::*;
+mod time_note;         pub use self::time_note::*;
+mod time_perf;         pub use self::time_perf::*;
+mod time_pulse;        pub use self::time_pulse::*;
+mod time_sample_count; pub use self::time_sample_count::*;
+mod time_sample_rate;  pub use self::time_sample_rate::*;
+mod time_timebase;     pub use self::time_timebase::*;
+mod time_unit;         pub use self::time_unit::*;
+mod time_usec;         pub use self::time_usec::*;
 
 pub(crate) use ::tek_jack::{*, jack::{*, contrib::*}};
 pub(crate) use std::sync::{Arc, RwLock, atomic::{AtomicBool, AtomicUsize, Ordering::*}};

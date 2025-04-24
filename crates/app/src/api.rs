@@ -1,22 +1,23 @@
 use crate::*;
 
 view!(TuiOut: |self: Tek| self.size.of(View(self, self.view)); {
-    //":inputs"    => self.view_inputs().boxed(),
-    //":outputs"   => self.view_outputs().boxed(),
-    //":scene-add" => self.view_scene_add().boxed(),
-    //":scenes"    => self.view_scenes().boxed(),
-    //":tracks"    => self.view_tracks().boxed(),
-    ":nil"       => Box::new("nil"),
-    ":transport" => self.view_transport().boxed(),
-    ":arranger"  => ArrangerView::new(self).boxed(),
-    ":editor"    => self.editor.as_ref()
-        .map(|e|Bsp::s(Bsp::e(e.clip_status(), e.edit_status()), e))
-        .boxed(),
-    ":sample"    => ().boxed(),//self.view_sample(self.is_editing()).boxed(),
-    ":sampler"   => ().boxed(),//self.view_sampler(self.is_editing(), &self.editor).boxed(),
-    //":samples-grid" => SamplerView::new(self).boxed(),
-    ":status"    => self.view_status().boxed(),
-    ":pool"      => self.pool.as_ref()
+    ":nil" =>
+        Box::new("nil"),
+    ":transport" =>
+        self.view_transport().boxed(),
+    ":arranger" =>
+        ArrangerView::new(self).boxed(),
+    ":editor" =>
+        self.editor.as_ref()
+            .map(|e|Bsp::s(Bsp::e(e.clip_status(), e.edit_status()), e))
+            .boxed(),
+    ":sample" =>
+        ().boxed(),//self.view_sample(self.is_editing()).boxed(),
+    ":sampler" =>
+        ().boxed(),//self.view_sampler(self.is_editing(), &self.editor).boxed(),
+    ":status" =>
+        self.view_status().boxed(),
+    ":pool" => self.pool.as_ref()
         .map(|pool|Fixed::x(self.w_sidebar(), PoolView(self.is_editing(), pool)))
         .boxed(),
 });
