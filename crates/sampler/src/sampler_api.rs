@@ -6,7 +6,9 @@ expose! {
         [Option<Arc<RwLock<Sample>>>] => {}
         [PathBuf] => {}
         [f32] => {}
-        [u7] => {}
+        [u7] => {
+            ":sample"       => (self.note_pos() as u8).into(),
+        }
         [usize] => {
             ":sample-up"    => self.note_pos().min(119) + 8,
             ":sample-down"  => self.note_pos().max(8)   - 8,
