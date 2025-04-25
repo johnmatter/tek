@@ -1,12 +1,19 @@
 use crate::*;
 
 pub trait HasPlayClip: HasClock {
+
     fn reset (&self) -> bool;
+
     fn reset_mut (&mut self) -> &mut bool;
+
     fn play_clip (&self) -> &Option<(Moment, Option<Arc<RwLock<MidiClip>>>)>;
+
     fn play_clip_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<MidiClip>>>)>;
+
     fn next_clip (&self) -> &Option<(Moment, Option<Arc<RwLock<MidiClip>>>)>;
+
     fn next_clip_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<MidiClip>>>)>;
+
     fn pulses_since_start (&self) -> Option<f64> {
         if let Some((started, Some(_))) = self.play_clip().as_ref() {
             let elapsed = self.clock().playhead.pulse.get() - started.pulse.get();
@@ -15,6 +22,7 @@ pub trait HasPlayClip: HasClock {
             None
         }
     }
+
     fn pulses_since_start_looped (&self) -> Option<(f64, f64)> {
         if let Some((started, Some(clip))) = self.play_clip().as_ref() {
             let elapsed = self.clock().playhead.pulse.get() - started.pulse.get();
@@ -26,12 +34,14 @@ pub trait HasPlayClip: HasClock {
             None
         }
     }
+
     fn enqueue_next (&mut self, clip: Option<&Arc<RwLock<MidiClip>>>) {
         let start   = self.clock().next_launch_pulse() as f64;
         let instant = Moment::from_pulse(self.clock().timebase(), start);
         *self.next_clip_mut() = Some((instant, clip.cloned()));
         *self.reset_mut() = true;
     }
+
     fn play_status (&self) -> impl Content<TuiOut> {
         let (name, color): (Arc<str>, ItemPalette) = if let Some((_, Some(clip))) = self.play_clip() {
             let MidiClip { ref name, color, .. } = *clip.read().unwrap();
@@ -44,6 +54,7 @@ pub trait HasPlayClip: HasClock {
             .unwrap_or_else(||String::from("        ")).into();
         FieldV(color, "Now:", format!("{} {}", time, name))
     }
+
     fn next_status (&self) -> impl Content<TuiOut> {
         let mut time: Arc<str> = String::from("--.-.--").into();
         let mut name: Arc<str> = String::from("").into();
@@ -81,4 +92,5 @@ pub trait HasPlayClip: HasClock {
         };
         FieldV(color, "Next:", format!("{} {}", time, name))
     }
+
 }

@@ -36,6 +36,9 @@ pub fn handle_arranger (app: &mut Tek, input: &TuiIn) -> Perhaps<bool> {
 }
 
 pub fn handle_sequencer (app: &mut Tek, input: &TuiIn) -> Perhaps<bool> {
+    if app.editor.handle(input)? == Some(true) {
+        return Ok(Some(true))
+    }
     if let Some(command) = SourceIter(include_str!("../edn/sequencer_keys.edn"))
         .command::<_, TekCommand, _>(app, input)
     {
@@ -48,6 +51,9 @@ pub fn handle_sequencer (app: &mut Tek, input: &TuiIn) -> Perhaps<bool> {
 }
 
 pub fn handle_groovebox (app: &mut Tek, input: &TuiIn) -> Perhaps<bool> {
+    if app.editor.handle(input)? == Some(true) {
+        return Ok(Some(true))
+    }
     if let Some(command) = SourceIter(include_str!("../edn/groovebox_keys.edn"))
         .command::<_, TekCommand, _>(app, input)
     {

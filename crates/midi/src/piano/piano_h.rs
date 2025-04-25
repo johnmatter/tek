@@ -1,5 +1,6 @@
 use crate::*;
 use Color::*;
+
 /// A clip, rendered as a horizontal piano roll.
 pub struct PianoHorizontal {
     pub clip: Option<Arc<RwLock<MidiClip>>>,
@@ -16,6 +17,7 @@ pub struct PianoHorizontal {
     /// Width of the keyboard
     pub keys_width: u16,
 }
+
 impl PianoHorizontal {
     pub fn new (clip: Option<&Arc<RwLock<MidiClip>>>) -> Self {
         let size = Measure::new();
@@ -35,9 +37,11 @@ impl PianoHorizontal {
         piano
     }
 }
+
 pub(crate) fn note_y_iter (note_lo: usize, note_hi: usize, y0: u16) -> impl Iterator<Item=(usize, u16, usize)> {
     (note_lo..=note_hi).rev().enumerate().map(move|(y, n)|(y, y0 + y as u16, n))
 }
+
 content!(TuiOut:|self: PianoHorizontal| Tui::bg(Tui::g(40), Bsp::s(
     Bsp::e(
         Fixed::x(5, format!("{}x{}", self.size.w(), self.size.h())),
@@ -230,20 +234,24 @@ impl TimeRange for PianoHorizontal {
     fn time_start (&self) -> &AtomicUsize { self.range.time_start() }
     fn time_axis  (&self) -> &AtomicUsize { self.range.time_axis()  }
 }
+
 impl NoteRange for PianoHorizontal {
     fn note_lo    (&self) -> &AtomicUsize { self.range.note_lo()    }
     fn note_axis  (&self) -> &AtomicUsize { self.range.note_axis()  }
 }
+
 impl NotePoint for PianoHorizontal {
     fn note_len (&self) -> usize { self.point.note_len() }
     fn set_note_len (&self, x: usize) { self.point.set_note_len(x) }
     fn note_pos (&self) -> usize { self.point.note_pos() }
     fn set_note_pos (&self, x: usize) { self.point.set_note_pos(x) }
 }
+
 impl TimePoint for PianoHorizontal {
     fn time_pos (&self) -> usize { self.point.time_pos() }
     fn set_time_pos (&self, x: usize) { self.point.set_time_pos(x) }
 }
+
 impl MidiViewer for PianoHorizontal {
     fn clip (&self) -> &Option<Arc<RwLock<MidiClip>>> {
         &self.clip
