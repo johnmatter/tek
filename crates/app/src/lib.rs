@@ -41,6 +41,7 @@ mod audio;  pub use self::audio::*;
 mod device; pub use self::device::*;
 mod model;  pub use self::model::*;
 mod view;   pub use self::view::*;
+mod keys;   pub use self::keys::*;
 
 #[cfg(test)] #[test] fn test_model () {
     let mut tek = Tek::default();
