@@ -47,16 +47,6 @@ use crate::*;
     pub ports: std::collections::BTreeMap<u32, Port<Unowned>>,
     /// View definition
     pub view: SourceIter<'static>,
-    // Input definitions
-    pub keys: SourceIter<'static>,
-    // Input definitions when a clip is focused
-    pub keys_clip: SourceIter<'static>,
-    // Input definitions when a track is focused
-    pub keys_track: SourceIter<'static>,
-    // Input definitions when a scene is focused
-    pub keys_scene: SourceIter<'static>,
-    // Input definitions when the mix is focused
-    pub keys_mix: SourceIter<'static>,
     // Cache of formatted strings
     pub view_cache: Arc<RwLock<ViewCache>>,
     // Input handler function
