@@ -61,6 +61,13 @@ impl MidiClip {
             color:       color.unwrap_or_else(ItemPalette::random)
         }
     }
+    pub fn count_midi_messages (&self) -> usize {
+        let mut count = 0;
+        for tick in self.notes.iter() {
+            count += tick.len();
+        }
+        count
+    }
     pub fn set_length (&mut self, length: usize) {
         self.length = length;
         self.notes  = vec![Vec::with_capacity(16);length];

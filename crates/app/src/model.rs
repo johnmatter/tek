@@ -184,6 +184,44 @@ impl Tek {
         format!("Sc{:3>}", self.scenes().len() + 1).into()
     }
 
+    // Create new clip in pool when entering empty cell
+    pub fn clip_auto_create (&mut self) {
+        if let Some(ref pool) = self.pool
+            && let Selection::Clip(t, s) = self.selected
+            && let Some(scene) = self.scenes.get_mut(s)
+            && let Some(slot) = scene.clips.get_mut(t)
+            && slot.is_none()
+        {
+            let (index, mut clip) = pool.add_new_clip();
+            // autocolor: new clip colors from scene and track color
+            clip.write().unwrap().color = ItemColor::random_near(
+                self.tracks[t].color.base.mix(
+                    scene.color.base,
+                    0.5
+                ),
+                0.2
+            ).into();
+            if let Some(ref mut editor) = self.editor {
+                editor.set_clip(Some(&clip));
+            }
+            *slot = Some(clip);
+        }
+    }
+
+    // Remove clip from arrangement when exiting empty clip editor
+    pub fn clip_auto_remove (&mut self) {
+        if let Some(ref pool) = self.pool
+            && let Selection::Clip(t, s) = self.selected
+            && let Some(scene) = self.scenes.get_mut(s)
+            && let Some(slot) = scene.clips.get_mut(t)
+            && let Some(clip) = slot
+        {
+            if clip.read().unwrap().count_midi_messages() == 0 {
+                *slot = None;
+            }
+        }
+    }
+
 }
 
 has_size!(<TuiOut>|self: Tek|&self.size);
