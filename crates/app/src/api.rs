@@ -1,28 +1,15 @@
 use crate::*;
 
 expose!([self: Tek] {
-    [bool] => {}
-    [u16] => {
-        ":h-ins"     => self.h_inputs(),
-        ":h-outs"    => self.h_outputs(),
-        ":h-sample"  => if self.is_editing() { 0 } else { 5 },
-        ":w-samples" => if self.is_editing() { 4 } else { 11 },
-        ":w-sidebar" => self.w_sidebar(),
-        ":y-ins"     => (self.size.h() as u16).saturating_sub(self.h_inputs() + 1),
-        ":y-outs"    => (self.size.h() as u16).saturating_sub(self.h_outputs() + 1),
-        ":y-samples" => if self.is_editing() { 1 } else { 0 },
-    }
-    [usize] => {
-        ":scene-last" => self.scenes.len(),
-        ":track-last" => self.tracks.len(),
-    }
+    [bool]  => {}
     [isize] => {}
-    [Option<usize>] => {
-        ":scene" => self.selected.scene(),
-        ":track" => self.selected.track(),
-    }
     [Color] => {}
     [Arc<RwLock<MidiClip>>] => {}
+    [u16]   => { ":w-sidebar" => self.w_sidebar(), }
+    [usize] => { ":scene-last" => self.scenes.len(),
+                 ":track-last" => self.tracks.len(), }
+    [Option<usize>] => { ":scene" => self.selected.scene(),
+                         ":track" => self.selected.track(), }
     [Option<Arc<RwLock<MidiClip>>>] => {
         ":clip" => match self.selected {
             Selection::Clip(t, s) => self.scenes[s].clips[t].clone(),

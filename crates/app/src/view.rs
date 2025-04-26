@@ -20,14 +20,12 @@ view!(TuiOut: |self: Tek| {
         self.editor.as_ref()
             .map(|e|Bsp::n(Bsp::e(e.clip_status(), e.edit_status()), e))
             .boxed(),
-    ":sample" =>
-        ().boxed(),//self.view_sample(self.is_editing()).boxed(),
-    ":sampler" =>
-        ().boxed(),//self.view_sampler(self.is_editing(), &self.editor).boxed(),
     ":samples-keys" =>
         self.tracks[0].sampler(0).map(|s|s.view_list(false, self.editor.as_ref().unwrap())).boxed(),
     ":samples-grid" =>
         self.tracks[0].sampler(0).map(|s|s.view_grid()).boxed(),
+    ":sample-viewer" =>
+        self.tracks[0].sampler(0).map(|s|s.view_sample(self.editor.as_ref().unwrap().note_pos())).boxed(),
     ":status" =>
         self.view_status().boxed(),
     ":pool" => self.pool.as_ref()

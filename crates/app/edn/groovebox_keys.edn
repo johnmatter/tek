@@ -11,7 +11,4 @@
 
 (@q           launch)
 
-(@shift-I     input add)
-(@shift-O     output add)
-
-(@r           record/begin :sample)
+(@r           record/begin :note-pos)
