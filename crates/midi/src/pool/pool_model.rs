@@ -103,4 +103,12 @@ impl MidiPool {
         self.clip.store(index, Relaxed);
         (index, clip)
     }
+    pub fn delete_clip (&mut self, clip: &MidiClip) -> bool {
+        let index = self.clips.read().unwrap().iter().position(|x|*x.read().unwrap()==*clip);
+        if let Some(index) = index {
+            self.clips.write().unwrap().remove(index);
+            return true
+        }
+        false
+    }
 }

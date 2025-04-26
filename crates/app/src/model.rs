@@ -210,14 +210,18 @@ impl Tek {
 
     // Remove clip from arrangement when exiting empty clip editor
     pub fn clip_auto_remove (&mut self) {
-        if let Some(ref pool) = self.pool
+        if let Some(ref mut pool) = self.pool
             && let Selection::Clip(t, s) = self.selected
             && let Some(scene) = self.scenes.get_mut(s)
             && let Some(slot) = scene.clips.get_mut(t)
-            && let Some(clip) = slot
+            && let Some(clip) = slot.as_mut()
         {
+            let mut swapped = None;
             if clip.read().unwrap().count_midi_messages() == 0 {
-                *slot = None;
+                std::mem::swap(&mut swapped, slot);
+            }
+            if let Some(clip) = swapped {
+                pool.delete_clip(&clip.read().unwrap());
             }
         }
     }
