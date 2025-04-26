@@ -5,7 +5,7 @@ use crate::*;
 pub struct MidiEditor {
     pub mode: PianoHorizontal,
     pub size: Measure<TuiOut>,
-    keys: SourceIter<'static>
+    pub keys: SourceIter<'static>
 }
 
 impl std::fmt::Debug for MidiEditor {
@@ -80,11 +80,9 @@ provide!(usize: |self: MidiEditor| {
 });
 
 impl MidiEditor {
-    //fn clip_length (&self) -> usize {
-        //self.clip().as_ref().map(|p|p.read().unwrap().length).unwrap_or(1)
-    //}
+
     /// Put note at current position
-    fn put_note (&mut self, advance: bool) {
+    pub fn put_note (&mut self, advance: bool) {
         let mut redraw = false;
         if let Some(clip) = self.clip() {
             let mut clip   = clip.write().unwrap();
@@ -113,6 +111,7 @@ impl MidiEditor {
             self.mode.redraw();
         }
     }
+
     pub fn clip_status (&self) -> impl Content<TuiOut> + '_ {
         let (color, name, length, looped) = if let Some(clip) = self.clip().as_ref().map(|p|p.read().unwrap()) {
             (clip.color, clip.name.clone(), clip.length, clip.looped)
@@ -122,6 +121,7 @@ impl MidiEditor {
             FieldH(color, "Loop", looped.to_string())
         )
     }
+
     pub fn edit_status (&self) -> impl Content<TuiOut> + '_ {
         let (color, length) = if let Some(clip) = self.clip().as_ref().map(|p|p.read().unwrap()) {
             (clip.color, clip.length)
@@ -137,6 +137,10 @@ impl MidiEditor {
             FieldH(color, "Note", format!("{note_name} {note_pos} {note_len}")),
         )
     }
+
+    //fn clip_length (&self) -> usize {
+        //self.clip().as_ref().map(|p|p.read().unwrap().length).unwrap_or(1)
+    //}
 }
 
 impl TimeRange for MidiEditor {
@@ -234,34 +238,4 @@ impl Command<MidiEditor> for MidiEditCommand {
         }
         Ok(None)
     }
-}
-
-pub trait HasEditor {
-    fn editor (&self) -> &Option<MidiEditor>;
-    fn editor_mut (&mut self) -> &Option<MidiEditor>;
-    fn is_editing (&self) -> bool { true }
-    fn editor_w (&self) -> usize { 0 }
-    fn editor_h (&self) -> usize { 0 }
-}
-
-#[macro_export] macro_rules! has_editor {
-    (|$self:ident: $Struct:ident|{
-        editor     = $e0:expr;
-        editor_w   = $e1:expr;
-        editor_h   = $e2:expr;
-        is_editing = $e3:expr;
-    }) => {
-        impl HasEditor for $Struct {
-            fn editor (&$self) -> &Option<MidiEditor> { &$e0 }
-            fn editor_mut (&mut $self) -> &Option<MidiEditor> { &mut $e0 }
-            fn editor_w (&$self) -> usize { $e1 }
-            fn editor_h (&$self) -> usize { $e2 }
-            fn is_editing (&$self) -> bool { $e3 }
-        }
-    };
-    (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
-        impl $(<$($L),*$($T $(: $U)?),*>)? HasEditor for $Struct $(<$($L),*$($T),*>)? {
-            fn editor (&$self) -> &MidiEditor { &$cb }
-        }
-    };
 }
