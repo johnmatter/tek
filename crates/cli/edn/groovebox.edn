@@ -2,5 +2,5 @@
   (bsp/s :sample
     (bsp/n (fixed/y 1 :status)
       (bsp/w (fixed/x :w-sidebar :pool)
-        (bsp/e :sampler
+        (bsp/e :samples-keys
           (fill/y :editor))))))

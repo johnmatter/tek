@@ -266,10 +266,18 @@ pub trait HasSelection {
 
 /// Focus identification methods
 impl Selection {
-    fn is_mix   (&self) -> bool { matches!(self, Self::Mix) }
-    fn is_track (&self) -> bool { matches!(self, Self::Track(_)) }
-    fn is_scene (&self) -> bool { matches!(self, Self::Scene(_)) }
-    fn is_clip  (&self) -> bool { matches!(self, Self::Clip(_, _)) }
+    pub fn is_mix (&self) -> bool {
+        matches!(self, Self::Mix)
+    }
+    pub fn is_track (&self) -> bool {
+        matches!(self, Self::Track(_))
+    }
+    pub fn is_scene (&self) -> bool {
+        matches!(self, Self::Scene(_))
+    }
+    pub fn is_clip (&self) -> bool {
+        matches!(self, Self::Clip(_, _))
+    }
     pub fn track (&self) -> Option<usize> {
         use Selection::*;
         match self { Clip(t, _) => Some(*t), Track(t) => Some(*t), _ => None }
