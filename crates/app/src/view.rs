@@ -881,7 +881,9 @@ impl Content<TuiOut> for Modal {
 
 impl Modal {
     fn view_menu (&self) -> impl Content<TuiOut> {
-        "menu"
+        let options = ||["Projects", "Settings", "Help", "Quit"].iter();
+        let option = |a,i|Tui::fg(Color::Rgb(255,255,255), format!("{}", a));
+        Bsp::s(Tui::bold(true, "tek!"), Bsp::s("", Map::south(1, options, option)))
     }
     fn view_help (&self) -> impl Content<TuiOut> {
         let bindings = ||TokenIter::new(include_str!("../edn/groovebox_keys.edn"))
