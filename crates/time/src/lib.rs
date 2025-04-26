@@ -1,4 +1,5 @@
-mod time_clock;        pub use self::time_clock::*;
+mod clock; pub use self::clock::*;
+
 mod time_moment;       pub use self::time_moment::*;
 mod time_note;         pub use self::time_note::*;
 mod time_perf;         pub use self::time_perf::*;
