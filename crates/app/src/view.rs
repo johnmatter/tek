@@ -11,7 +11,7 @@ view!(TuiOut: |self: Tek| self.size.of(View(self, self.view)); {
         ArrangerView::new(self).boxed(),
     ":editor" =>
         self.editor.as_ref()
-            .map(|e|Bsp::s(Bsp::e(e.clip_status(), e.edit_status()), e))
+            .map(|e|Bsp::n(Bsp::e(e.clip_status(), e.edit_status()), e))
             .boxed(),
     ":sample" =>
         ().boxed(),//self.view_sample(self.is_editing()).boxed(),
