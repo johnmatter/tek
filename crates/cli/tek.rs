@@ -8,7 +8,7 @@ pub fn main () -> Usually<()> {
 }
 
 #[derive(Debug, Parser)]
-#[command(version, about = Some(HEADER), long_about = Some(HEADER))]
+#[command(name = "tek", version, about = Some(HEADER), long_about = Some(HEADER))]
 pub struct Cli {
     /// Pre-defined configuration modes.
     ///
