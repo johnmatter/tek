@@ -161,7 +161,15 @@ defcom! { |self, app: Tek|
     TekCommand {
 
         ToggleHelp => {
-            app.modal = Some(Modal::Help);
+            app.modal = match app.modal {
+                Some(Modal::Help) => None,
+                _ => Some(Modal::Help)
+            };
+            None
+        }
+
+        ToggleMenu => {
+            app.modal = Some(Modal::Menu);
             None
         }
 
