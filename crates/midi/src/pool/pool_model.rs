@@ -85,12 +85,12 @@ impl MidiPool {
         Ok(())
     }
     pub fn new_clip (&self) -> MidiClip {
-        MidiClip::new("Clip", true, 4 * PPQ, None, Some(ItemPalette::random()))
+        MidiClip::new("Clip", true, 4 * PPQ, None, Some(ItemTheme::random()))
     }
     pub fn cloned_clip (&self) -> MidiClip {
         let index    = self.clip_index();
         let mut clip = self.clips()[index].read().unwrap().duplicate();
-        clip.color   = ItemPalette::random_near(clip.color, 0.25);
+        clip.color   = ItemTheme::random_near(clip.color, 0.25);
         clip
     }
     pub fn add_new_clip (&self) -> (usize, Arc<RwLock<MidiClip>>) {

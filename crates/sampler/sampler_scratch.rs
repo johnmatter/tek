@@ -127,7 +127,7 @@
 //});
 
 //struct SamplesTui {
-    //color:   ItemPalette,
+    //color:   ItemTheme,
     //note_hi: usize,
     //note_pt: usize,
     //height:  usize,

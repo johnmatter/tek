@@ -103,7 +103,7 @@ impl Cli {
             }
             let mut app = Tek {
                 jack:  jack.clone(),
-                color: ItemPalette::random(),
+                color: ItemTheme::random(),
                 clock: Clock::new(jack, self.bpm)?,
                 view: SourceIter(match mode {
                     LaunchMode::Clock           => include_str!("./edn/transport.edn"),

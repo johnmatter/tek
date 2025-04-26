@@ -24,7 +24,7 @@ pub struct Sampler {
     pub note_pt: AtomicUsize,
     /// Selected note as row/col
     pub cursor:  (AtomicUsize, AtomicUsize),
-    pub color:   ItemPalette
+    pub color:   ItemTheme
 }
 
 impl Default for Sampler {

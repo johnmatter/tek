@@ -1,8 +1,8 @@
 use crate::*;
 
-mod mode_browse; pub use self::mode_browse::*;
 mod mode_length; pub use self::mode_length::*;
 mod mode_rename; pub use self::mode_rename::*;
+mod mode_browse;
 
 /// Modes for clip pool
 #[derive(Debug, Clone)]

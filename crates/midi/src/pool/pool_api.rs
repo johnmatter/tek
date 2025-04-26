@@ -168,7 +168,7 @@ impl<T: HasClips> Command<T> for PoolClipCommand {
                 Some(Self::SetLength(index, old_len))
             },
             SetColor(index, color) => {
-                let mut color = ItemPalette::from(color);
+                let mut color = ItemTheme::from(color);
                 std::mem::swap(&mut color, &mut model.clips()[index].write().unwrap().color);
                 Some(Self::SetColor(index, color.base))
             },

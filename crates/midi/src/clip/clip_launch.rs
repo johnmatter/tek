@@ -39,7 +39,7 @@ pub trait HasPlayClip: HasClock {
     }
 
     fn play_status (&self) -> impl Content<TuiOut> {
-        let (name, color): (Arc<str>, ItemPalette) = if let Some((_, Some(clip))) = self.play_clip() {
+        let (name, color): (Arc<str>, ItemTheme) = if let Some((_, Some(clip))) = self.play_clip() {
             let MidiClip { ref name, color, .. } = *clip.read().unwrap();
             (name.clone(), color)
         } else {
@@ -54,7 +54,7 @@ pub trait HasPlayClip: HasClock {
     fn next_status (&self) -> impl Content<TuiOut> {
         let mut time: Arc<str> = String::from("--.-.--").into();
         let mut name: Arc<str> = String::from("").into();
-        let mut color = ItemPalette::G[64];
+        let mut color = ItemTheme::G[64];
         let clock = self.clock();
         if let Some((t, Some(clip))) = self.next_clip() {
             let clip = clip.read().unwrap();

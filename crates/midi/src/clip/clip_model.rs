@@ -34,7 +34,7 @@ pub struct MidiClip {
     /// All notes are displayed with minimum length
     pub percussive:  bool,
     /// Identifying color of clip
-    pub color:       ItemPalette,
+    pub color:       ItemTheme,
 }
 
 /// MIDI message structural
@@ -46,7 +46,7 @@ impl MidiClip {
         looped:  bool,
         length:  usize,
         notes:   Option<MidiData>,
-        color:   Option<ItemPalette>,
+        color:   Option<ItemTheme>,
     ) -> Self {
         Self {
             uuid:        uuid::Uuid::new_v4(),
@@ -58,7 +58,7 @@ impl MidiClip {
             loop_start:  0,
             loop_length: length,
             percussive:  true,
-            color:       color.unwrap_or_else(ItemPalette::random)
+            color:       color.unwrap_or_else(ItemTheme::random)
         }
     }
     pub fn count_midi_messages (&self) -> usize {

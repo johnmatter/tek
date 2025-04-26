@@ -1,14 +1,14 @@
 (@esc menu)
 (@f1  help)
 
-(@u           undo 1)
-(@shift-u     redo 1)
+(@u       undo 1)
+(@shift-u redo 1)
 
 (@space       clock toggle)
 (@shift-space clock toggle 0)
 
-(@c           color)
+(@c color)
 
-(@q           launch)
+(@q launch)
 
-(@r           record/begin :note-pos)
+(@r sampler record/begin :pitch)

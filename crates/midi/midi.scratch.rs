@@ -35,14 +35,14 @@
             //return None
         //},
         //kpat!(Char('a')) | kpat!(Shift-Char('A')) => Cmd::Clip(PoolClipCommand::Add(count, MidiClip::new(
-            //"Clip", true, 4 * PPQ, None, Some(ItemPalette::random())
+            //"Clip", true, 4 * PPQ, None, Some(ItemTheme::random())
         //))),
         //kpat!(Char('i')) => Cmd::Clip(PoolClipCommand::Add(index + 1, MidiClip::new(
-            //"Clip", true, 4 * PPQ, None, Some(ItemPalette::random())
+            //"Clip", true, 4 * PPQ, None, Some(ItemTheme::random())
         //))),
         //kpat!(Char('d')) | kpat!(Shift-Char('D')) => {
             //let mut clip = state.clips()[index].read().unwrap().duplicate();
-            //clip.color = ItemPalette::random_near(clip.color, 0.25);
+            //clip.color = ItemTheme::random_near(clip.color, 0.25);
             //Cmd::Clip(PoolClipCommand::Add(index + 1, clip))
         //},
         //_ => return None
