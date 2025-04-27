@@ -1,0 +1,5 @@
+(@esc menu)
+(@f1  help)
+
+(@u       undo 1)
+(@shift-u redo 1)
