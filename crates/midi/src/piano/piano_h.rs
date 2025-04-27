@@ -242,14 +242,14 @@ impl NoteRange for PianoHorizontal {
 
 impl NotePoint for PianoHorizontal {
     fn note_len (&self) -> usize { self.point.note_len() }
-    fn set_note_len (&self, x: usize) { self.point.set_note_len(x) }
+    fn set_note_len (&self, x: usize) -> usize { self.point.set_note_len(x) }
     fn note_pos (&self) -> usize { self.point.note_pos() }
-    fn set_note_pos (&self, x: usize) { self.point.set_note_pos(x) }
+    fn set_note_pos (&self, x: usize) -> usize { self.point.set_note_pos(x) }
 }
 
 impl TimePoint for PianoHorizontal {
     fn time_pos (&self) -> usize { self.point.time_pos() }
-    fn set_time_pos (&self, x: usize) { self.point.set_time_pos(x) }
+    fn set_time_pos (&self, x: usize) -> usize { self.point.set_time_pos(x) }
 }
 
 impl MidiViewer for PianoHorizontal {

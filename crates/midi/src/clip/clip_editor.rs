@@ -160,14 +160,14 @@ impl NoteRange for MidiEditor {
 
 impl NotePoint for MidiEditor {
     fn note_len (&self) -> usize { self.mode.note_len() }
-    fn set_note_len (&self, x: usize) { self.mode.set_note_len(x) }
+    fn set_note_len (&self, x: usize) -> usize { self.mode.set_note_len(x) }
     fn note_pos (&self) -> usize { self.mode.note_pos() }
-    fn set_note_pos (&self, x: usize) { self.mode.set_note_pos(x) }
+    fn set_note_pos (&self, x: usize) -> usize { self.mode.set_note_pos(x) }
 }
 
 impl TimePoint for MidiEditor {
     fn time_pos (&self) -> usize { self.mode.time_pos() }
-    fn set_time_pos (&self, x: usize) { self.mode.set_time_pos(x) }
+    fn set_time_pos (&self, x: usize) -> usize { self.mode.set_time_pos(x) }
 }
 
 impl MidiViewer for MidiEditor {
