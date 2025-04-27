@@ -106,11 +106,11 @@ impl Cli {
                 color: ItemTheme::random(),
                 clock: Clock::new(jack, self.bpm)?,
                 view: SourceIter(match mode {
-                    LaunchMode::Clock           => include_str!("../../config/transport.edn"),
-                    LaunchMode::Sequencer       => include_str!("../../config/sequencer.edn"),
-                    LaunchMode::Groovebox       => include_str!("../../config/groovebox.edn"),
-                    LaunchMode::Arranger { .. } => include_str!("../../config/arranger.edn"),
-                    LaunchMode::Sampler         => include_str!("../../config/sampler.edn"),
+                    LaunchMode::Clock           => include_str!("../../config/view_transport.edn"),
+                    LaunchMode::Sequencer       => include_str!("../../config/view_sequencer.edn"),
+                    LaunchMode::Groovebox       => include_str!("../../config/view_groovebox.edn"),
+                    LaunchMode::Arranger { .. } => include_str!("../../config/view_arranger.edn"),
+                    LaunchMode::Sampler         => include_str!("../../config/view_sampler.edn"),
                     _ => todo!("{mode:?}"),
                 }),
                 pool: match mode {
