@@ -61,6 +61,8 @@ provide!(usize: |self: MidiEditor| {
     ":note-pos"      => self.note_pos(),
     ":note-pos-next" => self.note_pos() + 1,
     ":note-pos-prev" => self.note_pos().saturating_sub(1),
+    ":note-pos-next-octave" => self.note_pos() + 12,
+    ":note-pos-prev-octave" => self.note_pos().saturating_sub(12),
 
     ":note-len"      => self.note_len(),
     ":note-len-next" => self.note_len() + 1,

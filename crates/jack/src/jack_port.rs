@@ -1,4 +1,5 @@
 use crate::*;
+
 macro_rules! impl_port {
     ($Name:ident : $Spec:ident -> $Pair:ident |$jack:ident, $name:ident|$port:expr) => {
         #[derive(Debug)] pub struct $Name {
@@ -73,18 +74,25 @@ macro_rules! impl_port {
         }
     };
 }
+
 impl_port!(JackAudioIn:  AudioIn  -> AudioOut |j, n|j.register_port::<AudioIn>(n));
+
 impl_port!(JackAudioOut: AudioOut -> AudioIn  |j, n|j.register_port::<AudioOut>(n));
+
 impl_port!(JackMidiIn:   MidiIn   -> MidiOut  |j, n|j.register_port::<MidiIn>(n));
+
 impl_port!(JackMidiOut:  MidiOut  -> MidiIn   |j, n|j.register_port::<MidiOut>(n));
+
 pub trait JackPort: HasJack {
     type Port: PortSpec;
     type Pair: PortSpec;
     fn port (&self) -> &Port<Self::Port>;
 }
+
 pub trait JackPortConnect<T>: JackPort {
     fn connect_to (&self, to: T) -> Usually<PortConnectStatus>;
 }
+
 pub trait JackPortAutoconnect: JackPort + for<'a>JackPortConnect<&'a Port<Unowned>> {
     fn conn (&self) -> &[PortConnect];
     fn ports (&self, re_name: Option<&str>, re_type: Option<&str>, flags: PortFlags) -> Vec<String> {
@@ -146,6 +154,7 @@ pub trait JackPortAutoconnect: JackPort + for<'a>JackPortConnect<&'a Port<Unowne
         })
     }
 }
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum PortConnectName {
     /** Exact match */
@@ -153,22 +162,26 @@ pub enum PortConnectName {
     /** Match regular expression */
     RegExp(Arc<str>),
 }
+
 #[derive(Clone, Copy, Debug, PartialEq)] pub enum PortConnectScope {
     One,
     All
 }
+
 #[derive(Clone, Copy, Debug, PartialEq)] pub enum PortConnectStatus {
     Missing,
     Disconnected,
     Connected,
     Mismatch,
 }
+
 #[derive(Clone, Debug)] pub struct PortConnect {
     pub name:   PortConnectName,
     pub scope:  PortConnectScope,
     pub status: Arc<RwLock<Vec<(Port<Unowned>, Arc<str>, PortConnectStatus)>>>,
     pub info:   Arc<String>,
 }
+
 impl PortConnect {
     pub fn collect (exact: &[impl AsRef<str>], re: &[impl AsRef<str>], re_all: &[impl AsRef<str>])
         -> Vec<Self>
