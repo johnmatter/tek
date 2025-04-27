@@ -149,6 +149,7 @@ impl Cli {
                     _ => vec![]
                 },
                 scenes,
+                selected: Selection::Clip(0, 0),
                 ..Default::default()
             };
             if let &LaunchMode::Arranger { scenes, tracks, track_width, .. } = mode {

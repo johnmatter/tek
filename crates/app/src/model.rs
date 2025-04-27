@@ -316,7 +316,12 @@ impl Tek {
 
     /// Get the first sampler of the active track
     pub fn sampler (&self) -> Option<&Sampler> {
-        self.tracks.get(0).map(|t|t.sampler(0)).flatten()
+        self.track().map(|t|t.sampler(0)).flatten()
+    }
+
+    /// Get the first sampler of the active track
+    pub fn sampler_mut (&mut self) -> Option<&mut Sampler> {
+        self.track_mut().map(|t|t.sampler_mut(0)).flatten()
     }
 
     /// Set the color of the selected entity

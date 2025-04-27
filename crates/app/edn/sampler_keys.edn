@@ -10,4 +10,4 @@
 (@right select :sample-right)
 (@d     select :sample-right)
 
-(@r record/begin :sample)
+(@r record/toggle :sample)
