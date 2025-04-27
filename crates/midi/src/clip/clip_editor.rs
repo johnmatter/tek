@@ -21,7 +21,7 @@ impl Default for MidiEditor {
         Self {
             mode: PianoHorizontal::new(None),
             size: Measure::new(),
-            keys: SourceIter(include_str!("../../edn/keys_edit.edn")),
+            keys: SourceIter(include_str!("../../../../config/keys_edit.edn")),
         }
     }
 }

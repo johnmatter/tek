@@ -23,10 +23,10 @@ impl Default for MidiPool {
             clips:   Arc::from(RwLock::from(vec![])),
             clip:    0.into(),
             mode:    None,
-            keys:        SourceIter(include_str!("../../edn/keys_pool.edn")),
-            keys_file:   SourceIter(include_str!("../../edn/keys_pool_file.edn")),
-            keys_rename: SourceIter(include_str!("../../edn/keys_clip_rename.edn")),
-            keys_length: SourceIter(include_str!("../../edn/keys_clip_length.edn")),
+            keys:        SourceIter(include_str!("../../../../config/keys_pool.edn")),
+            keys_file:   SourceIter(include_str!("../../../../config/keys_pool_file.edn")),
+            keys_rename: SourceIter(include_str!("../../../../config/keys_clip_rename.edn")),
+            keys_length: SourceIter(include_str!("../../../../config/keys_clip_length.edn")),
         }
     }
 }

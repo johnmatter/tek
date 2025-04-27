@@ -868,7 +868,7 @@ impl Modal {
         Bsp::s(Tui::bold(true, "tek!"), Bsp::s("", Map::south(1, options, option)))
     }
     fn view_help (&self) -> impl Content<TuiOut> {
-        let bindings = ||TokenIter::new(include_str!("../edn/groovebox_keys.edn"))
+        let bindings = ||TokenIter::new(include_str!("../../../config/groovebox_keys.edn"))
             .filter_map(|x|if let Value::Exp(_, iter)=x.value{
                 Some(iter)
             } else {
