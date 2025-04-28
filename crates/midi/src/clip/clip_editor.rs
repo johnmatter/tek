@@ -5,7 +5,7 @@ use crate::*;
 pub struct MidiEditor {
     pub mode: PianoHorizontal,
     pub size: Measure<TuiOut>,
-    pub keys: SourceIter<'static>
+    pub keys: InputMap<'static, Self, MidiEditCommand, TuiIn>
 }
 
 impl std::fmt::Debug for MidiEditor {
@@ -21,7 +21,8 @@ impl Default for MidiEditor {
         Self {
             mode: PianoHorizontal::new(None),
             size: Measure::new(),
-            keys: SourceIter(include_str!("../../../../config/keys_edit.edn")),
+            keys: InputMap::new()
+                .layer(SourceIter(include_str!("../../../../config/keys_edit.edn"))),
         }
     }
 }
@@ -206,7 +207,7 @@ atom_command!(MidiEditCommand: |state: MidiEditor| {
 }
 
 handle!(TuiIn: |self: MidiEditor, input|{
-    Ok(if let Some(command) = self.keys.command::<_, MidiEditCommand, _>(self, input) {
+    Ok(if let Some(command) = self.keys.command(self, input) {
         let _undo = command.execute(self)?;
         Some(true)
     } else {

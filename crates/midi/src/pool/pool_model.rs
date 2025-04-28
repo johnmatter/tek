@@ -1,6 +1,6 @@
 use crate::*;
 
-#[derive(Debug)]
+//#[derive(Debug)]
 pub struct MidiPool {
     pub visible: bool,
     /// Collection of clips
@@ -10,23 +10,30 @@ pub struct MidiPool {
     /// Mode switch
     pub mode: Option<PoolMode>,
 
-    pub keys:        SourceIter<'static>,
-    pub keys_rename: SourceIter<'static>,
-    pub keys_length: SourceIter<'static>,
-    pub keys_file:   SourceIter<'static>,
+    pub keys: InputMap<'static, Self, PoolCommand, TuiIn>,
+    //pub keys:        SourceIter<'static>,
+    //pub keys_rename: SourceIter<'static>,
+    //pub keys_length: SourceIter<'static>,
+    //pub keys_file:   SourceIter<'static>,
 }
 
 impl Default for MidiPool {
     fn default () -> Self {
+        use PoolMode::*;
         Self {
             visible: true,
-            clips:   Arc::from(RwLock::from(vec![])),
-            clip:    0.into(),
-            mode:    None,
-            keys:        SourceIter(include_str!("../../../../config/keys_pool.edn")),
-            keys_file:   SourceIter(include_str!("../../../../config/keys_pool_file.edn")),
-            keys_rename: SourceIter(include_str!("../../../../config/keys_clip_rename.edn")),
-            keys_length: SourceIter(include_str!("../../../../config/keys_clip_length.edn")),
+            clips: Arc::from(RwLock::from(vec![])),
+            clip: 0.into(),
+            mode: None,
+            keys: InputMap::new()
+                .layer(
+                    SourceIter(include_str!("../../../../config/keys_edit.edn")))
+                .layer_if(|pool: &Self|matches!(pool.mode, Some(Import(..))|Some(Export(..))),
+                    SourceIter(include_str!("../../../../config/keys_pool_file.edn")))
+                .layer_if(|pool: &Self|matches!(pool.mode, Some(Rename(..))),
+                    SourceIter(include_str!("../../../../config/keys_clip_rename.edn")))
+                .layer_if(|pool: &Self|matches!(pool.mode, Some(Length(..))),
+                    SourceIter(include_str!("../../../../config/keys_clip_length.edn")))
         }
     }
 }
