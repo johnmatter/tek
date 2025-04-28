@@ -50,10 +50,10 @@ pub struct Tek {
     pub view: SourceIter<'static>,
     // Cache of formatted strings
     pub view_cache: Arc<RwLock<ViewCache>>,
-    // Input handler function
-    pub handler: Option<fn(&mut Self, &TuiIn)->Result<Option<bool>, Box<(dyn std::error::Error + 'static)>>>,
     // Modal overlay
-    pub modal: Option<Modal>
+    pub modal: Option<Modal>,
+    // Input keymap
+    pub keys: InputMap<'static, Self, TekCommand, TuiIn, SourceIter<'static>>
 }
 
 impl Tek {

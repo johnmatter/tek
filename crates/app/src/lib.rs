@@ -40,13 +40,13 @@ mod api;    pub use self::api::*;
 mod audio;  pub use self::audio::*;
 mod model;  pub use self::model::*;
 mod view;   pub use self::view::*;
-mod keys;   pub use self::keys::*;
 
 #[cfg(test)] #[test] fn test_model () {
     let mut tek = Tek::default();
     let _ = tek.clip();
     let _ = tek.toggle_loop();
 }
+
 #[cfg(test)] #[test] fn test_model_scene () {
     let mut app = Tek::default();
     let _ = app.scene_longest();
@@ -58,6 +58,7 @@ mod keys;   pub use self::keys::*;
     let _ = scene.pulses();
     let _ = scene.is_playing(&[]);
 }
+
 #[cfg(test)] #[test] fn test_view_clock () {
     let _ = button_play_pause(true);
     let mut app = Tek::default();
@@ -65,6 +66,7 @@ mod keys;   pub use self::keys::*;
     let _ = app.view_status();
     let _ = app.update_clock();
 }
+
 #[cfg(test)] #[test] fn test_view_layout () {
     let _ = button_2("", "", true);
     let _ = button_2("", "", false);
@@ -74,6 +76,7 @@ mod keys;   pub use self::keys::*;
     let _ = heading("", "", 0, "", false);
     let _ = wrap(Reset, Reset, "");
 }
+
 #[cfg(test)] mod test_view_meter {
     use super::*;
     use proptest::prelude::*;
@@ -95,6 +98,7 @@ mod keys;   pub use self::keys::*;
         }
     }
 }
+
 #[cfg(test)] #[test] fn test_view_iter () {
     let mut tek = Tek::default();
     tek.editor = Some(Default::default());
@@ -105,6 +109,7 @@ mod keys;   pub use self::keys::*;
     //let _: Vec<_> = tek.scenes_with_colors(true, 10).collect();
     //let _: Vec<_> = tek.scenes_with_track_colors(true, 10, 10).collect();
 }
+
 #[cfg(test)] #[test] fn test_view_sizes () {
     let app = Tek::default();
     let _ = app.w();

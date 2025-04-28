@@ -1,8 +1,1 @@
-(@space       clock toggle)
-(@shift-space clock toggle 0)
-
-(@c color)
-
-(@q launch)
-
 (@r sampler record/begin :pitch)

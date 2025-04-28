@@ -3,9 +3,12 @@ use crate::*;
 
 /// Contains state for viewing and editing a clip
 pub struct MidiEditor {
-    pub mode: PianoHorizontal,
+    /// Size of editor on screen
     pub size: Measure<TuiOut>,
-    pub keys: InputMap<'static, Self, MidiEditCommand, TuiIn>
+    /// View mode and state of editor
+    pub mode: PianoHorizontal,
+    /// Input keymap
+    pub keys: InputMap<'static, Self, MidiEditCommand, TuiIn, SourceIter<'static>>
 }
 
 impl std::fmt::Debug for MidiEditor {
@@ -19,10 +22,9 @@ impl std::fmt::Debug for MidiEditor {
 impl Default for MidiEditor {
     fn default () -> Self {
         Self {
-            mode: PianoHorizontal::new(None),
             size: Measure::new(),
-            keys: InputMap::new()
-                .layer(SourceIter(include_str!("../../../../config/keys_edit.edn"))),
+            mode: PianoHorizontal::new(None),
+            keys: InputMap::new(SourceIter(include_str!("../../../../config/keys_editor.edn"))),
         }
     }
 }
@@ -206,14 +208,12 @@ atom_command!(MidiEditCommand: |state: MidiEditor| {
     Show(Option<Arc<RwLock<MidiClip>>>),
 }
 
-handle!(TuiIn: |self: MidiEditor, input|{
-    Ok(if let Some(command) = self.keys.command(self, input) {
-        let _undo = command.execute(self)?;
-        Some(true)
-    } else {
-        None
-    })
-});
+handle!(TuiIn: |self: MidiEditor, input|Ok(if let Some(command) = self.keys.command(self, input) {
+    command.execute(self)?;
+    Some(true)
+} else {
+    None
+}));
 
 impl Command<MidiEditor> for MidiEditCommand {
     fn execute (self, state: &mut MidiEditor) -> Perhaps<Self> {

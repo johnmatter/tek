@@ -2,6 +2,7 @@ use crate::*;
 use Color::*;
 
 /// A clip, rendered as a horizontal piano roll.
+#[derive(Clone)]
 pub struct PianoHorizontal {
     pub clip: Option<Arc<RwLock<MidiClip>>>,
     /// Buffer where the whole clip is rerendered on change

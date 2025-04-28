@@ -1,0 +1,2 @@
+(@space       clock toggle)
+(@shift-space clock toggle 0)
