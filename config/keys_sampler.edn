@@ -1,13 +1,13 @@
-(@up    select :sample-up)
-(@w     select :sample-up)
+(@up    sampler select :sample-up)
+(@w     sampler select :sample-up)
 
-(@down  select :sample-down)
-(@s     select :sample-down)
+(@down  sampler select :sample-down)
+(@s     sampler select :sample-down)
 
-(@left  select :sample-left)
-(@a     select :sample-left)
+(@left  sampler select :sample-left)
+(@a     sampler select :sample-left)
 
-(@right select :sample-right)
-(@d     select :sample-right)
+(@right sampler select :sample-right)
+(@d     sampler select :sample-right)
 
-(@r record/toggle :sample)
+(@r     sampler record/toggle :sample)

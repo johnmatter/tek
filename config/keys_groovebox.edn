@@ -1,1 +1,1 @@
-(@r sampler record/begin :pitch)
+(@r sampler record/toggle :sample)

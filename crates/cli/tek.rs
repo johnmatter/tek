@@ -137,16 +137,23 @@ impl Cli {
                         .layer(SourceIter(include_str!("../../config/keys_sequencer.edn")))
                         .layer(SourceIter(include_str!("../../config/keys_groovebox.edn"))),
                     LaunchMode::Arranger {..} => InputMap::default()
-                        .layer(SourceIter(include_str!("../../config/keys_global.edn")))
-                        .layer_if(
-                            |state: &Tek|state.is_editing(),
+                        .layer(
+                            SourceIter(include_str!("../../config/keys_global.edn")))
+                        .layer_if(|state: &Tek|state.is_editing(),
                             SourceIter(include_str!("../../config/keys_editor.edn")))
-                        .layer(SourceIter(include_str!("../../config/keys_clock.edn")))
-                        .layer(SourceIter(include_str!("../../config/keys_arranger.edn")))
-                        .layer(SourceIter(include_str!("../../config/keys_clip.edn")))
-                        .layer(SourceIter(include_str!("../../config/keys_track.edn")))
-                        .layer(SourceIter(include_str!("../../config/keys_scene.edn")))
-                        .layer(SourceIter(include_str!("../../config/keys_mix.edn"))),
+                        .layer_if(|state: &Tek|state.selected.is_clip(),
+                            SourceIter(include_str!("../../config/keys_clip.edn")))
+                        .layer_if(|state: &Tek|state.selected.is_track(),
+                            SourceIter(include_str!("../../config/keys_track.edn")))
+                        .layer_if(|state: &Tek|state.selected.is_scene(),
+                            SourceIter(include_str!("../../config/keys_scene.edn")))
+                        .layer_if(|state: &Tek|state.selected.is_mix(),
+                            SourceIter(include_str!("../../config/keys_mix.edn")))
+                        .layer(
+                            SourceIter(include_str!("../../config/keys_clock.edn")))
+                        .layer(
+                            SourceIter(include_str!("../../config/keys_arranger.edn")))
+                        ,
                     _ => todo!("{mode:?}"),
                 },
                 pool: match mode {
