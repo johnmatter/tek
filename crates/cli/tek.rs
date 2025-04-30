@@ -140,13 +140,13 @@ impl Cli {
                         .layer(SourceIter(include_str!("../../config/keys_global.edn")).into())
                         .layer_if(|state: &Tek|state.is_editing(),
                             SourceIter(include_str!("../../config/keys_editor.edn")).into())
-                        .layer_if(|state: &Tek|state.selected.is_clip(),
+                        .layer_if(|state: &Tek|state.selected.is_clip()&&!state.is_editing(),
                             SourceIter(include_str!("../../config/keys_clip.edn")).into())
-                        .layer_if(|state: &Tek|state.selected.is_track(),
+                        .layer_if(|state: &Tek|state.selected.is_track()&&!state.is_editing(),
                             SourceIter(include_str!("../../config/keys_track.edn")).into())
-                        .layer_if(|state: &Tek|state.selected.is_scene(),
+                        .layer_if(|state: &Tek|state.selected.is_scene()&&!state.is_editing(),
                             SourceIter(include_str!("../../config/keys_scene.edn")).into())
-                        .layer_if(|state: &Tek|state.selected.is_mix(),
+                        .layer_if(|state: &Tek|state.selected.is_mix()&&!state.is_editing(),
                             SourceIter(include_str!("../../config/keys_mix.edn")).into())
                         .layer(SourceIter(include_str!("../../config/keys_clock.edn")).into())
                         .layer(SourceIter(include_str!("../../config/keys_arranger.edn")).into()),
