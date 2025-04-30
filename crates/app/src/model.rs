@@ -53,7 +53,7 @@ pub struct Tek {
     // Modal overlay
     pub modal: Option<Modal>,
     // Input keymap
-    pub keys: InputMap<'static, Self, TekCommand, TuiIn, SourceIter<'static>>
+    pub keys: InputMap<'static, Self, TekCommand, TuiIn, TokenIter<'static>>
 }
 
 impl Tek {

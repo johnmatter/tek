@@ -41,8 +41,8 @@ impl Tek {
         Bsp::s(Tui::bold(true, "tek!"), Bsp::s("", Map::south(1, options, option)))
     }
 
-    fn view_modal_help (&self) -> impl Content<TuiOut> {
-        let bindings = ||TokenIter::new(include_str!("../../../config/keys_groovebox.edn"))
+    fn view_modal_help (&self) -> impl Content<TuiOut> + use<'_> {
+        let bindings = ||self.keys.layers.iter().flat_map(|a|a.1)
             .filter_map(|x|if let Value::Exp(_, iter)=x.value{
                 Some(iter)
             } else {
