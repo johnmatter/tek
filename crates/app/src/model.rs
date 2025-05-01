@@ -121,10 +121,11 @@ impl Tek {
 
     /// Add and focus a track
     pub(crate) fn track_add_focus (&mut self) -> Usually<usize> {
+        use Selection::*;
         let index = self.track_add(None, None, &[], &[])?.0;
         self.selected = match self.selected {
-            Selection::Track(t)   => Selection::Track(index),
-            Selection::Clip(t, s) => Selection::Clip(index, s),
+            Track(_) => Track(index),
+            TrackClip { track, scene } => TrackClip { track: index, scene },
             _ => self.selected
         };
         Ok(index)
@@ -177,10 +178,11 @@ impl Tek {
 
     /// Add and focus an empty scene
     pub fn scene_add_focus (&mut self) -> Usually<usize> {
+        use Selection::*;
         let index = self.scene_add(None, None)?.0;
         self.selected = match self.selected {
-            Selection::Scene(s)   => Selection::Scene(index),
-            Selection::Clip(t, s) => Selection::Clip(t, index),
+            Scene(_) => Scene(index),
+            TrackClip { track, scene } => TrackClip { track, scene: index },
             _ => self.selected
         };
         Ok(index)
@@ -215,15 +217,15 @@ impl Tek {
     // Create new clip in pool when entering empty cell
     pub fn clip_auto_create (&mut self) {
         if let Some(ref pool) = self.pool
-            && let Selection::Clip(t, s) = self.selected
-            && let Some(scene) = self.scenes.get_mut(s)
-            && let Some(slot) = scene.clips.get_mut(t)
+            && let Selection::TrackClip { track, scene } = self.selected
+            && let Some(scene) = self.scenes.get_mut(scene)
+            && let Some(slot) = scene.clips.get_mut(track)
             && slot.is_none()
         {
             let (index, mut clip) = pool.add_new_clip();
             // autocolor: new clip colors from scene and track color
             clip.write().unwrap().color = ItemColor::random_near(
-                self.tracks[t].color.base.mix(
+                self.tracks[track].color.base.mix(
                     scene.color.base,
                     0.5
                 ),
@@ -239,9 +241,9 @@ impl Tek {
     // Remove clip from arrangement when exiting empty clip editor
     pub fn clip_auto_remove (&mut self) {
         if let Some(ref mut pool) = self.pool
-            && let Selection::Clip(t, s) = self.selected
-            && let Some(scene) = self.scenes.get_mut(s)
-            && let Some(slot) = scene.clips.get_mut(t)
+            && let Selection::TrackClip { track, scene } = self.selected
+            && let Some(scene) = self.scenes.get_mut(scene)
+            && let Some(slot) = scene.clips.get_mut(track)
             && let Some(clip) = slot.as_mut()
         {
             let mut swapped = None;
@@ -304,8 +306,10 @@ impl Tek {
         // autoedit: load focused clip in editor.
         if let Some(ref mut editor) = self.editor {
             editor.set_clip(match self.selected {
-                Selection::Clip(t, s) if let Some(Some(Some(clip))) = self
-                    .scenes.get(s).map(|s|s.clips.get(t)) => Some(clip),
+                Selection::TrackClip { track, scene }
+                if let Some(Some(Some(clip))) = self
+                    .scenes.get(scene)
+                    .map(|s|s.clips.get(track)) => Some(clip),
                 _ => None
             });
         }
@@ -320,14 +324,15 @@ impl Tek {
 
     /// Launch a clip or scene
     pub(crate) fn launch (&mut self) {
+        use Selection::*;
         match self.selected {
-            Selection::Track(t) => {
+            Track(t) => {
                 self.tracks[t].player.enqueue_next(None)
             },
-            Selection::Clip(t, s) => {
-                self.tracks[t].player.enqueue_next(self.scenes[s].clips[t].as_ref())
+            TrackClip { track, scene } => {
+                self.tracks[track].player.enqueue_next(self.scenes[scene].clips[track].as_ref())
             },
-            Selection::Scene(s) => {
+            Scene(s) => {
                 for t in 0..self.tracks.len() {
                     self.tracks[t].player.enqueue_next(self.scenes[s].clips[t].as_ref())
                 }
@@ -348,25 +353,26 @@ impl Tek {
 
     /// Set the color of the selected entity
     pub fn set_color (&mut self, palette: Option<ItemTheme>) -> Option<ItemTheme> {
+        use Selection::*;
         let palette = palette.unwrap_or_else(||ItemTheme::random());
         Some(match self.selected {
-            Selection::Mix => {
+            Mix => {
                 let old = self.color;
                 self.color = palette;
                 old
             },
-            Selection::Track(t) => {
-                let old = self.tracks[t].color;
-                self.tracks[t].color = palette;
-                old
-            }
-            Selection::Scene(s) => {
+            Scene(s) => {
                 let old = self.scenes[s].color;
                 self.scenes[s].color = palette;
                 old
             }
-            Selection::Clip(t, s) => {
-                if let Some(ref clip) = self.scenes[s].clips[t] {
+            Track(t) => {
+                let old = self.tracks[t].color;
+                self.tracks[t].color = palette;
+                old
+            }
+            TrackClip { track, scene } => {
+                if let Some(ref clip) = self.scenes[scene].clips[track] {
                     let mut clip = clip.write().unwrap();
                     let old = clip.color;
                     clip.color = palette;
@@ -374,7 +380,8 @@ impl Tek {
                 } else {
                     return None
                 }
-            }
+            },
+            _ => todo!()
         })
     }
 
@@ -426,12 +433,22 @@ pub enum Modal {
 pub enum Selection {
     /// The whole mix is selected
     #[default] Mix,
-    /// A track is selected.
-    Track(usize),
+    /// A MIDI input is selected.
+    Input(usize),
+    /// A MIDI output is selected.
+    Output(usize),
     /// A scene is selected.
     Scene(usize),
+    /// A track is selected.
+    Track(usize),
     /// A clip (track × scene) is selected.
-    Clip(usize, usize),
+    TrackClip   { track: usize, scene: usize  },
+    /// A track's MIDI input connection is selected.
+    TrackInput  { track: usize, port: usize   },
+    /// A track's MIDI output connection is selected.
+    TrackOutput { track: usize, port: usize   },
+    /// A track device slot is selected.
+    TrackDevice { track: usize, device: usize },
 }
 
 /// Focus identification methods
@@ -446,70 +463,101 @@ impl Selection {
         matches!(self, Self::Scene(_))
     }
     pub fn is_clip (&self) -> bool {
-        matches!(self, Self::Clip(_, _))
+        matches!(self, Self::TrackClip {..})
     }
     pub fn track (&self) -> Option<usize> {
         use Selection::*;
-        match self { Clip(t, _) => Some(*t), Track(t) => Some(*t), _ => None }
+        match self {
+            Track(track)
+            | TrackClip   { track, .. }
+            | TrackInput  { track, .. }
+            | TrackOutput { track, .. }
+            | TrackDevice { track, .. } => Some(*track),
+            _ => None
+        }
     }
     pub fn track_next (&self, len: usize) -> Self {
+        use Selection::*;
         match self {
-            Selection::Mix => Selection::Track(0),
-            Selection::Track(t) if t + 1 < len => Selection::Track(t + 1),
-            Selection::Track(t) => Selection::Mix,
-            Selection::Scene(s) => Selection::Clip(0, *s),
-            Selection::Clip(t, s) if t + 1 < len => Selection::Clip(t + 1, *s),
-            Selection::Clip(t, s) => Selection::Scene(*s),
+            Mix => Track(0),
+            Scene(s) => TrackClip { track: 0, scene: *s },
+            Track(t) => if t + 1 < len {
+                Track(t + 1)
+            } else {
+                Mix
+            },
+            TrackClip {track, scene} => if track + 1 < len {
+                TrackClip { track: track + 1, scene: *scene }
+            } else {
+                Scene(*scene)
+            },
+            _ => todo!()
         }
     }
     pub fn track_prev (&self) -> Self {
+        use Selection::*;
         match self {
-            Selection::Mix        => Selection::Mix,
-            Selection::Scene(s)   => Selection::Scene(*s),
-            Selection::Track(0)   => Selection::Mix,
-            Selection::Track(t)   => Selection::Track(t - 1),
-            Selection::Clip(0, s) => Selection::Scene(*s),
-            Selection::Clip(t, s) => Selection::Clip(t - 1, *s),
+            Mix => Mix,
+            Scene(s) => Scene(*s),
+            Track(0) => Mix,
+            Track(t) => Track(t - 1),
+            TrackClip { track: 0, scene } => Scene(*scene),
+            TrackClip { track: t, scene } => TrackClip { track: t - 1, scene: *scene },
+            _ => todo!()
         }
     }
     pub fn scene (&self) -> Option<usize> {
         use Selection::*;
-        match self { Clip(_, s) => Some(*s), Scene(s) => Some(*s), _ => None }
+        match self {
+            Scene(scene) | TrackClip { scene, .. } => Some(*scene),
+            _ => None
+        }
     }
     pub fn scene_next (&self, len: usize) -> Self {
+        use Selection::*;
         match self {
-            Selection::Mix => Selection::Scene(0),
-            Selection::Track(t) => Selection::Clip(*t, 0),
-            Selection::Scene(s) if s + 1 < len => Selection::Scene(s + 1),
-            Selection::Scene(s) => Selection::Mix,
-            Selection::Clip(t, s) if s + 1 < len => Selection::Clip(*t, s + 1),
-            Selection::Clip(t, s) => Selection::Track(*t),
+            Mix      => Scene(0),
+            Track(t) => TrackClip { track: *t, scene: 0 },
+            Scene(s) => if s + 1 < len {
+                Scene(s + 1)
+            } else {
+                Mix
+            },
+            TrackClip { track, scene } => if scene + 1 < len {
+                TrackClip { track: *track, scene: scene + 1 }
+            } else {
+                Track(*track)
+            },
+            _ => todo!()
         }
     }
     pub fn scene_prev (&self) -> Self {
+        use Selection::*;
         match self {
-            Selection::Mix        => Selection::Mix,
-            Selection::Track(t)   => Selection::Track(*t),
-            Selection::Scene(0)   => Selection::Mix,
-            Selection::Scene(s)   => Selection::Scene(s - 1),
-            Selection::Clip(t, 0) => Selection::Track(*t),
-            Selection::Clip(t, s) => Selection::Clip(*t, s - 1),
+            Mix | Scene(0) => Mix,
+            Scene(s) => Scene(s - 1),
+            Track(t) => Track(*t),
+            TrackClip { track, scene: 0 } => Track(*track),
+            TrackClip { track, scene } => TrackClip { track: *track, scene: scene - 1 },
+            _ => todo!()
         }
     }
     pub fn describe (&self, tracks: &[Track], scenes: &[Scene]) -> Arc<str> {
+        use Selection::*;
         format!("{}", match self {
-            Self::Mix => "Everything".to_string(),
-            Self::Track(t) => tracks.get(*t).map(|track|format!("T{t}: {}", &track.name))
-                .unwrap_or_else(||"T??".into()),
-            Self::Scene(s) => scenes.get(*s).map(|scene|format!("S{s}: {}", &scene.name))
+            Mix => "Everything".to_string(),
+            Scene(s) => scenes.get(*s).map(|scene|format!("S{s}: {}", &scene.name))
                 .unwrap_or_else(||"S??".into()),
-            Self::Clip(t, s) => match (tracks.get(*t), scenes.get(*s)) {
-                (Some(_), Some(scene)) => match scene.clip(*t) {
-                    Some(clip) => format!("T{t} S{s} C{}", &clip.read().unwrap().name),
-                    None       => format!("T{t} S{s}: Empty")
+            Track(t) => tracks.get(*t).map(|track|format!("T{t}: {}", &track.name))
+                .unwrap_or_else(||"T??".into()),
+            TrackClip { track, scene } => match (tracks.get(*track), scenes.get(*scene)) {
+                (Some(_), Some(s)) => match s.clip(*track) {
+                    Some(clip) => format!("T{track} S{scene} C{}", &clip.read().unwrap().name),
+                    None       => format!("T{track} S{scene}: Empty")
                 },
-                _ => format!("T{t} S{s}: Empty"),
-            }
+                _ => format!("T{track} S{scene}: Empty"),
+            },
+            _ => todo!()
         }).into()
     }
 }

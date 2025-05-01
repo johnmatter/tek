@@ -185,12 +185,12 @@ impl Cli {
                     _ => vec![]
                 },
                 scenes,
-                selected: Selection::Clip(0, 0),
+                selected: Selection::TrackClip { track: 0, scene: 0 },
                 ..Default::default()
             };
             if let &LaunchMode::Arranger { scenes, tracks, track_width, .. } = mode {
                 app.arranger = Default::default();
-                app.selected = Selection::Clip(1, 1);
+                app.selected = Selection::TrackClip { track: 1, scene: 1 };
                 app.scenes_add(scenes)?;
                 app.tracks_add(tracks, Some(track_width), &[], &[])?;
             }
