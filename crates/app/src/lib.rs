@@ -19,11 +19,8 @@
 pub type Usually<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 /// Standard optional result type.
 pub type Perhaps<T> = std::result::Result<Option<T>, Box<dyn std::error::Error>>;
-pub use ::tek_time::{self, *};
-pub use ::tek_jack::{self, *, jack::*};
-pub use ::tek_midi::{self, *, midly::{MidiMessage, num::*, live::*}};
-pub use ::tek_sampler::{self, *};
-#[cfg(feature = "host")] pub use ::tek_plugin::{self, *};
+pub use ::tek_engine:: *;
+pub use ::tek_device::{self, *};
 pub use ::tengri::dsl::*;
 pub use ::tengri::input::*;
 pub use ::tengri::output::*;
@@ -34,7 +31,8 @@ pub use ::tengri::tui::ratatui::prelude::Color::{self, *};
 pub use ::tengri::tui::ratatui::prelude::{Style, Stylize, Buffer, Modifier};
 pub use ::tengri::tui::crossterm;
 pub use ::tengri::tui::crossterm::event::{Event, KeyCode::{self, *}};
-pub(crate) use std::sync::{Arc, RwLock, atomic::{AtomicBool, Ordering::Relaxed}};
+pub(crate) use std::sync::{Arc, RwLock};
+pub(crate) use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
 
 mod api;    pub use self::api::*;
 mod audio;  pub use self::audio::*;

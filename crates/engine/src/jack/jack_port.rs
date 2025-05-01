@@ -1,4 +1,5 @@
 use crate::*;
+use super::*;
 
 macro_rules! impl_port {
     ($Name:ident : $Spec:ident -> $Pair:ident |$jack:ident, $name:ident|$port:expr) => {

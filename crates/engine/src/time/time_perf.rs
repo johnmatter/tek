@@ -1,5 +1,6 @@
 use crate::*;
 use tengri::tui::PerfModel;
+use ::jack::ProcessScope;
 
 pub trait JackPerfModel {
     fn update_from_jack_scope (&self, t0: Option<u64>, scope: &ProcessScope);

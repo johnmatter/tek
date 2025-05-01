@@ -87,4 +87,3 @@ pub trait HasPlayClip: HasClock {
         FieldV(color, "Next:", format!("{} {}", time, name))
     }
 }
-

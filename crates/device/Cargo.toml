@@ -6,12 +6,14 @@ version = { workspace = true }
 [dependencies]
 tengri     = { workspace = true }
 tek_engine = { workspace = true }
+uuid       = { workspace = true, optional = true }
 livi       = { workspace = true, optional = true }
 symphonia  = { workspace = true, optional = true }
 wavers     = { workspace = true, optional = true }
 
 [features]
-default   = [ "sequencer", "sampler" ]
+default   = [ "clock", "sequencer", "sampler" ]
 lv2       = [ "livi" ]
 sampler   = [ "symphonia", "wavers" ]
-sequencer = []
+sequencer = [ "clock", "uuid" ]
+clock     = []

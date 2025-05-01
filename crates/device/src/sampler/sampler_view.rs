@@ -53,10 +53,8 @@ impl Sampler {
 
     const _EMPTY: &[(f64, f64)] = &[(0., 0.), (1., 1.), (2., 2.), (0., 2.), (2., 0.)];
 
-    pub fn view_list <'a> (
-        &'a self,
-        compact: bool,
-        editor: &MidiEditor
+    pub fn view_list <'a, T: NotePoint + NoteRange> (
+        &'a self, compact: bool, editor: &T
     ) -> impl Content<TuiOut> + 'a {
         let note_lo = editor.note_lo().load(Relaxed);
         let note_pt = editor.note_pos();

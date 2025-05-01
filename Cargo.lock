@@ -1540,6 +1540,7 @@ dependencies = [
  "symphonia",
  "tek_engine",
  "tengri",
+ "uuid",
  "wavers",
 ]
 

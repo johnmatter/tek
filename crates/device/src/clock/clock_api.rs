@@ -17,11 +17,11 @@ provide_num!(u32: |self: Clock| {});
 provide!(f64: |self: Clock| {});
 
 atom_command!(ClockCommand: |state: Clock| {
-    ("play"        [] Some(Self::Play(None)))
+    ("play"        []       Some(Self::Play(None)))
     ("play"        [t: u32] Some(Self::Play(t)))
-    ("pause"       [] Some(Self::Pause(None)))
+    ("pause"       []       Some(Self::Pause(None)))
     ("pause"       [t: u32] Some(Self::Pause(t)))
-    ("toggle"      [] Some(if state.is_rolling() { Self::Pause(None) } else { Self::Play(None) }))
+    ("toggle"      []       Some(if state.is_rolling() { Self::Pause(None) } else { Self::Play(None) }))
     ("toggle"      [t: u32] Some(if state.is_rolling() { Self::Pause(t) } else { Self::Play(t) }))
     ("seek/usec"   [t: f64] Some(Self::SeekUsec(t.expect("no usec"))))
     ("seek/pulse"  [t: f64] Some(Self::SeekPulse(t.expect("no pulse"))))

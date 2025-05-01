@@ -1,5 +1,5 @@
 use crate::*;
-use ::jack::contrib::*;
+use super::*;
 use self::JackState::*;
 
 /// Things that can provide a [jack::Client] reference.
