@@ -1,0 +1,11 @@
+[package]
+name    = "tek_engine"
+edition = { workspace = true }
+version = { workspace = true }
+
+[dependencies]
+tengri       = { workspace = true }
+jack         = { workspace = true }
+midly        = { workspace = true }
+uuid         = { workspace = true }
+atomic_float = { workspace = true }

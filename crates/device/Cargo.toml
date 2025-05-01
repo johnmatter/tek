@@ -1,0 +1,17 @@
+[package]
+name    = "tek_device"
+edition = { workspace = true }
+version = { workspace = true }
+
+[dependencies]
+tengri     = { workspace = true }
+tek_engine = { workspace = true }
+livi       = { workspace = true, optional = true }
+symphonia  = { workspace = true, optional = true }
+wavers     = { workspace = true, optional = true }
+
+[features]
+default   = [ "sequencer", "sampler" ]
+lv2       = [ "livi" ]
+sampler   = [ "symphonia", "wavers" ]
+sequencer = []

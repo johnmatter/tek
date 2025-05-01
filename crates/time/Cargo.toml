@@ -1,9 +1,0 @@
-[package]
-name    = "tek_time"
-edition = { workspace = true }
-version = { workspace = true }
-
-[dependencies]
-tengri = { workspace = true }
-tek_jack = { workspace = true }
-atomic_float = { workspace = true }

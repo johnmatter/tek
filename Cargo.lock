@@ -1518,11 +1518,8 @@ dependencies = [
  "proptest",
  "proptest-derive",
  "rand",
- "tek_jack",
- "tek_midi",
- "tek_plugin",
- "tek_sampler",
- "tek_time",
+ "tek_device",
+ "tek_engine",
  "tengri",
  "toml",
 ]
@@ -1536,53 +1533,25 @@ dependencies = [
 ]
 
 [[package]]
-name = "tek_jack"
-version = "0.2.1"
-dependencies = [
- "jack",
-]
-
-[[package]]
-name = "tek_midi"
-version = "0.2.1"
-dependencies = [
- "midly",
- "tek_jack",
- "tek_time",
- "tengri",
- "uuid",
-]
-
-[[package]]
-name = "tek_plugin"
+name = "tek_device"
 version = "0.2.1"
 dependencies = [
  "livi",
- "tek_jack",
- "tek_midi",
- "tek_time",
- "tengri",
-]
-
-[[package]]
-name = "tek_sampler"
-version = "0.2.1"
-dependencies = [
  "symphonia",
- "tek_jack",
- "tek_midi",
- "tek_time",
+ "tek_engine",
  "tengri",
  "wavers",
 ]
 
 [[package]]
-name = "tek_time"
+name = "tek_engine"
 version = "0.2.1"
 dependencies = [
  "atomic_float",
- "tek_jack",
+ "jack",
+ "midly",
  "tengri",
+ "uuid",
 ]
 
 [[package]]

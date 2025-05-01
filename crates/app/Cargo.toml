@@ -6,11 +6,8 @@ version = { workspace = true }
 [dependencies]
 tengri = { workspace = true }
 
-tek_jack    = { workspace = true }
-tek_time    = { workspace = true }
-tek_midi    = { workspace = true }
-tek_sampler = { workspace = true }
-tek_plugin  = { workspace = true, optional = true }
+tek_engine = { workspace = true }
+tek_device = { workspace = true }
 
 backtrace = { workspace = true }
 clap      = { workspace = true, optional = true }
@@ -25,4 +22,4 @@ proptest-derive = { workspace = true }
 [features]
 default = ["cli"]
 cli     = ["clap"]
-host    = ["tek_plugin"]
+host    = ["tek_device/lv2"]

@@ -382,20 +382,25 @@ impl<'a> ArrangerView<'a> {
     }
 
     fn output_froms (&'a self) -> impl Content<TuiOut> + 'a {
-        Tryptich::top(2)
-            .left(self.width_side, Align::ne("Next clip:"))
-            .middle(self.width_mid, per_track_top(
-                self.width_mid,
-                ||self.tracks_with_sizes_scrolled(),
-                |t, track|Either(
-                    track.player.next_clip.is_some(),
-                    Thunk::new(||Tui::bg(Reset, format!("{:?}",
-                        track.player.next_clip.as_ref()
-                            .map(|(moment, clip)|clip.as_ref()
-                                .map(|clip|clip.read().unwrap().name.clone()))
-                            .flatten().as_ref()))),
-                    Thunk::new(||Tui::bg(Reset, " ------ "))
-                )))
+        let label = Align::ne("Next clip:");
+        Tryptich::top(2).left(self.width_side, label).middle(self.width_mid, per_track_top(
+            self.width_mid, ||self.tracks_with_sizes_scrolled(), |t, track|{
+                let queued       = track.player.next_clip.is_some();
+                let queued_blank = Thunk::new(||Tui::bg(Reset, " ------ "));
+                let queued_clip  = Thunk::new(||{
+                    let title = if let Some((_, clip)) = track.player.next_clip.as_ref() {
+                        if let Some(clip) = clip {
+                            clip.read().unwrap().name.as_ref().clone()
+                        } else {
+                            "Stop"
+                        }
+                    } else {
+                        ""
+                    };
+                    Tui::bg(Reset, title)
+                });
+                Either(queued, queued_clip, queued_blank)
+            }))
     }
 
     fn output_ports (&'a self) -> impl Content<TuiOut> + 'a {
