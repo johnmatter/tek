@@ -100,7 +100,16 @@ impl Cli {
             for (index, connect) in midi_tos.iter().enumerate() {
                 let port = JackMidiOut::new(jack, &format!("{index}/M"), &[connect.clone()])?;
                 midi_outs.push(port);
-            }
+            };
+            let config_path = match mode {
+                LaunchMode::Clock           => "config/config_transport.edn",
+                LaunchMode::Sequencer       => "config/config_sequencer.edn",
+                LaunchMode::Groovebox       => "config/config_groovebox.edn",
+                LaunchMode::Arranger { .. } => "config/config_arranger.edn",
+                LaunchMode::Sampler         => "config/config_sampler.edn",
+                _ => todo!("{mode:?}"),
+            };
+            let config = Configuration::new(&config_path, false)?;
             let mut app = Tek {
                 jack:  jack.clone(),
                 color: ItemTheme::random(),
@@ -139,14 +148,7 @@ impl Cli {
                 },
                 scenes,
                 selected: Selection::TrackClip { track: 0, scene: 0 },
-                config: Configuration::from_file(match mode {
-                    LaunchMode::Clock           => &"config/config_transport.edn",
-                    LaunchMode::Sequencer       => &"config/config_sequencer.edn",
-                    LaunchMode::Groovebox       => &"config/config_groovebox.edn",
-                    LaunchMode::Arranger { .. } => &"config/config_arranger.edn",
-                    LaunchMode::Sampler         => &"config/config_sampler.edn",
-                    _ => todo!("{mode:?}"),
-                }, false)?,
+                config,
                 ..Default::default()
             };
             if let &LaunchMode::Arranger { scenes, tracks, track_width, .. } = mode {

@@ -15,6 +15,7 @@
 #![feature(trait_alias)]
 #![feature(type_changing_struct_update)]
 #![feature(let_chains)]
+#![feature(closure_lifetime_binder)]
 /// Standard result type.
 pub type Usually<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 /// Standard optional result type.
