@@ -2,7 +2,7 @@ use crate::*;
 pub(crate) use std::fmt::Write;
 pub(crate) use ::tengri::tui::ratatui::prelude::Position;
 
-view!(TuiOut: |self: Tek| self.size.of(View(self, self.view)); {
+view!(TuiOut: |self: Tek| self.size.of(View(self, self.config.view)); {
     ":nil"           => Box::new("nil"),
     ":modal"         => self.view_modal(),
     ":status"        => self.view_status(),
@@ -42,7 +42,7 @@ impl Tek {
     }
 
     fn view_modal_help (&self) -> impl Content<TuiOut> + use<'_> {
-        let bindings = ||self.keys.layers.iter()
+        let bindings = ||self.config.keys.layers.iter()
             .filter_map(|a|(a.0)(self).then_some(a.1))
             .flat_map(|a|a)
             .filter_map(|x|if let Value::Exp(_, iter)=x.value{

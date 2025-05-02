@@ -75,8 +75,7 @@ provide!(usize: |self: MidiEditor| {
     ":time-zoom-prev" => self.time_zoom().get().saturating_sub(1).max(1),
 });
 
-
-handle!(TuiIn: |self: Tek, input|Ok(if let Some(command) = self.keys.command(self, input) {
+handle!(TuiIn: |self: Tek, input|Ok(if let Some(command) = self.config.keys.command(self, input) {
     let undo = command.execute(self)?;
     if let Some(undo) = undo {
         self.history.push(undo);
