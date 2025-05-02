@@ -799,8 +799,6 @@ pub struct MidiPool {
     pub clip: AtomicUsize,
     /// Mode switch
     pub mode: Option<PoolMode>,
-
-    pub keys: InputMap<'static, Self, PoolCommand, TuiIn, SourceIter<'static>>,
 }
 
 impl Default for MidiPool {
@@ -811,13 +809,6 @@ impl Default for MidiPool {
             clips: Arc::from(RwLock::from(vec![])),
             clip: 0.into(),
             mode: None,
-            keys: InputMap::new(SourceIter(include_str!("../../../config/keys_pool.edn")))
-                .layer_if(|pool: &Self|matches!(pool.mode, Some(Import(..))|Some(Export(..))),
-                    SourceIter(include_str!("../../../config/keys_pool_file.edn")))
-                .layer_if(|pool: &Self|matches!(pool.mode, Some(Rename(..))),
-                    SourceIter(include_str!("../../../config/keys_clip_rename.edn")))
-                .layer_if(|pool: &Self|matches!(pool.mode, Some(Length(..))),
-                    SourceIter(include_str!("../../../config/keys_clip_length.edn")))
         }
     }
 }

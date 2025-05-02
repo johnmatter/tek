@@ -195,21 +195,6 @@ fn delegate_to_pool (app: &mut Tek, cmd: PoolCommand) -> Perhaps<TekCommand> {
     })
 }
 
-handle!(TuiIn: |self: MidiPool, input|{
-    //Ok(if let Some(command) = match self.mode() {
-        //Some(PoolMode::Rename(..)) => self.keys_rename,
-        //Some(PoolMode::Length(..)) => self.keys_length,
-        //Some(PoolMode::Import(..)) | Some(PoolMode::Export(..)) => self.keys_file,
-        //_ => self.keys
-    //}.command::<Self, PoolCommand, TuiIn>(self, input) {
-    Ok(if let Some(command) = self.keys.command(self, input) {
-        let _undo = command.execute(self)?;
-        Some(true)
-    } else {
-        None
-    })
-});
-
 provide!(bool: |self: MidiPool| {});
 
 provide!(MidiClip: |self: MidiPool| {
