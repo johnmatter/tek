@@ -13,7 +13,12 @@ wavers     = { workspace = true, optional = true }
 
 [features]
 default   = [ "clock", "sequencer", "sampler" ]
-lv2       = [ "livi" ]
+clock     = []
 sampler   = [ "symphonia", "wavers" ]
 sequencer = [ "clock", "uuid" ]
-clock     = []
+plugin    = [] # temporary
+lv2       = [ "livi" ]
+vst2      = []
+vst3      = []
+clap      = []
+sf2       = []

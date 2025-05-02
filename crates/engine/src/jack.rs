@@ -15,4 +15,3 @@ pub(crate) use std::sync::{Arc, RwLock};
 mod jack_client; pub use self::jack_client::*;
 mod jack_event; pub use self::jack_event::*;
 mod jack_port; pub use self::jack_port::*;
-

@@ -1,7 +1,7 @@
 #![feature(type_alias_impl_trait)]
 
-mod time;  pub use self::time::*;
-mod note;  pub use self::note::*;
+mod time; pub use self::time::*;
+mod note; pub use self::note::*;
 pub mod jack; pub use self::jack::*;
 pub mod midi; pub use self::midi::*;
 
@@ -10,11 +10,7 @@ pub(crate) use std::path::PathBuf;
 pub(crate) use std::fmt::Debug;
 pub(crate) use std::ops::{Add, Sub, Mul, Div, Rem};
 
-pub(crate) use ::tengri::input::*;
-pub(crate) use ::tengri::output::*;
-pub(crate) use ::tengri::dsl::*;
 pub(crate) use ::tengri::tui::*;
-pub(crate) use ::tengri::tui::ratatui::style::{Style, Stylize, Color};
 
 pub use ::atomic_float; pub(crate) use atomic_float::*;
 

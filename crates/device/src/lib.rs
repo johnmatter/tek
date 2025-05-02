@@ -29,10 +29,12 @@ pub(crate) use ratatui::{prelude::Rect, widgets::{Widget, canvas::{Canvas, Line}
 
 #[derive(Debug)]
 pub enum Device {
-    #[cfg(feature = "sequencer")]
-    Sequencer(MidiPlayer),
-    #[cfg(feature = "sampler")]
-    Sampler(Sampler),
-    #[cfg(feature = "plugin")]
-    Plugin(Plugin),
+    #[cfg(feature = "sequencer")] Sequencer(MidiPlayer),
+    #[cfg(feature = "sampler")]   Sampler(Sampler),
+    #[cfg(feature = "plugin")]    Plugin(Plugin),
+    #[cfg(feature = "lv2")]       Lv2,  // TODO
+    #[cfg(feature = "vst2")]      Vst2, // TODO
+    #[cfg(feature = "vst3")]      Vst3, // TODO
+    #[cfg(feature = "clap")]      Clap, // TODO
+    #[cfg(feature = "sf2")]       Sf2,  // TODO
 }
