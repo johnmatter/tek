@@ -1,0 +1,21 @@
+(name "Sequencer")
+
+(info "A MIDI sequencer.")
+
+(view
+  (bsp/a                      :modal
+    (bsp/s (fixed/y         1 :transport)
+      (bsp/n (fixed/y       1 :status)
+        (fill/xy (bsp/a
+          (fill/xy (align/e   :pool))
+                              :editor)))))
+
+(keys
+  (layer-if :mode-pool-import "./keys_pool_file.edn")
+  (layer-if :mode-pool-export "./keys_pool_file.edn")
+  (layer-if :mode-pool-rename "./keys_clip_rename.edn")
+  (layer-if :mode-pool-length "./keys_clip_length.edn")
+  (layer "./keys_global.edn")
+  (layer "./keys_editor.edn")
+  (layer "./keys_clock.edn")
+  (layer "./keys_arranger.edn"))

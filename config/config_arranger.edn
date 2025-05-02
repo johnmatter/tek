@@ -1,0 +1,25 @@
+(name "Arranger")
+
+(info "A session grid.")
+
+(view 
+  (bsp/a                      :modal
+    (bsp/s (fixed/y         1 :transport)
+      (bsp/n (fixed/y       1 :status)
+        (fill/xy (bsp/a
+          (fill/xy (align/e   :pool))
+                              :arranger))))))
+
+(keys
+  (layer-if :mode-pool-import "./keys_pool_file.edn")
+  (layer-if :mode-pool-export "./keys_pool_file.edn")
+  (layer-if :mode-pool-rename "./keys_clip_rename.edn")
+  (layer-if :mode-pool-length "./keys_clip_length.edn")
+  (layer "./keys_global.edn")
+  (layer-if :mode-editor "./keys_editor.edn")
+  (layer-if :mode-clip   "./keys_clip.edn")
+  (layer-if :mode-track  "./keys_track.edn")
+  (layer-if :mode-scene  "./keys_scene.edn")
+  (layer-if :mode-mix    "./keys_mix.edn")
+  (layer "./keys_clock.edn")
+  (layer "./keys_arranger.edn"))
