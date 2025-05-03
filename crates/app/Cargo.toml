@@ -4,7 +4,8 @@ edition = { workspace = true }
 version = { workspace = true }
 
 [dependencies]
-tengri = { workspace = true }
+tengri      = { workspace = true }
+tengri_proc = { workspace = true }
 
 tek_engine = { workspace = true }
 tek_device = { workspace = true }
