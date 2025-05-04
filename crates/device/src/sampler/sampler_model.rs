@@ -64,6 +64,7 @@ impl Sampler {
     ) -> Usually<Self> {
         let name = name.as_ref();
         Ok(Self {
+            name: name.into(),
             midi_in: Some(JackMidiIn::new(jack, format!("M/{name}"), midi_from)?),
             audio_ins: vec![
                 JackAudioIn::new(jack, &format!("L/{name}"), audio_from[0])?,

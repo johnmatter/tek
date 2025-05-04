@@ -67,10 +67,11 @@ impl Tek {
             Fixed::xy(30, 15, Tui::fg_bg(Rgb(255,255,255), Rgb(16,16,16), Bsp::b(
                 Repeat(" "),
                 Outer(true, Style::default().fg(Tui::g(96)))
-                    .enclose(self.modal.map(|modal|match modal {
+                    .enclose(self.modal.as_ref().map(|modal|match modal {
                         Modal::Menu => self.view_modal_menu().boxed(),
                         Modal::Help => self.view_modal_help().boxed(),
-                        Modal::Device(index) => self.view_modal_device(index).boxed(),
+                        Modal::Device(index) => self.view_modal_device(*index).boxed(),
+                        Modal::Message(message) => self.view_modal_message(message).boxed(),
                     }))
             )))
         ))
@@ -118,6 +119,10 @@ impl Tek {
                     Bsp::w(if i == index { " ]" } else { "  " },
                         label))));
         Bsp::s(Tui::bold(true, "Add device"), Map::south(1, choices, choice))
+    }
+
+    fn view_modal_message <'a> (&'a self, message: &'a Message) -> impl Content<TuiOut> + use<'a> {
+        Bsp::s(message, "[ OK ]")
     }
 
     /// Spacing between tracks.
@@ -361,14 +366,13 @@ impl<'a> ArrangerView<'a> {
             .right(*width_side, button_2("Z", "add device", *is_editing))
             .middle(*width_mid, per_track_top(*width_mid, ||self.tracks_with_sizes_scrolled(),
                 move|index, track|{
-                    wrap(if *track_selected == Some(index) {
+                    let bg = if *track_selected == Some(index) {
                         track.color.light
                     } else {
                         track.color.base
-                    }.rgb, Tui::g(224), Tui::bold(true, Fill::x(Bsp::e(
-                        Tui::fg_bg(Reset, Reset, "[    "),
-                        Tui::fg_bg(Reset, Reset, "    ]"),
-                    ))))
+                    };
+                    let fg = Tui::g(224);
+                    track.devices.get(0).map(|device|wrap(bg.rgb, fg, device.name()))
                 }))
     }
 

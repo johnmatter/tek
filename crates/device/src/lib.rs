@@ -38,3 +38,12 @@ pub enum Device {
     #[cfg(feature = "clap")]      Clap, // TODO
     #[cfg(feature = "sf2")]       Sf2,  // TODO
 }
+
+impl Device {
+    pub fn name (&self) -> &str {
+        match self {
+            Self::Sampler(sampler) => sampler.name.as_ref(),
+            _ => todo!(),
+        }
+    }
+}
