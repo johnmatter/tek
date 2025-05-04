@@ -112,6 +112,7 @@ pub trait JackPortAutoconnect: JackPort + for<'a>JackPortConnect<&'a Port<Unowne
     }
     fn connect_to_matching (&self) -> Usually<()> {
         for connect in self.conn().iter() {
+            //panic!("{connect:?}");
             let status = match &connect.name {
                 Exact(name) => self.connect_exact(name),
                 RegExp(re)  => self.connect_regexp(re, connect.scope),
