@@ -411,18 +411,18 @@ impl Tek {
     pub(crate) fn device_add (&mut self, index: usize) -> Usually<()> {
         match index {
             0 => self.device_add_sampler(),
-            1 => todo!(),
+            1 => self.device_add_plugin(),
             _ => unreachable!(),
         }
     }
 
     fn device_add_sampler (&mut self) -> Usually<()> {
-        let jack = self.jack.clone();
-        let midi_port = self.track().expect("no active track").player.midi_outs[0].name();
+        let name = self.jack.with_client(|c|c.name().to_string());
+        let midi = self.track().expect("no active track").player.midi_outs[0].name();
         let sampler = if let Ok(sampler) = Sampler::new(
-            &jack,
-            &"sampler",
-            &[PortConnect::exact(format!("tek:{}", midi_port))], // FIXME
+            &self.jack,
+            &format!("{}/Sampler", &self.track().expect("no active track").name),
+            &[PortConnect::exact(format!("{name}:{midi}"))],
             &[&[], &[]],
             &[&[], &[]]
         ) {
@@ -433,6 +433,11 @@ impl Tek {
             return Err("failed to add device".into())
         };
         self.track_mut().expect("no active track").devices.push(sampler);
+        Ok(())
+    }
+
+    fn device_add_plugin (&mut self) -> Usually<()> {
+        todo!();
         Ok(())
     }
 
