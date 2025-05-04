@@ -20,6 +20,7 @@ handle!(TuiIn: |self: Tek, input|Ok(if let Some(command) = self.config.keys.comm
 expose!([self: Tek]
     ([bool]
         (":mode-editor" self.is_editing())
+        (":mode-message"    matches!(self.modal, Some(Modal::Message(..))))
         (":mode-device-add" matches!(self.modal, Some(Modal::Device(..))))
         (":mode-clip"   !self.is_editing() && self.selected.is_clip())
         (":mode-track"  !self.is_editing() && self.selected.is_track())
@@ -130,13 +131,14 @@ impose!([app: Tek]
         ("enqueue" [c: Arc<RwLock<MidiClip>>] Some(Self::Enqueue(c)))
         ("launch"  [] Some(Self::Launch))
         ("select"  [t: Selection] Some(t.map(Self::Select).expect("no selection")))
-        ("clock"   [,..a] ns!(ClockCommand,  app.clock(), a, Self::Clock))
-        ("scene"   [,..a] ns!(SceneCommand,  app, a, Self::Scene))
-        ("track"   [,..a] ns!(TrackCommand,  app, a, Self::Track))
-        ("input"   [,..a] ns!(InputCommand,  app, a, Self::Input))
-        ("output"  [,..a] ns!(OutputCommand, app, a, Self::Output))
-        ("clip"    [,..a] ns!(ClipCommand,   app, a, Self::Clip))
-        ("device"  [,..a] ns!(DeviceCommand, app, a, Self::Device))
+        ("clock"   [,..a] ns!(ClockCommand,   app.clock(), a, Self::Clock))
+        ("scene"   [,..a] ns!(SceneCommand,   app, a, Self::Scene))
+        ("track"   [,..a] ns!(TrackCommand,   app, a, Self::Track))
+        ("input"   [,..a] ns!(InputCommand,   app, a, Self::Input))
+        ("output"  [,..a] ns!(OutputCommand,  app, a, Self::Output))
+        ("clip"    [,..a] ns!(ClipCommand,    app, a, Self::Clip))
+        ("device"  [,..a] ns!(DeviceCommand,  app, a, Self::Device))
+        ("message" [,..a] ns!(MessageCommand, app, a, Self::Message))
         ("pool"    [,..a] app.pool.as_ref().map(|p|ns!(PoolCommand, p, a, Self::Pool)).flatten())
         ("editor"  [,..a] app.editor().map(|e|ns!(MidiEditCommand, e, a, Self::Editor)).flatten())
         ("sampler" [,..a] app.sampler().map(|s|ns!(SamplerCommand, s, a, Self::Sampler)).flatten())
@@ -165,6 +167,9 @@ impose!([app: Tek]
         ("picker" []             Some(Self::Picker))
         ("pick"   [index: usize] Some(Self::Pick(index.unwrap())))
         ("add"    [index: usize] Some(Self::Add(index.unwrap()))))
+
+    (MessageCommand:
+        ("dismiss" [] Some(Self::Dismiss)))
 
     (SceneCommand:
         ("add"     []                   Some(Self::Add))
@@ -198,6 +203,7 @@ defcom!([self, app: Tek]
         (Clip       [cmd: ClipCommand]     cmd.delegate(app, Self::Clip)?)
         (Clock      [cmd: ClockCommand]    cmd.delegate(app, Self::Clock)?)
         (Device     [cmd: DeviceCommand]   cmd.delegate(app, Self::Device)?)
+        (Message    [cmd: MessageCommand]  cmd.delegate(app, Self::Message)?)
         (Editor     [cmd: MidiEditCommand] delegate_to_editor(app, cmd)?)
         (Pool       [cmd: PoolCommand]     delegate_to_pool(app, cmd)?)
         (ToggleHelp []                     cmd!(app.toggle_modal(Some(Modal::Help))))
@@ -221,6 +227,9 @@ defcom!([self, app: Tek]
         (Picker []         cmd!(app.device_picker_show()))
         (Pick   [i: usize] cmd!(app.device_pick(i)))
         (Add    [i: usize] cmd!(app.device_add(i))))
+
+    (MessageCommand
+        (Dismiss [] cmd!(app.message_dismiss())))
 
     (TrackCommand
         (TogglePlay []                       Some(Self::TogglePlay))

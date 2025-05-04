@@ -11,6 +11,7 @@
                               :arranger))))))
 
 (keys
+  (layer-if :mode-message     "./keys_message.edn")
   (layer-if :mode-device-add  "./keys_device_add.edn")
   (layer-if :mode-pool-import "./keys_pool_file.edn")
   (layer-if :mode-pool-export "./keys_pool_file.edn")

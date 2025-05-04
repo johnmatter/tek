@@ -429,6 +429,10 @@ impl Tek {
         ]
     }
 
+    pub(crate) fn message_dismiss (&mut self) {
+        self.modal = None;
+    }
+
 }
 
 has_size!(<TuiOut>|self: Tek|&self.size);
@@ -471,7 +475,7 @@ pub enum Message {
 }
 
 content!(TuiOut: |self: Message| match self {
-    Self::FailedToAddDevice => "Failed to add device"
+    Self::FailedToAddDevice => "Failed to add device."
 });
 
 /// Represents the current user selection in the arranger

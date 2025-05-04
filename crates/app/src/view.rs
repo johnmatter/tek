@@ -122,7 +122,7 @@ impl Tek {
     }
 
     fn view_modal_message <'a> (&'a self, message: &'a Message) -> impl Content<TuiOut> + use<'a> {
-        Bsp::s(message, "[ OK ]")
+        Bsp::s(message, Bsp::s("", "[ OK ]"))
     }
 
     /// Spacing between tracks.
