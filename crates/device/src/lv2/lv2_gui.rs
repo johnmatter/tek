@@ -56,4 +56,3 @@ impl ApplicationHandler for LV2PluginUI {
 fn lv2_ui_instantiate (kind: &str) {
     //let host = Suil
 }
-

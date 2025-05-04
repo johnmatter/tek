@@ -24,8 +24,20 @@ pub(crate) use ratatui::{prelude::Rect, widgets::{Widget, canvas::{Canvas, Line}
 #[cfg(feature = "sampler")] mod sampler;
 #[cfg(feature = "sampler")] pub use self::sampler::*;
 
-#[cfg(feature = "plugin")] mod plugin;
-#[cfg(feature = "plugin")] pub use self::plugin::*;
+#[cfg(feature = "lv2")] mod lv2;
+#[cfg(feature = "lv2")] pub use self::lv2::*;
+
+#[cfg(feature = "sf2")] mod sf2;
+#[cfg(feature = "sf2")] pub use self::sf2::*;
+
+#[cfg(feature = "vst2")] mod vst2;
+#[cfg(feature = "vst2")] pub use self::vst2::*;
+
+#[cfg(feature = "vst3")] mod vst3;
+#[cfg(feature = "vst3")] pub use self::vst3::*;
+
+#[cfg(feature = "clap")] mod clap;
+#[cfg(feature = "clap")] pub use self::clap::*;
 
 #[derive(Debug)]
 pub enum Device {

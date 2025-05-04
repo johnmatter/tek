@@ -10,14 +10,14 @@ uuid       = { workspace = true, optional = true }
 livi       = { workspace = true, optional = true }
 symphonia  = { workspace = true, optional = true }
 wavers     = { workspace = true, optional = true }
+winit      = { workspace = true, optional = true }
 
 [features]
-default   = [ "clock", "sequencer", "sampler" ]
+default   = [ "clock", "sequencer", "sampler", "lv2" ]
 clock     = []
 sampler   = [ "symphonia", "wavers" ]
 sequencer = [ "clock", "uuid" ]
-plugin    = [] # temporary
-lv2       = [ "livi" ]
+lv2       = [ "livi", "winit" ]
 vst2      = []
 vst3      = []
 clap      = []
