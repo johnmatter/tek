@@ -1521,6 +1521,7 @@ dependencies = [
  "tek_device",
  "tek_engine",
  "tengri",
+ "tengri_proc",
  "toml",
 ]
 
@@ -1599,6 +1600,15 @@ name = "tengri_output"
 version = "0.13.0"
 dependencies = [
  "tengri_dsl",
+]
+
+[[package]]
+name = "tengri_proc"
+version = "0.13.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn",
 ]
 
 [[package]]

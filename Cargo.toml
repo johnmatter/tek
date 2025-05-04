@@ -23,15 +23,13 @@ lto = false
 
 [workspace.dependencies.tengri]
 path = "./deps/tengri/tengri"
-#git = "https://codeberg.org/unspeaker/tengri"
-#rev = "6048d24"
 features = [ "tui", "dsl" ]
 
+[workspace.dependencies.tengri_proc]
+path = "./deps/tengri/proc"
+
 [workspace.dependencies.jack]
-#git = "https://codeberg.org/unspeaker/rust-jack"
-#rev = "a13c1c4"
 path = "./deps/rust-jack"
-#default-features = false
 
 [workspace.dependencies]
 tek_device  = { path = "./crates/device" }
