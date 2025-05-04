@@ -1,5 +1,9 @@
 use crate::*;
 
+mod dialog;    pub use self::dialog::*;
+mod editor;    pub use self::editor::*;
+mod selection; pub use self::selection::*;
+
 #[derive(Default, Debug)]
 pub struct Tek {
     /// Must not be dropped for the duration of the process
@@ -50,8 +54,8 @@ pub struct Tek {
     pub ports: std::collections::BTreeMap<u32, Port<Unowned>>,
     // Cache of formatted strings
     pub view_cache: Arc<RwLock<ViewCache>>,
-    // Modal overlay
-    pub modal: Option<Modal>,
+    // Dialog overlay
+    pub dialog: Option<Dialog>,
     // View and input definition
     pub config: Configuration
 }
@@ -201,14 +205,6 @@ impl Tek {
             self.clip_auto_create();
         } else {
             self.clip_auto_remove();
-        }
-    }
-
-    pub fn toggle_modal (&mut self, modal: Option<Modal>) {
-        self.modal = if self.modal == modal {
-            None
-        } else {
-            modal
         }
     }
 
@@ -401,11 +397,11 @@ impl Tek {
     }
 
     pub(crate) fn device_picker_show (&mut self) {
-        self.modal = Some(Modal::Device(0));
+        self.dialog = Some(Dialog::Device(0));
     }
 
     pub(crate) fn device_pick (&mut self, index: usize) {
-        self.modal = Some(Modal::Device(index));
+        self.dialog = Some(Dialog::Device(index));
     }
 
     pub(crate) fn device_add (&mut self, index: usize) -> Usually<()> {
@@ -426,10 +422,10 @@ impl Tek {
             &[&[], &[]],
             &[&[], &[]]
         ) {
-            self.modal = None;
+            self.dialog = None;
             Device::Sampler(sampler)
         } else {
-            self.modal = Some(Modal::Message(Message::FailedToAddDevice));
+            self.dialog = Some(Dialog::Message(Message::FailedToAddDevice));
             return Err("failed to add device".into())
         };
         self.track_mut().expect("no active track").devices.push(sampler);
@@ -440,11 +436,6 @@ impl Tek {
         todo!();
         Ok(())
     }
-
-    pub(crate) fn message_dismiss (&mut self) {
-        self.modal = None;
-    }
-
 }
 
 has_size!(<TuiOut>|self: Tek|&self.size);
@@ -465,171 +456,6 @@ has_editor!(|self: Tek|{
     editor_h = 15;
     is_editing = self.editing.load(Relaxed);
 });
-
-pub trait HasSelection {
-    fn selected (&self) -> &Selection;
-    fn selected_mut (&mut self) -> &mut Selection;
-}
-
-/// Various possible modal overlays
-#[derive(PartialEq, Clone, Copy, Debug)]
-pub enum Modal {
-    Help,
-    Menu,
-    Device(usize),
-    Message(Message)
-}
-
-/// Various possible messages
-#[derive(PartialEq, Clone, Copy, Debug)]
-pub enum Message {
-    FailedToAddDevice,
-}
-
-content!(TuiOut: |self: Message| match self {
-    Self::FailedToAddDevice => "Failed to add device."
-});
-
-/// Represents the current user selection in the arranger
-#[derive(PartialEq, Clone, Copy, Debug, Default)]
-pub enum Selection {
-    /// The whole mix is selected
-    #[default] Mix,
-    /// A MIDI input is selected.
-    Input(usize),
-    /// A MIDI output is selected.
-    Output(usize),
-    /// A scene is selected.
-    Scene(usize),
-    /// A track is selected.
-    Track(usize),
-    /// A clip (track × scene) is selected.
-    TrackClip   { track: usize, scene:  usize },
-    /// A track's MIDI input connection is selected.
-    TrackInput  { track: usize, port:   usize },
-    /// A track's MIDI output connection is selected.
-    TrackOutput { track: usize, port:   usize },
-    /// A track device slot is selected.
-    TrackDevice { track: usize, device: usize },
-}
-
-/// Focus identification methods
-impl Selection {
-    pub fn is_mix (&self) -> bool {
-        matches!(self, Self::Mix)
-    }
-    pub fn is_track (&self) -> bool {
-        matches!(self, Self::Track(_))
-    }
-    pub fn is_scene (&self) -> bool {
-        matches!(self, Self::Scene(_))
-    }
-    pub fn is_clip (&self) -> bool {
-        matches!(self, Self::TrackClip {..})
-    }
-    pub fn track (&self) -> Option<usize> {
-        use Selection::*;
-        match self {
-            Track(track)
-            | TrackClip   { track, .. }
-            | TrackInput  { track, .. }
-            | TrackOutput { track, .. }
-            | TrackDevice { track, .. } => Some(*track),
-            _ => None
-        }
-    }
-    pub fn track_next (&self, len: usize) -> Self {
-        use Selection::*;
-        match self {
-            Mix => Track(0),
-            Scene(s) => TrackClip { track: 0, scene: *s },
-            Track(t) => if t + 1 < len {
-                Track(t + 1)
-            } else {
-                Mix
-            },
-            TrackClip {track, scene} => if track + 1 < len {
-                TrackClip { track: track + 1, scene: *scene }
-            } else {
-                Scene(*scene)
-            },
-            _ => todo!()
-        }
-    }
-    pub fn track_prev (&self) -> Self {
-        use Selection::*;
-        match self {
-            Mix => Mix,
-            Scene(s) => Scene(*s),
-            Track(0) => Mix,
-            Track(t) => Track(t - 1),
-            TrackClip { track: 0, scene } => Scene(*scene),
-            TrackClip { track: t, scene } => TrackClip { track: t - 1, scene: *scene },
-            _ => todo!()
-        }
-    }
-    pub fn scene (&self) -> Option<usize> {
-        use Selection::*;
-        match self {
-            Scene(scene) | TrackClip { scene, .. } => Some(*scene),
-            _ => None
-        }
-    }
-    pub fn scene_next (&self, len: usize) -> Self {
-        use Selection::*;
-        match self {
-            Mix => Scene(0),
-            Track(t) => TrackClip { track: *t, scene: 0 },
-            Scene(s) => if s + 1 < len {
-                Scene(s + 1)
-            } else {
-                Mix
-            },
-            TrackClip { track, scene } => if scene + 1 < len {
-                TrackClip { track: *track, scene: scene + 1 }
-            } else {
-                Track(*track)
-            },
-            _ => todo!()
-        }
-    }
-    pub fn scene_prev (&self) -> Self {
-        use Selection::*;
-        match self {
-            Mix | Scene(0) => Mix,
-            Scene(s) => Scene(s - 1),
-            Track(t) => Track(*t),
-            TrackClip { track, scene: 0 } => Track(*track),
-            TrackClip { track, scene } => TrackClip { track: *track, scene: scene - 1 },
-            _ => todo!()
-        }
-    }
-    pub fn describe (&self, tracks: &[Track], scenes: &[Scene]) -> Arc<str> {
-        use Selection::*;
-        format!("{}", match self {
-            Mix => "Everything".to_string(),
-            Scene(s) => scenes.get(*s)
-                .map(|scene|format!("S{s}: {}", &scene.name))
-                .unwrap_or_else(||"S??".into()),
-            Track(t) => tracks.get(*t)
-                .map(|track|format!("T{t}: {}", &track.name))
-                .unwrap_or_else(||"T??".into()),
-            TrackClip { track, scene } => match (tracks.get(*track), scenes.get(*scene)) {
-                (Some(_), Some(s)) => match s.clip(*track) {
-                    Some(clip) => format!("T{track} S{scene} C{}", &clip.read().unwrap().name),
-                    None       => format!("T{track} S{scene}: Empty")
-                },
-                _ => format!("T{track} S{scene}: Empty"),
-            },
-            _ => todo!()
-        }).into()
-    }
-}
-
-impl HasSelection for Tek {
-    fn selected (&self) -> &Selection { &self.selected }
-    fn selected_mut (&mut self) -> &mut Selection { &mut self.selected }
-}
 
 pub trait HasScenes: HasSelection + HasEditor + Send + Sync {
     fn scenes (&self) -> &Vec<Scene>;
@@ -1052,173 +878,4 @@ pub trait HasClips {
             }
         }
     }
-}
-
-pub trait HasEditor {
-    fn editor (&self) -> &Option<MidiEditor>;
-    fn editor_mut (&mut self) -> &Option<MidiEditor>;
-    fn is_editing (&self) -> bool { true }
-    fn editor_w (&self) -> usize { 0 }
-    fn editor_h (&self) -> usize { 0 }
-}
-
-#[macro_export] macro_rules! has_editor {
-    (|$self:ident: $Struct:ident|{
-        editor     = $e0:expr;
-        editor_w   = $e1:expr;
-        editor_h   = $e2:expr;
-        is_editing = $e3:expr;
-    }) => {
-        impl HasEditor for $Struct {
-            fn editor (&$self) -> &Option<MidiEditor> { &$e0 }
-            fn editor_mut (&mut $self) -> &Option<MidiEditor> { &mut $e0 }
-            fn editor_w (&$self) -> usize { $e1 }
-            fn editor_h (&$self) -> usize { $e2 }
-            fn is_editing (&$self) -> bool { $e3 }
-        }
-    };
-    (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
-        impl $(<$($L),*$($T $(: $U)?),*>)? HasEditor for $Struct $(<$($L),*$($T),*>)? {
-            fn editor (&$self) -> &MidiEditor { &$cb }
-        }
-    };
-}
-
-/// Contains state for viewing and editing a clip
-pub struct MidiEditor {
-    /// Size of editor on screen
-    pub size: Measure<TuiOut>,
-    /// View mode and state of editor
-    pub mode: PianoHorizontal,
-}
-
-impl std::fmt::Debug for MidiEditor {
-    fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
-        f.debug_struct("MidiEditor")
-            .field("mode", &self.mode)
-            .finish()
-    }
-}
-
-impl Default for MidiEditor {
-    fn default () -> Self {
-        Self {
-            size: Measure::new(),
-            mode: PianoHorizontal::new(None),
-        }
-    }
-}
-
-
-has_size!(<TuiOut>|self: MidiEditor|&self.size);
-
-content!(TuiOut: |self: MidiEditor| {
-    self.autoscroll();
-    //self.autozoom();
-    self.size.of(&self.mode)
-});
-
-from!(|clip: &Arc<RwLock<MidiClip>>|MidiEditor = {
-    let model = Self::from(Some(clip.clone()));
-    model.redraw();
-    model
-});
-
-from!(|clip: Option<Arc<RwLock<MidiClip>>>|MidiEditor = {
-    let mut model = Self::default();
-    *model.clip_mut() = clip;
-    model.redraw();
-    model
-});
-
-impl MidiEditor {
-    /// Put note at current position
-    pub fn put_note (&mut self, advance: bool) {
-        let mut redraw = false;
-        if let Some(clip) = self.clip() {
-            let mut clip   = clip.write().unwrap();
-            let note_start = self.time_pos();
-            let note_pos   = self.note_pos();
-            let note_len   = self.note_len();
-            let note_end   = note_start + (note_len.saturating_sub(1));
-            let key: u7    = u7::from(note_pos as u8);
-            let vel: u7    = 100.into();
-            let length     = clip.length;
-            let note_end   = note_end % length;
-            let note_on = MidiMessage::NoteOn { key, vel };
-            if !clip.notes[note_start].iter().any(|msg|*msg == note_on) {
-                clip.notes[note_start].push(note_on);
-            }
-            let note_off = MidiMessage::NoteOff { key, vel };
-            if !clip.notes[note_end].iter().any(|msg|*msg == note_off) {
-                clip.notes[note_end].push(note_off);
-            }
-            if advance {
-                self.set_time_pos(note_end);
-            }
-            redraw = true;
-        }
-        if redraw {
-            self.mode.redraw();
-        }
-    }
-
-    pub fn clip_status (&self) -> impl Content<TuiOut> + '_ {
-        let (color, name, length, looped) = if let Some(clip) = self.clip().as_ref().map(|p|p.read().unwrap()) {
-            (clip.color, clip.name.clone(), clip.length, clip.looped)
-        } else { (ItemTheme::G[64], String::new().into(), 0, false) };
-        Bsp::e(
-            FieldH(color, "Edit", format!("{name} ({length})")),
-            FieldH(color, "Loop", looped.to_string())
-        )
-    }
-
-    pub fn edit_status (&self) -> impl Content<TuiOut> + '_ {
-        let (color, length) = if let Some(clip) = self.clip().as_ref().map(|p|p.read().unwrap()) {
-            (clip.color, clip.length)
-        } else { (ItemTheme::G[64], 0) };
-        let time_pos  = self.time_pos();
-        let time_zoom = self.time_zoom().get();
-        let time_lock = if self.time_lock().get() { "[lock]" } else { "      " };
-        let note_pos  = format!("{:>3}", self.note_pos());
-        let note_name = format!("{:4}",  Note::pitch_to_name(self.note_pos()));
-        let note_len  = format!("{:>4}", self.note_len());
-        Bsp::e(
-            FieldH(color, "Time", format!("{length}/{time_zoom}+{time_pos} {time_lock}")),
-            FieldH(color, "Note", format!("{note_name} {note_pos} {note_len}")),
-        )
-    }
-}
-
-impl TimeRange for MidiEditor {
-    fn time_len   (&self) -> &AtomicUsize { self.mode.time_len()   }
-    fn time_zoom  (&self) -> &AtomicUsize { self.mode.time_zoom()  }
-    fn time_lock  (&self) -> &AtomicBool  { self.mode.time_lock()  }
-    fn time_start (&self) -> &AtomicUsize { self.mode.time_start() }
-    fn time_axis  (&self) -> &AtomicUsize { self.mode.time_axis()  }
-}
-
-impl NoteRange for MidiEditor {
-    fn note_lo   (&self) -> &AtomicUsize { self.mode.note_lo()   }
-    fn note_axis (&self) -> &AtomicUsize { self.mode.note_axis() }
-}
-
-impl NotePoint for MidiEditor {
-    fn note_len     (&self)           -> usize { self.mode.note_len() }
-    fn set_note_len (&self, x: usize) -> usize { self.mode.set_note_len(x) }
-    fn note_pos     (&self)           -> usize { self.mode.note_pos() }
-    fn set_note_pos (&self, x: usize) -> usize { self.mode.set_note_pos(x) }
-}
-
-impl TimePoint for MidiEditor {
-    fn time_pos     (&self)           -> usize { self.mode.time_pos() }
-    fn set_time_pos (&self, x: usize) -> usize { self.mode.set_time_pos(x) }
-}
-
-impl MidiViewer for MidiEditor {
-    fn buffer_size (&self, clip: &MidiClip) -> (usize, usize) { self.mode.buffer_size(clip) }
-    fn redraw      (&self) { self.mode.redraw() }
-    fn clip        (&self) -> &Option<Arc<RwLock<MidiClip>>> { self.mode.clip() }
-    fn clip_mut    (&mut self) -> &mut Option<Arc<RwLock<MidiClip>>> { self.mode.clip_mut() }
-    fn set_clip    (&mut self, p: Option<&Arc<RwLock<MidiClip>>>) { self.mode.set_clip(p) }
 }
