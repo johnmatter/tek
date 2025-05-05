@@ -4,13 +4,16 @@ edition = { workspace = true }
 version = { workspace = true }
 
 [dependencies]
-tengri     = { workspace = true }
+tengri      = { workspace = true }
+tengri_proc = { workspace = true }
+
 tek_engine = { workspace = true }
-uuid       = { workspace = true, optional = true }
-livi       = { workspace = true, optional = true }
-symphonia  = { workspace = true, optional = true }
-wavers     = { workspace = true, optional = true }
-winit      = { workspace = true, optional = true }
+
+uuid      = { workspace = true, optional = true }
+livi      = { workspace = true, optional = true }
+symphonia = { workspace = true, optional = true }
+wavers    = { workspace = true, optional = true }
+winit     = { workspace = true, optional = true }
 
 [features]
 default   = [ "clock", "sequencer", "sampler", "lv2" ]

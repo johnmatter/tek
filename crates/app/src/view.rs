@@ -76,13 +76,14 @@ impl Tek {
             )))
         ))
     }
+}
 
+impl Tek {
     fn view_dialog_menu (&self) -> impl Content<TuiOut> {
         let options = ||["Projects", "Settings", "Help", "Quit"].iter();
         let option  = |a,i|Tui::fg(Rgb(255,255,255), format!("{}", a));
         Bsp::s(Tui::bold(true, "tek!"), Bsp::s("", Map::south(1, options, option)))
     }
-
     fn view_dialog_help (&self) -> impl Content<TuiOut> + use<'_> {
         let bindings = ||self.config.keys.layers.iter()
             .filter_map(|a|(a.0)(self).then_some(a.1))

@@ -2301,6 +2301,7 @@ dependencies = [
  "symphonia",
  "tek_engine",
  "tengri",
+ "tengri_proc",
  "uuid",
  "wavers",
  "winit",
@@ -2367,6 +2368,7 @@ dependencies = [
 name = "tengri_proc"
 version = "0.13.0"
 dependencies = [
+ "heck",
  "proc-macro2",
  "quote",
  "syn",

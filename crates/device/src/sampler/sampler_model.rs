@@ -77,49 +77,9 @@ impl Sampler {
             ..Default::default()
         })
     }
-    pub fn cancel_recording (&mut self) {
-        self.recording = None;
-    }
-    pub fn begin_recording (&mut self, index: usize) {
-        self.recording = Some((
-            index,
-            Arc::new(RwLock::new(Sample::new("Sample", 0, 0, vec![vec![];self.audio_ins.len()])))
-        ));
-    }
-    pub fn finish_recording (&mut self) -> MaybeSample {
-        let recording = self.recording.take();
-        if let Some((index, sample)) = recording {
-            let old = self.mapped[index].clone();
-            self.mapped[index] = Some(sample);
-            old
-        } else {
-            None
-        }
-    }
-    /// Immutable reference to sample at cursor.
-    pub fn sample (&self) -> Option<&Arc<RwLock<Sample>>> {
-        for (i, sample) in self.mapped.iter().enumerate() {
-            if i == self.cursor().0 {
-                return sample.as_ref()
-            }
-        }
-        for (i, sample) in self.unmapped.iter().enumerate() {
-            if i + self.mapped.len() == self.cursor().0 {
-                return Some(sample)
-            }
-        }
-        None
-    }
     /// Value of cursor
     pub fn cursor (&self) -> (usize, usize) {
         (self.cursor.0.load(Relaxed), self.cursor.1.load(Relaxed))
-    }
-    /// Assign sample to pitch
-    pub fn set_sample (&mut self, pitch: u7, sample: MaybeSample) -> MaybeSample {
-        let i = pitch.as_int() as usize;
-        let old = self.mapped[i].clone();
-        self.mapped[i] = sample;
-        old
     }
 }
 
@@ -189,4 +149,3 @@ pub enum SamplerMode {
     // Load sample from path
     Import(usize, FileBrowser),
 }
-
