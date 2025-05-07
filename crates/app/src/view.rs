@@ -4,13 +4,9 @@ pub(crate) use ::tengri::tui::ratatui::prelude::Position;
 
 #[tengri_proc::view(TuiOut)]
 impl Tek {
-
-    #[tengri::view(":nil")]
     fn view_nil (&self) -> impl Content<TuiOut> + use<'_> {
         "nil"
     }
-
-    #[tengri::view(":status")]
     fn view_status (&self) -> impl Content<TuiOut> + use<'_> {
         self.update_clock();
         let cache = self.view_cache.read().unwrap();
@@ -19,8 +15,6 @@ impl Tek {
             cache.sr.view.clone(), cache.buf.view.clone(), cache.lat.view.clone(),
         )
     }
-
-    #[tengri::view(":transport")]
     fn view_transport (&self) -> impl Content<TuiOut> + use<'_> {
         self.update_clock();
         let cache = self.view_cache.read().unwrap();
@@ -29,38 +23,24 @@ impl Tek {
             cache.bpm.view.clone(), cache.beat.view.clone(), cache.time.view.clone(),
         )
     }
-
-    #[tengri::view(":arranger")]
     fn view_arranger (&self) -> impl Content<TuiOut> + use<'_> {
         ArrangerView::new(self)
     }
-
-    #[tengri::view(":pool")]
     fn view_pool (&self) -> impl Content<TuiOut> + use<'_> {
         self.pool().map(|p|Fixed::x(self.w_sidebar(), PoolView(self.is_editing(), p)))
     }
-
-    #[tengri::view(":editor")]
     fn view_editor (&self) -> impl Content<TuiOut> + use<'_> {
         self.editor().map(|e|Bsp::n(Bsp::e(e.clip_status(), e.edit_status()), e))
     }
-
-    #[tengri::view(":samples-keys")]
     fn view_samples_keys (&self) -> impl Content<TuiOut> + use<'_> {
         self.sampler().map(|s|s.view_list(false, self.editor().unwrap()))
     }
-
-    #[tengri::view(":samples-grid")]
     fn view_samples_grid (&self) -> impl Content<TuiOut> + use<'_> {
         self.sampler().map(|s|s.view_grid())
     }
-
-    #[tengri::view(":sample-viewer")]
     fn view_sample_viewer (&self) -> impl Content<TuiOut> + use<'_> {
         self.sampler().map(|s|s.view_sample(self.editor().unwrap().note_pos()))
     }
-
-    #[tengri::view(":dialog")]
     fn view_dialog (&self) -> impl Content<TuiOut> + use<'_> {
         When::new(self.dialog.is_some(), Bsp::b(
             Fill::xy(Tui::fg_bg(Rgb(64,64,64), Rgb(32,32,32), "")),
