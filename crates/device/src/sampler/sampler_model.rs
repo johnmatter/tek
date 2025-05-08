@@ -93,13 +93,19 @@ impl NoteRange for Sampler {
 }
 
 impl NotePoint for Sampler {
-    fn note_len (&self) -> usize {
-        0 /*TODO?*/
+    fn note_len (&self) -> &AtomicUsize {
+        unreachable!();
+    }
+    fn get_note_len (&self) -> usize {
+        0
     }
     fn set_note_len (&self, x: usize) -> usize {
         0 /*TODO?*/
     }
-    fn note_pos (&self) -> usize {
+    fn note_pos (&self) -> &AtomicUsize {
+        &self.note_pt
+    }
+    fn get_note_pos (&self) -> usize {
         self.note_pt.load(Relaxed)
     }
     fn set_note_pos (&self, x: usize) -> usize {

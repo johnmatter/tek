@@ -11,9 +11,9 @@ pub trait MidiViewer: HasSize<TuiOut> + MidiRange + MidiPoint + Debug + Send + S
     }
     /// Make sure cursor is within note range
     fn autoscroll (&self) {
-        let note_pos = self.note_pos().min(127);
-        let note_lo    = self.note_lo().get();
-        let note_hi    = self.note_hi();
+        let note_pos = self.get_note_pos().min(127);
+        let note_lo  = self.get_note_lo();
+        let note_hi  = self.get_note_hi();
         if note_pos < note_lo {
             self.note_lo().set(note_pos);
         } else if note_pos > note_hi {
@@ -23,9 +23,9 @@ pub trait MidiViewer: HasSize<TuiOut> + MidiRange + MidiPoint + Debug + Send + S
     /// Make sure time range is within display
     fn autozoom (&self) {
         if self.time_lock().get() {
-            let time_len  = self.time_len().get();
-            let time_axis = self.time_axis().get();
-            let time_zoom = self.time_zoom().get();
+            let time_len  = self.get_time_len();
+            let time_axis = self.get_time_axis();
+            let time_zoom = self.get_time_zoom();
             loop {
                 let time_zoom = self.time_zoom().get();
                 let time_area = time_axis * time_zoom;

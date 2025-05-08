@@ -56,9 +56,9 @@ impl Sampler {
     pub fn view_list <'a, T: NotePoint + NoteRange> (
         &'a self, compact: bool, editor: &T
     ) -> impl Content<TuiOut> + 'a {
-        let note_lo = editor.note_lo().load(Relaxed);
-        let note_pt = editor.note_pos();
-        let note_hi = editor.note_hi();
+        let note_lo = editor.get_note_lo();
+        let note_pt = editor.get_note_pos();
+        let note_hi = editor.get_note_hi();
         Fixed::x(12, Map::south(
             1,
             move||(note_lo..=note_hi).rev(),
