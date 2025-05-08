@@ -1,4 +1,4 @@
-use tek_midi::*;
+use tek::*;
 use tengri::input::*;
 use std::sync::*;
 struct ExampleClips(Arc<RwLock<Vec<Arc<RwLock<MidiClip>>>>>);
