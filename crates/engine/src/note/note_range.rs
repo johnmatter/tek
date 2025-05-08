@@ -37,13 +37,22 @@ pub trait TimeRange {
     fn get_time_zoom (&self) -> usize {
         self.time_zoom().load(Ordering::Relaxed)
     }
+    fn set_time_zoom (&self, value: usize) -> usize {
+        self.time_zoom().swap(value, Ordering::Relaxed)
+    }
     fn time_lock (&self) -> &AtomicBool;
     fn get_time_lock (&self) -> bool {
         self.time_lock().load(Ordering::Relaxed)
     }
+    fn set_time_lock (&self, value: bool) -> bool {
+        self.time_lock().swap(value, Ordering::Relaxed)
+    }
     fn time_start (&self) -> &AtomicUsize;
     fn get_time_start (&self) -> usize {
         self.time_start().load(Ordering::Relaxed)
+    }
+    fn set_time_start (&self, value: usize) -> usize {
+        self.time_start().swap(value, Ordering::Relaxed)
     }
     fn time_axis (&self) -> &AtomicUsize;
     fn get_time_axis (&self) -> usize {
