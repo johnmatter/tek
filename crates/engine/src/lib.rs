@@ -58,14 +58,14 @@ impl InteriorMutable<usize> for AtomicUsize {
 #[cfg(test)] #[test] fn test_midi_range () {
     let model = MidiRangeModel::from((1, false));
 
-    let _ = model.time_len();
-    let _ = model.time_zoom();
-    let _ = model.time_lock();
-    let _ = model.time_start();
-    let _ = model.time_axis();
-    let _ = model.time_end();
+    let _ = model.get_time_len();
+    let _ = model.get_time_zoom();
+    let _ = model.get_time_lock();
+    let _ = model.get_time_start();
+    let _ = model.get_time_axis();
+    let _ = model.get_time_end();
 
-    let _ = model.note_lo();
-    let _ = model.note_axis();
-    let _ = model.note_hi();
+    let _ = model.get_note_lo();
+    let _ = model.get_note_axis();
+    let _ = model.get_note_hi();
 }

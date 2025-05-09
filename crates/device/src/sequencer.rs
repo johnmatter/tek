@@ -13,7 +13,7 @@ mod seq_view;   pub use self::seq_view::*;
     let mut clip = MidiClip::new("clip", true, 1, None, None);
     clip.set_length(96);
     clip.toggle_loop();
-    clip.record_event(12, midly::MidiMessage::NoteOn { key: 36.into(), vel: 100.into() });
+    clip.record_event(12, MidiMessage::NoteOn { key: 36.into(), vel: 100.into() });
     assert!(clip.contains_note_on(36.into(), 6, 18));
     assert_eq!(&clip.notes, &clip.duplicate().notes);
 
@@ -24,30 +24,4 @@ mod seq_view;   pub use self::seq_view::*;
 #[cfg(test)] #[test] fn test_midi_play () {
     let player = MidiPlayer::default();
     println!("{player:?}");
-}
-
-#[cfg(test)] #[test] fn test_midi_edit () {
-    let editor = MidiEditor::default();
-    let mut editor = MidiEditor {
-        mode: PianoHorizontal::new(Some(&Arc::new(RwLock::new(MidiClip::stop_all())))),
-        size: Default::default(),
-        keys: Default::default(),
-    };
-    let _ = editor.put_note(true);
-    let _ = editor.put_note(false);
-    let _ = editor.clip_status();
-    let _ = editor.edit_status();
-    struct TestEditorHost(Option<MidiEditor>);
-    has_editor!(|self: TestEditorHost|{
-        editor = self.0;
-        editor_w = 0;
-        editor_h = 0;
-        is_editing = false;
-    });
-    let mut host = TestEditorHost(Some(editor));
-    let _ = host.editor();
-    let _ = host.editor_mut();
-    let _ = host.is_editing();
-    let _ = host.editor_w();
-    let _ = host.editor_h();
 }
