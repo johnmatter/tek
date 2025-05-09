@@ -1,4 +1,4 @@
-(name "Arranger")
+(name "Groovebox")
 
 (info "A sequencer with built-in sampler.")
 
@@ -17,6 +17,6 @@
   (layer-if :focus-pool-rename "./keys_clip_rename.edn")
   (layer-if :focus-pool-length "./keys_clip_length.edn")
   (layer                       "./keys_global.edn")
-  (layer-if :focus-editor      "./keys_editor.edn")
   (layer                       "./keys_clock.edn")
-  (layer                       "./keys_arranger.edn"))
+  (layer                       "./keys_editor.edn")
+  (layer                       "./keys_sampler"))
