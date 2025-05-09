@@ -18,6 +18,45 @@ handle!(TuiIn: |self: App, input|Ok(if let Some(command) = self.config.keys.comm
 }));
 
 #[tengri_proc::expose] impl App {
+    fn _todo_isize_stub (&self) -> isize {
+        todo!()
+    }
+    fn _todo_clip_cmd_stub (&self) -> ClipCommand {
+        todo!()
+    }
+    fn _todo_clock_cmd_stub (&self) -> ClockCommand {
+        todo!()
+    }
+    fn _todo_sampler_cmd_stub (&self) -> SamplerCommand {
+        todo!()
+    }
+    fn _todo_pool_cmd_stub (&self) -> PoolCommand {
+        todo!()
+    }
+    fn _todo_output_cmd_stub (&self) -> OutputCommand {
+        todo!()
+    }
+    fn _todo_input_cmd_stub (&self) -> InputCommand {
+        todo!()
+    }
+    fn _todo_midi_edit_cmd_stub (&self) -> MidiEditCommand {
+        todo!()
+    }
+    fn _todo_message_cmd_stub (&self) -> MessageCommand {
+        todo!()
+    }
+    fn _todo_scene_cmd_stub (&self) -> SceneCommand {
+        todo!()
+    }
+    fn _todo_device_cmd_stub (&self) -> DeviceCommand {
+        todo!()
+    }
+    fn _todo_track_cmd_stub (&self) -> TrackCommand {
+        todo!()
+    }
+    fn _todo_item_theme_stub (&self) -> ItemTheme {
+        todo!()
+    }
     fn focus_editor (&self) -> bool {
         self.is_editing()
     }
@@ -161,6 +200,27 @@ handle!(TuiIn: |self: App, input|Ok(if let Some(command) = self.config.keys.comm
 }
 
 #[tengri_proc::expose] impl MidiPool {
+    fn _todo_bool_stub (&self) -> bool {
+        todo!()
+    }
+    fn _todo_path_buf_stub (&self) -> PathBuf {
+        todo!()
+    }
+    fn _todo_arc_str_stub (&self) -> Arc<str> {
+        todo!()
+    }
+    fn _todo_clip_command_stub (&self) -> PoolClipCommand {
+        todo!()
+    }
+    fn _todo_file_command_stub (&self) -> FileBrowserCommand {
+        todo!()
+    }
+    fn _todo_length_command_stub (&self) -> ClipLengthCommand {
+        todo!()
+    }
+    fn _todo_rename_command_stub (&self) -> ClipRenameCommand {
+        todo!()
+    }
     fn clip_new (&self) -> MidiClip {
         self.new_clip()
     }
@@ -185,6 +245,9 @@ handle!(TuiIn: |self: App, input|Ok(if let Some(command) = self.config.keys.comm
 }
 
 #[tengri_proc::expose] impl MidiEditor {
+    fn _todo_opt_clip_stub (&self) -> Option<Arc<RwLock<MidiClip>>> {
+        todo!()
+    }
     fn time_lock (&self) -> bool {
         self.get_time_lock()
     }
