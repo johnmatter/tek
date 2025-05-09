@@ -19,4 +19,4 @@
   (layer                       "./keys_global.edn")
   (layer                       "./keys_clock.edn")
   (layer                       "./keys_editor.edn")
-  (layer                       "./keys_sampler"))
+  (layer                       "./keys_sampler.edn"))
