@@ -9,10 +9,6 @@
 (@shift-Z device picker)
 
 (@up    select :select-scene-prev)
-(@w     select :select-scene-prev)
 (@down  select :select-scene-next)
-(@s     select :select-scene-next)
 (@left  select :select-track-prev)
-(@a     select :select-track-prev)
 (@right select :select-track-next)
-(@d     select :select-track-next)
