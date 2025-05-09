@@ -3,12 +3,12 @@
 (info "A session grid.")
 
 (view 
-  (bsp/a                      :modal
-    (bsp/s (fixed/y         1 :transport)
-      (bsp/n (fixed/y       1 :status)
+  (bsp/a                      :view-dialog
+    (bsp/s (fixed/y         1 :view-transport)
+      (bsp/n (fixed/y       1 :view-status)
         (fill/xy (bsp/a
-          (fill/xy (align/e   :pool))
-                              :arranger))))))
+          (fill/xy (align/e   :view-pool))
+                              :view-arranger))))))
 
 (keys
   (layer-if :mode-message     "./keys_message.edn")

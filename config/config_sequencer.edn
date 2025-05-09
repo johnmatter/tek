@@ -3,12 +3,12 @@
 (info "A MIDI sequencer.")
 
 (view
-  (bsp/a                      :modal
-    (bsp/s (fixed/y         1 :transport)
-      (bsp/n (fixed/y       1 :status)
+  (bsp/a                      :view-dialog
+    (bsp/s (fixed/y         1 :view-transport)
+      (bsp/n (fixed/y       1 :view-status)
         (fill/xy (bsp/a
-          (fill/xy (align/e   :pool))
-                              :editor)))))
+          (fill/xy (align/e   :view-pool))
+                              :view-editor)))))
 
 (keys
   (layer-if :mode-pool-import "./keys_pool_file.edn")

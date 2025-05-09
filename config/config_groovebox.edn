@@ -3,13 +3,13 @@
 (info "A sequencer with built-in sampler.")
 
 (view
-  (bsp/a                             :modal
-    (bsp/s (fixed/y       1          :transport)
-      (bsp/n (fixed/y     1          :status)
-        (bsp/n (fixed/y   5          :sample-viewer)
-          (bsp/w (fixed/x :w-sidebar :pool)
-            (bsp/e                   :samples-keys
-              (fill/y                :editor))))))))
+  (bsp/a                             :view-dialog
+    (bsp/s (fixed/y       1          :view-transport)
+      (bsp/n (fixed/y     1          :view-status)
+        (bsp/n (fixed/y   5          :view-sample-viewer)
+          (bsp/w (fixed/x :w-sidebar :view-pool)
+            (bsp/e                   :view-samples-keys
+              (fill/y                :view-editor))))))))
 
 (keys
   (layer-if :mode-pool-import "./keys_pool_file.edn")
