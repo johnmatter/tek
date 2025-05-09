@@ -110,7 +110,7 @@ impl Cli {
                 _ => todo!("{mode:?}"),
             };
             let config = Configuration::new(&config_path, false)?;
-            let mut app = Tek {
+            let mut app = App {
                 jack:  jack.clone(),
                 color: ItemTheme::random(),
                 clock: Clock::new(jack, self.bpm)?,
@@ -181,8 +181,8 @@ const HEADER: &'static str = r#"
     Cli::command().debug_assert();
     let jack = Jack::default();
     //TODO:
-    //let _ = Tek::new_clock(&jack, None, false, false, &[], &[]);
-    //let _ = Tek::new_sequencer(&jack, None, false, false, &[], &[]);
-    //let _ = Tek::new_groovebox(&jack, None, false, false, &[], &[], &[&[], &[]], &[&[], &[]]);
-    //let _ = Tek::new_arranger(&jack, None, false, false, &[], &[], &[&[], &[]], &[&[], &[]], 0, 0, 0);
+    //let _ = App::new_clock(&jack, None, false, false, &[], &[]);
+    //let _ = App::new_sequencer(&jack, None, false, false, &[], &[]);
+    //let _ = App::new_groovebox(&jack, None, false, false, &[], &[], &[&[], &[]], &[&[], &[]]);
+    //let _ = App::new_arranger(&jack, None, false, false, &[], &[], &[&[], &[]], &[&[], &[]], 0, 0, 0);
 }

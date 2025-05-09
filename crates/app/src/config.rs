@@ -13,7 +13,7 @@ pub struct Configuration {
     /// View definition
     pub view: TokenIter<'static>,
     // Input keymap
-    pub keys: InputMap<'static, Tek, TekCommand, TuiIn, TokenIter<'static>>
+    pub keys: InputMap<'static, App, AppCommand, TuiIn, TokenIter<'static>>
 }
 
 impl Configuration {
@@ -87,7 +87,7 @@ impl Configuration {
     }
 
     fn parse_keys (base: &impl AsRef<Path>, iter: Option<TokenIter<'static>>)
-        -> Usually<InputMap<'static, Tek, TekCommand, TuiIn, TokenIter<'static>>>
+        -> Usually<InputMap<'static, App, AppCommand, TuiIn, TokenIter<'static>>>
     {
         if iter.is_none() {
             return Err(format!("missing keys definition").into())

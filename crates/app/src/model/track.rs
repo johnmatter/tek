@@ -142,7 +142,7 @@ pub trait HasTracks: HasSelection + HasClock + HasJack + HasEditor + Send + Sync
     }
 }
 
-impl HasTracks for Tek {
+impl HasTracks for App {
     fn midi_ins (&self) -> &Vec<JackMidiIn> { &self.midi_ins }
     fn midi_outs (&self) -> &Vec<JackMidiOut> { &self.midi_outs }
     fn tracks (&self) -> &Vec<Track> { &self.tracks }

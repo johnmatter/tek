@@ -43,13 +43,13 @@ mod model;  pub use self::model::*;
 mod view;   pub use self::view::*;
 
 #[cfg(test)] #[test] fn test_model () {
-    let mut tek = Tek::default();
-    let _ = tek.clip();
-    let _ = tek.toggle_loop();
+    let mut app = App::default();
+    let _ = app.clip();
+    let _ = app.toggle_loop();
 }
 
 #[cfg(test)] #[test] fn test_model_scene () {
-    let mut app = Tek::default();
+    let mut app = App::default();
     let _ = app.scene_longest();
     let _ = app.scene();
     let _ = app.scene_mut();
@@ -62,7 +62,7 @@ mod view;   pub use self::view::*;
 
 #[cfg(test)] #[test] fn test_view_clock () {
     let _ = button_play_pause(true);
-    let mut app = Tek::default();
+    let mut app = App::default();
     let _ = app.view_transport();
     let _ = app.view_status();
     let _ = app.update_clock();
@@ -101,18 +101,18 @@ mod view;   pub use self::view::*;
 }
 
 #[cfg(test)] #[test] fn test_view_iter () {
-    let mut tek = Tek::default();
-    tek.editor = Some(Default::default());
-    let _: Vec<_> = tek.inputs_with_sizes().collect();
-    let _: Vec<_> = tek.outputs_with_sizes().collect();
-    let _: Vec<_> = tek.tracks_with_sizes().collect();
-    let _: Vec<_> = tek.scenes_with_sizes(true, 10, 10).collect();
-    //let _: Vec<_> = tek.scenes_with_colors(true, 10).collect();
-    //let _: Vec<_> = tek.scenes_with_track_colors(true, 10, 10).collect();
+    let mut app = App::default();
+    app.editor = Some(Default::default());
+    let _: Vec<_> = app.inputs_with_sizes().collect();
+    let _: Vec<_> = app.outputs_with_sizes().collect();
+    let _: Vec<_> = app.tracks_with_sizes().collect();
+    let _: Vec<_> = app.scenes_with_sizes(true, 10, 10).collect();
+    //let _: Vec<_> = app.scenes_with_colors(true, 10).collect();
+    //let _: Vec<_> = app.scenes_with_track_colors(true, 10, 10).collect();
 }
 
 #[cfg(test)] #[test] fn test_view_sizes () {
-    let app = Tek::default();
+    let app = App::default();
     let _ = app.w();
     let _ = app.w_sidebar();
     let _ = app.w_tracks_area();

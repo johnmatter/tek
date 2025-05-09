@@ -1,6 +1,6 @@
 use crate::*;
 
-impl Tek {
+impl App {
     pub fn toggle_dialog (&mut self, dialog: Option<Dialog>) {
         self.dialog = if self.dialog == dialog {
             None

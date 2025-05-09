@@ -1,7 +1,7 @@
 use crate::*;
-impl HasJack for Tek { fn jack (&self) -> &Jack { &self.jack } }
+impl HasJack for App { fn jack (&self) -> &Jack { &self.jack } }
 audio!(
-    |self: Tek, client, scope|{
+    |self: App, client, scope|{
         // Start profiling cycle
         let t0 = self.perf.get_t0();
         // Update transport clock

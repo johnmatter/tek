@@ -141,7 +141,7 @@ impl Selection {
     }
 }
 
-impl HasSelection for Tek {
+impl HasSelection for App {
     fn selected (&self) -> &Selection { &self.selected }
     fn selected_mut (&mut self) -> &mut Selection { &mut self.selected }
 }
