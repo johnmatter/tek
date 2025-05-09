@@ -1,6 +1,6 @@
 (@c       color)
 (@q       launch)
-(@t       select :track 0)
+(@t       select :select-track-header)
 (@tab     edit   :clip)
 (@shift-I input  add)
 (@shift-O output add)

@@ -131,6 +131,9 @@ handle!(TuiIn: |self: App, input|Ok(if let Some(command) = self.config.keys.comm
     fn select_scene_prev (&self) -> Selection {
         self.selected.scene_prev()
     }
+    fn select_track_header (&self) -> Selection {
+        self.selected.track_header(self.tracks.len())
+    }
     fn select_track_next (&self) -> Selection {
         self.selected.track_next(self.tracks.len())
     }
@@ -373,16 +376,19 @@ impl<'state> Context<'state, ClockCommand> for App {
         Context::get(&self.clock, iter)
     }
 }
+
 impl<'state> Context<'state, MidiEditCommand> for App {
     fn get <'source> (&'state self, iter: &mut TokenIter<'source>) -> Option<MidiEditCommand> {
         self.editor().map(|e|Context::get(e, iter)).flatten()
     }
 }
+
 impl<'state> Context<'state, PoolCommand> for App {
     fn get <'source> (&'state self, iter: &mut TokenIter<'source>) -> Option<PoolCommand> {
         self.pool().map(|p|Context::get(p, iter)).flatten()
     }
 }
+
 impl<'state> Context<'state, SamplerCommand> for App {
     fn get <'source> (&'state self, iter: &mut TokenIter<'source>) -> Option<SamplerCommand> {
         self.sampler().map(|p|Context::get(p, iter)).flatten()
