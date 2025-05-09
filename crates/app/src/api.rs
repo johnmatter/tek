@@ -152,22 +152,22 @@ handle!(TuiIn: |self: App, input|Ok(if let Some(command) = self.config.keys.comm
     fn scene_selected (&self) -> Option<usize> {
         self.selected.scene()
     }
-    fn scene_select_next (&self) -> Selection {
-        self.selected.scene_next(self.scenes.len())
-    }
-    fn scene_select_prev (&self) -> Selection {
-        self.selected.scene_prev()
-    }
     fn track_count (&self) -> usize {
         self.tracks.len()
     }
     fn track_selected (&self) -> Option<usize> {
         self.selected.track()
     }
-    fn track_select_next (&self) -> Selection {
+    fn select_scene_next (&self) -> Selection {
+        self.selected.scene_next(self.scenes.len())
+    }
+    fn select_scene_prev (&self) -> Selection {
+        self.selected.scene_prev()
+    }
+    fn select_track_next (&self) -> Selection {
         self.selected.track_next(self.tracks.len())
     }
-    fn track_select_prev (&self) -> Selection {
+    fn select_track_prev (&self) -> Selection {
         self.selected.track_prev()
     }
     fn clip_selected (&self) -> Option<Arc<RwLock<MidiClip>>> {
