@@ -29,11 +29,11 @@ impl ClockCommand {
         state.pause_at(position)?;
         Ok(None)
     }
-    fn toggle_playback (state: &mut Clock, position: Option<u32>) -> Perhaps<Self> {
+    fn toggle_playback (state: &mut Clock, position: u32) -> Perhaps<Self> {
         if state.is_rolling() {
-            state.pause_at(position)?;
+            state.pause_at(Some(position))?;
         } else {
-            state.play_from(position)?;
+            state.play_from(Some(position))?;
         }
         Ok(None)
     }

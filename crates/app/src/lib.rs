@@ -42,33 +42,29 @@ mod config; pub use self::config::*;
 mod model;  pub use self::model::*;
 mod view;   pub use self::view::*;
 
-#[cfg(test)] #[test] fn test_model () {
+#[cfg(test)] #[test] fn test_model () -> Usually<()> {
     let mut app = App::default();
     let _ = app.clip();
     let _ = app.toggle_loop();
-}
-
-#[cfg(test)] #[test] fn test_model_scene () {
-    let mut app = App::default();
+    //let _ = app.tracks_add(8, None, &[], &[])?;
+    //let _ = app.track_add_focus()?;
     let _ = app.scene_longest();
     let _ = app.scene();
     let _ = app.scene_mut();
-    let _ = app.scene_add(None, None);
-    app.scene_del(0);
+    let _ = app.scene_add(None, None)?;
+    let _ = app.scene_add_focus()?;
+    let scene = app.scene_del(0);
     let scene = Scene::default();
     let _ = scene.pulses();
     let _ = scene.is_playing(&[]);
-}
-
-#[cfg(test)] #[test] fn test_view_clock () {
-    let _ = button_play_pause(true);
-    let mut app = App::default();
     let _ = app.view_transport();
     let _ = app.view_status();
     let _ = app.update_clock();
+    Ok(())
 }
 
 #[cfg(test)] #[test] fn test_view_layout () {
+    let _ = button_play_pause(true);
     let _ = button_2("", "", true);
     let _ = button_2("", "", false);
     let _ = button_3("", "", "", true);

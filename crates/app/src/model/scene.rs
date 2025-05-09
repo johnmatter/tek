@@ -46,13 +46,16 @@ pub trait HasScenes: HasSelection + HasEditor + Send + Sync {
         self.scenes().iter().map(|s|s.name.len()).fold(0, usize::max)
     }
     fn scene (&self) -> Option<&Scene> {
-        self.selected().scene().and_then(|s|self.scenes().get(s))
+        self.selected().scene()
+            .and_then(|s|self.scenes().get(s))
     }
     fn scene_mut (&mut self) -> Option<&mut Scene> {
-        self.selected().scene().and_then(|s|self.scenes_mut().get_mut(s))
+        self.selected().scene()
+            .and_then(|s|self.scenes_mut().get_mut(s))
     }
-    fn scene_del (&mut self, index: usize) {
-        self.selected().scene().and_then(|s|Some(self.scenes_mut().remove(index)));
+    fn scene_del (&mut self, index: usize) -> Option<Scene> {
+        self.selected().scene()
+            .and_then(|s|Some(self.scenes_mut().remove(index)))
     }
     /// Set the color of a scene, returning the previous one.
     fn scene_set_color (&mut self, index: usize, color: ItemTheme) -> ItemTheme {

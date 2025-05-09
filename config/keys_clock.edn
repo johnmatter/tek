@@ -1,2 +1,2 @@
-(@space       clock toggle)
-(@shift-space clock toggle 0)
+(@space       clock toggle-playback 0)
+(@shift-space clock toggle-playback 0)
