@@ -25,17 +25,17 @@ or [**matrix** `@unspeaker:matrix.org`](https://matrix.to/#/@unspeaker:matrix.or
 ## keymaps
 
 * Arranger:
-    * [x] `arrows/wasd`: navigate
-    * [x] `tab`: enter editor
+    * [x] arrows: navigate
+    * [x] tab: enter editor
     * [x] `q`: enqueue clip
     * [x] space: play/pause
 * Editor:
-    * [x] `arrows/wasd`: navigate
+    * [x] arrows: navigate
     * [x] `,` / `.`: change note length
-    * [x] `enter`: write note
+    * [x] enter: write note
     * [x] `-` / `=`: zoom midi editor
     * [ ] `z`: zoom lock/unlock
-    * [ ] `del`: delete
+    * [ ] del: delete
 * Global:
     * [x] esc: options menu
     * [x] f1: help/command list
