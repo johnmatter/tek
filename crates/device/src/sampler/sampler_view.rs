@@ -102,6 +102,12 @@ impl Sampler {
     pub fn status (&self, index: usize) -> impl Content<TuiOut> {
         draw_status(self.mapped[index].as_ref())
     }
+
+    pub fn view_meters_input (&self) -> impl Content<TuiOut> + use<'_> {
+        Tui::bg(Black, Fixed::x(2, Map::east(1, ||self.input_meters.iter(), |value, _index|{
+            Fill::y(Meter(*value))
+        })))
+    }
 }
 
 fn draw_list_item (sample: &Option<Arc<RwLock<Sample>>>) -> String {

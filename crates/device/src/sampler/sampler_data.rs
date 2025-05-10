@@ -1,6 +1,7 @@
 use crate::*;
 
 impl Sample {
+
     /// Read WAV from file
     pub fn read_data (src: &str) -> Usually<(usize, Vec<Vec<f32>>)> {
         let mut channels: Vec<wavers::Samples<f32>> = vec![];
@@ -16,6 +17,7 @@ impl Sample {
         }
         Ok((end, data))
     }
+
     pub fn from_file (path: &PathBuf) -> Usually<Self> {
         let name = path.file_name().unwrap().to_string_lossy().into();
         let mut sample = Self { name, ..Default::default() };
@@ -49,6 +51,7 @@ impl Sample {
         sample.end = sample.channels.iter().fold(0, |l, c|l + c.len());
         Ok(sample)
     }
+
     fn decode_packet (
         &mut self, decoder: &mut Box<dyn Decoder>, packet: Packet
     ) -> Usually<()> {
@@ -84,4 +87,5 @@ impl Sample {
         }
         Ok(())
     }
+
 }

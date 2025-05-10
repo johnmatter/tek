@@ -8,8 +8,9 @@
       (bsp/n (fixed/y     1          :view-status)
         (bsp/n (fixed/y   5          :view-sample-viewer)
           (bsp/w (fixed/x :w-sidebar :view-pool)
-            (bsp/e                   :view-samples-keys
-              (fill/y                :view-editor))))))))
+            (bsp/e                   :view-meters-input
+              (bsp/e                 :view-samples-keys
+                (fill/y              :view-editor)))))))))
 
 (keys
   (layer-if :focus-pool-import "./keys_pool_file.edn")

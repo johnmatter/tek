@@ -56,6 +56,9 @@ impl App {
             )))
         ))
     }
+    pub fn view_meters_input (&self) -> impl Content<TuiOut> + use<'_> {
+        self.sampler().map(|s|s.view_meters_input())
+    }
 }
 
 impl App {

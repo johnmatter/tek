@@ -1,80 +1,102 @@
 use crate::*;
 
-pub struct SamplerAudio<'a>(pub &'a mut Sampler);
-
-audio!(|self: SamplerAudio<'a>, _client, scope|{
-    self.0.process_midi_in(scope);
-    self.0.clear_output_buffer();
-    self.0.process_audio_out(scope);
-    self.0.write_output_buffer(scope);
-    self.0.process_audio_in(scope);
+audio!(|self: Sampler, _client, scope|{
+    self.process_midi_in(scope);
+    self.process_audio_out(scope);
+    self.process_audio_in(scope);
     Control::Continue
 });
 
 impl Sampler {
 
     pub fn process_audio_in (&mut self, scope: &ProcessScope) {
-        let Sampler { audio_ins, input_meter, recording, .. } = self;
-        if audio_ins.len() != input_meter.len() {
-            *input_meter = vec![0.0;audio_ins.len()];
-        }
-        if let Some((_, sample)) = recording {
-            let mut sample = sample.write().unwrap();
-            if sample.channels.len() != audio_ins.len() {
-                panic!("channel count mismatch");
-            }
-            let iterator = audio_ins.iter().zip(input_meter).zip(sample.channels.iter_mut());
-            let mut length = 0;
-            for ((input, meter), channel) in iterator {
-                let slice = input.port().as_slice(scope);
-                length = length.max(slice.len());
-                let total: f32 = slice.iter().map(|x|x.abs()).sum();
-                let count = slice.len() as f32;
-                *meter = 10. * (total / count).log10();
-                channel.extend_from_slice(slice);
-            }
-            sample.end += length;
+        self.reset_input_meters();
+        if self.recording.is_some() {
+            self.record_into(scope);
         } else {
-            for (input, meter) in audio_ins.iter().zip(input_meter) {
-                let slice = input.port().as_slice(scope);
-                let total: f32 = slice.iter().map(|x|x.abs()).sum();
-                let count = slice.len() as f32;
-                *meter = 10. * (total / count).log10();
-            }
+            self.update_input_meters(scope);
         }
     }
 
-    /// Zero the output buffer.
-    pub fn clear_output_buffer (&mut self) {
-        for buffer in self.buffer.iter_mut() {
-            buffer.fill(0.0);
+    /// Make sure that input meter count corresponds to input channel count
+    fn reset_input_meters (&mut self) {
+        let channels = self.audio_ins.len();
+        if self.input_meters.len() != channels {
+            self.input_meters = vec![f32::MIN;channels];
+        }
+    }
+
+    /// Record from inputs to sample
+    fn record_into (&mut self, scope: &ProcessScope) {
+        let mut sample = self.recording
+            .as_mut().expect("no recording sample").1
+            .write().unwrap();
+        if sample.channels.len() != self.audio_ins.len() {
+            panic!("channel count mismatch");
+        }
+        let samples_with_meters = self.audio_ins.iter()
+            .zip(self.input_meters.iter_mut())
+            .zip(sample.channels.iter_mut());
+        let mut length = 0;
+        for ((input, meter), channel) in samples_with_meters {
+            let slice = input.port().as_slice(scope);
+            length = length.max(slice.len());
+            let total: f32 = slice.iter().map(|x|x.abs()).sum();
+            let count = slice.len() as f32;
+            *meter = 10. * (total / count).log10();
+            channel.extend_from_slice(slice);
+        }
+        sample.end += length;
+    }
+
+    /// Update input meters
+    fn update_input_meters (&mut self, scope: &ProcessScope) {
+        for (input, meter) in self.audio_ins.iter().zip(self.input_meters.iter_mut()) {
+            let slice = input.port().as_slice(scope);
+            let total: f32 = slice.iter().map(|x|x.abs()).sum();
+            let count = slice.len() as f32;
+            *meter = 10. * (total / count).log10();
+        }
+    }
+
+    /// Make sure that output meter count corresponds to input channel count
+    fn reset_output_meters (&mut self) {
+        let channels = self.audio_outs.len();
+        if self.output_meters.len() != channels {
+            self.output_meters = vec![f32::MIN;channels];
         }
     }
 
     /// Mix all currently playing samples into the output.
     pub fn process_audio_out (&mut self, scope: &ProcessScope) {
-        let Sampler { ref mut buffer, voices, output_gain, .. } = self;
+        self.clear_output_buffer();
+        self.populate_output_buffer(scope.n_frames() as usize);
+        self.write_output_buffer(scope);
+    }
+
+    /// Zero the output buffer.
+    fn clear_output_buffer (&mut self) {
+        for buffer in self.buffer.iter_mut() {
+            buffer.fill(0.0);
+        }
+    }
+
+    /// Write playing voices to output buffer
+    fn populate_output_buffer (&mut self, frames: usize) {
+        let Sampler { ref mut buffer, voices, output_gain, mixing_mode, .. } = self;
         let channel_count = buffer.len();
-        voices.write().unwrap().retain_mut(|voice|{
-            for index in 0..scope.n_frames() as usize {
-                if let Some(frame) = voice.next() {
-                    for (channel, sample) in frame.iter().enumerate() {
-                        // Averaging mixer:
-                        //self.buffer[channel % channel_count][index] = (
-                            //(self.buffer[channel % channel_count][index] + sample * self.output_gain) / 2.0
-                        //);
-                        buffer[channel % channel_count][index] += sample * *output_gain;
-                    }
-                } else {
-                    return false
-                }
-            }
-            true
-        });
+        match mixing_mode {
+            MixingMode::Summing => voices.write().unwrap().retain_mut(|voice|{
+                mix_summing(buffer.as_mut_slice(), *output_gain, frames, ||voice.next())
+            }),
+            MixingMode::Average => voices.write().unwrap().retain_mut(|voice|{
+                mix_average(buffer.as_mut_slice(), *output_gain, frames, ||voice.next())
+            }),
+        }
     }
 
     /// Write output buffer to output ports.
-    pub fn write_output_buffer (&mut self, scope: &ProcessScope) {
+    fn write_output_buffer (&mut self, scope: &ProcessScope) {
         let Sampler { ref mut audio_outs, buffer, .. } = self;
         for (i, port) in audio_outs.iter_mut().enumerate() {
             let buffer = &buffer[i];

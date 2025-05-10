@@ -31,7 +31,7 @@ audio!(|self: DeviceAudio<'a>, client, scope|{
     use Device::*;
     match self.0 {
         #[cfg(feature = "sampler")]
-        Sampler(sampler) => SamplerAudio(sampler).process(client, scope),
+        Sampler(sampler) => sampler.process(client, scope),
 
         #[cfg(feature = "lv2")]
         Lv2(lv2) => lv2.process(client, scope),

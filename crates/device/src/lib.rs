@@ -35,6 +35,9 @@ pub use self::device::*;
 #[cfg(feature = "meter")] mod meter;
 #[cfg(feature = "meter")] pub use self::meter::*;
 
+#[cfg(feature = "mixer")] mod mixer;
+#[cfg(feature = "mixer")] pub use self::mixer::*;
+
 #[cfg(feature = "lv2")] mod lv2;
 #[cfg(feature = "lv2")] pub use self::lv2::*;
 
