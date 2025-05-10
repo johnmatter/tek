@@ -144,7 +144,7 @@ fn scan (dir: &PathBuf) -> Usually<(Vec<OsString>, Vec<OsString>)> {
 }
 
 impl Content<TuiOut> for AddSampleModal {
-    fn render (&self, to: &mut TuiOut) {
+    fn render (&self, _to: &mut TuiOut) {
         todo!()
         //let area = to.area();
         //to.make_dim();

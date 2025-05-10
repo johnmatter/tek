@@ -9,15 +9,9 @@ pub(crate) use std::sync::{Arc, atomic::{AtomicUsize, AtomicBool, Ordering::Rela
 pub(crate) use std::fmt::Debug;
 pub(crate) use std::ops::{Add, Sub, Mul, Div, Rem};
 
-pub(crate) use ::tengri::tui::*;
+pub(crate) use ::tengri::{Usually, tui::*};
 
 pub use ::atomic_float; pub(crate) use atomic_float::*;
-
-/// Standard result type.
-pub(crate) type Usually<T> = std::result::Result<T, Box<dyn std::error::Error>>;
-
-/// Standard optional result type.
-pub(crate) type Perhaps<T> = std::result::Result<Option<T>, Box<dyn std::error::Error>>;
 
 pub trait Gettable<T> {
     /// Returns current value

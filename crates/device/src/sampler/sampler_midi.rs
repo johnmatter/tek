@@ -16,7 +16,7 @@ impl Sampler {
                                 voices.write().unwrap().push(Sample::play(sample, time as usize, vel));
                             }
                         },
-                        MidiMessage::Controller { controller, value } => {
+                        MidiMessage::Controller { controller: _, value: _ } => {
                             // TODO
                         }
                         _ => {}

@@ -129,8 +129,9 @@ impl Configuration {
                                 }
                                 print!("{path:?}...");
                                 let keys = read_and_leak(path)?.into();
-                                println!("ok");
                                 let cond = cond.unwrap();
+                                print!("{exp:?}...");
+                                println!("ok");
                                 map.add_layer_if(
                                     Box::new(move |state|{
                                         let mut exp = exp.clone();

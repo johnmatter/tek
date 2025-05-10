@@ -9,7 +9,7 @@ pub(crate) use std::path::PathBuf;
 pub(crate) use std::error::Error;
 pub(crate) use std::ffi::OsString;
 
-pub(crate) use ::tengri::{dsl::*, input::*, output::*, tui::{*, ratatui::prelude::*}};
+pub(crate) use ::tengri::{Usually, Perhaps, dsl::*, input::*, output::*, tui::{*, ratatui::prelude::*}};
 pub(crate) use ::tek_engine::*;
 pub(crate) use ::tek_engine::midi::{u7, LiveEvent, MidiMessage};
 pub(crate) use ::tek_engine::jack::{Control, ProcessScope, MidiWriter, RawMidi};
@@ -43,8 +43,7 @@ pub(crate) use ratatui::{prelude::Rect, widgets::{Widget, canvas::{Canvas, Line}
 pub enum Device {
     #[cfg(feature = "sequencer")] Sequencer(MidiPlayer),
     #[cfg(feature = "sampler")]   Sampler(Sampler),
-    #[cfg(feature = "plugin")]    Plugin(Plugin),
-    #[cfg(feature = "lv2")]       Lv2,  // TODO
+    #[cfg(feature = "lv2")]       Lv2(Lv2),  // TODO
     #[cfg(feature = "vst2")]      Vst2, // TODO
     #[cfg(feature = "vst3")]      Vst3, // TODO
     #[cfg(feature = "clap")]      Clap, // TODO
