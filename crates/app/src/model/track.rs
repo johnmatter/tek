@@ -28,6 +28,7 @@ impl Track {
         color:     Option<ItemTheme>,
         jack:      &Jack,
         clock:     Option<&Clock>,
+        clip:      Option<&Arc<RwLock<MidiClip>>>,
         midi_from: &[PortConnect],
         midi_to:   &[PortConnect],
     ) -> Usually<Self> {
@@ -38,7 +39,7 @@ impl Track {
                 format!("{}/sequencer", name.as_ref()),
                 jack,
                 clock,
-                None,
+                clip,
                 midi_from,
                 midi_to
             )?,
@@ -51,13 +52,14 @@ impl Track {
         color:      Option<ItemTheme>,
         jack:       &Jack,
         clock:      Option<&Clock>,
+        clip:       Option<&Arc<RwLock<MidiClip>>>,
         midi_from:  &[PortConnect],
         midi_to:    &[PortConnect],
         audio_from: &[&[PortConnect];2],
         audio_to:   &[&[PortConnect];2],
     ) -> Usually<Self> {
         let mut track = Self::new(
-            name, color, jack, clock, midi_from, midi_to
+            name, color, jack, clock, clip, midi_from, midi_to
         )?;
         track.devices.push(Device::Sampler(Sampler::new(
             jack,

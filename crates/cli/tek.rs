@@ -84,9 +84,10 @@ impl Cli {
         let audio_froms = &[left_froms.as_slice(), right_froms.as_slice()];
         let audio_tos   = &[left_tos.as_slice(), right_tos.as_slice()];
         let clip = match mode {
-            LaunchMode::Sequencer | LaunchMode::Groovebox => Some(Arc::new(RwLock::new(MidiClip::new(
-                "Clip", true, 384usize, None, Some(ItemColor::random().into())),
-            ))),
+            LaunchMode::Sequencer | LaunchMode::Groovebox =>
+                Some(Arc::new(RwLock::new(MidiClip::new(
+                    "Clip", true, 384usize, None, Some(ItemColor::random().into())),
+                ))),
             _ => None,
         };
         let scenes = vec![];
@@ -141,6 +142,7 @@ impl Cli {
                             None,
                             jack,
                             None,
+                            clip.as_ref(),
                             midi_froms.as_slice(),
                             midi_tos.as_slice()
                         )?
@@ -151,6 +153,7 @@ impl Cli {
                             None,
                             jack,
                             None,
+                            clip.as_ref(),
                             midi_froms.as_slice(),
                             midi_froms.as_slice(),
                             audio_froms,
