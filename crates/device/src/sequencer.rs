@@ -1,3 +1,4 @@
+mod seq_audio;  pub use self::seq_audio::*;
 mod seq_clip;   pub use self::seq_clip::*;
 mod seq_launch; pub use self::seq_launch::*;
 mod seq_model;  pub use self::seq_model::*;
