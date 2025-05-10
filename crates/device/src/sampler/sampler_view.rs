@@ -108,6 +108,12 @@ impl Sampler {
             Fill::y(Meter(*value))
         })))
     }
+
+    pub fn view_meters_output (&self) -> impl Content<TuiOut> + use<'_> {
+        Tui::bg(Black, Fixed::x(2, Map::east(1, ||self.output_meters.iter(), |value, _index|{
+            Fill::y(Meter(*value))
+        })))
+    }
 }
 
 fn draw_list_item (sample: &Option<Arc<RwLock<Sample>>>) -> String {
