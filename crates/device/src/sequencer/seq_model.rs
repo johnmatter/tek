@@ -1,6 +1,5 @@
 //! MIDI sequencer
 use crate::*;
-use tek_engine::jack::*;
 
 pub trait HasSequencer {
     fn sequencer (&self) -> &impl MidiPlayerApi;
@@ -98,7 +97,7 @@ impl Sequencer {
 }
 
 impl std::fmt::Debug for Sequencer {
-    fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
+    fn fmt (&self, f: &mut Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
         f.debug_struct("Sequencer")
             .field("clock",     &self.clock)
             .field("play_clip", &self.play_clip)

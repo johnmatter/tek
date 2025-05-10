@@ -1,8 +1,5 @@
 use crate::*;
 
-macro_rules! cmd { ($cmd:expr) => {{ $cmd; None }}; }
-macro_rules! cmd_todo { ($msg:literal) => {{ println!($msg); None }}; }
-
 #[tengri_proc::expose]
 impl Sampler {
     //fn file_browser_filter (&self) -> Arc<str> {

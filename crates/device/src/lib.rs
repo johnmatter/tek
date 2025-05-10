@@ -32,6 +32,9 @@ pub use self::device::*;
 #[cfg(feature = "sampler")] mod sampler;
 #[cfg(feature = "sampler")] pub use self::sampler::*;
 
+#[cfg(feature = "meter")] mod meter;
+#[cfg(feature = "meter")] pub use self::meter::*;
+
 #[cfg(feature = "lv2")] mod lv2;
 #[cfg(feature = "lv2")] pub use self::lv2::*;
 

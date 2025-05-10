@@ -62,7 +62,7 @@ impl Sampler {
         Fixed::x(12, Map::south(
             1,
             move||(note_lo..=note_hi).rev(),
-            move|note, i| {
+            move|note, _index| {
                 //let offset = |a|Push::y(i as u16, Align::n(Fixed::y(1, Fill::x(a))));
                 let mut bg = if note == note_pt { Tui::g(64) } else { Color::Reset };
                 let mut fg = Tui::g(160);

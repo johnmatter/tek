@@ -29,7 +29,7 @@ pub struct Clock {
 }
 
 impl std::fmt::Debug for Clock {
-    fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
+    fn fmt (&self, f: &mut Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
         f.debug_struct("Clock")
             .field("timebase", &self.timebase)
             .field("chunk",    &self.chunk)

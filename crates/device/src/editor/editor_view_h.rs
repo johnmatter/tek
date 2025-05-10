@@ -286,7 +286,7 @@ impl MidiViewer for PianoHorizontal {
 }
 
 impl std::fmt::Debug for PianoHorizontal {
-    fn fmt (&self, f: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
+    fn fmt (&self, f: &mut Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
         let buffer = self.buffer.read().unwrap();
         f.debug_struct("PianoHorizontal")
             .field("time_zoom", &self.range.time_zoom)

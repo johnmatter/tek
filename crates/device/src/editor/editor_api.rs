@@ -82,7 +82,7 @@ use crate::*;
         editor.put_note(false);
         Ok(None)
     }
-    fn note_del (editor: &mut MidiEditor) -> Perhaps<Self> {
+    fn note_del (_editor: &mut MidiEditor) -> Perhaps<Self> {
         todo!()
     }
     fn note_pos (editor: &mut MidiEditor, pos: usize) -> Perhaps<Self> {

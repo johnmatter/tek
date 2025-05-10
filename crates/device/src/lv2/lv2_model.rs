@@ -1,5 +1,4 @@
 use crate::*;
-use super::*;
 
 /// A LV2 plugin.
 #[derive(Debug)]
