@@ -16,10 +16,11 @@ wavers    = { workspace = true, optional = true }
 winit     = { workspace = true, optional = true }
 
 [features]
-default   = [ "clock", "sequencer", "sampler", "lv2" ]
+default   = [ "clock", "editor", "sequencer", "sampler", "lv2" ]
 clock     = []
-sampler   = [ "symphonia", "wavers" ]
+editor    = []
 sequencer = [ "clock", "uuid" ]
+sampler   = [ "symphonia", "wavers" ]
 lv2       = [ "livi", "winit" ]
 vst2      = []
 vst3      = []

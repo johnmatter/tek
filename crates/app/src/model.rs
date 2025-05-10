@@ -1,7 +1,6 @@
 use crate::*;
 
 mod dialog;    pub use self::dialog::*;
-mod editor;    pub use self::editor::*;
 mod pool;      pub use self::pool::*;
 mod selection; pub use self::selection::*;
 mod track;     pub use self::track::*;

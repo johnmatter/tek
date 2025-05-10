@@ -25,15 +25,6 @@ impl Default for MidiEditor {
     }
 }
 
-
-has_size!(<TuiOut>|self: MidiEditor|&self.size);
-
-content!(TuiOut: |self: MidiEditor| {
-    self.autoscroll();
-    //self.autozoom();
-    self.size.of(&self.mode)
-});
-
 from!(|clip: &Arc<RwLock<MidiClip>>|MidiEditor = {
     let model = Self::from(Some(clip.clone()));
     model.redraw();
@@ -166,3 +157,4 @@ pub trait HasEditor {
         }
     };
 }
+
