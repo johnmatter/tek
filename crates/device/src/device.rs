@@ -2,7 +2,7 @@ use crate::*;
 
 #[derive(Debug)]
 pub enum Device {
-    #[cfg(feature = "sequencer")] Sequencer(MidiPlayer),
+    #[cfg(feature = "sequencer")] Sequencer(Sequencer),
     #[cfg(feature = "sampler")]   Sampler(Sampler),
     #[cfg(feature = "lv2")]       Lv2(Lv2),  // TODO
     #[cfg(feature = "vst2")]      Vst2, // TODO

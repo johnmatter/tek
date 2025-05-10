@@ -22,6 +22,6 @@ mod seq_view;   pub use self::seq_view::*;
 }
 
 #[cfg(test)] #[test] fn test_midi_play () {
-    let player = MidiPlayer::default();
-    println!("{player:?}");
+    let sequencer = Sequencer::default();
+    println!("{sequencer:?}");
 }

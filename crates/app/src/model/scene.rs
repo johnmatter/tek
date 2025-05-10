@@ -24,7 +24,7 @@ impl Scene {
                 Some(c) => tracks
                     .get(track_index)
                     .map(|track|{
-                        if let Some((_, Some(clip))) = track.player().play_clip() {
+                        if let Some((_, Some(clip))) = track.sequencer().play_clip() {
                             *clip.read().unwrap() == *c.read().unwrap()
                         } else {
                             false

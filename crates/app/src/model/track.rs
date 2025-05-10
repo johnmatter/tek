@@ -7,8 +7,8 @@ use crate::*;
     pub width:      usize,
     /// Identifying color of track
     pub color:      ItemTheme,
-    /// MIDI player state
-    pub player:     MidiPlayer,
+    /// MIDI sequencer state
+    pub sequencer:  Sequencer,
     /// Device chain
     pub devices:    Vec<Device>,
     /// Inputs of 1st device
@@ -17,51 +17,59 @@ use crate::*;
     pub audio_outs: Vec<JackAudioOut>,
 }
 
-has_clock!(|self: Track|self.player.clock);
+has_clock!(|self: Track|self.sequencer.clock);
 
-has_player!(|self: Track|self.player);
+has_sequencer!(|self: Track|self.sequencer);
 
 impl Track {
-    pub const MIN_WIDTH: usize = 9;
-    /// Create a new track with only the default [MidiPlayer].
-    pub fn new () -> Self {
-        Self::default()
+    /// Create a new track with only the default [Sequencer].
+    pub fn new (
+        name:      &impl AsRef<str>,
+        color:     Option<ItemTheme>,
+        jack:      &Jack,
+        clock:     Option<&Clock>,
+        midi_from: &[PortConnect],
+        midi_to:   &[PortConnect],
+    ) -> Usually<Self> {
+        Ok(Self {
+            name: name.as_ref().into(),
+            color: color.unwrap_or_default(),
+            sequencer: Sequencer::new(
+                format!("{}/sequencer", name.as_ref()),
+                jack,
+                clock,
+                None,
+                midi_from,
+                midi_to
+            )?,
+            ..Default::default()
+        })
     }
-    /// Create a new track connecting the [MidiPlayer] to a [Sampler].
+    /// Create a new track connecting the [Sequencer] to a [Sampler].
     pub fn new_with_sampler (
+        name:       &impl AsRef<str>,
+        color:      Option<ItemTheme>,
         jack:       &Jack,
+        clock:      Option<&Clock>,
         midi_from:  &[PortConnect],
+        midi_to:    &[PortConnect],
         audio_from: &[&[PortConnect];2],
         audio_to:   &[&[PortConnect];2],
     ) -> Usually<Self> {
-        let mut track = Self::new_sequencer();
-        let name = jack.with_client(|c|c.name().to_string());
-        let midi = track.player.midi_outs[0].name();
-        let port = PortConnect::exact(format!("{name}:{midi}"));
-        let sampler = Sampler::new(jack, &"sampler", &[port], audio_from, audio_to)?;
-        track.devices.push(Device::Sampler(sampler));
+        let mut track = Self::new(
+            name, color, jack, clock, midi_from, midi_to
+        )?;
+        track.devices.push(Device::Sampler(Sampler::new(
+            jack,
+            &"sampler",
+            &[PortConnect::exact(format!("{}:{}",
+                jack.with_client(|c|c.name().to_string()),
+                track.sequencer.midi_outs[0].name()
+            ))],
+            audio_from,
+            audio_to
+        )?));
         Ok(track)
-    }
-    pub fn width_inc (&mut self) {
-        self.width += 1;
-    }
-    pub fn width_dec (&mut self) {
-        if self.width > Track::MIN_WIDTH {
-            self.width -= 1;
-        }
-    }
-    pub fn sequencer (&self, mut nth: usize) -> Option<&MidiPlayer> {
-        for device in self.devices.iter() {
-            match device {
-                Device::Sequencer(s) => if nth == 0 {
-                    return Some(s);
-                } else {
-                    nth -= 1;
-                },
-                _ => {}
-            }
-        }
-        None
     }
     pub fn sampler (&self, mut nth: usize) -> Option<&Sampler> {
         for device in self.devices.iter() {
@@ -91,6 +99,26 @@ impl Track {
     }
 }
 
+pub trait HasWidth {
+    const MIN_WIDTH: usize;
+    /// Increment track width.
+    fn width_inc (&mut self);
+    /// Decrement track width, down to a hardcoded minimum of [Self::MIN_WIDTH].
+    fn width_dec (&mut self);
+}
+
+impl HasWidth for Track {
+    const MIN_WIDTH: usize = 9;
+    fn width_inc (&mut self) {
+        self.width += 1;
+    }
+    fn width_dec (&mut self) {
+        if self.width > Track::MIN_WIDTH {
+            self.width -= 1;
+        }
+    }
+}
+
 pub trait HasTracks: HasSelection + HasClock + HasJack + HasEditor + Send + Sync {
     fn midi_ins (&self) -> &Vec<JackMidiIn>;
     fn midi_outs (&self) -> &Vec<JackMidiOut>;
@@ -117,14 +145,14 @@ pub trait HasTracks: HasSelection + HasClock + HasJack + HasEditor + Send + Sync
     fn track_toggle_record (&mut self) {
         if let Some(t) = self.selected().track() {
             let tracks = self.tracks_mut();
-            tracks[t-1].player.recording = !tracks[t-1].player.recording;
+            tracks[t-1].sequencer.recording = !tracks[t-1].sequencer.recording;
         }
     }
     /// Toggle track monitoring
     fn track_toggle_monitor (&mut self) {
         if let Some(t) = self.selected().track() {
             let tracks = self.tracks_mut();
-            tracks[t-1].player.monitoring = !tracks[t-1].player.monitoring;
+            tracks[t-1].sequencer.monitoring = !tracks[t-1].sequencer.monitoring;
         }
     }
 }

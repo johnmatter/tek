@@ -57,7 +57,7 @@ audio!(
         // Update track sequencers and devices
         for track in self.tracks.iter_mut() {
             if Control::Quit == PlayerAudio(
-                track.player_mut(), &mut self.note_buf, &mut self.midi_buf
+                track.sequencer_mut(), &mut self.note_buf, &mut self.midi_buf
             ).process(client, scope) {
                 return Control::Quit
             }
