@@ -43,13 +43,39 @@ impl Sampler {
     //fn selected_pitch () -> u7 {
         //(self.note_pos() as u8).into() // TODO
     //}
-    //fn selected_sample () -> u7 { // TODO
-        //(self.note_pos() as u8).into()
-    //}
+    fn sample_selected (&self) -> usize {
+        (self.get_note_pos() as u8).into()
+    }
+    fn sample_selected_pitch (&self) -> u7 {
+        (self.get_note_pos() as u8).into()
+    }
 }
 
 #[tengri_proc::command(Sampler)]
 impl SamplerCommand {
+    fn record_toggle (sampler: &mut Sampler, sample: usize) -> Perhaps<Self> {
+        if sampler.recording.is_some() {
+            Self::record_cancel(sampler)
+        } else {
+            Self::record_begin(sampler, sample)
+        }
+    }
+    fn record_begin (sampler: &mut Sampler, sample: usize) -> Perhaps<Self> {
+        sampler.recording = Some((
+            sample,
+            Arc::new(RwLock::new(Sample::new(
+                "Sample",
+                0,
+                0,
+                vec![vec![];sampler.audio_ins.len()]
+            )))
+        ));
+        Ok(None)
+    }
+    fn record_cancel (sampler: &mut Sampler) -> Perhaps<Self> {
+        sampler.recording = None;
+        Ok(None)
+    }
     //fn select (&self, state: &mut Sampler, i: usize) -> Option<Self> {
         //Self::Select(state.set_note_pos(i))
     //}
@@ -59,17 +85,6 @@ impl SamplerCommand {
         //let old = self.mapped[i].clone();
         //self.mapped[i] = sample;
         //Some(Self::Set(old))
-    //}
-    //fn record_begin (&self, state: &mut Sampler, pitch: u7) -> Option<Self> {
-        //self.recording = Some((
-            //pitch.as_int() as usize,
-            //Arc::new(RwLock::new(Sample::new("Sample", 0, 0, vec![vec![];self.audio_ins.len()])))
-        //));
-        //None
-    //}
-    //fn record_cancel (&self, state: &mut Sampler) -> Option<Self> {
-        //self.recording = None;
-        //None
     //}
     //fn record_finish (&self, state: &mut Sampler) -> Option<Self> {
         //let recording = self.recording.take();
