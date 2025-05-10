@@ -55,7 +55,7 @@ impl Sampler {
 impl SamplerCommand {
     fn record_toggle (sampler: &mut Sampler, sample: usize) -> Perhaps<Self> {
         if sampler.recording.is_some() {
-            Self::record_cancel(sampler)
+            Self::record_finish(sampler)
         } else {
             Self::record_begin(sampler, sample)
         }
@@ -72,6 +72,17 @@ impl SamplerCommand {
         ));
         Ok(None)
     }
+    fn record_finish (sampler: &mut Sampler) -> Perhaps<Self> {
+        let recording = sampler.recording.take();
+        let _sample = if let Some((index, sample)) = recording {
+            let old = sampler.mapped[index].clone();
+            sampler.mapped[index] = Some(sample);
+            old
+        } else {
+            None
+        };
+        Ok(None)
+    }
     fn record_cancel (sampler: &mut Sampler) -> Perhaps<Self> {
         sampler.recording = None;
         Ok(None)
@@ -85,17 +96,6 @@ impl SamplerCommand {
         //let old = self.mapped[i].clone();
         //self.mapped[i] = sample;
         //Some(Self::Set(old))
-    //}
-    //fn record_finish (&self, state: &mut Sampler) -> Option<Self> {
-        //let recording = self.recording.take();
-        //let _sample = if let Some((index, sample)) = recording {
-            //let old = self.mapped[index].clone();
-            //self.mapped[index] = Some(sample);
-            //old
-        //} else {
-            //None
-        //};
-        //None
     //}
     //fn set_start (&self, state: &mut Sampler, pitch: u7, frame: usize) -> Option<Self> {
         //todo!()
