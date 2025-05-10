@@ -136,13 +136,15 @@ impl Cli {
                 },
                 tracks: match mode {
                     LaunchMode::Sequencer => vec![
-                        Track::new_sequencer()
+                        Track::new()
                     ],
-                    LaunchMode::Groovebox => vec![
-                        Track::new_groovebox(jack, midi_froms.as_slice(), audio_froms, audio_tos)?
-                    ],
-                    LaunchMode::Sampler => vec![
-                        Track::new_sampler(jack, midi_froms.as_slice(), audio_froms, audio_tos)?
+                    LaunchMode::Groovebox | LaunchMode::Sampler => vec![
+                        Track::new_with_sampler(
+                            jack,
+                            midi_froms.as_slice(),
+                            audio_froms,
+                            audio_tos,
+                        )?
                     ],
                     _ => vec![]
                 },
