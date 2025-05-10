@@ -4,6 +4,7 @@ pub use ::midly::{
     Smf,
     TrackEventKind,
     MidiMessage,
+    Error as MidiError,
     num::*,
     live::*,
 };

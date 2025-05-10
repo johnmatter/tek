@@ -52,3 +52,27 @@ impl Sample {
         }
     }
 }
+
+// TODO:
+//for port in midi_in.iter() {
+    //for event in port.iter() {
+        //match event {
+            //(time, Ok(LiveEvent::Midi {message, ..})) => match message {
+                //MidiMessage::NoteOn {ref key, ..} if let Some(editor) = self.editor.as_ref() => {
+                    //editor.set_note_pos(key.as_int() as usize);
+                //},
+                //MidiMessage::Controller {controller, value} if let (Some(editor), Some(sampler)) = (
+                    //self.editor.as_ref(),
+                    //self.sampler.as_ref(),
+                //) => {
+                    //// TODO: give sampler its own cursor
+                    //if let Some(sample) = &sampler.mapped[editor.note_pos()] {
+                        //sample.write().unwrap().handle_cc(*controller, *value)
+                    //}
+                //}
+                //_ =>{}
+            //},
+            //_ =>{}
+        //}
+    //}
+//}

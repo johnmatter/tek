@@ -61,7 +61,7 @@ impl Track {
         )?;
         track.devices.push(Device::Sampler(Sampler::new(
             jack,
-            &"sampler",
+            &format!("{}/sampler", name.as_ref()),
             &[PortConnect::exact(format!("{}:{}",
                 jack.with_client(|c|c.name().to_string()),
                 track.sequencer.midi_outs[0].name()
