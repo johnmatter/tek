@@ -52,8 +52,8 @@ impl Default for Sampler {
         Self {
             midi_in:        None,
             audio_ins:      vec![],
-            input_meters:   vec![f32::MIN;2],
-            output_meters:  vec![f32::MIN;2],
+            input_meters:   vec![0.0;2],
+            output_meters:  vec![0.0;2],
             audio_outs:     vec![],
             name:           "tek_sampler".to_string(),
             mapped:         [const { None };128],

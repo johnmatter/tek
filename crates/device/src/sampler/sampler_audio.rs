@@ -41,7 +41,7 @@ impl Sampler {
         for ((input, meter), channel) in samples_with_meters {
             let slice = input.port().as_slice(scope);
             length = length.max(slice.len());
-            *meter = to_log10(slice);
+            *meter = to_rms(slice);
             channel.extend_from_slice(slice);
         }
         sample.end += length;
@@ -51,7 +51,7 @@ impl Sampler {
     fn update_input_meters (&mut self, scope: &ProcessScope) {
         for (input, meter) in self.audio_ins.iter().zip(self.input_meters.iter_mut()) {
             let slice = input.port().as_slice(scope);
-            *meter = to_log10(slice);
+            *meter = to_rms(slice);
         }
     }
 

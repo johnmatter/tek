@@ -57,14 +57,11 @@ impl SamplerCommand {
             Self::record_begin(sampler, sample)
         }
     }
-    fn record_begin (sampler: &mut Sampler, sample: usize) -> Perhaps<Self> {
+    fn record_begin (sampler: &mut Sampler, pitch: usize) -> Perhaps<Self> {
         sampler.recording = Some((
-            sample,
+            pitch,
             Arc::new(RwLock::new(Sample::new(
-                "Sample",
-                0,
-                0,
-                vec![vec![];sampler.audio_ins.len()]
+                "Sample", 0, 0, vec![vec![];sampler.audio_ins.len()]
             )))
         ));
         Ok(None)
