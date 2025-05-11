@@ -280,7 +280,7 @@ handle!(TuiIn: |self: App, input|Ok(if let Some(command) = self.config.keys.comm
             // update linked sampler after editor action
             app.sampler_mut().map(|sampler|match command {
                 // autoselect: automatically select sample in sampler
-                MidiEditCommand::NotePos { pos } => { sampler.set_note_pos(pos); },
+                MidiEditCommand::SetNotePos { pos } => { sampler.set_note_pos(pos); },
                 _ => {}
             });
             undo
