@@ -4,3 +4,5 @@
 (@right   sampler select :sample-to-right)
 (@r       sampler record-toggle :sample-selected)
 (@shift-R sampler record-cancel)
+(@p       sampler play-sample :sample-selected)
+(@P       sampler stop-sample :sample-selected)
