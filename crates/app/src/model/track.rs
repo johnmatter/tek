@@ -58,9 +58,7 @@ impl Track {
         audio_from: &[&[PortConnect];2],
         audio_to:   &[&[PortConnect];2],
     ) -> Usually<Self> {
-        let mut track = Self::new(
-            name, color, jack, clock, clip, midi_from, midi_to
-        )?;
+        let mut track = Self::new(name, color, jack, clock, clip, midi_from, midi_to)?;
         track.devices.push(Device::Sampler(Sampler::new(
             jack,
             &format!("{}/sampler", name.as_ref()),

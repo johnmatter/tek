@@ -128,11 +128,13 @@ impl Cli {
                 midi_ins,
                 midi_outs,
                 midi_buf: match mode {
-                    LaunchMode::Clock
-                        | LaunchMode::Sampler => vec![],
-                    LaunchMode::Sequencer
-                        | LaunchMode::Groovebox
-                        | LaunchMode::Arranger {..} => vec![vec![];65536],
+                    LaunchMode::Clock |
+                    LaunchMode::Sampler =>
+                        vec![],
+                    LaunchMode::Sequencer |
+                    LaunchMode::Groovebox |
+                    LaunchMode::Arranger {..} =>
+                        vec![vec![];65536],
                     _ => todo!("{mode:?}"),
                 },
                 tracks: match mode {
@@ -155,7 +157,7 @@ impl Cli {
                             Some(&clock),
                             clip.as_ref(),
                             midi_froms.as_slice(),
-                            midi_froms.as_slice(),
+                            midi_tos.as_slice(),
                             audio_froms,
                             audio_tos,
                         )?
