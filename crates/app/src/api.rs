@@ -203,11 +203,11 @@ handle!(TuiIn: |self: App, input|Ok(if let Some(command) = self.config.keys.comm
 }
 
 #[tengri_proc::command(App)] impl AppCommand {
-    fn toggle_help (app: &mut App, value: bool) -> Perhaps<Self> {
+    fn toggle_help (app: &mut App) -> Perhaps<Self> {
         app.toggle_dialog(Some(Dialog::Help));
         Ok(None)
     }
-    fn toggle_menu (app: &mut App, value: bool) -> Perhaps<Self> {
+    fn toggle_menu (app: &mut App) -> Perhaps<Self> {
         app.toggle_dialog(Some(Dialog::Menu));
         Ok(None)
     }

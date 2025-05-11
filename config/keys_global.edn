@@ -1,5 +1,5 @@
-(@esc menu)
-(@f1  help)
+(@esc toggle-menu)
+(@f1  toggle-help)
 
 (@u       undo 1)
 (@shift-u redo 1)
