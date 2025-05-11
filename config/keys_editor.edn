@@ -1,5 +1,7 @@
 (@left        editor set-time-pos :time-pos-prev)
+(@shift-left  editor set-time-pos :time-pos-prev-fine)
 (@right       editor set-time-pos :time-pos-next)
+(@shift-right editor set-time-pos :time-pos-next-fine)
 
 (@equal       editor set-time-zoom :time-zoom-prev)
 (@minus       editor set-time-zoom :time-zoom-next)

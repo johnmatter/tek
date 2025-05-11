@@ -61,7 +61,7 @@ impl MidiEditor {
                 clip.notes[note_end].push(note_off);
             }
             if advance {
-                self.set_time_pos(note_end + 1);
+                self.set_time_pos((note_end + 1) % clip.length);
             }
             redraw = true;
         }
