@@ -6,7 +6,7 @@ midi-in      := "-i 'Midi-Bridge:.*nanoKEY.*:.*capture.*'"
 midi-out     := "-o 'Midi-Bridge:.*playback.*'"
 audio-in     := "-l 'Komplete Audio 6 Pro:capture_AUX1' -r 'Komplete Audio 6 Pro:capture_AUX1'"
 audio-out    := "-L 'Komplete Audio 6 Pro:playback_AUX1' -R 'Komplete Audio 6 Pro:playback_AUX1'"
-firefox-in   := "-l 'Firefox:output_FL' -r 'Firefox:output_FR'"
+firefox-in   := "-l 'Firefox:output_FL*' -r 'Firefox:output_FR*'"
 covfig       := "CARGO_INCREMENTAL=0 RUSTFLAGS='-Cinstrument-coverage' RUSTDOCFLAGS='-Cinstrument-coverage' LLVM_PROFILE_FILE='cov/cargo-test-%p-%m.profraw'"
 grcov-binary := "--binary-path ./target/coverage/deps/"
 grcov-ignore := "--ignore-not-existing --ignore '../*' --ignore \"/*\" --ignore 'target/*'"
@@ -71,6 +71,8 @@ groovebox:
 groovebox-ext:
   reset
   {{debug}} {{name}} {{bpm}} {{midi-in}} {{midi-out}} {{audio-in}} {{audio-out}} groovebox
+groovebox-browser:
+  {{debug}} {{name}} {{bpm}} {{audio-in}} groovebox
 groovebox-release:
   {{release}} {{name}} {{bpm}} groovebox
 groovebox-release-ext:
