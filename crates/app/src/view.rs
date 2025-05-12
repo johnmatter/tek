@@ -59,6 +59,9 @@ impl App {
                     .enclose(self.dialog.as_ref().map(|dialog|match dialog {
                         Dialog::Menu => self.view_dialog_menu().boxed(),
                         Dialog::Help => self.view_dialog_help().boxed(),
+                        Dialog::Save => self.view_dialog_save().boxed(),
+                        Dialog::Load => self.view_dialog_load().boxed(),
+                        Dialog::Options => self.view_dialog_options().boxed(),
                         Dialog::Device(index) => self.view_dialog_device(*index).boxed(),
                         Dialog::Message(message) => self.view_dialog_message(message).boxed(),
                     }))
@@ -113,6 +116,18 @@ impl App {
 
     fn view_dialog_message <'a> (&'a self, message: &'a Message) -> impl Content<TuiOut> + use<'a> {
         Bsp::s(message, Bsp::s("", "[ OK ]"))
+    }
+
+    fn view_dialog_save <'a> (&'a self) -> impl Content<TuiOut> + use<'a> {
+        "WIP: SAVE"
+    }
+
+    fn view_dialog_load <'a> (&'a self) -> impl Content<TuiOut> + use<'a> {
+        "WIP: LOAD"
+    }
+
+    fn view_dialog_options <'a> (&'a self) -> impl Content<TuiOut> + use<'a> {
+        "WIP: OPTIONS"
     }
 
     /// Spacing between tracks.
@@ -289,8 +304,8 @@ impl<'a> ArrangerView<'a> {
     pub(crate) fn devices (&'a self) -> impl Content<TuiOut> + 'a {
         let Self { width_side, width_mid, track_count, track_selected, is_editing, .. } = self;
         Tryptich::top(1)
-            .left(*width_side, button_3("z", "devices", format!("{}", 0), *is_editing))
-            .right(*width_side, button_2("Z", "add device", *is_editing))
+            .left(*width_side, button_3("d", "devices", format!("{}", 0), *is_editing))
+            .right(*width_side, button_2("D", "add device", *is_editing))
             .middle(*width_mid, per_track_top(*width_mid, ||self.tracks_with_sizes_scrolled(),
                 move|index, track|{
                     let bg = if *track_selected == Some(index) {

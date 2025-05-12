@@ -19,7 +19,10 @@ pub enum Dialog {
     Help,
     Menu,
     Device(usize),
-    Message(Message)
+    Message(Message),
+    Save,
+    Load,
+    Options,
 }
 
 /// Various possible messages

@@ -1,4 +1,4 @@
-(@esc   device select-cancel)
+(@esc   device cancel)
 (@up    device pick :device-kind-prev)
 (@down  device pick :device-kind-next)
 (@enter device add  :device-kind)

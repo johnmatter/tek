@@ -1,5 +1,9 @@
-(@esc toggle-menu)
-(@f1  toggle-help)
+(@esc toggle-dialog :dialog-menu)
+(@f1  toggle-dialog :dialog-help)
+(@f6  toggle-dialog :dialog-save)
+(@f8  toggle-dialog :dialog-options)
+(@f9  toggle-dialog :dialog-load)
+(@f10 toggle-dialog :dialog-quit)
 
 (@u       undo 1)
 (@shift-u redo 1)
