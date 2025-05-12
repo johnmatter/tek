@@ -2,6 +2,8 @@ use crate::*;
 pub(crate) use std::fmt::Write;
 pub(crate) use ::tengri::tui::ratatui::prelude::Position;
 
+mod view_output; pub use self::view_output::*;
+
 #[tengri_proc::view(TuiOut)]
 impl App {
     pub fn view_nil (&self) -> impl Content<TuiOut> + use<'_> {
@@ -10,18 +12,14 @@ impl App {
     pub fn view_status (&self) -> impl Content<TuiOut> + use<'_> {
         self.update_clock();
         let cache = self.view_cache.read().unwrap();
-        view_status(
-            self.selected.describe(&self.tracks, &self.scenes),
-            cache.sr.view.clone(), cache.buf.view.clone(), cache.lat.view.clone(),
-        )
+        view_status(self.selected.describe(&self.tracks, &self.scenes),
+            cache.sr.view.clone(), cache.buf.view.clone(), cache.lat.view.clone())
     }
     pub fn view_transport (&self) -> impl Content<TuiOut> + use<'_> {
         self.update_clock();
         let cache = self.view_cache.read().unwrap();
-        view_transport(
-            self.clock.is_rolling(),
-            cache.bpm.view.clone(), cache.beat.view.clone(), cache.time.view.clone(),
-        )
+        view_transport(self.clock.is_rolling(),
+            cache.bpm.view.clone(), cache.beat.view.clone(), cache.time.view.clone())
     }
     pub fn view_arranger (&self) -> impl Content<TuiOut> + use<'_> {
         ArrangerView::new(self)
@@ -85,23 +83,24 @@ impl App {
             } else {
                 None
             });
-        let binding = |mut binding: TokenIter, _|Bsp::e(
-            Fixed::x(15, Align::w(Tui::bold(true, Tui::fg(Rgb(255,192,0), if let Some(Token {
-                value: Value::Sym(key), ..
-            }) = binding.next() {
-                Some(key.to_string())
-            } else {
-                None
-            })))),
-            Bsp::e(" ", Tui::fg(Rgb(255,255,255), if let Some(Token {
-                value: Value::Key(command), ..
-            }) = binding.next() {
-                Some(command.to_string())
-            } else {
-                None
-            })),
-        );
-        Bsp::s(Tui::bold(true, "Help"), Bsp::s("",  Map::south(1, bindings, binding)))
+        //let binding = ;[> Bsp::e(
+            //Fixed::x(15, Align::w(Tui::bold(true, Tui::fg(Rgb(255,192,0), if let Some(Token {
+                //value: Value::Sym(key), ..
+            //}) = binding.next() {
+                //Some(key.to_string())
+            //} else {
+                //None
+            //})))),
+            //Bsp::e(" ", Tui::fg(Rgb(255,255,255), if let Some(Token {
+                //value: Value::Key(command), ..
+            //}) = binding.next() {
+                //Some(command.to_string())
+            //} else {
+                //None
+            //})),
+        //);*/
+        Bsp::s(Tui::bold(true, "Help"), Bsp::s("",  Map::south(1, bindings, |b,i|format!("{i}:{b:?}"))))
+            //|mut binding: TokenIter, _|Map::east(5, move||binding.clone(), |_,_|"kyp"))))
     }
 
     fn view_dialog_device (&self, index: usize) -> impl Content<TuiOut> + use<'_> {
@@ -144,16 +143,6 @@ impl App {
         self.midi_ins.iter().enumerate().map(move|(i, input)|{
             let height = 1 + input.conn().len();
             let data   = (i, input.name(), input.conn(), y, y + height);
-            y += height;
-            data
-        })
-    }
-
-    pub(crate) fn outputs_with_sizes (&self) -> impl PortsSizes<'_> {
-        let mut y = 0;
-        self.midi_outs.iter().enumerate().map(move|(i, output)|{
-            let height = 1 + output.conn().len();
-            let data   = (i, output.name(), output.conn(), y, y + height);
             y += height;
             data
         })
@@ -292,14 +281,6 @@ impl<'a> ArrangerView<'a> {
         ))
     }
 
-    /// Render output matrix.
-    pub(crate) fn outputs (&'a self) -> impl Content<TuiOut> + 'a {
-        Tui::bg(Reset, Align::n(Bsp::s(
-            Bsp::s(self.output_ports(), self.output_conns()),
-            Bsp::s(self.output_nexts(), self.output_froms()),
-        )))
-    }
-
     /// Render device switches.
     pub(crate) fn devices (&'a self) -> impl Content<TuiOut> + 'a {
         let Self { width_side, width_mid, track_count, track_selected, is_editing, .. } = self;
@@ -386,72 +367,6 @@ impl<'a> ArrangerView<'a> {
                     self.width_mid,
                     ||self.tracks_with_sizes_scrolled(),
                     |_, _|Tui::bg(Reset, Align::c(Bsp::s(OctaveVertical::default(), " ------ ")))))
-    }
-
-    fn output_nexts (&'a self) -> impl Content<TuiOut> + 'a {
-        Tryptich::top(2)
-            .left(self.width_side, Align::ne("From clip:"))
-            .middle(self.width_mid, per_track_top(
-                self.width_mid,
-                ||self.tracks_with_sizes_scrolled(),
-                |_, _|Tui::bg(Reset, Align::c(Bsp::s(" ------ ", OctaveVertical::default())))))
-    }
-
-    fn output_froms (&'a self) -> impl Content<TuiOut> + 'a {
-        let label = Align::ne("Next clip:");
-        Tryptich::top(2).left(self.width_side, label).middle(self.width_mid, per_track_top(
-            self.width_mid, ||self.tracks_with_sizes_scrolled(), |t, track|{
-                let queued       = track.sequencer.next_clip.is_some();
-                let queued_blank = Thunk::new(||Tui::bg(Reset, " ------ "));
-                let queued_clip  = Thunk::new(||{
-                    Tui::bg(Reset, if let Some((_, clip)) = track.sequencer.next_clip.as_ref() {
-                        if let Some(clip) = clip {
-                            clip.read().unwrap().name.clone()
-                        } else {
-                            "Stop".into()
-                        }
-                    } else {
-                        "".into()
-                    })
-                });
-                Either(queued, queued_clip, queued_blank)
-            }))
-    }
-
-    fn output_ports (&'a self) -> impl Content<TuiOut> + 'a {
-        Tryptich::top(1)
-            .left(self.width_side,
-                button_3("o", "midi outs", format!("{}", self.outputs_count), self.is_editing))
-            .right(self.width_side,
-                button_2("O", "add midi out", self.is_editing))
-            .middle(self.width_mid,
-                per_track_top(self.width_mid, ||self.tracks_with_sizes_scrolled(), move|i, t|{
-                    let mute = false;
-                    let solo = false;
-                    let mute = if mute { White } else { t.color.darkest.rgb };
-                    let solo = if solo { White } else { t.color.darkest.rgb };
-                    let bg_1 = if self.track_selected == Some(i) {
-                        t.color.light.rgb
-                    } else {
-                        t.color.base.rgb
-                    };
-                    let bg_2 = if i > 0 { t.color.base.rgb } else { Reset };
-                    let mute = Tui::fg_bg(mute, bg_1, "Play ");
-                    let solo = Tui::fg_bg(solo, bg_1, "Solo ");
-                    wrap(bg_1, Tui::g(224), Tui::bold(true, Fill::x(Bsp::e(mute, solo))))
-                }))
-    }
-
-    fn output_conns (&'a self) -> impl Content<TuiOut> + 'a {
-        Tryptich::top(self.outputs_height)
-            .left(self.width_side,
-                io_ports(Tui::g(224), Tui::g(32), ||self.app.outputs_with_sizes()))
-            .middle(self.width_mid,
-                per_track_top(self.width_mid, ||self.tracks_with_sizes_scrolled(), |_, t|io_conns(
-                    t.color.dark.rgb,
-                    t.color.darker.rgb,
-                    ||self.app.outputs_with_sizes()
-                )))
     }
 
     /// Render scenes with clips
@@ -611,83 +526,6 @@ def_sizes_iter!(InputsSizes  => JackMidiIn);
 def_sizes_iter!(OutputsSizes => JackMidiOut);
 
 def_sizes_iter!(PortsSizes   => Arc<str>, [PortConnect]);
-
-fn view_transport (
-    play: bool,
-    bpm:  Arc<RwLock<String>>,
-    beat: Arc<RwLock<String>>,
-    time: Arc<RwLock<String>>,
-) -> impl Content<TuiOut> {
-    let theme = ItemTheme::G[96];
-    Tui::bg(Black, row!(Bsp::a(
-        Fill::xy(Align::w(button_play_pause(play))),
-        Fill::xy(Align::e(row!(
-            FieldH(theme, "BPM",  bpm),
-            FieldH(theme, "Beat", beat),
-            FieldH(theme, "Time", time),
-        )))
-    )))
-}
-
-fn view_status (
-    sel: Arc<str>,
-    sr:  Arc<RwLock<String>>,
-    buf: Arc<RwLock<String>>,
-    lat: Arc<RwLock<String>>,
-) -> impl Content<TuiOut> {
-    let theme = ItemTheme::G[96];
-    Tui::bg(Black, row!(Bsp::a(
-        Fill::xy(Align::w(FieldH(theme, "Selected", sel))),
-        Fill::xy(Align::e(row!(
-            FieldH(theme, "SR",  sr),
-            FieldH(theme, "Buf", buf),
-            FieldH(theme, "Lat", lat),
-        )))
-    )))
-}
-
-pub(crate) fn button_play_pause (playing: bool) -> impl Content<TuiOut> {
-    let compact = true;//self.is_editing();
-    Tui::bg(if playing { Rgb(0, 128, 0) } else { Rgb(128, 64, 0) },
-        Either::new(compact,
-            Thunk::new(move||Fixed::x(9, Either::new(playing,
-                Tui::fg(Rgb(0, 255, 0),   " PLAYING "),
-                Tui::fg(Rgb(255, 128, 0), " STOPPED ")))
-            ),
-            Thunk::new(move||Fixed::x(5, Either::new(playing,
-                Tui::fg(Rgb(0, 255, 0),   Bsp::s(" 🭍🭑🬽 ", " 🭞🭜🭘 ",)),
-                Tui::fg(Rgb(255, 128, 0), Bsp::s(" ▗▄▖ ", " ▝▀▘ ",))))
-            )
-        )
-    )
-}
-
-pub (crate) fn view_meter <'a> (label: &'a str, value: f32) -> impl Content<TuiOut> + 'a {
-    col!(
-        FieldH(ItemTheme::G[128], label, format!("{:>+9.3}", value)),
-        Fixed::xy(if value >= 0.0 { 13 }
-            else if value >= -1.0 { 12 }
-            else if value >= -2.0 { 11 }
-            else if value >= -3.0 { 10 }
-            else if value >= -4.0 { 9  }
-            else if value >= -6.0 { 8  }
-            else if value >= -9.0 { 7  }
-            else if value >= -12.0 { 6 }
-            else if value >= -15.0 { 5 }
-            else if value >= -20.0 { 4 }
-            else if value >= -25.0 { 3 }
-            else if value >= -30.0 { 2 }
-            else if value >= -40.0 { 1 }
-            else { 0 }, 1, Tui::bg(if value >= 0.0  { Red }
-                else if value >= -3.0 { Yellow }
-                else { Green }, ())))
-}
-
-pub(crate) fn view_meters (values: &[f32;2]) -> impl Content<TuiOut> + use<'_> {
-    let left  = format!("L/{:>+9.3}", values[0]);
-    let right = format!("R/{:>+9.3}", values[1]);
-    Bsp::s(left, right)
-}
 
 pub(crate) fn wrap (bg: Color, fg: Color, content: impl Content<TuiOut>) -> impl Content<TuiOut> {
     let left  = Tui::fg_bg(bg, Reset, Fixed::x(1, RepeatV("▐")));

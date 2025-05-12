@@ -1,5 +1,6 @@
 mod clock_api;   pub use self::clock_api::*;
 mod clock_model; pub use self::clock_model::*;
+mod clock_view;  pub use self::clock_view::*;
 
 pub trait HasClock: Send + Sync {
     fn clock (&self) -> &Clock;

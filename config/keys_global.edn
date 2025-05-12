@@ -5,5 +5,5 @@
 (@f9  toggle-dialog :dialog-load)
 (@f10 toggle-dialog :dialog-quit)
 
-(@u       undo 1)
-(@shift-u redo 1)
+(@u undo 1)
+(@r redo 1)
