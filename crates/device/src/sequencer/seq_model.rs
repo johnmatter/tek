@@ -103,17 +103,8 @@ impl std::fmt::Debug for Sequencer {
 }
 
 has_clock!(|self: Sequencer|self.clock);
-
-impl HasMidiIns for Sequencer {
-    fn midi_ins (&self) -> &Vec<JackMidiIn> { &self.midi_ins }
-    fn midi_ins_mut (&mut self) -> &mut Vec<JackMidiIn> { &mut self.midi_ins }
-}
-
-impl HasMidiOuts for Sequencer {
-    fn midi_outs (&self) -> &Vec<JackMidiOut> { &self.midi_outs }
-    fn midi_outs_mut (&mut self) -> &mut Vec<JackMidiOut> { &mut self.midi_outs }
-    fn midi_note (&mut self) -> &mut Vec<u8> { &mut self.note_buf }
-}
+has!(Vec<JackMidiIn>:  |self:Sequencer| self.midi_ins);
+has!(Vec<JackMidiOut>: |self:Sequencer| self.midi_outs);
 
 impl MidiRecorder for Sequencer {
     fn recording (&self) -> bool {

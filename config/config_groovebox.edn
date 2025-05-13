@@ -15,7 +15,7 @@
                     (fill/y                :view-editor)))))))))))
 
 (keys
-  (layer-if :focus-browser     "./keys_browser")
+  (layer-if :focus-browser     "./keys_browser.edn")
   (layer-if :focus-pool-rename "./keys_rename.edn")
   (layer-if :focus-pool-length "./keys_length.edn")
   (layer                       "./keys_global.edn")

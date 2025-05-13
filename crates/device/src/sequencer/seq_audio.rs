@@ -22,11 +22,11 @@ impl<T: MidiSequencer> Audio for PlayerAudio<'_, T> {
         if model.play(scope, note_buf, midi_buf) {
             model.switchover(scope, note_buf, midi_buf);
         }
-        if model.has_midi_ins() {
+        if !model.midi_ins().is_empty() {
             if model.recording() || model.monitoring() {
                 // Record and/or monitor input
                 model.record(scope, midi_buf)
-            } else if model.has_midi_outs() && model.monitoring() {
+            } else if model.midi_outs().is_empty() && model.monitoring() {
                 // Monitor input to output
                 model.monitor(scope, midi_buf)
             }

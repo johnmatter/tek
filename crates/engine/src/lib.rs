@@ -9,9 +9,28 @@ pub(crate) use std::sync::{Arc, atomic::{AtomicUsize, AtomicBool, Ordering::Rela
 pub(crate) use std::fmt::Debug;
 pub(crate) use std::ops::{Add, Sub, Mul, Div, Rem};
 
-pub(crate) use ::tengri::{Usually, tui::*};
+pub(crate) use ::tengri::{from, Usually, tui::*};
 
 pub use ::atomic_float; pub(crate) use atomic_float::*;
+
+pub trait Has<T>: Send + Sync {
+    fn get     (&self) -> &T;
+    fn get_mut (&mut self) -> &mut T;
+}
+
+#[macro_export] macro_rules! has {
+    ($T:ty: |$self:ident : $S:ty| $x:expr) => {
+        impl Has<$T> for $S {
+            fn get     (&$self)     -> &$T     { &$x }
+            fn get_mut (&mut $self) -> &mut $T { &mut $x }
+        }
+    };
+}
+
+pub trait HasN<T>: Send + Sync {
+    fn get_nth     (&self,     key: usize) -> &T;
+    fn get_nth_mut (&mut self, key: usize) -> &mut T;
+}
 
 pub trait Gettable<T> {
     /// Returns current value

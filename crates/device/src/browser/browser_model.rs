@@ -1,15 +1,17 @@
 use crate::*;
+use std::path::PathBuf;
+use std::ffi::OsString;
 
 /// Browses for phrase to import/export
 #[derive(Debug, Clone)]
 pub struct Browser {
-    pub cwd:     PathBuf,
-    pub dirs:    Vec<(OsString, String)>,
-    pub files:   Vec<(OsString, String)>,
-    pub filter:  String,
-    pub index:   usize,
-    pub scroll:  usize,
-    pub size:    Measure<TuiOut>,
+    pub cwd:    PathBuf,
+    pub dirs:   Vec<(OsString, String)>,
+    pub files:  Vec<(OsString, String)>,
+    pub filter: String,
+    pub index:  usize,
+    pub scroll: usize,
+    pub size:   Measure<TuiOut>,
 }
 
 impl Browser {

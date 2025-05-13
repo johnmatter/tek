@@ -16,8 +16,9 @@ wavers    = { workspace = true, optional = true }
 winit     = { workspace = true, optional = true }
 
 [features]
-default   = [ "browser", "clock", "editor", "sequencer", "sampler", "lv2" ]
+default   = [ "browser", "clock", "editor", "sequencer", "sampler", "lv2", "arranger" ]
 clock     = []
+arranger  = [ "editor" ]
 editor    = []
 meter     = []
 mixer     = []

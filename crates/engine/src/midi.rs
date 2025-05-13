@@ -9,6 +9,9 @@ pub use ::midly::{
     live::*,
 };
 
+mod midi_in;  pub use self::midi_in::*;
+mod midi_out; pub use self::midi_out::*;
+
 /// Update notes_in array
 pub fn update_keys (keys: &mut[bool;128], message: &MidiMessage) {
     match message {
@@ -34,29 +37,4 @@ pub fn all_notes_off (output: &mut [Vec<Vec<u8>>]) {
     let evt = LiveEvent::Midi { channel: 0.into(), message: msg };
     evt.write(&mut buf).unwrap();
     output[0].push(buf);
-}
-
-/// Trait for thing that may receive MIDI.
-pub trait HasMidiIns {
-    fn midi_ins (&self) -> &Vec<JackMidiIn>;
-
-    fn midi_ins_mut (&mut self) -> &mut Vec<JackMidiIn>;
-
-    fn has_midi_ins (&self) -> bool {
-        !self.midi_ins().is_empty()
-    }
-}
-
-/// Trait for thing that may output MIDI.
-pub trait HasMidiOuts {
-    fn midi_outs (&self) -> &Vec<JackMidiOut>;
-
-    fn midi_outs_mut (&mut self) -> &mut Vec<JackMidiOut>;
-
-    fn has_midi_outs (&self) -> bool {
-        !self.midi_outs().is_empty()
-    }
-
-    /// Buffer for serializing a MIDI event. FIXME rename
-    fn midi_note (&mut self) -> &mut Vec<u8>;
 }

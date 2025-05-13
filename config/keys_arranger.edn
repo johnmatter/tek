@@ -6,7 +6,7 @@
 (@shift-O output add)
 (@shift-S scene  add)
 (@shift-T track  add)
-(@shift-D device picker)
+(@shift-D toggle-dialog :dialog-device)
 
 (@up    select :select-scene-prev)
 (@down  select :select-scene-next)

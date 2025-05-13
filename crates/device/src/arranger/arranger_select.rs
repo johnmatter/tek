@@ -1,10 +1,5 @@
 use crate::*;
 
-pub trait HasSelection {
-    fn selected (&self) -> &Selection;
-    fn selected_mut (&mut self) -> &mut Selection;
-}
-
 /// Represents the current user selection in the arranger
 #[derive(PartialEq, Clone, Copy, Debug, Default)]
 pub enum Selection {
@@ -151,7 +146,70 @@ impl Selection {
     }
 }
 
-impl HasSelection for App {
-    fn selected (&self) -> &Selection { &self.selected }
-    fn selected_mut (&mut self) -> &mut Selection { &mut self.selected }
+impl Arrangement {
+    /// Set the selection
+    pub(crate) fn select (&mut self, s: Selection) {
+        self.selected = s;
+        // autoedit: load focused clip in editor.
+        if let Some(ref mut editor) = self.editor {
+            editor.set_clip(match self.selected {
+                Selection::TrackClip { track, scene }
+                if let Some(Some(Some(clip))) = self
+                    .scenes.get(scene)
+                    .map(|s|s.clips.get(track)) => Some(clip),
+                _ => None
+            });
+        }
+    }
+    /// Launch a clip or scene
+    pub(crate) fn launch (&mut self) {
+        use Selection::*;
+        match self.selected {
+            Track(t) => {
+                self.tracks[t].sequencer.enqueue_next(None)
+            },
+            TrackClip { track, scene } => {
+                self.tracks[track].sequencer.enqueue_next(self.scenes[scene].clips[track].as_ref())
+            },
+            Scene(s) => {
+                for t in 0..self.tracks.len() {
+                    self.tracks[t].sequencer.enqueue_next(self.scenes[s].clips[t].as_ref())
+                }
+            },
+            _ => {}
+        };
+    }
+    /// Set the color of the selected entity
+    pub fn set_color (&mut self, palette: Option<ItemTheme>) -> Option<ItemTheme> {
+        use Selection::*;
+        let palette = palette.unwrap_or_else(||ItemTheme::random());
+        Some(match self.selected {
+            Mix => {
+                let old = self.color;
+                self.color = palette;
+                old
+            },
+            Scene(s) => {
+                let old = self.scenes[s].color;
+                self.scenes[s].color = palette;
+                old
+            }
+            Track(t) => {
+                let old = self.tracks[t].color;
+                self.tracks[t].color = palette;
+                old
+            }
+            TrackClip { track, scene } => {
+                if let Some(ref clip) = self.scenes[scene].clips[track] {
+                    let mut clip = clip.write().unwrap();
+                    let old = clip.color;
+                    clip.color = palette;
+                    old
+                } else {
+                    return None
+                }
+            },
+            _ => todo!()
+        })
+    }
 }

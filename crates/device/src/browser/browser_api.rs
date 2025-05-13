@@ -2,19 +2,31 @@ use crate::*;
 
 #[tengri_proc::expose]
 impl Browser {
+    fn _todo_stub_path_buf (&self) -> PathBuf {
+        todo!()
+    }
+    fn _todo_stub_usize (&self) -> usize {
+        todo!()
+    }
+    fn _todo_stub_arc_str (&self) -> Arc<str> {
+        todo!()
+    }
 }
 
 #[tengri_proc::command(Browser)]
 impl BrowserCommand {
-    //fn set_address (browser: &mut Browser, address: PathBuf) -> Perhaps<Self> {
-        //Ok(None)
-    //}
-    //fn set_search (browser: &mut Browser, filter: Arc<str>) -> Perhaps<Self> {
-        //Ok(None)
-    //}
-    //fn set_cursor (browser: &mut Browser, cursor: usize) -> Perhaps<Self> {
-        //Ok(None)
-    //}
+    fn set_visible (browser: &mut Browser) -> Perhaps<Self> {
+        Ok(None)
+    }
+    fn set_path (browser: &mut Browser, address: PathBuf) -> Perhaps<Self> {
+        Ok(None)
+    }
+    fn set_search (browser: &mut Browser, filter: Arc<str>) -> Perhaps<Self> {
+        Ok(None)
+    }
+    fn set_cursor (browser: &mut Browser, cursor: usize) -> Perhaps<Self> {
+        Ok(None)
+    }
 }
 
 // Commands supported by [Browser]

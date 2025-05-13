@@ -1,3 +1,2 @@
-(@up    device pick :device-kind-prev)
-(@down  device pick :device-kind-next)
-(@enter device add  :device-kind)
+(@up   toggle-dialog :dialog-device-prev)
+(@down toggle-dialog :dialog-device-next)
