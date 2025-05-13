@@ -10,12 +10,13 @@ macro_rules! def_sizes_iter {
 
 mod arranger_api;    pub use self::arranger_api::*;
 mod arranger_clip;   pub use self::arranger_clip::*;
-mod arranger_device; pub use self::arranger_device::*;
-mod arranger_port;   pub use self::arranger_port::*;
 mod arranger_model;  pub use self::arranger_model::*;
+mod arranger_port;   pub use self::arranger_port::*;
 mod arranger_scene;  pub use self::arranger_scene::*;
+mod arranger_scenes; pub use self::arranger_scenes::*;
 mod arranger_select; pub use self::arranger_select::*;
 mod arranger_track;  pub use self::arranger_track::*;
+mod arranger_tracks; pub use self::arranger_tracks::*;
 mod arranger_view;   pub use self::arranger_view::*;
 
 def_sizes_iter!(ScenesSizes  => Scene);
@@ -73,14 +74,4 @@ impl HasWidth for Track {
             self.width -= 1;
         }
     }
-}
-
-pub trait Has<T>: Send + Sync {
-    fn get     (&self)     -> &T;
-    fn get_mut (&mut self) -> &mut T;
-}
-
-pub trait HasMany<T, U>: Send + Sync {
-    fn get     (&self,     key: U) -> &T;
-    fn get_mut (&mut self, key: U) -> &mut T;
 }

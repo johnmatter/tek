@@ -1,5 +1,9 @@
 use crate::*;
 
+#[tengri_proc::command(JackMidiIn)]
+impl MidiInputCommand {
+}
+
 impl<T: Has<Vec<JackMidiIn>>> HasMidiIns for T {
     fn midi_ins (&self) -> &Vec<JackMidiIn> {
         self.get()
@@ -32,11 +36,20 @@ pub trait HasMidiIns {
             data
         })
     }
-    fn midi_in_add (&mut self, jack: &Jack) -> Usually<()> {
+}
+
+pub type CollectedMidiInput<'a> = Vec<Vec<(u32, Result<LiveEvent<'a>, MidiError>)>>;
+
+impl<T: HasMidiIns + HasJack> AddMidiIn for T {
+    fn midi_in_add (&mut self) -> Usually<()> {
         let index = self.midi_ins().len();
-        self.midi_ins_mut().push(JackMidiIn::new(jack, &format!("M/{index}"), &[])?);
+        let port  = JackMidiIn::new(self.jack(), &format!("M/{index}"), &[])?;
+        self.midi_ins_mut().push(port);
         Ok(())
     }
 }
 
-pub type CollectedMidiInput<'a> = Vec<Vec<(u32, Result<LiveEvent<'a>, MidiError>)>>;
+/// May create new MIDI input ports.
+pub trait AddMidiIn {
+    fn midi_in_add (&mut self) -> Usually<()>;
+}

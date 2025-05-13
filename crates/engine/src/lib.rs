@@ -9,7 +9,7 @@ pub(crate) use std::sync::{Arc, atomic::{AtomicUsize, AtomicBool, Ordering::Rela
 pub(crate) use std::fmt::Debug;
 pub(crate) use std::ops::{Add, Sub, Mul, Div, Rem};
 
-pub(crate) use ::tengri::{from, Usually, tui::*};
+pub(crate) use ::tengri::{from, Usually, Perhaps, tui::*};
 
 pub use ::atomic_float; pub(crate) use atomic_float::*;
 

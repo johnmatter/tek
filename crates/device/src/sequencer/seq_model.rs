@@ -1,18 +1,18 @@
 //! MIDI sequencer
 use crate::*;
 
+impl<T: Has<Sequencer>> HasSequencer for T {
+    fn sequencer (&self) -> &impl MidiSequencer {
+        self.get()
+    }
+    fn sequencer_mut (&mut self) -> &mut impl MidiSequencer {
+        self.get_mut()
+    }
+}
+
 pub trait HasSequencer {
     fn sequencer (&self) -> &impl MidiSequencer;
     fn sequencer_mut (&mut self) -> &mut impl MidiSequencer;
-}
-
-#[macro_export] macro_rules! has_sequencer {
-    (|$self:ident:$Struct:ident$(<$($L:lifetime),*$($T:ident$(:$U:path)?),*>)?|$cb:expr) => {
-        impl $(<$($L),*$($T $(: $U)?),*>)? HasSequencer for $Struct $(<$($L),*$($T),*>)? {
-            fn sequencer (&$self) -> &impl MidiSequencer { &$cb }
-            fn sequencer_mut (&mut $self) -> &mut impl MidiSequencer { &mut$cb }
-        }
-    }
 }
 
 /// Contains state for playing a clip
@@ -102,7 +102,7 @@ impl std::fmt::Debug for Sequencer {
     }
 }
 
-has_clock!(|self: Sequencer|self.clock);
+has!(Clock:            |self: Sequencer|self.clock);
 has!(Vec<JackMidiIn>:  |self:Sequencer| self.midi_ins);
 has!(Vec<JackMidiOut>: |self:Sequencer| self.midi_outs);
 

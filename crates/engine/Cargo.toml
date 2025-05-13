@@ -5,6 +5,7 @@ version = { workspace = true }
 
 [dependencies]
 tengri       = { workspace = true }
+tengri_proc  = { workspace = true }
 jack         = { workspace = true }
 midly        = { workspace = true }
 uuid         = { workspace = true }

@@ -2,6 +2,12 @@ use crate::*;
 use super::*;
 use self::JackState::*;
 
+impl<T: Has<Jack>> HasJack for T {
+    fn jack (&self) -> &Jack {
+        self.get()
+    }
+}
+
 /// Things that can provide a [jack::Client] reference.
 pub trait HasJack {
     /// Return the internal [jack::Client] handle

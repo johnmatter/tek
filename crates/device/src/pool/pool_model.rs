@@ -4,11 +4,11 @@ use crate::*;
 pub struct Pool {
     pub visible: bool,
     /// Collection of clips
-    pub clips: Arc<RwLock<Vec<Arc<RwLock<MidiClip>>>>>,
+    pub clips:   Arc<RwLock<Vec<Arc<RwLock<MidiClip>>>>>,
     /// Selected clip
-    pub clip: AtomicUsize,
+    pub clip:    AtomicUsize,
     /// Mode switch
-    pub mode: Option<PoolMode>,
+    pub mode:    Option<PoolMode>,
     /// Embedded file browser
     pub browser: Option<Browser>,
 }

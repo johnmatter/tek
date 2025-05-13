@@ -54,6 +54,10 @@ impl<'a> ArrangerView<'a> {
                     |_, _|Tui::bg(Reset, Align::c(Bsp::s(OctaveVertical::default(), " ------ ")))))
     }
 
+}
+
+impl<'a> ArrangerView<'a> {
+
     pub(crate) fn output_nexts (&self) -> impl Content<TuiOut> + '_ {
         Tryptich::top(2)
             .left(self.width_side, Align::ne("From clip:"))

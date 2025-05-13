@@ -13,8 +13,9 @@ pub struct Track {
     /// Device chain
     pub devices:   Vec<Device>,
 }
-has_clock!(|self: Track|self.sequencer.clock);
-has_sequencer!(|self: Track|self.sequencer);
+
+has!(Clock:     |self: Track|self.sequencer.clock);
+has!(Sequencer: |self: Track|self.sequencer);
 
 impl Track {
     /// Create a new track with only the default [Sequencer].
@@ -98,7 +99,7 @@ impl Track {
 
 impl<T: Has<Vec<Track>> + Send + Sync> HasTracks for T {}
 
-pub trait HasTracks: Send + Sync {
+pub trait HasTracks: Has<Vec<Track>> + Send + Sync {
     fn tracks (&self) -> &Vec<Track> {
         Has::<Vec<Track>>::get(self)
     }
@@ -107,7 +108,7 @@ pub trait HasTracks: Send + Sync {
     }
     /// Run audio callbacks for every track and every device
     fn tracks_render (&mut self, client: &Client, scope: &ProcessScope) -> Control {
-        for track in self.tracks.iter_mut() {
+        for track in self.tracks_mut().iter_mut() {
             if Control::Quit == PlayerAudio(
                 track.sequencer_mut(), &mut self.note_buf, &mut self.midi_buf
             ).process(client, scope) {
@@ -131,7 +132,7 @@ pub trait HasTracks: Send + Sync {
         }
     }
     /// Stop all playing clips
-    fn tracks_launch (&mut self, clips: Option<Vec<Arc<RwLock<MidiClip>>>>) {
+    fn tracks_launch (&mut self, clips: Option<Vec<Option<Arc<RwLock<MidiClip>>>>>) {
         if let Some(clips) = clips {
             for (clip, track) in clips.iter().zip(self.tracks_mut()) {
                 track.sequencer.enqueue_next(clip);
@@ -170,11 +171,11 @@ pub trait HasTracks: Send + Sync {
 impl<T: Has<Option<Track>> + Send + Sync> HasTrack for T {}
 
 pub trait HasTrack: Has<Option<Track>> + Send + Sync {
-    fn scene (&self) -> Option<&Track> {
-        Has::<Option<Track>>::get(self)
+    fn track (&self) -> Option<&Track> {
+        Has::<Option<Track>>::get(self).as_ref()
     }
-    fn scene_mut (&mut self) -> Option<&mut Track> {
-        Has::<Option<Track>>::get_mut(self)
+    fn track_mut (&mut self) -> Option<&mut Track> {
+        Has::<Option<Track>>::get_mut(self).as_mut()
     }
 }
 
@@ -216,9 +217,11 @@ pub(crate) fn per_track <'a, T: Content<TuiOut> + 'a, U: TracksSizes<'a>> (
     )
 }
 
-impl Arrangement {
+impl<T: HasTracks + HasScenes + HasClock + HasJack> AddTrack for T {}
+
+pub trait AddTrack: HasTracks + HasScenes + HasClock + HasJack {
     /// Add multiple tracks
-    pub fn tracks_add (
+    fn tracks_add (
         &mut self,
         count: usize,
         width: Option<usize>,
@@ -239,7 +242,7 @@ impl Arrangement {
     }
 
     /// Add a track
-    pub fn track_add (
+    fn track_add (
         &mut self,
         name:  Option<&str>,
         color: Option<ItemTheme>,

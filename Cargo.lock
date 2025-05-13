@@ -2315,6 +2315,7 @@ dependencies = [
  "jack",
  "midly",
  "tengri",
+ "tengri_proc",
  "uuid",
 ]
 

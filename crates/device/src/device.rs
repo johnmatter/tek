@@ -1,5 +1,19 @@
 use crate::*;
 
+impl<T: Has<Vec<Device>> + Has<Track>> HasDevices for T {
+    fn devices (&self) -> &Vec<Device> {
+        self.get()
+    }
+    fn devices_mut (&mut self) -> &mut Vec<Device> {
+        self.get_mut()
+    }
+}
+
+pub trait HasDevices: Has<Track> {
+    fn devices (&self) -> &Vec<Device>;
+    fn devices_mut (&mut self) -> &mut Vec<Device>;
+}
+
 #[derive(Debug)]
 pub enum Device {
     #[cfg(feature = "sampler")]
@@ -49,3 +63,7 @@ audio!(|self: DeviceAudio<'a>, client, scope|{
         Sf2 => { todo!() }, // TODO
     }
 });
+
+#[tengri_proc::command(Device)]
+impl DeviceCommand {
+}
