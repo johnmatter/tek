@@ -20,11 +20,17 @@ pub(crate) use Color::*;
 mod device;
 pub use self::device::*;
 
+#[cfg(feature = "browser")] mod browser;
+#[cfg(feature = "browser")] pub use self::browser::*;
+
 #[cfg(feature = "clock")] mod clock;
 #[cfg(feature = "clock")] pub use self::clock::*;
 
 #[cfg(feature = "editor")] mod editor;
 #[cfg(feature = "editor")] pub use self::editor::*;
+
+#[cfg(feature = "pool")] mod pool;
+#[cfg(feature = "pool")] pub use self::pool::*;
 
 #[cfg(feature = "sequencer")] mod sequencer;
 #[cfg(feature = "sequencer")] pub use self::sequencer::*;

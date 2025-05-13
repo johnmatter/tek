@@ -11,7 +11,7 @@ pub(crate) use symphonia::{
 };
 
 mod sampler_api;    pub use self::sampler_api::*;
-mod sampler_audio;  pub use self::sampler_audio::*;
+mod sampler_audio;
 mod sampler_browse; pub use self::sampler_browse::*;
 mod sampler_midi;   pub use self::sampler_midi::*;
 mod sampler_model;  pub use self::sampler_model::*;

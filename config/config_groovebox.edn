@@ -15,10 +15,9 @@
                     (fill/y                :view-editor)))))))))))
 
 (keys
-  (layer-if :focus-pool-import "./keys_pool_file.edn")
-  (layer-if :focus-pool-export "./keys_pool_file.edn")
-  (layer-if :focus-pool-rename "./keys_clip_rename.edn")
-  (layer-if :focus-pool-length "./keys_clip_length.edn")
+  (layer-if :focus-browser     "./keys_browser")
+  (layer-if :focus-pool-rename "./keys_rename.edn")
+  (layer-if :focus-pool-length "./keys_length.edn")
   (layer                       "./keys_global.edn")
   (layer                       "./keys_clock.edn")
   (layer                       "./keys_editor.edn")

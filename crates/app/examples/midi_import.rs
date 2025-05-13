@@ -11,7 +11,7 @@ impl HasClips for ExampleClips {
     }
 }
 fn main () -> Result<(), Box<dyn std::error::Error>> {
-    let mut clips = MidiPool::default();//ExampleClips(Arc::new(vec![].into()));
+    let mut clips = Pool::default();//ExampleClips(Arc::new(vec![].into()));
     PoolClipCommand::Import {
         index: 0,
         path: std::path::PathBuf::from("./example.mid")

@@ -1,0 +1,8 @@
+(@escape    browser cancel)
+(@return    browser confirm)
+(@up        browser set-cursor  :browser-cursor-prev)
+(@down      browser set-cursor  :browser-cursor-next)
+(@right     browser set-address :browser-address-selected)
+(@left      browser set-address :browser-address-parent)
+(:char      browser append-to-search ;char)
+(@backspace browser delete-from-search :last)

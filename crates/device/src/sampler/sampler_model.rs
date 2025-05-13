@@ -174,5 +174,5 @@ pub struct Voice {
 #[derive(Debug)]
 pub enum SamplerMode {
     // Load sample from path
-    Import(usize, FileBrowser),
+    Import(usize, Browser),
 }

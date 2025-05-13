@@ -1,4 +1,4 @@
-(@esc toggle-dialog :dialog-menu)
+(@esc cancel-dialog)
 (@f1  toggle-dialog :dialog-help)
 (@f6  toggle-dialog :dialog-save)
 (@f8  toggle-dialog :dialog-options)
