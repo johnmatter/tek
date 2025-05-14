@@ -18,10 +18,6 @@ pub struct Arrangement {
     pub audio_ins:    Vec<JackAudioIn>,
     /// List of global audio outputs
     pub audio_outs:   Vec<JackAudioOut>,
-    /// Buffer for writing a midi event
-    pub note_buf:     Vec<u8>,
-    /// Buffer for writing a chunk of midi events
-    pub midi_buf:     Vec<Vec<Vec<u8>>>,
     /// Last track number (to avoid duplicate port names)
     pub track_last:   usize,
     /// List of tracks

@@ -10,7 +10,7 @@
           (bsp/e                           :view-meters-input
             (bsp/n                         :view-sample-info
               (bsp/n (fixed/y   5          :view-sample-viewer)
-                (bsp/w (fixed/x :w-sidebar :view-pool)
+                (bsp/w                     :view-pool
                   (bsp/e                   :view-samples-keys
                     (fill/y                :view-editor)))))))))))
 

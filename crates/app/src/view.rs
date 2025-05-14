@@ -33,9 +33,7 @@ impl App {
         ArrangerView::new(&self.project, self.editor.as_ref())
     }
     pub fn view_pool (&self) -> impl Content<TuiOut> + use<'_> {
-        let is_editing = self.is_editing();
-        Fixed::x(self.project.w_sidebar(is_editing),
-            PoolView(is_editing, &self.project.pool))
+        PoolView(&self.project.pool)
     }
     pub fn view_samples_keys (&self) -> impl Content<TuiOut> + use<'_> {
         self.project.sampler().map(|s|s.view_list(false, self.editor().unwrap()))

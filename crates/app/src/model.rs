@@ -171,14 +171,14 @@ content!(TuiOut: |self: Message| match self { Self::FailedToAddDevice => "Failed
 
 #[tengri_proc::expose]
 impl App {
-    fn _todo_u16_stub (&self) -> u16 {
-        todo!()
-    }
     fn _todo_isize_stub (&self) -> isize {
         todo!()
     }
     fn _todo_item_theme_stub (&self) -> ItemTheme {
         todo!()
+    }
+    fn w_sidebar (&self) -> u16 {
+        self.project.w_sidebar(self.editor.is_some())
     }
     fn focus_editor (&self) -> bool {
         self.is_editing()
