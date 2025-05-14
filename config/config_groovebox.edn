@@ -2,18 +2,6 @@
 
 (info "A sequencer with built-in sampler.")
 
-(view
-  (bsp/a                          :view-dialog
-    (bsp/s (fixed/y       1       :view-transport)
-      (bsp/n (fixed/y     1       :view-status)
-        (bsp/w                    :view-meters-output
-          (bsp/e                  :view-meters-input
-            (bsp/n                :view-sample-info
-              (bsp/n (fixed/y   5 :view-sample-viewer)
-                (bsp/w            :view-pool
-                  (bsp/e          :view-samples-keys
-                    (fill/y       :view-editor)))))))))))
-
 (keys
   (layer-if :focus-browser     "./keys_browser.edn")
   (layer-if :focus-pool-rename "./keys_rename.edn")
@@ -22,3 +10,11 @@
   (layer                       "./keys_editor.edn")
   (layer                       "./keys_sampler.edn")
   (layer                       "./keys_global.edn"))
+
+(view (bsp/a :view-dialog
+  (bsp/w :view-meters-output (bsp/e :view-meters-input
+    (bsp/n (fixed/y 6 (bsp/e :view-sample-status :view-sample-viewer))
+      (bsp/e
+        (fill/y (align/n (bsp/s :view-status-v (bsp/s :view-ports-status
+          (bsp/s :view-editor-status :view-pool)))))
+        (bsp/e :view-samples-keys :view-editor)))))))
