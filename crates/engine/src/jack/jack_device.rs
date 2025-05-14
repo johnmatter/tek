@@ -36,16 +36,16 @@ impl<E: Engine> Handle<E> for JackDevice<E> {
 }
 
 impl<E: Engine> Ports for JackDevice<E> {
-    fn audio_ins(&self) -> Usually<Vec<&Port<Unowned>>> {
+    fn audio_ins (&self) -> Usually<Vec<&Port<Unowned>>> {
         Ok(self.ports.audio_ins.values().collect())
     }
-    fn audio_outs(&self) -> Usually<Vec<&Port<Unowned>>> {
+    fn audio_outs (&self) -> Usually<Vec<&Port<Unowned>>> {
         Ok(self.ports.audio_outs.values().collect())
     }
-    fn midi_ins(&self) -> Usually<Vec<&Port<Unowned>>> {
+    fn midi_ins (&self) -> Usually<Vec<&Port<Unowned>>> {
         Ok(self.ports.midi_ins.values().collect())
     }
-    fn midi_outs(&self) -> Usually<Vec<&Port<Unowned>>> {
+    fn midi_outs (&self) -> Usually<Vec<&Port<Unowned>>> {
         Ok(self.ports.midi_outs.values().collect())
     }
 }

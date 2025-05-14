@@ -244,22 +244,22 @@ impl App {
         Some(Dialog::Menu(0))
     }
     fn dialog_save (&self) -> Option<Dialog> {
-        Some(Dialog::Browser(BrowserTarget::SaveProject, Default::default()))
+        Some(Dialog::Browser(BrowserTarget::SaveProject, Browser::new(None).unwrap()))
     }
     fn dialog_load (&self) -> Option<Dialog> {
-        Some(Dialog::Browser(BrowserTarget::LoadProject, Default::default()))
+        Some(Dialog::Browser(BrowserTarget::LoadProject, Browser::new(None).unwrap()))
     }
     fn dialog_import_clip (&self) -> Option<Dialog> {
-        Some(Dialog::Browser(BrowserTarget::ImportClip(Default::default()), Default::default()))
+        Some(Dialog::Browser(BrowserTarget::ImportClip(Default::default()), Browser::new(None).unwrap()))
     }
     fn dialog_export_clip (&self) -> Option<Dialog> {
-        Some(Dialog::Browser(BrowserTarget::ExportClip(Default::default()), Default::default()))
+        Some(Dialog::Browser(BrowserTarget::ExportClip(Default::default()), Browser::new(None).unwrap()))
     }
     fn dialog_import_sample (&self) -> Option<Dialog> {
-        Some(Dialog::Browser(BrowserTarget::ImportSample(Default::default()), Default::default()))
+        Some(Dialog::Browser(BrowserTarget::ImportSample(Default::default()), Browser::new(None).unwrap()))
     }
     fn dialog_export_sample (&self) -> Option<Dialog> {
-        Some(Dialog::Browser(BrowserTarget::ExportSample(Default::default()), Default::default()))
+        Some(Dialog::Browser(BrowserTarget::ExportSample(Default::default()), Browser::new(None).unwrap()))
     }
     fn dialog_options (&self) -> Option<Dialog> {
         Some(Dialog::Options)

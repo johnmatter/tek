@@ -7,20 +7,18 @@ impl Sampler {
     /// Create [Voice]s from [Sample]s in response to MIDI input.
     pub fn process_midi_in (&mut self, scope: &ProcessScope) {
         let Sampler { midi_in, mapped, voices, .. } = self;
-        if let Some(ref midi_in) = midi_in {
-            for RawMidi { time, bytes } in midi_in.port().iter(scope) {
-                if let LiveEvent::Midi { message, .. } = LiveEvent::parse(bytes).unwrap() {
-                    match message {
-                        MidiMessage::NoteOn { ref key, ref vel } => {
-                            if let Some(ref sample) = mapped[key.as_int() as usize] {
-                                voices.write().unwrap().push(Sample::play(sample, time as usize, vel));
-                            }
-                        },
-                        MidiMessage::Controller { controller: _, value: _ } => {
-                            // TODO
+        for RawMidi { time, bytes } in midi_in.port().iter(scope) {
+            if let LiveEvent::Midi { message, .. } = LiveEvent::parse(bytes).unwrap() {
+                match message {
+                    MidiMessage::NoteOn { ref key, ref vel } => {
+                        if let Some(ref sample) = mapped[key.as_int() as usize] {
+                            voices.write().unwrap().push(Sample::play(sample, time as usize, vel));
                         }
-                        _ => {}
+                    },
+                    MidiMessage::Controller { controller: _, value: _ } => {
+                        // TODO
                     }
+                    _ => {}
                 }
             }
         }

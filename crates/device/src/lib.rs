@@ -1,6 +1,7 @@
 #![feature(let_chains)]
 #![feature(trait_alias)]
 #![feature(if_let_guard)]
+#![feature(impl_trait_in_assoc_type)]
 
 pub(crate) use std::cmp::Ord;
 pub(crate) use std::fmt::{Debug, Formatter};
