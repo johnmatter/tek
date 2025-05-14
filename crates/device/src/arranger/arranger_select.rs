@@ -17,8 +17,11 @@ impl Arrangement {
 /// Represents the current user selection in the arranger
 #[derive(PartialEq, Clone, Copy, Debug, Default)]
 pub enum Selection {
+    #[default]
+    /// Nothing is selected
+    Nothing,
     /// The whole mix is selected
-    #[default] Mix,
+    Mix,
     /// A MIDI input is selected.
     Input(usize),
     /// A MIDI output is selected.

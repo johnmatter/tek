@@ -1,6 +1,6 @@
 use crate::*;
 
-pub(crate) struct ArrangerView<'a> {
+pub struct ArrangerView<'a> {
     pub arrangement:    &'a Arrangement,
 
     pub is_editing:     bool,
