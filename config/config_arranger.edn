@@ -20,6 +20,6 @@
 (view (bsp/a :view-dialog
   (bsp/e
     (fill/y (align/n (bsp/s :view-status-v (bsp/s
-      (bsp/s :view-midi-ports-status :view-audio-ports-status)
+      :view-audio-ports-status
       (bsp/n :view-editor-status :view-pool)))))
     :view-arranger)))

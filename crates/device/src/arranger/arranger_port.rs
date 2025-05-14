@@ -3,7 +3,7 @@ use crate::*;
 impl<'a> ArrangerView<'a> {
 
     pub(crate) fn input_routes (&'a self) -> impl Content<TuiOut> + 'a {
-        Tryptich::top(self.inputs_height)
+        Tryptich::top(self.arrangement.h_inputs())
             .left(self.width_side,
                 io_ports(Tui::g(224), Tui::g(32), ||self.arrangement.midi_ins_with_sizes()))
             .middle(self.width_mid,
@@ -127,7 +127,7 @@ impl<'a> ArrangerView<'a> {
     }
 
     pub(crate) fn output_conns (&'a self) -> impl Content<TuiOut> + 'a {
-        Tryptich::top(self.outputs_height)
+        Tryptich::top(self.arrangement.h_outputs())
             .left(self.width_side, io_ports(
                 Tui::g(224), Tui::g(32), ||self.arrangement.midi_outs_with_sizes()))
             .middle(self.width_mid, per_track_top(
