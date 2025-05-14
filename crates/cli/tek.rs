@@ -60,7 +60,7 @@ pub enum LaunchMode {
         /// Number of tracks
         #[arg(short = 'x', long, default_value_t = 4)] tracks: usize,
         /// Width of tracks
-        #[arg(short = 'w', long, default_value_t = 12)] track_width: usize,
+        #[arg(short = 'w', long, default_value_t = 14)] track_width: usize,
     },
     /// TODO: A MIDI-controlled audio mixer
     Mixer,

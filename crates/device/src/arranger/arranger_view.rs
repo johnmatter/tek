@@ -24,7 +24,7 @@ impl<'a> ArrangerView<'a> {
     ) -> Self {
         let is_editing    = editor.is_some();
         let h_tracks_area = 5;
-        let h_scenes_area = (arrangement.height() as u16).saturating_sub(50);
+        let h_scenes_area = (arrangement.height() as u16).saturating_sub(20);
         let h_scenes      = arrangement.h_scenes(is_editing);
         Self {
             arrangement,

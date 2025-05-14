@@ -18,8 +18,15 @@
   (layer                       "./keys_global.edn"))
 
 (view (bsp/a :view-dialog
-  (bsp/e
-    (fill/y (align/n (bsp/s :view-status-v (bsp/s
-      :view-audio-ports-status
-      (bsp/n :view-editor-status :view-pool)))))
-    :view-arranger)))
+  (bsp/s
+    (fixed/y 8 (bsp/e
+      (fixed/x 20 (fill/y (align/n (bsp/s :view-status-v
+        (bsp/s :view-audio-ports-status :view-editor-status)))))
+      (fill/xy (align/n (bsp/s :view-arranger-track-names
+        (bsp/s :view-arranger-track-outputs
+          (bsp/s :view-arranger-track-devices :view-arranger-track-inputs)))))))
+    (bsp/w
+      (fixed/x 20 :view-pool)
+      (bsp/e
+        (fixed/x 20 (fill/xy (align/n :view-arranger-scene-names)))
+        (fill/xy :view-arranger))))))
