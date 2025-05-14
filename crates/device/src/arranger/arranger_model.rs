@@ -46,6 +46,7 @@ has!(Vec<JackMidiIn>:  |self: Arrangement|self.midi_ins);
 has!(Vec<JackMidiOut>: |self: Arrangement|self.midi_outs);
 has!(Vec<Scene>:       |self: Arrangement|self.scenes);
 has!(Vec<Track>:       |self: Arrangement|self.tracks);
+has!(Measure<TuiOut>:  |self: Arrangement|self.size);
 
 impl Arrangement {
     /// Width of display

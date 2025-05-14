@@ -16,12 +16,9 @@
 #![feature(type_changing_struct_update)]
 #![feature(let_chains)]
 #![feature(closure_lifetime_binder)]
-/// Standard result type.
-pub type Usually<T> = std::result::Result<T, Box<dyn std::error::Error>>;
-/// Standard optional result type.
-pub type Perhaps<T> = std::result::Result<Option<T>, Box<dyn std::error::Error>>;
 pub use ::tek_engine:: *;
 pub use ::tek_device::{self, *};
+pub use ::tengri::{Usually, Perhaps, Has};
 pub use ::tengri::dsl::*;
 pub use ::tengri::input::*;
 pub use ::tengri::output::*;

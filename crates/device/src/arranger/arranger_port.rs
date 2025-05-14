@@ -18,7 +18,7 @@ impl<'a> ArrangerView<'a> {
     pub(crate) fn input_ports (&'a self) -> impl Content<TuiOut> + 'a {
         Tryptich::top(1)
             .left(self.width_side,
-                button_3("i", "midi ins", format!("{}", self.inputs_count), self.is_editing))
+                button_3("i", "midi ins", format!("{}", self.arrangement.midi_ins().len()), self.is_editing))
             .right(self.width_side,
                 button_2("I", "add midi in", self.is_editing))
             .middle(self.width_mid,
@@ -96,7 +96,12 @@ impl<'a> ArrangerView<'a> {
     }
 
     pub(crate) fn output_count (&'a self) -> impl Content<TuiOut> + 'a {
-        button_3("o", "midi outs", format!("{}", self.outputs_count), self.is_editing)
+        button_3(
+            "o",
+            "midi outs",
+            format!("{}", self.arrangement.midi_outs().len()),
+            self.is_editing
+        )
     }
 
     pub(crate) fn output_add (&'a self) -> impl Content<TuiOut> + 'a {

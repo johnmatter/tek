@@ -18,6 +18,8 @@ pub struct PianoHorizontal {
     pub keys_width: u16,
 }
 
+has!(Measure<TuiOut>:|self:PianoHorizontal|self.size);
+
 impl PianoHorizontal {
     pub fn new (clip: Option<&Arc<RwLock<MidiClip>>>) -> Self {
         let size = Measure::new();
@@ -226,8 +228,6 @@ impl PianoHorizontal {
         })))
     }
 }
-
-has_size!(<TuiOut>|self:PianoHorizontal|&self.size);
 
 impl TimeRange for PianoHorizontal {
     fn time_len   (&self) -> &AtomicUsize { self.range.time_len()   }

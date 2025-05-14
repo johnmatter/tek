@@ -18,8 +18,8 @@ handle!(TuiIn: |self: App, input|Ok(if let Some(command) = self.config.keys.comm
 }));
 
 #[tengri_proc::command(App)] impl AppCommand {
-    fn toggle_dialog (app: &mut App, dialog: Dialog) -> Perhaps<Self> {
-        app.toggle_dialog(Some(dialog));
+    fn dialog (app: &mut App, dialog: Option<Dialog>) -> Perhaps<Self> {
+        app.toggle_dialog(dialog);
         Ok(None)
     }
     fn cancel_dialog (app: &mut App) -> Perhaps<Self> {
