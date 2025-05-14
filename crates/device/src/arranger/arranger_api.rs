@@ -14,16 +14,6 @@ impl ArrangementCommand {
     /// Set the selection
     fn select (arranger: &mut Arrangement, s: Option<Selection>) -> Perhaps<Self> {
         arranger.selected = s;
-        // autoedit: load focused clip in editor.
-        if let Some(ref mut editor) = arranger.editor {
-            editor.set_clip(match arranger.selected {
-                Some(Selection::TrackClip { track, scene })
-                if let Some(Some(Some(clip))) = arranger
-                    .scenes.get(scene)
-                    .map(|s|s.clips.get(track)) => Some(clip),
-                _ => None
-            });
-        }
         Ok(None)
     }
     /// Launch a clip or scene

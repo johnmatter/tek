@@ -81,11 +81,9 @@ impl<'a> ArrangerView<'a> {
     }
 }
 
-impl<T: HasTracks + HasScenes + HasClock + HasJack> AddTrack for T {}
-
-pub trait AddTrack: HasTracks + HasScenes + HasClock + HasJack {
+impl Arrangement {
     /// Add multiple tracks
-    fn tracks_add (
+    pub fn tracks_add (
         &mut self,
         count: usize,
         width: Option<usize>,
@@ -106,7 +104,7 @@ pub trait AddTrack: HasTracks + HasScenes + HasClock + HasJack {
     }
 
     /// Add a track
-    fn track_add (
+    pub fn track_add (
         &mut self,
         name:  Option<&str>,
         color: Option<ItemTheme>,
