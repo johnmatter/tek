@@ -64,11 +64,22 @@ impl PianoHorizontal {
     /// Draw the piano roll background.
     ///
     /// This mode uses full blocks on note on and half blocks on legato: █▄ █▄ █▄
-    fn draw_bg (buf: &mut BigBuffer, clip: &MidiClip, zoom: usize, note_len: usize) {
+    fn draw_bg (
+        buf: &mut BigBuffer,
+        clip: &MidiClip,
+        zoom: usize,
+        note_len: usize,
+        note_point: usize,
+        time_point: usize,
+    ) {
         for (y, note) in (0..=127).rev().enumerate() {
             for (x, time) in (0..buf.width).map(|x|(x, x*zoom)) {
                 let cell = buf.get_mut(x, y).unwrap();
-                cell.set_bg(clip.color.darkest.rgb);
+                if note == (127-note_point) || time == time_point {
+                    cell.set_bg(Rgb(0,0,0));
+                } else {
+                    cell.set_bg(clip.color.darkest.rgb);
+                }
                 if time % 384 == 0 {
                     cell.set_fg(clip.color.darker.rgb);
                     cell.set_char('│');
@@ -267,10 +278,10 @@ impl MidiViewer for PianoHorizontal {
             let clip       = clip.read().unwrap();
             let buf_size   = self.buffer_size(&clip);
             let mut buffer = BigBuffer::from(buf_size);
-            let note_len   = self.get_note_len();
             let time_zoom  = self.get_time_zoom();
             self.time_len().set(clip.length);
-            PianoHorizontal::draw_bg(&mut buffer, &clip, time_zoom, note_len);
+            PianoHorizontal::draw_bg(&mut buffer, &clip, time_zoom,
+                self.get_note_len(), self.get_note_pos(), self.get_time_pos());
             PianoHorizontal::draw_fg(&mut buffer, &clip, time_zoom);
             buffer
         } else {
