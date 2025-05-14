@@ -87,7 +87,7 @@ impl App {
         ))
     }
     pub fn view_samples_keys (&self) -> impl Content<TuiOut> + use<'_> {
-        self.project.sampler().map(|s|s.view_list(false, self.editor().unwrap()))
+        self.project.sampler().map(|s|s.view_list(true, self.editor().unwrap()))
     }
     pub fn view_samples_grid (&self) -> impl Content<TuiOut> + use<'_> {
         self.project.sampler().map(|s|s.view_grid())

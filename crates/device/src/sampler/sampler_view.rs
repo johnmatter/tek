@@ -59,7 +59,7 @@ impl Sampler {
         let note_lo = editor.get_note_lo();
         let note_pt = editor.get_note_pos();
         let note_hi = editor.get_note_hi();
-        Fixed::x(12, Map::south(
+        Fixed::x(if compact { 4 } else { 12 }, Map::south(
             1,
             move||(note_lo..=note_hi).rev(),
             move|note, _index| {
@@ -234,7 +234,7 @@ fn draw_info (sample: Option<&Arc<RwLock<Sample>>>) -> impl Content<TuiOut> + us
 }
 
 fn draw_info_v (sample: Option<&Arc<RwLock<Sample>>>) -> impl Content<TuiOut> + use<'_> {
-    When(sample.is_some(), Thunk::new(move||{
+    Either(sample.is_some(), Thunk::new(move||{
         let sample = sample.unwrap().read().unwrap();
         let theme  = sample.color;
         Fixed::x(20, col!(
@@ -245,7 +245,11 @@ fn draw_info_v (sample: Option<&Arc<RwLock<Sample>>>) -> impl Content<TuiOut> + 
             Fill::x(Align::w(FieldH(theme, "Trans ", "0 "))),
             Fill::x(Align::w(FieldH(theme, "Gain  ", format!("{}", sample.gain)))),
         ))
-    }))
+    }), Thunk::new(move||Tui::fg(Red, col!(
+        "× No sample.",
+        "Press record",
+        "or import.",
+    ))))
 }
 
 fn draw_status (sample: Option<&Arc<RwLock<Sample>>>) -> impl Content<TuiOut> {
