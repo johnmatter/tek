@@ -6,27 +6,28 @@ impl Arrangement {
     fn _todo_arc_str_stub_ (&self) -> Arc<str> { todo!() }
     fn _todo_item_theme_stub (&self) -> ItemTheme { todo!() }
     fn _todo_opt_item_theme_stub (&self) -> Option<ItemTheme> { todo!() }
-    fn _todo_opt_selection_ (&self) -> Option<Selection> { todo!() }
+    fn select_nothing (&self) -> Selection {
+        Selection::Nothing
+    }
 }
 
 #[tengri_proc::command(Arrangement)] 
 impl ArrangementCommand {
     /// Set the selection
-    fn select (arranger: &mut Arrangement, s: Option<Selection>) -> Perhaps<Self> {
-        arranger.selected = s;
+    fn select (arranger: &mut Arrangement, s: Selection) -> Perhaps<Self> {
+        *arranger.selection_mut() = s;
         Ok(None)
     }
     /// Launch a clip or scene
     fn launch (arranger: &mut Arrangement) -> Perhaps<Self> {
-        use Selection::*;
-        match arranger.selected {
-            Some(Track(t)) => {
+        match *arranger.selection() {
+            Selection::Track(t) => {
                 arranger.tracks[t].sequencer.enqueue_next(None)
             },
-            Some(TrackClip { track, scene }) => {
+            Selection::TrackClip { track, scene } => {
                 arranger.tracks[track].sequencer.enqueue_next(arranger.scenes[scene].clips[track].as_ref())
             },
-            Some(Scene(s)) => {
+            Selection::Scene(s) => {
                 for t in 0..arranger.tracks.len() {
                     arranger.tracks[t].sequencer.enqueue_next(arranger.scenes[s].clips[t].as_ref())
                 }
@@ -37,49 +38,44 @@ impl ArrangementCommand {
     }
     /// Set the color of the selected entity
     fn set_color (arranger: &mut Arrangement, palette: Option<ItemTheme>) -> Perhaps<Self> {
-        use Selection::*;
-        let palette = palette.unwrap_or_else(||ItemTheme::random());
-        Ok(Some(Self::SetColor { palette: match arranger.selected {
-            Some(Mix) => {
-                let old = arranger.color;
-                arranger.color = palette;
-                Some(old)
+        let mut palette = palette.unwrap_or_else(||ItemTheme::random());
+        let selection   = *arranger.selection();
+        Ok(Some(Self::SetColor { palette: Some(match selection {
+            Selection::Mix => {
+                std::mem::swap(&mut palette, &mut arranger.color);
+                palette
             },
-            Some(Scene(s)) => {
-                let old = arranger.scenes[s].color;
-                arranger.scenes[s].color = palette;
-                Some(old)
+            Selection::Scene(s) => {
+                std::mem::swap(&mut palette, &mut arranger.scenes[s].color);
+                palette
             }
-            Some(Track(t)) => {
-                let old = arranger.tracks[t].color;
-                arranger.tracks[t].color = palette;
-                Some(old)
+            Selection::Track(t) => {
+                std::mem::swap(&mut palette, &mut arranger.tracks[t].color);
+                palette
             }
-            Some(TrackClip { track, scene }) => {
+            Selection::TrackClip { track, scene } => {
                 if let Some(ref clip) = arranger.scenes[scene].clips[track] {
                     let mut clip = clip.write().unwrap();
-                    let old = clip.color;
-                    clip.color = palette;
-                    Some(old)
+                    std::mem::swap(&mut palette, &mut clip.color);
+                    palette
                 } else {
-                    None
+                    return Ok(None)
                 }
             },
             _ => todo!()
-        } }))
+        }) }))
     }
-
     fn track (arranger: &mut Arrangement, track: TrackCommand) -> Perhaps<Self> {
         todo!("delegate")
     }
     fn track_add (arranger: &mut Arrangement) -> Perhaps<Self> {
         let index = arranger.track_add(None, None, &[], &[])?.0;
-        arranger.selected = match arranger.selected {
-            Some(Selection::Track(_)) =>
-                Some(Selection::Track(index)),
-            Some(Selection::TrackClip { track, scene }) =>
-                Some(Selection::TrackClip { track: index, scene }),
-            _ => arranger.selected
+        *arranger.selection_mut() = match arranger.selection() {
+            Selection::Track(_) => Selection::Track(index),
+            Selection::TrackClip { track, scene } => Selection::TrackClip {
+                track: index, scene: *scene
+            },
+            _ => *arranger.selection()
         };
         Ok(Some(Self::TrackDelete { index }))
     }
@@ -135,12 +131,13 @@ impl ArrangementCommand {
     }
     fn scene_add (arranger: &mut Arrangement) -> Perhaps<Self> {
         let index = arranger.scene_add(None, None)?.0;
-        arranger.selected = match arranger.selected {
-            Some(Selection::Scene(_)) =>
-                Some(Selection::Scene(index)),
-            Some(Selection::TrackClip { track, scene }) =>
-                Some(Selection::TrackClip { track, scene: index }),
-            _ => arranger.selected
+        *arranger.selection_mut() = match arranger.selection() {
+            Selection::Scene(_) => Selection::Scene(index),
+            Selection::TrackClip { track, scene } => Selection::TrackClip {
+                track: *track,
+                scene: index
+            },
+            _ => *arranger.selection()
         };
         Ok(None) // TODO
     }

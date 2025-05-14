@@ -149,13 +149,27 @@ impl Track {
     }
 }
 
-impl<T: Has<Option<Track>> + Send + Sync> HasTrack for T {}
+pub trait HasTrack {
+    fn track (&self) -> Option<&Track>;
+    fn track_mut (&mut self) -> Option<&mut Track>;
+}
 
-pub trait HasTrack: Has<Option<Track>> + Send + Sync {
+//impl<T: Has<Option<Track>>> HasTrack for T {
+    //fn track (&self) -> Option<&Track> {
+        //self.get().as_ref()
+    //}
+    //fn track_mut (&mut self) -> Option<&mut Track> {
+        //self.get_mut().as_mut()
+    //}
+//}
+
+impl<T: Has<Vec<Track>> + Has<Selection>> HasTrack for T {
     fn track (&self) -> Option<&Track> {
-        Has::<Option<Track>>::get(self).as_ref()
+        let index = Has::<Selection>::get(self).track()?;
+        Has::<Vec<Track>>::get(self).get(index)
     }
     fn track_mut (&mut self) -> Option<&mut Track> {
-        Has::<Option<Track>>::get_mut(self).as_mut()
+        let index = Has::<Selection>::get(self).track()?;
+        Has::<Vec<Track>>::get_mut(self).get_mut(index)
     }
 }

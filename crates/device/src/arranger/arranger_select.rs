@@ -1,17 +1,14 @@
 use crate::*;
 
-impl<T: Has<Option<Selection>>> HasSelection for T {}
+impl<T: Has<Selection>> HasSelection for T {}
 
-pub trait HasSelection: Has<Option<Selection>> {
-    fn selection (&self) -> Option<&Selection> {
-        self.get().as_ref()
+pub trait HasSelection: Has<Selection> {
+    fn selection (&self) -> &Selection {
+        self.get()
     }
-    fn selection_mut (&mut self) -> &mut Option<Selection> {
+    fn selection_mut (&mut self) -> &mut Selection {
         self.get_mut()
     }
-}
-
-impl Arrangement {
 }
 
 /// Represents the current user selection in the arranger

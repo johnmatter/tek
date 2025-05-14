@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use std::ffi::OsString;
 
 /// Browses for phrase to import/export
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct Browser {
     pub cwd:    PathBuf,
     pub dirs:   Vec<(OsString, String)>,

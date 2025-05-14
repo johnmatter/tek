@@ -47,11 +47,11 @@ pub trait HasTracks: Has<Vec<Track>> + Send + Sync {
     /// Iterate over tracks with their corresponding sizes.
     fn tracks_with_sizes (
         &self,
-        selection:    &Option<Selection>,
+        selection:    &Selection,
         editor_width: Option<usize>
     ) -> impl TracksSizes<'_> {
         let mut x = 0;
-        let active_track = if let Some(width) = editor_width && let Some(selection) = selection {
+        let active_track = if let Some(width) = editor_width {
             selection.track()
         } else {
             None
@@ -74,7 +74,10 @@ impl<'a> ArrangerView<'a> {
         -> impl TracksSizes<'a>
     {
         self.arrangement
-            .tracks_with_sizes(&self.arrangement.selected, self.is_editing.then_some(20/*FIXME*/))
+            .tracks_with_sizes(
+                &self.arrangement.selection(),
+                self.is_editing.then_some(20/*FIXME*/)
+            )
             .map_while(move|(t, track, x1, x2)|{
                 (self.width_mid > x2 as u16).then_some((t, track, x1, x2))
             })
