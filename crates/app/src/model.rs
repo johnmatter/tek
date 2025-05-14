@@ -141,7 +141,7 @@ pub trait AutoRemove:
         }
     }
 }
-}
+
 
 /// Various possible dialog overlays
 #[derive(PartialEq, Clone, Copy, Debug)]
@@ -180,6 +180,9 @@ has_editor!(|self: App|{
 
 #[tengri_proc::expose]
 impl App {
+    fn _todo_u16_stub (&self) -> u16 {
+        todo!()
+    }
     fn _todo_isize_stub (&self) -> isize {
         todo!()
     }

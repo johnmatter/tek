@@ -17,7 +17,7 @@ impl App {
     pub fn view_status (&self) -> impl Content<TuiOut> + use<'_> {
         self.update_clock();
         let cache = self.view_cache.read().unwrap();
-        view_status(self.selected.describe(&self.tracks, &self.scenes),
+        view_status(self.selected.describe(self.tracks(), self.scenes()),
             cache.sr.view.clone(), cache.buf.view.clone(), cache.lat.view.clone())
     }
     pub fn view_transport (&self) -> impl Content<TuiOut> + use<'_> {
@@ -54,24 +54,24 @@ impl App {
         self.sampler().map(|s|s.view_meters_output())
     }
     pub fn view_dialog (&self) -> impl Content<TuiOut> + use<'_> {
-        When(app.dialog.is_some(), Bsp::b( "",
+        When(self.dialog.is_some(), Bsp::b( "",
             Fixed::xy(70, 23, Tui::fg_bg(Rgb(255,255,255), Rgb(16,16,16), Bsp::b(
                 Repeat(" "), Outer(true, Style::default().fg(Tui::g(96)))
-                    .enclose(app.dialog.as_ref().map(|dialog|match dialog {
+                    .enclose(self.dialog.as_ref().map(|dialog|match dialog {
                         Dialog::Menu =>
-                            app.view_dialog_menu().boxed(),
+                            self.view_dialog_menu().boxed(),
                         Dialog::Help =>
-                            app.view_dialog_help().boxed(),
-                        Dialog::Save =>
-                            app.view_dialog_save().boxed(),
-                        Dialog::Load =>
-                            app.view_dialog_load().boxed(),
+                            self.view_dialog_help().boxed(),
+                        Dialog::Save(browser) =>
+                            self.view_dialog_save().boxed(),
+                        Dialog::Load(browser) =>
+                            self.view_dialog_load().boxed(),
                         Dialog::Options =>
-                            app.view_dialog_options().boxed(),
+                            self.view_dialog_options().boxed(),
                         Dialog::Device(index) =>
-                            app.view_dialog_device(*index).boxed(),
+                            self.view_dialog_device(*index).boxed(),
                         Dialog::Message(message) =>
-                            app.view_dialog_message(message).boxed(),
+                            self.view_dialog_message(message).boxed(),
                     }))
             )))
         ))

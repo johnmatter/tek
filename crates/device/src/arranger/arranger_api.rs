@@ -36,37 +36,37 @@ impl ArrangementCommand {
         Ok(None)
     }
     /// Set the color of the selected entity
-    fn set_color (arranger: &mut Arrangement, palette: Option<ItemTheme>) -> Option<ItemTheme> {
+    fn set_color (arranger: &mut Arrangement, palette: Option<ItemTheme>) -> Perhaps<Self> {
         use Selection::*;
         let palette = palette.unwrap_or_else(||ItemTheme::random());
-        Some(match arranger.selected {
+        Ok(Some(Self::SetColor { palette: match arranger.selected {
             Some(Mix) => {
                 let old = arranger.color;
                 arranger.color = palette;
-                old
+                Some(old)
             },
             Some(Scene(s)) => {
                 let old = arranger.scenes[s].color;
                 arranger.scenes[s].color = palette;
-                old
+                Some(old)
             }
             Some(Track(t)) => {
                 let old = arranger.tracks[t].color;
                 arranger.tracks[t].color = palette;
-                old
+                Some(old)
             }
             Some(TrackClip { track, scene }) => {
                 if let Some(ref clip) = arranger.scenes[scene].clips[track] {
                     let mut clip = clip.write().unwrap();
                     let old = clip.color;
                     clip.color = palette;
-                    old
+                    Some(old)
                 } else {
-                    return None
+                    None
                 }
             },
             _ => todo!()
-        })
+        } }))
     }
 
     fn track (arranger: &mut Arrangement, track: TrackCommand) -> Perhaps<Self> {

@@ -167,11 +167,7 @@ impl<'a> ArrangerView<'a> {
 
             .left(*width_side, Map::new(
                 move||arrangement.scenes_with_sizes(
-                    *is_editing,
-                    Self::H_SCENE,
-                    Self::H_EDITOR,
-                    selected_track,
-                    selected_scene,
+                    *is_editing, Self::H_SCENE, Self::H_EDITOR, selected_track, selected_scene,
                 ).map_while(|(s, scene, y1, y2)|if y2 as u16 > *scenes_height {
                     None
                 } else {
