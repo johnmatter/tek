@@ -5,5 +5,5 @@
 (view :view-transport)
 
 (keys
-  (layer "./keys_global.edn")
-  (layer "./keys_clock.edn"))
+  (layer "./keys_clock.edn")
+  (layer "./keys_global.edn"))

@@ -9,5 +9,5 @@
         (fill/xy        :view-samples-grid)))))
 
 (keys
-  (layer "./keys_global.edn")
-  (layer "./keys_sampler.edn"))
+  (layer "./keys_sampler.edn")
+  (layer "./keys_global.edn"))
