@@ -106,28 +106,32 @@ impl ArrangementCommand {
         //TODO:Ok(Some(Self::TrackAdd ( index, track: Some(deleted_track) })
     }
     fn midi_in (arranger: &mut Arrangement, input: MidiInputCommand) -> Perhaps<Self> {
-        todo!("delegate")
+        todo!("delegate");
+        Ok(None)
     }
     fn midi_in_add (arranger: &mut Arrangement) -> Perhaps<Self> {
         arranger.midi_in_add()?;
         Ok(None)
     }
     fn midi_out (arranger: &mut Arrangement, input: MidiOutputCommand) -> Perhaps<Self> {
-        todo!("delegate")
+        todo!("delegate");
+        Ok(None)
     }
     fn midi_out_add (arranger: &mut Arrangement) -> Perhaps<Self> {
         arranger.midi_out_add()?;
         Ok(None)
     }
     fn device (arranger: &mut Arrangement, input: DeviceCommand) -> Perhaps<Self> {
-        todo!("delegate")
+        todo!("delegate");
+        Ok(None)
     }
     fn device_add (arranger: &mut Arrangement, i: usize) -> Perhaps<Self> {
-        arranger.device_add(i);
+        todo!("delegate");
         Ok(None)
     }
     fn scene (arranger: &mut Arrangement, scene: SceneCommand) -> Perhaps<Self> {
-        todo!("delegate")
+        todo!("delegate");
+        Ok(None)
     }
     fn scene_add (arranger: &mut Arrangement) -> Perhaps<Self> {
         let index = arranger.scene_add(None, None)?.0;
