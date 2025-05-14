@@ -9,17 +9,9 @@ pub use ::midly::{
     live::*,
 };
 
-mod midi_in;  pub use self::midi_in::*;
-mod midi_out; pub use self::midi_out::*;
-
-/// Update notes_in array
-pub fn update_keys (keys: &mut[bool;128], message: &MidiMessage) {
-    match message {
-        MidiMessage::NoteOn  { key, .. } => { keys[key.as_int() as usize] = true; }
-        MidiMessage::NoteOff { key, .. } => { keys[key.as_int() as usize] = false; },
-        _ => {}
-    }
-}
+mod midi_in;   pub use self::midi_in::*;
+mod midi_out;  pub use self::midi_out::*;
+mod midi_hold; pub use self::midi_hold::*;
 
 /// Return boxed iterator of MIDI events
 pub fn parse_midi_input <'a> (input: ::jack::MidiIter<'a>) -> Box<dyn Iterator<Item=(usize, LiveEvent<'a>, &'a [u8])> + 'a> {

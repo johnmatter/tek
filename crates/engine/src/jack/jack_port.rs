@@ -189,7 +189,7 @@ macro_rules! impl_port {
             type Pair = $Pair;
             fn port (&self) -> &Port<$Spec> { &self.port }
         }
-        impl JackPortConnect<&str> for $Name {
+       impl JackPortConnect<&str> for $Name {
             fn connect_to (&self, to: &str) -> Usually<PortConnectStatus> {
                 self.with_client(|c|if let Some(ref port) = c.port_by_name(to.as_ref()) {
                     self.connect_to(port)
@@ -233,5 +233,3 @@ impl_port!(JackAudioIn:  AudioIn  -> AudioOut |j, n|j.register_port::<AudioIn>(n
 impl_port!(JackAudioOut: AudioOut -> AudioIn  |j, n|j.register_port::<AudioOut>(n));
 
 impl_port!(JackMidiIn:   MidiIn   -> MidiOut  |j, n|j.register_port::<MidiIn>(n));
-
-impl_port!(JackMidiOut:  MidiOut  -> MidiIn   |j, n|j.register_port::<MidiOut>(n));

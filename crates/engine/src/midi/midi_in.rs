@@ -1,5 +1,11 @@
 use crate::*;
 
+impl JackMidiIn {
+    pub fn parsed <'a> (&'a self, scope: &'a ProcessScope) -> impl Iterator<Item=(usize, LiveEvent<'a>, &'a [u8])> {
+        parse_midi_input(self.port().iter(scope))
+    }
+}
+
 #[tengri_proc::command(JackMidiIn)]
 impl MidiInputCommand {
 }

@@ -18,6 +18,16 @@ pub trait Has<T>: Send + Sync {
     fn get_mut (&mut self) -> &mut T;
 }
 
+pub trait MaybeHas<T>: Send + Sync {
+    fn get (&self) -> Option<&T>;
+}
+
+impl<T, U: Has<Option<T>>> MaybeHas<T> for U {
+    fn get (&self) -> Option<&T> {
+        Has::<Option<T>>::get(self).as_ref()
+    }
+}
+
 #[macro_export] macro_rules! has {
     ($T:ty: |$self:ident : $S:ty| $x:expr) => {
         impl Has<$T> for $S {
