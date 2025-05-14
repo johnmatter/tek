@@ -246,9 +246,9 @@ fn draw_info_v (sample: Option<&Arc<RwLock<Sample>>>) -> impl Content<TuiOut> + 
             Fill::x(Align::w(FieldH(theme, "Gain  ", format!("{}",     sample.gain)))),
         ))
     }), Thunk::new(move||Tui::fg(Red, col!(
-        "× No sample.",
-        "Press record",
-        "or import.",
+        Tui::bold(true, "× No sample."),
+        "[r] record",
+        "[Shift-F9] import",
     ))))
 }
 

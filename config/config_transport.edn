@@ -2,8 +2,8 @@
 
 (info "A JACK transport controller.")
 
-(view :view-transport)
-
 (keys
   (layer "./keys_clock.edn")
   (layer "./keys_global.edn"))
+
+(view :view-transport)

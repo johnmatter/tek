@@ -2,7 +2,11 @@
 (@down    sampler select :sample-below)
 (@left    sampler select :sample-to-left)
 (@right   sampler select :sample-to-right)
+
 (@r       sampler record-toggle :sample-selected)
 (@shift-R sampler record-cancel)
 (@p       sampler play-sample :sample-selected)
 (@P       sampler stop-sample :sample-selected)
+
+(@shift-f6 dialog :dialog-import-sample)
+(@shift-f9 dialog :dialog-export-sample)

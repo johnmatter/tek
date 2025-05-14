@@ -2,14 +2,6 @@
 
 (info "A session grid.")
 
-(view 
-  (bsp/a                      :view-dialog
-    (bsp/s (fixed/y         1 :view-transport)
-      (bsp/n (fixed/y       1 :view-status)
-        (fill/xy (bsp/a
-          (fill/xy (align/e   :view-pool))
-                              :view-arranger))))))
-
 (keys
   (layer-if :focus-message     "./keys_message.edn")
   (layer-if :focus-device-add  "./keys_device_add.edn")
@@ -24,3 +16,11 @@
   (layer                       "./keys_clock.edn")
   (layer                       "./keys_arranger.edn")
   (layer                       "./keys_global.edn"))
+
+(view
+  (bsp/a                      :view-dialog
+    (bsp/s (fixed/y         1 :view-transport)
+      (bsp/n (fixed/y       1 :view-status)
+        (fill/xy (bsp/a
+          (fill/xy (align/e   :view-pool))
+                              :view-arranger))))))
