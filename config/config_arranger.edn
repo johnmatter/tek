@@ -21,12 +21,11 @@
   (bsp/s
     (fixed/y 8 (bsp/e
       (fixed/x 20 (fill/y (align/n (bsp/s :view-status-v
-        (bsp/s :view-audio-ports-status :view-editor-status)))))
+        (bsp/s (bsp/s :view-audio-ins-status :view-audio-outs-status)
+          :view-editor-status)))))
       (fill/xy (align/n (bsp/s :view-arranger-track-names
         (bsp/s :view-arranger-track-outputs
           (bsp/s :view-arranger-track-devices :view-arranger-track-inputs)))))))
     (bsp/w
       (fixed/x 20 :view-pool)
-      (bsp/e
-        (fixed/x 20 (fill/xy (align/n :view-arranger-scene-names)))
-        (fill/xy (align/n :view-arranger-scene-clips)))))))
+      :view-arranger-scenes)))

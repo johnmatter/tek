@@ -7,7 +7,7 @@ impl<'a> ArrangerView<'a> {
             .left(self.width_side,
                 io_ports(Tui::g(224), Tui::g(32), ||self.arrangement.midi_ins_with_sizes()))
             .middle(self.width_mid,
-                per_track_top(self.width_mid, ||self.tracks_with_sizes_scrolled(),
+                per_track_top(||self.tracks_with_sizes_scrolled(),
                     move|_, &Track { color, .. }|io_conns(
                         color.dark.rgb,
                         color.darker.rgb,
@@ -22,9 +22,7 @@ impl<'a> ArrangerView<'a> {
             .right(self.width_side,
                 button_2("I", "add midi in", self.is_editing))
             .middle(self.width_mid,
-                per_track_top(
-                    self.width_mid,
-                    ||self.tracks_with_sizes_scrolled(),
+                per_track_top(||self.tracks_with_sizes_scrolled(),
                     move|t, track|{
                         let rec = track.sequencer.recording;
                         let mon = track.sequencer.monitoring;
@@ -48,9 +46,7 @@ impl<'a> ArrangerView<'a> {
             .left(self.width_side,
                 Bsp::s(Align::e("Input:"), Align::e("Into clip:")))
             .middle(self.width_mid,
-                per_track_top(
-                    self.width_mid,
-                    ||self.tracks_with_sizes_scrolled(),
+                per_track_top(||self.tracks_with_sizes_scrolled(),
                     |_, _|Tui::bg(Reset, Align::c(Bsp::s(OctaveVertical::default(), " ------ ")))))
     }
 
@@ -61,16 +57,14 @@ impl<'a> ArrangerView<'a> {
     pub(crate) fn output_nexts (&self) -> impl Content<TuiOut> + '_ {
         Tryptich::top(2)
             .left(self.width_side, Align::ne("From clip:"))
-            .middle(self.width_mid, per_track_top(
-                self.width_mid,
-                ||self.tracks_with_sizes_scrolled(),
+            .middle(self.width_mid, per_track_top(||self.tracks_with_sizes_scrolled(),
                 |_, _|Tui::bg(Reset, Align::c(Bsp::s(" ------ ", OctaveVertical::default())))))
     }
 
     pub(crate) fn output_froms (&'a self) -> impl Content<TuiOut> + 'a {
         let label = Align::ne("Next clip:");
         Tryptich::top(2).left(self.width_side, label).middle(self.width_mid, per_track_top(
-            self.width_mid, ||self.tracks_with_sizes_scrolled(), |t, track|{
+            ||self.tracks_with_sizes_scrolled(), |t, track|{
                 let queued       = track.sequencer.next_clip.is_some();
                 let queued_blank = Thunk::new(||Tui::bg(Reset, " ------ "));
                 let queued_clip  = Thunk::new(||{
@@ -109,7 +103,7 @@ impl<'a> ArrangerView<'a> {
     }
 
     pub(crate) fn output_map (&'a self) -> impl Content<TuiOut> + 'a {
-        per_track_top(self.width_mid, ||self.tracks_with_sizes_scrolled(), move|i, t|{
+        per_track_top(||self.tracks_with_sizes_scrolled(), move|i, t|{
             let mute = false;
             let solo = false;
             let mute = if mute { White } else { t.color.darkest.rgb };
@@ -130,9 +124,7 @@ impl<'a> ArrangerView<'a> {
         Tryptich::top(self.arrangement.h_outputs())
             .left(self.width_side, io_ports(
                 Tui::g(224), Tui::g(32), ||self.arrangement.midi_outs_with_sizes()))
-            .middle(self.width_mid, per_track_top(
-                self.width_mid,
-                ||self.tracks_with_sizes_scrolled(),
+            .middle(self.width_mid, per_track_top(||self.tracks_with_sizes_scrolled(),
                 |_, t|io_conns(
                     t.color.dark.rgb,
                     t.color.darker.rgb,
