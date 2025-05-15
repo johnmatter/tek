@@ -195,6 +195,9 @@ impl App {
     fn focus_editor (&self) -> bool {
         self.is_editing()
     }
+    fn is_editing (&self) -> bool {
+        HasEditor::is_editing(self)
+    }
     fn focus_message (&self) -> bool {
         matches!(self.dialog, Some(Dialog::Message(..)))
     }

@@ -106,7 +106,7 @@ impl MidiViewer for MidiEditor {
 pub trait HasEditor {
     fn editor (&self) -> Option<&MidiEditor>;
     fn editor_mut (&mut self) -> Option<&mut MidiEditor>;
-    fn is_editing (&self) -> bool { true }
+    fn is_editing (&self) -> bool { self.editor().is_some() }
     fn editor_w (&self) -> usize { 0 }
     fn editor_h (&self) -> usize { 0 }
 }

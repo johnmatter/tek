@@ -26,6 +26,6 @@
       (fill/xy (align/n (bsp/s :view-arranger-track-names
         (bsp/s :view-arranger-track-outputs
           (bsp/s :view-arranger-track-devices :view-arranger-track-inputs)))))))
-    (bsp/w
-      (fixed/x 20 :view-pool)
-      :view-arranger-scenes)))
+    (fill/xy (align/w (bsp/e
+      (fill/y (align/n (fixed/x 20 :view-arranger-scenes-names)))
+      (fill/y (align/n :view-arranger-scenes-clips)))))))))
