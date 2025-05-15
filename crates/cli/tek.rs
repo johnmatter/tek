@@ -56,7 +56,7 @@ pub enum LaunchMode {
     /// 🎧 Multi-track MIDI sequencer.
     Arranger {
         /// Number of scenes
-        #[arg(short = 'y', long, default_value_t = 4)] scenes: usize,
+        #[arg(short = 'y', long, default_value_t = 8)] scenes: usize,
         /// Number of tracks
         #[arg(short = 'x', long, default_value_t = 4)] tracks: usize,
         /// Width of tracks
