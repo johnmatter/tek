@@ -12,9 +12,14 @@
   (layer                       "./keys_global.edn"))
 
 (view (bsp/a :view-dialog (bsp/w :view-meters-output (bsp/e :view-meters-input
-  (bsp/n (fixed/y 6 (bsp/e :view-sample-status :view-sample-viewer))
+  (bsp/n
+    (fixed/y :h-sample-detail
+      (bsp/e (fill/y (fixed/x 20 (align/nw :view-sample-status)))
+        :view-sample-viewer))
     (bsp/e
-      (fill/y (align/n (bsp/s :view-status-v (bsp/s
-        (bsp/s :view-midi-ports-status :view-audio-ports-status)
-        (bsp/n :view-editor-status :view-pool)))))
-      (bsp/e :view-samples-keys :view-editor)))))))
+      (fill/y (align/n
+        (bsp/s :view-status-v
+          (bsp/s :view-midi-ports-status :view-audio-ports-status))))
+      (bsp/w
+        (bsp/s :view-editor-status :view-pool)
+        (bsp/e :view-samples-keys :view-editor))))))))

@@ -189,6 +189,9 @@ impl App {
     fn w_sidebar (&self) -> u16 {
         self.project.w_sidebar(self.editor.is_some())
     }
+    fn h_sample_detail (&self) -> u16 {
+        4.max(self.height() as u16 * 3 / 9)
+    }
     fn focus_editor (&self) -> bool {
         self.is_editing()
     }
