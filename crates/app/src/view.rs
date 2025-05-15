@@ -19,30 +19,31 @@ impl App {
         let cache   = self.view_cache.read().unwrap();
         let theme   = self.color;
         let playing = self.clock().is_rolling();
-        Tui::bg(theme.darkest.rgb, Fixed::xy(20, 6, col!(
-            Fill::x(Align::w(Bsp::e(
-                Align::w(Tui::bg(if playing { Rgb(0, 128, 0) } else { Rgb(128, 64, 0) },
-                    Either::new(false, // TODO
-                        Thunk::new(move||Fixed::x(9, Either::new(playing,
-                            Tui::fg(Rgb(0, 255, 0),   " PLAYING "),
-                            Tui::fg(Rgb(255, 128, 0), " STOPPED ")))
-                        ),
-                        Thunk::new(move||Fixed::x(5, Either::new(playing,
-                            Tui::fg(Rgb(0, 255, 0),   Bsp::s(" 🭍🭑🬽 ", " 🭞🭜🭘 ",)),
-                            Tui::fg(Rgb(255, 128, 0), Bsp::s(" ▗▄▖ ", " ▝▀▘ ",))))
+        Tui::bg(theme.darkest.rgb, Fixed::xy(20, 6, Outer(true, Style::default().fg(Tui::g(96))).enclose(
+            col!(
+                Fill::x(Align::w(Bsp::e(
+                    Align::w(Tui::bg(if playing { Rgb(0, 128, 0) } else { Rgb(128, 64, 0) },
+                        Either::new(false, // TODO
+                            Thunk::new(move||Fixed::x(9, Either::new(playing,
+                                Tui::fg(Rgb(0, 255, 0),   " PLAYING "),
+                                Tui::fg(Rgb(255, 128, 0), " STOPPED ")))
+                            ),
+                            Thunk::new(move||Fixed::x(5, Either::new(playing,
+                                Tui::fg(Rgb(0, 255, 0),   Bsp::s(" 🭍🭑🬽 ", " 🭞🭜🭘 ",)),
+                                Tui::fg(Rgb(255, 128, 0), Bsp::s(" ▗▄▖ ", " ▝▀▘ ",))))
+                            )
                         )
-                    )
-                )),
-                Bsp::s(
-                    FieldH(theme, "Beat", cache.beat.view.clone()),
-                    FieldH(theme, "Time", cache.time.view.clone()),
-                ),
-            ))),
-            Fill::x(Align::w(FieldH(theme, "BPM", cache.bpm.view.clone()))),
-            Fill::x(Align::w(FieldH(theme, "SR ", cache.sr.view.clone()))),
-            Fill::x(Align::w(FieldH(theme, "Buf", cache.buf.view.clone()))),
-            Fill::x(Align::w(FieldH(theme, "Lat", cache.lat.view.clone()))),
-        )))
+                    )),
+                    Bsp::s(
+                        FieldH(theme, "Beat", cache.beat.view.clone()),
+                        FieldH(theme, "Time", cache.time.view.clone()),
+                    ),
+                ))),
+                Fill::x(Align::w(FieldH(theme, "BPM", cache.bpm.view.clone()))),
+                Fill::x(Align::w(FieldH(theme, "SR ", cache.sr.view.clone()))),
+                Fill::x(Align::w(FieldH(theme, "Buf", cache.buf.view.clone()))),
+                Fill::x(Align::w(FieldH(theme, "Lat", cache.lat.view.clone()))),
+            ))))
     }
     pub fn view_status (&self) -> impl Content<TuiOut> + use<'_> {
         self.update_clock();
@@ -62,32 +63,43 @@ impl App {
     pub fn view_editor_status (&self) -> impl Content<TuiOut> + use<'_> {
         self.editor().map(|e|Bsp::s(e.clip_status(), e.edit_status()))
     }
-    pub fn view_midi_ports_status (&self) -> impl Content<TuiOut> + use<'_> {
-        self.project.get_track().map(|track|Bsp::s(
-            Fixed::xy(20, 1 + track.sequencer.midi_ins.len() as u16, FieldV(self.color,
-                format!("MIDI ins:  "),
-                Map::south(1, ||track.sequencer.midi_ins.iter(),
-                    |port, index|Fill::x(Align::w(format!(" {index} {}", port.name())))))),
-            Fixed::xy(20, 1 + track.sequencer.midi_outs.len() as u16, FieldV(
-                self.color,
-                format!("MIDI outs: "),
-                Map::south(1, ||track.sequencer.midi_outs.iter(),
-                    |port, index|Fill::x(Align::w(format!(" {index} {}", port.name()))))))
-        ))
+    pub fn view_midi_ins_status (&self) -> impl Content<TuiOut> + use<'_> {
+        self.project.get_track().map(|track|{
+            let ins = track.sequencer.midi_ins.len() as u16;
+            Fixed::xy(20, 1 + ins, Outer(true, Style::default().fg(Tui::g(96))).enclose(
+                Fixed::xy(20, 1 + ins, FieldV(self.color, format!("MIDI ins:  "),
+                    Map::south(1, ||track.sequencer.midi_ins.iter(),
+                        |port, index|Fill::x(Align::w(format!(" {index} {}", port.name()))))))))
+        })
     }
-    pub fn view_audio_ports_status (&self) -> impl Content<TuiOut> + use<'_> {
-        self.project.get_track().map(|track|Bsp::s(
-            track.devices.get(0).map(|device|
-                Fixed::xy(20, 1 + device.audio_ins().len() as u16, FieldV(self.color,
-                    format!("Audio ins: "),
-                    Map::south(1, ||device.audio_ins().iter(),
-                        |port, index|Fill::x(Align::w(format!(" {index} {}", port.name()))))))),
-            track.devices.last().map(|device|
-                Fixed::xy(20, 1 + device.audio_outs().len() as u16, FieldV(self.color,
-                    format!("Audio outs:"),
-                    Map::south(1, ||device.audio_outs().iter(),
-                        |port, index|Fill::x(Align::w(format!(" {index} {}", port.name()))))))),
-        ))
+    pub fn view_midi_outs_status (&self) -> impl Content<TuiOut> + use<'_> {
+        self.project.get_track().map(|track|{
+            let outs = track.sequencer.midi_outs.len() as u16;
+            Fixed::xy(20, 1 + outs, Outer(true, Style::default().fg(Tui::g(96))).enclose(
+                Fixed::xy(20, 1 + outs, FieldV(self.color, format!("MIDI outs:  "),
+                    Map::south(1, ||track.sequencer.midi_outs.iter(),
+                        |port, index|Fill::x(Align::w(format!(" {index} {}", port.name()))))))))
+        })
+    }
+    pub fn view_audio_ins_status (&self) -> impl Content<TuiOut> + use<'_> {
+        self.project.get_track()
+            .and_then(|track|track.devices.get(0))
+            .map(|device|{
+                let ins = device.audio_ins().len() as u16;
+                Fixed::xy(20, 1 + ins, Outer(true, Style::default().fg(Tui::g(96))).enclose(
+                    Fixed::xy(20, 1 + ins, FieldV(self.color, format!("Audio ins: "),
+                        Map::south(1, ||device.audio_ins().iter(),
+                            |port, index|Fill::x(Align::w(format!(" {index} {}", port.name()))))))))})
+    }
+    pub fn view_audio_outs_status (&self) -> impl Content<TuiOut> + use<'_> {
+        self.project.get_track()
+            .and_then(|track|track.devices.last())
+            .map(|device|{
+                let outs = device.audio_outs().len() as u16;
+                Fixed::xy(20, 1 + outs, Outer(true, Style::default().fg(Tui::g(96))).enclose(
+                    Fixed::xy(20, 1 + outs, FieldV(self.color, format!("Audio outs: "),
+                        Map::south(1, ||device.audio_outs().iter(),
+                            |port, index|Fill::x(Align::w(format!(" {index} {}", port.name()))))))))})
     }
     pub fn view_arranger (&self) -> impl Content<TuiOut> + use<'_> {
         ArrangerView::new(&self.project, self.editor.as_ref())
@@ -218,8 +230,8 @@ impl App {
     pub fn view_pool (&self) -> impl Content<TuiOut> + use<'_> {
         Fixed::x(20, Bsp::s(
             Fill::x(Align::w(FieldH(self.color, "Clip pool:", ""))),
-            Fill::y(Align::n(Tui::bg(Rgb(0, 0, 0), PoolView(&self.project.pool)))),
-        ))
+            Fill::y(Align::n(Tui::bg(Rgb(0, 0, 0), Outer(true, Style::default().fg(Tui::g(96)))
+                .enclose(PoolView(&self.project.pool)))))))
     }
     pub fn view_samples_keys (&self) -> impl Content<TuiOut> + use<'_> {
         self.project.sampler().map(|s|s.view_list(true, self.editor().unwrap()))
