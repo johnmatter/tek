@@ -29,4 +29,4 @@
       (fixed/x 20 :view-pool)
       (bsp/e
         (fixed/x 20 (fill/xy (align/n :view-arranger-scene-names)))
-        (fill/xy :view-arranger))))))
+        (fill/xy (align/n :view-arranger-scene-clips)))))))
