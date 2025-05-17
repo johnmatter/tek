@@ -49,6 +49,9 @@ impl HasSceneScroll for App {
     fn scene_scroll (&self) -> usize { self.project.scene_scroll() }
 }
 has_clips!(|self: App|self.pool.clips);
+impl HasClipsSize for App {
+    fn clips_size (&self) -> &Measure<TuiOut> { &self.project.inner_size }
+}
 //has_editor!(|self: App|{
     //editor = self.editor;
     //editor_w = {

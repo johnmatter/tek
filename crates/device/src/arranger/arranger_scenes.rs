@@ -9,23 +9,6 @@ pub trait HasScenes: Has<Vec<Scene>> + Send + Sync {
     fn scenes_mut (&mut self) -> &mut Vec<Scene> {
         Has::<Vec<Scene>>::get_mut(self)
     }
-    fn scenes_with_sizes (
-        &self, 
-        editing:        bool,
-        height:         usize,
-        larger:         usize,
-        selected_track: Option<usize>,
-        selected_scene: Option<usize>,
-    ) -> impl ScenesSizes<'_> {
-        let mut y = 0;
-        self.scenes().iter().enumerate().map(move|(s, scene)|{
-            let active = editing && selected_track.is_some() && selected_scene == Some(s);
-            let height = if active { larger } else { height };
-            let data   = (s, scene, y, y + height);
-            y += height;
-            data
-        })
-    }
     /// Generate the default name for a new scene
     fn scene_default_name (&self) -> Arc<str> {
         format!("s{:3>}", self.scenes().len() + 1).into()

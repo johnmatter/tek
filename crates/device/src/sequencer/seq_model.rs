@@ -51,7 +51,7 @@ impl Default for Sequencer {
             play_clip:  None,
             next_clip:  None,
             recording:  false,
-            monitoring: false,
+            monitoring: true,
             overdub:    false,
 
             notes_in:   RwLock::new([false;128]).into(),
