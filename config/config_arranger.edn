@@ -3,12 +3,12 @@
 (info "A session grid.")
 
 (keys
+  (layer-if :is-editing        "./keys_editor.edn")
   (layer-if :focus-message     "./keys_message.edn")
   (layer-if :focus-device-add  "./keys_device_add.edn")
   (layer-if :focus-browser     "./keys_browser.edn")
   (layer-if :focus-pool-rename "./keys_rename.edn")
   (layer-if :focus-pool-length "./keys_length.edn")
-  (layer-if :focus-editor      "./keys_editor.edn")
   (layer-if :focus-clip        "./keys_clip.edn")
   (layer-if :focus-track       "./keys_track.edn")
   (layer-if :focus-scene       "./keys_scene.edn")
@@ -26,4 +26,6 @@
             (bsp/s (fill/x (align/w :view-tracks-names))
               (bsp/s (fill/x (align/w :view-tracks-outputs))
                 (bsp/s (fill/x (align/w :view-tracks-devices))
-                  :view-tracks-scenes)))))))))
+                  (either :is-editing
+                    :view-editor
+                    :view-tracks-scenes))))))))))

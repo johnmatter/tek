@@ -10,13 +10,12 @@ impl Arrangement {
         self.view_track_row_section(
             theme,
             Bsp::s(
-                Fill::x(Align::w(button_2("i", "nput", false))),
-                Fill::x(Align::nw(Stack::south(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
-                    add(&"kyp");
+                Fixed::y(1, Fill::x(Align::w(button_3("i", "nput ", format!("{}", self.midi_ins.len()), false)))),
+                Fixed::y(h - 1, Fill::x(Align::nw(Stack::south(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
                     for (index, port) in self.midi_ins.iter().enumerate() {
                         add(&Fill::x(Align::w(format!("·i{index:02} {}", port.name()))));
                     }
-                })))),
+                }))))),
             button_2("I", "+", false),
             Tui::bg(theme.darker.rgb, Align::w(Fill::x(
                 Stack::east(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
@@ -42,12 +41,13 @@ impl Arrangement {
         let h = h + 1;
         self.view_track_row_section(
             theme,
-            Bsp::s(Fill::x(Align::w(button_2("o", "utput", false))),
-                Fill::xy(Align::nw(Stack::south(|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
+            Bsp::s(
+                Fixed::y(1, Fill::x(Align::w(button_3("o", "utput", format!("{}", self.midi_outs.len()), false)))),
+                Fixed::y(h - 1, Fill::xy(Align::nw(Stack::south(|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
                     for (index, port) in self.midi_outs().iter().enumerate() {
                         add(&Fill::x(Align::w(format!("·o{index:02} {}", port.name()))));
                     }
-                })))),
+                }))))),
             button_2("O", "+", false),
             Tui::bg(theme.darker.rgb, Align::w(Fill::x(
                 Stack::east(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
@@ -59,6 +59,24 @@ impl Arrangement {
                                             format!("·o{index:02} {}", port.name())))))))))));
                     }
                 })))))
+    }
+    pub fn view_track_devices <'a> (&'a self, theme: ItemTheme) -> impl Content<TuiOut> + 'a {
+        let mut h = 2u16;
+        for track in self.tracks().iter() {
+            h = h.max(track.devices.len() as u16);
+        }
+        self.view_track_row_section(
+            theme,
+            button_3("d", "evice", format!("{}", self.track().map(|t|t.devices.len()).unwrap_or(0)), false), 
+            button_2("D", "+", false),
+            Fixed::y(h, Tui::bg(theme.darker.rgb, Align::w(Fill::x(Stack::east(
+                move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
+                    for (index, track, x1, x2) in self.tracks_with_sizes() {
+                        add(&Fixed::xy(self.track_width(index, track), h + 1,
+                            Tui::bg(track.color.dark.rgb, Align::nw(Map::south(1, move||0..h,
+                                |_, index|format!("·d{index:02} {}", "--------"))))));
+                    }
+                }))))))
     }
 }
 
@@ -125,7 +143,7 @@ pub trait TracksView:
     fn view_track_names (&self, theme: ItemTheme) -> impl Content<TuiOut> {
         self.view_track_row_section(
             theme,
-            button_2("t", "rack", false),
+            button_2("t", "rack ", false),
             button_2("T", "+", false),
             Tui::bg(theme.darker.rgb, Fixed::y(2, Fill::x(
                 Stack::east(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
@@ -166,24 +184,6 @@ pub trait TracksView:
                                             format!("·o{index:02} {}", port.name())))))))))));
                     }
                 })))))
-    }
-    fn view_track_devices <'a> (&'a self, theme: ItemTheme) -> impl Content<TuiOut> {
-        let mut h = 2u16;
-        for track in self.tracks().iter() {
-            h = h.max(track.devices.len() as u16);
-        }
-        self.view_track_row_section(
-            theme,
-            button_2("d", "evice", false), 
-            button_2("D", "+", false),
-            Fixed::y(h, Tui::bg(theme.darker.rgb, Align::w(Fill::x(Stack::east(
-                move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
-                    for (index, track, x1, x2) in self.tracks_with_sizes() {
-                        add(&Fixed::xy(self.track_width(index, track), h + 1,
-                            Tui::bg(track.color.dark.rgb, Align::nw(Map::south(1, move||0..h,
-                                |_, index|format!("·d{index:02} {}", "--------"))))));
-                    }
-                }))))))
     }
     fn view_track_inputs <'a> (&'a self, theme: ItemTheme) -> impl Content<TuiOut> {
         let mut h = 0u16;
