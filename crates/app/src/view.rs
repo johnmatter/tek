@@ -242,7 +242,7 @@ impl App {
     }
 }
 
-impl ArrangerSceneRows for App {
+impl ScenesView for App {
     fn arrangement (&self) -> &Arrangement {
         &self.project
     }

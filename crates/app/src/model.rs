@@ -42,6 +42,12 @@ maybe_has!(Track:      |self: App|
 maybe_has!(Scene:      |self: App|
     { MaybeHas::<Scene>::get(&self.project) };
     { MaybeHas::<Scene>::get_mut(&mut self.project) });
+impl HasSceneScroll for App {
+    fn scene_scroll (&self) -> usize { self.project.scene_scroll() }
+}
+impl HasTrackScroll for App {
+    fn track_scroll (&self) -> usize { self.project.track_scroll() }
+}
 
 has_clips!(|self: App|self.project.pool.clips);
 has_editor!(|self: App|{

@@ -21,7 +21,15 @@ impl<'a> Has<Vec<Scene>> for ArrangerView<'a> {
         &self.arrangement.scenes
     }
     fn get_mut (&mut self) -> &mut Vec<Scene> {
-        &mut self.arrangement.scenes
+        unreachable!()
+    }
+}
+impl<'a> Has<Vec<Track>> for ArrangerView<'a> {
+    fn get (&self) -> &Vec<Track> {
+        &self.arrangement.tracks
+    }
+    fn get_mut (&mut self) -> &mut Vec<Track> {
+        unreachable!()
     }
 }
 

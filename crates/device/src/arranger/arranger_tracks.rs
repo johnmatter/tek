@@ -79,8 +79,8 @@ impl<'a> HasTrackScroll for ArrangerView<'a> {
 
 impl<T: HasTrackScroll + HasSelection> TracksView for T {}
 
-pub trait TracksView: HasTracks + HasSelection {
-    fn view_track_names (&self, theme: ItemTheme) -> impl Content<TuiOut> + use<'_> {
+pub trait TracksView: HasTrackScroll + HasSelection {
+    fn view_track_names (&self, theme: ItemTheme) -> impl Content<TuiOut> {
         let mut max_outputs = 0u16;
         for track in self.tracks().iter() {
             max_outputs = max_outputs.max(track.sequencer.midi_outs.len() as u16);
@@ -90,7 +90,7 @@ pub trait TracksView: HasTracks + HasSelection {
                 col!(Tui::bold(true, "[t]rack"), "[T] Add"))),
             Align::w(Fixed::y(max_outputs + 1, Tui::bg(theme.darker.rgb,
                 Align::w(Fill::x(Map::new(
-                    ||self.tracks_with_sizes(&self.project.selection, None).skip(self.track_scroll()),
+                    ||self.tracks_with_sizes(&self.selection(), None).skip(self.track_scroll()),
                     move|(index, track, x1, x2): (usize, &Track, usize, usize), _|
                         Push::x(index as u16 * 14, Fixed::xy(track.width as u16, max_outputs + 1,
                             Tui::bg(track.color.dark.rgb, Align::nw(Bsp::s(Tui::fg(
@@ -98,7 +98,7 @@ pub trait TracksView: HasTracks + HasSelection {
                                 Tui::bold(true, format!("{}", track.name))
                             ), format!("{index} {x1} {x2}")))))))))))))
     }
-    fn view_track_outputs <'a> (&'a self, theme: ItemTheme) -> impl Content<TuiOut> + use<'a> {
+    fn view_track_outputs <'a> (&'a self, theme: ItemTheme) -> impl Content<TuiOut> {
         let mut max_outputs = 0u16;
         for track in self.tracks().iter() {
             max_outputs = max_outputs.max(track.sequencer.midi_outs.len() as u16);
@@ -107,7 +107,7 @@ pub trait TracksView: HasTracks + HasSelection {
             Fixed::x(20, Tui::bg(theme.darkest.rgb,
                 col!(Tui::bold(true, "[o]utput"), "[O] Add"))),
             Align::w(Fixed::y(max_outputs + 1, Tui::bg(theme.darker.rgb, Align::w(Fill::x(Map::new(
-                ||self.tracks_with_sizes(&self.project.selection, None).skip(self.track_scroll()),
+                ||self.tracks_with_sizes(&self.selection(), None).skip(self.track_scroll()),
                 move|(index, track, x1, x2): (usize, &'a Track, usize, usize), _|
                     Push::x(x2 as u16, Tui::bg(track.color.dark.rgb, Fixed::xy(
                         track.width as u16,
@@ -118,7 +118,7 @@ pub trait TracksView: HasTracks + HasSelection {
                                 |port, index|Tui::fg(Rgb(255, 255, 255),
                                     format!("{index}: {}", port.name())))))))))))))))
     }
-    fn view_track_inputs <'a> (&'a self, theme: ItemTheme) -> impl Content<TuiOut> + use<'a> {
+    fn view_track_inputs <'a> (&'a self, theme: ItemTheme) -> impl Content<TuiOut> {
         let mut max_inputs = 0u16;
         for track in self.tracks().iter() {
             max_inputs = max_inputs.max(track.sequencer.midi_ins.len() as u16);
@@ -127,7 +127,7 @@ pub trait TracksView: HasTracks + HasSelection {
             Fixed::x(20, Tui::bg(theme.darkest.rgb,
                 col!(Tui::bold(true, "[i]nputs"), "[I] Add"))),
             Fill::x(Align::w(Fixed::y(max_inputs + 1, Tui::bg(theme.darker.rgb, Align::w(Fill::x(Map::new(
-                ||self.tracks_with_sizes(&self.project.selection, None).skip(self.track_scroll()),
+                ||self.tracks_with_sizes(&self.selection(), None).skip(self.track_scroll()),
                 move|(index, track, x1, x2): (usize, &'a Track, usize, usize), _|
                     Push::x(x2 as u16, Fixed::xy(track.width as u16, max_inputs + 1,
                         Tui::bg(track.color.dark.rgb, Align::nw(Bsp::s(
@@ -136,7 +136,7 @@ pub trait TracksView: HasTracks + HasSelection {
                                 |port, index|Tui::fg(Rgb(255, 255, 255),
                                     format!("{index}: {}", port.name()))))))))))))))))
     }
-    fn view_track_devices <'a> (&'a self, theme: ItemTheme) -> impl Content<TuiOut> + use<'a> {
+    fn view_track_devices <'a> (&'a self, theme: ItemTheme) -> impl Content<TuiOut> {
         let mut max_devices = 2u16;
         for track in self.tracks().iter() {
             max_devices = max_devices.max(track.devices.len() as u16);
@@ -145,7 +145,7 @@ pub trait TracksView: HasTracks + HasSelection {
             Fixed::x(20, Tui::bg(theme.darkest.rgb,
                 col!(Tui::bold(true, "[d]evice"), "[D] Add"))),
             Fixed::y(max_devices, Tui::bg(theme.darker.rgb, Align::w(Fill::x(Map::new(
-                ||self.tracks_with_sizes(&self.project.selection, None).skip(self.track_scroll()),
+                ||self.tracks_with_sizes(&self.selection(), None).skip(self.track_scroll()),
                 move|(index, track, x1, x2): (usize, &'a Track, usize, usize), _|
                     Push::x(x2 as u16, Fixed::xy(track.width as u16, max_devices + 1,
                         Tui::bg(track.color.dark.rgb, Align::nw(Map::south(1, move||0..max_devices,
