@@ -1,8 +1,11 @@
 use crate::*;
 
-impl<'state> Context<'state, TrackCommand> for Arrangement {
-    fn get <'source> (&'state self, iter: &mut TokenIter<'source>) -> Option<TrackCommand> {
-        Context::get(&self, iter)
+impl<T: MaybeHas<Track>> HasTrack for T {
+    fn track (&self) -> Option<&Track> {
+        self.get()
+    }
+    fn track_mut (&mut self) -> Option<&mut Track> {
+        self.get_mut()
     }
 }
 
@@ -152,6 +155,38 @@ impl Track {
 pub trait HasTrack {
     fn track (&self) -> Option<&Track>;
     fn track_mut (&mut self) -> Option<&mut Track>;
+    fn view_midi_ins_status (&self, theme: ItemTheme) -> impl Content<TuiOut> {
+        self.track().map(|track|{
+            let ins = track.sequencer.midi_ins.len() as u16;
+            Fixed::xy(20, 1 + ins, Outer(true, Style::default().fg(Tui::g(96))).enclose(
+                Fixed::xy(20, 1 + ins, FieldV(theme, format!("MIDI ins:  "),
+                    Map::south(1, ||track.sequencer.midi_ins.iter(),
+                        |port, index|Fill::x(Align::w(format!(" {index} {}", port.name()))))))))})
+    }
+    fn view_midi_outs_status (&self, theme: ItemTheme) -> impl Content<TuiOut> {
+        self.track().map(|track|{
+            let outs = track.sequencer.midi_outs.len() as u16;
+            Fixed::xy(20, 1 + outs, Outer(true, Style::default().fg(Tui::g(96))).enclose(
+                Fixed::xy(20, 1 + outs, FieldV(theme, format!("MIDI outs:  "),
+                    Map::south(1, ||track.sequencer.midi_outs.iter(),
+                        |port, index|Fill::x(Align::w(format!(" {index} {}", port.name()))))))))})
+    }
+    fn view_audio_ins_status (&self, theme: ItemTheme) -> impl Content<TuiOut> {
+        self.track().and_then(|track|track.devices.get(0)).map(|device|{
+            let ins = device.audio_ins().len() as u16;
+            Fixed::xy(20, 1 + ins, Outer(true, Style::default().fg(Tui::g(96))).enclose(
+                Fixed::xy(20, 1 + ins, FieldV(theme, format!("Audio ins: "),
+                    Map::south(1, ||device.audio_ins().iter(),
+                        |port, index|Fill::x(Align::w(format!(" {index} {}", port.name()))))))))})
+    }
+    fn view_audio_outs_status (&self, theme: ItemTheme) -> impl Content<TuiOut> {
+        self.track().and_then(|track|track.devices.last()).map(|device|{
+            let outs = device.audio_outs().len() as u16;
+            Fixed::xy(20, 1 + outs, Outer(true, Style::default().fg(Tui::g(96))).enclose(
+                Fixed::xy(20, 1 + outs, FieldV(theme, format!("Audio outs: "),
+                    Map::south(1, ||device.audio_outs().iter(),
+                        |port, index|Fill::x(Align::w(format!(" {index} {}", port.name()))))))))})
+    }
 }
 
 //impl<T: Has<Option<Track>>> HasTrack for T {
@@ -162,14 +197,3 @@ pub trait HasTrack {
         //self.get_mut().as_mut()
     //}
 //}
-
-impl<T: Has<Vec<Track>> + Has<Selection>> HasTrack for T {
-    fn track (&self) -> Option<&Track> {
-        let index = Has::<Selection>::get(self).track()?;
-        Has::<Vec<Track>>::get(self).get(index)
-    }
-    fn track_mut (&mut self) -> Option<&mut Track> {
-        let index = Has::<Selection>::get(self).track()?;
-        Has::<Vec<Track>>::get_mut(self).get_mut(index)
-    }
-}

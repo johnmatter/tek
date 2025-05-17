@@ -18,7 +18,8 @@
 #![feature(closure_lifetime_binder)]
 pub use ::tek_engine:: *;
 pub use ::tek_device::{self, *};
-pub use ::tengri::{Usually, Perhaps, Has};
+pub use ::tengri::{Usually, Perhaps, Has, MaybeHas};
+pub use ::tengri::{has, maybe_has};
 pub use ::tengri::dsl::*;
 pub use ::tengri::input::*;
 pub use ::tengri::output::*;

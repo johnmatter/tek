@@ -9,7 +9,7 @@ pub(crate) use std::sync::{Arc, atomic::{AtomicUsize, AtomicBool, Ordering::Rela
 pub(crate) use std::fmt::Debug;
 pub(crate) use std::ops::{Add, Sub, Mul, Div, Rem};
 
-pub(crate) use ::tengri::{from, Usually, Perhaps, Has, tui::*};
+pub(crate) use ::tengri::{from, Usually, Perhaps, Has, has, maybe_has, tui::*};
 
 pub use ::atomic_float; pub(crate) use atomic_float::*;
 
@@ -22,15 +22,6 @@ pub use ::atomic_float; pub(crate) use atomic_float::*;
         //Has::<Option<T>>::get(self).as_ref()
     //}
 //}
-
-#[macro_export] macro_rules! has {
-    ($T:ty: |$self:ident : $S:ty| $x:expr) => {
-        impl Has<$T> for $S {
-            fn get     (&$self)     -> &$T     { &$x }
-            fn get_mut (&mut $self) -> &mut $T { &mut $x }
-        }
-    };
-}
 
 #[macro_export] macro_rules! as_ref {
     ($T:ty: |$self:ident : $S:ty| $x:expr) => {
