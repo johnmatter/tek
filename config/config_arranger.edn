@@ -17,11 +17,14 @@
   (layer                       "./keys_arranger.edn")
   (layer                       "./keys_global.edn"))
 
-(view (bsp/a :view-dialog
-  (bsp/s
-    :view-status-h2
-    (bsp/n (fill/x (align/w :view-arranger-inputs))
-      (bsp/n (fill/x (align/w :view-arranger-devices))
-        (bsp/s (fill/x (align/w :view-arranger-outputs))
-          (bsp/s (fill/x (align/w :view-arranger-tracks))
-            :view-arranger-scenes)))))))
+(view
+  (bsp/a :view-dialog
+    (bsp/w :view-meters-output
+      (bsp/e :view-meters-input
+        (bsp/s
+          :view-status-h2
+          (bsp/n (fill/x (align/w :view-tracks-inputs))
+            (bsp/n (fill/x (align/w :view-tracks-devices))
+              (bsp/s (fill/x (align/w :view-tracks-outputs))
+                (bsp/s (fill/x (align/w :view-tracks-tracks))
+                  :view-tracks-scenes)))))))))
