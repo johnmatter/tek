@@ -22,10 +22,10 @@
     (bsp/w :view-meters-output
       (bsp/e :view-meters-input
         (bsp/n (fixed/y 2 :view-status-h2)
-          (bsp/n (fill/x (align/w :view-tracks-inputs))
-            (bsp/s (fill/x (align/w :view-tracks-devices))
-              (bsp/s (fill/x (align/w :view-tracks-outputs))
-                (bsp/s (fill/x (align/w :view-tracks-names))
+          (bsp/n :view-tracks-inputs
+            (bsp/s :view-tracks-devices
+              (bsp/s :view-tracks-outputs
+                (bsp/s :view-tracks-names
                   (fill/xy (either :is-editing
-                    (bsp/e (fixed/x 20 :view-scenes-names) :view-editor)
+                    (bsp/e :view-scenes-names :view-editor)
                     :view-scenes)))))))))))
