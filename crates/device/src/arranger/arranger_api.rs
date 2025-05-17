@@ -28,7 +28,8 @@ impl ArrangementCommand {
                     if clip.is_none() {
                         //app.clip_auto_create();
                         *clip = Some(Arc::new(RwLock::new(MidiClip::new(
-                            "", false, 384, None, Some(ItemTheme::random())
+                            &format!("t{track:02}s{scene:02}"),
+                            false, 384, None, Some(ItemTheme::random())
                         ))));
                     }
                     clip.as_ref().map(|c|c.into())

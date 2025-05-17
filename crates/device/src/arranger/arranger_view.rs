@@ -329,9 +329,9 @@ pub trait ClipsView:
             for (scene_index, scene, ..) in self.scenes_with_sizes() {
                 let (name, theme): (Arc<str>, ItemTheme) = if let Some(Some(clip)) = &scene.clips.get(track_index) {
                     let clip = clip.read().unwrap();
-                    (clip.name.clone(), clip.color)
+                    (format!(" ⏹ {}", &clip.name).into(), clip.color)
                 } else {
-                    (" ---- ".into(), ItemTheme::G[32])
+                    (" ⏹ -- ".into(), ItemTheme::G[32])
                 };
                 let fg = theme.lightest.rgb;
                 let mut outline = theme.base.rgb;

@@ -46,19 +46,19 @@ pub(crate) fn note_y_iter (note_lo: usize, note_hi: usize, y0: u16)
     (note_lo..=note_hi).rev().enumerate().map(move|(y, n)|(y, y0 + y as u16, n))
 }
 
-content!(TuiOut:|self: PianoHorizontal| Tui::bg(Tui::g(40), Bsp::s(
+content!(TuiOut:|self: PianoHorizontal| Bsp::s(
     Bsp::e(
         Fixed::x(5, format!("{}x{}", self.size.w(), self.size.h())),
         self.timeline()
     ),
     Bsp::e(
         self.keys(),
-        self.size.of(Tui::bg(Tui::g(32), Bsp::b(
+        self.size.of(Bsp::b(
             Fill::xy(self.notes()),
             Fill::xy(self.cursor()),
-        )))
+        ))
     ),
-)));
+));
 
 impl PianoHorizontal {
     /// Draw the piano roll background.

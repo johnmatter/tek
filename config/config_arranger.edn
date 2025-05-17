@@ -26,6 +26,6 @@
             (bsp/s (fill/x (align/w :view-tracks-devices))
               (bsp/s (fill/x (align/w :view-tracks-outputs))
                 (bsp/s (fill/x (align/w :view-tracks-names))
-                (fill/xy (either :is-editing
-                  (bsp/e (fixed/x 20 :view-scenes-names) :view-editor)
-                  :view-scenes)))))))))))
+                  (fill/xy (either :is-editing
+                    (bsp/e (fixed/x 20 :view-scenes-names) :view-editor)
+                    :view-scenes)))))))))))
