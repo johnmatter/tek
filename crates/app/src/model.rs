@@ -20,23 +20,22 @@ pub struct App {
     pub history: Vec<AppCommand>,
     // Dialog overlay
     pub dialog: Option<Dialog>,
-    /// Contains the currently edited MIDI clip
-    pub editor: Option<MidiEditor>,
     // Cache of formatted strings
     pub view_cache: Arc<RwLock<ViewCache>>,
     /// Base color.
     pub color: ItemTheme,
 }
 
-has!(Jack:             |self: App|self.jack);
-has!(Pool:             |self: App|self.pool);
-has!(Clock:            |self: App|self.project.clock);
-has!(Selection:        |self: App|self.project.selection);
-has!(Vec<JackMidiIn>:  |self: App|self.project.midi_ins);
-has!(Vec<JackMidiOut>: |self: App|self.project.midi_outs);
-has!(Vec<Scene>:       |self: App|self.project.scenes);
-has!(Vec<Track>:       |self: App|self.project.tracks);
-has!(Measure<TuiOut>:  |self: App|self.size);
+has!(Jack:               |self: App|self.jack);
+has!(Pool:               |self: App|self.pool);
+has!(Clock:              |self: App|self.project.clock);
+has!(Option<MidiEditor>: |self: App|self.project.editor);
+has!(Selection:          |self: App|self.project.selection);
+has!(Vec<JackMidiIn>:    |self: App|self.project.midi_ins);
+has!(Vec<JackMidiOut>:   |self: App|self.project.midi_outs);
+has!(Vec<Scene>:         |self: App|self.project.scenes);
+has!(Vec<Track>:         |self: App|self.project.tracks);
+has!(Measure<TuiOut>:    |self: App|self.size);
 maybe_has!(Track:      |self: App|
     { MaybeHas::<Track>::get(&self.project) };
     { MaybeHas::<Track>::get_mut(&mut self.project) });
@@ -49,19 +48,19 @@ maybe_has!(Scene:      |self: App|
 impl HasSceneScroll for App {
     fn scene_scroll (&self) -> usize { self.project.scene_scroll() }
 }
-has_clips!(|self: App|self.project.pool.clips);
-has_editor!(|self: App|{
-    editor = self.editor;
-    editor_w = {
-        let size      = self.size.w();
-        let editor    = self.editor.as_ref().expect("missing editor");
-        let time_len  = editor.time_len().get();
-        let time_zoom = editor.time_zoom().get().max(1);
-        (5 + (time_len / time_zoom)).min(size.saturating_sub(20)).max(16)
-    };
-    editor_h = 15;
-    is_editing = self.editor.is_some();
-});
+has_clips!(|self: App|self.pool.clips);
+//has_editor!(|self: App|{
+    //editor = self.editor;
+    //editor_w = {
+        //let size      = self.size.w();
+        //let editor    = self.editor.as_ref().expect("missing editor");
+        //let time_len  = editor.time_len().get();
+        //let time_zoom = editor.time_zoom().get().max(1);
+        //(5 + (time_len / time_zoom)).min(size.saturating_sub(20)).max(16)
+    //};
+    //editor_h = 15;
+    //is_editing = self.editor.is_some();
+//});
 
 impl App {
     pub fn toggle_dialog (&mut self, mut dialog: Option<Dialog>) -> Option<Dialog> {
@@ -70,7 +69,7 @@ impl App {
     }
     pub fn toggle_editor (&mut self, value: Option<bool>) {
         //FIXME: self.editing.store(value.unwrap_or_else(||!self.is_editing()), Relaxed);
-        let value = value.unwrap_or_else(||!self.editor.is_some());
+        let value = value.unwrap_or_else(||!self.editor().is_some());
         if value {
             self.clip_auto_create();
         } else {
@@ -130,11 +129,11 @@ impl App {
         && slot.is_none()
         && let Some(track) = self.project.tracks.get_mut(track)
         {
-            let (index, mut clip) = self.project.pool.add_new_clip();
+            let (index, mut clip) = self.pool.add_new_clip();
             // autocolor: new clip colors from scene and track color
             let color = track.color.base.mix(scene.color.base, 0.5);
             clip.write().unwrap().color = ItemColor::random_near(color, 0.2).into();
-            if let Some(ref mut editor) = self.editor {
+            if let Some(ref mut editor) = &mut self.project.editor {
                 editor.set_clip(Some(&clip));
             }
             *slot = Some(clip.clone());
@@ -155,7 +154,7 @@ impl App {
                 std::mem::swap(&mut swapped, slot);
             }
             if let Some(clip) = swapped {
-                self.project.pool.delete_clip(&clip.read().unwrap());
+                self.pool.delete_clip(&clip.read().unwrap());
             }
         }
     }
@@ -199,7 +198,7 @@ impl App {
         todo!()
     }
     fn w_sidebar (&self) -> u16 {
-        self.project.w_sidebar(self.editor.is_some())
+        self.project.w_sidebar(self.editor().is_some())
     }
     fn h_sample_detail (&self) -> u16 {
         6.max(self.height() as u16 * 3 / 9)
@@ -232,16 +231,16 @@ impl App {
         !self.is_editing() && self.selection().is_mix()
     }
     fn focus_pool_import (&self) -> bool {
-        matches!(self.project.pool.mode, Some(PoolMode::Import(..)))
+        matches!(self.pool.mode, Some(PoolMode::Import(..)))
     }
     fn focus_pool_export (&self) -> bool {
-        matches!(self.project.pool.mode, Some(PoolMode::Export(..)))
+        matches!(self.pool.mode, Some(PoolMode::Export(..)))
     }
     fn focus_pool_rename (&self) -> bool {
-        matches!(self.project.pool.mode, Some(PoolMode::Rename(..)))
+        matches!(self.pool.mode, Some(PoolMode::Rename(..)))
     }
     fn focus_pool_length (&self) -> bool {
-        matches!(self.project.pool.mode, Some(PoolMode::Length(..)))
+        matches!(self.pool.mode, Some(PoolMode::Length(..)))
     }
     fn dialog_none (&self) -> Option<Dialog> {
         None

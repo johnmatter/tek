@@ -5,7 +5,7 @@ audio!(
         let t0 = self.perf.get_t0();
         self.clock().update_from_scope(scope).unwrap();
         let midi_in = self.project.midi_input_collect(scope);
-        if let Some(editor) = &self.editor {
+        if let Some(editor) = &self.editor() {
             let mut pitch: Option<u7> = None;
             for port in midi_in.iter() {
                 for event in port.iter() {

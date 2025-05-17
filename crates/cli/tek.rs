@@ -122,9 +122,9 @@ impl Cli {
                 jack: jack.clone(),
                 config,
                 color: ItemTheme::random(),
-                editor: match self.mode {
-                    LaunchMode::Sequencer | LaunchMode::Groovebox => Some((&clip).into()),
-                    _ => None
+                pool: match self.mode {
+                    LaunchMode::Sequencer | LaunchMode::Groovebox => (&clip).into(),
+                    _ => Default::default()
                 },
                 project: Arrangement {
                     name:  Default::default(),
@@ -136,9 +136,9 @@ impl Cli {
                     selection: Selection::TrackClip { track: 0, scene: 0 },
                     midi_ins,
                     midi_outs,
-                    pool: match self.mode {
-                        LaunchMode::Sequencer | LaunchMode::Groovebox => (&clip).into(),
-                        _ => Default::default()
+                    editor: match self.mode {
+                        LaunchMode::Sequencer | LaunchMode::Groovebox => Some((&clip).into()),
+                        _ => None
                     },
                     ..Default::default()
                 },
