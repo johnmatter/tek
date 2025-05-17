@@ -13,6 +13,33 @@ impl Arrangement {
 
 #[tengri_proc::command(Arrangement)] 
 impl ArrangementCommand {
+    fn home (arranger: &mut Arrangement) -> Perhaps<Self> {
+        arranger.editor = None;
+        Ok(None)
+    }
+    fn edit (arranger: &mut Arrangement) -> Perhaps<Self> {
+        let selection = arranger.selection().clone();
+        arranger.editor = if arranger.editor.is_some() {
+            None
+        } else {
+            match selection {
+                Selection::TrackClip { track, scene } => {
+                    let clip = &mut arranger.scenes_mut()[scene].clips[track];
+                    if clip.is_none() {
+                        //app.clip_auto_create();
+                        *clip = Some(Arc::new(RwLock::new(MidiClip::new(
+                            "", false, 384, None, Some(ItemTheme::random())
+                        ))));
+                    }
+                    clip.as_ref().map(|c|c.into())
+                }
+                _ => {
+                    None
+                }
+            }
+        };
+        Ok(None)
+    }
     /// Set the selection
     fn select (arranger: &mut Arrangement, s: Selection) -> Perhaps<Self> {
         *arranger.selection_mut() = s;

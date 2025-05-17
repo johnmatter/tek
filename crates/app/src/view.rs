@@ -113,11 +113,17 @@ impl App {
     pub fn view_audio_outs_status (&self) -> impl Content<TuiOut> + use<'_> {
         self.project.view_audio_outs_status(self.color)
     }
-    pub fn view_tracks_scenes (&self) -> impl Content<TuiOut> + use<'_> {
+    pub fn view_scenes (&self) -> impl Content<TuiOut> + use<'_> {
         Bsp::e(
             Fixed::x(20, Align::nw(self.project.view_scenes_names())),
             self.project.view_scenes_clips(),
         )
+    }
+    pub fn view_scenes_names (&self) -> impl Content<TuiOut> + use<'_> {
+        self.project.view_scenes_names()
+    }
+    pub fn view_scenes_clips (&self) -> impl Content<TuiOut> + use<'_> {
+        self.project.view_scenes_clips()
     }
     pub fn view_tracks_inputs <'a> (&'a self) -> impl Content<TuiOut> + use<'a> {
         Fixed::y(2 + self.project.midi_ins.len() as u16, self.project.view_inputs(self.color))
