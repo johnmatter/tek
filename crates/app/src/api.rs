@@ -28,7 +28,9 @@ handle!(TuiIn: |self: App, input|Ok(if let Some(command) = self.config.keys.comm
                     let clip = &mut app.scenes_mut()[scene].clips[track];
                     if clip.is_none() {
                         //app.clip_auto_create();
-                        *clip = Some(Default::default());
+                        *clip = Some(Arc::new(RwLock::new(MidiClip::new(
+                            "", false, 384, None, Some(ItemTheme::random())
+                        ))));
                     }
                     clip.as_ref().map(|c|c.into())
                 }

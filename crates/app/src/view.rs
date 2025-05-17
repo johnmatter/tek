@@ -76,9 +76,6 @@ impl App {
     pub fn view_audio_outs_status (&self) -> impl Content<TuiOut> + use<'_> {
         self.project.view_audio_outs_status(self.color)
     }
-    pub fn view_arranger (&self) -> impl Content<TuiOut> + use<'_> {
-        &self.project
-    }
     pub fn view_arranger_scenes_names (&self) -> impl Content<TuiOut> + use<'_> {
         self.project.view_scenes_names()
     }
