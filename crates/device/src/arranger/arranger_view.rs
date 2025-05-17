@@ -7,13 +7,13 @@ impl Arrangement {
             h = h.max(self.midi_ins.len() as u16);
         }
         let h = h + 1;
-        let list = Bsp::s(
-            Fixed::y(1, Fill::x(Align::w(button_3("i", "nput ", format!("{}", self.midi_ins.len()), false)))),
-            Fixed::y(h - 1, Fill::x(Align::nw(Stack::south(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
-                for (index, port) in self.midi_ins.iter().enumerate() {
-                    add(&Fill::x(Align::w(format!("·i{index:02} {}", port.name()))));
-                }
-            })))));
+        let list = Fixed::x(20, Fill::y(Stack::south(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
+            add(&Fixed::y(1, Align::w(
+                button_3("i", "nput ", format!("{}", self.midi_ins.len()), false))));
+            for (index, port) in self.midi_ins.iter().enumerate() {
+                add(&Fixed::y(1, Fill::x(Align::w(format!("·i{index:02} {}", port.name())))));
+            }
+        })));
         self.view_track_row_section(theme, list, button_2("I", "+", false),
             Tui::bg(theme.darker.rgb, Align::w(Fill::x(
                 Stack::east(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
