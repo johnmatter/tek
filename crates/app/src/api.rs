@@ -19,19 +19,25 @@ handle!(TuiIn: |self: App, input|Ok(if let Some(command) = self.config.keys.comm
 
 #[tengri_proc::command(App)] impl AppCommand {
     fn edit (app: &mut App) -> Perhaps<Self> {
-        let selection = app.selection().clone();
-        Ok(match selection {
-            Selection::TrackClip { track, scene } => {
-                let clip = &mut app.scenes_mut()[scene].clips[track];
-                if clip.is_none() {
-                    //app.clip_auto_create();
-                    *clip = Some(Default::default());
+        app.project.editor = if app.project.editor.is_some() {
+            None
+        } else {
+            let selection = app.selection().clone();
+            match selection {
+                Selection::TrackClip { track, scene } => {
+                    let clip = &mut app.scenes_mut()[scene].clips[track];
+                    if clip.is_none() {
+                        //app.clip_auto_create();
+                        *clip = Some(Default::default());
+                    }
+                    clip.as_ref().map(|c|c.into())
                 }
-                app.project.editor = clip.as_ref().map(|c|c.into());
-                None
+                _ => {
+                    None
+                }
             }
-            _ => None
-        })
+        };
+        Ok(None)
     }
     fn dialog (app: &mut App, dialog: Option<Dialog>) -> Perhaps<Self> {
         app.toggle_dialog(dialog);

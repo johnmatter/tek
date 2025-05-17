@@ -2,6 +2,7 @@ use crate::*;
 
 impl Content<TuiOut> for Arrangement {
     fn content (&self) -> impl Render<TuiOut> {
+        panic!();
         let ins     = |x|Bsp::n(self.view_inputs_0(),  x);
         let tracks  = |x|Bsp::s(self.view_tracks_0(),  x);
         let devices = |x|Bsp::s(self.view_devices_0(), x);
