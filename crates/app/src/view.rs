@@ -118,13 +118,13 @@ impl App {
         Fixed::y(2, self.project.view_track_inputs(self.color))
     }
     pub fn view_tracks_outputs <'a> (&'a self) -> impl Content<TuiOut> + use<'a> {
-        Fixed::y(3, self.project.view_track_outputs(self.color))
+        Fixed::y(1 + self.project.midi_outs.len() as u16, self.project.view_track_outputs(self.color, self.midi_outs().len().min(24) as u16))
     }
     pub fn view_tracks_devices <'a> (&'a self) -> impl Content<TuiOut> + use<'a> {
         Fixed::y(3, self.project.view_track_devices(self.color))
     }
-    pub fn view_tracks_tracks <'a> (&'a self) -> impl Content<TuiOut> + use<'a> {
-        Fixed::y(1, self.project.view_track_names(self.color))
+    pub fn view_tracks_names <'a> (&'a self) -> impl Content<TuiOut> + use<'a> {
+        Fixed::y(2, self.project.view_track_names(self.color))
     }
     pub fn view_pool (&self) -> impl Content<TuiOut> + use<'_> {
         Fixed::x(20, Bsp::s(

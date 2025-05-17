@@ -55,9 +55,9 @@ pub trait TracksView:
         content:    impl Content<TuiOut> 
     ) -> impl Content<TuiOut> {
         Bsp::w(
-            Fixed::x(4, button_add),
+            Fill::y(Fixed::x(4, Align::nw(button_add))),
             Bsp::e(
-                Fixed::x(20, Align::w(button)),
+                Fixed::x(20, Fill::y(Align::nw(button))),
                 Fill::xy(Align::c(content))
             )
         )
@@ -72,7 +72,7 @@ pub trait TracksView:
             theme,
             button_2("t", "rack", false),
             button_2("T", "+", false),
-            Tui::bg(theme.darker.rgb, Fixed::y(1, Fill::x(
+            Tui::bg(theme.darker.rgb, Fixed::y(2, Fill::x(
                 Stack::east(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
                     for (index, track, x1, x2) in self.tracks_with_sizes() {
                         add(&Fixed::x(self.track_width(index, track),
@@ -80,39 +80,37 @@ pub trait TracksView:
                                 track.color.light.rgb
                             } else {
                                 track.color.base.rgb
-                            }, Align::nw(Bsp::e(
+                            }, Bsp::s(Fill::x(Align::nw(Bsp::e(
                                 format!("·t{index:02} "),
                                 Tui::fg(Rgb(255, 255, 255), Tui::bold(true, &track.name))
-                            )))));
+                            ))), Tui::bg(if self.selection().track() == Some(index) {
+                                track.color.light.rgb
+                            } else {
+                                track.color.base.rgb
+                            }, Fill::x(Align::w(format!("·mute ·solo"))))))));
                     }
                 })))))
     }
-    fn view_track_outputs <'a> (&'a self, theme: ItemTheme) -> impl Content<TuiOut> {
-        let mut h = 0u16;
-        for track in self.tracks().iter() {
-            h = h.max(track.sequencer.midi_outs.len() as u16);
-        }
-        self.view_track_row_section(
-            theme,
-            button_2("o", "utput", false), 
+    fn view_track_outputs <'a> (&'a self, theme: ItemTheme, h: u16) -> impl Content<TuiOut> {
+        self.view_track_row_section(theme,
+            Bsp::s(
+                Fill::x(Align::w(button_2("o", "utput", false))),
+                Fill::xy(Stack::south(|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
+                    for port in self.midi_outs().iter() {
+                        add(&Push::x(2, Fill::x(Align::w(port.name()))));
+                    }
+                }))),
             button_2("O", "+", false),
-            Align::w(Fixed::y(1 + h*2,
-                Tui::bg(theme.darker.rgb, Align::w(Fill::x(
-                    Stack::east(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
-                        for (index, track, x1, x2) in self.tracks_with_sizes() {
-                            add(&Fixed::x(self.track_width(index, track),
-                                Align::nw(Bsp::n(
-                                    Tui::bg(if self.selection().track() == Some(index) {
-                                        track.color.light.rgb
-                                    } else {
-                                        track.color.base.rgb
-                                    }, Fill::x(Align::w(format!("·mute ·solo")))),
-                                    Map::south(2, ||track.sequencer.midi_outs.iter(),
-                                        |port, index|Tui::fg(Rgb(255, 255, 255),
-                                            Fixed::y(2, Tui::bg(track.color.dark.rgb, Fill::x(Align::w(
-                                                format!("·o{index:02} {}", port.name())))))))))));
-                        }
-                    })))))))
+            Tui::bg(theme.darker.rgb, Align::w(Fill::x(
+                Stack::east(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
+                    for (index, track, x1, x2) in self.tracks_with_sizes() {
+                        add(&Fixed::x(self.track_width(index, track),
+                            Align::nw(Fill::y(Map::south(1, ||track.sequencer.midi_outs.iter(),
+                                    |port, index|Tui::fg(Rgb(255, 255, 255),
+                                        Fixed::y(1, Tui::bg(track.color.dark.rgb, Fill::x(Align::w(
+                                            format!("·o{index:02} {}", port.name())))))))))));
+                    }
+                })))))
     }
     fn view_track_devices <'a> (&'a self, theme: ItemTheme) -> impl Content<TuiOut> {
         let mut h = 2u16;

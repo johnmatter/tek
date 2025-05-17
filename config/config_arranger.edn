@@ -24,7 +24,7 @@
         (bsp/s
           :view-status-h2
           (bsp/n (fill/x (align/w :view-tracks-inputs))
-            (bsp/n (fill/x (align/w :view-tracks-devices))
+            (bsp/s (fill/x (align/w :view-tracks-names))
               (bsp/s (fill/x (align/w :view-tracks-outputs))
-                (bsp/s (fill/x (align/w :view-tracks-tracks))
+                (bsp/s (fill/x (align/w :view-tracks-devices))
                   :view-tracks-scenes)))))))))

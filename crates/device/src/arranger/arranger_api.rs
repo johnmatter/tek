@@ -129,6 +129,22 @@ impl ArrangementCommand {
         todo!("delegate");
         Ok(None)
     }
+    fn output_add (arranger: &mut Arrangement) -> Perhaps<Self> {
+        arranger.midi_outs.push(JackMidiOut::new(
+            arranger.jack(),
+            format!("/M{}", arranger.midi_outs.len() + 1),
+            &[]
+        )?);
+        Ok(None)
+    }
+    fn input_add (arranger: &mut Arrangement) -> Perhaps<Self> {
+        arranger.midi_ins.push(JackMidiIn::new(
+            arranger.jack(),
+            format!("M{}/", arranger.midi_ins.len() + 1),
+            &[]
+        )?);
+        Ok(None)
+    }
     fn scene_add (arranger: &mut Arrangement) -> Perhaps<Self> {
         let index = arranger.scene_add(None, None)?.0;
         *arranger.selection_mut() = match arranger.selection() {
