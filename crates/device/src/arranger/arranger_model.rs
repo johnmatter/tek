@@ -168,11 +168,11 @@ impl Arrangement {
         mins:  &[PortConnect],
         mouts: &[PortConnect],
     ) -> Usually<(usize, &mut Track)> {
-        self.track_last += 1;
         let name: Arc<str> = name.map_or_else(
-            ||format!("Track{:02}", self.track_last).into(),
+            ||format!("t{:02}", self.track_last).into(),
             |x|x.to_string().into()
         );
+        self.track_last += 1;
         let mut track = Track {
             width:  (name.len() + 2).max(12),
             color:  color.unwrap_or_else(ItemTheme::random),

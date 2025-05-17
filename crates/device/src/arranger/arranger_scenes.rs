@@ -28,7 +28,7 @@ pub trait HasScenes: Has<Vec<Scene>> + Send + Sync {
     }
     /// Generate the default name for a new scene
     fn scene_default_name (&self) -> Arc<str> {
-        format!("Sc{:3>}", self.scenes().len() + 1).into()
+        format!("s{:3>}", self.scenes().len() + 1).into()
     }
     fn scene_longest_name (&self) -> usize {
         self.scenes().iter().map(|s|s.name.len()).fold(0, usize::max)
