@@ -64,7 +64,7 @@ arranger-ext:
 arranger-release:
   {{release}} {{name}} {{bpm}} arranger
 arranger-release-ext:
-  {{release}} {{name}} {{bpm}} {{midi-in}} {{midi-out}} arranger
+  {{release}} {{name}} {{bpm}} {{midi-in}} {{firefox-in}} {{midi-out}} arranger
 
 groovebox:
   {{debug}} {{name}} {{bpm}} groovebox
