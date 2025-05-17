@@ -205,16 +205,13 @@ impl Arrangement {
 }
 
 impl ScenesView for Arrangement {
-    fn arrangement (&self) -> &Arrangement {
-        self
-    }
-    fn h_scenes    (&self) -> u16 {
+    fn h_scenes (&self) -> u16 {
         (self.height() as u16).saturating_sub(20)
     }
-    fn w_side      (&self) -> u16 {
+    fn w_side (&self) -> u16 {
         (self.width() as u16 * 2 / 10).max(20)
     }
-    fn w_mid       (&self) -> u16 {
+    fn w_mid (&self) -> u16 {
         (self.width() as u16).saturating_sub(2 * self.w_side()).max(40)
     }
 }

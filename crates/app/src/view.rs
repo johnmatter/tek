@@ -237,9 +237,6 @@ impl App {
 }
 
 impl ScenesView for App {
-    fn arrangement (&self) -> &Arrangement {
-        &self.project
-    }
     fn h_scenes (&self) -> u16 {
         (self.height() as u16).saturating_sub(20)
     }

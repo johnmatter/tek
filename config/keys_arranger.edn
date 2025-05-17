@@ -1,6 +1,7 @@
 (@c       color)
 (@q       launch)
 (@t       select :select-track-header)
+(@s       select :select-scene-header)
 (@tab     edit   :clip-selected)
 (@shift-I input  add)
 (@shift-O output add)

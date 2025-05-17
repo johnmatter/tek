@@ -204,10 +204,10 @@ impl App {
         6.max(self.height() as u16 * 3 / 9)
     }
     fn focus_editor (&self) -> bool {
-        self.is_editing()
+        self.project.editor.is_some()
     }
     fn is_editing (&self) -> bool {
-        HasEditor::is_editing(self)
+        self.project.editor.is_some()
     }
     fn focus_message (&self) -> bool {
         matches!(self.dialog, Some(Dialog::Message(..)))

@@ -26,5 +26,5 @@
         (bsp/s :view-arranger-track-outputs
           (bsp/s :view-arranger-track-devices :view-arranger-track-inputs)))))))
     (fill/xy (bsp/e
-      (bsp/n (max/y 9 :view-editor-status) (fixed/x 20 (align/nw :view-arranger-scenes-names)))
+      (fixed/x 20 (align/nw :view-arranger-scenes-names))
       :view-arranger-scenes-clips)))))
