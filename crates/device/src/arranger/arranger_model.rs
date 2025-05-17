@@ -157,7 +157,7 @@ impl Arrangement {
         mouts: &[PortConnect],
     ) -> Usually<(usize, &mut Track)> {
         let name: Arc<str> = name.map_or_else(
-            ||format!("t{:02}", self.track_last).into(),
+            ||format!("trk{:02}", self.track_last).into(),
             |x|x.to_string().into()
         );
         self.track_last += 1;
