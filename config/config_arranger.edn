@@ -21,8 +21,7 @@
   (bsp/a :view-dialog
     (bsp/w :view-meters-output
       (bsp/e :view-meters-input
-        (bsp/s
-          :view-status-h2
+        (bsp/n (fixed/y 2 :view-status-h2)
           (bsp/n (fill/x (align/w :view-tracks-inputs))
             (bsp/s (fill/x (align/w :view-tracks-names))
               (bsp/s (fill/x (align/w :view-tracks-outputs))

@@ -115,10 +115,10 @@ impl App {
         )
     }
     pub fn view_tracks_inputs <'a> (&'a self) -> impl Content<TuiOut> + use<'a> {
-        Fixed::y(2, self.project.view_track_inputs(self.color))
+        Fixed::y(2 + self.project.midi_ins.len() as u16, self.project.view_inputs(self.color))
     }
     pub fn view_tracks_outputs <'a> (&'a self) -> impl Content<TuiOut> + use<'a> {
-        Fixed::y(1 + self.project.midi_outs.len() as u16, self.project.view_track_outputs(self.color, self.midi_outs().len().min(24) as u16))
+        Fixed::y(1 + self.project.midi_outs.len() as u16, self.project.view_outputs(self.color))
     }
     pub fn view_tracks_devices <'a> (&'a self) -> impl Content<TuiOut> + use<'a> {
         Fixed::y(3, self.project.view_track_devices(self.color))
