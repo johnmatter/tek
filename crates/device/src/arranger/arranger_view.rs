@@ -2,21 +2,19 @@ use crate::*;
 
 impl Arrangement {
     pub fn view_inputs <'a> (&'a self, theme: ItemTheme) -> impl Content<TuiOut> + 'a {
-        let mut h = 0;
+        let mut h = 1u16;
         for track in self.tracks().iter() {
             h = h.max(self.midi_ins.len() as u16);
         }
         let h = h + 1;
-        self.view_track_row_section(
-            theme,
-            Bsp::s(
-                Fixed::y(1, Fill::x(Align::w(button_3("i", "nput ", format!("{}", self.midi_ins.len()), false)))),
-                Fixed::y(h - 1, Fill::x(Align::nw(Stack::south(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
-                    for (index, port) in self.midi_ins.iter().enumerate() {
-                        add(&Fill::x(Align::w(format!("·i{index:02} {}", port.name()))));
-                    }
-                }))))),
-            button_2("I", "+", false),
+        let list = Bsp::s(
+            Fixed::y(1, Fill::x(Align::w(button_3("i", "nput ", format!("{}", self.midi_ins.len()), false)))),
+            Fixed::y(h - 1, Fill::x(Align::nw(Stack::south(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
+                for (index, port) in self.midi_ins.iter().enumerate() {
+                    add(&Fill::x(Align::w(format!("·i{index:02} {}", port.name()))));
+                }
+            })))));
+        self.view_track_row_section(theme, list, button_2("I", "+", false),
             Tui::bg(theme.darker.rgb, Align::w(Fill::x(
                 Stack::east(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
                     for (index, track, x1, x2) in self.tracks_with_sizes() {
@@ -41,16 +39,14 @@ impl Arrangement {
             h = h.max(track.sequencer.midi_outs.len() as u16);
         }
         let h = h + 1;
-        self.view_track_row_section(
-            theme,
-            Bsp::s(
-                Fixed::y(1, Fill::x(Align::w(button_3("o", "utput", format!("{}", self.midi_outs.len()), false)))),
-                Fixed::y(h - 1, Fill::xy(Align::nw(Stack::south(|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
-                    for (index, port) in self.midi_outs().iter().enumerate() {
-                        add(&Fill::x(Align::w(format!("·o{index:02} {}", port.name()))));
-                    }
-                }))))),
-            button_2("O", "+", false),
+        let list = Bsp::s(
+            Fixed::y(1, Fill::x(Align::w(button_3("o", "utput", format!("{}", self.midi_outs.len()), false)))),
+            Fixed::y(h - 1, Fill::xy(Align::nw(Stack::south(|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
+                for (index, port) in self.midi_outs().iter().enumerate() {
+                    add(&Fill::x(Align::w(format!("·o{index:02} {}", port.name()))));
+                }
+            })))));
+        self.view_track_row_section(theme, list, button_2("O", "+", false),
             Tui::bg(theme.darker.rgb, Align::w(Fill::x(
                 Stack::east(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
                     for (index, track, x1, x2) in self.tracks_with_sizes() {
@@ -64,11 +60,10 @@ impl Arrangement {
                                     add(&Fixed::y(1, Align::w(Bsp::e(
                                         Either(true,  Tui::fg(Green,  "●play "), "·play "),
                                         Either(false, Tui::fg(Yellow, "●solo "), "·solo "),
+
                                     ))));
                                 }
-                            })));
-                    }
-                })))))
+                            })))}})))))
     }
     pub fn view_track_devices <'a> (&'a self, theme: ItemTheme) -> impl Content<TuiOut> + 'a {
         let mut h = 2u16;
@@ -79,14 +74,13 @@ impl Arrangement {
             theme,
             button_3("d", "evice", format!("{}", self.track().map(|t|t.devices.len()).unwrap_or(0)), false), 
             button_2("D", "+", false),
-            Fixed::y(h, Tui::bg(theme.darker.rgb, Align::w(Fill::x(Stack::east(
-                move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
-                    for (index, track, x1, x2) in self.tracks_with_sizes() {
-                        add(&Fixed::xy(self.track_width(index, track), h + 1,
-                            Tui::bg(track.color.dark.rgb, Align::nw(Map::south(1, move||0..h,
-                                |_, index|format!("·d{index:02} {}", "--------"))))));
-                    }
-                }))))))
+            Stack::east(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
+                for (index, track, x1, x2) in self.tracks_with_sizes() {
+                    add(&Fixed::xy(self.track_width(index, track), h + 1,
+                        Tui::bg(track.color.dark.rgb, Align::nw(Map::south(1, move||0..h,
+                            |_, index|format!("·d{index:02} {}", "--------"))))));
+                }
+            }))
     }
 }
 
@@ -137,13 +131,8 @@ pub trait TracksView:
         button_add: impl Content<TuiOut>,
         content:    impl Content<TuiOut> 
     ) -> impl Content<TuiOut> {
-        Bsp::w(
-            Fill::y(Fixed::x(4, Align::nw(button_add))),
-            Bsp::e(
-                Fixed::x(20, Fill::y(Align::nw(button))),
-                Fill::xy(Align::c(content))
-            )
-        )
+        Bsp::w(Fill::y(Fixed::x(4, Align::nw(button_add))),
+            Bsp::e(Fixed::x(20, Fill::y(Align::nw(button))), Fill::xy(Align::c(content))))
     }
     fn view_track_header <'a, T: Content<TuiOut>> (
         &'a self, theme: ItemTheme, content: T
@@ -231,13 +220,7 @@ pub trait TracksView:
                     }})))))
     }
     fn track_width (&self, index: usize, track: &Track) -> u16 {
-        (if self.selection().track() == Some(index)
-            && let Some(editor) = self.editor()
-        {
-            editor.width().max(24).max(track.width)
-        } else {
-            track.width
-        }) as u16
+        track.width as u16
     }
 }
 
@@ -264,8 +247,6 @@ pub trait ScenesView:
         let selected_scene = self.selection().scene();
         let mut y = 0;
         self.scenes().iter().enumerate().skip(self.scene_scroll()).map_while(move|(s, scene)|{
-            let active = editing && selected_track.is_some() && selected_scene == Some(s);
-            let height = if active { larger } else { height };
             if y + height <= self.clips_size().h() {
                 let data = (s, scene, y, y + height);
                 y += height;
@@ -284,7 +265,7 @@ pub trait ScenesView:
     }
     fn view_scene_name (&self, index: usize, scene: &Scene) -> impl Content<TuiOut> {
         let h = if self.selection().scene() == Some(index) && let Some(editor) = self.editor() {
-            (editor.height() as u16).max(12)
+            7
         } else {
             Self::H_SCENE as u16
         };
@@ -321,13 +302,7 @@ pub trait ClipsView:
                 for (track_index, track, _, _) in self.tracks_with_sizes() {
                     //column(&Fixed::x(5, Fill::xy(Tui::bg(Green, "kyp"))));
                     column(&Fixed::x(
-                        if self.selection().track() == Some(track_index)
-                            && let Some(editor) = self.editor()
-                        {
-                            editor.width().max(24).max(track.width)
-                        } else {
-                            track.width
-                        } as u16,
+                        track.width as u16,
                         Fill::y(self.view_track_clips(track_index, track))
                     ))
                 }

@@ -39,6 +39,14 @@ impl ArrangementCommand {
                 }
             }
         };
+        if let Some(editor) = arranger.editor.as_mut() {
+            if let Some(clip) = editor.clip() {
+                let length = clip.read().unwrap().length.max(1);
+                let width  = arranger.inner_size.w().saturating_sub(20).max(1);
+                editor.set_time_zoom(length / width);
+                editor.redraw();
+            }
+        }
         Ok(None)
     }
     /// Set the selection
