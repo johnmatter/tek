@@ -16,6 +16,14 @@ pub struct ArrangerView<'a> {
     /// Height available to display track headers.
     pub tracks_height:  u16,
 }
+impl<'a> Has<Vec<Scene>> for ArrangerView<'a> {
+    fn get (&self) -> &Vec<Scene> {
+        &self.arrangement.scenes
+    }
+    fn get_mut (&mut self) -> &mut Vec<Scene> {
+        &mut self.arrangement.scenes
+    }
+}
 
 impl<'a> ArrangerView<'a> {
     pub fn new (

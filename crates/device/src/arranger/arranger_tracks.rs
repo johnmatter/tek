@@ -67,17 +67,17 @@ pub trait HasTracks: Has<Vec<Track>> + Send + Sync {
     const TRACK_SPACING: usize = 0;
 }
 
-pub trait HasTracksScrolled: HasTracks {
-    fn tracks_scroll (&self) -> usize;
+pub trait HasTrackScroll: HasTracks {
+    fn track_scroll (&self) -> usize;
 }
-impl HasTracksScrolled for Arrangement {
-    fn tracks_scroll (&self) -> usize { self.tracks_scroll }
+impl HasTrackScroll for Arrangement {
+    fn track_scroll (&self) -> usize { self.track_scroll }
 }
-impl<'a> HasTracksScrolled for ArrangerView<'a> {
-    fn tracks_scroll (&self) -> usize { self.arrangement.tracks_scroll() }
+impl<'a> HasTrackScroll for ArrangerView<'a> {
+    fn track_scroll (&self) -> usize { self.arrangement.track_scroll() }
 }
 
-impl<T: HasTracksScrolled + HasSelection> TracksView for T {}
+impl<T: HasTrackScroll + HasSelection> TracksView for T {}
 
 pub trait TracksView: HasTracks + HasSelection {
     fn view_track_names (&self, theme: ItemTheme) -> impl Content<TuiOut> + use<'_> {
