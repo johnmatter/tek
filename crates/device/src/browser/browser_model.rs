@@ -2,6 +2,16 @@ use crate::*;
 use std::path::PathBuf;
 use std::ffi::OsString;
 
+#[derive(Clone, Debug)]
+pub enum BrowserTarget {
+    SaveProject,
+    LoadProject,
+    ImportSample(Arc<RwLock<Option<Sample>>>),
+    ExportSample(Arc<RwLock<Option<Sample>>>),
+    ImportClip(Arc<RwLock<Option<MidiClip>>>),
+    ExportClip(Arc<RwLock<Option<MidiClip>>>),
+}
+
 /// Browses for phrase to import/export
 #[derive(Debug, Clone, Default)]
 pub struct Browser {

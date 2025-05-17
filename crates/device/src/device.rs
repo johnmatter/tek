@@ -1,5 +1,12 @@
 use crate::*;
 
+pub fn device_kinds () -> &'static [&'static str] {
+    &[
+        "Sampler",
+        "Plugin (LV2)",
+    ]
+}
+
 impl<T: Has<Vec<Device>> + Has<Track>> HasDevices for T {
     fn devices (&self) -> &Vec<Device> {
         self.get()

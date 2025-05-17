@@ -14,54 +14,27 @@ pub(crate) use std::error::Error;
 pub(crate) use std::ffi::OsString;
 
 pub(crate) use ::tengri::{from, has, maybe_has, Usually, Perhaps, Has, MaybeHas};
-pub(crate) use ::tengri::{dsl::*, input::*, output::*, tui::{*, ratatui::prelude::*}};
+pub(crate) use ::tengri::{dsl::*, input::*, output::{*, Margin}, tui::{*, ratatui::prelude::*}};
 pub(crate) use ::tek_engine::*;
 pub(crate) use ::tek_engine::midi::{u7, LiveEvent, MidiMessage};
 pub(crate) use ::tek_engine::jack::{Control, ProcessScope, MidiWriter, RawMidi};
 pub(crate) use ratatui::{prelude::Rect, widgets::{Widget, canvas::{Canvas, Line}}};
 pub(crate) use Color::*;
 
-mod device;
-pub use self::device::*;
+mod device; pub use self::device::*;
+mod dialog; pub use self::dialog::*;
 
-#[cfg(feature = "arranger")] mod arranger;
-#[cfg(feature = "arranger")] pub use self::arranger::*;
-
-#[cfg(feature = "browser")] mod browser;
-#[cfg(feature = "browser")] pub use self::browser::*;
-
-#[cfg(feature = "clock")] mod clock;
-#[cfg(feature = "clock")] pub use self::clock::*;
-
-#[cfg(feature = "editor")] mod editor;
-#[cfg(feature = "editor")] pub use self::editor::*;
-
-#[cfg(feature = "pool")] mod pool;
-#[cfg(feature = "pool")] pub use self::pool::*;
-
-#[cfg(feature = "sequencer")] mod sequencer;
-#[cfg(feature = "sequencer")] pub use self::sequencer::*;
-
-#[cfg(feature = "sampler")] mod sampler;
-#[cfg(feature = "sampler")] pub use self::sampler::*;
-
-#[cfg(feature = "meter")] mod meter;
-#[cfg(feature = "meter")] pub use self::meter::*;
-
-#[cfg(feature = "mixer")] mod mixer;
-#[cfg(feature = "mixer")] pub use self::mixer::*;
-
-#[cfg(feature = "lv2")] mod lv2;
-#[cfg(feature = "lv2")] pub use self::lv2::*;
-
-#[cfg(feature = "sf2")] mod sf2;
-#[cfg(feature = "sf2")] pub use self::sf2::*;
-
-#[cfg(feature = "vst2")] mod vst2;
-#[cfg(feature = "vst2")] pub use self::vst2::*;
-
-#[cfg(feature = "vst3")] mod vst3;
-#[cfg(feature = "vst3")] pub use self::vst3::*;
-
-#[cfg(feature = "clap")] mod clap;
-#[cfg(feature = "clap")] pub use self::clap::*;
+#[cfg(feature = "arranger")]  mod arranger;  #[cfg(feature = "arranger")]  pub use self::arranger::*;
+#[cfg(feature = "browser")]   mod browser;   #[cfg(feature = "browser")]   pub use self::browser::*;
+#[cfg(feature = "clock")]     mod clock;     #[cfg(feature = "clock")]     pub use self::clock::*;
+#[cfg(feature = "editor")]    mod editor;    #[cfg(feature = "editor")]    pub use self::editor::*;
+#[cfg(feature = "pool")]      mod pool;      #[cfg(feature = "pool")]      pub use self::pool::*;
+#[cfg(feature = "sequencer")] mod sequencer; #[cfg(feature = "sequencer")] pub use self::sequencer::*;
+#[cfg(feature = "sampler")]   mod sampler;   #[cfg(feature = "sampler")]   pub use self::sampler::*;
+#[cfg(feature = "meter")]     mod meter;     #[cfg(feature = "meter")]     pub use self::meter::*;
+#[cfg(feature = "mixer")]     mod mixer;     #[cfg(feature = "mixer")]     pub use self::mixer::*;
+#[cfg(feature = "lv2")]       mod lv2;       #[cfg(feature = "lv2")]       pub use self::lv2::*;
+#[cfg(feature = "sf2")]       mod sf2;       #[cfg(feature = "sf2")]       pub use self::sf2::*;
+#[cfg(feature = "vst2")]      mod vst2;      #[cfg(feature = "vst2")]      pub use self::vst2::*;
+#[cfg(feature = "vst3")]      mod vst3;      #[cfg(feature = "vst3")]      pub use self::vst3::*;
+#[cfg(feature = "clap")]      mod clap;      #[cfg(feature = "clap")]      pub use self::clap::*;

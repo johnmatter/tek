@@ -9,7 +9,7 @@
 (@shift-O project output-add)
 (@shift-S project scene-add)
 (@shift-T project track-add)
-(@shift-D toggle-dialog :dialog-device)
+(@shift-D dialog :dialog-device)
 
 (@up    select :select-scene-prev)
 (@down  select :select-scene-next)
