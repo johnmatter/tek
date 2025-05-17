@@ -44,25 +44,6 @@ pub trait HasTracks: Has<Vec<Track>> + Send + Sync {
             }
         }
     }
-    /// Iterate over tracks with their corresponding sizes.
-    fn tracks_with_sizes (&self, selection: &Selection, editor_width: Option<usize>)
-        -> impl TracksSizes<'_>
-    {
-        let mut x = 0;
-        let active_track = if let Some(width) = editor_width {
-            selection.track()
-        } else {
-            None
-        };
-        self.tracks().iter().enumerate().map(move |(index, track)|{
-            let width = active_track
-                .and_then(|_|editor_width)
-                .unwrap_or(track.width.max(8));
-            let data = (index, track, x, x + width);
-            x += width + Self::TRACK_SPACING;
-            data
-        })
-    }
     /// Spacing between tracks.
     const TRACK_SPACING: usize = 0;
 }
