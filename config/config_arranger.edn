@@ -4,6 +4,7 @@
 
 (keys
   (layer-if :focus-editor      "./keys_editor.edn")
+  (layer-if :focus-dialog      "./keys_dialog.edn")
   (layer-if :focus-message     "./keys_message.edn")
   (layer-if :focus-device-add  "./keys_device_add.edn")
   (layer-if :focus-browser     "./keys_browser.edn")
@@ -21,11 +22,12 @@
   (bsp/a :view-dialog
     (bsp/w :view-meters-output
       (bsp/e :view-meters-input
-        (bsp/n (fixed/y 2 :view-status-h2)
-          (bsp/n :view-tracks-inputs
-            (bsp/s :view-tracks-devices
-              (bsp/s :view-tracks-outputs
-                (bsp/s :view-tracks-names
-                  (fill/xy (either :focus-editor
-                    (bsp/e :view-scenes-names :view-editor)
-                    :view-scenes)))))))))))
+        (bsp/n :view-history
+          (bsp/n (fixed/y 2 :view-status-h2)
+            (bsp/n :view-tracks-inputs
+              (bsp/s :view-tracks-devices
+                (bsp/s :view-tracks-outputs
+                  (bsp/s :view-tracks-names
+                    (fill/xy (either :focus-editor
+                      (bsp/e :view-scenes-names :view-editor)
+                      :view-scenes))))))))))))
