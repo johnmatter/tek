@@ -332,7 +332,7 @@ pub struct Configuration {
     /// View definition
     pub view: TokenIter<'static>,
     // Input keymap
-    pub keys: InputMap<'static, App, AppCommand, TuiIn, TokenIter<'static>>,
+    pub keys: InputMap<App, AppCommand, TuiIn, TokenIter<'static>>,
 }
 
 impl Configuration {
@@ -406,7 +406,7 @@ impl Configuration {
     }
 
     fn parse_keys (base: &impl AsRef<Path>, iter: Option<TokenIter<'static>>)
-        -> Usually<InputMap<'static, App, AppCommand, TuiIn, TokenIter<'static>>>
+        -> Usually<InputMap<App, AppCommand, TuiIn, TokenIter<'static>>>
     {
         if iter.is_none() {
             return Err(format!("missing keys definition").into())
@@ -435,15 +435,13 @@ impl Configuration {
                         "layer-if" => {
                             let mut cond = None;
 
-                            let next = exp.next();
-                            if let Some(Token { value: Value::Sym(sym), .. }) = next {
+                            if let Some(Token { value: Value::Sym(sym), .. }) = exp.next() {
                                 cond = Some(leak(sym));
                             } else {
                                 return Err(format!("(e4) unexpected non-symbol {next:?}").into())
                             };
 
-                            let token = exp.peek();
-                            if let Some(Token { value: Value::Str(path), .. }) = token {
+                            if let Some(Token { value: Value::Str(path), .. }) = exp.peek() {
                                 let path = base.as_ref().parent().unwrap().join(unquote(path));
                                 if !std::fs::exists(&path)? {
                                     return Err(format!("(e5) not found: {path:?}").into())
@@ -454,13 +452,10 @@ impl Configuration {
                                 let cond = cond.unwrap();
                                 println!("ok");
                                 map.add_layer_if(
-                                    Box::new(move |state: &App|{
-                                        Context::get(state,
-                                            &mut format!("{cond}").as_str().into())
-                                                .unwrap_or_else(||panic!(
-                                                    "missing input layer conditional {cond} from {exp:?}"))
-                                    }),
-                                    keys
+                                    Box::new(move |state: &App|Dsl::take_or_fail(
+                                        state, &mut exp.clone(),
+                                        format!("missing input layer conditional")
+                                    )), keys
                                 );
                             } else {
                                 return Err(format!("(e4) unexpected non-symbol {next:?}").into())

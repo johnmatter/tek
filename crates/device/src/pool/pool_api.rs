@@ -81,11 +81,8 @@ impl PoolCommand {
 
 }
 
-impl<'state> Context<'state, BrowserCommand> for Pool {
-    fn get <'source> (&'state self, iter: &mut TokenIter<'source>) -> Option<BrowserCommand> {
-        self.browser.as_ref().map(|p|Context::get(p, iter)).flatten()
-    }
-}
+dsl!(BrowserCommand: |self: Pool, iter|Ok(self.browser
+    .as_ref().map(|p|p.take(iter)).transpose()?.flatten()));
 
 #[tengri_proc::command(Pool)]
 impl PoolClipCommand {

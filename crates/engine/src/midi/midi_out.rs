@@ -148,6 +148,7 @@ impl JackPortAutoconnect for JackMidiOut {
 
 #[tengri_proc::command(JackMidiOut)]
 impl MidiOutputCommand {
+    fn _todo_ (_port: &mut JackMidiOut) -> Perhaps<Self> { Ok(None) }
 }
 
 impl<T: Has<Vec<JackMidiOut>>> HasMidiOuts for T {

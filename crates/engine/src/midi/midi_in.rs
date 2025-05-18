@@ -8,6 +8,7 @@ impl JackMidiIn {
 
 #[tengri_proc::command(JackMidiIn)]
 impl MidiInputCommand {
+    fn _todo_ (_port: &mut JackMidiIn) -> Perhaps<Self> { Ok(None) }
 }
 
 impl<T: Has<Vec<JackMidiIn>>> HasMidiIns for T {

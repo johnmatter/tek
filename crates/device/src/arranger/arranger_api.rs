@@ -11,6 +11,13 @@ impl Arrangement {
     }
 }
 
+dsl!(TrackCommand:      |self: Arrangement, iter|self.take(iter));
+dsl!(MidiInputCommand:  |self: Arrangement, iter|self.take(iter));
+dsl!(MidiOutputCommand: |self: Arrangement, iter|self.take(iter));
+dsl!(DeviceCommand:     |self: Arrangement, iter|self.take(iter));
+dsl!(SceneCommand:      |self: Arrangement, iter|self.take(iter));
+dsl!(ClipCommand:       |self: Arrangement, iter|self.take(iter));
+
 #[tengri_proc::command(Arrangement)] 
 impl ArrangementCommand {
     fn home (arranger: &mut Arrangement) -> Perhaps<Self> {
@@ -241,41 +248,5 @@ impl ArrangementCommand {
         //(Edit     [clip: MaybeClip]             cmd_todo!("\n\rtodo: clip: edit: {clip:?}"))
             //("edit"    [a: MaybeClip] Some(Self::Edit(a.unwrap())))
         todo!()
-    }
-}
-
-impl<'state> Context<'state, TrackCommand> for Arrangement {
-    fn get <'source> (&'state self, iter: &mut TokenIter<'source>) -> Option<TrackCommand> {
-        Context::get(&self, iter)
-    }
-}
-
-impl<'state> Context<'state, MidiInputCommand> for Arrangement {
-    fn get <'source> (&'state self, iter: &mut TokenIter<'source>) -> Option<MidiInputCommand> {
-        Context::get(&self, iter)
-    }
-}
-
-impl<'state> Context<'state, MidiOutputCommand> for Arrangement {
-    fn get <'source> (&'state self, iter: &mut TokenIter<'source>) -> Option<MidiOutputCommand> {
-        Context::get(&self, iter)
-    }
-}
-
-impl<'state> Context<'state, DeviceCommand> for Arrangement {
-    fn get <'source> (&'state self, iter: &mut TokenIter<'source>) -> Option<DeviceCommand> {
-        Context::get(&self, iter)
-    }
-}
-
-impl<'state> Context<'state, SceneCommand> for Arrangement {
-    fn get <'source> (&'state self, iter: &mut TokenIter<'source>) -> Option<SceneCommand> {
-        Context::get(&self, iter)
-    }
-}
-
-impl<'state> Context<'state, ClipCommand> for Arrangement {
-    fn get <'source> (&'state self, iter: &mut TokenIter<'source>) -> Option<ClipCommand> {
-        Context::get(&self, iter)
     }
 }
