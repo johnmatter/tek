@@ -90,8 +90,11 @@ impl Arrangement {
                 for (index, track, x1, x2) in self.tracks_with_sizes() {
                     add(&Fixed::xy(self.track_width(index, track), h + 1,
                         Tui::bg(track.color.dark.rgb, Align::nw(Map::south(2, move||0..h,
-                            |_, index|Fixed::xy(track.width as u16, 2, Tui::bg(ItemTheme::G[32].base.rgb,
-                                Align::nw(format!(" · {}", "--")))))))));
+                            |_, index|Fixed::xy(track.width as u16, 2,
+                                Tui::fg_bg(
+                                    ItemTheme::G[32].lightest.rgb,
+                                    ItemTheme::G[32].dark.rgb,
+                                    Align::nw(format!(" · {}", "--")))))))));
                 }
             }))
     }

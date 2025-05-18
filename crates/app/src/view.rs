@@ -42,6 +42,7 @@ impl App {
                     self.tracks(),
                     self.scenes()
                 )))));
+                add(&FieldV(theme, "History", Fill::x(Align::w(format!("{}", self.history.len())))));
             }
         }))
     }

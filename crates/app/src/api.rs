@@ -1,27 +1,19 @@
 use crate::*;
 use std::path::PathBuf;
-
 type MaybeClip = Option<Arc<RwLock<MidiClip>>>;
-
 macro_rules! ns { ($C:ty, $s:expr, $a:expr, $W:expr) => { <$C>::try_from_expr($s, $a).map($W) } }
 macro_rules! cmd { ($cmd:expr) => {{ $cmd; None }}; }
 macro_rules! cmd_todo { ($msg:literal) => {{ println!($msg); None }}; }
-
 handle!(TuiIn: |self: App, input|Ok(if let Some(command) = self.config.keys.command(self, input) {
-    let undo = command.execute(self)?;
-    if let Some(undo) = undo {
-        self.history.push(undo);
-    }
+    // FIXME failed commands not persisted in undo history
+    let undo = command.clone().execute(self)?;
+    self.history.push((command, undo));
     Some(true)
 } else {
     None
 }));
-
-#[tengri_proc::command(App)] impl AppCommand {
-    fn dialog (app: &mut App, dialog: Option<Dialog>) -> Perhaps<Self> {
-        app.toggle_dialog(dialog);
-        Ok(None)
-    }
+#[tengri_proc::command(App)]
+impl AppCommand {
     fn cancel_dialog (app: &mut App) -> Perhaps<Self> {
         app.toggle_dialog(None);
         Ok(None)
@@ -73,20 +65,14 @@ handle!(TuiIn: |self: App, input|Ok(if let Some(command) = self.config.keys.comm
         app.tracks_stop_all();
         Ok(None)
     }
-    fn sampler (app: &mut App, command: SamplerCommand) -> Perhaps<Self> {
-        Ok(app.project.sampler_mut()
-            .map(|s|command.delegate(s, |command|Self::Sampler{command}))
-            .transpose()?
-            .flatten())
+    fn dialog (app: &mut App, command: DialogCommand) -> Perhaps<Self> {
+        Ok(command.delegate(&mut app.dialog, |command|Self::Dialog{command})?)
     }
     fn project (app: &mut App, command: ArrangementCommand) -> Perhaps<Self> {
         Ok(command.delegate(&mut app.project, |command|Self::Project{command})?)
     }
     fn clock (app: &mut App, command: ClockCommand) -> Perhaps<Self> {
         Ok(command.execute(app.clock_mut())?.map(|command|Self::Clock{command}))
-    }
-    fn message (app: &mut App, command: MessageCommand) -> Perhaps<Self> {
-        Ok(command.delegate(app, |command|Self::Message{command})?)
     }
     fn editor (app: &mut App, command: MidiEditCommand) -> Perhaps<Self> {
         Ok(if let Some(editor) = app.editor_mut() {
@@ -101,6 +87,12 @@ handle!(TuiIn: |self: App, input|Ok(if let Some(command) = self.config.keys.comm
         } else {
             None
         })
+    }
+    fn sampler (app: &mut App, command: SamplerCommand) -> Perhaps<Self> {
+        Ok(app.project.sampler_mut()
+            .map(|s|command.delegate(s, |command|Self::Sampler{command}))
+            .transpose()?
+            .flatten())
     }
     fn pool (app: &mut App, command: PoolCommand) -> Perhaps<Self> {
         let undo = command.clone().delegate(
@@ -121,40 +113,33 @@ handle!(TuiIn: |self: App, input|Ok(if let Some(command) = self.config.keys.comm
         Ok(undo)
     }
 }
-
 impl<'state> Context<'state, ClockCommand> for App {
     fn get <'source> (&'state self, iter: &mut TokenIter<'source>) -> Option<ClockCommand> {
         Context::get(&self.clock(), iter)
     }
 }
-
 impl<'state> Context<'state, MidiEditCommand> for App {
     fn get <'source> (&'state self, iter: &mut TokenIter<'source>) -> Option<MidiEditCommand> {
         self.editor().map(|e|Context::get(e, iter)).flatten()
     }
 }
-
 impl<'state> Context<'state, PoolCommand> for App {
     fn get <'source> (&'state self, iter: &mut TokenIter<'source>) -> Option<PoolCommand> {
         Context::get(&self.pool, iter)
     }
 }
-
 impl<'state> Context<'state, SamplerCommand> for App {
     fn get <'source> (&'state self, iter: &mut TokenIter<'source>) -> Option<SamplerCommand> {
         self.project.sampler().map(|p|Context::get(p, iter)).flatten()
     }
 }
-
 impl<'state> Context<'state, ArrangementCommand> for App {
     fn get <'source> (&'state self, iter: &mut TokenIter<'source>) -> Option<ArrangementCommand> {
         Context::get(&self.project, iter)
     }
 }
-
-#[tengri_proc::command(App)] impl MessageCommand {
-    fn dismiss (app: &mut App) -> Perhaps<Self> {
-        app.dialog = None;
-        Ok(None)
+impl<'state> Context<'state, DialogCommand> for App {
+    fn get <'source> (&'state self, iter: &mut TokenIter<'source>) -> Option<DialogCommand> {
+        Context::get(&self, iter)
     }
 }

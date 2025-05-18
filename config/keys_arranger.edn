@@ -1,7 +1,5 @@
 (@c       color)
 (@q       launch)
-(@t       select :select-track-header)
-(@s       select :select-scene-header)
 (@tab     project edit)
 (@enter   project edit)
 (@escape  project home)
@@ -15,3 +13,5 @@
 (@down  select :select-scene-next)
 (@left  select :select-track-prev)
 (@right select :select-track-next)
+(@t     select :select-track)
+(@s     select :select-scene)
