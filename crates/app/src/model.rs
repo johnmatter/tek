@@ -158,6 +158,9 @@ impl App {
 
 #[tengri_proc::expose]
 impl App {
+    fn _todo_bool_stub (&self) -> bool {
+        todo!()
+    }
     fn _todo_isize_stub (&self) -> isize {
         todo!()
     }
