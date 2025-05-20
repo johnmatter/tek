@@ -10,11 +10,15 @@ use crate::*;
     /// List of ports to connect to.
     pub connections: Vec<Connect>,
 }
-has!(Jack<'static>: |self: AudioInput|self.jack);
+impl HasJack<'static> for AudioInput {
+    fn jack (&self) -> &Jack<'static> {
+        &self.jack
+    }
+}
 impl JackPort for AudioInput {
     type Port = AudioIn;
     type Pair = AudioOut;
-    fn name (&self) -> &Arc<str> {
+    fn port_name (&self) -> &Arc<str> {
         &self.name
     }
     fn port (&self) -> &Port<Self::Port> {

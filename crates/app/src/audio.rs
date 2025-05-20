@@ -1,5 +1,9 @@
 use crate::*;
-
+impl HasJack<'static> for App {
+    fn jack (&self) -> &Jack<'static> {
+        &self.jack
+    }
+}
 audio!(
     |self: App, client, scope|{
         let t0 = self.perf.get_t0();

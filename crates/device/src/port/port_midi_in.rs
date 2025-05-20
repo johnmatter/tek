@@ -14,11 +14,15 @@ use crate::*;
     /// List of ports to connect to.
     pub connections: Vec<Connect>,
 }
-has!(Jack<'static>: |self: MidiInput|self.jack);
+impl HasJack<'static> for MidiInput {
+    fn jack (&self) -> &Jack<'static> {
+        &self.jack
+    }
+}
 impl JackPort for MidiInput {
     type Port = MidiIn;
     type Pair = MidiOut;
-    fn name (&self) -> &Arc<str> {
+    fn port_name (&self) -> &Arc<str> {
         &self.name
     }
     fn port (&self) -> &Port<Self::Port> {
@@ -85,7 +89,7 @@ pub trait HasMidiIns {
         let mut y = 0;
         self.midi_ins().iter().enumerate().map(move|(i, input)|{
             let height = 1 + input.connections().len();
-            let data   = (i, input.name(), input.connections(), y, y + height);
+            let data   = (i, input.port_name(), input.connections(), y, y + height);
             y += height;
             data
         })

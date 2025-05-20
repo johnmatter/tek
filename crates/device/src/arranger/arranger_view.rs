@@ -22,7 +22,8 @@ impl Arrangement {
                         })))));
             for (index, port) in self.midi_ins().iter().enumerate() {
                 add(&Fixed::y(1, Bsp::e(
-                    Fixed::x(20, Align::w(Bsp::e(" ● ", Tui::bold(true, Tui::fg(Rgb(255,255,255),port.name()))))),
+                    Fixed::x(20, Align::w(Bsp::e(" ● ",
+                        Tui::bold(true, Tui::fg(Rgb(255,255,255), port.port_name()))))),
                     Bsp::w(Fixed::x(4, ()),
                         Stack::east(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
                             for (index, track, x1, x2) in self.tracks_with_sizes() {
@@ -47,7 +48,7 @@ impl Arrangement {
             Fixed::y(h - 1, Fill::xy(Align::nw(Stack::south(|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
                 for (index, port) in self.midi_outs().iter().enumerate() {
                     add(&Fixed::y(1,Fill::x(Bsp::e(
-                        Align::w(Bsp::e(" ● ", Tui::fg(Rgb(255,255,255),Tui::bold(true, port.name())))),
+                        Align::w(Bsp::e(" ● ", Tui::fg(Rgb(255,255,255),Tui::bold(true, port.port_name())))),
                         Fill::x(Align::e(format!("{}/{} ",
                             port.port().get_connections().len(),
                             port.connections.len())))))));
@@ -195,7 +196,7 @@ pub trait TracksView:
                 Fill::x(Align::w(button_2("o", "utput", false))),
                 Fill::xy(Stack::south(|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
                     for port in self.midi_outs().iter() {
-                        add(&Fill::x(Align::w(port.name())));
+                        add(&Fill::x(Align::w(port.port_name())));
                     }
                 }))),
             button_2("O", "+", false),
@@ -206,7 +207,7 @@ pub trait TracksView:
                             Align::nw(Fill::y(Map::south(1, ||track.sequencer.midi_outs.iter(),
                                 |port, index|Tui::fg(Rgb(255, 255, 255),
                                     Fixed::y(1, Tui::bg(track.color.dark.rgb, Fill::x(Align::w(
-                                        format!("·o{index:02} {}", port.name())))))))))));
+                                        format!("·o{index:02} {}", port.port_name())))))))))));
                     }
                 })))))
     }
@@ -232,7 +233,7 @@ pub trait TracksView:
                                     )))),
                                 Map::south(1, ||track.sequencer.midi_ins.iter(),
                                     |port, index|Tui::fg_bg(Rgb(255, 255, 255), track.color.dark.rgb,
-                                        Fill::x(Align::w(format!("·i{index:02} {}", port.name())))))))));
+                                        Fill::x(Align::w(format!("·i{index:02} {}", port.port_name())))))))));
                     }})))))
     }
     fn track_width (&self, index: usize, track: &Track) -> u16 {

@@ -16,11 +16,15 @@ use crate::*;
     /// Buffer
     output_buffer: Vec<Vec<Vec<u8>>>,
 }
-has!(Jack<'static>: |self: MidiOutput|self.jack);
+impl HasJack<'static> for MidiOutput {
+    fn jack (&self) -> &Jack<'static> {
+        &self.jack
+    }
+}
 impl JackPort for MidiOutput {
     type Port = MidiOut;
     type Pair = MidiIn;
-    fn name (&self) -> &Arc<str> {
+    fn port_name (&self) -> &Arc<str> {
         &self.name
     }
     fn port (&self) -> &Port<Self::Port> {
@@ -120,7 +124,7 @@ pub trait HasMidiOuts {
         let mut y = 0;
         self.midi_outs().iter().enumerate().map(move|(i, output)|{
             let height = 1 + output.connections().len();
-            let data   = (i, output.name(), output.connections(), y, y + height);
+            let data   = (i, output.port_name(), output.connections(), y, y + height);
             y += height;
             data
         })

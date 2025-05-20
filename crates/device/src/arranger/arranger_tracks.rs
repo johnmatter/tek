@@ -222,15 +222,11 @@ impl Track {
         audio_to:   &[&[Connect];2],
     ) -> Usually<Self> {
         let mut track = Self::new(name, color, jack, clock, clip, midi_from, midi_to)?;
+        let client_name = jack.with_client(|c|c.name().to_string());
+        let port_name   = track.sequencer.midi_outs[0].port_name();
+        let connect     = [Connect::exact(format!("{client_name}:{}", port_name))];
         track.devices.push(Device::Sampler(Sampler::new(
-            jack,
-            &format!("{}/sampler", name.as_ref()),
-            &[Connect::exact(format!("{}:{}",
-                jack.with_client(|c|c.name().to_string()),
-                track.sequencer.midi_outs[0].name()
-            ))],
-            audio_from,
-            audio_to
+            jack, &format!("{}/sampler", name.as_ref()), &connect, audio_from, audio_to
         )?));
         Ok(track)
     }
@@ -273,7 +269,7 @@ pub trait HasTrack {
             Fixed::xy(20, 1 + ins, Outer(true, Style::default().fg(Tui::g(96))).enclose(
                 Fixed::xy(20, 1 + ins, FieldV(theme, format!("MIDI ins:  "),
                     Map::south(1, ||track.sequencer.midi_ins.iter(),
-                        |port, index|Fill::x(Align::w(format!(" {index} {}", port.name()))))))))})
+                        |port, index|Fill::x(Align::w(format!(" {index} {}", port.port_name()))))))))})
     }
     fn view_midi_outs_status (&self, theme: ItemTheme) -> impl Content<TuiOut> {
         self.track().map(|track|{
@@ -281,7 +277,7 @@ pub trait HasTrack {
             Fixed::xy(20, 1 + outs, Outer(true, Style::default().fg(Tui::g(96))).enclose(
                 Fixed::xy(20, 1 + outs, FieldV(theme, format!("MIDI outs:  "),
                     Map::south(1, ||track.sequencer.midi_outs.iter(),
-                        |port, index|Fill::x(Align::w(format!(" {index} {}", port.name()))))))))})
+                        |port, index|Fill::x(Align::w(format!(" {index} {}", port.port_name()))))))))})
     }
     fn view_audio_ins_status (&self, theme: ItemTheme) -> impl Content<TuiOut> {
         self.track().and_then(|track|track.devices.get(0)).map(|device|{
@@ -289,7 +285,7 @@ pub trait HasTrack {
             Fixed::xy(20, 1 + ins, Outer(true, Style::default().fg(Tui::g(96))).enclose(
                 Fixed::xy(20, 1 + ins, FieldV(theme, format!("Audio ins: "),
                     Map::south(1, ||device.audio_ins().iter(),
-                        |port, index|Fill::x(Align::w(format!(" {index} {}", port.name()))))))))})
+                        |port, index|Fill::x(Align::w(format!(" {index} {}", port.port_name()))))))))})
     }
     fn view_audio_outs_status (&self, theme: ItemTheme) -> impl Content<TuiOut> {
         self.track().and_then(|track|track.devices.last()).map(|device|{
@@ -297,7 +293,7 @@ pub trait HasTrack {
             Fixed::xy(20, 1 + outs, Outer(true, Style::default().fg(Tui::g(96))).enclose(
                 Fixed::xy(20, 1 + outs, FieldV(theme, format!("Audio outs: "),
                     Map::south(1, ||device.audio_outs().iter(),
-                        |port, index|Fill::x(Align::w(format!(" {index} {}", port.name()))))))))})
+                        |port, index|Fill::x(Align::w(format!(" {index} {}", port.port_name()))))))))})
     }
 }
 

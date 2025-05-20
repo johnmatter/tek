@@ -1,12 +1,9 @@
 use crate::*;
 use std::path::PathBuf;
-
 #[derive(Default, Debug)]
 pub struct App {
     /// Must not be dropped for the duration of the process
     pub jack: Jack<'static>,
-    /// Port handles
-    pub ports: std::collections::BTreeMap<u32, Port<Unowned>>,
     /// Display size
     pub size: Measure<TuiOut>,
     /// Performance counter
@@ -21,12 +18,9 @@ pub struct App {
     pub history: Vec<(AppCommand, Option<AppCommand>)>,
     // Dialog overlay
     pub dialog: Option<Dialog>,
-    // Cache of formatted strings
-    pub view_cache: Arc<RwLock<ViewCache>>,
     /// Base color.
     pub color: ItemTheme,
 }
-
 has!(Jack<'static>:      |self: App|self.jack);
 has!(Pool:               |self: App|self.pool);
 has!(Option<Dialog>:     |self: App|self.dialog);
@@ -69,7 +63,7 @@ from_dsl!(DialogCommand:      |state: App, iter|Namespace::take_from(&state.dial
 
 impl App {
     pub fn update_clock (&self) {
-        ViewCache::update_clock(&self.view_cache, self.clock(), self.size.w() > 80)
+        ViewCache::update_clock(&self.project.clock.view_cache, self.clock(), self.size.w() > 80)
     }
     pub fn toggle_dialog (&mut self, mut dialog: Option<Dialog>) -> Option<Dialog> {
         std::mem::swap(&mut self.dialog, &mut dialog);
@@ -106,10 +100,10 @@ impl App {
     }
     fn device_add_sampler (&mut self) -> Usually<()> {
         let name    = self.jack.with_client(|c|c.name().to_string());
-        let midi    = self.project.track().expect("no active track").sequencer.midi_outs[0].name();
+        let midi    = self.project.track().expect("no active track").sequencer.midi_outs[0].port_name();
         let track   = self.track().expect("no active track");
         let port    = format!("{}/Sampler", &track.name);
-        let connect = Connect::exact(format!("{name}:{midi}")); 
+        let connect = Connect::exact(format!("{name}:{midi}"));
         let sampler = if let Ok(sampler) = Sampler::new(
             &self.jack, &port, &[connect], &[&[], &[]], &[&[], &[]]
         ) {
