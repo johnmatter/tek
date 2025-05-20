@@ -91,11 +91,11 @@ impl Cli {
         ));
         Tui::new()?.run(&Jack::new(name)?.run(|jack|{
             for (index, connect) in midi_froms.iter().enumerate() {
-                let port = JackMidiIn::new(jack, &format!("M/{index}"), &[connect.clone()])?;
+                let port = MidiInput::new(jack, &format!("M/{index}"), &[connect.clone()])?;
                 midi_ins.push(port);
             }
             for (index, connect) in midi_tos.iter().enumerate() {
-                let port = JackMidiOut::new(jack, &format!("{index}/M"), &[connect.clone()])?;
+                let port = MidiOutput::new(jack, &format!("{index}/M"), &[connect.clone()])?;
                 midi_outs.push(port);
             };
             let config = Configuration::new(&match self.mode {

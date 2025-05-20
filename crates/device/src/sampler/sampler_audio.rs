@@ -28,23 +28,25 @@ impl Sampler {
 
     /// Record from inputs to sample
     fn record_into (&mut self, scope: &ProcessScope) {
-        let mut sample = self.recording
-            .as_mut().expect("no recording sample").1
-            .write().unwrap();
-        if sample.channels.len() != self.audio_ins.len() {
-            panic!("channel count mismatch");
+        if let Some(ref sample) = self.recording.as_ref().expect("no recording sample").1 {
+            let mut sample = sample.write().unwrap();
+            if sample.channels.len() != self.audio_ins.len() {
+                panic!("channel count mismatch");
+            }
+            let samples_with_meters = self.audio_ins.iter()
+                .zip(self.input_meters.iter_mut())
+                .zip(sample.channels.iter_mut());
+            let mut length = 0;
+            for ((input, meter), channel) in samples_with_meters {
+                let slice = input.port().as_slice(scope);
+                length = length.max(slice.len());
+                *meter = to_rms(slice);
+                channel.extend_from_slice(slice);
+            }
+            sample.end += length;
+        } else {
+            panic!("tried to record into the void")
         }
-        let samples_with_meters = self.audio_ins.iter()
-            .zip(self.input_meters.iter_mut())
-            .zip(sample.channels.iter_mut());
-        let mut length = 0;
-        for ((input, meter), channel) in samples_with_meters {
-            let slice = input.port().as_slice(scope);
-            length = length.max(slice.len());
-            *meter = to_rms(slice);
-            channel.extend_from_slice(slice);
-        }
-        sample.end += length;
     }
 
     /// Update input meters

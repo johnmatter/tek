@@ -1,23 +1,4 @@
 use crate::*;
-
-#[tengri_proc::expose]
-impl Arrangement {
-    fn _todo_usize_stub_ (&self) -> usize { todo!() }
-    fn _todo_arc_str_stub_ (&self) -> Arc<str> { todo!() }
-    fn _todo_item_theme_stub (&self) -> ItemTheme { todo!() }
-    fn _todo_opt_item_theme_stub (&self) -> Option<ItemTheme> { todo!() }
-    fn select_nothing (&self) -> Selection {
-        Selection::Nothing
-    }
-}
-
-dsl!(TrackCommand:      |self: Arrangement, iter|self.take(iter));
-dsl!(MidiInputCommand:  |self: Arrangement, iter|self.take(iter));
-dsl!(MidiOutputCommand: |self: Arrangement, iter|self.take(iter));
-dsl!(DeviceCommand:     |self: Arrangement, iter|self.take(iter));
-dsl!(SceneCommand:      |self: Arrangement, iter|self.take(iter));
-dsl!(ClipCommand:       |self: Arrangement, iter|self.take(iter));
-
 #[tengri_proc::command(Arrangement)] 
 impl ArrangementCommand {
     fn home (arranger: &mut Arrangement) -> Perhaps<Self> {
@@ -173,7 +154,7 @@ impl ArrangementCommand {
         Ok(None)
     }
     fn output_add (arranger: &mut Arrangement) -> Perhaps<Self> {
-        arranger.midi_outs.push(JackMidiOut::new(
+        arranger.midi_outs.push(MidiOutput::new(
             arranger.jack(),
             format!("/M{}", arranger.midi_outs.len() + 1),
             &[]
@@ -181,7 +162,7 @@ impl ArrangementCommand {
         Ok(None)
     }
     fn input_add (arranger: &mut Arrangement) -> Perhaps<Self> {
-        arranger.midi_ins.push(JackMidiIn::new(
+        arranger.midi_ins.push(MidiInput::new(
             arranger.jack(),
             format!("M{}/", arranger.midi_ins.len() + 1),
             &[]

@@ -4,22 +4,30 @@ pub(crate) use ::tengri::tui::ratatui::prelude::Position;
 
 impl App {
     pub fn view (&self) -> impl Content<TuiOut> + '_ {
-        let view: Perhaps<RenderBox<TuiOut>> =
+        let view: Perhaps<Box<dyn Render<TuiOut>>> =
             FromDsl::take_from(self, &mut self.config.view.clone());
-        self.size.of(lay! {
-            When(matches!(&view, Ok(None)), Fill::y(Bsp::s(
-                Fixed::y(1, "no view"),
-                Fill::y(format!("{:?}", &self.config.view)),
-            ))),
-            When(matches!(&view, Err(_)), Fill::y(Bsp::s(
-                Fixed::y(1, "view error"),
-                Fill::y(Bsp::s(
-                    view.as_ref().err().map(|e|format!("{e}")),
-                    format!("{:?}", &self.config.view),
-                ))
-            ))),
-            When(matches!(&view, Ok(Some(_))), Fill::y(view)),
-        })
+        Either(view.is_ok(),
+            ThunkRender::new(move|to|if let Some(view) = view.as_ref().unwrap().as_ref() {
+                Content::render(view, to)
+            }),
+            "error?!")
+        //Fill::xy(self.size.of(col! {
+            //Tui::bg(Rgb(72,72,0), When(matches!(&view, Err(_)), Bsp::s(
+                //Fixed::y(1, "view error"),
+                //Bsp::s(
+                    //view.as_ref().err().map(|e|format!("{e}")),
+                    //format!("{}", &self.config.view.0.0))))),
+            //When(matches!(&view, Ok(None)), Bsp::s(
+                //Tui::bg(Rgb(96,48,0),
+                    //Fixed::y(1, Fill::x(Align::w("no view returned, as defined by:")))),
+                //Tui::bg(Rgb(72,32,0),
+                    //Fill::x(Stack::south(|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
+                        //for line in self.config.view.0.0.split('\n') {
+                            //add(&Fill::x(Align::w(line)));
+                        //}
+                    //}))))),
+            //When(matches!(&view, Ok(Some(_))), &view.unwrap().unwrap()),
+        //}))
     }
 }
 

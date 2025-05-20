@@ -12,7 +12,11 @@ pub struct Pool {
     /// Embedded file browser
     pub browser: Option<Browser>,
 }
-
+from_dsl!(BrowserCommand: |state: Pool, iter|Ok(state.browser
+    .as_ref()
+    .map(|p|FromDsl::take_from(p, iter))
+    .transpose()?
+    .flatten()));
 impl Default for Pool {
     fn default () -> Self {
         use PoolMode::*;

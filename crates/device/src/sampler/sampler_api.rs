@@ -63,21 +63,17 @@ impl SamplerCommand {
     fn record_begin (sampler: &mut Sampler, slot: usize) -> Perhaps<Self> {
         sampler.recording = Some((
             slot,
-            Arc::new(RwLock::new(Sample::new(
+            Some(Arc::new(RwLock::new(Sample::new(
                 "Sample", 0, 0, vec![vec![];sampler.audio_ins.len()]
-            )))
+            ))))
         ));
         Ok(None)
     }
     fn record_finish (sampler: &mut Sampler) -> Perhaps<Self> {
-        let recording = sampler.recording.take();
-        let _sample = if let Some((index, sample)) = recording {
-            let old = sampler.mapped[index].clone();
-            sampler.mapped[index] = Some(sample);
-            old
-        } else {
-            None
-        };
+        let _prev_sample = sampler.recording.as_mut().map(|(index, sample)|{
+            std::mem::swap(sample, &mut sampler.mapped[*index]);
+            sample
+        }); // TODO: undo
         Ok(None)
     }
     fn record_cancel (sampler: &mut Sampler) -> Perhaps<Self> {

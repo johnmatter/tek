@@ -33,8 +33,8 @@ has!(Option<Dialog>:     |self: App|self.dialog);
 has!(Clock:              |self: App|self.project.clock);
 has!(Option<MidiEditor>: |self: App|self.project.editor);
 has!(Selection:          |self: App|self.project.selection);
-has!(Vec<JackMidiIn>:    |self: App|self.project.midi_ins);
-has!(Vec<JackMidiOut>:   |self: App|self.project.midi_outs);
+has!(Vec<MidiInput>:    |self: App|self.project.midi_ins);
+has!(Vec<MidiOutput>:   |self: App|self.project.midi_outs);
 has!(Vec<Scene>:         |self: App|self.project.scenes);
 has!(Vec<Track>:         |self: App|self.project.tracks);
 has!(Measure<TuiOut>:    |self: App|self.size);
@@ -54,6 +54,18 @@ has_clips!(|self: App|self.pool.clips);
 impl HasClipsSize for App {
     fn clips_size (&self) -> &Measure<TuiOut> { &self.project.inner_size }
 }
+from_dsl!(ClockCommand:
+    |state: App, iter|FromDsl::take_from(state.clock(), iter));
+from_dsl!(MidiEditCommand:
+    |state: App, iter|Ok(state.editor().map(|x|FromDsl::take_from(x, iter)).transpose()?.flatten()));
+from_dsl!(PoolCommand:
+    |state: App, iter|FromDsl::take_from(&state.pool, iter));
+from_dsl!(SamplerCommand:
+    |state: App, iter|Ok(state.project.sampler().map(|x|FromDsl::take_from(x, iter)).transpose()?.flatten()));
+from_dsl!(ArrangementCommand:
+    |state: App, iter|FromDsl::take_from(&state.project, iter));
+from_dsl!(DialogCommand:
+    |state: App, iter|FromDsl::take_from(&state.dialog, iter));
 //has_editor!(|self: App|{
     //editor = self.editor;
     //editor_w = {
@@ -332,7 +344,7 @@ pub struct Configuration {
     /// View definition
     pub view: TokenIter<'static>,
     // Input keymap
-    pub keys: InputMap<App, AppCommand, TuiIn, TokenIter<'static>>,
+    pub keys: InputMap<'static, App, AppCommand, TuiIn, TokenIter<'static>>,
 }
 
 impl Configuration {
@@ -406,7 +418,7 @@ impl Configuration {
     }
 
     fn parse_keys (base: &impl AsRef<Path>, iter: Option<TokenIter<'static>>)
-        -> Usually<InputMap<App, AppCommand, TuiIn, TokenIter<'static>>>
+        -> Usually<InputMap<'static, App, AppCommand, TuiIn, TokenIter<'static>>>
     {
         if iter.is_none() {
             return Err(format!("missing keys definition").into())
@@ -452,7 +464,7 @@ impl Configuration {
                                 let cond = cond.unwrap();
                                 println!("ok");
                                 map.add_layer_if(
-                                    Box::new(move |state: &App|Dsl::take_or_fail(
+                                    Box::new(move |state: &App|FromDsl::take_from_or_fail(
                                         state, &mut exp.clone(),
                                         format!("missing input layer conditional")
                                     )), keys

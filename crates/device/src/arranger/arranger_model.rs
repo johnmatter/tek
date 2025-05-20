@@ -1,7 +1,47 @@
 use crate::*;
-
-#[derive(Default, Debug)]
-pub struct Arrangement {
+has!(Jack:               |self: Arrangement|self.jack);
+has!(Clock:              |self: Arrangement|self.clock);
+has!(Selection:          |self: Arrangement|self.selection);
+has!(Vec<MidiInput>:    |self: Arrangement|self.midi_ins);
+has!(Vec<MidiOutput>:   |self: Arrangement|self.midi_outs);
+has!(Vec<Scene>:         |self: Arrangement|self.scenes);
+has!(Vec<Track>:         |self: Arrangement|self.tracks);
+has!(Measure<TuiOut>:    |self: Arrangement|self.size);
+has!(Option<MidiEditor>: |self: Arrangement|self.editor);
+maybe_has!(Track:      |self: Arrangement|
+    { Has::<Selection>::get(self).track().map(|index|Has::<Vec<Track>>::get(self).get(index)).flatten() };
+    { Has::<Selection>::get(self).track().map(|index|Has::<Vec<Track>>::get_mut(self).get_mut(index)).flatten() });
+maybe_has!(Scene:      |self: Arrangement|
+    { Has::<Selection>::get(self).track().map(|index|Has::<Vec<Scene>>::get(self).get(index)).flatten() };
+    { Has::<Selection>::get(self).track().map(|index|Has::<Vec<Scene>>::get_mut(self).get_mut(index)).flatten() });
+from_dsl!(MidiInputCommand:  |state: Arrangement, iter|state.selected_midi_in().as_ref()
+    .map(|t|FromDsl::take_from(t, iter)).transpose().map(|x|x.flatten()));
+from_dsl!(MidiOutputCommand: |state: Arrangement, iter|state.selected_midi_out().as_ref()
+    .map(|t|FromDsl::take_from(t, iter)).transpose().map(|x|x.flatten()));
+from_dsl!(DeviceCommand:     |state: Arrangement, iter|state.selected_device().as_ref()
+    .map(|t|FromDsl::take_from(t, iter)).transpose().map(|x|x.flatten()));
+from_dsl!(TrackCommand:      |state: Arrangement, iter|state.selected_track().as_ref()
+    .map(|t|FromDsl::take_from(t, iter)).transpose().map(|x|x.flatten()));
+from_dsl!(SceneCommand:      |state: Arrangement, iter|state.selected_scene().as_ref()
+    .map(|t|FromDsl::take_from(t, iter)).transpose().map(|x|x.flatten()));
+from_dsl!(ClipCommand:       |state: Arrangement, iter|state.selected_clip().as_ref()
+    .map(|t|FromDsl::take_from(t, iter)).transpose().map(|x|x.flatten()));
+#[tengri_proc::expose] impl Arrangement {
+    fn selected_midi_in  (&self) -> Option<MidiInput>  { todo!() }
+    fn selected_midi_out (&self) -> Option<MidiOutput> { todo!() }
+    fn selected_device   (&self) -> Option<Device>      { todo!() }
+    fn selected_track    (&self) -> Option<Track>       { todo!() }
+    fn selected_scene    (&self) -> Option<Scene>       { todo!() }
+    fn selected_clip     (&self) -> Option<MidiClip>    { todo!() }
+    fn _todo_usize_stub_ (&self) -> usize { todo!() }
+    fn _todo_arc_str_stub_ (&self) -> Arc<str> { todo!() }
+    fn _todo_item_theme_stub (&self) -> ItemTheme { todo!() }
+    fn _todo_opt_item_theme_stub (&self) -> Option<ItemTheme> { todo!() }
+    fn select_nothing (&self) -> Selection {
+        Selection::Nothing
+    }
+}
+#[derive(Default, Debug)] pub struct Arrangement {
     /// Project name.
     pub name:         Arc<str>,
     /// Base color.
@@ -13,13 +53,13 @@ pub struct Arrangement {
     /// Allows one MIDI clip to be edited
     pub editor:       Option<MidiEditor>,
     /// List of global midi inputs
-    pub midi_ins:     Vec<JackMidiIn>,
+    pub midi_ins:     Vec<MidiInput>,
     /// List of global midi outputs
-    pub midi_outs:    Vec<JackMidiOut>,
+    pub midi_outs:    Vec<MidiOutput>,
     /// List of global audio inputs
-    pub audio_ins:    Vec<JackAudioIn>,
+    pub audio_ins:    Vec<AudioInput>,
     /// List of global audio outputs
-    pub audio_outs:   Vec<JackAudioOut>,
+    pub audio_outs:   Vec<AudioOutput>,
     /// Last track number (to avoid duplicate port names)
     pub track_last:   usize,
     /// List of tracks
@@ -40,23 +80,6 @@ pub struct Arrangement {
     /// Display size of clips area
     pub inner_size:   Measure<TuiOut>,
 }
-
-has!(Jack:               |self: Arrangement|self.jack);
-has!(Clock:              |self: Arrangement|self.clock);
-has!(Selection:          |self: Arrangement|self.selection);
-has!(Vec<JackMidiIn>:    |self: Arrangement|self.midi_ins);
-has!(Vec<JackMidiOut>:   |self: Arrangement|self.midi_outs);
-has!(Vec<Scene>:         |self: Arrangement|self.scenes);
-has!(Vec<Track>:         |self: Arrangement|self.tracks);
-has!(Measure<TuiOut>:    |self: Arrangement|self.size);
-has!(Option<MidiEditor>: |self: Arrangement|self.editor);
-maybe_has!(Track:      |self: Arrangement|
-    { Has::<Selection>::get(self).track().map(|index|Has::<Vec<Track>>::get(self).get(index)).flatten() };
-    { Has::<Selection>::get(self).track().map(|index|Has::<Vec<Track>>::get_mut(self).get_mut(index)).flatten() });
-maybe_has!(Scene:      |self: Arrangement|
-    { Has::<Selection>::get(self).track().map(|index|Has::<Vec<Scene>>::get(self).get(index)).flatten() };
-    { Has::<Selection>::get(self).track().map(|index|Has::<Vec<Scene>>::get_mut(self).get_mut(index)).flatten() });
-
 impl Arrangement {
     /// Width of display
     pub fn w (&self) -> u16 {

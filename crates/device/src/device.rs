@@ -44,25 +44,25 @@ impl Device {
             _ => todo!(),
         }
     }
-    pub fn midi_ins (&self) -> &[JackMidiIn] {
+    pub fn midi_ins (&self) -> &[MidiInput] {
         match self {
             //Self::Sampler(Sampler { midi_in, .. }) => &[midi_in],
             _ => todo!()
         }
     }
-    pub fn midi_outs (&self) -> &[JackMidiOut] {
+    pub fn midi_outs (&self) -> &[MidiOutput] {
         match self {
             Self::Sampler(_) => &[],
             _ => todo!()
         }
     }
-    pub fn audio_ins (&self) -> &[JackAudioIn] {
+    pub fn audio_ins (&self) -> &[AudioInput] {
         match self {
             Self::Sampler(Sampler { audio_ins, .. }) => audio_ins.as_slice(),
             _ => todo!()
         }
     }
-    pub fn audio_outs (&self) -> &[JackAudioOut] {
+    pub fn audio_outs (&self) -> &[AudioOutput] {
         match self {
             Self::Sampler(Sampler { audio_outs, .. }) => audio_outs.as_slice(),
             _ => todo!()

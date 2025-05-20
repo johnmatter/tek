@@ -1,18 +1,28 @@
 use crate::*;
 use super::*;
 
-pub trait JackPort: HasJack {
+pub trait JackPort<'j>: HasJack<'j> {
     type Port: PortSpec;
     type Pair: PortSpec;
     fn port (&self) -> &Port<Self::Port>;
 }
 
-pub trait JackPortConnect<T>: JackPort {
-    fn connect_to (&self, to: T) -> Usually<PortConnectStatus>;
+pub trait ConnectTo<'j, T>: JackPort<'j> {
+    fn connect_to (&'j self, to: &T) -> Usually<ConnectStatus>;
 }
 
-pub trait JackPortAutoconnect: JackPort + for<'a>JackPortConnect<&'a Port<Unowned>> {
-    fn conn (&self) -> &[PortConnect];
+#[macro_export] macro_rules! connect_to {
+    (<$lt:lifetime>|$self:ident:$Self:ty, $port:ident:$Port:ty|$expr:expr) => {
+        impl<$lt> ConnectTo<$lt, &$Port> for $Self {
+            fn connect_to (&$self, $port: &$Port) -> Usually<ConnectStatus> {
+                $expr
+            }
+        }
+    };
+}
+
+pub trait ConnectAuto<'j>: JackPort<'j> + ConnectTo<'j, &'j Port<Unowned>> {
+    fn connections (&self) -> &[Connect];
     fn ports (&self, re_name: Option<&str>, re_type: Option<&str>, flags: PortFlags) -> Vec<String> {
         self.with_client(|c|c.ports(re_name, re_type, flags))
     }
@@ -23,7 +33,7 @@ pub trait JackPortAutoconnect: JackPort + for<'a>JackPortConnect<&'a Port<Unowne
         self.with_client(|c|c.port_by_name(name.as_ref()))
     }
     fn connect_to_matching (&self) -> Usually<()> {
-        for connect in self.conn().iter() {
+        for connect in self.connections().iter() {
             //panic!("{connect:?}");
             let status = match &connect.name {
                 Exact(name) => self.connect_exact(name),
@@ -33,9 +43,9 @@ pub trait JackPortAutoconnect: JackPort + for<'a>JackPortConnect<&'a Port<Unowne
         }
         Ok(())
     }
-    fn connect_exact (
-        &self, name: &str
-    ) -> Usually<Vec<(Port<Unowned>, Arc<str>, PortConnectStatus)>> {
+    fn connect_exact (&self, name: &str) ->
+        Usually<Vec<(Port<Unowned>, Arc<str>, ConnectStatus)>>
+    {
         self.with_client(|c|{
             let mut status = vec![];
             for port in c.ports(None, None, PortFlags::empty()).iter() {
@@ -54,8 +64,8 @@ pub trait JackPortAutoconnect: JackPort + for<'a>JackPortConnect<&'a Port<Unowne
         })
     }
     fn connect_regexp (
-        &self, re: &str, scope: PortConnectScope
-    ) -> Usually<Vec<(Port<Unowned>, Arc<str>, PortConnectStatus)>> {
+        &self, re: &str, scope: ConnectScope
+    ) -> Usually<Vec<(Port<Unowned>, Arc<str>, ConnectStatus)>> {
         self.with_client(|c|{
             let mut status = vec![];
             let ports = c.ports(Some(&re), None, PortFlags::empty());
@@ -75,33 +85,33 @@ pub trait JackPortAutoconnect: JackPort + for<'a>JackPortConnect<&'a Port<Unowne
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub enum PortConnectName {
+pub enum ConnectName {
     /** Exact match */
     Exact(Arc<str>),
     /** Match regular expression */
     RegExp(Arc<str>),
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)] pub enum PortConnectScope {
+#[derive(Clone, Copy, Debug, PartialEq)] pub enum ConnectScope {
     One,
     All
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)] pub enum PortConnectStatus {
+#[derive(Clone, Copy, Debug, PartialEq)] pub enum ConnectStatus {
     Missing,
     Disconnected,
     Connected,
     Mismatch,
 }
 
-#[derive(Clone, Debug)] pub struct PortConnect {
-    pub name:   PortConnectName,
-    pub scope:  PortConnectScope,
-    pub status: Arc<RwLock<Vec<(Port<Unowned>, Arc<str>, PortConnectStatus)>>>,
+#[derive(Clone, Debug)] pub struct Connect {
+    pub name:   ConnectName,
+    pub scope:  ConnectScope,
+    pub status: Arc<RwLock<Vec<(Port<Unowned>, Arc<str>, ConnectStatus)>>>,
     pub info:   Arc<String>,
 }
 
-impl PortConnect {
+impl Connect {
     pub fn collect (exact: &[impl AsRef<str>], re: &[impl AsRef<str>], re_all: &[impl AsRef<str>])
         -> Vec<Self>
     {
@@ -147,89 +157,3 @@ impl PortConnect {
         format!(" ({}) {} {}", status, scope, name).into()
     }
 }
-
-macro_rules! impl_port {
-    ($Name:ident : $Spec:ident -> $Pair:ident |$jack:ident, $name:ident|$port:expr) => {
-        #[derive(Debug)] pub struct $Name {
-            /// Handle to JACK client, for receiving reconnect events.
-            jack: Jack,
-            /// Port name
-            name: Arc<str>,
-            /// Port handle.
-            port: Port<$Spec>,
-            /// List of ports to connect to.
-            conn: Vec<PortConnect>
-        }
-        impl AsRef<Port<$Spec>> for $Name { fn as_ref (&self) -> &Port<$Spec> { &self.port } }
-        impl $Name {
-            pub fn new ($jack: &Jack, name: impl AsRef<str>, connect: &[PortConnect])
-                -> Usually<Self>
-            {
-                let $name = name.as_ref();
-                let jack = $jack.clone();
-                let port = $port?;
-                let name = $name.into();
-                let conn = connect.to_vec();
-                let port = Self { jack, port, name, conn };
-                port.connect_to_matching()?;
-                Ok(port)
-            }
-            pub fn name (&self) -> &Arc<str> { &self.name }
-            pub fn port (&self) -> &Port<$Spec> { &self.port }
-            pub fn port_mut (&mut self) -> &mut Port<$Spec> { &mut self.port }
-            pub fn into_port (self) -> Port<$Spec> { self.port }
-            pub fn close (self) -> Usually<()> {
-                let Self { jack, port, .. } = self;
-                Ok(jack.with_client(|client|client.unregister_port(port))?)
-            }
-        }
-        impl HasJack for $Name { fn jack (&self) -> &Jack { &self.jack } }
-        impl JackPort for $Name {
-            type Port = $Spec;
-            type Pair = $Pair;
-            fn port (&self) -> &Port<$Spec> { &self.port }
-        }
-       impl JackPortConnect<&str> for $Name {
-            fn connect_to (&self, to: &str) -> Usually<PortConnectStatus> {
-                self.with_client(|c|if let Some(ref port) = c.port_by_name(to.as_ref()) {
-                    self.connect_to(port)
-                } else {
-                    Ok(Missing)
-                })
-            }
-        }
-        impl JackPortConnect<&Port<Unowned>> for $Name {
-            fn connect_to (&self, port: &Port<Unowned>) -> Usually<PortConnectStatus> {
-                self.with_client(|c|Ok(if let Ok(_) = c.connect_ports(&self.port, port) {
-                    Connected
-                } else if let Ok(_) = c.connect_ports(port, &self.port) {
-                    Connected
-                } else {
-                    Mismatch
-                }))
-            }
-        }
-        impl JackPortConnect<&Port<$Pair>> for $Name {
-            fn connect_to (&self, port: &Port<$Pair>) -> Usually<PortConnectStatus> {
-                self.with_client(|c|Ok(if let Ok(_) = c.connect_ports(&self.port, port) {
-                    Connected
-                } else if let Ok(_) = c.connect_ports(port, &self.port) {
-                    Connected
-                } else {
-                    Mismatch
-                }))
-            }
-        }
-        impl JackPortAutoconnect for $Name {
-            fn conn (&self) -> &[PortConnect] {
-                &self.conn
-            }
-        }
-    };
-}
-
-impl_port!(JackAudioIn:  AudioIn  -> AudioOut |j, n|j.register_port::<AudioIn>(n));
-
-impl_port!(JackAudioOut: AudioOut -> AudioIn  |j, n|j.register_port::<AudioOut>(n));
-
-impl_port!(JackMidiIn:   MidiIn   -> MidiOut  |j, n|j.register_port::<MidiIn>(n));

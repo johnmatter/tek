@@ -112,10 +112,3 @@ impl AppCommand {
         //Ok(None)
     //}
 }
-
-dsl!(ClockCommand:       |self: App, iter|self.clock().take(iter));
-dsl!(MidiEditCommand:    |self: App, iter|Ok(self.editor().map(|x|x.take(iter)).transpose()?.flatten()));
-dsl!(PoolCommand:        |self: App, iter|self.pool.take(iter));
-dsl!(SamplerCommand:     |self: App, iter|Ok(self.project.sampler().map(|x|x.take(iter)).transpose()?.flatten()));
-dsl!(ArrangementCommand: |self: App, iter|self.project.take(iter));
-dsl!(DialogCommand:      |self: App, iter|Dsl::take(&self.dialog, iter));

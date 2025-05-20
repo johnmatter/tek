@@ -99,7 +99,7 @@ impl Sampler {
 
     pub fn view_sample (&self, note_pt: usize) -> impl Content<TuiOut> + use<'_> {
         Outer(true, Style::default().fg(Tui::g(96)))
-            .enclose(Fill::xy(draw_viewer(if let Some((_, sample)) = &self.recording {
+            .enclose(Fill::xy(draw_viewer(if let Some((_, Some(sample))) = &self.recording {
                 Some(sample)
             } else if let Some(sample) = &self.mapped[note_pt] {
                 Some(sample)
@@ -109,7 +109,7 @@ impl Sampler {
     }
 
     pub fn view_sample_info (&self, note_pt: usize) -> impl Content<TuiOut> + use<'_> {
-        Fill::x(Fixed::y(1, draw_info(if let Some((_, sample)) = &self.recording {
+        Fill::x(Fixed::y(1, draw_info(if let Some((_, Some(sample))) = &self.recording {
             Some(sample)
         } else if let Some(sample) = &self.mapped[note_pt] {
             Some(sample)
@@ -119,7 +119,7 @@ impl Sampler {
     }
 
     pub fn view_sample_status (&self, note_pt: usize) -> impl Content<TuiOut> + use<'_> {
-        Fixed::x(20, draw_info_v(if let Some((_, sample)) = &self.recording {
+        Fixed::x(20, draw_info_v(if let Some((_, Some(sample))) = &self.recording {
             Some(sample)
         } else if let Some(sample) = &self.mapped[note_pt] {
             Some(sample)

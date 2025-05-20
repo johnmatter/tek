@@ -81,9 +81,6 @@ impl PoolCommand {
 
 }
 
-dsl!(BrowserCommand: |self: Pool, iter|Ok(self.browser
-    .as_ref().map(|p|p.take(iter)).transpose()?.flatten()));
-
 #[tengri_proc::command(Pool)]
 impl PoolClipCommand {
 

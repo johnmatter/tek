@@ -8,11 +8,11 @@ pub struct Sampler {
     /// Device color.
     pub color:         ItemTheme,
     /// Audio input ports. Samples get recorded here.
-    pub audio_ins:     Vec<JackAudioIn>,
+    pub audio_ins:     Vec<AudioInput>,
     /// Audio input meters.
     pub input_meters:  Vec<f32>,
     /// Sample currently being recorded.
-    pub recording:     Option<(usize, Arc<RwLock<Sample>>)>,
+    pub recording:     Option<(usize, Option<Arc<RwLock<Sample>>>)>,
     /// Recording buffer.
     pub buffer:        Vec<Vec<f32>>,
     /// Samples mapped to MIDI notes.
@@ -22,11 +22,11 @@ pub struct Sampler {
     /// Sample currently being edited.
     pub editing:       Option<Arc<RwLock<Sample>>>,
     /// MIDI input port. Triggers sample playback.
-    pub midi_in:       JackMidiIn,
+    pub midi_in:       MidiInput,
     /// Collection of currently playing instances of samples.
     pub voices:        Arc<RwLock<Vec<Voice>>>,
     /// Audio output ports. Voices get played here.
-    pub audio_outs:    Vec<JackAudioOut>,
+    pub audio_outs:    Vec<AudioOutput>,
     /// Audio output meters.
     pub output_meters: Vec<f32>,
     /// How to mix the voices.
@@ -58,14 +58,14 @@ impl Sampler {
         let name = name.as_ref();
         Ok(Self {
             name: name.into(),
-            midi_in: JackMidiIn::new(jack, format!("M/{name}"), midi_from)?,
+            midi_in: MidiInput::new(jack, format!("M/{name}"), midi_from)?,
             audio_ins: vec![
-                JackAudioIn::new(jack, &format!("L/{name}"), audio_from[0])?,
-                JackAudioIn::new(jack, &format!("R/{name}"), audio_from[1])?,
+                AudioInput::new(jack, &format!("L/{name}"), audio_from[0])?,
+                AudioInput::new(jack, &format!("R/{name}"), audio_from[1])?,
             ],
             audio_outs: vec![
-                JackAudioOut::new(jack, &format!("{name}/L"), audio_to[0])?,
-                JackAudioOut::new(jack, &format!("{name}/R"), audio_to[1])?,
+                AudioOutput::new(jack, &format!("{name}/L"), audio_to[0])?,
+                AudioOutput::new(jack, &format!("{name}/R"), audio_to[1])?,
             ],
             input_meters:   vec![0.0;2],
             output_meters:  vec![0.0;2],
