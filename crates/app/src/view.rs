@@ -2,6 +2,27 @@ use crate::*;
 pub(crate) use std::fmt::Write;
 pub(crate) use ::tengri::tui::ratatui::prelude::Position;
 
+impl App {
+    pub fn view (&self) -> impl Content<TuiOut> + '_ {
+        let view: Perhaps<RenderBox<TuiOut>> =
+            FromDsl::take_from(self, &mut self.config.view.clone());
+        self.size.of(lay! {
+            When(matches!(&view, Ok(None)), Fill::y(Bsp::s(
+                Fixed::y(1, "no view"),
+                Fill::y(format!("{:?}", &self.config.view)),
+            ))),
+            When(matches!(&view, Err(_)), Fill::y(Bsp::s(
+                Fixed::y(1, "view error"),
+                Fill::y(Bsp::s(
+                    view.as_ref().err().map(|e|format!("{e}")),
+                    format!("{:?}", &self.config.view),
+                ))
+            ))),
+            When(matches!(&view, Ok(Some(_))), Fill::y(view)),
+        })
+    }
+}
+
 #[tengri_proc::view(TuiOut)]
 impl App {
     pub fn view_nil (&self) -> impl Content<TuiOut> + use<'_> {
