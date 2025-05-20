@@ -49,16 +49,16 @@ pub struct Sampler {
 
 impl Sampler {
     pub fn new (
-        jack:       &Jack,
+        jack:       &Jack<'static>,
         name:       impl AsRef<str>,
-        midi_from:  &[PortConnect],
-        audio_from: &[&[PortConnect];2],
-        audio_to:   &[&[PortConnect];2],
+        midi_from:  &[Connect],
+        audio_from: &[&[Connect];2],
+        audio_to:   &[&[Connect];2],
     ) -> Usually<Self> {
         let name = name.as_ref();
         Ok(Self {
             name: name.into(),
-            midi_in: MidiInput::new(jack, format!("M/{name}"), midi_from)?,
+            midi_in: MidiInput::new(jack, &format!("M/{name}"), midi_from)?,
             audio_ins: vec![
                 AudioInput::new(jack, &format!("L/{name}"), audio_from[0])?,
                 AudioInput::new(jack, &format!("R/{name}"), audio_from[1])?,

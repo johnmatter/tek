@@ -5,7 +5,7 @@ pub(crate) use ::tengri::tui::ratatui::prelude::Position;
 impl App {
     pub fn view (&self) -> impl Content<TuiOut> + '_ {
         let view: Perhaps<Box<dyn Render<TuiOut>>> =
-            FromDsl::take_from(self, &mut self.config.view.clone());
+            Namespace::take_from(self, &mut self.config.view.clone());
         Either(view.is_ok(),
             ThunkRender::new(move|to|if let Some(view) = view.as_ref().unwrap().as_ref() {
                 Content::render(view, to)

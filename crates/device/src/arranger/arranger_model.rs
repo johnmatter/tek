@@ -1,9 +1,9 @@
 use crate::*;
-has!(Jack:               |self: Arrangement|self.jack);
+has!(Jack<'static>:      |self: Arrangement|self.jack);
 has!(Clock:              |self: Arrangement|self.clock);
 has!(Selection:          |self: Arrangement|self.selection);
-has!(Vec<MidiInput>:    |self: Arrangement|self.midi_ins);
-has!(Vec<MidiOutput>:   |self: Arrangement|self.midi_outs);
+has!(Vec<MidiInput>:     |self: Arrangement|self.midi_ins);
+has!(Vec<MidiOutput>:    |self: Arrangement|self.midi_outs);
 has!(Vec<Scene>:         |self: Arrangement|self.scenes);
 has!(Vec<Track>:         |self: Arrangement|self.tracks);
 has!(Measure<TuiOut>:    |self: Arrangement|self.size);
@@ -15,24 +15,24 @@ maybe_has!(Scene:      |self: Arrangement|
     { Has::<Selection>::get(self).track().map(|index|Has::<Vec<Scene>>::get(self).get(index)).flatten() };
     { Has::<Selection>::get(self).track().map(|index|Has::<Vec<Scene>>::get_mut(self).get_mut(index)).flatten() });
 from_dsl!(MidiInputCommand:  |state: Arrangement, iter|state.selected_midi_in().as_ref()
-    .map(|t|FromDsl::take_from(t, iter)).transpose().map(|x|x.flatten()));
+    .map(|t|Namespace::take_from(t, iter)).transpose().map(|x|x.flatten()));
 from_dsl!(MidiOutputCommand: |state: Arrangement, iter|state.selected_midi_out().as_ref()
-    .map(|t|FromDsl::take_from(t, iter)).transpose().map(|x|x.flatten()));
-from_dsl!(DeviceCommand:     |state: Arrangement, iter|state.selected_device().as_ref()
-    .map(|t|FromDsl::take_from(t, iter)).transpose().map(|x|x.flatten()));
-from_dsl!(TrackCommand:      |state: Arrangement, iter|state.selected_track().as_ref()
-    .map(|t|FromDsl::take_from(t, iter)).transpose().map(|x|x.flatten()));
-from_dsl!(SceneCommand:      |state: Arrangement, iter|state.selected_scene().as_ref()
-    .map(|t|FromDsl::take_from(t, iter)).transpose().map(|x|x.flatten()));
-from_dsl!(ClipCommand:       |state: Arrangement, iter|state.selected_clip().as_ref()
-    .map(|t|FromDsl::take_from(t, iter)).transpose().map(|x|x.flatten()));
+    .map(|t|Namespace::take_from(t, iter)).transpose().map(|x|x.flatten()));
+from_dsl!(DeviceCommand:|state: Arrangement, iter|state.selected_device().as_ref()
+    .map(|t|Namespace::take_from(t, iter)).transpose().map(|x|x.flatten()));
+from_dsl!(TrackCommand: |state: Arrangement, iter|state.selected_track().as_ref()
+    .map(|t|Namespace::take_from(t, iter)).transpose().map(|x|x.flatten()));
+from_dsl!(SceneCommand: |state: Arrangement, iter|state.selected_scene().as_ref()
+    .map(|t|Namespace::take_from(t, iter)).transpose().map(|x|x.flatten()));
+from_dsl!(ClipCommand:  |state: Arrangement, iter|state.selected_clip().as_ref()
+    .map(|t|Namespace::take_from(t, iter)).transpose().map(|x|x.flatten()));
 #[tengri_proc::expose] impl Arrangement {
     fn selected_midi_in  (&self) -> Option<MidiInput>  { todo!() }
     fn selected_midi_out (&self) -> Option<MidiOutput> { todo!() }
-    fn selected_device   (&self) -> Option<Device>      { todo!() }
-    fn selected_track    (&self) -> Option<Track>       { todo!() }
-    fn selected_scene    (&self) -> Option<Scene>       { todo!() }
-    fn selected_clip     (&self) -> Option<MidiClip>    { todo!() }
+    fn selected_device   (&self) -> Option<Device>     { todo!() }
+    fn selected_track    (&self) -> Option<Track>      { todo!() }
+    fn selected_scene    (&self) -> Option<Scene>      { todo!() }
+    fn selected_clip     (&self) -> Option<MidiClip>   { todo!() }
     fn _todo_usize_stub_ (&self) -> usize { todo!() }
     fn _todo_arc_str_stub_ (&self) -> Arc<str> { todo!() }
     fn _todo_item_theme_stub (&self) -> ItemTheme { todo!() }
@@ -47,7 +47,7 @@ from_dsl!(ClipCommand:       |state: Arrangement, iter|state.selected_clip().as_
     /// Base color.
     pub color:        ItemTheme,
     /// Jack client handle
-    pub jack:         Jack,
+    pub jack:         Jack<'static>,
     /// Source of time
     pub clock:        Clock,
     /// Allows one MIDI clip to be edited
@@ -151,64 +151,6 @@ impl Arrangement {
         if let Some(clip) = self.get_clip() {
             clip.write().unwrap().toggle_loop()
         }
-    }
-    /// Add multiple tracks
-    pub fn tracks_add (
-        &mut self,
-        count: usize,
-        width: Option<usize>,
-        mins:  &[PortConnect],
-        mouts: &[PortConnect],
-    ) -> Usually<()> {
-        let jack = self.jack().clone();
-        let track_color_1 = ItemColor::random();
-        let track_color_2 = ItemColor::random();
-        for i in 0..count {
-            let color = track_color_1.mix(track_color_2, i as f32 / count as f32).into();
-            let mut track = self.track_add(None, Some(color), mins, mouts)?.1;
-            if let Some(width) = width {
-                track.width = width;
-            }
-        }
-        Ok(())
-    }
-
-    /// Add a track
-    pub fn track_add (
-        &mut self,
-        name:  Option<&str>,
-        color: Option<ItemTheme>,
-        mins:  &[PortConnect],
-        mouts: &[PortConnect],
-    ) -> Usually<(usize, &mut Track)> {
-        let name: Arc<str> = name.map_or_else(
-            ||format!("trk{:02}", self.track_last).into(),
-            |x|x.to_string().into()
-        );
-        self.track_last += 1;
-        let mut track = Track {
-            width:  (name.len() + 2).max(12),
-            color:  color.unwrap_or_else(ItemTheme::random),
-            sequencer: Sequencer::new(
-                &format!("{name}"),
-                self.jack(),
-                Some(self.clock()),
-                None,
-                mins,
-                mouts
-            )?,
-            name,
-            ..Default::default()
-        };
-        self.tracks_mut().push(track);
-        let len = self.tracks().len();
-        let index = len - 1;
-        for scene in self.scenes_mut().iter_mut() {
-            while scene.clips.len() < len {
-                scene.clips.push(None);
-            }
-        }
-        Ok((index, &mut self.tracks_mut()[index]))
     }
 }
 

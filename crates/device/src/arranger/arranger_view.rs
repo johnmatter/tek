@@ -39,7 +39,7 @@ impl Arrangement {
     pub fn view_outputs <'a> (&'a self, theme: ItemTheme) -> impl Content<TuiOut> + 'a {
         let mut h = 1;
         for output in self.midi_outs().iter() {
-            h += 1 + output.conn().len();
+            h += 1 + output.connections.len();
         }
         let h = h as u16;
         let list = Bsp::s(
@@ -50,8 +50,8 @@ impl Arrangement {
                         Align::w(Bsp::e(" ● ", Tui::fg(Rgb(255,255,255),Tui::bold(true, port.name())))),
                         Fill::x(Align::e(format!("{}/{} ",
                             port.port().get_connections().len(),
-                            port.conn().len())))))));
-                    for (index, conn) in port.conn().iter().enumerate() {
+                            port.connections.len())))))));
+                    for (index, conn) in port.connections.iter().enumerate() {
                         add(&Fixed::y(1, Fill::x(Align::w(format!("   c{index:02}{}", conn.info())))));
                     }
                 }
@@ -72,7 +72,7 @@ impl Arrangement {
                                         Either(true,  Tui::fg(Green,  " ●   "), " ·   "),
                                         Either(false, Tui::fg(Yellow, " ●   "), " ·   "),
                                     ))));
-                                    for (index, conn) in port.conn().iter().enumerate() {
+                                    for (index, conn) in port.connections.iter().enumerate() {
                                         add(&Fixed::y(1, Fill::x("")));
                                     }
                                 }})))}}))))))

@@ -1,5 +1,62 @@
 use crate::*;
 
+impl Arrangement {
+    /// Add multiple tracks
+    pub fn tracks_add (
+        &mut self,
+        count: usize, width: Option<usize>,
+        mins: &[Connect], mouts: &[Connect],
+    ) -> Usually<()> {
+        let jack = self.jack().clone();
+        let track_color_1 = ItemColor::random();
+        let track_color_2 = ItemColor::random();
+        for i in 0..count {
+            let color = track_color_1.mix(track_color_2, i as f32 / count as f32).into();
+            let mut track = self.track_add(None, Some(color), mins, mouts)?.1;
+            if let Some(width) = width {
+                track.width = width;
+            }
+        }
+        Ok(())
+    }
+
+    /// Add a track
+    pub fn track_add (
+        &mut self,
+        name:  Option<&str>, color: Option<ItemTheme>,
+        mins:  &[Connect], mouts: &[Connect],
+    ) -> Usually<(usize, &mut Track)> {
+        let name: Arc<str> = name.map_or_else(
+            ||format!("trk{:02}", self.track_last).into(),
+            |x|x.to_string().into()
+        );
+        self.track_last += 1;
+        let mut track = Track {
+            width:  (name.len() + 2).max(12),
+            color:  color.unwrap_or_else(ItemTheme::random),
+            sequencer: Sequencer::new(
+                &format!("{name}"),
+                self.jack(),
+                Some(self.clock()),
+                None,
+                mins,
+                mouts
+            )?,
+            name,
+            ..Default::default()
+        };
+        self.tracks_mut().push(track);
+        let len = self.tracks().len();
+        let index = len - 1;
+        for scene in self.scenes_mut().iter_mut() {
+            while scene.clips.len() < len {
+                scene.clips.push(None);
+            }
+        }
+        Ok((index, &mut self.tracks_mut()[index]))
+    }
+}
+
 impl<T: Has<Vec<Track>> + Send + Sync> HasTracks for T {}
 
 pub trait HasTracks: Has<Vec<Track>> + Send + Sync {
@@ -132,11 +189,11 @@ impl Track {
     pub fn new (
         name:      &impl AsRef<str>,
         color:     Option<ItemTheme>,
-        jack:      &Jack,
+        jack:      &Jack<'static>,
         clock:     Option<&Clock>,
         clip:      Option<&Arc<RwLock<MidiClip>>>,
-        midi_from: &[PortConnect],
-        midi_to:   &[PortConnect],
+        midi_from: &[Connect],
+        midi_to:   &[Connect],
     ) -> Usually<Self> {
         Ok(Self {
             name: name.as_ref().into(),
@@ -156,19 +213,19 @@ impl Track {
     pub fn new_with_sampler (
         name:       &impl AsRef<str>,
         color:      Option<ItemTheme>,
-        jack:       &Jack,
+        jack:       &Jack<'static>,
         clock:      Option<&Clock>,
         clip:       Option<&Arc<RwLock<MidiClip>>>,
-        midi_from:  &[PortConnect],
-        midi_to:    &[PortConnect],
-        audio_from: &[&[PortConnect];2],
-        audio_to:   &[&[PortConnect];2],
+        midi_from:  &[Connect],
+        midi_to:    &[Connect],
+        audio_from: &[&[Connect];2],
+        audio_to:   &[&[Connect];2],
     ) -> Usually<Self> {
         let mut track = Self::new(name, color, jack, clock, clip, midi_from, midi_to)?;
         track.devices.push(Device::Sampler(Sampler::new(
             jack,
             &format!("{}/sampler", name.as_ref()),
-            &[PortConnect::exact(format!("{}:{}",
+            &[Connect::exact(format!("{}:{}",
                 jack.with_client(|c|c.name().to_string()),
                 track.sequencer.midi_outs[0].name()
             ))],
@@ -284,10 +341,10 @@ pub(crate) fn io_ports <'a, T: PortsSizes<'a>> (
 ) -> impl Content<TuiOut> + 'a {
     Map::new(iter, move|(
         index, name, connections, y, y2
-    ): (usize, &'a Arc<str>, &'a [PortConnect], usize, usize), _|
+    ): (usize, &'a Arc<str>, &'a [Connect], usize, usize), _|
         map_south(y as u16, (y2-y) as u16, Bsp::s(
             Fill::x(Tui::bold(true, Tui::fg_bg(fg, bg, Align::w(Bsp::e(" 󰣲 ", name))))),
-            Map::new(||connections.iter(), move|connect: &'a PortConnect, index|map_south(index as u16, 1,
+            Map::new(||connections.iter(), move|connect: &'a Connect, index|map_south(index as u16, 1,
                 Fill::x(Align::w(Tui::bold(false, Tui::fg_bg(fg, bg,
                     &connect.info)))))))))
 }
@@ -297,7 +354,7 @@ pub(crate) fn io_conns <'a, T: PortsSizes<'a>> (
 ) -> impl Content<TuiOut> + 'a {
     Map::new(iter, move|(
         index, name, connections, y, y2
-    ): (usize, &'a Arc<str>, &'a [PortConnect], usize, usize), _|
+    ): (usize, &'a Arc<str>, &'a [Connect], usize, usize), _|
         map_south(y as u16, (y2-y) as u16, Bsp::s(
             Fill::x(Tui::bold(true, wrap(bg, fg, Fill::x(Align::w("▞▞▞▞ ▞▞▞▞"))))),
             Map::new(||connections.iter(), move|connect, index|map_south(index as u16, 1,

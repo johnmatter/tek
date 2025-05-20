@@ -156,7 +156,7 @@ impl ArrangementCommand {
     fn output_add (arranger: &mut Arrangement) -> Perhaps<Self> {
         arranger.midi_outs.push(MidiOutput::new(
             arranger.jack(),
-            format!("/M{}", arranger.midi_outs.len() + 1),
+            &format!("/M{}", arranger.midi_outs.len() + 1),
             &[]
         )?);
         Ok(None)
@@ -164,7 +164,7 @@ impl ArrangementCommand {
     fn input_add (arranger: &mut Arrangement) -> Perhaps<Self> {
         arranger.midi_ins.push(MidiInput::new(
             arranger.jack(),
-            format!("M{}/", arranger.midi_ins.len() + 1),
+            &format!("M{}/", arranger.midi_ins.len() + 1),
             &[]
         )?);
         Ok(None)

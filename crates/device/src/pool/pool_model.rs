@@ -14,7 +14,7 @@ pub struct Pool {
 }
 from_dsl!(BrowserCommand: |state: Pool, iter|Ok(state.browser
     .as_ref()
-    .map(|p|FromDsl::take_from(p, iter))
+    .map(|p|Namespace::take_from(p, iter))
     .transpose()?
     .flatten()));
 impl Default for Pool {
