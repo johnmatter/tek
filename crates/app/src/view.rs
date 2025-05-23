@@ -4,6 +4,11 @@ pub(crate) use ::tengri::tui::ratatui::prelude::Position;
 
 // Thunks can be natural error boundaries!
 struct ErrorBoundary<O: Output, T: Content<O>>(std::marker::PhantomData<O>, Perhaps<T>);
+impl<O: Output, T: Content<O>> ErrorBoundary<O, T> {
+    pub fn new (content: Perhaps<T>) -> Self {
+        Self(Default::default(), content)
+    }
+}
 impl<T: Content<TuiOut>> Content<TuiOut> for ErrorBoundary<TuiOut, T> {
     fn content (&self) -> impl Render<TuiOut> + '_ {
         ThunkRender::new(|to|match self.1.as_ref() {
@@ -19,9 +24,10 @@ impl<T: Content<TuiOut>> Content<TuiOut> for ErrorBoundary<TuiOut, T> {
 
 impl App {
     pub fn view (model: &Self) -> impl Content<TuiOut> + '_ {
-        ErrorBoundary::<TuiOut, Box<dyn Render<TuiOut> + '_>>(
-            Default::default(),
-            Give::give(model, &mut model.config.view.clone())
+        ErrorBoundary::new(
+            Ok(Some(Tui::bg(Black, "give or take")))
+            //Default::default(), Take::take(model, &mut model.config.view.clone())
+            //Default::default(), Give::give(model, &mut model.config.view.clone())
         )
     }
 }
