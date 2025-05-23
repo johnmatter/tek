@@ -42,12 +42,12 @@ maybe_has!(Scene: |self: App|
 impl HasSceneScroll for App { fn scene_scroll (&self) -> usize { self.project.scene_scroll() } }
 has_clips!(|self: App|self.pool.clips);
 impl HasClipsSize for App { fn clips_size (&self) -> &Measure<TuiOut> { &self.project.inner_size } }
-from_dsl!(ClockCommand:       |state: App, iter|Namespace::take_from(state.clock(), iter));
-from_dsl!(MidiEditCommand:    |state: App, iter|Ok(state.editor().map(|x|Namespace::take_from(x, iter)).transpose()?.flatten()));
-from_dsl!(PoolCommand:        |state: App, iter|Namespace::take_from(&state.pool, iter));
-from_dsl!(SamplerCommand:     |state: App, iter|Ok(state.project.sampler().map(|x|Namespace::take_from(x, iter)).transpose()?.flatten()));
-from_dsl!(ArrangementCommand: |state: App, iter|Namespace::take_from(&state.project, iter));
-from_dsl!(DialogCommand:      |state: App, iter|Namespace::take_from(&state.dialog, iter));
+from_dsl!(ClockCommand:       |state: App, iter|Take::take(state.clock(), iter));
+from_dsl!(MidiEditCommand:    |state: App, iter|Ok(state.editor().map(|x|Take::take(x, iter)).transpose()?.flatten()));
+from_dsl!(PoolCommand:        |state: App, iter|Take::take(&state.pool, iter));
+from_dsl!(SamplerCommand:     |state: App, iter|Ok(state.project.sampler().map(|x|Take::take(x, iter)).transpose()?.flatten()));
+from_dsl!(ArrangementCommand: |state: App, iter|Take::take(&state.project, iter));
+from_dsl!(DialogCommand:      |state: App, iter|Take::take(&state.dialog, iter));
 //has_editor!(|self: App|{
     //editor = self.editor;
     //editor_w = {
@@ -449,9 +449,9 @@ impl Configuration {
                                 let cond = cond.unwrap();
                                 println!("ok");
                                 map.add_layer_if(
-                                    Box::new(move |state: &App|Namespace::take_from_or_fail(
+                                    Box::new(move |state: &App|Take::take_or_fail(
                                         state, &mut exp.clone(),
-                                        format!("missing input layer conditional")
+                                        ||"missing input layer conditional"
                                     )), keys
                                 );
                             } else {

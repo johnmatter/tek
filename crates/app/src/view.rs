@@ -10,41 +10,55 @@ impl<T: Content<TuiOut>> Content<TuiOut> for ErrorBoundary<TuiOut, T> {
             Ok(Some(content)) => content.render(to),
             Ok(None) => to.blit(&"empty?", 0, 0, Some(Style::default().yellow())),
             Err(e) => Content::render(&Tui::fg_bg(
-                Rgb(255,224,244),
-                Rgb(96,24,24),
-                Bsp::s(
+                Rgb(255,224,244), Rgb(96,24,24), Bsp::s(
                     Bsp::e(Tui::bold(true, "oops. "), "rendering failed."),
-                    Bsp::e("\"why?\" ", Tui::bold(true, &format!("{e}"))),
-                )), to)
+                    Bsp::e("\"why?\" ", Tui::bold(true, &format!("{e}"))))), to)
         })
+    }
+}
+
+impl App {
+    pub fn view (model: &Self) -> impl Content<TuiOut> + '_ {
+        ErrorBoundary::<TuiOut, Box<dyn Render<TuiOut> + '_>>(
+            Default::default(),
+            Give::give(model, &mut model.config.view.clone())
+        )
     }
 }
 
 #[tengri_proc::view(TuiOut)]
 impl App {
-    pub fn view (app: &Self) -> impl Content<TuiOut> {
-        ErrorBoundary::<TuiOut, Box<dyn Render<TuiOut> + '_>>(
-            Default::default(),
-            Namespace::take_from(app, &mut app.config.view.clone())
-        )
-    }
-    pub fn view_nil (app: &Self) -> impl Content<TuiOut> {
+    pub fn view_nil (model: &Self) -> impl Content<TuiOut> {
         "nil"
     }
-    pub fn view_history (app: &Self) -> impl Content<TuiOut> {
-        Fixed::y(1, Fill::x(Align::w(FieldH(app.color,
-            format!("History ({})", app.history.len()),
-                app.history.last().map(|last|Fill::x(Align::w(format!("{:?}", last.0))))))))
+    pub fn view_dialog (model: &Self) -> impl Content<TuiOut> + use<'_> {
+        model.dialog.as_ref().map(|dialog|Bsp::b("",
+            Fixed::xy(70, 23, Tui::fg_bg(Rgb(255,255,255), Rgb(16,16,16), Bsp::b(
+                Repeat(" "), Outer(true, Style::default().fg(Tui::g(96)))
+                    .enclose(dialog))))))
     }
-    pub fn view_status_h2 (app: &Self) -> impl Content<TuiOut> {
-        app.update_clock();
-        let theme     = app.color;
-        let clock     = app.clock();
+    pub fn view_meters_input (model: &Self) -> impl Content<TuiOut> + use<'_> {
+        model.project.sampler().map(|s|
+            s.view_meters_input())
+    }
+    pub fn view_meters_output (model: &Self) -> impl Content<TuiOut> + use<'_> {
+        model.project.sampler().map(|s|
+            s.view_meters_output())
+    }
+    pub fn view_history (model: &Self) -> impl Content<TuiOut> {
+        Fixed::y(1, Fill::x(Align::w(FieldH(model.color,
+            format!("History ({})", model.history.len()),
+                model.history.last().map(|last|Fill::x(Align::w(format!("{:?}", last.0))))))))
+    }
+    pub fn view_status_h2 (model: &Self) -> impl Content<TuiOut> {
+        model.update_clock();
+        let theme     = model.color;
+        let clock     = model.clock();
         let playing   = clock.is_rolling();
         let cache     = clock.view_cache.clone();
-        //let selection = app.selection().describe(app.tracks(), app.scenes());
-        let hist_len  = app.history.len();
-        let hist_last = app.history.last();
+        //let selection = model.selection().describe(model.tracks(), model.scenes());
+        let hist_len  = model.history.len();
+        let hist_last = model.history.last();
         Fixed::y(2, Stack::east(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
             add(&Fixed::x(5, Tui::bg(if playing { Rgb(0, 128, 0) } else { Rgb(128, 64, 0) },
                 Either::new(false, // TODO
@@ -79,8 +93,8 @@ impl App {
                         //hist_last.map(|last|Fill::x(Align::w(format!("{:?}", last.0))))))),
                     //""
                 //));
-                ////if let Some(last) = app.history.last() {
-                    ////add(&FieldV(theme, format!("History ({})", app.history.len()),
+                ////if let Some(last) = model.history.last() {
+                    ////add(&FieldV(theme, format!("History ({})", model.history.len()),
                         ////Fill::x(Align::w(format!("{:?}", last.0)))));
                 ////}
             }
@@ -197,18 +211,6 @@ impl App {
     //pub fn view_sample_status (&self) -> impl Content<TuiOut> + use<'_> {
         //self.project.sampler().map(|s|Outer(true, Style::default().fg(Tui::g(96))).enclose(
             //Fill::y(Align::n(s.view_sample_status(self.editor().unwrap().get_note_pos())))))
-    //}
-    //pub fn view_meters_input (&self) -> impl Content<TuiOut> + use<'_> {
-        //self.project.sampler().map(|s|s.view_meters_input())
-    //}
-    //pub fn view_meters_output (&self) -> impl Content<TuiOut> + use<'_> {
-        //self.project.sampler().map(|s|s.view_meters_output())
-    //}
-    //pub fn view_dialog (&self) -> impl Content<TuiOut> + use<'_> {
-        //self.dialog.as_ref().map(|dialog|Bsp::b("",
-            //Fixed::xy(70, 23, Tui::fg_bg(Rgb(255,255,255), Rgb(16,16,16), Bsp::b(
-                //Repeat(" "), Outer(true, Style::default().fg(Tui::g(96)))
-                    //.enclose(dialog))))))
     //}
 }
 

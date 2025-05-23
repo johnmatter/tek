@@ -59,17 +59,17 @@ maybe_has!(Scene:      |self: Arrangement|
     { Has::<Selection>::get(self).track().map(|index|Has::<Vec<Scene>>::get(self).get(index)).flatten() };
     { Has::<Selection>::get(self).track().map(|index|Has::<Vec<Scene>>::get_mut(self).get_mut(index)).flatten() });
 from_dsl!(MidiInputCommand:  |state: Arrangement, iter|state.selected_midi_in().as_ref()
-    .map(|t|Namespace::take_from(t, iter)).transpose().map(|x|x.flatten()));
+    .map(|t|Take::take(t, iter)).transpose().map(|x|x.flatten()));
 from_dsl!(MidiOutputCommand: |state: Arrangement, iter|state.selected_midi_out().as_ref()
-    .map(|t|Namespace::take_from(t, iter)).transpose().map(|x|x.flatten()));
+    .map(|t|Take::take(t, iter)).transpose().map(|x|x.flatten()));
 from_dsl!(DeviceCommand:|state: Arrangement, iter|state.selected_device().as_ref()
-    .map(|t|Namespace::take_from(t, iter)).transpose().map(|x|x.flatten()));
+    .map(|t|Take::take(t, iter)).transpose().map(|x|x.flatten()));
 from_dsl!(TrackCommand: |state: Arrangement, iter|state.selected_track().as_ref()
-    .map(|t|Namespace::take_from(t, iter)).transpose().map(|x|x.flatten()));
+    .map(|t|Take::take(t, iter)).transpose().map(|x|x.flatten()));
 from_dsl!(SceneCommand: |state: Arrangement, iter|state.selected_scene().as_ref()
-    .map(|t|Namespace::take_from(t, iter)).transpose().map(|x|x.flatten()));
+    .map(|t|Take::take(t, iter)).transpose().map(|x|x.flatten()));
 from_dsl!(ClipCommand:  |state: Arrangement, iter|state.selected_clip().as_ref()
-    .map(|t|Namespace::take_from(t, iter)).transpose().map(|x|x.flatten()));
+    .map(|t|Take::take(t, iter)).transpose().map(|x|x.flatten()));
 #[tengri_proc::expose] impl Arrangement {
     fn selected_midi_in  (&self) -> Option<MidiInput>  { todo!() }
     fn selected_midi_out (&self) -> Option<MidiOutput> { todo!() }
