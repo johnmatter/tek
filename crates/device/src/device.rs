@@ -75,23 +75,12 @@ pub struct DeviceAudio<'a>(pub &'a mut Device);
 audio!(|self: DeviceAudio<'a>, client, scope|{
     use Device::*;
     match self.0 {
-        #[cfg(feature = "sampler")]
-        Sampler(sampler) => sampler.process(client, scope),
-
-        #[cfg(feature = "lv2")]
-        Lv2(lv2) => lv2.process(client, scope),
-
-        #[cfg(feature = "vst2")]
-        Vst2 => { todo!() }, // TODO
-
-        #[cfg(feature = "vst3")]
-        Vst3 => { todo!() }, // TODO
-
-        #[cfg(feature = "clap")]
-        Clap => { todo!() }, // TODO
-
-        #[cfg(feature = "sf2")]
-        Sf2 => { todo!() }, // TODO
+        #[cfg(feature = "sampler")] Sampler(sampler) => sampler.process(client, scope),
+        #[cfg(feature = "lv2")]     Lv2(lv2)         => lv2.process(client, scope),
+        #[cfg(feature = "vst2")]    Vst2 => { todo!() }, // TODO
+        #[cfg(feature = "vst3")]    Vst3 => { todo!() }, // TODO
+        #[cfg(feature = "clap")]    Clap => { todo!() }, // TODO
+        #[cfg(feature = "sf2")]     Sf2  => { todo!() }, // TODO
     }
 });
 

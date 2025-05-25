@@ -42,12 +42,12 @@ maybe_has!(Scene: |self: App|
 impl HasSceneScroll for App { fn scene_scroll (&self) -> usize { self.project.scene_scroll() } }
 has_clips!(|self: App|self.pool.clips);
 impl HasClipsSize for App { fn clips_size (&self) -> &Measure<TuiOut> { &self.project.inner_size } }
-from_dsl!(ClockCommand:       |state: App, iter|Take::take(state.clock(), iter));
-from_dsl!(MidiEditCommand:    |state: App, iter|Ok(state.editor().map(|x|Take::take(x, iter)).transpose()?.flatten()));
-from_dsl!(PoolCommand:        |state: App, iter|Take::take(&state.pool, iter));
-from_dsl!(SamplerCommand:     |state: App, iter|Ok(state.project.sampler().map(|x|Take::take(x, iter)).transpose()?.flatten()));
-from_dsl!(ArrangementCommand: |state: App, iter|Take::take(&state.project, iter));
-from_dsl!(DialogCommand:      |state: App, iter|Take::take(&state.dialog, iter));
+take!(ClockCommand       |state: App, iter|Take::take(state.clock(), iter));
+take!(MidiEditCommand    |state: App, iter|Ok(state.editor().map(|x|Take::take(x, iter)).transpose()?.flatten()));
+take!(PoolCommand        |state: App, iter|Take::take(&state.pool, iter));
+take!(SamplerCommand     |state: App, iter|Ok(state.project.sampler().map(|x|Take::take(x, iter)).transpose()?.flatten()));
+take!(ArrangementCommand |state: App, iter|Take::take(&state.project, iter));
+take!(DialogCommand      |state: App, iter|Take::take(&state.dialog, iter));
 //has_editor!(|self: App|{
     //editor = self.editor;
     //editor_w = {
@@ -450,8 +450,7 @@ impl Configuration {
                                 println!("ok");
                                 map.add_layer_if(
                                     Box::new(move |state: &App|Take::take_or_fail(
-                                        state, &mut exp.clone(),
-                                        ||"missing input layer conditional"
+                                        state, exp, ||"missing input layer conditional"
                                     )), keys
                                 );
                             } else {
