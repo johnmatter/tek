@@ -327,16 +327,16 @@ pub struct Configuration {
     /// Description of configuration
     pub info: Option<Arc<str>>,
     /// View definition
-    pub view: TokenIter<'static>,
+    pub view: Cst,
     // Input keymap
-    pub keys: InputMap<'static, App, AppCommand, TuiIn, TokenIter<'static>>,
+    pub keys: InputMap<App, AppCommand, TuiIn, Cst>,
 }
 
 impl Configuration {
 
     pub fn new (path: &impl AsRef<Path>, _watch: bool) -> Usually<Self> {
         let text = read_and_leak(path.as_ref())?;
-        let [name, info, view, keys] = Self::parse(TokenIter::from(text))?;
+        let [name, info, view, keys] = Self::parse(Cst::from(text))?;
         Ok(Self {
             path: path.as_ref().into(),
             info: info.map(Self::parse_info).flatten(),
@@ -346,11 +346,11 @@ impl Configuration {
         })
     }
 
-    fn parse (iter: TokenIter) -> Usually<[Option<TokenIter>;4]> {
-        let mut name: Option<TokenIter> = None;
-        let mut info: Option<TokenIter> = None;
-        let mut view: Option<TokenIter> = None;
-        let mut keys: Option<TokenIter> = None;
+    fn parse (iter: Cst) -> Usually<[Option<Cst>;4]> {
+        let mut name: Option<Cst> = None;
+        let mut info: Option<Cst> = None;
+        let mut view: Option<Cst> = None;
+        let mut keys: Option<Cst> = None;
         for token in iter {
             match token.value {
                 Value::Exp(_, mut exp) => {
@@ -378,7 +378,7 @@ impl Configuration {
         Ok([name, info, view, keys])
     }
 
-    fn parse_info (mut iter: TokenIter) -> Option<Arc<str>> {
+    fn parse_info (mut iter: Cst) -> Option<Arc<str>> {
         iter.next().and_then(|x|if let Value::Str(x) = x.value {
             Some(x.into())
         } else {
@@ -386,7 +386,7 @@ impl Configuration {
         })
     }
 
-    fn parse_name (mut iter: TokenIter) -> Option<Arc<str>> {
+    fn parse_name (mut iter: Cst) -> Option<Arc<str>> {
         iter.next().and_then(|x|if let Value::Str(x) = x.value {
             Some(x.into())
         } else {
@@ -394,7 +394,7 @@ impl Configuration {
         })
     }
 
-    fn parse_view (iter: Option<TokenIter>) -> Usually<TokenIter> {
+    fn parse_view (iter: Option<Cst>) -> Usually<Cst> {
         if let Some(view) = iter {
             Ok(view)
         } else {
@@ -402,8 +402,8 @@ impl Configuration {
         }
     }
 
-    fn parse_keys (base: &impl AsRef<Path>, iter: Option<TokenIter<'static>>)
-        -> Usually<InputMap<'static, App, AppCommand, TuiIn, TokenIter<'static>>>
+    fn parse_keys (base: &impl AsRef<Path>, iter: Option<Cst>)
+        -> Usually<InputMap<App, AppCommand, TuiIn, Cst>>
     {
         if iter.is_none() {
             return Err(format!("missing keys definition").into())
