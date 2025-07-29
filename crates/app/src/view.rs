@@ -24,7 +24,7 @@ impl<T: Content<TuiOut>> Content<TuiOut> for ErrorBoundary<TuiOut, T> {
 
 impl App {
     pub fn view (model: &Self) -> impl Content<TuiOut> + '_ {
-        ErrorBoundary::new(Ok(Some(Tui::bg(Black, model.view_nil()))))
+        ErrorBoundary::new(Ok(Some(Tui::bg(Black, model.view_menu()))))
         //ErrorBoundary::new(Take::take(model, &mut model.config.view.clone()))
         //ErrorBoundary::new(Give::give(model, &mut model.config.view.clone()))
     }
@@ -36,6 +36,13 @@ content!(TuiOut: |self: App| ErrorBoundary::new(Ok(Some(Tui::bg(Black, self.view
 impl App {
     pub fn view_nil (&self) -> impl Content<TuiOut> + '_ {
         "nil"
+    }
+    pub fn view_menu (&self) -> impl Content<TuiOut> + use<'_> {
+        Stack::south(|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
+            add(&Tui::bold(true, "tek"));
+            add(&"");
+            add(&"+ new session");
+        })
     }
     pub fn view_dialog (&self) -> impl Content<TuiOut> + use<'_> {
         self.dialog.as_ref().map(|dialog|Bsp::b("",
