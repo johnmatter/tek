@@ -337,8 +337,8 @@ impl Configuration {
     pub fn from_path (path: &impl AsRef<Path>, _watch: bool) -> Usually<Self> {
         let mut config = Self { path: path.as_ref().into(), ..Default::default() };
         let mut dsl    = read_and_leak(path.as_ref())?;
-        let mut head   = dsl.head()?;
-        let mut tail   = dsl.tail()?;
+        let mut head: Option<Arc<str>> = dsl.head()?.map(Into::into);
+        let mut tail: Option<Arc<str>> = dsl.tail()?.map(Into::into);
         loop {
             if let Some(exp) = head.exp()? {
                 match exp.head()?.key()? {
@@ -365,8 +365,8 @@ impl Configuration {
                 break
             }
             if let Some(next) = tail {
-                head = next.head()?;
-                tail = next.tail()?;
+                head = next.head()?.map(Into::into);
+                tail = next.tail()?.map(Into::into);
             } else {
                 break
             }
