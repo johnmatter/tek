@@ -1,8 +1,0 @@
-(@g      clip get)
-(@p      clip put)
-(@delete clip del)
-(@comma  clip prev)
-(@period clip next)
-(@lt     clip swap-prev)
-(@gt     clip swap-next)
-(@l      clip loop-toggle)

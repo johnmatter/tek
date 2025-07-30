@@ -1,3 +1,0 @@
-(@r         sampler record/toggle :sample)
-(@tab       focus-next)
-(@shift-tab focus-prev)

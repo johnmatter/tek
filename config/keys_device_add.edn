@@ -1,2 +1,0 @@
-(@up   toggle-dialog :dialog-device-prev)
-(@down toggle-dialog :dialog-device-next)

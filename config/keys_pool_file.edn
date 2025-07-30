@@ -1,8 +1,0 @@
-(@up        select :prev)
-(@down      select :next)
-(@right     chdir  :selected)
-(@left      chdir  :parent)
-(@return    confirm)
-(@escape    cancel)
-(:char      append :char)
-(@backspace delete :last)

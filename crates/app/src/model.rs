@@ -1,66 +1,28 @@
 use crate::*;
 use std::path::PathBuf;
 use std::error::Error;
+
 #[derive(Default, Debug)]
 pub struct App {
     /// Must not be dropped for the duration of the process
-    pub jack: Jack<'static>,
+    pub jack:     Jack<'static>,
     /// Display size
-    pub size: Measure<TuiOut>,
+    pub size:    Measure<TuiOut>,
     /// Performance counter
-    pub perf: PerfModel,
-    // View and input definition
-    pub config: Configuration,
+    pub perf:    PerfModel,
+    /// Available view definitions and input bindings
+    pub configs: Configurations,
     /// Contains all recently created clips.
-    pub pool: Pool,
+    pub pool:    Pool,
     /// Contains the currently edited musical arrangement
     pub project: Arrangement,
     /// Undo history
     pub history: Vec<(AppCommand, Option<AppCommand>)>,
     // Dialog overlay
-    pub dialog: Option<Dialog>,
+    pub dialog:  Option<Dialog>,
     /// Base color.
-    pub color: ItemTheme,
+    pub color:   ItemTheme,
 }
-has!(Jack<'static>:      |self: App|self.jack);
-has!(Pool:               |self: App|self.pool);
-has!(Option<Dialog>:     |self: App|self.dialog);
-has!(Clock:              |self: App|self.project.clock);
-has!(Option<MidiEditor>: |self: App|self.project.editor);
-has!(Selection:          |self: App|self.project.selection);
-has!(Vec<MidiInput>:     |self: App|self.project.midi_ins);
-has!(Vec<MidiOutput>:    |self: App|self.project.midi_outs);
-has!(Vec<Scene>:         |self: App|self.project.scenes);
-has!(Vec<Track>:         |self: App|self.project.tracks);
-has!(Measure<TuiOut>:    |self: App|self.size);
-maybe_has!(Track: |self: App|
-    { MaybeHas::<Track>::get(&self.project) };
-    { MaybeHas::<Track>::get_mut(&mut self.project) });
-impl HasTrackScroll for App { fn track_scroll (&self) -> usize { self.project.track_scroll() } }
-maybe_has!(Scene: |self: App|
-    { MaybeHas::<Scene>::get(&self.project) };
-    { MaybeHas::<Scene>::get_mut(&mut self.project) });
-impl HasSceneScroll for App { fn scene_scroll (&self) -> usize { self.project.scene_scroll() } }
-has_clips!(|self: App|self.pool.clips);
-impl HasClipsSize for App { fn clips_size (&self) -> &Measure<TuiOut> { &self.project.inner_size } }
-//take!(ClockCommand       |state: App, iter|Take::take(state.clock(), iter));
-//take!(MidiEditCommand    |state: App, iter|Ok(state.editor().map(|x|Take::take(x, iter)).transpose()?.flatten()));
-//take!(PoolCommand        |state: App, iter|Take::take(&state.pool, iter));
-//take!(SamplerCommand     |state: App, iter|Ok(state.project.sampler().map(|x|Take::take(x, iter)).transpose()?.flatten()));
-//take!(ArrangementCommand |state: App, iter|Take::take(&state.project, iter));
-//take!(DialogCommand      |state: App, iter|Take::take(&state.dialog, iter));
-//has_editor!(|self: App|{
-    //editor = self.editor;
-    //editor_w = {
-        //let size      = self.size.w();
-        //let editor    = self.editor.as_ref().expect("missing editor");
-        //let time_len  = editor.time_len().get();
-        //let time_zoom = editor.time_zoom().get().max(1);
-        //(5 + (time_len / time_zoom)).min(size.saturating_sub(20)).max(16)
-    //};
-    //editor_h = 15;
-    //is_editing = self.editor.is_some();
-//});
 
 impl App {
     pub fn update_clock (&self) {
@@ -190,20 +152,16 @@ impl App {
         self.browser().is_some()
     }
     fn focus_clip (&self) -> bool {
-        !self.focus_editor() && matches!(self.selection(),
-            Selection::TrackClip{..})
+        !self.focus_editor() && matches!(self.selection(), Selection::TrackClip{..})
     }
     fn focus_track (&self) -> bool {
-        !self.focus_editor() && matches!(self.selection(),
-            Selection::Track(..))
+        !self.focus_editor() && matches!(self.selection(), Selection::Track(..))
     }
     fn focus_scene (&self) -> bool {
-        !self.focus_editor() && matches!(self.selection(),
-            Selection::Scene(..))
+        !self.focus_editor() && matches!(self.selection(), Selection::Scene(..))
     }
     fn focus_mix (&self) -> bool {
-        !self.focus_editor() && matches!(self.selection(),
-            Selection::Mix)
+        !self.focus_editor() && matches!(self.selection(), Selection::Mix)
     }
     fn focus_pool_import (&self) -> bool {
         matches!(self.pool.mode, Some(PoolMode::Import(..)))
@@ -318,99 +276,43 @@ impl App {
     }
 }
 
-/// Configuration
-#[derive(Default, Debug)]
-pub struct Configuration {
-    /// Path of configuration entrypoint
-    pub path: PathBuf,
-    /// Name of configuration
-    pub name: Option<Arc<str>>,
-    /// Description of configuration
-    pub info: Option<Arc<str>>,
-    /// View definition
-    pub view: Arc<str>,
-    // Input keymap
-    pub keys: EventMap<TuiEvent, AppCommand>,
-}
+has!(Jack<'static>:      |self: App|self.jack);
+has!(Pool:               |self: App|self.pool);
+has!(Option<Dialog>:     |self: App|self.dialog);
+has!(Clock:              |self: App|self.project.clock);
+has!(Option<MidiEditor>: |self: App|self.project.editor);
+has!(Selection:          |self: App|self.project.selection);
+has!(Vec<MidiInput>:     |self: App|self.project.midi_ins);
+has!(Vec<MidiOutput>:    |self: App|self.project.midi_outs);
+has!(Vec<Scene>:         |self: App|self.project.scenes);
+has!(Vec<Track>:         |self: App|self.project.tracks);
+has!(Measure<TuiOut>:    |self: App|self.size);
+maybe_has!(Track: |self: App|
+    { MaybeHas::<Track>::get(&self.project) };
+    { MaybeHas::<Track>::get_mut(&mut self.project) });
+impl HasTrackScroll for App { fn track_scroll (&self) -> usize { self.project.track_scroll() } }
+maybe_has!(Scene: |self: App|
+    { MaybeHas::<Scene>::get(&self.project) };
+    { MaybeHas::<Scene>::get_mut(&mut self.project) });
+impl HasSceneScroll for App { fn scene_scroll (&self) -> usize { self.project.scene_scroll() } }
+has_clips!(|self: App|self.pool.clips);
+impl HasClipsSize for App { fn clips_size (&self) -> &Measure<TuiOut> { &self.project.inner_size } }
 
-impl Configuration {
-    pub fn from_path (path: &impl AsRef<Path>, _watch: bool) -> Usually<Self> {
-        let mut config = Self { path: path.as_ref().into(), ..Default::default() };
-        let mut dsl    = read_and_leak(path.as_ref())?;
-        let mut head: Option<Arc<str>> = dsl.head()?.map(Into::into);
-        let mut tail: Option<Arc<str>> = dsl.tail()?.map(Into::into);
-        loop {
-            if let Some(exp) = head.exp()? {
-                match exp.head()?.key()? {
-                    Some("name") => match exp.tail()?.text()? {
-                        Some(name) => config.name = Some(name.into()),
-                        _ => return Err(format!("missing name definition").into())
-                    },
-                    Some("info") => match exp.tail()?.text()? {
-                        Some(info) => config.info = Some(info.into()),
-                        _ => return Err(format!("missing info definition").into())
-                    },
-                    Some("keys") => match exp.tail()? {
-                        Some(keys) => config.keys = EventMap::from_dsl(&mut &keys)?,
-                        _ => return Err(format!("missing keys definition").into())
-                    },
-                    Some("view") => match exp.tail()? {
-                        Some(tail) => config.view = tail.src().into(),
-                        _ => return Err(format!("missing view definition").into())
-                    },
-                    Some(k) => return Err(format!("(e3) unexpected key {k:?} in {exp:?}").into()),
-                    None => return Err(format!("(e2) unexpected exp {exp:?}").into()),
-                }
-            } else {
-                break
-            }
-            if let Some(next) = tail {
-                head = next.head()?.map(Into::into);
-                tail = next.tail()?.map(Into::into);
-            } else {
-                break
-            }
-        }
-        Ok(config)
-    }
-}
-
-fn read_and_leak (path: impl AsRef<Path>) -> Usually<&'static str> {
-    Ok(leak(String::from_utf8(std::fs::read(path.as_ref())?)?))
-}
-
-fn leak (x: impl AsRef<str>) -> &'static str {
-    Box::leak(x.as_ref().into())
-}
-
-fn unquote (x: &str) -> &str {
-    let mut chars = x.chars();
-    chars.next();
-    //chars.next_back();
-    chars.as_str()
-}
-
-macro_rules! default_config { ($path:literal) => { ($path, include_str!($path)) }; }
-pub const DEFAULT_CONFIGS: &'static [(&'static str, &'static str)] = &[
-    default_config!("../../../config/config_arranger.edn"),
-    default_config!("../../../config/config_groovebox.edn"),
-    default_config!("../../../config/config_sampler.edn"),
-    default_config!("../../../config/config_sequencer.edn"),
-    default_config!("../../../config/config_transport.edn"),
-
-    default_config!("../../../config/keys_arranger.edn"),
-    default_config!("../../../config/keys_clip.edn"),
-    default_config!("../../../config/keys_clock.edn"),
-    default_config!("../../../config/keys_editor.edn"),
-    default_config!("../../../config/keys_global.edn"),
-    default_config!("../../../config/keys_groovebox.edn"),
-    default_config!("../../../config/keys_length.edn"),
-    default_config!("../../../config/keys_mix.edn"),
-    default_config!("../../../config/keys_pool.edn"),
-    default_config!("../../../config/keys_pool_file.edn"),
-    default_config!("../../../config/keys_rename.edn"),
-    default_config!("../../../config/keys_sampler.edn"),
-    default_config!("../../../config/keys_scene.edn"),
-    default_config!("../../../config/keys_sequencer.edn"),
-    default_config!("../../../config/keys_track.edn"),
-];
+//take!(ClockCommand       |state: App, iter|Take::take(state.clock(), iter));
+//take!(MidiEditCommand    |state: App, iter|Ok(state.editor().map(|x|Take::take(x, iter)).transpose()?.flatten()));
+//take!(PoolCommand        |state: App, iter|Take::take(&state.pool, iter));
+//take!(SamplerCommand     |state: App, iter|Ok(state.project.sampler().map(|x|Take::take(x, iter)).transpose()?.flatten()));
+//take!(ArrangementCommand |state: App, iter|Take::take(&state.project, iter));
+//take!(DialogCommand      |state: App, iter|Take::take(&state.dialog, iter));
+//has_editor!(|self: App|{
+    //editor = self.editor;
+    //editor_w = {
+        //let size      = self.size.w();
+        //let editor    = self.editor.as_ref().expect("missing editor");
+        //let time_len  = editor.time_len().get();
+        //let time_zoom = editor.time_zoom().get().max(1);
+        //(5 + (time_len / time_zoom)).min(size.saturating_sub(20)).max(16)
+    //};
+    //editor_h = 15;
+    //is_editing = self.editor.is_some();
+//});

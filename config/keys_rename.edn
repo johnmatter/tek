@@ -1,4 +1,0 @@
-(:char      append :char)
-(@backspace delete :last)
-(@return    confirm)
-(@escape    cancel)

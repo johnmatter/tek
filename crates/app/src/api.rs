@@ -7,7 +7,9 @@ macro_rules! cmd_todo { ($msg:literal) => {{ println!($msg); None }}; }
 handle!(TuiIn: |self: App, input|self.handle_tui_key_with_history(input));
 impl App {
     fn handle_tui_key_with_history (&mut self, input: &TuiIn) -> Perhaps<bool> {
-        Ok(if let Some(binding) = self.config.keys.dispatch(input.event()) {
+        Ok(if let Some(binding) = self.configs.current.as_ref()
+            .map(|c|c.keys.dispatch(input.event())).flatten()
+        {
             let binding = binding.clone();
             let undo = binding.command.clone().execute(self)?;
             // FIXME failed commands are not persisted in undo history
