@@ -41,6 +41,11 @@ impl App {
         Stack::south(|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
             add(&Tui::bold(true, "tek 0.3.0-rc0"));
             add(&"");
+            for (name, _) in self.configs.profiles.read().unwrap().iter() {
+                add(&"");
+                add(&name);
+            }
+            add(&"");
             add(&"+ new session");
         })
     }
