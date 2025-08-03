@@ -1,16 +1,16 @@
 use crate::*;
 use xdg::BaseDirectories;
-/// Configurations
+/// Configuration
 #[derive(Default, Debug)]
 pub struct Configurations {
     pub dirs:     BaseDirectories,
-    pub current:  Option<Configuration>,
-    pub profiles: Arc<RwLock<std::collections::BTreeMap<Arc<str>, Arc<str>>>>,
+    pub current:  Option<Profile>,
+    pub profiles: Arc<RwLock<std::collections::BTreeMap<Arc<str>, Profile>>>,
     pub bindings: Arc<RwLock<std::collections::BTreeMap<Arc<str>, Arc<str>>>>,
 }
-/// Configuration
+/// Profile
 #[derive(Default, Debug)]
-pub struct Configuration {
+pub struct Profile {
     /// Path of configuration entrypoint
     pub path: std::path::PathBuf,
     /// Name of configuration
@@ -22,6 +22,21 @@ pub struct Configuration {
     // Input keymap
     pub keys: EventMap<TuiEvent, AppCommand>,
 }
+impl Profile {
+    fn from_dsl (dsl: impl Dsl) -> Usually<Self> {
+        let mut profile = Self { ..Default::default() };
+        dsl.each(|dsl|{
+            let head = dsl.head();
+            let exp  = dsl.exp();
+            Ok(if exp.head().key() == Ok(Some("name")) {
+                profile.name = Some(exp.tail()?.unwrap_or_default().into());
+            } else if exp.head().key() == Ok(Some("info")) {
+                profile.info = Some(exp.tail()?.unwrap_or_default().into());
+            })
+        })?;
+        Ok(profile)
+    }
+}
 impl Configurations {
     const PROFILES: &'static str = "profiles.edn";
     const BINDINGS: &'static str = "bindings.edn";
@@ -32,15 +47,14 @@ impl Configurations {
         let mut cfgs = Self { dirs, ..Default::default() };
         cfgs.init_file(Self::PROFILES, Self::DEFAULT_PROFILES)?;
         cfgs.load_file(Self::PROFILES, |cfgs, dsl|{
-            Ok(if dsl.exp().head()?.key()? == Some("module") {
+            Ok(if dsl.exp().head().key() == Ok(Some("module")) {
                 let exp  = dsl.exp()?;
                 let tail = exp.tail()?;
                 let head = tail.head()?;
-                if let Some(name) = tail.head()?.sym()? {
-                    let body = tail.tail()?;
+                if let Some(id) = head.sym()? {
                     cfgs.profiles.write().unwrap().insert(
-                        name.into(),
-                        body.unwrap_or_default().into()
+                        id.into(),
+                        Profile::from_dsl(tail.tail()?)?
                     );
                 }
             } else {
@@ -81,7 +95,7 @@ impl Configurations {
         }) 
     }
 }
-impl Configuration {
+impl Profile {
     fn load_template (&mut self, dsl: impl Dsl) -> Usually<&mut Self> {
         dsl.src()?.unwrap_or_default().each(|item|Ok(match () {
             _ if let Some(exp) = dsl.exp()? => match exp.head()?.key()? {
