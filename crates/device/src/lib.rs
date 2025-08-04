@@ -22,7 +22,6 @@ pub(crate) use ratatui::{prelude::Rect, widgets::{Widget, canvas::{Canvas, Line}
 pub(crate) use Color::*;
 
 mod device; pub use self::device::*;
-mod dialog; pub use self::dialog::*;
 
 /// Define a type alias for iterators of sized items (columns).
 macro_rules! def_sizes_iter {

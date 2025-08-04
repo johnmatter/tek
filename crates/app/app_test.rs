@@ -1,44 +1,4 @@
-// ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-//██Let me play the world's tiniest piano for you. ██
-//█▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀█
-//█▙▙█▙▙▙█▙▙█▙▙▙█▙▙█▙▙▙█▙▙█▙▙▙█▙▙█▙▙▙█▙▙█▙▙▙█▙▙█▙▙▙██
-//█▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄█
-//███████████████████████████████████████████████████
-//█                      ▀ ▀ ▀                      █
-#![allow(unused)]
-#![allow(clippy::unit_arg)]
-#![feature(adt_const_params)]
-#![feature(associated_type_defaults)]
-#![feature(if_let_guard)]
-#![feature(impl_trait_in_assoc_type)]
-#![feature(type_alias_impl_trait)]
-#![feature(trait_alias)]
-#![feature(type_changing_struct_update)]
-#![feature(let_chains)]
-#![feature(closure_lifetime_binder)]
-pub use ::tek_engine:: *;
-pub use ::tek_device::{self, *};
-pub use ::tengri::{Usually, Perhaps, Has, MaybeHas};
-pub use ::tengri::{has, maybe_has};
-pub use ::tengri::dsl::*;
-pub use ::tengri::input::*;
-pub use ::tengri::output::*;
-pub use ::tengri::tui::*;
-pub use ::tengri::tui::ratatui;
-pub use ::tengri::tui::ratatui::prelude::buffer::Cell;
-pub use ::tengri::tui::ratatui::prelude::Color::{self, *};
-pub use ::tengri::tui::ratatui::prelude::{Style, Stylize, Buffer, Modifier};
-pub use ::tengri::tui::crossterm;
-pub use ::tengri::tui::crossterm::event::{Event, KeyCode::{self, *}};
-pub(crate) use std::path::Path;
-pub(crate) use std::sync::{Arc, RwLock};
-pub(crate) use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
-
-mod api;    pub use self::api::*;
-mod audio;  pub use self::audio::*;
-mod config; pub use self::config::*;
-mod model;  pub use self::model::*;
-mod view;   pub use self::view::*;
+use crate::*;
 
 #[cfg(test)] #[test] fn test_model () -> Usually<()> {
     let mut app = App::default();

@@ -25,3 +25,6 @@ proptest-derive = { workspace = true }
 default = ["cli"]
 cli     = ["clap"]
 host    = ["tek_device/lv2"]
+
+[lib]
+path = "app.rs"
