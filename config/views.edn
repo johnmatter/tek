@@ -11,7 +11,7 @@
   (mode :editor     (keys :editor))
   (mode :dialog     (keys :dialog))
   (mode :message    (keys :message))
-  (mode :device-add (keys :device-add))
+  (mode :add-device (keys :add-device))
   (mode :browser    (keys :browser))
   (mode :rename     (keys :pool-rename))
   (mode :length     (keys :pool-length))
@@ -22,7 +22,6 @@
   (keys :clock)
   (keys :arranger)
   (keys :global)
-  :view/dialog
   (bsp/w :view/meters/output
     (bsp/e :view/meters/input
       (stack/n (fixed/y 2 :view/status/h2) :view/tracks/inputs
@@ -41,7 +40,6 @@
   (keys :editor)
   (keys :sampler)
   (keys :global)
-  :view/dialog
   (bsp/w :view/meters/output
     (bsp/e :view/meters/input
       (bsp/w
@@ -61,7 +59,6 @@
   (info "A sampling soundboard.")
   (keys :sampler)
   (keys :global)
-  :view/dialog
   (bsp/s (fixed/y 1 :view/transport)
          (bsp/n (fixed/y 1 :view/status)
                 (fill/xy :view/samples/grid))))
@@ -75,6 +72,7 @@
   (keys :editor)
   (keys :clock)
   (keys :global)
-  :view/dialog
-  (bsp/s (fixed/y 1 :view/transport) (bsp/n (fixed/y 1 :view/status)
-    (fill/xy (bsp/a (fill/xy (align/e :view/pool)) :view/editor)))))
+  (bsp/s (fixed/y 1 :view/transport)
+         (bsp/n (fixed/y 1 :view/status)
+                (fill/xy (bsp/a (fill/xy (align/e :view/pool))
+                         :view/editor)))))

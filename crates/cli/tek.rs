@@ -78,7 +78,7 @@ impl Cli {
                 jack:    jack.clone(),
                 config:  Config::init()?,
                 color:   ItemTheme::random(),
-                dialog:  Some(Dialog::Menu(0)),
+                dialog:  Dialog::Menu(0),
                 project: Arrangement {
                     name:  Default::default(),
                     color: ItemTheme::random(),
