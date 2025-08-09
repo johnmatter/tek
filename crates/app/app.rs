@@ -243,9 +243,19 @@ fn unquote (x: &str) -> &str {
     chars.as_str()
 }
 impl Dialog {
-    fn menu_selected (&self) -> Option<usize> { todo!() }
-    fn device_selected (&self) -> Option<usize> { todo!() }
-    fn message (&self) -> Option<&str> { todo!() }
-    fn browser (&self) -> Option<&Arc<Browser>> { todo!() }
-    fn browser_target (&self) -> Option<&BrowserTarget> { todo!() }
+    fn menu_selected (&self) -> Option<usize> {
+        if let Self::Menu(selected) = self { Some(*selected) } else { None }
+    }
+    fn device_selected (&self) -> Option<usize> {
+        if let Self::Device(selected) = self { Some(*selected) } else { None }
+    }
+    fn message (&self) -> Option<&str> {
+        todo!()
+    }
+    fn browser (&self) -> Option<&Arc<Browser>> {
+        todo!()
+    }
+    fn browser_target (&self) -> Option<&BrowserTarget> {
+        todo!()
+    }
 }
