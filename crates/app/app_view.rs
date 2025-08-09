@@ -1,78 +1,21 @@
 use crate::*;
 content!(TuiOut:|self: App|VIEW[":view"](self));//if let Ok(Some(view)) = VIEW[":view"] { view(self) } else { panic!() });
-struct DslNs<'t, T: 't>(&'t [(&'t str, T)]);
-type DslCb = fn (&App) -> Box<dyn Render<TuiOut>>;
-impl<'t, D: Dsl> std::ops::Index<D> for DslNs<'t, DslCb> {
-    type Output = DslCb;
-    fn index (&self, index: D) -> &Self::Output {
-        if let Ok(Some(symbol)) = index.src() {
-            for (key, value) in self.0.iter() {
-                if symbol == *key {
-                    return value
-                }
-            }
-        }
-        &(view_nil as DslCb)
-    }
-}
 pub const VIEW: DslNs<'static, DslCb> = DslNs(&[
-
-    (":view", |state|Box::new(
-        Fill::xy(Bsp::a(VIEW[":view/content"](state), VIEW[":view/overlay"](state))))),
-
-    (":view/content", |state|Box::new(
-        Fill::xy(ErrorBoundary::new(Ok(Some("·")))))),
-
-    (":view/overlay", |state|match &state.dialog {
-        Dialog::Menu(_)       => VIEW[":view/menu"](state),
-        Dialog::Device(_)     => VIEW[":view/device"](state),
-        Dialog::Browser(_, _) => VIEW[":view/browse"](state),
-        //Dialog::Help(_)       => view_help,
-        //Dialog::Message(_)    => view_message,
-        //Dialog::Options       => view_options,
-        _ => unimplemented!() }),
-
-    (":view/browse", |state|{
-        let browser = state.dialog.browser().cloned().unwrap();
-        Box::new(Bsp::s(
-            Padding::xy(3, 1, VIEW[":view/browse-title"](state)),
-            Outer(true, Style::default().fg(Tui::g(96)))
-                .enclose(Fill::xy(browser)))) }),
-
-    (":view/browse-title", |state: &App|{
-        let target  = state.dialog.browser_target().unwrap();
-        Box::new(Fill::x(Align::w(FieldV(Default::default(), match target {
-            BrowserTarget::SaveProject     => "Save project:",
-            BrowserTarget::LoadProject     => "Load project:",
-            BrowserTarget::ImportSample(_) => "Import sample:",
-            BrowserTarget::ExportSample(_) => "Export sample:",
-            BrowserTarget::ImportClip(_)   => "Import clip:",
-            BrowserTarget::ExportClip(_)   => "Export clip:",
-        }, Shrink::x(3, Fixed::y(1, Tui::fg(Tui::g(96), RepeatH("🭻"))))))))}),
-
-    (":view/device",  |state: &App|{
-        let selected = state.dialog.device_selected().unwrap();
-        Box::new(Bsp::s(Tui::bold(true, "Add device"), Map::south(1,
-            move||device_kinds().iter(),
-            move|label: &&'static str, i|{
-                let bg = if i == selected { Rgb(64,128,32) } else { Rgb(0,0,0) };
-                let lb = if i == selected { "[ " } else { "  " };
-                let rb = if i == selected { " ]" } else { "  " };
-                Fill::x(Tui::bg(bg, Bsp::e(lb, Bsp::w(rb, "FIXME device name")))) }))) }),
-
+    (":view", |state|VIEW[":view/menu"](state)),
     (":view/menu", |state|{
         let selected = state.dialog.menu_selected();
-        let outputs = Fill::x(Fixed::y(3,
-            Bsp::a(Fill::x(Align::w("  L AUDIO OUTS")), Bsp::a("MIDI OUT", Fill::x(Align::e("AUDIO OUTS R  "))))));
-        let inputs = Fill::x(Fixed::y(3,
-            Bsp::a(Fill::x(Align::w("  L AUDIO INS")), Bsp::a("MIDI INS", Fill::x(Align::e("AUDIO INS R  "))))));
+        let outputs  = VIEW[":view/ports/outs"](state);
+        let inputs   = VIEW[":view/ports/ins"](state);
         Box::new(Tui::bg(Rgb(0,0,0), Bsp::s(outputs, Bsp::s(
             Fill::x(Fixed::y(3, Tui::bg(Rgb(33,33,33), Tui::bold(true, "tek 0.3.0-rc0")))),
             Bsp::n(inputs, Bsp::n(
                 Fill::x(Fixed::y(3, Tui::bg(Rgb(33,33,33), Bsp::e(Tui::fg(Rgb(255,192,48), "[Enter]"), " new session")))),
                 Fill::y(Align::n(Fill::x(VIEW[":view/profiles"](state)))))))))) }),
-
-    (":view/profiles", |state|Box::new({
+    (":view/ports/outs", |state|Box::new(Fill::x(Fixed::y(3,
+        Bsp::a(Fill::x(Align::w("  L AUDIO OUTS")), Bsp::a("MIDI OUT", Fill::x(Align::e("AUDIO OUTS R  ")))))))),
+    (":view/ports/ins", |state|Box::new(Fill::x(Fixed::y(3,
+        Bsp::a(Fill::x(Align::w("  L AUDIO INS")),  Bsp::a("MIDI INS", Fill::x(Align::e("AUDIO INS R  ")))))))),
+    (":view/profiles", |state: &App|Box::new({
         let views = state.config.views.clone();
         Stack::south(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
             for (index, (id, profile)) in views.read().unwrap().iter().enumerate() {
@@ -83,15 +26,34 @@ pub const VIEW: DslNs<'static, DslCb> = DslNs(&[
                     Fill::x(Bsp::a(
                         Fill::x(Align::w(Tui::fg(Rgb(224,192,128), name))),
                         Fill::x(Align::e(Tui::fg(Rgb(224,128,32), &id))))),
-                    Fill::x(Align::w(info)))))); } })}))
-
-
+                    Fill::x(Align::w(info)))))); } })})),
+    (":view/browse", |state: &App|{
+        let browser = state.dialog.browser().cloned().unwrap();
+        Box::new(Bsp::s(
+            Padding::xy(3, 1, VIEW[":view/browse-title"](state)),
+            Outer(true, Style::default().fg(Tui::g(96)))
+                .enclose(Fill::xy(browser)))) }),
+    (":view/browse-title", |state: &App|{
+        let target  = state.dialog.browser_target().unwrap();
+        Box::new(Fill::x(Align::w(FieldV(Default::default(), match target {
+            BrowserTarget::SaveProject     => "Save project:",
+            BrowserTarget::LoadProject     => "Load project:",
+            BrowserTarget::ImportSample(_) => "Import sample:",
+            BrowserTarget::ExportSample(_) => "Export sample:",
+            BrowserTarget::ImportClip(_)   => "Import clip:",
+            BrowserTarget::ExportClip(_)   => "Export clip:",
+        }, Shrink::x(3, Fixed::y(1, Tui::fg(Tui::g(96), RepeatH("🭻"))))))))}),
+    (":view/device",  |state: &App|{
+        let selected = state.dialog.device_kind().unwrap();
+        Box::new(Bsp::s(Tui::bold(true, "Add device"), Map::south(1,
+            move||device_kinds().iter(),
+            move|label: &&'static str, i|{
+                let bg = if i == selected { Rgb(64,128,32) } else { Rgb(0,0,0) };
+                let lb = if i == selected { "[ " } else { "  " };
+                let rb = if i == selected { " ]" } else { "  " };
+                Fill::x(Tui::bg(bg, Bsp::e(lb, Bsp::w(rb, "FIXME device name")))) }))) }),
     //(":view/options", view_options),
 ]);
-
-fn view_nil (_: &App) -> Box<dyn Render<TuiOut>> {
-    "nil".boxed()
-}
 fn wrap_dialog (dialog: impl Content<TuiOut>) -> impl Content<TuiOut> {
     Fixed::xy(70, 23, Tui::fg_bg(Rgb(255,255,255), Rgb(16,16,16), Bsp::b(
         Repeat(" "), Outer(true, Style::default().fg(Tui::g(96))).enclose(dialog))))
