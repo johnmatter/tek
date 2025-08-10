@@ -41,11 +41,6 @@ use std::fmt::Write;
 use ::tengri::tui::ratatui::prelude::Position;
 use xdg::BaseDirectories;
 mod app_dsl;  pub use self::app_dsl::*;
-macro_rules!dsl_sym(
-    (|$state:ident:$State:ty| -> $type:ty {$($lit:literal => $exp:expr),* $(,)?})=>{
-        impl<'t> DslSymNs<'t, $type> for $State {
-            const NS: DslNs<'t, fn (&'t $State)->$type> =
-                DslNs(&[$(($lit, |$state: &$State|$exp)),*]); } });
 mod app_view; pub use self::app_view::*;
 mod app_ctrl; pub use self::app_ctrl::*;
 mod app_jack; pub use self::app_jack::*;
