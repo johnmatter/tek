@@ -1,22 +1,37 @@
 use crate::*;
-content!(TuiOut:|self: App|VIEW[":view"](self));//if let Ok(Some(view)) = VIEW[":view"] { view(self) } else { panic!() });
-pub const VIEW: DslNs<'static, DslCb> = DslNs(&[
-    (":view", |state|VIEW[":view/menu"](state)),
-    (":view/menu", |state|{
-        let selected = state.dialog.menu_selected();
-        let outputs  = VIEW[":view/ports/outs"](state);
-        let inputs   = VIEW[":view/ports/ins"](state);
+content!(TuiOut:|self: App|Stack::above(|add|{
+    for dsl in self.mode.view.iter() { add(&self.view(dsl.as_ref())); }
+}));
+impl App {
+    fn view <D: Dsl> (&self, index: D) -> Box<dyn Render<TuiOut>> {
+        if let Ok(Some(symbol)) = index.src() {
+            for (key, value) in Self::SYMS.0.iter() {
+                if symbol == *key {
+                    return value(self)
+                }
+            }
+        }
+        view_nil(self)
+    }
+}
+dsl_sym!(|app: App| -> Box<dyn Render<TuiOut>> {
+    ":view" => app.view(":view/menu"),
+    ":view/menu" => {
+        let selected = app.dialog.menu_selected();
+        let outputs  = app.view(":view/ports/outs");
+        let inputs   = app.view(":view/ports/ins");
         Box::new(Tui::bg(Rgb(0,0,0), Bsp::s(outputs, Bsp::s(
             Fill::x(Fixed::y(3, Tui::bg(Rgb(33,33,33), Tui::bold(true, "tek 0.3.0-rc0")))),
             Bsp::n(inputs, Bsp::n(
                 Fill::x(Fixed::y(3, Tui::bg(Rgb(33,33,33), Bsp::e(Tui::fg(Rgb(255,192,48), "[Enter]"), " new session")))),
-                Fill::y(Align::n(Fill::x(VIEW[":view/profiles"](state)))))))))) }),
-    (":view/ports/outs", |state|Box::new(Fill::x(Fixed::y(3,
-        Bsp::a(Fill::x(Align::w("  L AUDIO OUTS")), Bsp::a("MIDI OUT", Fill::x(Align::e("AUDIO OUTS R  ")))))))),
-    (":view/ports/ins", |state|Box::new(Fill::x(Fixed::y(3,
-        Bsp::a(Fill::x(Align::w("  L AUDIO INS")),  Bsp::a("MIDI INS", Fill::x(Align::e("AUDIO INS R  ")))))))),
-    (":view/profiles", |state: &App|Box::new({
-        let modes = state.config.modes.clone();
+                Fill::y(Align::n(Fill::x(app.view(":view/profiles"))))))))))
+    },
+    ":view/ports/outs" => Box::new(Fill::x(Fixed::y(3,
+        Bsp::a(Fill::x(Align::w("  L AUDIO OUTS")),   Bsp::a("MIDI OUT",   Fill::x(Align::e("AUDIO OUTS R  "))))))),
+    ":view/ports/ins" => Box::new(Fill::x(Fixed::y(3,
+        Bsp::a(Fill::x(Align::w("  L AUDIO ISYMS")),  Bsp::a("MIDI ISYMS", Fill::x(Align::e("AUDIO ISYMS R  "))))))),
+    ":view/profiles" => Box::new({
+        let modes = app.config.modes.clone();
         Stack::south(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
             for (index, (id, profile)) in modes.read().unwrap().iter().enumerate() {
                 let bg   = if index == 0 { Rgb(64,64,64) } else { Rgb(32,32,32) };
@@ -26,34 +41,33 @@ pub const VIEW: DslNs<'static, DslCb> = DslNs(&[
                     Fill::x(Bsp::a(
                         Fill::x(Align::w(Tui::fg(Rgb(224,192,128), name))),
                         Fill::x(Align::e(Tui::fg(Rgb(224,128,32), &id))))),
-                    Fill::x(Align::w(info)))))); } })})),
-    (":view/browse", |state: &App|{
-        let browser = state.dialog.browser().cloned().unwrap();
-        Box::new(Bsp::s(
-            Padding::xy(3, 1, VIEW[":view/browse-title"](state)),
-            Outer(true, Style::default().fg(Tui::g(96)))
-                .enclose(Fill::xy(browser)))) }),
-    (":view/browse-title", |state: &App|{
-        let target  = state.dialog.browser_target().unwrap();
-        Box::new(Fill::x(Align::w(FieldV(Default::default(), match target {
-            BrowserTarget::SaveProject     => "Save project:",
-            BrowserTarget::LoadProject     => "Load project:",
-            BrowserTarget::ImportSample(_) => "Import sample:",
-            BrowserTarget::ExportSample(_) => "Export sample:",
-            BrowserTarget::ImportClip(_)   => "Import clip:",
-            BrowserTarget::ExportClip(_)   => "Export clip:",
-        }, Shrink::x(3, Fixed::y(1, Tui::fg(Tui::g(96), RepeatH("🭻"))))))))}),
-    (":view/device",  |state: &App|{
-        let selected = state.dialog.device_kind().unwrap();
+                    Fill::x(Align::w(info)))))); } })}),
+    ":view/browse" => {
+       let browser = app.dialog.browser().cloned().unwrap();
+       Box::new(Bsp::s(Padding::xy(3, 1, app.view(":view/browse-title")),
+           Outer(true, Style::default().fg(Tui::g(96)))
+               .enclose(Fill::xy(browser)))) },
+    ":view/browse/title" => {
+       let target  = app.dialog.browser_target().unwrap();
+       Box::new(Fill::x(Align::w(FieldV(Default::default(), match target {
+           BrowserTarget::SaveProject     => "Save project:",
+           BrowserTarget::LoadProject     => "Load project:",
+           BrowserTarget::ImportSample(_) => "Import sample:",
+           BrowserTarget::ExportSample(_) => "Export sample:",
+           BrowserTarget::ImportClip(_)   => "Import clip:",
+           BrowserTarget::ExportClip(_)   => "Export clip:",
+       }, Shrink::x(3, Fixed::y(1, Tui::fg(Tui::g(96), RepeatH("🭻"))))))))},
+    ":view/device" => {
+        let selected = app.dialog.device_kind().unwrap();
         Box::new(Bsp::s(Tui::bold(true, "Add device"), Map::south(1,
             move||device_kinds().iter(),
             move|label: &&'static str, i|{
                 let bg = if i == selected { Rgb(64,128,32) } else { Rgb(0,0,0) };
                 let lb = if i == selected { "[ " } else { "  " };
                 let rb = if i == selected { " ]" } else { "  " };
-                Fill::x(Tui::bg(bg, Bsp::e(lb, Bsp::w(rb, "FIXME device name")))) }))) }),
+                Fill::x(Tui::bg(bg, Bsp::e(lb, Bsp::w(rb, "FIXME device name")))) }))) },
     //(":view/options", view_options),
-]);
+});
 fn wrap_dialog (dialog: impl Content<TuiOut>) -> impl Content<TuiOut> {
     Fixed::xy(70, 23, Tui::fg_bg(Rgb(255,255,255), Rgb(16,16,16), Bsp::b(
         Repeat(" "), Outer(true, Style::default().fg(Tui::g(96))).enclose(dialog))))
@@ -72,8 +86,8 @@ impl ScenesView for App {
 
                 //Bsp::s("",
                     //Map::south(1,
-                        //move||state.config.binds.layers.iter()
-                            //.filter_map(|a|(a.0)(state).then_some(a.1))
+                        //move||app.config.binds.layers.iter()
+                            //.filter_map(|a|(a.0)(app).then_some(a.1))
                             //.flat_map(|a|a)
                             //.filter_map(|x|if let Value::Exp(_, iter)=x.value{ Some(iter) } else { None })
                             //.skip(offset)

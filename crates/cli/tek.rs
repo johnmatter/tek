@@ -79,6 +79,7 @@ impl Cli {
                 config,
                 color:   ItemTheme::random(),
                 dialog:  Dialog::Menu(0),
+                mode:    Mode { view: vec![":view/menu".into()], ..Default::default() },
                 project: Arrangement {
                     name:  Default::default(),
                     color: ItemTheme::random(),
