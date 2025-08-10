@@ -2,15 +2,15 @@ use crate::*;
 #[derive(Debug)]
 pub enum AppCommand {}
 handle!(TuiIn:|self: App, input|{
-    panic!("wat: {:?}", self.profile);
-    for keys in self.profile.mode.keys.iter() {
+    panic!("wat: {:?}", self.mode);
+    for keys in self.mode.keys.iter() {
         panic!("{keys} {:?}", self.config.binds.read().unwrap());
         if let Some(binding) = self.config.binds.read().unwrap().get(keys.as_ref()) {
             panic!("{binding:?}");
         }
     }
     Ok(None)
-    //Ok(if let Some(binding) = self.profile.as_ref()
+    //Ok(if let Some(binding) = self.mode.as_ref()
         //.map(|c|c.keys.dispatch(input.event())).flatten()
     //{
         //let binding = binding.clone();

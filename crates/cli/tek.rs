@@ -52,6 +52,7 @@ pub enum LaunchMode {
 impl Cli {
     pub fn run (&self) -> Usually<()> {
         let name          = self.name.as_ref().map_or("tek", |x|x.as_str());
+        let config        = Config::init()?;
         let empty         = &[] as &[&str];
         let mut midi_ins  = vec![];
         let mut midi_outs = vec![];
@@ -72,11 +73,10 @@ impl Cli {
             for (index, connect) in midi_tos.iter().enumerate() {
                 midi_outs.push(jack.midi_out(&format!("{index}/M"), &[connect.clone()])?);
             };
-            let configs = Config::init();
             let clock = Clock::new(&jack, self.bpm)?;
             let mut app = App {
                 jack:    jack.clone(),
-                config:  Config::init()?,
+                config,
                 color:   ItemTheme::random(),
                 dialog:  Dialog::Menu(0),
                 project: Arrangement {
