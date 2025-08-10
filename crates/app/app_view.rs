@@ -20,8 +20,8 @@ pub const VIEW: DslNs<'static, DslCb> = DslNs(&[
         Stack::south(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
             for (index, (id, profile)) in views.read().unwrap().iter().enumerate() {
                 let bg   = if index == 0 { Rgb(64,64,64) } else { Rgb(32,32,32) };
-                let name = profile.name.as_ref().map(|x|unquote(unquote(x.as_ref())));
-                let info = profile.info.as_ref().map(|x|unquote(unquote(x.as_ref())));
+                let name = profile.mode.name.get(0).map(|x|x.as_ref()).unwrap_or("<no name>");
+                let info = profile.mode.info.get(0).map(|x|x.as_ref()).unwrap_or("<no info>");
                 add(&Fixed::y(3, Tui::bg(bg, Bsp::s(
                     Fill::x(Bsp::a(
                         Fill::x(Align::w(Tui::fg(Rgb(224,192,128), name))),
