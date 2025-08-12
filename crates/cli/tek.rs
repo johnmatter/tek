@@ -75,11 +75,15 @@ impl Cli {
             };
             let clock = Clock::new(&jack, self.bpm)?;
             let mut app = App {
-                jack:    jack.clone(),
                 config,
+                jack:    jack.clone(),
                 color:   ItemTheme::random(),
                 dialog:  Dialog::Menu(0),
-                mode:    Mode { view: vec![":view/menu".into()], ..Default::default() },
+                mode:    Mode {
+                    view: vec![":view/menu".into()],
+                    keys: vec![":keys/axis/y".into()],
+                    ..Default::default()
+                },
                 project: Arrangement {
                     name:  Default::default(),
                     color: ItemTheme::random(),

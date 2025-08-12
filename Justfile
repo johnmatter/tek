@@ -13,6 +13,8 @@ grcov-ignore := "--ignore-not-existing --ignore '../*' --ignore \"/*\" --ignore 
 
 default:
   just -l
+bacon:
+  bacon -s
 tui:
   cargo run --example tui
 cloc:
