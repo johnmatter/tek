@@ -5,7 +5,7 @@ content!(TuiOut: |self: Browser|Map::south(1, ||EntriesIterator {
     index:   0,
     length:  self.dirs.len() + self.files.len(),
     browser: self,
-}, |entry, index|Fill::x(Align::w(entry))));
+}, |entry, _index|Fill::x(Align::w(entry))));
 
 struct EntriesIterator<'a> {
     browser: &'a Browser,

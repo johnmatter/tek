@@ -119,7 +119,7 @@ pub trait HasMidiOuts {
     fn midi_outs (&self) -> &Vec<MidiOutput>;
     fn midi_outs_mut (&mut self) -> &mut Vec<MidiOutput>;
     fn midi_outs_with_sizes <'a> (&'a self) ->
-        impl Iterator<Item=(usize, &Arc<str>, &[Connect], usize, usize)> + Send + Sync + 'a
+        impl Iterator<Item=(usize, &'a Arc<str>, &'a [Connect], usize, usize)> + Send + Sync + 'a
     {
         let mut y = 0;
         self.midi_outs().iter().enumerate().map(move|(i, output)|{

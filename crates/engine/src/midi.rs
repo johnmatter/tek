@@ -1,5 +1,3 @@
-use crate::*;
-
 pub use ::midly::{
     Smf,
     TrackEventKind,

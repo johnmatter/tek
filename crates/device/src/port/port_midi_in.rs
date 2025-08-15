@@ -84,7 +84,7 @@ pub trait HasMidiIns {
             .collect::<Vec<_>>()
     }
     fn midi_ins_with_sizes <'a> (&'a self) ->
-        impl Iterator<Item=(usize, &Arc<str>, &[Connect], usize, usize)> + Send + Sync + 'a
+        impl Iterator<Item=(usize, &'a Arc<str>, &'a [Connect], usize, usize)> + Send + Sync + 'a
     {
         let mut y = 0;
         self.midi_ins().iter().enumerate().map(move|(i, input)|{

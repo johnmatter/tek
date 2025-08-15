@@ -18,7 +18,7 @@ pub struct Pool {
     //.flatten()));
 impl Default for Pool {
     fn default () -> Self {
-        use PoolMode::*;
+        //use PoolMode::*;
         Self {
             visible: true,
             clips:   Arc::from(RwLock::from(vec![])),
