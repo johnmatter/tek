@@ -96,7 +96,7 @@ impl ArrangementCommand {
         let index = arranger.track_add(None, None, &[], &[])?.0;
         *arranger.selection_mut() = match arranger.selection() {
             Selection::Track(_) => Selection::Track(index),
-            Selection::TrackClip { track, scene } => Selection::TrackClip {
+            Selection::TrackClip { track: _, scene } => Selection::TrackClip {
                 track: index, scene: *scene
             },
             _ => *arranger.selection()
