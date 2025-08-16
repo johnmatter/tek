@@ -52,7 +52,7 @@ impl Sampler {
 impl SamplerCommand {
     fn record_toggle (sampler: &mut Sampler, slot: usize) -> Perhaps<Self> {
         let recording = sampler.recording.as_ref().map(|x|x.0);
-        Self::record_finish(sampler);
+        Self::record_finish(sampler)?;
         // autoslice: continue recording at next slot
         if recording != Some(slot) {
             Self::record_begin(sampler, slot)

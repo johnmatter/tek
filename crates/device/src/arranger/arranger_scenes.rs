@@ -25,7 +25,7 @@ impl HasSceneScroll for Arrangement {
     fn scene_scroll (&self) -> usize { self.scene_scroll }
 }
 
-pub type SceneWith<'a, T: Send + Sync> = (usize, &'a Scene, usize, usize, T);
+pub type SceneWith<'a, T> = (usize, &'a Scene, usize, usize, T);
 
 impl<T: HasScenes + HasTracks> AddScene for T {}
 

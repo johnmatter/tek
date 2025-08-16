@@ -139,10 +139,10 @@ impl TrackCommand {
         std::mem::swap(&mut color, &mut track.color);
         Ok(Some(Self::SetColor { color }))
     }
-    fn set_mute (track: &mut Track, value: Option<bool>) -> Perhaps<Self> {
+    fn set_mute (_track: &mut Track, _value: Option<bool>) -> Perhaps<Self> {
         todo!()
     }
-    fn set_solo (track: &mut Track, value: Option<bool>) -> Perhaps<Self> {
+    fn set_solo (_track: &mut Track, _value: Option<bool>) -> Perhaps<Self> {
         todo!()
     }
     fn set_rec (track: &mut Track, value: Option<bool>) -> Perhaps<Self> {
@@ -155,10 +155,10 @@ impl TrackCommand {
         let value = value.unwrap_or(!current);
         Ok((value != current).then_some(Self::SetRec { value: Some(current) }))
     }
-    fn set_size (track: &mut Track, size: usize) -> Perhaps<Self> {
+    fn set_size (_track: &mut Track, _size: usize) -> Perhaps<Self> {
         todo!()
     }
-    fn set_zoom (track: &mut Track, zoom: usize) -> Perhaps<Self> {
+    fn set_zoom (_track: &mut Track, _zoom: usize) -> Perhaps<Self> {
         todo!()
     }
     fn stop (track: &mut Track) -> Perhaps<Self> {

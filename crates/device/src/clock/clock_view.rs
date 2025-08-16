@@ -63,11 +63,11 @@ pub(crate) fn button_play_pause (playing: bool) -> impl Content<TuiOut> {
 impl Default for ViewCache {
     fn default () -> Self {
         let mut beat = String::with_capacity(16);
-        write!(beat, "{}", Self::BEAT_EMPTY);
+        let _ = write!(beat, "{}", Self::BEAT_EMPTY);
         let mut time = String::with_capacity(16);
-        write!(time, "{}", Self::TIME_EMPTY);
+        let _ = write!(time, "{}", Self::TIME_EMPTY);
         let mut bpm  = String::with_capacity(16);
-        write!(bpm,  "{}", Self::BPM_EMPTY);
+        let _ = write!(bpm,  "{}", Self::BPM_EMPTY);
         Self {
             beat: Memo::new(None, beat),
             time: Memo::new(None, time),
