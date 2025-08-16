@@ -1,3 +1,5 @@
+export RUSTFLAGS := "--cfg procmacro2_semver_exempt -Zmacro-backtrace"
+
 debug        := "reset && cargo run --"
 release      := "reset && cargo run --release --"
 name         := "-n tek"
