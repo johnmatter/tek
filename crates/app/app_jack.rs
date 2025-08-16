@@ -15,7 +15,7 @@ audio!(
             let mut pitch: Option<u7> = None;
             for port in midi_in.iter() {
                 for event in port.iter() {
-                    if let (_, Ok(LiveEvent::Midi {message: MidiMessage::NoteOn {ref key, ..}, ..}))
+                    if let (_, Ok(LiveEvent::Midi {message: MidiMessage::NoteOn {key, ..}, ..}))
                         = event
                     {
                         pitch = Some(key.clone());

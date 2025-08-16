@@ -91,7 +91,7 @@ impl Sequencer {
                     return true
                 }
                 // If there's a currently playing clip, output notes from it to buffer:
-                if let Some(ref clip) = clip {
+                if let Some(clip) = clip {
                     // Source clip from which the MIDI events will be taken.
                     let clip = clip.read().unwrap();
                     // Clip with zero length is not processed

@@ -820,7 +820,7 @@ impl App {
                 // autocolor: new clip colors from scene and track color
                 let color = track.color.base.mix(scene.color.base, 0.5);
                 clip.write().unwrap().color = ItemColor::random_near(color, 0.2).into();
-                if let Some(ref mut editor) = &mut self.project.editor {
+                if let Some(editor) = &mut self.project.editor {
                     editor.set_clip(Some(&clip));
                 }
                 *slot = Some(clip.clone());

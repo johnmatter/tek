@@ -81,7 +81,7 @@ impl Sampler {
 
     /// Write playing voices to output buffer
     fn populate_output_buffer (&mut self, frames: usize) {
-        let Sampler { ref mut buffer, voices, output_gain, mixing_mode, .. } = self;
+        let Sampler { buffer, voices, output_gain, mixing_mode, .. } = self;
         let channel_count = buffer.len();
         match mixing_mode {
             MixingMode::Summing => voices.write().unwrap().retain_mut(|voice|{
@@ -95,7 +95,7 @@ impl Sampler {
 
     /// Write output buffer to output ports.
     fn write_output_buffer (&mut self, scope: &ProcessScope) {
-        let Sampler { ref mut audio_outs, buffer, .. } = self;
+        let Sampler { audio_outs, buffer, .. } = self;
         for (i, port) in audio_outs.iter_mut().enumerate() {
             let buffer = &buffer[i];
             for (i, value) in port.port_mut().as_mut_slice(scope).iter_mut().enumerate() {

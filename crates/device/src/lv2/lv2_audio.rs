@@ -8,8 +8,8 @@ audio!(|self: Lv2, _client, scope|{
         audio_ins,
         audio_outs,
         lv2_features,
-        ref mut lv2_instance,
-        ref mut lv2_input_buffer,
+        lv2_instance,
+        lv2_input_buffer,
         ..
     } = self;
     let urid = lv2_features.midi_urid();
