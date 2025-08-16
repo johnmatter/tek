@@ -1,4 +1,5 @@
 export RUSTFLAGS := "--cfg procmacro2_semver_exempt -Zmacro-backtrace"
+export RUST_BACKTRACE := "1"
 
 debug        := "reset && cargo run --"
 release      := "reset && cargo run --release --"
@@ -51,6 +52,8 @@ ftpush:
 
 run:
   {{debug}}
+run-init:
+  rm -rf ~/.config/tek && {{debug}}
 release:
   {{release}}
 build-release:

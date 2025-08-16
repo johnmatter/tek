@@ -63,7 +63,8 @@ pub struct App {
 pub struct Config {
     pub dirs:  BaseDirectories,
     pub modes: Arc<RwLock<BTreeMap<Arc<str>, Arc<Mode<Arc<str>>>>>>,
-    pub binds: Arc<RwLock<BTreeMap<Arc<str>, EventMap<Option<TuiEvent>, Arc<str>>>>>,
+    pub views: Arc<RwLock<BTreeMap<Arc<str>, Arc<str>>>>,
+    pub binds: Arc<RwLock<BTreeMap<Arc<str>, EventMap<TuiEvent, Arc<str>>>>>,
 }
 #[derive(Default, Debug)]
 pub struct Mode<D: Dsl + Ord> {
@@ -91,7 +92,7 @@ impl Config {
     pub fn init () -> Usually<Self> {
         let mut cfgs: Self = Default::default();
         cfgs.dirs = BaseDirectories::with_profile("tek", "v0");
-        cfgs.init_file(Self::CONFIG, Self::DEFAULTS, |cfgs, dsl|cfgs.load_defs(dsl))?;
+        cfgs.init_file(Self::CONFIG, Self::DEFAULTS, |cfgs, dsl|cfgs.load(dsl))?;
         Ok(cfgs)
     }
     pub fn init_file (
@@ -109,61 +110,76 @@ impl Config {
             return Err(format!("{path}: not found").into())
         })
     }
-    pub fn load_defs (&mut self, dsl: impl Dsl) -> Usually<()> {
-        dsl.each(|item|{
-            match item.exp().head() {
-                Ok(Some("keys")) if let Some(id) = item.exp().tail().head()? =>
-                    self.load_bind(id.into(), item),
-                Ok(Some("mode")) if let Some(id) = item.exp().tail().head()? =>
-                    self.load_mode(id.into(), item),
-                _ => return Err(format!("load_defs: unexpected: {item:?}").into())
+    pub fn load (&mut self, dsl: impl Dsl) -> Usually<()> {
+        dsl.each(|item|if let Some(expr) = item.expr()? {
+            let head = expr.head()?;
+            let tail = expr.tail()?;
+            let name = tail.head()?;
+            let body = tail.tail()?;
+            println!("{} {} {}", head.unwrap_or_default(), name.unwrap_or_default(), body.unwrap_or_default());
+            match head {
+                Some("view") if let Some(name) = name => self.load_view(name.into(), body),
+                Some("keys") if let Some(name) = name => self.load_bind(name.into(), body),
+                Some("mode") if let Some(name) = name => self.load_mode(name.into(), body),
+                _ => return Err(format!("Config::load: expected view/keys/mode, got: {item:?}").into())
             }
+        } else {
+            return Err(format!("Config::load: expected expr, got: {item:?}").into())
         })
     }
-    pub fn load_bind (&mut self, id: Arc<str>, item: impl Dsl) -> Usually<()> {
+    pub fn load_view (&mut self, id: Arc<str>, dsl: impl Dsl) -> Usually<()> {
+        self.views.write().unwrap().insert(id, dsl.src()?.unwrap_or_default().into());
+        Ok(())
+    }
+    pub fn load_bind (&mut self, id: Arc<str>, dsl: impl Dsl) -> Usually<()> {
         let mut map = EventMap::new();
-        item.exp().tail().tail()?.each(|item|Self::load_bind_one(&mut map, item))?;
+        dsl.each(|item|if item.expr().head() == Ok(Some("see")) {
+            // TODO
+            Ok(())
+        } else if let Ok(Some(word)) = item.expr().head().word() {
+            if let Some(key) = TuiEvent::from_dsl(item.expr()?.head()?)? {
+                map.add(key, Binding {
+                    commands:    [item.expr()?.tail()?.unwrap_or_default().into()].into(),
+                    condition:   None,
+                    description: None,
+                    source:      None
+                });
+                Ok(())
+            } else if Some(":char") == item.expr()?.head()? {
+                // TODO
+                return Ok(())
+            } else {
+                return Err(format!("Config::load_bind: invalid key: {:?}", item.expr()?.head()?).into())
+            }
+        } else {
+            return Err(format!("Config::load_bind: unexpected: {item:?}").into())
+        })?;
         self.binds.write().unwrap().insert(id, map);
         Ok(())
     }
-    fn load_bind_one (map: &mut EventMap<Option<TuiEvent>, Arc<str>>, item: impl Dsl) -> Usually<()> {
-        if let Ok(Some(sym)) = item.exp().head().sym() {
-            map.add(TuiEvent::from_dsl(item.exp()?.head()?)?, Binding {
-                command:     item.exp()?.tail()?.unwrap_or_default().into(),
-                condition:   None,
-                description: None,
-                source:      None
-            });
-        } else if item.exp().head() == Ok(Some("see")) {
-            // TODO
-        } else {
-            return Err(format!("load_defs: unexpected: {item:?}").into())
-        }
-        Ok(())
-    }
-    pub fn load_mode (&mut self, id: Arc<str>, item: impl Dsl) -> Usually<()> {
+    pub fn load_mode (&mut self, id: Arc<str>, dsl: impl Dsl) -> Usually<()> {
         let mut mode = Mode::default();
-        item.exp().tail().tail()?.each(|item|Self::load_mode_one(&mut mode, item))?;
+        dsl.each(|item|Self::load_mode_one(&mut mode, item))?;
         self.modes.write().unwrap().insert(id.into(), Arc::new(mode));
         Ok(())
     }
     pub fn load_mode_one (mode: &mut Mode<Arc<str>>, item: impl Dsl) -> Usually<()> {
-        Ok(if let Ok(Some(key)) = item.exp().head() {
+        Ok(if let Ok(Some(key)) = item.expr().head() {
             match key {
-                "name" => mode.name.push(item.exp()?.tail()?.map(|x|x.trim()).unwrap_or("").into()),
-                "info" => mode.info.push(item.exp()?.tail()?.map(|x|x.trim()).unwrap_or("").into()),
-                "keys" => mode.keys.push(item.exp()?.tail()?.map(|x|x.trim()).unwrap_or("").into()),
-                "mode" => if let Some(id) = item.exp()?.tail()?.head()? {
+                "name" => mode.name.push(item.expr()?.tail()?.map(|x|x.trim()).unwrap_or("").into()),
+                "info" => mode.info.push(item.expr()?.tail()?.map(|x|x.trim()).unwrap_or("").into()),
+                "keys" => mode.keys.push(item.expr()?.tail()?.map(|x|x.trim()).unwrap_or("").into()),
+                "mode" => if let Some(id) = item.expr()?.tail()?.head()? {
                     let mut submode = Mode::default();
-                    Self::load_mode_one(&mut submode, item.exp()?.tail()?.tail()?)?;
+                    Self::load_mode_one(&mut submode, item.expr()?.tail()?.tail()?)?;
                     mode.modes.insert(id.into(), submode);
                 } else {
                     return Err(format!("load_mode_one: incomplete: {item:?}").into());
                 },
-                _ => mode.view.push(item.exp()?.unwrap().into()),
+                _ => mode.view.push(item.expr()?.unwrap().into()),
             }
-        } else if let Ok(Some(sym)) = item.sym() {
-            mode.view.push(sym.into());
+        } else if let Ok(Some(word)) = item.word() {
+            mode.view.push(word.into());
         } else {
             return Err(format!("load_mode_one: unexpected: {item:?}").into());
         })
@@ -210,20 +226,24 @@ fn render_dsl <'t>  (
     state: &'t impl DslNs<'t, Box<dyn Render<TuiOut>>>,
     src:   &str
 ) -> Box<dyn Render<TuiOut>> {
-    let sym_err: Option<Box<dyn Error>> = match state.from_sym(src) {
+    let err: Option<Box<dyn Error>> = match state.from(src) {
         Ok(Some(value)) => return value, Ok(None) => None, Err(e) => Some(e),
     };
-    let exp_err = match state.from_exp(src) {
-        Ok(Some(value)) => return value, Ok(None) => None, Err(e) => Some(e),
-    };
-    let (err_fg_1, err_bg_1) = (Color::Rgb(240, 160, 100), Color::Rgb(48, 0, 0));
-    let (err_fg_2, err_bg_2) = (Color::Rgb(250, 200, 120), Color::Rgb(32, 0, 0));
-    Box::new(Fill::x(col! {
-        Fill::x(Margin::x(1, Align::w(Tui::bold(true, Tui::fg_bg(err_fg_1, err_bg_1, "Could not render:"))))),
-        Fill::x(Margin::x(1, Tui::fg_bg(err_fg_2, err_bg_2, format!("{src}")))),
-        Fill::x(Margin::x(1, Tui::fg_bg(err_fg_2, err_bg_2, format!("{sym_err:?}")))),
-        Fill::x(Margin::x(1, Tui::fg_bg(err_fg_2, err_bg_2, format!("{exp_err:?}")))),
-    }))
+    let (fg_1, bg_1) = (Color::Rgb(240, 160, 100), Color::Rgb(48, 0, 0));
+    let (fg_2, bg_2) = (Color::Rgb(250, 200, 180), Color::Rgb(48, 0, 0));
+    let (fg_3, bg_3) = (Color::Rgb(250, 200, 120), Color::Rgb(0, 0, 0));
+    let bg = Color::Rgb(24, 0, 0);
+    Box::new(col! {
+        Tui::fg(bg, Fixed::y(1, Fill::x(RepeatH("▄")))),
+        Tui::bg(bg, col! {
+            Fill::x(Bsp::e(
+                Tui::bold(true, Tui::fg_bg(fg_1, bg_1, " Render error: ")),
+                Tui::fg_bg(fg_2, bg_2, err.map(|e|format!(" {e} "))),
+            )),
+            Fill::x(Align::x(Tui::fg_bg(fg_3, bg_3, format!(" {src} ")))),
+        }),
+        Tui::fg(bg, Fixed::y(1, Fill::x(RepeatH("▀")))),
+    })
 }
 
 fn wrap_dialog (dialog: impl Content<TuiOut>) -> impl Content<TuiOut> {
@@ -242,22 +262,19 @@ impl ScenesView for App {
     }
 }
 handle!(TuiIn:|self: App, input|{
-    panic!("wat: {:?}", self.mode);
-    for keys in self.mode.keys.iter() {
-        panic!("{keys} {:?}", self.config.binds.read().unwrap());
-        if let Some(binding) = self.config.binds.read().unwrap().get(keys.as_ref()) {
-            panic!("{binding:?}");
+    for id in self.mode.keys.iter() {
+        if let Some(event_map) = self.config.binds.read().unwrap().get(id.as_ref()) {
+            if let Some(bindings) = event_map.query(input.event()) {
+                for binding in bindings {
+                    panic!("{binding:?}");
+                }
+            }
         }
     }
     Ok(None)
 });
 #[derive(Debug)]
 pub enum AppCommand { /* TODO */ }
-impl App {
-    pub fn editor_focused (&self) -> bool {
-        false
-    }
-}
 impl Dialog {
     pub fn menu_selected (&self) -> Option<usize> {
         if let Self::Menu(selected) = self { Some(*selected) } else { None }
@@ -293,6 +310,9 @@ impl Dialog {
 }
 
 impl App {
+    pub fn editor_focused (&self) -> bool {
+        false
+    }
     pub fn toggle_dialog (&mut self, mut dialog: Dialog) -> Dialog {
         std::mem::swap(&mut self.dialog, &mut dialog);
         dialog
@@ -371,28 +391,144 @@ impl App {
     }
 }
 
-dsl_ns!(|app: App|
+macro_rules!dsl_words((|$state:ident|$({
+    $($word:literal => $body:expr),* $(,)?
+})?)=>{
+    const WORDS: DslNsMap<'t, fn (&'t Self)->Perhaps<Box<dyn Render<TuiOut>>>> = DslNsMap::new(&[$(
+        $(($word, |$state: &Self|{Ok(Some($body))})),*
+    )? ]);
+});
+macro_rules!dsl_exprs((|$state:ident|$({
+    $($name:literal ($($arg:ident:$ty:ty),* $(,)?) => $body:expr),* $(,)?
+})?)=>{
+    const EXPRS: DslNsMap<'t, fn (&'t Self, &str)->Perhaps<Box<dyn Render<TuiOut>>>> = DslNsMap::new(&[$(
+        $(($name, |$state: &Self, tail: &str|{
+            $(
+                let head = tail.head()?.unwrap_or_default();
+                let tail = tail.tail()?.unwrap_or_default();
+                let $arg: $ty = if let Some(arg) = $state.from(&head)? {
+                    arg
+                } else {
+                    return Err(format!("{}: arg \"{}\" ({}) got: {head}, remaining: {tail}",
+                        $name,
+                        stringify!($arg),
+                        stringify!($ty),
+                    ).into())
+                };
+            )*
+            Ok(Some($body))
+        })),*
+    )? ]);
+});
 
-    u8;
+impl<'t> DslNs<'t, Box<dyn Render<TuiOut>>> for App {
+    dsl_exprs!(|app|{
+        "fg"       (color: Color, x: Box<dyn Render<TuiOut>>) => Box::new(Tui::fg(color, x)),
+        "bg"       (color: Color, x: Box<dyn Render<TuiOut>>) => Box::new(Tui::bg(color, x)),
+        "fg/bg"    (fg: Color, bg: Color, x: Box<dyn Render<TuiOut>>) => Box::new(Tui::fg_bg(fg, bg, x)),
 
-    isize;
+        "bsp/n"    (a: Box<dyn Render<TuiOut>>, b: Box<dyn Render<TuiOut>>) => Box::new(Bsp::n(a, b)),
+        "bsp/s"    (a: Box<dyn Render<TuiOut>>, b: Box<dyn Render<TuiOut>>) => Box::new(Bsp::s(a, b)),
+        "bsp/e"    (a: Box<dyn Render<TuiOut>>, b: Box<dyn Render<TuiOut>>) => Box::new(Bsp::e(a, b)),
+        "bsp/w"    (a: Box<dyn Render<TuiOut>>, b: Box<dyn Render<TuiOut>>) => Box::new(Bsp::w(a, b)),
+        "bsp/a"    (a: Box<dyn Render<TuiOut>>, b: Box<dyn Render<TuiOut>>) => Box::new(Bsp::a(a, b)),
+        "bsp/b"    (a: Box<dyn Render<TuiOut>>, b: Box<dyn Render<TuiOut>>) => Box::new(Bsp::b(a, b)),
 
-    ItemTheme => {
-        ":_theme_stub" => Default::default()
-    };
+        "align/n"  (x: Box<dyn Render<TuiOut>>) => Box::new(Align::n(x)),
+        "align/s"  (x: Box<dyn Render<TuiOut>>) => Box::new(Align::s(x)),
+        "align/e"  (x: Box<dyn Render<TuiOut>>) => Box::new(Align::e(x)),
+        "align/w"  (x: Box<dyn Render<TuiOut>>) => Box::new(Align::w(x)),
+        "align/x"  (x: Box<dyn Render<TuiOut>>) => Box::new(Align::x(x)),
+        "align/y"  (x: Box<dyn Render<TuiOut>>) => Box::new(Align::y(x)),
+        "align/c"  (x: Box<dyn Render<TuiOut>>) => Box::new(Align::c(x)),
 
-    u16 => {
-        ":w/sidebar"       => app.project.w_sidebar(app.editor().is_some()),
-        ":h/sample-detail" => 6.max(app.height() as u16 * 3 / 9),
-    };
+        "fill/x"   (x: Box<dyn Render<TuiOut>>) => Box::new(Fill::x(x)),
+        "fill/y"   (x: Box<dyn Render<TuiOut>>) => Box::new(Fill::y(x)),
+        "fill/xy"  (x: Box<dyn Render<TuiOut>>) => Box::new(Fill::xy(x)),
 
-    usize => {
-        ":scene-count"      => app.scenes().len(),
-        ":track-count"      => app.tracks().len(),
-        ":device-kind"      => app.dialog.device_kind().unwrap_or(0),
-        ":device-kind/next" => app.dialog.device_kind_next().unwrap_or(0),
-        ":device-kind/prev" => app.dialog.device_kind_prev().unwrap_or(0),
-    };
+        "fixed/x"  (x: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Fixed::x(x, c)),
+        "fixed/y"  (y: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Fixed::y(y, c)),
+        "fixed/xy" (x: u16, y: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Fixed::xy(x, y, c)),
+
+        "min/x"    (x: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Min::x(x, c)),
+        "min/y"    (y: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Min::y(y, c)),
+        "min/xy"   (x: u16, y: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Min::xy(x, y, c)),
+
+        "max/x"    (x: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Max::x(x, c)),
+        "max/y"    (y: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Max::y(y, c)),
+        "max/xy"   (x: u16, y: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Max::xy(x, y, c)),
+    });
+    /// Resolve an expression if known.
+    fn from_expr <D: Dsl> (&'t self, dsl: D) -> Perhaps<Box<dyn Render<TuiOut>>> {
+        if let Some(head) = dsl.expr().head()? {
+            for (key, value) in Self::EXPRS.0.iter() {
+                if head == *key {
+                    return value(self, dsl.expr().tail()?.unwrap_or(""))
+                }
+            }
+        }
+        return Ok(None)
+    }
+    dsl_words!(|app|{
+        ":templates" => Box::new({
+            let modes  = app.config.modes.clone();
+            let height = (modes.read().unwrap().len() * 2) as u16;
+            Min::x(30, Fixed::y(height, Stack::south(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
+                for (index, (id, profile)) in modes.read().unwrap().iter().enumerate() {
+                    let bg   = if index == 0 { Rgb(48,64,32) } else { Rgb(16, 32, 24) };
+                    let name = profile.name.get(0).map(|x|x.as_ref()).unwrap_or("<no name>");
+                    let info = profile.info.get(0).map(|x|x.as_ref()).unwrap_or("<no info>");
+                    let fg1  = Rgb(224, 192, 128);
+                    let fg2  = Rgb(224, 128,  32);
+                    add(&Fixed::y(2, Fill::x(Tui::bg(bg, Bsp::s(
+                        Bsp::a(Fill::x(Align::w(Tui::fg(fg1, name))),
+                                       Fill::x(Align::e(Tui::fg(fg2, id)))),
+                        Align::w(info))))));
+                    }})))}),
+        ":sessions" => Box::new(Min::x(30, Fixed::y(6, Stack::south(
+            move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
+                let fg = Rgb(224, 192, 128);
+                for (index, name) in ["session1", "session2", "session3"].iter().enumerate() {
+                    let bg = if index == 0 { Rgb(48,64,32) } else { Rgb(16, 32, 24) };
+                    add(&Fixed::y(2, Fill::x(Tui::bg(bg, Align::w(Tui::fg(fg, name))))));
+                }
+            }
+        )))),
+        ":browse/title" => Box::new(Fill::x(Align::w(FieldV(Default::default(),
+            match app.dialog.browser_target().unwrap() {
+               BrowserTarget::SaveProject     => "Save project:",
+               BrowserTarget::LoadProject     => "Load project:",
+               BrowserTarget::ImportSample(_) => "Import sample:",
+               BrowserTarget::ExportSample(_) => "Export sample:",
+               BrowserTarget::ImportClip(_)   => "Import clip:",
+               BrowserTarget::ExportClip(_)   => "Export clip:",
+            }, Shrink::x(3, Fixed::y(1, Tui::fg(Tui::g(96), RepeatH("🭻")))))))),
+        ":device" => {
+            let selected = app.dialog.device_kind().unwrap();
+            Box::new(Bsp::s(Tui::bold(true, "Add device"), Map::south(1,
+                move||device_kinds().iter(),
+                move|label: &&'static str, i|{
+                    let bg = if i == selected { Rgb(64,128,32) } else { Rgb(0,0,0) };
+                    let lb = if i == selected { "[ " } else { "  " };
+                    let rb = if i == selected { " ]" } else { "  " };
+                    Fill::x(Tui::bg(bg, Bsp::e(lb, Bsp::w(rb, "FIXME device name")))) }))) },
+    });
+    /// Resolve a symbol if known.
+    fn from_word <D: Dsl> (&'t self, dsl: D) -> Perhaps<Box<dyn Render<TuiOut>>> {
+        if let Some(dsl) = dsl.word()? {
+            let views = self.config.views.read().unwrap();
+            if let Some(view) = views.get(dsl) {
+                let view = view.clone();
+                std::mem::drop(views);
+                return Ok(Some(render_dsl(self, view.as_ref())))
+            }
+            for (word, get) in Self::WORDS.0 { if dsl == *word { return get(self) } }
+        }
+        return Ok(None)
+    }
+}
+
+dsl_ns! { |app: App|
 
     bool => {
         ":focused/editor"      => app.project.editor.is_some(),
@@ -412,6 +548,10 @@ dsl_ns!(|app: App|
             Selection::Scene(..)),
         ":focused/mix"         => !app.editor_focused() && matches!(app.selection(),
             Selection::Mix),
+    };
+
+    ItemTheme => {
+        ":_theme_stub" => Default::default()
     };
 
     Dialog => {
@@ -446,7 +586,9 @@ dsl_ns!(|app: App|
     };
 
     Option<u7> => {
-        ":editor/pitch" => Some((app.editor().as_ref().map(|e|e.get_note_pos()).unwrap() as u8).into())
+        ":editor/pitch" => Some(
+            (app.editor().as_ref().map(|e|e.get_note_pos()).unwrap() as u8).into()
+        )
     };
 
     Option<usize> => {
@@ -490,99 +632,49 @@ dsl_ns!(|app: App|
 
     Color => {
         ("g", n: u8) => Color::Rgb(n, n, n),
-        ("rgb", r: u8, g: u8, b: u8) => Color::Rgb(r, g, b),
+        ("rgb", red: u8, green: u8, blue: u8) => Color::Rgb(red, green, blue),
+        ":color/bg" => Color::Rgb(28, 32, 36),
+
     };
 
-    Box<dyn Render<TuiOut>> => {
-        ("bold", value: bool, x: Box<dyn Render<TuiOut>>) => Box::new(Tui::bold(value, x)),
+}
 
-        ("fg", color: Color, x: Box<dyn Render<TuiOut>>) => Box::new(Tui::fg(color, x)),
-        ("bg", color: Color, x: Box<dyn Render<TuiOut>>) => Box::new(Tui::bg(color, x)),
-        ("fg/bg", fg: Color, bg: Color, x: Box<dyn Render<TuiOut>>) => Box::new(Tui::fg_bg(fg, bg, x)),
-
-        ("bsp/n", a: Box<dyn Render<TuiOut>>, b: Box<dyn Render<TuiOut>>) => Box::new(Bsp::n(a, b)),
-        ("bsp/s", a: Box<dyn Render<TuiOut>>, b: Box<dyn Render<TuiOut>>) => Box::new(Bsp::s(a, b)),
-        ("bsp/e", a: Box<dyn Render<TuiOut>>, b: Box<dyn Render<TuiOut>>) => Box::new(Bsp::e(a, b)),
-        ("bsp/w", a: Box<dyn Render<TuiOut>>, b: Box<dyn Render<TuiOut>>) => Box::new(Bsp::w(a, b)),
-        ("bsp/a", a: Box<dyn Render<TuiOut>>, b: Box<dyn Render<TuiOut>>) => Box::new(Bsp::a(a, b)),
-        ("bsp/b", a: Box<dyn Render<TuiOut>>, b: Box<dyn Render<TuiOut>>) => Box::new(Bsp::b(a, b)),
-
-        ("align/n", x: Box<dyn Render<TuiOut>>) => Box::new(Align::n(x)),
-        ("align/s", x: Box<dyn Render<TuiOut>>) => Box::new(Align::s(x)),
-        ("align/e", x: Box<dyn Render<TuiOut>>) => Box::new(Align::e(x)),
-        ("align/w", x: Box<dyn Render<TuiOut>>) => Box::new(Align::w(x)),
-        ("align/x", x: Box<dyn Render<TuiOut>>) => Box::new(Align::x(x)),
-        ("align/y", x: Box<dyn Render<TuiOut>>) => Box::new(Align::y(x)),
-        ("align/c", x: Box<dyn Render<TuiOut>>) => Box::new(Align::c(x)),
-
-        ("fill/x",  x: Box<dyn Render<TuiOut>>) => Box::new(Fill::x(x)),
-        ("fill/y",  x: Box<dyn Render<TuiOut>>) => Box::new(Fill::y(x)),
-        ("fill/xy", x: Box<dyn Render<TuiOut>>) => Box::new(Fill::xy(x)),
-
-        ("fixed/x",  x: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Fixed::x(x, c)),
-        ("fixed/y",  y: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Fixed::y(y, c)),
-        ("fixed/xy", x: u16, y: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Fixed::xy(x, y, c)),
-
-        ("min/x",  x: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Min::x(x, c)),
-        ("min/y",  y: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Min::y(y, c)),
-        ("min/xy", x: u16, y: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Min::xy(x, y, c)),
-
-        ("max/x",  x: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Max::x(x, c)),
-        ("max/y",  y: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Max::y(y, c)),
-        ("max/xy", x: u16, y: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Max::xy(x, y, c)),
-
-        ":view/menu" =>
-            app.view(stringify!((bg (rgb 0 0 0)
-                (bsp/s :view/ports/outs (bsp/s (bg (rgb 33 33 33) (bold :true "tek 0.3.0-rc.0"))
-                  (bsp/n :view/ports/ins (bsp/n
-                    (bg (rgb 33 33 33) (bsp/e (fg (rgb 255 192 48) "[Enter]") " new session"))
-                    (align/n (fill/xy :view/modes))))))))),
-        ":view/modes" => Box::new({
-            let modes = app.config.modes.clone();
-            Stack::south(move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
-                for (index, (id, profile)) in modes.read().unwrap().iter().enumerate() {
-                    let bg   = if index == 0 { Rgb(64,64,64) } else { Rgb(32,32,32) };
-                    let name = profile.name.get(0).map(|x|x.as_ref()).unwrap_or("<no name>");
-                    let info = profile.info.get(0).map(|x|x.as_ref()).unwrap_or("<no info>");
-                    //add(&app.view(stringify!((fixed/y 2 (bg #bg (bsp/s
-                        //(fill/x (bsp/a (fill/x (align/w (fg (rgb 224 192 128) #name)))
-                                       //(fill/x (align/e (fg (rgb 224 128  32) #id)))))
-                        //(fill/x (align/w #info))))))));
-                }
-            }) }),
-        ":view/ports/outs" =>
-            app.view(stringify!((fill/x (fixed/y 3
-                (bsp/a (fill/x (align/w "L AUDIO OUT")
-                       (bsp/a "MIDI OUT" (fill/x (align/e "AUDIO OUT R"))))))))),
-        ":view/ports/ins" =>
-            app.view(stringify!(fill/x (fixed/y 3
-                (bsp/a (fill/x (align/w "L AUDIO IN ")
-                       (bsp/a "MIDI IN " (fill/x (align/e "AUDIO IN  R")))))))),
-        ":view/browse" =>
-            app.view(stringify!(bsp/s
-                (padding/xy 3 1 :view/browse-title) (enclose (fg (g 96)) :view/browser))),
-        ":view/browse/title" =>
-            Box::new(Fill::x(Align::w(FieldV(Default::default(),
-                match app.dialog.browser_target().unwrap() {
-                   BrowserTarget::SaveProject     => "Save project:",
-                   BrowserTarget::LoadProject     => "Load project:",
-                   BrowserTarget::ImportSample(_) => "Import sample:",
-                   BrowserTarget::ExportSample(_) => "Export sample:",
-                   BrowserTarget::ImportClip(_)   => "Import clip:",
-                   BrowserTarget::ExportClip(_)   => "Export clip:",
-                }, Shrink::x(3, Fixed::y(1, Tui::fg(Tui::g(96), RepeatH("🭻")))))))),
-        ":view/device" => {
-            let selected = app.dialog.device_kind().unwrap();
-            Box::new(Bsp::s(Tui::bold(true, "Add device"), Map::south(1,
-                move||device_kinds().iter(),
-                move|label: &&'static str, i|{
-                    let bg = if i == selected { Rgb(64,128,32) } else { Rgb(0,0,0) };
-                    let lb = if i == selected { "[ " } else { "  " };
-                    let rb = if i == selected { " ]" } else { "  " };
-                    Fill::x(Tui::bg(bg, Bsp::e(lb, Bsp::w(rb, "FIXME device name")))) }))) },
-        //(":view/options", view_options),
+dsl_ns! { num |app: App|
+    u8;
+    u16 => {
+        ":w/sidebar"       => app.project.w_sidebar(app.editor().is_some()),
+        ":h/sample-detail" => 6.max(app.height() as u16 * 3 / 9),
     };
-);
+    usize => {
+        ":scene-count"      => app.scenes().len(),
+        ":track-count"      => app.tracks().len(),
+        ":device-kind"      => app.dialog.device_kind().unwrap_or(0),
+        ":device-kind/next" => app.dialog.device_kind_next().unwrap_or(0),
+        ":device-kind/prev" => app.dialog.device_kind_prev().unwrap_or(0),
+    };
+    isize;
+}
+
+//#[dizzle::ns]
+//#[dizzle::ns::include(TuiOut)]
+//trait AppApi {
+    //#[dizzle::ns::word("sessions")]
+    //fn view_sessions (&self) -> Box<dyn Render<TuiOut>> {
+        //Min::x(30, Fixed::y(6, Stack::south(
+            //move|add: &mut dyn FnMut(&dyn Render<TuiOut>)|{
+                //let fg = Rgb(224, 192, 128);
+                //for (index, name) in ["session1", "session2", "session3"].iter().enumerate() {
+                    //let bg = if index == 0 { Rgb(48,64,32) } else { Rgb(16, 32, 24) };
+                    //add(&Fixed::y(2, Fill::x(Tui::bg(bg, Align::w(Tui::fg(fg, name))))));
+                //}
+            //}
+        //))).into()
+    //}
+    //#[dizzle::ns::expr("bold")]
+    //fn view_bold (&self, value: bool, x: Box<dyn Render<TuiOut>>) -> Box<dyn Render<TuiOut>> {
+        //Box::new(Tui::bold(value, x))
+    //}
+//}
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 

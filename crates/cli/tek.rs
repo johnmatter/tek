@@ -79,8 +79,8 @@ impl Cli {
                 color:   ItemTheme::random(),
                 dialog:  Dialog::Menu(0),
                 mode:    Mode {
-                    view: vec![":view/menu".into()],
-                    keys: vec![":keys/axis/y".into()],
+                    view: vec![":menu".into()],
+                    keys: vec![":y".into()],
                     ..Default::default()
                 },
                 project: Arrangement {
