@@ -73,16 +73,13 @@ impl Cli {
                 midi_outs.push(jack.midi_out(&format!("{index}/M"), &[connect.clone()])?);
             };
             let clock = Clock::new(&jack, self.bpm)?;
+            let mode = config.modes.clone().read().unwrap().get(":menu").cloned().unwrap();
             let app = App {
-                config,
                 jack:    jack.clone(),
                 color:   ItemTheme::random(),
                 dialog:  Dialog::Menu(0),
-                mode:    Mode {
-                    view: vec![":menu".into()],
-                    keys: vec![":y".into()],
-                    ..Default::default()
-                },
+                mode,
+                config,
                 project: Arrangement {
                     name:  Default::default(),
                     color: ItemTheme::random(),
