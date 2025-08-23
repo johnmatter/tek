@@ -7,6 +7,7 @@ resolver = "2"
 members = [
   "./crates/engine",
   "./crates/device",
+  "./crates/config",
   "./crates/app",
   "./crates/cli",
 ]
@@ -34,6 +35,7 @@ path = "./deps/rust-jack"
 [workspace.dependencies]
 tek_device  = { path = "./crates/device" }
 tek_engine  = { path = "./crates/engine" }
+tek_config  = { path = "./crates/config" }
 tek         = { path = "./crates/app"    }
 tek_cli     = { path = "./crates/cli"    }
 

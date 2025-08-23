@@ -1,7 +1,7 @@
 pub use ::{
     tek_engine::*,
-    tek_device,
-    tek_device::*,
+    tek_config::*,
+    tek_device::{self, *},
     tengri::{
         Usually, Perhaps, Has, MaybeHas, has, maybe_has,
         dsl::*, input::*, output::*, tui::*,

@@ -1,0 +1,11 @@
+[package]
+name    = "tek_config"
+edition = { workspace = true }
+version = { workspace = true }
+
+[lib]
+path = "config.rs"
+
+[dependencies]
+xdg    = { workspace = true }
+tengri = { workspace = true }

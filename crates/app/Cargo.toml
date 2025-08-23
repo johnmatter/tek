@@ -7,8 +7,9 @@ version = { workspace = true }
 tengri      = { workspace = true }
 tengri_proc = { workspace = true }
 
-tek_engine = { workspace = true }
+tek_config = { workspace = true }
 tek_device = { workspace = true }
+tek_engine = { workspace = true }
 
 backtrace = { workspace = true }
 clap      = { workspace = true, optional = true }

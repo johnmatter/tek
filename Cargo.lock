@@ -2390,6 +2390,7 @@ dependencies = [
  "proptest",
  "proptest-derive",
  "rand 0.8.5",
+ "tek_config",
  "tek_device",
  "tek_engine",
  "tengri",
@@ -2404,6 +2405,14 @@ version = "0.2.1"
 dependencies = [
  "clap",
  "tek",
+]
+
+[[package]]
+name = "tek_config"
+version = "0.2.1"
+dependencies = [
+ "tengri",
+ "xdg",
 ]
 
 [[package]]
