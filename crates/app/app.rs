@@ -2,10 +2,11 @@
 #![feature(adt_const_params, associated_type_defaults, if_let_guard, impl_trait_in_assoc_type,
     type_alias_impl_trait, trait_alias, type_changing_struct_update, closure_lifetime_binder)]
 #[cfg(test)] mod app_test;
-mod app_deps; pub use self::app_deps::*;
-mod app_jack; pub use self::app_jack::*;
 mod app_bind; pub use self::app_bind::*;
 mod app_data; pub use self::app_data::*;
+mod app_deps; pub use self::app_deps::*;
+mod app_jack; pub use self::app_jack::*;
+mod app_menu; pub use self::app_menu::*;
 mod app_view; pub use self::app_view::*;
 /// Total state
 #[derive(Default, Debug)]
@@ -31,23 +32,6 @@ pub struct App {
     /// Contains the currently edited musical arrangement
     pub project: Arrangement,
 }
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct Axis {
-    min:  usize,
-    max:  usize,
-    step: usize,
-}
-/// Various possible dialog modes.
-#[derive(Debug, Clone, Default, PartialEq)]
-pub enum Dialog {
-    #[default] None,
-    Help(usize),
-    Menu(usize, Arc<[Arc<str>]>),
-    Device(usize),
-    Message(Arc<str>),
-    Browse(BrowseTarget, Arc<Browse>),
-    Options,
-}
 has!(Jack<'static>:      |self: App|self.jack);
 has!(Pool:               |self: App|self.pool);
 has!(Dialog:             |self: App|self.dialog);
@@ -67,48 +51,6 @@ maybe_has!(Scene: |self: App| { MaybeHas::<Scene>::get(&self.project) };
 impl HasClipsSize   for App { fn clips_size (&self) -> &Measure<TuiOut> { &self.project.inner_size } }
 impl HasTrackScroll for App { fn track_scroll (&self) -> usize { self.project.track_scroll() } }
 impl HasSceneScroll for App { fn scene_scroll (&self) -> usize { self.project.scene_scroll() } }
-impl Dialog {
-    pub fn welcome () -> Self {
-        Self::Menu(0, [
-            "Continue session".into(),
-            "Load old session".into(),
-            "Begin new session".into(),
-        ].into())
-    }
-    pub fn menu_next (&self) -> Self {
-        match self {
-            Self::Menu(index, items) => Self::Menu(wrap_inc(*index, items.len()), items.clone()),
-            _ => Self::None
-        }
-    }
-    pub fn menu_prev (&self) -> Self {
-        match self {
-            Self::Menu(index, items) => Self::Menu(wrap_dec(*index, items.len()), items.clone()),
-            _ => Self::None
-        }
-    }
-    pub fn menu_selected (&self) -> Option<usize> {
-        if let Self::Menu(selected, _) = self { Some(*selected) } else { None }
-    }
-    pub fn device_kind (&self) -> Option<usize> {
-        if let Self::Device(index) = self { Some(*index) } else { None }
-    }
-    pub fn device_kind_next (&self) -> Option<usize> {
-        self.device_kind().map(|index|(index + 1) % device_kinds().len())
-    }
-    pub fn device_kind_prev (&self) -> Option<usize> {
-        self.device_kind().map(|index|index.overflowing_sub(1).0.min(device_kinds().len().saturating_sub(1)))
-    }
-    pub fn message (&self) -> Option<&str> {
-        todo!()
-    }
-    pub fn browser (&self) -> Option<&Arc<Browse>> {
-        todo!()
-    }
-    pub fn browser_target (&self) -> Option<&BrowseTarget> {
-        todo!()
-    }
-}
 impl App {
     pub fn editor_focused (&self) -> bool {
         false

@@ -3,14 +3,17 @@ pub use ::{
     tek_config::*,
     tek_device::{self, *},
     tengri::{
-        Usually, Perhaps, Has, MaybeHas, has, maybe_has,
+        Usually, Perhaps, Has, MaybeHas, has, maybe_has, impl_debug,
         dsl::*, input::*, output::*, tui::*,
-        tui::ratatui,
-        tui::ratatui::prelude::buffer::Cell,
-        tui::ratatui::prelude::Color::{self, *},
-        tui::ratatui::prelude::{Style, Stylize, Buffer, Modifier},
-        tui::crossterm,
-        tui::crossterm::event::{Event, KeyCode::{self, *}},
+        tui::{
+            ratatui::{
+                self, prelude::{Style, Stylize, Buffer, Modifier, buffer::Cell, Color::{self, *}}
+            },
+            crossterm::{
+                self,
+                event::{Event, KeyCode::{self, *}},
+            },
+        }
     },
     std::{
         path::{Path, PathBuf},

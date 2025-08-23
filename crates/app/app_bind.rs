@@ -49,8 +49,15 @@ impl Default for AppCommand { fn default () -> Self { Self::Nop } }
 
 def_command!(AppCommand: |app: App| {
     Nop => Ok(None),
-    Confirm => todo!(),
-    Cancel  => todo!(),                                               // TODO delegate:
+    Confirm => Ok(match &app.dialog {
+        Dialog::Menu(index, items) => {
+            let callback = items.0[*index].1.clone();
+            callback(app)?;
+            None
+        },
+        _ => todo!(),
+    }),
+    Cancel => todo!(),                                               // TODO delegate:
     Inc { axis: Axis } => Ok(match (&app.dialog, axis) {
         (Dialog::None, _) => todo!(),
         (Dialog::Menu(_, _), Axis::Y) => AppCommand::SetDialog { dialog: app.dialog.menu_next() }
