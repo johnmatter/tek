@@ -1,26 +1,7 @@
 use crate::*;
 
-#[derive(Debug)] pub struct MidiOutput {
-    /// Handle to JACK client, for receiving reconnect events.
-    jack: Jack<'static>,
-    /// Port name
-    name: Arc<str>,
-    /// Port handle.
-    port: Port<MidiOut>,
-    /// List of ports to connect to.
-    pub connections: Vec<Connect>,
-    /// List of currently held notes.
-    held: Arc<RwLock<[bool;128]>>,
-    /// Buffer
-    note_buffer: Vec<u8>,
-    /// Buffer
-    output_buffer: Vec<Vec<Vec<u8>>>,
-}
-impl HasJack<'static> for MidiOutput {
-    fn jack (&self) -> &Jack<'static> {
-        &self.jack
-    }
-}
+impl HasJack<'static> for MidiOutput { fn jack (&self) -> &Jack<'static> { &self.jack } }
+
 impl JackPort for MidiOutput {
     type Port = MidiOut;
     type Pair = MidiIn;
@@ -59,6 +40,7 @@ impl JackPort for MidiOutput {
         Ok(port)
     }
 }
+
 impl MidiOutput {
     /// Clear the section of the output buffer that we will be using,
     /// emitting "all notes off" at start of buffer if requested.
@@ -99,10 +81,6 @@ impl MidiOutput {
     }
 }
 
-#[tengri_proc::command(MidiOutput)]
-impl MidiOutputCommand {
-    fn _todo_ (_port: &mut MidiOutput) -> Perhaps<Self> { Ok(None) }
-}
 
 impl<T: Has<Vec<MidiOutput>>> HasMidiOuts for T {
     fn midi_outs (&self) -> &Vec<MidiOutput> {

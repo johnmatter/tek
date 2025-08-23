@@ -1,9 +1,11 @@
 use crate::*;
 use std::path::PathBuf;
 use std::ffi::OsString;
+mod browse_api;  pub use self::browse_api::*;
+mod browse_view; //pub use self::browse_view::*;
 
 #[derive(Clone, Debug)]
-pub enum BrowserTarget {
+pub enum BrowseTarget {
     SaveProject,
     LoadProject,
     ImportSample(Arc<RwLock<Option<Sample>>>),
@@ -12,9 +14,21 @@ pub enum BrowserTarget {
     ExportClip(Arc<RwLock<Option<MidiClip>>>),
 }
 
+impl PartialEq for BrowseTarget {
+    fn eq (&self, other: &Self) -> bool {
+        match self {
+            Self::ImportSample(_) => false,
+            Self::ExportSample(_) => false,
+            Self::ImportClip(_) => false,
+            Self::ExportClip(_) => false,
+            t => matches!(other, t)
+        }
+    }
+}
+
 /// Browses for phrase to import/export
-#[derive(Debug, Clone, Default)]
-pub struct Browser {
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Browse {
     pub cwd:    PathBuf,
     pub dirs:   Vec<(OsString, String)>,
     pub files:  Vec<(OsString, String)>,
@@ -24,7 +38,7 @@ pub struct Browser {
     pub size:   Measure<TuiOut>,
 }
 
-impl Browser {
+impl Browse {
 
     pub fn new (cwd: Option<PathBuf>) -> Usually<Self> {
         let cwd = if let Some(cwd) = cwd { cwd } else { std::env::current_dir()? };

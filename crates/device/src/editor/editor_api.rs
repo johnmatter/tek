@@ -1,5 +1,29 @@
 use crate::*;
 
+def_command!(MidiEditCommand: |editor: MidiEditor| {
+    Show { clip: Option<Arc<RwLock<MidiClip>>> } => {
+        editor.set_clip(clip.as_ref()); editor.redraw(); Ok(None) },
+    DeleteNote => {
+        editor.redraw(); todo!() },
+    AppendNote    { advance: bool } => {
+        editor.put_note(*advance); editor.redraw(); Ok(None) },
+    SetNotePos    { pos:    usize } => {
+        editor.set_note_pos((*pos).min(127)); editor.redraw(); Ok(None) },
+    SetNoteLen    { len:    usize } => {
+        editor.set_note_len(*len); editor.redraw(); Ok(None) },
+    SetNoteScroll { scroll: usize } => {
+        editor.set_note_lo((*scroll).min(127)); editor.redraw(); Ok(None) },
+    SetTimePos    { pos:    usize } => {
+        editor.set_time_pos(*pos); editor.redraw(); Ok(None) },
+    SetTimeScroll { scroll: usize } => {
+        editor.set_time_start(*scroll); editor.redraw(); Ok(None) },
+    SetTimeZoom   { zoom:   usize } => {
+        editor.set_time_zoom(*zoom); editor.redraw(); Ok(None) },
+    SetTimeLock   { lock:   bool  } => {
+        editor.set_time_lock(*lock); editor.redraw(); Ok(None) },
+    // TODO: 1-9 seek markers that by default start every 8th of the clip
+});
+
 #[tengri_proc::expose] impl MidiEditor {
     fn _todo_opt_clip_stub (&self) -> Option<Arc<RwLock<MidiClip>>> {
         todo!()
@@ -90,57 +114,4 @@ use crate::*;
     fn time_lock_toggled (&self) -> bool {
         !self.get_time_lock()
     }
-}
-
-#[tengri_proc::command(MidiEditor)] impl MidiEditCommand {
-    fn append_note (editor: &mut MidiEditor, advance: bool) -> Perhaps<Self> {
-        editor.put_note(advance);
-        editor.redraw();
-        Ok(None)
-    }
-    fn delete_note (editor: &mut MidiEditor) -> Perhaps<Self> {
-        editor.redraw();
-        todo!()
-    }
-    fn set_note_pos (editor: &mut MidiEditor, pos: usize) -> Perhaps<Self> {
-        editor.set_note_pos(pos.min(127));
-        editor.redraw();
-        Ok(None)
-    }
-    fn set_note_len (editor: &mut MidiEditor, value: usize) -> Perhaps<Self> {
-        editor.set_note_len(value);
-        editor.redraw();
-        Ok(None)
-    }
-    fn set_note_scroll (editor: &mut MidiEditor, value: usize) -> Perhaps<Self> {
-        editor.set_note_lo(value.min(127));
-        editor.redraw();
-        Ok(None)
-    }
-    fn set_time_pos (editor: &mut MidiEditor, value: usize) -> Perhaps<Self> {
-        editor.set_time_pos(value);
-        editor.redraw();
-        Ok(None)
-    }
-    fn set_time_scroll (editor: &mut MidiEditor, value: usize) -> Perhaps<Self> {
-        editor.set_time_start(value);
-        editor.redraw();
-        Ok(None)
-    }
-    fn set_time_zoom (editor: &mut MidiEditor, value: usize) -> Perhaps<Self> {
-        editor.set_time_zoom(value);
-        editor.redraw();
-        Ok(None)
-    }
-    fn set_time_lock (editor: &mut MidiEditor, value: bool) -> Perhaps<Self> {
-        editor.set_time_lock(value);
-        editor.redraw();
-        Ok(None)
-    }
-    fn show (editor: &mut MidiEditor, clip: Option<Arc<RwLock<MidiClip>>>) -> Perhaps<Self> {
-        editor.set_clip(clip.as_ref());
-        editor.redraw();
-        Ok(None)
-    }
-    // TODO: 1-9 seek markers that by default start every 8th of the clip
 }

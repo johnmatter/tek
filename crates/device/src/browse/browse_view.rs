@@ -1,6 +1,6 @@
 use crate::*;
 
-content!(TuiOut: |self: Browser|Map::south(1, ||EntriesIterator {
+content!(TuiOut: |self: Browse|Map::south(1, ||EntriesIterator {
     offset:  0,
     index:   0,
     length:  self.dirs.len() + self.files.len(),
@@ -8,7 +8,7 @@ content!(TuiOut: |self: Browser|Map::south(1, ||EntriesIterator {
 }, |entry, _index|Fill::x(Align::w(entry))));
 
 struct EntriesIterator<'a> {
-    browser: &'a Browser,
+    browser: &'a Browse,
     offset:  usize,
     length:  usize,
     index:   usize,

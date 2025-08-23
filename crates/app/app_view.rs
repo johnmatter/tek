@@ -1,5 +1,49 @@
 use crate::*;
 
+pub fn view_nil (_: &App) -> Box<dyn Render<TuiOut>> {
+    Box::new(Fill::xy("·"))
+}
+
+content!(TuiOut:|self: App|Fill::xy(Stack::above(|add|{
+    for dsl in self.mode.view.iter() { add(&Fill::xy(self.view(dsl.as_ref()))); }
+})));
+
+impl App {
+    fn view <D: Dsl> (&self, index: D) -> Box<dyn Render<TuiOut>> {
+        match index.src() {
+            Ok(Some(src)) => render_dsl(self, src),
+            Ok(None) => Box::new(Tui::fg(Color::Rgb(192, 192, 192), "empty view")),
+            Err(e) => Box::new(format!("{e}")),
+        }
+    }
+    pub fn update_clock (&self) {
+        ViewCache::update_clock(&self.project.clock.view_cache, self.clock(), self.size.w() > 80)
+    }
+}
+fn render_dsl <'t> (
+    state: &'t impl DslNs<'t, Box<dyn Render<TuiOut>>>,
+    src:   &str
+) -> Box<dyn Render<TuiOut>> {
+    let err: Option<Box<dyn Error>> = match state.from(&src) {
+        Ok(Some(value)) => return value, Ok(None) => None, Err(e) => Some(e),
+    };
+    let (fg_1, bg_1) = (Color::Rgb(240, 160, 100), Color::Rgb(48, 0, 0));
+    let (fg_2, bg_2) = (Color::Rgb(250, 200, 180), Color::Rgb(48, 0, 0));
+    let (fg_3, bg_3) = (Color::Rgb(250, 200, 120), Color::Rgb(0, 0, 0));
+    let bg = Color::Rgb(24, 0, 0);
+    Box::new(col! {
+        Tui::fg(bg, Fixed::y(1, Fill::x(RepeatH("▄")))),
+        Tui::bg(bg, col! {
+            Fill::x(Bsp::e(
+                Tui::bold(true, Tui::fg_bg(fg_1, bg_1, " Render error: ")),
+                Tui::fg_bg(fg_2, bg_2, err.map(|e|format!(" {e} "))),
+            )),
+            Fill::x(Align::x(Tui::fg_bg(fg_3, bg_3, format!(" {src} ")))),
+        }),
+        Tui::fg(bg, Fixed::y(1, Fill::x(RepeatH("▀")))),
+    })
+}
+
 impl<'t> DslNs<'t, Box<dyn Render<TuiOut>>> for App {
     dsl_exprs!(|app| -> Box<dyn Render<TuiOut>> {
         "text" (tail: Arc<str>) => Box::new(tail),
@@ -71,12 +115,12 @@ impl<'t> DslNs<'t, Box<dyn Render<TuiOut>>> for App {
         )))),
         ":browse/title" => Box::new(Fill::x(Align::w(FieldV(Default::default(),
             match app.dialog.browser_target().unwrap() {
-               BrowserTarget::SaveProject     => "Save project:",
-               BrowserTarget::LoadProject     => "Load project:",
-               BrowserTarget::ImportSample(_) => "Import sample:",
-               BrowserTarget::ExportSample(_) => "Export sample:",
-               BrowserTarget::ImportClip(_)   => "Import clip:",
-               BrowserTarget::ExportClip(_)   => "Export clip:",
+               BrowseTarget::SaveProject     => "Save project:",
+               BrowseTarget::LoadProject     => "Load project:",
+               BrowseTarget::ImportSample(_) => "Import sample:",
+               BrowseTarget::ExportSample(_) => "Export sample:",
+               BrowseTarget::ImportClip(_)   => "Import clip:",
+               BrowseTarget::ExportClip(_)   => "Export clip:",
             }, Shrink::x(3, Fixed::y(1, Tui::fg(Tui::g(96), RepeatH("🭻")))))))),
         ":device" => {
             let selected = app.dialog.device_kind().unwrap();
@@ -130,7 +174,7 @@ impl<'t> DslNs<'t, Box<dyn Render<TuiOut>>> for App {
                             //b.next().map(|t|Fixed::x(16, Align::w(Tui::fg(Rgb(64,224,0), format!("{}", t.value))))),
                             //Bsp::e(" ", Align::w(format!("{}", b.0.0.trim()))))))))))),
 
-            //Dialog::Browser(BrowserTarget::Load, browser) => {
+            //Dialog::Browse(BrowseTarget::Load, browser) => {
                 //"bobcat".boxed()
                     ////Bsp::s(
                         ////Fill::x(Align::w(Margin::xy(1, 1, Bsp::e(
@@ -139,7 +183,7 @@ impl<'t> DslNs<'t, Box<dyn Render<TuiOut>>> for App {
                         ////Outer(true, Style::default().fg(Tui::g(96)))
                             ////.enclose(Fill::xy(browser)))
             //},
-            //Dialog::Browser(BrowserTarget::Export, browser) => {
+            //Dialog::Browse(BrowseTarget::Export, browser) => {
                 //"bobcat".boxed()
                     ////Bsp::s(
                         ////Fill::x(Align::w(Margin::xy(1, 1, Bsp::e(
@@ -148,7 +192,7 @@ impl<'t> DslNs<'t, Box<dyn Render<TuiOut>>> for App {
                         ////Outer(true, Style::default().fg(Tui::g(96)))
                             ////.enclose(Fill::xy(browser)))
             //},
-            //Dialog::Browser(BrowserTarget::Import, browser) => {
+            //Dialog::Browse(BrowseTarget::Import, browser) => {
                 //"bobcat".boxed()
                     ////Bsp::s(
                         ////Fill::x(Align::w(Margin::xy(1, 1, Bsp::e(

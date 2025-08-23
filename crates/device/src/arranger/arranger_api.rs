@@ -1,11 +1,10 @@
 use crate::*;
-#[tengri_proc::command(Arrangement)] 
-impl ArrangementCommand {
-    fn home (arranger: &mut Arrangement) -> Perhaps<Self> {
-        arranger.editor = None;
-        Ok(None)
-    }
-    fn edit (arranger: &mut Arrangement) -> Perhaps<Self> {
+
+def_command!(ArrangementCommand: |arranger: Arrangement| {
+
+    Home => { arranger.editor = None; Ok(None) },
+
+    Edit => {
         let selection = arranger.selection().clone();
         arranger.editor = if arranger.editor.is_some() {
             None
@@ -36,14 +35,13 @@ impl ArrangementCommand {
             }
         }
         Ok(None)
-    }
-    /// Set the selection
-    fn select (arranger: &mut Arrangement, s: Selection) -> Perhaps<Self> {
-        *arranger.selection_mut() = s;
-        Ok(None)
-    }
-    /// Launch a clip or scene
-    fn launch (arranger: &mut Arrangement) -> Perhaps<Self> {
+    },
+
+    //// Set the selection
+    Select { selection: Selection } => { *arranger.selection_mut() = *selection; Ok(None) },
+
+    //// Launch the selected clip or scene
+    Launch => {
         match *arranger.selection() {
             Selection::Track(t) => {
                 arranger.tracks[t].sequencer.enqueue_next(None)
@@ -59,9 +57,10 @@ impl ArrangementCommand {
             _ => {}
         };
         Ok(None)
-    }
-    /// Set the color of the selected entity
-    fn set_color (arranger: &mut Arrangement, palette: Option<ItemTheme>) -> Perhaps<Self> {
+    },
+
+    //// Set the color of the selected entity
+    SetColor { palette: Option<ItemTheme> } => {
         let mut palette = palette.unwrap_or_else(||ItemTheme::random());
         let selection   = *arranger.selection();
         Ok(Some(Self::SetColor { palette: Some(match selection {
@@ -88,11 +87,11 @@ impl ArrangementCommand {
             },
             _ => todo!()
         }) }))
-    }
-    fn track (arranger: &mut Arrangement, track: TrackCommand) -> Perhaps<Self> {
-        todo!("delegate")
-    }
-    fn track_add (arranger: &mut Arrangement) -> Perhaps<Self> {
+    },
+
+    Track { track: TrackCommand } => { todo!("delegate") },
+
+    TrackAdd => {
         let index = arranger.track_add(None, None, &[], &[])?.0;
         *arranger.selection_mut() = match arranger.selection() {
             Selection::Track(_) => Selection::Track(index),
@@ -102,12 +101,16 @@ impl ArrangementCommand {
             _ => *arranger.selection()
         };
         Ok(Some(Self::TrackDelete { index }))
-    }
-    fn track_swap (arranger: &mut Arrangement, index: usize, other: usize) -> Perhaps<Self> {
-        todo!();
+    },
+
+    TrackSwap { index: usize, other: usize } => {
+        let index = *index;
+        let other = *other;
         Ok(Some(Self::TrackSwap { index, other }))
-    }
-    fn track_delete (arranger: &mut Arrangement, index: usize) -> Perhaps<Self> {
+    },
+
+    TrackDelete { index: usize } => {
+        let index = *index;
         let exists = arranger.tracks().get(index).is_some();
         if exists {
             let track = arranger.tracks_mut().remove(index);
@@ -124,52 +127,61 @@ impl ArrangementCommand {
         }
         Ok(None)
         //TODO:Ok(Some(Self::TrackAdd ( index, track: Some(deleted_track) })
-    }
-    fn midi_in (_arranger: &mut Arrangement, _input: MidiInputCommand) -> Perhaps<Self> {
-        todo!("delegate");
-        Ok(None)
-    }
-    fn midi_in_add (arranger: &mut Arrangement) -> Perhaps<Self> {
+    },
+
+    MidiIn { input: MidiInputCommand } => {
+        todo!("delegate"); Ok(None)
+    },
+
+    MidiInAdd => {
         arranger.midi_in_add()?;
         Ok(None)
-    }
-    fn midi_out (_arranger: &mut Arrangement, _input: MidiOutputCommand) -> Perhaps<Self> {
+    },
+
+    MidiOut { output: MidiOutputCommand } => {
         todo!("delegate");
         Ok(None)
-    }
-    fn midi_out_add (arranger: &mut Arrangement) -> Perhaps<Self> {
+    },
+
+    MidiOutAdd => {
         arranger.midi_out_add()?;
         Ok(None)
-    }
-    fn device (_arranger: &mut Arrangement, _input: DeviceCommand) -> Perhaps<Self> {
+    },
+
+    Device { command: DeviceCommand } => {
         todo!("delegate");
         Ok(None)
-    }
-    fn device_add (_arranger: &mut Arrangement, _i: usize) -> Perhaps<Self> {
+    },
+
+    DeviceAdd { index: usize } => {
         todo!("delegate");
         Ok(None)
-    }
-    fn scene (arranger: &mut Arrangement, scene: SceneCommand) -> Perhaps<Self> {
+    },
+
+    Scene { scene: SceneCommand } => {
         todo!("delegate");
         Ok(None)
-    }
-    fn output_add (arranger: &mut Arrangement) -> Perhaps<Self> {
+    },
+
+    OutputAdd => {
         arranger.midi_outs.push(MidiOutput::new(
             arranger.jack(),
             &format!("/M{}", arranger.midi_outs.len() + 1),
             &[]
         )?);
         Ok(None)
-    }
-    fn input_add (arranger: &mut Arrangement) -> Perhaps<Self> {
+    },
+
+    InputAdd => {
         arranger.midi_ins.push(MidiInput::new(
             arranger.jack(),
             &format!("M{}/", arranger.midi_ins.len() + 1),
             &[]
         )?);
         Ok(None)
-    }
-    fn scene_add (arranger: &mut Arrangement) -> Perhaps<Self> {
+    },
+
+    SceneAdd => {
         let index = arranger.scene_add(None, None)?.0;
         *arranger.selection_mut() = match arranger.selection() {
             Selection::Scene(_) => Selection::Scene(index),
@@ -180,12 +192,16 @@ impl ArrangementCommand {
             _ => *arranger.selection()
         };
         Ok(None) // TODO
-    }
-    fn scene_swap (arranger: &mut Arrangement, index: usize, other: usize) -> Perhaps<Self> {
-        todo!();
+    },
+
+    SceneSwap { index: usize, other: usize } => {
+        let index = *index;
+        let other = *other;
         Ok(Some(Self::SceneSwap { index, other }))
-    }
-    fn scene_delete (arranger: &mut Arrangement, index: usize) -> Perhaps<Self> {
+    },
+
+    SceneDelete { index: usize } => {
+        let index = *index;
         let scenes = arranger.scenes_mut();
         Ok(if scenes.get(index).is_some() {
             let _scene = scenes.remove(index);
@@ -193,41 +209,50 @@ impl ArrangementCommand {
         } else {
             None
         })
-    }
-    fn scene_launch (arranger: &mut Arrangement, index: usize) -> Perhaps<Self> {
+    },
+
+    SceneLaunch { index: usize } => {
+        let index = *index;
         for track in 0..arranger.tracks.len() {
             let clip = arranger.scenes[index].clips[track].as_ref();
             arranger.tracks[track].sequencer.enqueue_next(clip);
         }
         Ok(None)
-    }
-    fn clip (arranger: &mut Arrangement, scene: ClipCommand) -> Perhaps<Self> {
+    },
+
+    Clip { scene: ClipCommand } => {
         todo!("delegate")
-    }
-    fn clip_get (arranger: &mut Arrangement, a: usize, b: usize) -> Perhaps<Self> {
+    },
+
+    ClipGet { a: usize, b: usize } => {
         //(Get      [a: usize, b: usize]          cmd_todo!("\n\rtodo: clip: get: {a} {b}"))
             //("get"     [a: usize, b: usize] Some(Self::Get(a.unwrap(), b.unwrap())))
         todo!()
-    }
-    fn clip_put (arranger: &mut Arrangement, a: usize, b: usize) -> Perhaps<Self> {
+    },
+
+    ClipPut { a: usize, b: usize } => {
         //(Put      [t: usize, s: usize, c: MaybeClip]
             //Some(Self::Put(t, s, arranger.clip_put(t, s, c))))
             //("put"     [a: usize, b: usize, c: MaybeClip] Some(Self::Put(a.unwrap(), b.unwrap(), c.unwrap())))
         todo!()
-    }
-    fn clip_del (arranger: &mut Arrangement, a: usize, b: usize) -> Perhaps<Self> {
+    },
+
+    ClipDel { a: usize, b: usize } => {
         //("delete"  [a: usize, b: usize] Some(Self::Put(a.unwrap(), b.unwrap(), None))))
         todo!()
-    }
-    fn clip_enqueue (arranger: &mut Arrangement, a: usize, b: usize) -> Perhaps<Self> {
+    },
+
+    ClipEnqueue { a: usize, b: usize } => {
         //(Enqueue  [t: usize, s: usize]
             //cmd!(arranger.tracks[t].sequencer.enqueue_next(arranger.scenes[s].clips[t].as_ref())))
             //("enqueue" [a: usize, b: usize] Some(Self::Enqueue(a.unwrap(), b.unwrap())))
         todo!()
-    }
-    fn clip_edit (arranger: &mut Arrangement, a: usize, b: usize) -> Perhaps<Self> {
+    },
+
+    ClipSwap { a: usize, b: usize }=> {
         //(Edit     [clip: MaybeClip]             cmd_todo!("\n\rtodo: clip: edit: {clip:?}"))
             //("edit"    [a: MaybeClip] Some(Self::Edit(a.unwrap())))
         todo!()
-    }
-}
+    },
+
+});

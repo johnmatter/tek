@@ -1,4 +1,4 @@
-(mode :menu (keys :x :y :confirm) :menu)
+(mode :menu (keys :y :confirm) :menu)
 (keys :x (@left x/dec) (@right x/inc))
 (keys :y (@up y/dec) (@down y/inc))
 (keys :confirm (@enter confirm))

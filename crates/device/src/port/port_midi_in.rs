@@ -1,24 +1,7 @@
 use crate::*;
 
-//impl_port!(MidiInput: MidiOut -> MidiIn  |j, n|j.register_port::<MidiOut>(n));
+impl HasJack<'static> for MidiInput { fn jack (&self) -> &Jack<'static> { &self.jack } }
 
-#[derive(Debug)] pub struct MidiInput {
-    /// Handle to JACK client, for receiving reconnect events.
-    jack: Jack<'static>,
-    /// Port name
-    name: Arc<str>,
-    /// Port handle.
-    port: Port<MidiIn>,
-    /// List of currently held notes.
-    held: Arc<RwLock<[bool;128]>>,
-    /// List of ports to connect to.
-    pub connections: Vec<Connect>,
-}
-impl HasJack<'static> for MidiInput {
-    fn jack (&self) -> &Jack<'static> {
-        &self.jack
-    }
-}
 impl JackPort for MidiInput {
     type Port = MidiIn;
     type Pair = MidiOut;
@@ -51,15 +34,11 @@ impl JackPort for MidiInput {
         Ok(port)
     }
 }
+
 impl MidiInput {
     pub fn parsed <'a> (&'a self, scope: &'a ProcessScope) -> impl Iterator<Item=(usize, LiveEvent<'a>, &'a [u8])> {
         parse_midi_input(self.port().iter(scope))
     }
-}
-
-#[tengri_proc::command(MidiInput)]
-impl MidiInputCommand {
-    //fn _todo_ (_port: &mut MidiInput) -> Perhaps<Self> { Ok(None) }
 }
 
 impl<T: Has<Vec<MidiInput>>> HasMidiIns for T {

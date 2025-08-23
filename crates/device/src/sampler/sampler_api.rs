@@ -1,7 +1,69 @@
 use crate::*;
 
+def_command!(SamplerCommand: |sampler: Sampler| {
+    RecordToggle { slot: usize } => {
+        let slot = *slot;
+        let recording = sampler.recording.as_ref().map(|x|x.0);
+        let _ = Self::RecordFinish.execute(sampler)?;
+        // autoslice: continue recording at next slot
+        if recording != Some(slot) {
+            Self::RecordBegin { slot }.execute(sampler)
+        } else {
+            Ok(None)
+        }
+    },
+    RecordBegin { slot: usize } => {
+        let slot = *slot;
+        sampler.recording = Some((
+            slot,
+            Some(Arc::new(RwLock::new(Sample::new(
+                "Sample", 0, 0, vec![vec![];sampler.audio_ins.len()]
+            ))))
+        ));
+        Ok(None)
+    },
+    RecordFinish => {
+        let _prev_sample = sampler.recording.as_mut().map(|(index, sample)|{
+            std::mem::swap(sample, &mut sampler.mapped[*index]);
+            sample
+        }); // TODO: undo
+        Ok(None)
+    },
+    RecordCancel => {
+        sampler.recording = None;
+        Ok(None)
+    },
+    PlaySample { slot: usize } => {
+        let slot = *slot;
+        if let Some(ref sample) = sampler.mapped[slot] {
+            sampler.voices.write().unwrap().push(Sample::play(sample, 0, &u7::from(128)));
+        }
+        Ok(None)
+    },
+    StopSample { slot: usize } => {
+        let slot = *slot;
+        todo!();
+        Ok(None)
+    },
+});
+
+def_command!(FileBrowserCommand: |sampler: Sampler|{
+    //("begin"   []            Some(Self::Begin))
+    //("cancel"  []            Some(Self::Cancel))
+    //("confirm" []            Some(Self::Confirm))
+    //("select"  [i: usize]    Some(Self::Select(i.expect("no index"))))
+    //("chdir"   [p: PathBuf]  Some(Self::Chdir(p.expect("no path"))))
+    //("filter"  [f: Arc<str>] Some(Self::Filter(f.expect("no filter")))))
+});
+
 #[tengri_proc::expose]
 impl Sampler {
+    fn sample_selected (&self) -> usize {
+        (self.get_note_pos() as u8).into()
+    }
+    fn sample_selected_pitch (&self) -> u7 {
+        (self.get_note_pos() as u8).into()
+    }
     //fn file_browser_filter (&self) -> Arc<str> {
         //todo!()
     //}
@@ -40,82 +102,34 @@ impl Sampler {
     //fn selected_pitch () -> u7 {
         //(self.note_pos() as u8).into() // TODO
     //}
-    fn sample_selected (&self) -> usize {
-        (self.get_note_pos() as u8).into()
-    }
-    fn sample_selected_pitch (&self) -> u7 {
-        (self.get_note_pos() as u8).into()
-    }
 }
 
-#[tengri_proc::command(Sampler)]
-impl SamplerCommand {
-    fn record_toggle (sampler: &mut Sampler, slot: usize) -> Perhaps<Self> {
-        let recording = sampler.recording.as_ref().map(|x|x.0);
-        Self::record_finish(sampler)?;
-        // autoslice: continue recording at next slot
-        if recording != Some(slot) {
-            Self::record_begin(sampler, slot)
-        } else {
-            Ok(None)
-        }
-    }
-    fn record_begin (sampler: &mut Sampler, slot: usize) -> Perhaps<Self> {
-        sampler.recording = Some((
-            slot,
-            Some(Arc::new(RwLock::new(Sample::new(
-                "Sample", 0, 0, vec![vec![];sampler.audio_ins.len()]
-            ))))
-        ));
-        Ok(None)
-    }
-    fn record_finish (sampler: &mut Sampler) -> Perhaps<Self> {
-        let _prev_sample = sampler.recording.as_mut().map(|(index, sample)|{
-            std::mem::swap(sample, &mut sampler.mapped[*index]);
-            sample
-        }); // TODO: undo
-        Ok(None)
-    }
-    fn record_cancel (sampler: &mut Sampler) -> Perhaps<Self> {
-        sampler.recording = None;
-        Ok(None)
-    }
-    fn play_sample (sampler: &mut Sampler, slot: usize) -> Perhaps<Self> {
-        if let Some(ref sample) = sampler.mapped[slot] {
-            sampler.voices.write().unwrap().push(Sample::play(sample, 0, &u7::from(128)));
-        }
-        Ok(None)
-    }
-    fn stop_sample (sampler: &mut Sampler, slot: usize) -> Perhaps<Self> {
-        todo!();
-        Ok(None)
-    }
-    //fn select (&self, state: &mut Sampler, i: usize) -> Option<Self> {
+    //select (&self, state: &mut Sampler, i: usize) -> Option<Self> {
         //Self::Select(state.set_note_pos(i))
     //}
     ///// Assign sample to slot
-    //fn set (&self, slot: u7, sample: Option<Arc<RwLock<Sample>>>) -> Option<Self> {
+    //set (&self, slot: u7, sample: Option<Arc<RwLock<Sample>>>) -> Option<Self> {
         //let i = slot.as_int() as usize;
         //let old = self.mapped[i].clone();
         //self.mapped[i] = sample;
         //Some(Self::Set(old))
     //}
-    //fn set_start (&self, state: &mut Sampler, slot: u7, frame: usize) -> Option<Self> {
+    //set_start (&self, state: &mut Sampler, slot: u7, frame: usize) -> Option<Self> {
         //todo!()
     //}
-    //fn set_gain (&self, state: &mut Sampler, slot: u7, g: f32) -> Option<Self> {
+    //set_gain (&self, state: &mut Sampler, slot: u7, g: f32) -> Option<Self> {
         //todo!()
     //}
-    //fn note_on (&self, state: &mut Sampler, slot: u7, v: u7) -> Option<Self> {
+    //note_on (&self, state: &mut Sampler, slot: u7, v: u7) -> Option<Self> {
         //todo!()
     //}
-    //fn note_off (&self, state: &mut Sampler, slot: u7) -> Option<Self> {
+    //note_off (&self, state: &mut Sampler, slot: u7) -> Option<Self> {
         //todo!()
     //}
-    //fn set_sample (&self, state: &mut Sampler, slot: u7, s: Option<Arc<RwLock<Sample>>>) -> Option<Self> {
+    //set_sample (&self, state: &mut Sampler, slot: u7, s: Option<Arc<RwLock<Sample>>>) -> Option<Self> {
         //Some(Self::SetSample(p, state.set_sample(p, s)))
     //}
-    //fn import (&self, state: &mut Sampler, c: FileBrowserCommand) -> Option<Self> {
+    //import (&self, state: &mut Sampler, c: FileBrowserCommand) -> Option<Self> {
         //match c {
             //FileBrowserCommand::Begin => {
                 ////let voices = &state.state.voices;
@@ -170,14 +184,3 @@ impl SamplerCommand {
             ////Some(Self::NoteOn(p.expect("no slot"), v.expect("no velocity"))))
         ////("note/off"      [p: u7]
             ////Some(Self::NoteOff(p.expect("no slot"))))));
-}
-
-#[tengri_proc::command(Sampler)]
-impl FileBrowserCommand {
-    //("begin"   []            Some(Self::Begin))
-    //("cancel"  []            Some(Self::Cancel))
-    //("confirm" []            Some(Self::Confirm))
-    //("select"  [i: usize]    Some(Self::Select(i.expect("no index"))))
-    //("chdir"   [p: PathBuf]  Some(Self::Chdir(p.expect("no path"))))
-    //("filter"  [f: Arc<str>] Some(Self::Filter(f.expect("no filter")))))
-}

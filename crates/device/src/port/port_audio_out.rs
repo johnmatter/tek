@@ -1,20 +1,7 @@
 use crate::*;
 
-#[derive(Debug)] pub struct AudioOutput {
-    /// Handle to JACK client, for receiving reconnect events.
-    jack: Jack<'static>,
-    /// Port name
-    name: Arc<str>,
-    /// Port handle.
-    port: Port<AudioOut>,
-    /// List of ports to connect to.
-    pub connections: Vec<Connect>,
-}
-impl HasJack<'static> for AudioOutput {
-    fn jack (&self) -> &Jack<'static> {
-        &self.jack
-    }
-}
+impl HasJack<'static> for AudioOutput { fn jack (&self) -> &Jack<'static> { &self.jack } }
+
 impl JackPort for AudioOutput {
     type Port = AudioOut;
     type Pair = AudioIn;

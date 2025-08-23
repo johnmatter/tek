@@ -84,6 +84,4 @@ audio!(|self: DeviceAudio<'a>, client, scope|{
     }
 });
 
-#[tengri_proc::command(Device)]
-impl DeviceCommand {
-}
+def_command!(DeviceCommand: |device: Device| {});
