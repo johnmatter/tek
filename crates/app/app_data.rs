@@ -43,7 +43,6 @@ impl<'t> DslNs<'t, Dialog> for App {
         ":dialog/device/prev"   => Dialog::Device(0),
         ":dialog/device/next"   => Dialog::Device(0),
         ":dialog/help"          => Dialog::Help(0),
-        ":dialog/menu"          => Dialog::Menu(0, 0),
         ":dialog/save"          => Dialog::Browse(BrowseTarget::SaveProject,
             Browse::new(None).unwrap().into()),
         ":dialog/load"          => Dialog::Browse(BrowseTarget::LoadProject,

@@ -66,7 +66,7 @@ impl Cli {
             let app = App {
                 jack:    jack.clone(),
                 color:   ItemTheme::random(),
-                dialog:  Dialog::Menu(0, 0),
+                dialog:  Dialog::welcome(),
                 mode:    config.modes.clone().read().unwrap().get(":menu").cloned().unwrap(),
                 config,
                 project: Arrangement {
