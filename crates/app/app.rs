@@ -1,38 +1,12 @@
-// ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-//██Let me play the world's tiniest piano for you. ██
-//█▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀█
-//█▙▙█▙▙▙█▙▙█▙▙▙█▙▙█▙▙▙█▙▙█▙▙▙█▙▙█▙▙▙█▙▙█▙▙▙█▙▙█▙▙▙██
-//█▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄█
-//███████████████████████████████████████████████████
-//█                      ▀ ▀ ▀                      █
 #![allow(unused, clippy::unit_arg)]
 #![feature(adt_const_params, associated_type_defaults, if_let_guard, impl_trait_in_assoc_type,
     type_alias_impl_trait, trait_alias, type_changing_struct_update, closure_lifetime_binder)]
-pub use ::{
-    tek_engine::*,
-    tek_device,
-    tek_device::*,
-    tengri::{
-        Usually, Perhaps, Has, MaybeHas, has, maybe_has,
-        dsl::*, input::*, output::*, tui::*,
-        tui::ratatui,
-        tui::ratatui::prelude::buffer::Cell,
-        tui::ratatui::prelude::Color::{self, *},
-        tui::ratatui::prelude::{Style, Stylize, Buffer, Modifier},
-        tui::crossterm,
-        tui::crossterm::event::{Event, KeyCode::{self, *}},
-    },
-    std::{
-        path::{Path, PathBuf},
-        sync::{Arc, RwLock},
-        sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed},
-        error::Error,
-        collections::BTreeMap,
-        fmt::Write,
-    },
-    xdg::BaseDirectories,
-};
+mod app_deps; pub use self::app_deps::*;
 mod app_jack; pub use self::app_jack::*;
+mod app_bind; pub use self::app_bind::*;
+mod app_data; pub use self::app_data::*;
+mod app_view; pub use self::app_view::*;
+
 #[cfg(test)] mod app_test;
 /// Total state
 #[derive(Default, Debug)]
@@ -228,7 +202,7 @@ fn render_dsl <'t>  (
     state: &'t impl DslNs<'t, Box<dyn Render<TuiOut>>>,
     src:   &str
 ) -> Box<dyn Render<TuiOut>> {
-    let err: Option<Box<dyn Error>> = match state.from(src) {
+    let err: Option<Box<dyn Error>> = match state.from(&src) {
         Ok(Some(value)) => return value, Ok(None) => None, Err(e) => Some(e),
     };
     let (fg_1, bg_1) = (Color::Rgb(240, 160, 100), Color::Rgb(48, 0, 0));
@@ -265,8 +239,6 @@ handle!(TuiIn:|self: App, input|{
     }
     Ok(None)
 });
-#[derive(Debug)]
-pub enum AppCommand { /* TODO */ }
 impl Dialog {
     pub fn menu_selected (&self) -> Option<usize> {
         if let Self::Menu(selected) = self { Some(*selected) } else { None }
@@ -290,17 +262,6 @@ impl Dialog {
         todo!()
     }
 }
-#[tengri_proc::command(Option<Dialog>)] impl DialogCommand {
-    fn open (dialog: &mut Option<Dialog>, new: Dialog) -> Perhaps<Self> {
-        *dialog = Some(new);
-        Ok(None)
-    }
-    fn close (dialog: &mut Option<Dialog>) -> Perhaps<Self> {
-        *dialog = None;
-        Ok(None)
-    }
-}
-
 impl App {
     pub fn editor_focused (&self) -> bool {
         false
@@ -384,107 +345,6 @@ impl App {
 }
 
 
-dsl_ns! { |app: App|
-
-    bool => {
-        ":focused/editor"      => app.project.editor.is_some(),
-        ":focused/dialog"      => !matches!(app.dialog, Dialog::None),
-        ":focused/message"     => matches!(app.dialog, Dialog::Message(..)),
-        ":focused/add_device"  => matches!(app.dialog, Dialog::Device(..)),
-        ":focused/browser"     => app.dialog.browser().is_some(),
-        ":focused/pool/import" => matches!(app.pool.mode, Some(PoolMode::Import(..))),
-        ":focused/pool/export" => matches!(app.pool.mode, Some(PoolMode::Export(..))),
-        ":focused/pool/rename" => matches!(app.pool.mode, Some(PoolMode::Rename(..))),
-        ":focused/pool/length" => matches!(app.pool.mode, Some(PoolMode::Length(..))),
-        ":focused/clip"        => !app.editor_focused() && matches!(app.selection(),
-            Selection::TrackClip{..}),
-        ":focused/track"       => !app.editor_focused() && matches!(app.selection(),
-            Selection::Track(..)),
-        ":focused/scene"       => !app.editor_focused() && matches!(app.selection(),
-            Selection::Scene(..)),
-        ":focused/mix"         => !app.editor_focused() && matches!(app.selection(),
-            Selection::Mix),
-    };
-
-    ItemTheme => {
-        ":_theme_stub" => Default::default()
-    };
-
-    Dialog => {
-        ":dialog/none"          => Dialog::None,
-        ":dialog/options"       => Dialog::Options,
-        ":dialog/device"        => Dialog::Device(0),
-        ":dialog/device/prev"   => Dialog::Device(0),
-        ":dialog/device/next"   => Dialog::Device(0),
-        ":dialog/help"          => Dialog::Help(0),
-        ":dialog/menu"          => Dialog::Menu(0),
-        ":dialog/save"          => Dialog::Browser(BrowserTarget::SaveProject,
-            Browser::new(None).unwrap().into()),
-        ":dialog/load"          => Dialog::Browser(BrowserTarget::LoadProject,
-            Browser::new(None).unwrap().into()),
-        ":dialog/import/clip"   => Dialog::Browser(BrowserTarget::ImportClip(Default::default()),
-            Browser::new(None).unwrap().into()),
-        ":dialog/export/clip"   => Dialog::Browser(BrowserTarget::ExportClip(Default::default()),
-            Browser::new(None).unwrap().into()),
-        ":dialog/import/sample" => Dialog::Browser(BrowserTarget::ImportSample(Default::default()),
-            Browser::new(None).unwrap().into()),
-        ":dialog/export/sample" => Dialog::Browser(BrowserTarget::ExportSample(Default::default()),
-            Browser::new(None).unwrap().into()),
-    };
-
-    Selection => {
-        ":select/scene"      => app.selection().select_scene(app.tracks().len()),
-        ":select/scene/next" => app.selection().select_scene_next(app.scenes().len()),
-        ":select/scene/prev" => app.selection().select_scene_prev(),
-        ":select/track"      => app.selection().select_track(app.tracks().len()),
-        ":select/track/next" => app.selection().select_track_next(app.tracks().len()),
-        ":select/track/prev" => app.selection().select_track_prev(),
-    };
-
-    Option<u7> => {
-        ":editor/pitch" => Some(
-            (app.editor().as_ref().map(|e|e.get_note_pos()).unwrap() as u8).into()
-        )
-    };
-
-    Option<usize> => {
-        ":selected/scene" => app.selection().scene(),
-        ":selected/track" => app.selection().track(),
-    };
-
-    Option<Arc<RwLock<MidiClip>>> => {
-        ":selected/clip" => if let Selection::TrackClip { track, scene } = app.selection() {
-            app.scenes()[*scene].clips[*track].clone()
-        } else {
-            None
-        }
-    };
-
-    Color => {
-        ("g", n: u8) => Color::Rgb(n, n, n),
-        ("rgb", red: u8, green: u8, blue: u8) => Color::Rgb(red, green, blue),
-        ":color/bg" => Color::Rgb(28, 32, 36),
-
-    };
-
-}
-
-dsl_ns! { num |app: App|
-    u8;
-    u16 => {
-        ":w/sidebar"       => app.project.w_sidebar(app.editor().is_some()),
-        ":h/sample-detail" => 6.max(app.height() as u16 * 3 / 9),
-    };
-    usize => {
-        ":scene-count"      => app.scenes().len(),
-        ":track-count"      => app.tracks().len(),
-        ":device-kind"      => app.dialog.device_kind().unwrap_or(0),
-        ":device-kind/next" => app.dialog.device_kind_next().unwrap_or(0),
-        ":device-kind/prev" => app.dialog.device_kind_prev().unwrap_or(0),
-    };
-    isize;
-}
-
 fn wrap_dialog (dialog: impl Content<TuiOut>) -> impl Content<TuiOut> {
     Fixed::xy(70, 23, Tui::fg_bg(Rgb(255,255,255), Rgb(16,16,16), Bsp::b(
         Repeat(" "), Outer(true, Style::default().fg(Tui::g(96))).enclose(dialog))))
@@ -495,38 +355,6 @@ impl ScenesView for App {
     fn h_scenes (&self) -> u16 { (self.height() as u16).saturating_sub(20) }
 }
 
-macro_rules!dsl_words((|$state:ident|->$Type:ty$({
-    $($word:literal => $body:expr),* $(,)?
-})?)=>{
-    const WORDS: DslNsMap<'t, fn (&'t Self)->Perhaps<$Type>> = DslNsMap::new(&[$(
-        $(($word, |$state: &Self|{Ok(Some($body))})),*
-    )? ]);
-});
-macro_rules!dsl_exprs((|$state:ident|->$Type:ty$({
-    $($name:literal ($($arg:ident:$ty:ty),* $(,)?) => $body:expr),* $(,)?
-})?)=>{
-    const EXPRS: DslNsMap<'t, fn (&'t Self, &str)->Perhaps<$Type>> = DslNsMap::new(&[$(
-        $(($name, |$state: &Self, tail: &str|{
-            $(
-                let head = tail.head()?.unwrap_or_default();
-                let tail = tail.tail()?.unwrap_or_default();
-                let $arg: $ty = if let Some(arg) = $state.from(&head)? {
-                    arg
-                } else {
-                    return Err(format!("{}: arg \"{}\" ({}) got: {head}, remaining: {tail}",
-                        $name,
-                        stringify!($arg),
-                        stringify!($ty),
-                    ).into())
-                };
-            )*
-            Ok(Some($body))
-        })),*
-    )? ]);
-});
-
-mod app_view; pub use self::app_view::*;
-mod app_bind; pub use self::app_bind::*;
 
 //#[dizzle::ns]
 //#[dizzle::ns::include(TuiOut)]

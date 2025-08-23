@@ -1,8 +1,7 @@
 use crate::*;
 
 impl<'t> DslNs<'t, AppCommand> for App {
-    dsl_exprs!(|app| -> AppCommand {
-    });
+    dsl_exprs!(|app| -> AppCommand { /* TODO */ });
     dsl_words!(|app| -> AppCommand {
         "x/inc"   => todo!(),
         "x/dec"   => todo!(),
@@ -11,6 +10,21 @@ impl<'t> DslNs<'t, AppCommand> for App {
         "confirm" => todo!(),
     });
 }
+#[derive(Debug)]
+pub enum AppCommand { /* TODO */ }
+
+#[tengri_proc::command(Option<Dialog>)]
+impl DialogCommand {
+    fn open (dialog: &mut Option<Dialog>, new: Dialog) -> Perhaps<Self> {
+        *dialog = Some(new);
+        Ok(None)
+    }
+    fn close (dialog: &mut Option<Dialog>) -> Perhaps<Self> {
+        *dialog = None;
+        Ok(None)
+    }
+}
+
 
     //AppCommand => {
         //("x/inc" /
