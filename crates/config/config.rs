@@ -125,10 +125,10 @@ impl Mode<Arc<str>> {
         Ok(())
     }
     pub fn load_one (&mut self, dsl: impl Dsl) -> Usually<()> {
-        Ok(if let Ok(Some(expr)) = dsl.expr() && let Ok(Some(key)) = expr.head() {
-            println!("Mode::load_one: {key} {:?}", expr.tail()?);
+        Ok(if let Ok(Some(expr)) = dsl.expr() && let Ok(Some(head)) = expr.head() {
+            println!("Mode::load_one: {head} {:?}", expr.tail());
             let tail = expr.tail()?.map(|x|x.trim()).unwrap_or("");
-            match key {
+            match head {
                 "name" => self.name.push(tail.into()),
                 "info" => self.info.push(tail.into()),
                 "view" => self.view.push(tail.into()),
@@ -139,7 +139,7 @@ impl Mode<Arc<str>> {
                     return Err(format!("Mode::load_one: self: incomplete: {expr:?}").into());
                 },
                 _ => {
-                    return Err(format!("Mode::load_one: unexpected expr: {key:?} {tail:?}").into())
+                    return Err(format!("Mode::load_one: unexpected expr: {head:?} {tail:?}").into())
                 },
             };
         } else if let Ok(Some(word)) = dsl.word() {

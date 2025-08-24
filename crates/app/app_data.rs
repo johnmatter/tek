@@ -10,7 +10,8 @@ impl<'t> DslNs<'t, Arc<str>> for App {
 
 impl<'t> DslNs<'t, bool> for App {
     dsl_words!(|app| -> bool {
-        ":focused/editor"      => app.project.editor.is_some(),
+        ":mode/editor" => app.project.editor.is_some(),
+
         ":focused/dialog"      => !matches!(app.dialog, Dialog::None),
         ":focused/message"     => matches!(app.dialog, Dialog::Message(..)),
         ":focused/add_device"  => matches!(app.dialog, Dialog::Device(..)),
