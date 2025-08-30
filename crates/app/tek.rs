@@ -1,13 +1,13 @@
 #![allow(unused, clippy::unit_arg)]
 #![feature(adt_const_params, associated_type_defaults, if_let_guard, impl_trait_in_assoc_type,
     type_alias_impl_trait, trait_alias, type_changing_struct_update, closure_lifetime_binder)]
-#[cfg(test)] mod app_test;
-mod app_bind; pub use self::app_bind::*;
-mod app_data; pub use self::app_data::*;
-mod app_deps; pub use self::app_deps::*;
-mod app_jack; pub use self::app_jack::*;
-mod app_menu; pub use self::app_menu::*;
-mod app_view; pub use self::app_view::*;
+#[cfg(test)] mod tek_test;
+mod tek_bind; pub use self::tek_bind::*;
+mod tek_data; pub use self::tek_data::*;
+mod tek_deps; pub use self::tek_deps::*;
+mod tek_jack; pub use self::tek_jack::*;
+mod tek_menu; pub use self::tek_menu::*;
+mod tek_view; pub use self::tek_view::*;
 /// Total state
 #[derive(Default, Debug)]
 pub struct App {

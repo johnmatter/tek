@@ -5,7 +5,7 @@ content!(TuiOut:|self: App|Fill::xy(Stack::above(|add|{
 })));
 
 impl App {
-    fn view <D: Dsl> (&self, index: D) -> Box<dyn Render<TuiOut>> {
+    fn view <'t, D: Dsl> (&'t self, index: D) -> TuiBox<'t> {
         match index.src() {
             Ok(Some(src)) => render_dsl(self, src),
             Ok(None) => Box::new(Tui::fg(Color::Rgb(192, 192, 192), "empty view")),
@@ -17,10 +17,12 @@ impl App {
     }
 }
 
+type TuiBox<'t> = Box<dyn Render<TuiOut> + 't>;
+
 fn render_dsl <'t> (
-    state: &'t impl DslNs<'t, Box<dyn Render<TuiOut>>>,
+    state: &'t impl DslNs<'t, TuiBox<'t>>,
     src:   &str
-) -> Box<dyn Render<TuiOut>> {
+) -> TuiBox<'t> {
     let err: Option<Box<dyn Error>> = match state.from(&src) {
         Ok(Some(value)) => return value, Ok(None) => None, Err(e) => Some(e),
     };
@@ -41,51 +43,51 @@ fn render_dsl <'t> (
     })
 }
 
-impl<'t> DslNs<'t, Box<dyn Render<TuiOut>>> for App {
-    dsl_exprs!(|app| -> Box<dyn Render<TuiOut>> {
+impl<'t> DslNs<'t, TuiBox<'t>> for App {
+    dsl_exprs!(|app| -> TuiBox<'t> {
         "text" (tail: Arc<str>) => Box::new(tail),
 
-        "fg" (color: Color, x: Box<dyn Render<TuiOut>>) => Box::new(Tui::fg(color, x)),
-        "bg" (color: Color, x: Box<dyn Render<TuiOut>>) => Box::new(Tui::bg(color, x)),
-        "fg/bg" (fg: Color, bg: Color, x: Box<dyn Render<TuiOut>>) => Box::new(Tui::fg_bg(fg, bg, x)),
+        "fg" (color: Color, x: TuiBox<'t>) => Box::new(Tui::fg(color, x)),
+        "bg" (color: Color, x: TuiBox<'t>) => Box::new(Tui::bg(color, x)),
+        "fg/bg" (fg: Color, bg: Color, x: TuiBox<'t>) => Box::new(Tui::fg_bg(fg, bg, x)),
 
-        "either" (cond: bool, a: Box<dyn Render<TuiOut>>, b: Box<dyn Render<TuiOut>>) =>
+        "either" (cond: bool, a: TuiBox<'t>, b: TuiBox<'t>) =>
             Box::new(Either(cond, a, b)),
 
-        "bsp/n" (a: Box<dyn Render<TuiOut>>, b: Box<dyn Render<TuiOut>>) => Box::new(Bsp::n(a, b)),
-        "bsp/s" (a: Box<dyn Render<TuiOut>>, b: Box<dyn Render<TuiOut>>) => Box::new(Bsp::s(a, b)),
-        "bsp/e" (a: Box<dyn Render<TuiOut>>, b: Box<dyn Render<TuiOut>>) => Box::new(Bsp::e(a, b)),
-        "bsp/w" (a: Box<dyn Render<TuiOut>>, b: Box<dyn Render<TuiOut>>) => Box::new(Bsp::w(a, b)),
-        "bsp/a" (a: Box<dyn Render<TuiOut>>, b: Box<dyn Render<TuiOut>>) => Box::new(Bsp::a(a, b)),
-        "bsp/b" (a: Box<dyn Render<TuiOut>>, b: Box<dyn Render<TuiOut>>) => Box::new(Bsp::b(a, b)),
+        "bsp/n" (a: TuiBox<'t>, b: TuiBox<'t>) => Box::new(Bsp::n(a, b)),
+        "bsp/s" (a: TuiBox<'t>, b: TuiBox<'t>) => Box::new(Bsp::s(a, b)),
+        "bsp/e" (a: TuiBox<'t>, b: TuiBox<'t>) => Box::new(Bsp::e(a, b)),
+        "bsp/w" (a: TuiBox<'t>, b: TuiBox<'t>) => Box::new(Bsp::w(a, b)),
+        "bsp/a" (a: TuiBox<'t>, b: TuiBox<'t>) => Box::new(Bsp::a(a, b)),
+        "bsp/b" (a: TuiBox<'t>, b: TuiBox<'t>) => Box::new(Bsp::b(a, b)),
 
-        "align/nw" (x: Box<dyn Render<TuiOut>>) => Box::new(Align::nw(x)),
-        "align/ne" (x: Box<dyn Render<TuiOut>>) => Box::new(Align::ne(x)),
-        "align/n"  (x: Box<dyn Render<TuiOut>>) => Box::new(Align::n(x)),
-        "align/s"  (x: Box<dyn Render<TuiOut>>) => Box::new(Align::s(x)),
-        "align/e"  (x: Box<dyn Render<TuiOut>>) => Box::new(Align::e(x)),
-        "align/w"  (x: Box<dyn Render<TuiOut>>) => Box::new(Align::w(x)),
-        "align/x"  (x: Box<dyn Render<TuiOut>>) => Box::new(Align::x(x)),
-        "align/y"  (x: Box<dyn Render<TuiOut>>) => Box::new(Align::y(x)),
-        "align/c"  (x: Box<dyn Render<TuiOut>>) => Box::new(Align::c(x)),
+        "align/nw" (x: TuiBox<'t>) => Box::new(Align::nw(x)),
+        "align/ne" (x: TuiBox<'t>) => Box::new(Align::ne(x)),
+        "align/n"  (x: TuiBox<'t>) => Box::new(Align::n(x)),
+        "align/s"  (x: TuiBox<'t>) => Box::new(Align::s(x)),
+        "align/e"  (x: TuiBox<'t>) => Box::new(Align::e(x)),
+        "align/w"  (x: TuiBox<'t>) => Box::new(Align::w(x)),
+        "align/x"  (x: TuiBox<'t>) => Box::new(Align::x(x)),
+        "align/y"  (x: TuiBox<'t>) => Box::new(Align::y(x)),
+        "align/c"  (x: TuiBox<'t>) => Box::new(Align::c(x)),
 
-        "fill/x"  (x: Box<dyn Render<TuiOut>>) => Box::new(Fill::x(x)),
-        "fill/y"  (x: Box<dyn Render<TuiOut>>) => Box::new(Fill::y(x)),
-        "fill/xy" (x: Box<dyn Render<TuiOut>>) => Box::new(Fill::xy(x)),
+        "fill/x"  (x: TuiBox<'t>) => Box::new(Fill::x(x)),
+        "fill/y"  (x: TuiBox<'t>) => Box::new(Fill::y(x)),
+        "fill/xy" (x: TuiBox<'t>) => Box::new(Fill::xy(x)),
 
-        "fixed/x"  (x: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Fixed::x(x, c)),
-        "fixed/y"  (y: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Fixed::y(y, c)),
-        "fixed/xy" (x: u16, y: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Fixed::xy(x, y, c)),
+        "fixed/x"  (x: u16, c: TuiBox<'t>) => Box::new(Fixed::x(x, c)),
+        "fixed/y"  (y: u16, c: TuiBox<'t>) => Box::new(Fixed::y(y, c)),
+        "fixed/xy" (x: u16, y: u16, c: TuiBox<'t>) => Box::new(Fixed::xy(x, y, c)),
 
-        "min/x"  (x: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Min::x(x, c)),
-        "min/y"  (y: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Min::y(y, c)),
-        "min/xy" (x: u16, y: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Min::xy(x, y, c)),
+        "min/x"  (x: u16, c: TuiBox<'t>) => Box::new(Min::x(x, c)),
+        "min/y"  (y: u16, c: TuiBox<'t>) => Box::new(Min::y(y, c)),
+        "min/xy" (x: u16, y: u16, c: TuiBox<'t>) => Box::new(Min::xy(x, y, c)),
 
-        "max/x"  (x: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Max::x(x, c)),
-        "max/y"  (y: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Max::y(y, c)),
-        "max/xy" (x: u16, y: u16, c: Box<dyn Render<TuiOut>>) => Box::new(Max::xy(x, y, c)),
+        "max/x"  (x: u16, c: TuiBox<'t>) => Box::new(Max::x(x, c)),
+        "max/y"  (y: u16, c: TuiBox<'t>) => Box::new(Max::y(y, c)),
+        "max/xy" (x: u16, y: u16, c: TuiBox<'t>) => Box::new(Max::xy(x, y, c)),
     });
-    dsl_words!(|app| -> Box<dyn Render<TuiOut>> {
+    dsl_words!(|app| -> TuiBox<'t> {
         ":logo" => Box::new(Fixed::xy(32, 7, Tui::bold(true, Tui::fg(Rgb(240,200,180), Stack::south(|add|{
             add(&Fixed::y(1, ""));
             add(&Fixed::y(1, ""));
@@ -93,16 +95,16 @@ impl<'t> DslNs<'t, Box<dyn Render<TuiOut>>> for App {
             add(&Fixed::y(1, Bsp::e("~~~~ ║ ~ ╟─╌ ~╟─<  ~~ ", Bsp::e(Tui::fg(Rgb(230,100,40), "v0.3.0"), " ~~"))));
             add(&Fixed::y(1, "~~~~ ╨ ~ ╙──╜ ╨  ╜ ~~~~~~~~~~~~"));
         }))))),
-        ":meters/input"   => Box::new("Input Meters"),
-        ":meters/output"  => Box::new("Output Meters"),
+        ":meters/input"   => Box::new(Tui::bg(Rgb(30, 30, 30), Fill::y(Align::s("Input Meters")))),
+        ":meters/output"  => Box::new(Tui::bg(Rgb(30, 30, 30), Fill::y(Align::s("Output Meters")))),
         ":status"         => Box::new("Status Bar"),
-        ":tracks/names"   => Box::new("Track Names"),
-        ":tracks/inputs"  => Box::new("Track Inputs"),
-        ":tracks/devices" => Box::new("Track Devices"),
-        ":tracks/outputs" => Box::new("Track Outputs"),
+        ":tracks/names"   => Box::new(app.project.view_track_names(app.color.clone())),//Tui::bg(Rgb(40, 40, 40), Fill::x(Align::w("Track Names")))),
+        ":tracks/inputs"  => Box::new(Tui::bg(Rgb(40, 40, 40), Fill::x(Align::w("Track Inputs")))),
+        ":tracks/devices" => Box::new(Tui::bg(Rgb(40, 40, 40), Fill::x(Align::w("Track Devices")))),
+        ":tracks/outputs" => Box::new(Tui::bg(Rgb(40, 40, 40), Fill::x(Align::w("Track Outputs")))),
         ":scenes/names"   => Box::new("Scene Names"),
         ":editor"         => Box::new("Editor"),
-        ":scenes"         => Box::new("Editor"),
+        ":scenes"         => Box::new("Scenes"),
         ":dialog/menu" => Box::new(if let Dialog::Menu(selected, items) = &app.dialog {
             let items = items.clone();
             let selected = *selected;
@@ -165,7 +167,7 @@ impl<'t> DslNs<'t, Box<dyn Render<TuiOut>>> for App {
                     Fill::x(Tui::bg(bg, Bsp::e(lb, Bsp::w(rb, "FIXME device name")))) }))) },
     });
     /// Resolve an expression if known.
-    fn from_expr <D: Dsl> (&self, dsl: &D) -> Perhaps<Box<dyn Render<TuiOut>>> {
+    fn from_expr <D: Dsl> (&self, dsl: &D) -> Perhaps<TuiBox<'t>> {
         if let Some(head) = dsl.expr().head()? {
             for (key, value) in Self::EXPRS.0.iter() {
                 if head == *key {
@@ -176,7 +178,7 @@ impl<'t> DslNs<'t, Box<dyn Render<TuiOut>>> for App {
         return Ok(None)
     }
     /// Resolve a symbol if known.
-    fn from_word <D: Dsl> (&self, dsl: &D) -> Perhaps<Box<dyn Render<TuiOut>>> {
+    fn from_word <D: Dsl> (&self, dsl: &D) -> Perhaps<TuiBox<'t>> {
         if let Some(dsl) = dsl.word()? {
             let views = self.config.views.read().unwrap();
             if let Some(view) = views.get(dsl) {
@@ -194,7 +196,7 @@ impl<'t> DslNs<'t, Box<dyn Render<TuiOut>>> for App {
     }
 }
 
-pub fn view_nil (_: &App) -> Box<dyn Render<TuiOut>> {
+pub fn view_nil (_: &App) -> TuiBox {
     Box::new(Fill::xy("·"))
 }
 

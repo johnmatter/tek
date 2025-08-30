@@ -29,4 +29,8 @@ cli     = ["clap"]
 host    = ["tek_device/lv2"]
 
 [lib]
-path = "app.rs"
+path = "tek.rs"
+
+[[bin]]
+name = "tek"
+path = "tek_cli.rs"

@@ -57,13 +57,8 @@
   (keys :clock :arranger :global)
   :arranger)
 
-(view :arranger (bsp/w :meters/output (bsp/e :meters/input
-  (bsp/n (fixed/y 2 :status) (bsp/n :tracks/inputs
-    (bsp/s :tracks/devices (bsp/s :tracks/outputs (bsp/s :tracks/names
-      (fill/xy (either :mode/editor (bsp/e :scenes/names :editor) :scenes))))))))))
-(view :arranger (bsp/w :meters/output (bsp/e :meters/input
-  (bsp/n (fixed/y 2 :status) (bsp/n :tracks/inputs
-    (bsp/s :tracks/devices (bsp/s :tracks/outputs (bsp/s :tracks/names
+(view :arranger (bsp/n :status (bsp/w :meters/output (bsp/e :meters/input
+  (bsp/n :tracks/inputs (bsp/s :tracks/outputs (bsp/s :tracks/names (bsp/s :tracks/devices
       (fill/xy (either :mode/editor (bsp/e :scenes/names :editor) :scenes))))))))))
 
 (keys :arranger (see :color :launch :scenes :tracks)
