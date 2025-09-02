@@ -143,8 +143,8 @@ fn scan (dir: &PathBuf) -> Usually<(Vec<OsString>, Vec<OsString>)> {
     Ok((subdirs, files))
 }
 
-impl Content<TuiOut> for AddSampleModal {
-    fn render (&self, _to: &mut TuiOut) {
+impl Draw<TuiOut> for AddSampleModal {
+    fn draw (&self, _to: &mut TuiOut) {
         todo!()
         //let area = to.area();
         //to.make_dim();

@@ -1,38 +1,55 @@
 use crate::*;
 
+pub(crate) fn wrap (
+    bg: Color, fg: Color, content: impl Draw<TuiOut> + Layout<TuiOut>
+) -> impl Draw<TuiOut> + Layout<TuiOut> {
+    let left  = Tui::fg_bg(bg, Reset, Fixed::x(1, RepeatV("▐")));
+    let right = Tui::fg_bg(bg, Reset, Fixed::x(1, RepeatV("▌")));
+    Bsp::e(left, Bsp::w(right, Tui::fg_bg(fg, bg, content)))
+}
+
+type Add<'a> = &'a dyn FnMut(&dyn Draw<TuiOut>);
+
 impl Arrangement {
-    pub fn view_inputs <'a> (&'a self, _theme: ItemTheme) -> impl Content<TuiOut> + 'a {
-        Stack::south(move|add|{
-            add(&Fixed::y(1,
-                Bsp::e(Fixed::x(20, Align::w(button_3("i", "nput ", format!("{}", self.midi_ins.len()), false))),
-                    Bsp::w(Fixed::x(4, button_2("I", "+", false)),
-                        Stack::east(move|add|{
-                            for (_index, track, _x1, _x2) in self.tracks_with_sizes() {
-                                add(&Tui::bg(track.color.dark.rgb, Align::w(Fixed::x(track.width as u16, row!(
-                                    Either(track.sequencer.monitoring, Tui::fg(Green, "mon "), "mon "),
-                                    Either(track.sequencer.recording,  Tui::fg(Red, "rec "), "rec "),
-                                    Either(track.sequencer.overdub,    Tui::fg(Yellow, "dub "), "dub "),
-                                )))))
-                            }
-                        })))));
-            for (_index, port) in self.midi_ins().iter().enumerate() {
-                add(&Fixed::y(1, Bsp::e(
-                    Fixed::x(20, Align::w(Bsp::e(" ● ",
-                        Tui::bold(true, Tui::fg(Rgb(255,255,255), port.port_name()))))),
-                    Bsp::w(Fixed::x(4, ()),
-                        Stack::east(move|add|{
-                            for (_index, track, _x1, _x2) in self.tracks_with_sizes() {
-                                add(&Tui::bg(track.color.darker.rgb, Align::w(Fixed::x(track.width as u16, row!(
-                                    Either(track.sequencer.monitoring, Tui::fg(Green,  " ●  "), " ·  "),
-                                    Either(track.sequencer.recording,  Tui::fg(Red,    " ●  "), " ·  "),
-                                    Either(track.sequencer.overdub,    Tui::fg(Yellow, " ●  "), " ·  "),
-                                )))))
-                            }
-                        })))));
+
+    pub fn view_inputs (&self, _theme: ItemTheme) -> impl Draw<TuiOut> + Layout<TuiOut> + '_ {
+        Bsp::s(self.view_inputs_header(), Thunk::new(|to: &mut TuiOut|{
+            for port in self.midi_ins().iter() {
+                to.place(&self.view_inputs_row(port))
             }
-        })
+        }))
     }
-    pub fn view_outputs <'a> (&'a self, theme: ItemTheme) -> impl Content<TuiOut> + 'a {
+
+    fn view_inputs_header (&self) -> impl Draw<TuiOut> + Layout<TuiOut> + '_ {
+        Fixed::y(1, Bsp::e(
+            Fixed::x(20, Align::w(
+                button_3("i", "nput ", format!("{}", self.midi_ins.len()), false))),
+            Bsp::w(Fixed::x(4, button_2("I", "+", false)),
+                Thunk::new(|to: &mut TuiOut|for (_index, track, _x1, _x2) in self.tracks_with_sizes() {
+                    to.place(&Tui::bg(track.color.dark.rgb, Align::w(Fixed::x(track.width as u16, row!(
+                        Either::new(track.sequencer.monitoring, Tui::fg(Green,  "mon "), "mon "),
+                        Either::new(track.sequencer.recording,  Tui::fg(Red,    "rec "), "rec "),
+                        Either::new(track.sequencer.overdub,    Tui::fg(Yellow, "dub "), "dub "),
+                    )))))
+                }))))
+    }
+
+    fn view_inputs_row (&self, port: &MidiInput) -> impl Draw<TuiOut> + Layout<TuiOut> {
+        Fixed::y(1, Bsp::e(
+            Fixed::x(20, Align::w(
+                Bsp::e(" ● ", Tui::bold(true, Tui::fg(Rgb(255,255,255), port.port_name()))))),
+            Bsp::w(Fixed::x(4, ()), Thunk::new(|to: &mut TuiOut|{
+                for (_index, track, _x1, _x2) in self.tracks_with_sizes() {
+                    to.place(&Tui::bg(track.color.darker.rgb, Align::w(Fixed::x(track.width as u16, row!(
+                        Either::new(track.sequencer.monitoring, Tui::fg(Green,  " ●  "), " ·  "),
+                        Either::new(track.sequencer.recording,  Tui::fg(Red,    " ●  "), " ·  "),
+                        Either::new(track.sequencer.overdub,    Tui::fg(Yellow, " ●  "), " ·  "),
+                    )))))
+                }
+            }))))
+    }
+
+    pub fn view_outputs (&self, theme: ItemTheme) -> impl Draw<TuiOut> + Layout<TuiOut> {
         let mut h = 1;
         for output in self.midi_outs().iter() {
             h += 1 + output.connections.len();
@@ -40,59 +57,68 @@ impl Arrangement {
         let h = h as u16;
         let list = Bsp::s(
             Fixed::y(1, Fill::x(Align::w(button_3("o", "utput", format!("{}", self.midi_outs.len()), false)))),
-            Fixed::y(h - 1, Fill::xy(Align::nw(Stack::south(|add|{
+            Fixed::y(h - 1, Fill::xy(Align::nw(Thunk::new(|to: &mut TuiOut|{
                 for (_index, port) in self.midi_outs().iter().enumerate() {
-                    add(&Fixed::y(1,Fill::x(Bsp::e(
+                    to.place(&Fixed::y(1,Fill::x(Bsp::e(
                         Align::w(Bsp::e(" ● ", Tui::fg(Rgb(255,255,255),Tui::bold(true, port.port_name())))),
                         Fill::x(Align::e(format!("{}/{} ",
                             port.port().get_connections().len(),
                             port.connections.len())))))));
                     for (index, conn) in port.connections.iter().enumerate() {
-                        add(&Fixed::y(1, Fill::x(Align::w(format!("   c{index:02}{}", conn.info())))));
+                        to.place(&Fixed::y(1, Fill::x(Align::w(format!("   c{index:02}{}", conn.info())))));
                     }
                 }
             })))));
-        Fixed::y(h, Self::view_track_row_section(theme, list, button_2("O", "+", false),
+        Fixed::y(h, view_track_row_section(theme, list, button_2("O", "+", false),
             Tui::bg(theme.darker.rgb, Align::w(Fill::x(
-                Stack::east(move|add|{
+                Thunk::new(|to: &mut TuiOut|{
                     for (index, track, _x1, _x2) in self.tracks_with_sizes() {
-                        add(&Fixed::x(self.track_width(index, track),
-                            Stack::south(move|add|{
-                                add(&Fixed::y(1, Align::w(Bsp::e(
-                                    Either(true,  Tui::fg(Green,  "play "), "play "),
-                                    Either(false, Tui::fg(Yellow, "solo "), "solo "),
+                        to.place(&Fixed::x(self.track_width(index, track),
+                            Thunk::new(|to: &mut TuiOut|{
+                                to.place(&Fixed::y(1, Align::w(Bsp::e(
+                                    Either::new(true,  Tui::fg(Green,  "play "), "play "),
+                                    Either::new(false, Tui::fg(Yellow, "solo "), "solo "),
                                 ))));
                                 for (_index, port) in self.midi_outs().iter().enumerate() {
-                                    add(&Fixed::y(1, Align::w(Bsp::e(
-                                        Either(true,  Tui::fg(Green,  " ●   "), " ·   "),
-                                        Either(false, Tui::fg(Yellow, " ●   "), " ·   "),
+                                    to.place(&Fixed::y(1, Align::w(Bsp::e(
+                                        Either::new(true,  Tui::fg(Green,  " ●   "), " ·   "),
+                                        Either::new(false, Tui::fg(Yellow, " ●   "), " ·   "),
                                     ))));
                                     for (_index, _conn) in port.connections.iter().enumerate() {
-                                        add(&Fixed::y(1, Fill::x("")));
+                                        to.place(&Fixed::y(1, Fill::x("")));
                                     }
                                 }})))}}))))))
     }
-    pub fn view_track_devices <'a> (&'a self, theme: ItemTheme) -> impl Content<TuiOut> + 'a {
+
+    pub fn view_track_devices (&self, theme: ItemTheme) -> impl Draw<TuiOut> + Layout<TuiOut> {
         let mut h = 2u16;
         for track in self.tracks().iter() {
             h = h.max(track.devices.len() as u16 * 2);
         }
-        Self::view_track_row_section(
-            theme,
+        view_track_row_section(theme,
             button_3("d", "evice", format!("{}", self.track().map(|t|t.devices.len()).unwrap_or(0)), false),
             button_2("D", "+", false),
-            Stack::east(move|add|{
-                for (index, track, _x1, _x2) in self.tracks_with_sizes() {
-                    add(&Fixed::xy(self.track_width(index, track), h + 1,
-                        Tui::bg(track.color.dark.rgb, Align::nw(Map::south(2, move||0..h,
-                            |_, _index|Fixed::xy(track.width as u16, 2,
-                                Tui::fg_bg(
-                                    ItemTheme::G[32].lightest.rgb,
-                                    ItemTheme::G[32].dark.rgb,
-                                    Align::nw(format!(" · {}", "--")))))))));
-                }
+            Thunk::new(move|to: &mut TuiOut|for (index, track, _x1, _x2) in self.tracks_with_sizes() {
+                to.place(&Fixed::xy(self.track_width(index, track), h + 1,
+                    Tui::bg(track.color.dark.rgb, Align::nw(Map::south(2, move||0..h,
+                        |_, _index|Fixed::xy(track.width as u16, 2,
+                            Tui::fg_bg(
+                                ItemTheme::G[32].lightest.rgb,
+                                ItemTheme::G[32].dark.rgb,
+                                Align::nw(format!(" · {}", "--")))))))));
             }))
     }
+
+}
+
+fn view_track_row_section (
+    _theme:     ItemTheme,
+    button:     impl Draw<TuiOut> + Layout<TuiOut>,
+    button_add: impl Draw<TuiOut> + Layout<TuiOut>,
+    content:    impl Draw<TuiOut> + Layout<TuiOut>,
+) -> impl Draw<TuiOut> + Layout<TuiOut> {
+    Bsp::w(Fill::y(Fixed::x(4, Align::nw(button_add))),
+        Bsp::e(Fixed::x(20, Fill::y(Align::nw(button))), Fill::xy(Align::c(content))))
 }
 
 pub trait HasClipsSize {
@@ -135,21 +161,12 @@ pub trait TracksView:
             }
         })
     }
-    fn view_track_row_section (
-        _theme:     ItemTheme,
-        button:     impl Content<TuiOut>,
-        button_add: impl Content<TuiOut>,
-        content:    impl Content<TuiOut>
-    ) -> impl Content<TuiOut> {
-        Bsp::w(Fill::y(Fixed::x(4, Align::nw(button_add))),
-            Bsp::e(Fixed::x(20, Fill::y(Align::nw(button))), Fill::xy(Align::c(content))))
-    }
-    fn view_track_header <'a, T: Content<TuiOut>> (
-        &'a self, theme: ItemTheme, content: T
-    ) -> impl Content<TuiOut> {
+    fn view_track_header <'a> (
+        &'a self, theme: ItemTheme, content: impl Draw<TuiOut> + Layout<TuiOut>
+    ) -> impl Draw<TuiOut> + Layout<TuiOut> {
         Fixed::x(12, Tui::bg(theme.darker.rgb, Fill::x(Align::e(content))))
     }
-    fn view_track_names (&self, theme: ItemTheme) -> impl Content<TuiOut> {
+    fn view_track_names (&self, theme: ItemTheme) -> impl Draw<TuiOut> + Layout<TuiOut> {
         let track_count = self.tracks().len();
         let scene_count = self.scenes().len();
         let selected = self.selection();
@@ -161,10 +178,10 @@ pub trait TracksView:
         let button_2 = Bsp::s(
             button_2("T", "+", false),
             button_2("S", "+", false));
-        Self::view_track_row_section(theme, button, button_2, Tui::bg(theme.darker.rgb,
-            Fixed::y(2, Fill::x(Stack::east(move|add|{
+        view_track_row_section(theme, button, button_2, Tui::bg(theme.darker.rgb,
+            Fixed::y(2, Thunk::new(|to: &mut TuiOut|{
                 for (index, track, _x1, _x2) in self.tracks_with_sizes() {
-                    add(&Fixed::x(self.track_width(index, track),
+                    to.place(&Fixed::x(self.track_width(index, track),
                         Tui::bg(if selected.track() == Some(index) {
                             track.color.light.rgb
                         } else {
@@ -172,55 +189,49 @@ pub trait TracksView:
                         }, Bsp::s(Fill::x(Align::nw(Bsp::e(
                             format!("·t{index:02} "),
                             Tui::fg(Rgb(255, 255, 255), Tui::bold(true, &track.name))
-                        ))), "")))  );
-                }
-            })))))
+                        ))), "")))  );}}))))
     }
-    fn view_track_outputs <'a> (&'a self, theme: ItemTheme, _h: u16) -> impl Content<TuiOut> {
-        Self::view_track_row_section(theme,
-            Bsp::s(
-                Fill::x(Align::w(button_2("o", "utput", false))),
-                Fill::xy(Stack::south(|add|{
-                    for port in self.midi_outs().iter() {
-                        add(&Fill::x(Align::w(port.port_name())));
-                    }
-                }))),
+    fn view_track_outputs <'a> (&'a self, theme: ItemTheme, _h: u16) -> impl Draw<TuiOut> + Layout<TuiOut> {
+        view_track_row_section(theme,
+            Bsp::s(Fill::x(Align::w(button_2("o", "utput", false))),
+                Thunk::new(|to: &mut TuiOut|for port in self.midi_outs().iter() {
+                    to.place(&Fill::x(Align::w(port.port_name())));
+                })),
             button_2("O", "+", false),
-            Tui::bg(theme.darker.rgb, Align::w(Fill::x(
-                Stack::east(move|add|{
-                    for (index, track, _x1, _x2) in self.tracks_with_sizes() {
-                        add(&Fixed::x(self.track_width(index, track),
-                            Align::nw(Fill::y(Map::south(1, ||track.sequencer.midi_outs.iter(),
-                                |port, index|Tui::fg(Rgb(255, 255, 255),
-                                    Fixed::y(1, Tui::bg(track.color.dark.rgb, Fill::x(Align::w(
-                                        format!("·o{index:02} {}", port.port_name())))))))))));
-                    }
-                })))))
+            Tui::bg(theme.darker.rgb, Align::w(Thunk::new(|to: &mut TuiOut|{
+                for (index, track, _x1, _x2) in self.tracks_with_sizes() {
+                    to.place(&Fixed::x(self.track_width(index, track),
+                        Align::nw(Fill::y(Map::south(1, ||track.sequencer.midi_outs.iter(),
+                            |port, index|Tui::fg(Rgb(255, 255, 255),
+                                Fixed::y(1, Tui::bg(track.color.dark.rgb, Fill::x(Align::w(
+                                    format!("·o{index:02} {}", port.port_name())))))))))));}}))))
     }
-    fn view_track_inputs <'a> (&'a self, theme: ItemTheme) -> impl Content<TuiOut> {
+    fn view_track_inputs <'a> (&'a self, theme: ItemTheme) -> impl Draw<TuiOut> + Layout<TuiOut> {
         let mut h = 0u16;
         for track in self.tracks().iter() {
             h = h.max(track.sequencer.midi_ins.len() as u16);
         }
-        Self::view_track_row_section(
-            theme,
+        view_track_row_section(theme,
             button_2("i", "nput", false),
             button_2("I", "+", false),
-            Tui::bg(theme.darker.rgb, Align::w(Fill::x(
-                Stack::east(move|add|{
-                    for (index, track, _x1, _x2) in self.tracks_with_sizes() {
-                        add(&Fixed::xy(self.track_width(index, track), h + 1,
-                            Align::nw(Bsp::s(
-                                Tui::bg(track.color.base.rgb,
-                                    Fill::x(Align::w(row!(
-                                        Either(track.sequencer.monitoring, Tui::fg(Green, "●mon "), "·mon "),
-                                        Either(track.sequencer.recording, Tui::fg(Red, "●rec "), "·rec "),
-                                        Either(track.sequencer.overdub, Tui::fg(Yellow, "●dub "), "·dub "),
-                                    )))),
-                                Map::south(1, ||track.sequencer.midi_ins.iter(),
-                                    |port, index|Tui::fg_bg(Rgb(255, 255, 255), track.color.dark.rgb,
-                                        Fill::x(Align::w(format!("·i{index:02} {}", port.port_name())))))))));
-                    }})))))
+            Tui::bg(theme.darker.rgb, Align::w(Thunk::new(move|to: &mut TuiOut|{
+                for (index, track, _x1, _x2) in self.tracks_with_sizes() {
+                    to.place(&Fixed::xy(self.track_width(index, track), h + 1,
+                        Align::nw(Bsp::s(
+                            Tui::bg(track.color.base.rgb,
+                                Fill::x(Align::w(row!(
+                                    Either::new(track.sequencer.monitoring,
+                                        Tui::fg(Green, "●mon "), "·mon "),
+                                    Either::new(track.sequencer.recording,
+                                        Tui::fg(Red, "●rec "), "·rec "),
+                                    Either::new(track.sequencer.overdub,
+                                        Tui::fg(Yellow, "●dub "), "·dub "),
+                                )))),
+                            Map::south(1, ||track.sequencer.midi_ins.iter(),
+                                |port, index|Tui::fg_bg(Rgb(255, 255, 255), track.color.dark.rgb,
+                                    Fill::x(Align::w(format!("·i{index:02} {}", port.port_name())))))))));
+                }
+            }))))
     }
     fn track_width (&self, index: usize, track: &Track) -> u16 {
         track.width as u16
@@ -259,14 +270,12 @@ pub trait ScenesView:
             }
         })
     }
-    fn view_scenes_names (&self) -> impl Content<TuiOut> {
-        Fixed::x(20, Stack::south(move|add|{
-            for (index, scene, ..) in self.scenes_with_sizes() {
-                add(&self.view_scene_name(index, scene));
-            }
+    fn view_scenes_names (&self) -> impl Draw<TuiOut> + Layout<TuiOut> {
+        Fixed::x(20, Thunk::new(|to: &mut TuiOut|for (index, scene, ..) in self.scenes_with_sizes() {
+            to.place(&self.view_scene_name(index, scene));
         }))
     }
-    fn view_scene_name (&self, index: usize, scene: &Scene) -> impl Content<TuiOut> {
+    fn view_scene_name <'a> (&'a self, index: usize, scene: &'a Scene) -> impl Draw<TuiOut> + Layout<TuiOut> + 'a {
         let h = if self.selection().scene() == Some(index) && let Some(_editor) = self.editor() {
             7
         } else {
@@ -277,15 +286,13 @@ pub trait ScenesView:
         } else {
             scene.color.base.rgb
         };
-        Fixed::xy(20, h, Tui::bg(bg, Align::nw(Bsp::s(
-            Fill::x(Align::w(Bsp::e(
-                format!("·s{index:02} "),
-                Tui::fg(Rgb(255, 255, 255), Tui::bold(true, &scene.name))
-            ))),
-            When(self.selection().scene() == Some(index) && self.is_editing(),
-                Fill::xy(Align::nw(Bsp::s(
-                    self.editor().as_ref().map(|e|e.clip_status()),
-                    self.editor().as_ref().map(|e|e.edit_status())))))))))
+        let a = Fill::x(Align::w(Bsp::e(format!("·s{index:02} "),
+            Tui::fg(Tui::g(255), Tui::bold(true, &scene.name)))));
+        let b = When(self.selection().scene() == Some(index) && self.is_editing(),
+            Fill::xy(Align::nw(Bsp::s(
+                self.editor().as_ref().map(|e|e.clip_status()),
+                self.editor().as_ref().map(|e|e.edit_status())))));
+        Fixed::xy(20, h, Tui::bg(bg, Align::nw(Bsp::s(a, b))))
     }
 }
 
@@ -297,70 +304,68 @@ pub trait ClipsView:
     Sync
 {
     fn view_scenes_clips <'a> (&'a self)
-        -> impl Content<TuiOut> + 'a
+        -> impl Draw<TuiOut> + 'a
     {
         self.clips_size().of(Fill::xy(Bsp::a(
             Fill::xy(Align::se(Tui::fg(Green, format!("{}x{}", self.clips_size().w(), self.clips_size().h())))),
-            Stack::<TuiOut, _>::east(move|column|{
-                for (track_index, track, _, _) in self.tracks_with_sizes() {
-                    //column(&Fixed::x(5, Fill::xy(Tui::bg(Green, "kyp"))));
-                    column(&Fixed::x(
-                        track.width as u16,
-                        Fill::y(self.view_track_clips(track_index, track))
-                    ))
-                }
+            Thunk::new(|to: &mut TuiOut|for (
+                track_index, track, _, _
+            ) in self.tracks_with_sizes() {
+                to.place(&Fixed::x(track.width as u16,
+                    Fill::y(self.view_track_clips(track_index, track))))
             }))))
     }
 
-    fn view_track_clips <'a> (&'a self, track_index: usize, track: &'a Track) -> impl Content<TuiOut> + 'a {
-        Stack::south(move|cell|{
-            for (scene_index, scene, ..) in self.scenes_with_sizes() {
-                let (name, theme): (Arc<str>, ItemTheme) = if let Some(Some(clip)) = &scene.clips.get(track_index) {
-                    let clip = clip.read().unwrap();
-                    (format!(" ⏹ {}", &clip.name).into(), clip.color)
-                } else {
-                    (" ⏹ -- ".into(), ItemTheme::G[32])
-                };
-                let fg = theme.lightest.rgb;
-                let mut outline = theme.base.rgb;
-                let bg = if self.selection().track() == Some(track_index)
-                    && self.selection().scene() == Some(scene_index)
-                {
-                    outline = theme.lighter.rgb;
-                    theme.light.rgb
-                } else if self.selection().track() == Some(track_index)
-                    || self.selection().scene() == Some(scene_index)
-                {
-                    outline = theme.darkest.rgb;
-                    theme.base.rgb
-                } else {
-                    theme.dark.rgb
-                };
-                let w = if self.selection().track() == Some(track_index)
-                    && let Some(editor) = self.editor ()
-                {
-                    editor.width().max(24).max(track.width)
-                } else {
-                    track.width
-                } as u16;
-                let y = if self.selection().scene() == Some(scene_index)
-                    && let Some(editor) = self.editor ()
-                {
-                    editor.height().max(12)
-                } else {
-                    Self::H_SCENE
-                } as u16;
-                cell(&Fixed::xy(w, y, Bsp::b(
-                    Fill::xy(Outer(true, Style::default().fg(outline))),
-                    Fill::xy(Bsp::b(
-                        Bsp::b(
-                            Tui::fg_bg(outline, bg, Fill::xy("")),
-                            Fill::xy(Align::nw(Tui::fg_bg(fg, bg, Tui::bold(true, name)))),
-                        ),
-                        Fill::xy(When(self.selection().track() == Some(track_index)
-                          && self.selection().scene() == Some(scene_index)
-                          && self.is_editing(), self.editor())))))));
-            }
+    fn view_track_clips <'a> (&'a self, track_index: usize, track: &'a Track) -> impl Draw<TuiOut> + 'a {
+        Thunk::new(move|to: &mut TuiOut|for (
+            scene_index, scene, ..
+        ) in self.scenes_with_sizes() {
+            let (name, theme): (Arc<str>, ItemTheme) = if let Some(Some(clip)) = &scene.clips.get(track_index) {
+                let clip = clip.read().unwrap();
+                (format!(" ⏹ {}", &clip.name).into(), clip.color)
+            } else {
+                (" ⏹ -- ".into(), ItemTheme::G[32])
+            };
+            let fg = theme.lightest.rgb;
+            let mut outline = theme.base.rgb;
+            let bg = if self.selection().track() == Some(track_index)
+                && self.selection().scene() == Some(scene_index)
+            {
+                outline = theme.lighter.rgb;
+                theme.light.rgb
+            } else if self.selection().track() == Some(track_index)
+                || self.selection().scene() == Some(scene_index)
+            {
+                outline = theme.darkest.rgb;
+                theme.base.rgb
+            } else {
+                theme.dark.rgb
+            };
+            let w = if self.selection().track() == Some(track_index)
+                && let Some(editor) = self.editor ()
+            {
+                editor.width().max(24).max(track.width)
+            } else {
+                track.width
+            } as u16;
+            let y = if self.selection().scene() == Some(scene_index)
+                && let Some(editor) = self.editor ()
+            {
+                editor.height().max(12)
+            } else {
+                Self::H_SCENE
+            } as u16;
+
+            to.place(&Fixed::xy(w, y, Bsp::b(
+                Fill::xy(Outer(true, Style::default().fg(outline))),
+                Fill::xy(Bsp::b(
+                    Bsp::b(
+                        Tui::fg_bg(outline, bg, Fill::xy("")),
+                        Fill::xy(Align::nw(Tui::fg_bg(fg, bg, Tui::bold(true, name)))),
+                    ),
+                    Fill::xy(When(self.selection().track() == Some(track_index)
+                      && self.selection().scene() == Some(scene_index)
+                      && self.is_editing(), self.editor())))))));
         })
     }
 }

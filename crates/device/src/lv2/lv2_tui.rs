@@ -1,8 +1,8 @@
 use crate::*;
 use super::*;
 
-impl Content<TuiOut> for Lv2 {
-    fn render (&self, to: &mut TuiOut) {
+impl Draw<TuiOut> for Lv2 {
+    fn draw (&self, to: &mut TuiOut) {
         let area = to.area();
         let [x, y, _, height] = area;
         let mut width = 20u16;

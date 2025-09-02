@@ -18,6 +18,14 @@ default:
   just -l
 bacon:
   bacon -s
+run:
+  {{debug}}
+run-init:
+  rm -rf ~/.config/tek && {{debug}}
+release:
+  {{release}}
+build-release:
+  time cargo build -j4 --release
 tui:
   cargo run --example tui
 cloc:
@@ -49,15 +57,6 @@ fpush:
   git push -fu codeberg main && git push -fu origin main
 ftpush:
   git push --tags -fu codeberg && git push --tags -fu origin
-
-run:
-  {{debug}}
-run-init:
-  rm -rf ~/.config/tek && {{debug}}
-release:
-  {{release}}
-build-release:
-  time cargo build -j4 --release
 
 clock:
   {{debug}} {{name}} {{bpm}} clock

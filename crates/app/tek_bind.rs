@@ -33,9 +33,10 @@ handle!(TuiIn:|self: App, input|{
 #[derive(Debug, Copy, Clone)]
 pub enum Axis { X, Y, Z, I }
 
-impl<'t> DslNs<'t, AppCommand> for App {
-    dsl_exprs!(|app| -> AppCommand { /* TODO */ });
-    dsl_words!(|app| -> AppCommand {
+impl<'a> DslNs<'a, AppCommand> for App {}
+impl<'a> DslNsExprs<'a, AppCommand> for App {}
+impl<'a> DslNsWords<'a, AppCommand> for App {
+    dsl_words!('a |app| -> AppCommand {
         "x/inc" => AppCommand::Inc { axis: Axis::X },
         "x/dec" => AppCommand::Dec { axis: Axis::X },
         "y/inc" => AppCommand::Inc { axis: Axis::Y },
