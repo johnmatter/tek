@@ -84,7 +84,7 @@ maybe_has!(Scene:      |self: Arrangement|
     //.map(|t|Take::take(t, iter)).transpose().map(|x|x.flatten()));
 //take!(ClipCommand  |state: Arrangement, iter|state.selected_clip().as_ref()
     //.map(|t|Take::take(t, iter)).transpose().map(|x|x.flatten()));
-#[tengri_proc::expose] impl Arrangement {
+impl Arrangement {
     fn selected_midi_in  (&self) -> Option<MidiInput>  { todo!() }
     fn selected_midi_out (&self) -> Option<MidiOutput> { todo!() }
     fn selected_device   (&self) -> Option<Device>     { todo!() }

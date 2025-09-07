@@ -1,6 +1,5 @@
 use crate::*;
 
-#[tengri_proc::expose]
 impl Browse {
     fn _todo_stub_path_buf (&self) -> PathBuf {
         todo!()

@@ -1,6 +1,5 @@
 use crate::*;
 
-#[tengri_proc::expose]
 impl Pool {
     fn _todo_usize_ (&self) -> usize     { todo!() }
     fn _todo_bool_  (&self) -> bool      { todo!() }

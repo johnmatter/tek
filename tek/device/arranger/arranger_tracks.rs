@@ -121,7 +121,6 @@ impl<T: MaybeHas<Track>> HasTrack for T {
     }
 }
 
-#[tengri_proc::expose]
 impl Track {
     fn _todo_opt_bool_stub_ (&self) -> Option<bool> { todo!() }
     fn _todo_usize_stub_ (&self) -> usize { todo!() }

@@ -24,7 +24,7 @@ def_command!(MidiEditCommand: |editor: MidiEditor| {
     // TODO: 1-9 seek markers that by default start every 8th of the clip
 });
 
-#[tengri_proc::expose] impl MidiEditor {
+impl MidiEditor {
     fn _todo_opt_clip_stub (&self) -> Option<Arc<RwLock<MidiClip>>> {
         todo!()
     }

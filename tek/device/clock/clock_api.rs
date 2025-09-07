@@ -1,6 +1,5 @@
 use crate::*;
 
-#[tengri_proc::expose]
 impl Clock {
     fn _todo_provide_u32 (&self) -> u32 {
         todo!()

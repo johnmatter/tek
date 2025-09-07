@@ -56,7 +56,6 @@ pub trait AddScene: HasScenes + HasTracks {
     }
 }
 
-#[tengri_proc::expose]
 impl Scene {
     fn _todo_opt_bool_stub_ (&self) -> Option<bool> { todo!() }
     fn _todo_usize_stub_ (&self) -> usize { todo!() }

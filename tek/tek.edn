@@ -34,7 +34,10 @@
       (@enter confirm))
 (view :menu (bg (g 0) (bsp/s
         :ports/out
-        (bsp/n :ports/in (bg (g 30) (bsp/s (fixed/y 7 :logo) (fill/xy :dialog/menu)))))))
+        (bsp/n :ports/in (bg (g 30) (bsp/s (fixed/y 7 :logo) (fill :dialog/menu)))))))
+(view :menu (bsp/s
+  (push/y 4 (fixed/xy 20 2 (bg (g 0) :debug)))
+  (fixed 20 2 (bg (g 20) (push/x 2 :debug)))))
 (view :ports/out (fill/x (fixed/y 3 (bsp/a
         (fill/x (align/w (text L-AUDIO-OUT)))
         (bsp/a (text MIDI-OUT) (fill/x (align/e (text AUDIO-OUT-R))))))))
@@ -42,7 +45,7 @@
         (fill/x (align/w (text L-AUDIO-IN)))
         (bsp/a (text MIDI-IN) (fill/x (align/e (text AUDIO-IN-R))))))))
 (view :browse (bsp/s
-        (padding/xy 3 1 :browse-title)
+        (padding 3 1 :browse-title)
         (enclose (fg (g 96)) browser)))
 (keys :help
       (@f1 dialog :help))
@@ -84,86 +87,113 @@
       (mode :length (keys :rename)) (mode :clip (keys :clip)) (mode :track (keys :track))
       (mode :scene (keys :scene)) (mode :mix (keys :mix))
       (keys :clock :arranger :global) :arranger)
+
 (view :arranger (bsp/n
         :status
         (bsp/w :meters/output (bsp/e :meters/input :arrangement))))
+
 (view :arrangement (bsp/n
         :tracks/inputs
         (bsp/s :tracks/outputs (bsp/s :tracks/names (bsp/s :tracks/devices
-          (fill/xy (either :mode/editor (bsp/e :scenes/names :editor) :scenes)))))))
+          (fill (either :mode/editor (bsp/e :scenes/names :editor) :scenes)))))))
+
 (keys :arranger (see :color :launch :scenes :tracks)
       (@tab project/edit) (@enter project/edit)
       (@shift/I project/input/add) (@shift/O project/output/add)
       (@shift/S project/scene/add) (@shift/T project/track/add)
       (@shift/D dialog/show :dialog/device))
+
 (keys :tracks
       (@t select :select/track)
       (@left select :select/track/dec)
       (@right select :select/track/inc))
+
 (keys :scenes
       (@s select :select/scene)
       (@up select :select/scene/dec)
       (@down select :select/scene/inc))
+
 (keys :track (see :color :launch :axis/z :axis/z2 :delete)
       (@r toggle :rec)
       (@m toggle :mon)
       (@p toggle :play)
       (@P toggle :solo))
 (keys :scene (see :color :launch :axis/z :axis/z2 :delete))
+
 (keys :clip (see :color :launch :axis/z :axis/z2 :delete)
       (@l toggle :loop))
+
 (mode :groovebox (name Groovebox) (info A sequencer with built-in sampler.)
       (mode browse (keys :browse))
       (mode rename (keys :pool-rename))
       (mode length (keys :pool-length))
       (keys :clock :editor :sampler :global) (view :groovebox))
+
 (view :groovebox (bsp/w
         :meters/output
         (bsp/e :meters/input (bsp/w :groove/meta :groove/editor))))
+
 (view :groove/meta (fill/y (align/n (stack/s
         :midi-ins/status :midi-outs/status :audio-ins/status :audio-outs/status :pool))))
+
 (view :groove/editor (bsp/n
         :groove/sample
         :groove/sequence))
+
 (view :groove/sample (fixed/y :h-sample-detail (bsp/e
         (fill/y (fixed/x 20 (align/nw :sample-status)))
         :sample-viewer)))
+
 (view :groove/sequence (bsp/e
         (fill/y (align/n (bsp/s :status/v :editor-status)))
         (bsp/e :samples/keys :editor)))
+
 (mode :sampler (name Sampler) (info A sampling soundboard.)
       (keys :sampler :global) (view :sampler))
+
 (view :sampler (bsp/s
         (fixed/y 1 :transport)
-        (bsp/n (fixed/y 1 :status) (fill/xy :samples/grid))))
+        (bsp/n (fixed/y 1 :status) (fill :samples/grid))))
+
 (keys :sampler (see :sampler/directions :sampler/record :sampler/play))
+
 (keys :sampler/record
       (@r sampler/record/toggle :sample/selected) (@shift/R sampler/record/back))
+
 (keys :sampler/play
       (@p sampler/play/sample :sample/selected) (@P sampler/stop/sample :sample/selected))
+
 (keys :sampler/import-export
       (@shift/f6 dialog :dialog/export/sample) (@shift/f9 dialog :dialog/import/sample))
+
 (keys :sampler/directions
       (@up sampler/select :sample/above)
       (@down sampler/select :sample/below)
       (@left sampler/select :sample/to/left)
       (@right sampler/select :sample/to/right))
+
 (mode :sequencer (name Sequencer) (info A MIDI sequencer.)
       (mode browse (keys :browse)) (mode rename (keys :pool/rename)) (mode length (keys :pool/length))
       (keys :editor :clock :global) (view :sequencer))
+
 (view :sequencer (bsp/s
       (fixed/y 1 :transport)
-      (bsp/n (fixed/y 1 :status) (fill/xy (bsp/a (fill/xy (align/e :pool)) :editor)))))
+      (bsp/n (fixed/y 1 :status) (fill (bsp/a (fill/xy (align/e :pool)) :editor)))))
+
 (keys :editor (see :editor/view :editor/note))
+
 (keys :editor/view (see :axis/x :axis/x2 :axis/z :axis/z2)
       (@z toggle :lock))
+
 (keys :editor/note (see :axis/i :axis/i2 :axis/y :page)
       (@a editor/append :true)
       (@enter editor/append :false)
       (@del editor/delete/note)
       (@shift/del editor/delete/note))
+
 (keys :pool (see :axis-y :axis-w :axis/z2 :color :delete)
       (@n rename/begin) (@t length/begin) (@m import/begin) (@x export/begin)
       (@shift/A clip/add :after :new/clip) (@shift/D clip/add :after :cloned/clip))
+
 (keys :sequencer (see :color :launch)
       (@shift/I input/add) (@shift/O output/add))

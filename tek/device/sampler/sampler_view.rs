@@ -3,10 +3,10 @@ use crate::*;
 impl Sampler {
 
     pub fn view_grid (&self) -> impl Draw<TuiOut> + Layout<TuiOut> + use<'_> {
-        let cells_x     = 8u16;
-        let cells_y     = 8u16;
-        let cell_width  = 10u16;
-        let cell_height = 2u16;
+        //let cells_x     = 8u16;
+        //let cells_y     = 8u16;
+        //let cell_width  = 10u16;
+        //let cell_height = 2u16;
         //let width       = cells_x * cell_width;
         //let height      = cells_y * cell_height;
         //let cols = Map::east(
@@ -222,7 +222,7 @@ fn draw_viewer (sample: Option<&Arc<RwLock<Sample>>>) -> impl Draw<TuiOut> + Lay
 }
 
 fn draw_info (sample: Option<&Arc<RwLock<Sample>>>) -> impl Draw<TuiOut> + Layout<TuiOut> + use<'_> {
-    When(sample.is_some(), Thunk::new(move|to: &mut TuiOut|{
+    When::new(sample.is_some(), Thunk::new(move|to: &mut TuiOut|{
         let sample = sample.unwrap().read().unwrap();
         let theme  = sample.color;
         to.place(&row!(

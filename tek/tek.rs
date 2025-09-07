@@ -13,14 +13,10 @@
     clippy::unit_arg
 )]
 
-mod deps; pub use self::deps::*;
-
+mod deps;   pub use self::deps::*;
 mod config; pub use self::config::*;
 mod device; pub use self::device::*;
 mod engine; pub use self::engine::*;
-
-mod tek_bind; pub use self::tek_bind::*;
-mod tek_menu; pub use self::tek_menu::*;
 
 #[cfg(test)] mod test;
 
@@ -76,21 +72,19 @@ audio!(
     |self, event|{
         use JackEvent::*;
         match event {
-            SampleRate(sr) => {
-                self.clock().timebase.sr.set(sr as f64);
-            },
-            PortRegistration(id, true) => {
+            SampleRate(sr) => { self.clock().timebase.sr.set(sr as f64); },
+            PortRegistration(_id, true) => {
                 //let port = self.jack().port_by_id(id);
                 //println!("\rport add: {id} {port:?}");
                 //println!("\rport add: {id}");
             },
-            PortRegistration(id, false) => {
+            PortRegistration(_id, false) => {
                 /*println!("\rport del: {id}")*/
             },
-            PortsConnected(a, b, true) => { /*println!("\rport conn: {a} {b}")*/ },
-            PortsConnected(a, b, false) => { /*println!("\rport disc: {a} {b}")*/ },
-            ClientRegistration(id, true) => {},
-            ClientRegistration(id, false) => {},
+            PortsConnected(_a, _b, true) => { /*println!("\rport conn: {a} {b}")*/ },
+            PortsConnected(_a, _b, false) => { /*println!("\rport disc: {a} {b}")*/ },
+            ClientRegistration(_id, true) => {},
+            ClientRegistration(_id, false) => {},
             ThreadInit => {},
             XRun => {},
             GraphReorder => {},
@@ -99,13 +93,144 @@ audio!(
     }
 );
 
+tui_draw!(|self: App, to|to.place(&self.content()));
+content!(TuiOut: |self: App|Thunk::new(|to: &mut TuiOut|{
+    for (index, dsl) in self.mode.view.iter().enumerate() {
+        self.view(to, dsl).unwrap_or_else(|e|panic!("render #{index} failed ({e}): {dsl}"));
+    }
+}));
+impl View<TuiOut, ()> for App {
+    fn view_expr <'a> (&'a self, to: &mut TuiOut, expr: &'a impl DslExpr) -> Usually<()> {
+        if evaluate_output_expression(self, to, expr)?
+        || evaluate_output_expression_tui(self, to, expr)? {
+            Ok(())
+        } else {
+            Err(format!("App::view_expr: unexpected: {expr:?}").into())
+        }
+    }
+    fn view_word <'a> (&'a self, to: &mut TuiOut, dsl: &'a impl DslExpr) -> Usually<()> {
+        let mut frags = dsl.src()?.unwrap().split("/");
+        match frags.next() {
+            Some(":logo")   => to.place(&view_logo()),
+            Some(":status") => to.place(&Fixed::y(1, "TODO: Status Bar")),
+            Some(":meters") => match frags.next() {
+                Some("input")  => to.place(&Tui::bg(Rgb(30, 30, 30), Fill::y(Align::s("Input Meters")))),
+                Some("output") => to.place(&Tui::bg(Rgb(30, 30, 30), Fill::y(Align::s("Output Meters")))),
+                _ => panic!()
+            },
+            Some(":tracks") => match frags.next() {
+                None            => to.place(&"TODO tracks"),
+                Some("names")   => to.place(&self.project.view_track_names(self.color.clone())),//Tui::bg(Rgb(40, 40, 40), Fill::x(Align::w("Track Names")))),
+                Some("inputs")  => to.place(&Tui::bg(Rgb(40, 40, 40), Fill::x(Align::w("Track Inputs")))),
+                Some("devices") => to.place(&Tui::bg(Rgb(40, 40, 40), Fill::x(Align::w("Track Devices")))),
+                Some("outputs") => to.place(&Tui::bg(Rgb(40, 40, 40), Fill::x(Align::w("Track Outputs")))),
+                _ => panic!()
+            },
+            Some(":scenes") => match frags.next() {
+                None                  => to.place(&"TODO scenes"),
+                Some(":scenes/names") => to.place(&"TODO Scene Names"),
+                _ => panic!()
+            },
+            Some(":editor") => to.place(&"TODO Editor"),
+            Some(":dialog") => match frags.next() {
+                Some("menu") => to.place(&if let Dialog::Menu(selected, items) = &self.dialog {
+                    let items = items.clone();
+                    let selected = selected;
+                    Some(Fill::xy(Thunk::new(move|to: &mut TuiOut|{
+                        for (index, MenuItem(item, _)) in items.0.iter().enumerate() {
+                            to.place(&Push::y((2 * index) as u16,
+                                Tui::fg_bg(
+                                    if *selected == index { Rgb(240,200,180) } else { Rgb(200, 200, 200) },
+                                    if *selected == index { Rgb(80, 80, 50)  } else { Rgb(30,  30,  30)  },
+                                    Fixed::y(2, Align::n(Fill::x(item)))
+                                )));
+                        }
+                    })))
+                } else {
+                    None
+                }),
+                _ => unimplemented!("App::view_word: {dsl:?} ({frags:?})"),
+            },
+            Some(":templates") => to.place(&{
+                let modes  = self.config.modes.clone();
+                let height = (modes.read().unwrap().len() * 2) as u16;
+                Fixed::y(height, Min::x(30, Thunk::new(move |to: &mut TuiOut|{
+                    for (index, (id, profile)) in modes.read().unwrap().iter().enumerate() {
+                        let bg         = if index == 0 { Rgb(70,70,70) } else { Rgb(50,50,50) };
+                        let name       = profile.name.get(0).map(|x|x.as_ref()).unwrap_or("<no name>");
+                        let info       = profile.info.get(0).map(|x|x.as_ref()).unwrap_or("<no info>");
+                        let fg1        = Rgb(224, 192, 128);
+                        let fg2        = Rgb(224, 128,  32);
+                        let field_name = Fill::x(Align::w(Tui::fg(fg1, name)));
+                        let field_id   = Fill::x(Align::e(Tui::fg(fg2, id)));
+                        let field_info = Fill::x(Align::w(info));
+                        to.place(&Push::y((2 * index) as u16,
+                            Fixed::y(2, Fill::x(Tui::bg(bg, Bsp::s(
+                                Bsp::a(field_name, field_id), field_info))))));
+                    }
+                })))
+            }),
+            Some(":sessions") => to.place(&Fixed::y(6, Min::x(30, Thunk::new(|to: &mut TuiOut|{
+                let fg = Rgb(224, 192, 128);
+                for (index, name) in ["session1", "session2", "session3"].iter().enumerate() {
+                    let bg = if index == 0 { Rgb(50,50,50) } else { Rgb(40,40,40) };
+                    to.place(&Push::y((2 * index) as u16,
+                        &Fixed::y(2, Fill::x(Tui::bg(bg, Align::w(Tui::fg(fg, name)))))));
+                }
+            })))),
+            Some(":browse/title") => to.place(&Fill::x(Align::w(FieldV(Default::default(),
+                match self.dialog.browser_target().unwrap() {
+                   BrowseTarget::SaveProject     => "Save project:",
+                   BrowseTarget::LoadProject     => "Load project:",
+                   BrowseTarget::ImportSample(_) => "Import sample:",
+                   BrowseTarget::ExportSample(_) => "Export sample:",
+                   BrowseTarget::ImportClip(_)   => "Import clip:",
+                   BrowseTarget::ExportClip(_)   => "Export clip:",
+                }, Shrink::x(3, Fixed::y(1, Tui::fg(Tui::g(96), RepeatH("🭻")))))))),
+            Some(":device") => {
+                let selected = self.dialog.device_kind().unwrap();
+                to.place(&Bsp::s(Tui::bold(true, "Add device"), Map::south(1,
+                    move||device_kinds().iter(),
+                    move|_label: &&'static str, i|{
+                        let bg = if i == selected { Rgb(64,128,32) } else { Rgb(0,0,0) };
+                        let lb = if i == selected { "[ " } else { "  " };
+                        let rb = if i == selected { " ]" } else { "  " };
+                        Fill::x(Tui::bg(bg, Bsp::e(lb, Bsp::w(rb, "FIXME device name")))) })))
+            },
+            Some(":debug") => to.place(&Fixed::y(1, format!("[{:?}]", to.area()))),
+            Some(_) => {
+                let views = self.config.views.read().unwrap();
+                if let Some(dsl) = views.get(dsl.src()?.unwrap()) {
+                    let dsl = dsl.clone();
+                    std::mem::drop(views);
+                    self.view(to, &dsl)?
+                } else {
+                    unimplemented!("{dsl:?}");
+                }
+            },
+            _ => unreachable!()
+        }
+        Ok(())
+    }
+}
+fn view_logo () -> impl Draw<TuiOut> + Layout<TuiOut> {
+    Fixed::xy(32, 7, Tui::bold(true, Tui::fg(Rgb(240,200,180), col!{
+        Fixed::y(1, ""),
+        Fixed::y(1, ""),
+        Fixed::y(1, "~~ ╓─╥─╖ ╓──╖ ╥  ╖ ~~~~~~~~~~~~"),
+        Fixed::y(1, Bsp::e("~~~~ ║ ~ ╟─╌ ~╟─<  ~~ ", Bsp::e(Tui::fg(Rgb(230,100,40), "v0.3.0"), " ~~"))),
+        Fixed::y(1, "~~~~ ╨ ~ ╙──╜ ╨  ╜ ~~~~~~~~~~~~"),
+    })))
+}
+
+// Allow source to be read as Literal string
 dsl_ns!(App: Arc<str> {
     literal = |dsl|Ok(dsl.src()?.map(|x|x.into()));
 });
 
-dsl_ns!(App: ItemTheme {});
-
+// Provide boolean values.
 dsl_ns!(App: bool {
+    // TODO literal = ...
     word = |app| {
         ":mode/editor"         => app.project.editor.is_some(),
         ":focused/dialog"      => !matches!(app.dialog, Dialog::None),
@@ -126,6 +251,9 @@ dsl_ns!(App: bool {
             Selection::Mix),
     };
 });
+
+// TODO: provide colors here
+dsl_ns!(App: ItemTheme {});
 
 dsl_ns!(App: Dialog {
     word = |app| {
@@ -239,10 +367,6 @@ dsl_ns!(App: isize {
     });
 });
 
-impl HasClipsSize for App { fn clips_size (&self) -> &Measure<TuiOut> { &self.project.inner_size } }
-impl HasTrackScroll for App { fn track_scroll (&self) -> usize { self.project.track_scroll() } }
-impl HasSceneScroll for App { fn scene_scroll (&self) -> usize { self.project.scene_scroll() } }
-impl HasJack<'static> for App { fn jack (&self) -> &Jack<'static> { &self.jack } }
 has!(Jack<'static>:      |self: App|self.jack);
 has!(Pool:               |self: App|self.pool);
 has!(Dialog:             |self: App|self.dialog);
@@ -260,280 +384,24 @@ maybe_has!(Track: |self: App| { MaybeHas::<Track>::get(&self.project) };
 maybe_has!(Scene: |self: App| { MaybeHas::<Scene>::get(&self.project) };
                               { MaybeHas::<Scene>::get_mut(&mut self.project) });
 
+impl HasClipsSize for App {
+    fn clips_size   (&self) -> &Measure<TuiOut> { &self.project.inner_size }
+}
+impl HasTrackScroll for App {
+    fn track_scroll (&self) -> usize { self.project.track_scroll() }
+}
+impl HasSceneScroll for App {
+    fn scene_scroll (&self) -> usize { self.project.scene_scroll() }
+}
+impl HasJack<'static> for App {
+    fn jack         (&self) -> &Jack<'static> { &self.jack }
+}
 impl ScenesView for App {
-    fn w_side   (&self) -> u16 { 20 }
-    fn w_mid    (&self) -> u16 { (self.width() as u16).saturating_sub(self.w_side()) }
-    fn h_scenes (&self) -> u16 { (self.height() as u16).saturating_sub(20) }
+    fn w_side       (&self) -> u16 { 20 }
+    fn w_mid        (&self) -> u16 { (self.width() as u16).saturating_sub(self.w_side()) }
+    fn h_scenes     (&self) -> u16 { (self.height() as u16).saturating_sub(20) }
 }
 
-impl Draw<TuiOut> for App {
-    fn draw (&self, to: &mut TuiOut) {
-        for (index, dsl) in self.mode.view.iter().enumerate() {
-            to.place(&Align::nw(Push::y(1 + index as u16 * 2, dsl.src().unwrap())));
-            //let _ = self.view(to, dsl).expect("render failed");
-        }
-    }
-}
-
-impl App {
-
-    fn view <'a> (&'a self, to: &mut TuiOut, dsl: impl Dsl + 'a) -> Usually<()> {
-        if let Ok(Some(expr)) = dsl.expr() {
-            self.view_expr(to, expr)
-        } else if let Ok(Some(word)) = dsl.word() {
-            self.view_word(to, word)
-        } else {
-            panic!("{dsl:?}: invalid")
-        }
-    }
-
-    fn view_expr <'a> (&'a self, to: &mut TuiOut, expr: impl DslExpr + 'a) -> Usually<()> {
-        let head = expr.head()?; let args  = expr.tail();
-        let mut frags = head.src()?.unwrap_or_default().split("/");
-        let arg0 = args.head();  let tail0 = args.tail();
-        let arg1 = tail0.head(); let tail1 = tail0.tail();
-        let arg2 = tail1.head(); let tail2 = tail1.tail();
-        let arg3 = tail2.head(); let tail3 = tail2.tail();
-        match frags.next() {
-
-            Some("text") => to.place(&frags.next()),
-
-            Some("when") => to.place(&When::new(
-                self.from(arg0?)?.unwrap(),
-                Thunk::new(move|to: &mut TuiOut|self.view(to, arg1).unwrap())
-            )),
-
-            Some("either") => to.place(&Either::new(
-                self.from(arg0?)?.unwrap(),
-                Thunk::new(move|to: &mut TuiOut|self.view(to, arg1).unwrap()),
-                Thunk::new(move|to: &mut TuiOut|self.view(to, arg2).unwrap())
-            )),
-
-            Some("fg") => {
-                let arg0 = arg0?.expect("fg: expected arg 0 (color)");
-                to.place(&Tui::fg(
-                    DslNs::<Color>::from(self, arg0)?.unwrap_or_else(||panic!("fg: {arg0:?}: not a color")),
-                    Thunk::new(move|to: &mut TuiOut|self.view(to, arg1).unwrap()),
-                ))
-            },
-
-            Some("bg") => {
-                let arg0 = arg0?.expect("bg: expected arg 0 (color)");
-                to.place(&Tui::bg(
-                    DslNs::<Color>::from(self, arg0)?.unwrap_or_else(||panic!("bg: {arg0:?}: not a color")),
-                    Thunk::new(move|to: &mut TuiOut|self.view(to, arg1).unwrap()),
-                ))
-            },
-
-            Some("bsp") => to.place(&{
-                let a = Thunk::new(move|to: &mut TuiOut|self.view(to, arg0).unwrap());
-                let b = Thunk::new(move|to: &mut TuiOut|self.view(to, arg1).unwrap());
-                match frags.next() {
-                    Some("n") => Bsp::n(a, b),
-                    Some("s") => Bsp::s(a, b),
-                    Some("e") => Bsp::e(a, b),
-                    Some("w") => Bsp::w(a, b),
-                    Some("a") => Bsp::a(a, b),
-                    Some("b") => Bsp::b(a, b),
-                    frag => unimplemented!("bsp/{frag:?}")
-                }
-            }),
-
-            Some("align")  => to.place(&{
-                let a = Thunk::new(move|to: &mut TuiOut|self.view(to, arg0).unwrap());
-                match frags.next() {
-                    Some("n")  => Align::n(a),
-                    Some("s")  => Align::s(a),
-                    Some("e")  => Align::e(a),
-                    Some("w")  => Align::w(a),
-                    Some("x")  => Align::x(a),
-                    Some("y")  => Align::y(a),
-                    Some("c")  => Align::c(a),
-                    frag => unimplemented!("align/{frag:?}")
-                }
-            }),
-
-            Some("fill")   => to.place(&{
-                let a = Thunk::new(move|to: &mut TuiOut|self.view(to, arg0).unwrap());
-                match frags.next() {
-                    Some("x")  => Fill::X(a),
-                    Some("y")  => Fill::Y(a),
-                    Some("xy") => Fill::XY(a),
-                    frag => unimplemented!("fill/{frag:?}")
-                }
-            }),
-
-            Some("fixed")  => to.place(&{
-                let axis = frags.next();
-                let arg  = match axis { Some("x") | Some("y") => arg1, Some("xy") => arg2, _ => panic!() };
-                let cb   = Thunk::new(move|to: &mut TuiOut|self.view(to, arg).unwrap());
-                match axis {
-                    Some("x")  => Fixed::X(self.from(arg0?)?.unwrap(), cb),
-                    Some("y")  => Fixed::Y(self.from(arg0?)?.unwrap(), cb),
-                    Some("xy") => Fixed::XY(self.from(arg0?)?.unwrap(), self.from(arg1?)?.unwrap(), cb),
-                    frag => unimplemented!("fixed/{frag:?} ({expr:?}) ({head:?}) ({:?})",
-                        head.src()?.unwrap_or_default().split("/").next())
-                }
-            }),
-
-            Some("min")  => to.place(&{
-                let c = match frags.next() {
-                    Some("x") | Some("y") => arg1, Some("xy") => arg2, _ => panic!()
-                };
-                let cb = Thunk::new(move|to: &mut TuiOut|self.view(to, c).unwrap());
-                match frags.next() {
-                    Some("x")  => Min::X(self.from(arg0?)?.unwrap(), cb),
-                    Some("y")  => Min::Y(self.from(arg0?)?.unwrap(), cb),
-                    Some("xy") => Min::XY(self.from(arg0?)?.unwrap(), self.from(arg1?)?.unwrap(), cb),
-                    frag => unimplemented!("min/{frag:?}")
-                }
-            }),
-
-            Some("max")  => to.place(&{
-                let c = match frags.next() {
-                    Some("x") | Some("y") => arg1, Some("xy") => arg2, _ => panic!()
-                };
-                let cb = Thunk::new(move|to: &mut TuiOut|self.view(to, c).unwrap());
-                match frags.next() {
-                    Some("x")  => Max::X(self.from(arg0?)?.unwrap(), cb),
-                    Some("y")  => Max::Y(self.from(arg0?)?.unwrap(), cb),
-                    Some("xy") => Max::XY(self.from(arg0?)?.unwrap(), self.from(arg1?)?.unwrap(), cb),
-                    frag => unimplemented!("max/{frag:?}")
-                }
-            }),
-
-            _ => panic!("unexpected: {expr:?}")
-
-        };
-        Ok(())
-    }
-
-    fn view_word <'a> (&'a self, to: &mut TuiOut, dsl: impl DslExpr + 'a) -> Usually<()> {
-        let mut frags = dsl.src()?.unwrap().split("/");
-        match frags.next() {
-
-            Some(":logo") => to.place(&Fixed::xy(32, 7, Tui::bold(true, Tui::fg(Rgb(240,200,180), col!{
-                Fixed::y(1, ""),
-                Fixed::y(1, ""),
-                Fixed::y(1, "~~ ╓─╥─╖ ╓──╖ ╥  ╖ ~~~~~~~~~~~~"),
-                Fixed::y(1, Bsp::e("~~~~ ║ ~ ╟─╌ ~╟─<  ~~ ", Bsp::e(Tui::fg(Rgb(230,100,40), "v0.3.0"), " ~~"))),
-                Fixed::y(1, "~~~~ ╨ ~ ╙──╜ ╨  ╜ ~~~~~~~~~~~~"),
-            })))),
-
-            Some(":status") => to.place(&"TODO: Status Bar"),
-
-            Some(":meters") => match frags.next() {
-                Some("input")  => to.place(&Tui::bg(Rgb(30, 30, 30), Fill::y(Align::s("Input Meters")))),
-                Some("output") => to.place(&Tui::bg(Rgb(30, 30, 30), Fill::y(Align::s("Output Meters")))),
-                _ => panic!()
-            },
-
-            Some(":tracks") => match frags.next() {
-                None            => to.place(&"TODO tracks"),
-                Some("names")   => to.place(&self.project.view_track_names(self.color.clone())),//Tui::bg(Rgb(40, 40, 40), Fill::x(Align::w("Track Names")))),
-                Some("names")   => to.place(&self.project.view_track_names(self.color.clone())),//Tui::bg(Rgb(40, 40, 40), Fill::x(Align::w("Track Names")))),
-                Some("inputs")  => to.place(&Tui::bg(Rgb(40, 40, 40), Fill::x(Align::w("Track Inputs")))),
-                Some("devices") => to.place(&Tui::bg(Rgb(40, 40, 40), Fill::x(Align::w("Track Devices")))),
-                Some("outputs") => to.place(&Tui::bg(Rgb(40, 40, 40), Fill::x(Align::w("Track Outputs")))),
-                _ => panic!()
-            },
-
-            Some(":scenes") => match frags.next() {
-                None                  => to.place(&"TODO scenes"),
-                Some(":scenes/names") => to.place(&"TODO Scene Names"),
-                _ => panic!()
-            },
-
-            Some(":editor") => to.place(&"TODO Editor"),
-
-            Some(":dialog") => match frags.next() {
-                Some("menu") => to.place(&if let Dialog::Menu(selected, items) = &self.dialog {
-                    let items = items.clone();
-                    let selected = selected;
-                    Some(Fill::xy(Thunk::new(move|to: &mut TuiOut|{
-                        for (index, MenuItem(item, _)) in items.0.iter().enumerate() {
-                            to.place(&Push::y((2 * index) as u16,
-                                Tui::fg_bg(
-                                    if *selected == index { Rgb(240,200,180) } else { Rgb(200, 200, 200) },
-                                    if *selected == index { Rgb(80, 80, 50)  } else { Rgb(30,  30,  30)  },
-                                    Fixed::y(2, Align::n(Fill::x(item)))
-                                )));
-                        }
-                    })))
-                } else {
-                    None
-                }),
-                _ => unimplemented!("App::view_word: {dsl:?} ({frags:?})"),
-            },
-
-            Some(":templates") => to.place(&{
-                let modes  = self.config.modes.clone();
-                let height = (modes.read().unwrap().len() * 2) as u16;
-                Fixed::y(height, Min::x(30, Thunk::new(move |to: &mut TuiOut|{
-                    for (index, (id, profile)) in modes.read().unwrap().iter().enumerate() {
-                        let bg         = if index == 0 { Rgb(70,70,70) } else { Rgb(50,50,50) };
-                        let name       = profile.name.get(0).map(|x|x.as_ref()).unwrap_or("<no name>");
-                        let info       = profile.info.get(0).map(|x|x.as_ref()).unwrap_or("<no info>");
-                        let fg1        = Rgb(224, 192, 128);
-                        let fg2        = Rgb(224, 128,  32);
-                        let field_name = Fill::x(Align::w(Tui::fg(fg1, name)));
-                        let field_id   = Fill::x(Align::e(Tui::fg(fg2, id)));
-                        let field_info = Fill::x(Align::w(info));
-                        to.place(&Push::y((2 * index) as u16,
-                            Fixed::y(2, Fill::x(Tui::bg(bg, Bsp::s(
-                                Bsp::a(field_name, field_id), field_info))))));
-                    }
-                })))
-            }),
-
-            Some(":sessions") => to.place(&Fixed::y(6, Min::x(30, Thunk::new(|to: &mut TuiOut|{
-                let fg = Rgb(224, 192, 128);
-                for (index, name) in ["session1", "session2", "session3"].iter().enumerate() {
-                    let bg = if index == 0 { Rgb(50,50,50) } else { Rgb(40,40,40) };
-                    to.place(&Push::y((2 * index) as u16,
-                        &Fixed::y(2, Fill::x(Tui::bg(bg, Align::w(Tui::fg(fg, name)))))));
-                }
-            })))),
-
-            Some(":browse/title") => to.place(&Fill::x(Align::w(FieldV(Default::default(),
-                match self.dialog.browser_target().unwrap() {
-                   BrowseTarget::SaveProject     => "Save project:",
-                   BrowseTarget::LoadProject     => "Load project:",
-                   BrowseTarget::ImportSample(_) => "Import sample:",
-                   BrowseTarget::ExportSample(_) => "Export sample:",
-                   BrowseTarget::ImportClip(_)   => "Import clip:",
-                   BrowseTarget::ExportClip(_)   => "Export clip:",
-                }, Shrink::x(3, Fixed::y(1, Tui::fg(Tui::g(96), RepeatH("🭻")))))))),
-
-            Some(":device") => {
-                let selected = self.dialog.device_kind().unwrap();
-                to.place(&Bsp::s(Tui::bold(true, "Add device"), Map::south(1,
-                    move||device_kinds().iter(),
-                    move|label: &&'static str, i|{
-                        let bg = if i == selected { Rgb(64,128,32) } else { Rgb(0,0,0) };
-                        let lb = if i == selected { "[ " } else { "  " };
-                        let rb = if i == selected { " ]" } else { "  " };
-                        Fill::x(Tui::bg(bg, Bsp::e(lb, Bsp::w(rb, "FIXME device name")))) })))
-            },
-
-            Some(_) => {
-                let views = self.config.views.read().unwrap();
-                if let Some(dsl) = views.get(dsl.src()?.unwrap()) {
-                    let dsl = dsl.clone();
-                    std::mem::drop(views);
-                    self.view(to, dsl)?
-                } else {
-                    unimplemented!("{dsl:?}");
-                }
-            },
-
-            _ => unreachable!()
-
-        }
-        Ok(())
-    }
-
-}
 
 impl App {
 
@@ -626,6 +494,323 @@ impl App {
         ViewCache::update_clock(&self.project.clock.view_cache, self.clock(), self.size.w() > 80)
     }
 }
+
+/// Various possible dialog modes.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub enum Dialog {
+    #[default] None,
+    Help(usize),
+    Menu(usize, MenuItems),
+    Device(usize),
+    Message(Arc<str>),
+    Browse(BrowseTarget, Arc<Browse>),
+    Options,
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct MenuItems(pub Arc<[MenuItem]>);
+
+impl AsRef<Arc<[MenuItem]>> for MenuItems {
+    fn as_ref (&self) -> &Arc<[MenuItem]> {
+        &self.0
+    }
+}
+
+#[derive(Clone)]
+pub struct MenuItem(
+    /// Label
+    pub Arc<str>,
+    /// Callback
+    pub Arc<Box<dyn Fn(&mut App)->Usually<()> + Send + Sync>>
+);
+
+impl Default for MenuItem {
+    fn default () -> Self { Self("".into(), Arc::new(Box::new(|_|Ok(())))) }
+}
+
+impl_debug!(MenuItem |self, w| { write!(w, "{}", &self.0) });
+
+impl PartialEq for MenuItem {
+    fn eq (&self, other: &Self) -> bool {
+        self.0 == other.0
+    }
+}
+
+impl Dialog {
+    pub fn welcome () -> Self {
+        Self::Menu(1, MenuItems([
+            MenuItem("Resume session".into(),     Arc::new(Box::new(|_|Ok(())))),
+            MenuItem("Create new session".into(), Arc::new(Box::new(|app|Ok({
+                app.dialog = Dialog::None;
+                app.mode = app.config.modes.clone().read().unwrap().get(":arranger").cloned().unwrap();
+            })))),
+            MenuItem("Load old session".into(),   Arc::new(Box::new(|_|Ok(())))),
+        ].into()))
+    }
+    pub fn menu_next (&self) -> Self {
+        match self {
+            Self::Menu(index, items) => Self::Menu(wrap_inc(*index, items.0.len()), items.clone()),
+            _ => Self::None
+        }
+    }
+    pub fn menu_prev (&self) -> Self {
+        match self {
+            Self::Menu(index, items) => Self::Menu(wrap_dec(*index, items.0.len()), items.clone()),
+            _ => Self::None
+        }
+    }
+    pub fn menu_selected (&self) -> Option<usize> {
+        if let Self::Menu(selected, _) = self { Some(*selected) } else { None }
+    }
+    pub fn device_kind (&self) -> Option<usize> {
+        if let Self::Device(index) = self { Some(*index) } else { None }
+    }
+    pub fn device_kind_next (&self) -> Option<usize> {
+        self.device_kind().map(|index|(index + 1) % device_kinds().len())
+    }
+    pub fn device_kind_prev (&self) -> Option<usize> {
+        self.device_kind().map(|index|index.overflowing_sub(1).0.min(device_kinds().len().saturating_sub(1)))
+    }
+    pub fn message (&self) -> Option<&str> {
+        todo!()
+    }
+    pub fn browser (&self) -> Option<&Arc<Browse>> {
+        todo!()
+    }
+    pub fn browser_target (&self) -> Option<&BrowseTarget> {
+        todo!()
+    }
+}
+
+handle!(TuiIn:|self: App, input|{
+    let mut commands = vec![];
+    for id in self.mode.keys.iter() {
+        if let Some(event_map) = self.config.binds.clone().read().unwrap().get(id.as_ref()) {
+            if let Some(bindings) = event_map.query(input.event()) {
+                for binding in bindings {
+                    for command in binding.commands.iter() {
+                        if let Some(command) = self.from(command)? as Option<AppCommand> {
+                            commands.push(command)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for command in commands.into_iter() {
+        let result = command.execute(self);
+        match result {
+            Ok(undo) => {
+                self.history.push((command, undo));
+            },
+            Err(e) => {
+                self.history.push((command, None));
+                return Err(e)
+            }
+        }
+    }
+    Ok(None)
+});
+
+#[derive(Debug, Copy, Clone)]
+pub enum Axis { X, Y, Z, I }
+
+impl<'a> DslNs<'a, AppCommand> for App {}
+impl<'a> DslNsExprs<'a, AppCommand> for App {}
+impl<'a> DslNsWords<'a, AppCommand> for App {
+    dsl_words!('a |app| -> AppCommand {
+        "x/inc" => AppCommand::Inc { axis: Axis::X },
+        "x/dec" => AppCommand::Dec { axis: Axis::X },
+        "y/inc" => AppCommand::Inc { axis: Axis::Y },
+        "y/dec" => AppCommand::Dec { axis: Axis::Y },
+        "confirm" => AppCommand::Confirm,
+        "cancel"  => AppCommand::Cancel,
+    });
+}
+
+impl Default for AppCommand { fn default () -> Self { Self::Nop } }
+
+def_command!(AppCommand: |app: App| {
+    Nop => Ok(None),
+    Confirm => Ok(match &app.dialog {
+        Dialog::Menu(index, items) => {
+            let callback = items.0[*index].1.clone();
+            callback(app)?;
+            None
+        },
+        _ => todo!(),
+    }),
+    Cancel => todo!(),                                               // TODO delegate:
+    Inc { axis: Axis } => Ok(match (&app.dialog, axis) {
+        (Dialog::None, _) => todo!(),
+        (Dialog::Menu(_, _), Axis::Y) => AppCommand::SetDialog { dialog: app.dialog.menu_next() }
+            .execute(app)?,
+        _ => todo!()
+    }),
+    Dec { axis: Axis } => Ok(match (&app.dialog, axis) {
+        (Dialog::None, _) => None,
+        (Dialog::Menu(_, _), Axis::Y) => AppCommand::SetDialog { dialog: app.dialog.menu_prev() }
+            .execute(app)?,
+        _ => todo!()
+    }),
+    SetDialog { dialog: Dialog } => {
+        swap_value(&mut app.dialog, dialog, |dialog|Self::SetDialog { dialog })
+    },
+});
+
+pub fn wrap_inc (index: usize, count: usize) -> usize {
+    if count > 0 { (index + 1) % count } else { 0 }
+}
+
+pub fn wrap_dec (index: usize, count: usize) -> usize {
+    if count > 0 { index.overflowing_sub(1).0.min(count.saturating_sub(1)) } else { 0 }
+}
+
+impl Dialog {
+}
+
+    //AppCommand => {
+        //("x/inc" /
+        //("stop-all") => todo!(),//app.project.stop_all(),
+        //("enqueue", clip: Option<Arc<RwLock<MidiClip>>>) => todo!(),
+        //("history", delta: isize) => todo!(),
+        //("zoom", zoom: usize) => todo!(),
+        //("select", selection: Selection) => todo!(),
+        //("dialog"  / command: DialogCommand) => todo!(),
+        //("project" / command: ArrangementCommand) => todo!(),
+        //("clock" / command: ClockCommand) => todo!(),
+        //("sampler" / command: SamplerCommand) => todo!(),
+        //("pool" / command: PoolCommand) => todo!(),
+        //("edit" / editor:  MidiEditCommand) => todo!(),
+    //};
+
+    //DialogCommand;
+
+    //ArrangementCommand;
+
+    //ClockCommand;
+
+    //SamplerCommand;
+
+    //PoolCommand;
+
+    //MidiEditCommand;
+
+
+//take!(DialogCommand      |state: App, iter|Take::take(&state.dialog, iter));
+//#[derive(Clone, Debug)]
+//pub enum DialogCommand {
+    //Open { dialog: Dialog },
+    //Close
+//}
+
+//impl Command<Option<Dialog>> for DialogCommand {
+    //fn execute (self, state: &mut Option<Dialog>) -> Perhaps<Self> {
+        //match self {
+            //Self::Open { dialog } => {
+                //*state = Some(dialog);
+            //},
+            //Self::Close => {
+                //*state = None;
+            //}
+        //};
+        //Ok(None)
+    //}
+//}
+
+//dsl!(DialogCommand: |self: Dialog, iter|todo!());
+//Dsl::take(&mut self.dialog, iter));
+
+//#[tengri_proc::command(Option<Dialog>)]//Nope.
+//impl DialogCommand {
+    //fn open (dialog: &mut Option<Dialog>, new: Dialog) -> Perhaps<Self> {
+        //*dialog = Some(new);
+        //Ok(None)
+    //}
+    //fn close (dialog: &mut Option<Dialog>) -> Perhaps<Self> {
+        //*dialog = None;
+        //Ok(None)
+    //}
+//}
+//
+//dsl_bind!(AppCommand: App {
+    //enqueue  = |app, clip:  Option<Arc<RwLock<MidiClip>>>| { todo!() };
+    //history  = |app, delta: isize| { todo!() };
+    //zoom     = |app, zoom:  usize| { todo!() };
+    //stop_all = |app| { app.tracks_stop_all(); Ok(None) };
+    ////dialog   = |app, command: DialogCommand|
+        ////Ok(command.delegate(&mut app.dialog, |c|Self::Dialog{command: c})?);
+    //project  = |app, command: ArrangementCommand|
+        //Ok(command.delegate(&mut app.project, |c|Self::Project{command: c})?);
+    //clock    = |app, command: ClockCommand|
+        //Ok(command.execute(app.clock_mut())?.map(|c|Self::Clock{command: c}));
+    //sampler  = |app, command: SamplerCommand|
+        //Ok(app.project.sampler_mut().map(|s|command.delegate(s, |command|Self::Sampler{command}))
+            //.transpose()?.flatten());
+    //pool     = |app, command: PoolCommand| {
+        //let undo = command.clone().delegate(&mut app.pool, |command|AppCommand::Pool{command})?;
+        //// update linked editor after pool action
+        //match command {
+            //// autoselect: automatically load selected clip in editor
+            //PoolCommand::Select { .. } |
+            //// autocolor: update color in all places simultaneously
+            //PoolCommand::Clip { command: PoolClipCommand::SetColor { .. } } => {
+                //let clip = app.pool.clip().clone();
+                //app.editor_mut().map(|editor|editor.set_clip(clip.as_ref()))
+            //},
+            //_ => None
+        //};
+        //Ok(undo)
+    //};
+    //select   = |app, selection: Selection| {
+        //*app.project.selection_mut() = selection;
+        ////todo!
+        ////if let Some(ref mut editor) = app.editor_mut() {
+            ////editor.set_clip(match selection {
+                ////Selection::TrackClip { track, scene } if let Some(Some(Some(clip))) = app
+                    ////.project
+                    ////.scenes.get(scene)
+                    ////.map(|s|s.clips.get(track))
+                ////=>
+                    ////Some(clip),
+                ////_ =>
+                    ////None
+            ////});
+        ////}
+        //Ok(None)
+        ////("select"  [t: usize, s: usize] Some(match (t.expect("no track"), s.expect("no scene")) {
+            ////(0, 0) => Self::Select(Selection::Mix),
+            ////(t, 0) => Self::Select(Selection::Track(t)),
+            ////(0, s) => Self::Select(Selection::Scene(s)),
+            ////(t, s) => Self::Select(Selection::TrackClip { track: t, scene: s }) })))
+        //// autoedit: load focused clip in editor.
+    //};
+    ////fn color (app: &mut App, theme: ItemTheme) -> Perhaps<Self> {
+        ////Ok(app.set_color(Some(theme)).map(|theme|Self::Color{theme}))
+    ////}
+    ////fn launch (app: &mut App) -> Perhaps<Self> {
+        ////app.project.launch();
+        ////Ok(None)
+    ////}
+    //toggle_editor = |app, value: bool|{ app.toggle_editor(Some(value)); Ok(None) };
+    //editor = |app, command: MidiEditCommand| Ok(if let Some(editor) = app.editor_mut() {
+        //let undo = command.clone().delegate(editor, |command|AppCommand::Editor{command})?;
+        //// update linked sampler after editor action
+        //app.project.sampler_mut().map(|sampler|match command {
+            //// autoselect: automatically select sample in sampler
+            //MidiEditCommand::SetNotePos { pos } => { sampler.set_note_pos(pos); },
+            //_ => {}
+        //});
+        //undo
+    //} else {
+        //None
+    //});
+//});
+//take!(ClockCommand       |state: App, iter|Take::take(state.clock(), iter));
+//take!(MidiEditCommand    |state: App, iter|Ok(state.editor().map(|x|Take::take(x, iter)).transpose()?.flatten()));
+//take!(PoolCommand        |state: App, iter|Take::take(&state.pool, iter));
+//take!(SamplerCommand     |state: App, iter|Ok(state.project.sampler().map(|x|Take::take(x, iter)).transpose()?.flatten()));
+//take!(ArrangementCommand |state: App, iter|Take::take(&state.project, iter));
 
 //pub fn view_nil (_: &App) -> TuiCb {
     //|to|to.place(&Fill::xy("·"))

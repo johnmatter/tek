@@ -56,7 +56,6 @@ def_command!(FileBrowserCommand: |sampler: Sampler|{
     //("filter"  [f: Arc<str>] Some(Self::Filter(f.expect("no filter")))))
 });
 
-#[tengri_proc::expose]
 impl Sampler {
     fn sample_selected (&self) -> usize {
         (self.get_note_pos() as u8).into()

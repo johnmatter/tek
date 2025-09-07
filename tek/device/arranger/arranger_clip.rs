@@ -1,6 +1,5 @@
 use crate::*;
 
-#[tengri_proc::expose]
 impl MidiClip {
     fn _todo_opt_bool_stub_ (&self) -> Option<bool> { todo!() }
     fn _todo_bool_stub_ (&self) -> bool { todo!() }
