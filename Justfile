@@ -33,7 +33,7 @@ cloc:
 test:
   cargo test --workspace --exclude jack
 prof:
-  CARGO_PROFILE_RELEASE_DEBUG=true cargo flamegraph -- arranger
+  CARGO_PROFILE_RELEASE_DEBUG=true cargo flamegraph --
 doc:
   cargo doc -j4 --workspace --document-private-items
 cov:
