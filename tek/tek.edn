@@ -32,7 +32,7 @@
 (mode :menu (keys :axis/y :confirm) :menu)
 (keys :confirm
       (@enter confirm))
-(view :menu (bg (g 40) (bsp/s
+(view :menu (bg (g 0) (bsp/s
         :ports/out
         (bsp/n :ports/in (bg (g 30) (bsp/s (fixed/y 7 :logo) (fill/xy :dialog/menu)))))))
 (view :ports/out (fill/x (fixed/y 3 (bsp/a

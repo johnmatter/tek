@@ -268,8 +268,9 @@ impl ScenesView for App {
 
 impl Draw<TuiOut> for App {
     fn draw (&self, to: &mut TuiOut) {
-        for dsl in self.mode.view.iter() {
-            let _ = self.view(to, dsl).expect("render failed");
+        for (index, dsl) in self.mode.view.iter().enumerate() {
+            to.place(&Align::nw(Push::y(1 + index as u16 * 2, dsl.src().unwrap())));
+            //let _ = self.view(to, dsl).expect("render failed");
         }
     }
 }
@@ -449,7 +450,7 @@ impl App {
                 Some("menu") => to.place(&if let Dialog::Menu(selected, items) = &self.dialog {
                     let items = items.clone();
                     let selected = selected;
-                    Some(Fill::x(Thunk::new(move|to: &mut TuiOut|{
+                    Some(Fill::xy(Thunk::new(move|to: &mut TuiOut|{
                         for (index, MenuItem(item, _)) in items.0.iter().enumerate() {
                             to.place(&Push::y((2 * index) as u16,
                                 Tui::fg_bg(

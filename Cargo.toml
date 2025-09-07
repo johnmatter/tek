@@ -25,7 +25,7 @@ path = "./deps/tengri/proc"
 path = "./deps/rust-jack"
 
 [workspace.dependencies]
-tek = { path = "./tek"    }
+tek = { path = "./tek" }
 
 atomic_float = { version = "1.0.0"  }
 backtrace    = { version = "0.3.72" }

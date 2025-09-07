@@ -1,4 +1,4 @@
-export RUSTFLAGS := "--cfg procmacro2_semver_exempt -Zmacro-backtrace"
+export RUSTFLAGS := "--cfg procmacro2_semver_exempt -Zmacro-backtrace -Clink-arg=-fuse-ld=mold"
 export RUST_BACKTRACE := "1"
 
 debug        := "reset && cargo run --"
@@ -19,7 +19,9 @@ default:
 bacon:
   bacon -s
 check:
-  cargo check
+  reset && cargo check
+build:
+  reset && cargo build
 run:
   {{debug}}
 run-init:
