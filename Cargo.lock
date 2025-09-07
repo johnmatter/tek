@@ -2381,56 +2381,27 @@ dependencies = [
 
 [[package]]
 name = "tek"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
+ "atomic_float",
  "backtrace",
  "clap",
+ "jack",
  "konst",
+ "livi",
+ "midly",
  "palette",
  "proptest",
  "proptest-derive",
  "rand 0.8.5",
- "tek_config",
- "tek_device",
- "tek_engine",
+ "symphonia",
  "tengri",
  "tengri_proc",
  "toml",
- "xdg",
-]
-
-[[package]]
-name = "tek_config"
-version = "0.2.1"
-dependencies = [
- "tengri",
- "xdg",
-]
-
-[[package]]
-name = "tek_device"
-version = "0.2.1"
-dependencies = [
- "livi",
- "symphonia",
- "tek_engine",
- "tengri",
- "tengri_proc",
  "uuid",
  "wavers",
  "winit",
-]
-
-[[package]]
-name = "tek_engine"
-version = "0.2.1"
-dependencies = [
- "atomic_float",
- "jack",
- "midly",
- "tengri",
- "tengri_proc",
- "uuid",
+ "xdg",
 ]
 
 [[package]]

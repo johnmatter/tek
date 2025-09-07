@@ -18,6 +18,8 @@ default:
   just -l
 bacon:
   bacon -s
+check:
+  cargo check
 run:
   {{debug}}
 run-init:

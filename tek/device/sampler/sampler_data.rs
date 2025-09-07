@@ -58,7 +58,7 @@ impl Sample {
         // Decode a packet
         let decoded = decoder
             .decode(&packet)
-            .map_err(|e|Box::<dyn crate::Error>::from(e))?;
+            .map_err(|e|Box::<dyn std::error::Error>::from(e))?;
         // Determine sample rate
         let spec = *decoded.spec();
         if let Some(rate) = self.rate {

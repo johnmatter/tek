@@ -2,8 +2,8 @@ use crate::*;
 
 mod port_api;       pub use self::port_api::*;
 mod port_connect;   pub use self::port_connect::*;
-mod port_audio_out; pub use self::port_audio_out::*;
-mod port_audio_in;  pub use self::port_audio_in::*;
+mod port_audio_out; //pub use self::port_audio_out::*;
+mod port_audio_in;  //pub use self::port_audio_in::*;
 mod port_midi_out;  pub use self::port_midi_out::*;
 mod port_midi_in;   pub use self::port_midi_in::*;
 pub(crate) use ConnectName::*;
