@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = [ "./tek" ]
+members = [ "./app", "./engine", "./device" ]
 exclude = [ "./deps/tengri" ]
 
 [workspace.package]
