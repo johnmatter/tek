@@ -1,6 +1,6 @@
 pub(crate) use ::{
     tek_device::*,
-    tek_device::tengri::{
+    tengri::{
         Usually, Perhaps, Has, MaybeHas, has, maybe_has, impl_debug, from,
         dsl::*,
         input::*,
@@ -8,7 +8,9 @@ pub(crate) use ::{
         tui::{
             *,
             ratatui::{
-                self, prelude::{Style, Stylize, Buffer, Modifier, buffer::Cell, Color::{self, *}}
+                self,
+                prelude::{Rect, Style, Stylize, Buffer, Modifier, buffer::Cell, Color::{self, *}},
+                widgets::{Widget, canvas::{Canvas, Line}},
             },
             crossterm::{
                 self,
@@ -31,6 +33,5 @@ pub(crate) use ::{
         thread::JoinHandle
     },
     xdg::BaseDirectories,
-    atomic_float::*,
-    tengri::tui::ratatui::{prelude::Rect, widgets::{Widget, canvas::{Canvas, Line}}},
+    atomic_float::*
 };

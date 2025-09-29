@@ -118,7 +118,7 @@ pub trait ScenesView:
         })
     }
     fn view_scenes_names (&self) -> impl Content<TuiOut> {
-        Fixed::x(20, Thunk::new(|to: &mut TuiOut|for (index, scene, ..) in self.scenes_with_sizes() {
+        Fixed::X(20, Thunk::new(|to: &mut TuiOut|for (index, scene, ..) in self.scenes_with_sizes() {
             to.place(&self.view_scene_name(index, scene));
         }))
     }
@@ -182,7 +182,7 @@ impl Scene {
         match self.clips.get(index) { Some(Some(clip)) => Some(clip), _ => None }
     }
 }
-            //scene_scroll:   Fill::Y(Fixed::x(1, ScrollbarV {
+            //scene_scroll:   Fill::Y(Fixed::X(1, ScrollbarV {
                 //offset: arrangement.scene_scroll,
                 //length: h_scenes_area as usize,
                 //total:  h_scenes      as usize,
