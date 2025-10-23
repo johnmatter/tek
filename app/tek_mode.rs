@@ -14,7 +14,7 @@ pub struct Mode<D: Dsl + Ord> {
     pub modes: Modes,
 }
 
-impl Draw<TuiOut> for Mode {
+impl<D: Dsl + Ord> Draw<TuiOut> for Mode<D> {
     fn draw (&self, to: &mut TuiOut) {
         self.content().draw(to)
     }
