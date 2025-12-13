@@ -1,7 +1,8 @@
 pub(crate) use ::{
-    tek_device::*,
+    tek_device::{*, tek_engine::*},
     tengri::{
         Usually, Perhaps, Has, MaybeHas, has, maybe_has, impl_debug, from,
+        wrap_inc, wrap_dec,
         dsl::*,
         input::*,
         output::*,

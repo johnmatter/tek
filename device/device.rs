@@ -1,5 +1,7 @@
 #![feature(trait_alias)]
 
+pub use tek_engine;
+
 pub(crate) use ::{
     tek_engine::*,
     tek_engine::tengri::{
