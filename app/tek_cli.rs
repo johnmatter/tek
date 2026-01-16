@@ -1,10 +1,25 @@
 pub(crate) use tek::*;
+pub(crate) use tek_device::*;
+pub(crate) use tek_engine::*;
+pub(crate) use tengri::{*, tui::*};
 pub(crate) use clap::{self, Parser, Subcommand};
 
 /// Application entrypoint.
 pub fn main () -> Usually<()> {
     Cli::parse().run()
 }
+
+/// CLI header
+const HEADER: &'static str = r#"
+~ ╓─╥─╖ ╓──╖ ╥  ╖ ~~~~  ~  ~ ~~  ~  ~  ~ ~~ ~ ~  ~  ~ ~~~~~~ ~ ~~~
+ ~~ ║ ~ ╟─╌ ~╟─< ~ v0.3.0, 2025 sum(m)er @ the nose of the cat. ~
+~~~ ╨ ~ ╙──╜ ╨  ╜  ~  ~~~  ~ ~  ~   ~ ~~~ ~~~ ~   ~~  ~~  ~~  ~ ~~
+  On first run, Tek will create configuration and state dirs:
+  * [x] ~/.config/tek      - config
+  * [ ] ~/.local/share/tek - projects
+  * [ ] ~/.local/lib/tek   - plugins
+  * [ ] ~/.cache/tek       - cache
+~"#;
 
 #[derive(Debug, Parser)]
 #[command(name = "tek", version, about = Some(HEADER), long_about = Some(HEADER))]
@@ -49,6 +64,12 @@ pub enum LaunchMode {
 }
 
 impl Cli {
+    fn midi_froms (&self) -> Vec<Connect> {
+        Connect::collect(&self.midi_from, &[] as &[&str], &self.midi_from_re)
+    }
+    fn midi_tos (&self) -> Vec<Connect> {
+        Connect::collect(&self.midi_to, &[] as &[&str], &self.midi_to_re)
+    }
     pub fn run (&self) -> Usually<()> {
         let name         = self.name.as_ref().map_or("tek", |x|x.as_str());
         let tracks       = vec![];
@@ -63,36 +84,39 @@ impl Cli {
         let mut config = Config::new(None);
         config.init()?;
         Tui::new()?.run(&Jack::new_run(&name, move|jack|{
+            let midi_ins = {
+                let mut midi_ins  = vec![];
+                for (index, connect) in self.midi_froms().iter().enumerate() {
+                    midi_ins.push(jack.midi_in(&format!("M/{index}"), &[connect.clone()])?);
+                }
+                midi_ins
+            };
+            let midi_outs = {
+                let mut midi_outs = vec![];
+                for (index, connect) in self.midi_tos().iter().enumerate() {
+                    midi_outs.push(jack.midi_out(&format!("{index}/M"), &[connect.clone()])?);
+                };
+                midi_outs
+            };
+            let project = Arrangement {
+                name:  Default::default(),
+                color: ItemTheme::random(),
+                jack:  jack.clone(),
+                clock: Clock::new(&jack, self.bpm)?,
+                tracks,
+                scenes,
+                selection: Selection::TrackClip { track: 0, scene: 0 },
+                midi_ins,
+                midi_outs,
+                ..Default::default()
+            };
             let app = App {
                 jack:    jack.clone(),
                 color:   ItemTheme::random(),
                 dialog:  Dialog::welcome(),
                 mode:    config.modes.clone().read().unwrap().get(":menu").cloned().unwrap(),
                 config,
-                project: Arrangement {
-                    name:  Default::default(),
-                    color: ItemTheme::random(),
-                    jack:  jack.clone(),
-                    clock: Clock::new(&jack, self.bpm)?,
-                    tracks,
-                    scenes,
-                    selection: Selection::TrackClip { track: 0, scene: 0 },
-                    midi_ins: {
-                        let mut midi_ins  = vec![];
-                        for (index, connect) in self.midi_froms().iter().enumerate() {
-                            midi_ins.push(jack.midi_in(&format!("M/{index}"), &[connect.clone()])?);
-                        }
-                        midi_ins
-                    },
-                    midi_outs: {
-                        let mut midi_outs = vec![];
-                        for (index, connect) in self.midi_tos().iter().enumerate() {
-                            midi_outs.push(jack.midi_out(&format!("{index}/M"), &[connect.clone()])?);
-                        };
-                        midi_outs
-                    },
-                    ..Default::default()
-                },
+                project,
                 ..Default::default()
             };
             jack.sync_lead(self.sync_lead, |mut state|{
@@ -105,25 +129,7 @@ impl Cli {
             Ok(app)
         })?)
     }
-    fn midi_froms (&self) -> Vec<Connect> {
-        Connect::collect(&self.midi_from, &[] as &[&str], &self.midi_from_re)
-    }
-    fn midi_tos (&self) -> Vec<Connect> {
-        Connect::collect(&self.midi_to, &[] as &[&str], &self.midi_to_re)
-    }
 }
-
-/// CLI header
-const HEADER: &'static str = r#"
-~ ╓─╥─╖ ╓──╖ ╥  ╖ ~~~~  ~  ~ ~~  ~  ~  ~ ~~ ~ ~  ~  ~ ~~~~~~ ~ ~~~
- ~~ ║ ~ ╟─╌ ~╟─< ~ v0.3.0, 2025 sum(m)er @ the nose of the cat. ~
-~~~ ╨ ~ ╙──╜ ╨  ╜  ~  ~~~  ~ ~  ~   ~ ~~~ ~~~ ~   ~~  ~~  ~~  ~ ~~
-  On first run, Tek will create configuration and state dirs:
-  * [x] ~/.config/tek      - config
-  * [ ] ~/.local/share/tek - projects
-  * [ ] ~/.local/lib/tek   - plugins
-  * [ ] ~/.cache/tek       - cache
-~"#;
 
 #[cfg(test)] #[test] fn test_cli () {
     use clap::CommandFactory;
