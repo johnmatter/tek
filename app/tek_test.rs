@@ -1,5 +1,11 @@
 use crate::*;
 
+#[cfg(test)] #[test] fn test_cli () {
+    use clap::CommandFactory;
+    Cli::command().debug_assert();
+    //let jack = Jack::default();
+}
+
 #[cfg(test)] #[test] fn test_app () -> Usually<()> {
     let mut app = App::default();
     let _ = app.scene_add(None, None)?;
