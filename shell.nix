@@ -3,6 +3,7 @@
   name = "tek";
   stdenv = pkgs.clang19Stdenv;
   nativeBuildInputs = [
+    pkgs.bacon
     pkgs.pkg-config 
     pkgs.freetype
     pkgs.libclang
