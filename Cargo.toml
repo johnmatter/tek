@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [ "./app", "./engine", "./device" ]
-exclude = [ "./deps/tengri" ]
+exclude = [ "./deps/tengri", "./deps/dizzle" ]
 
 [workspace.package]
 edition = "2024"

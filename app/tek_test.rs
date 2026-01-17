@@ -2,12 +2,12 @@ use crate::*;
 
 #[cfg(test)] #[test] fn test_cli () {
     use clap::CommandFactory;
-    Cli::command().debug_assert();
+    cli::Cli::command().debug_assert();
     //let jack = Jack::default();
 }
 
 #[cfg(test)] #[test] fn test_app () -> Usually<()> {
-    let mut app = App::default();
+    let mut app = model::App::default();
     let _ = app.scene_add(None, None)?;
     let _ = app.update_clock();
     Ok(())
@@ -59,7 +59,7 @@ use crate::*;
 }
 
 #[cfg(test)] #[test] fn test_view_iter () {
-    let mut app = App::default();
+    let mut app = model::App::default();
     app.project.editor = Some(Default::default());
     //let _: Vec<_> = app.project.inputs_with_sizes().collect();
     //let _: Vec<_> = app.project.outputs_with_sizes().collect();
@@ -70,7 +70,7 @@ use crate::*;
 }
 
 #[cfg(test)] #[test] fn test_view_sizes () {
-    let app = App::default();
+    let app = model::App::default();
     let _ = app.project.w();
     //let _ = app.project.w_sidebar();
     //let _ = app.project.w_tracks_area();

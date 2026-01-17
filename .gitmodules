@@ -8,3 +8,6 @@
 [submodule "deps/rust-jack"]
 	path = deps/rust-jack
 	url = https://codeberg.org/unspeaker/rust-jack
+[submodule "deps/dizzle"]
+	path = deps/dizzle
+	url = ssh://git@codeberg.org/unspeaker/dizzle.git
