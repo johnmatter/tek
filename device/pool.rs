@@ -184,8 +184,11 @@ pub trait HasClips {
 }
 has_clips!(|self: Pool|self.clips);
 has_clip!(|self: Pool|self.clips().get(self.clip_index()).map(|c|c.clone()));
-from!(|clip:&Arc<RwLock<MidiClip>>|Pool = {
-    let model = Self::default(); model.clips.write().unwrap().push(clip.clone()); model.clip.store(1, Relaxed); model
+from!(Pool: |clip:&Arc<RwLock<MidiClip>>|{
+    let model = Self::default();
+    model.clips.write().unwrap().push(clip.clone());
+    model.clip.store(1, Relaxed);
+    model
 });
 impl Pool {
     fn _todo_usize_ (&self) -> usize     { todo!() }

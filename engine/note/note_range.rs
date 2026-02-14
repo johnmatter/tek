@@ -18,7 +18,7 @@ pub struct MidiRangeModel {
     pub note_lo:    Arc<AtomicUsize>,
 }
 
-from!(|data:(usize, bool)|MidiRangeModel = Self {
+from!(MidiRangeModel: |data:(usize, bool)| Self {
     time_len:   Arc::new(0.into()),
     note_axis:  Arc::new(0.into()),
     note_lo:    Arc::new(0.into()),

@@ -40,8 +40,12 @@ impl std::fmt::Debug for MidiEditor {
         f.debug_struct("MidiEditor").field("mode", &self.mode).finish()
     }
 }
-from!(|clip: &Arc<RwLock<MidiClip>>|MidiEditor = { let model = Self::from(Some(clip.clone())); model.redraw(); model });
-from!(|clip: Option<Arc<RwLock<MidiClip>>>|MidiEditor = {
+from!(MidiEditor: |clip: &Arc<RwLock<MidiClip>>| {
+    let model = Self::from(Some(clip.clone()));
+    model.redraw();
+    model
+});
+from!(MidiEditor: |clip: Option<Arc<RwLock<MidiClip>>>| {
     let mut model = Self::default();
     *model.clip_mut() = clip;
     model.redraw();
