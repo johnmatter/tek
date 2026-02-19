@@ -371,8 +371,8 @@ impl Arrangement {
 }
 
 pub(crate) fn wrap (bg: Color, fg: Color, content: impl Content<TuiOut>) -> impl Content<TuiOut> {
-    let left  = Tui::fg_bg(bg, Reset, Fixed::X(1, RepeatV("▐")));
-    let right = Tui::fg_bg(bg, Reset, Fixed::X(1, RepeatV("▌")));
+    let left  = Tui::fg_bg(bg, Reset, Fixed::X(1, Repeat::Y("▐")));
+    let right = Tui::fg_bg(bg, Reset, Fixed::X(1, Repeat::Y("▌")));
     Bsp::e(left, Bsp::w(right, Tui::fg_bg(fg, bg, content)))
 }
 

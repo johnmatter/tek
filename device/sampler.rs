@@ -760,9 +760,9 @@ impl Sampler {
         let lo_fg = Color::Rgb(64, 64, 64);
         let lo_bg = if y == 7 { Color::Reset } else { tx_bg };
         Fixed::XY(w, h, Bsp::s(
-            Fixed::Y(1, Tui::fg_bg(hi_fg, hi_bg, RepeatH(Phat::<()>::LO))),
+            Fixed::Y(1, Tui::fg_bg(hi_fg, hi_bg, Repeat::X(Phat::<()>::LO))),
             Bsp::n(
-                Fixed::Y(1, Tui::fg_bg(lo_fg, lo_bg, RepeatH(Phat::<()>::HI))),
+                Fixed::Y(1, Tui::fg_bg(lo_fg, lo_bg, Repeat::X(Phat::<()>::HI))),
                 Fill::X(Fixed::Y(1, Tui::fg_bg(tx_fg, tx_bg, name))),
             ),
         ))
@@ -883,7 +883,7 @@ fn draw_list_item (sample: &Option<Arc<RwLock<Sample>>>) -> String {
 fn draw_viewer (sample: Option<&Arc<RwLock<Sample>>>) -> impl Content<TuiOut> + use<'_> {
     let min_db = -64.0;
     Thunk::new(move|to: &mut TuiOut|{
-        let [x, y, width, height] = to.area();
+        let XYWH(x, y, width, height) = to.area();
         let area = Rect { x, y, width, height };
         if let Some(sample) = &sample {
             let sample = sample.read().unwrap();

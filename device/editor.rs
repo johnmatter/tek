@@ -170,8 +170,12 @@ impl MidiEditor {
     }
 }
 
-impl Draw<TuiOut> for MidiEditor { fn draw (&self, to: &mut TuiOut) { self.content().draw(to) } }
-impl Layout<TuiOut> for MidiEditor { fn layout (&self, to: [u16;4]) -> [u16;4] { self.content().layout(to) } }
+impl Draw<TuiOut> for MidiEditor {
+    fn draw (&self, to: &mut TuiOut) { self.content().draw(to) }
+}
+impl Layout<TuiOut> for MidiEditor {
+    fn layout (&self, to: XYWH<u16>) -> XYWH<u16> { self.content().layout(to) }
+}
 impl HasContent<TuiOut> for MidiEditor {
     fn content (&self) -> impl Content<TuiOut> { self.autoscroll(); /*self.autozoom();*/ self.size.of(&self.mode) }
 }
@@ -267,8 +271,12 @@ pub(crate) fn note_y_iter (note_lo: usize, note_hi: usize, y0: u16)
     (note_lo..=note_hi).rev().enumerate().map(move|(y, n)|(y, y0 + y as u16, n))
 }
 
-impl Draw<TuiOut> for PianoHorizontal { fn draw (&self, to: &mut TuiOut) { self.content().draw(to) } }
-impl Layout<TuiOut> for PianoHorizontal { fn layout (&self, to: [u16;4]) -> [u16;4] { self.content().layout(to) } }
+impl Draw<TuiOut> for PianoHorizontal {
+    fn draw (&self, to: &mut TuiOut) { self.content().draw(to) }
+}
+impl Layout<TuiOut> for PianoHorizontal {
+    fn layout (&self, to: XYWH<u16>) -> XYWH<u16> { self.content().layout(to) }
+}
 impl HasContent<TuiOut> for PianoHorizontal {
     fn content (&self) -> impl Content<TuiOut> {
         Bsp::s(
@@ -357,7 +365,7 @@ impl PianoHorizontal {
         let buffer     = self.buffer.clone();
         Thunk::new(move|to: &mut TuiOut|{
             let source = buffer.read().unwrap();
-            let [x0, y0, w, _h] = to.area().xywh();
+            let XYWH(x0, y0, w, _h) = to.area();
             //if h as usize != note_axis {
                 //panic!("area height mismatch: {h} <> {note_axis}");
             //}
@@ -391,7 +399,7 @@ impl PianoHorizontal {
         let time_zoom  = self.get_time_zoom();
         let style      = Some(Style::default().fg(self.color.lightest.rgb));
         Thunk::new(move|to: &mut TuiOut|{
-            let [x0, y0, w, _] = to.area().xywh();
+            let XYWH(x0, y0, w, _) = to.area();
             for (_area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
                 if note == note_pos {
                     for x in 0..w {
@@ -422,7 +430,7 @@ impl PianoHorizontal {
         let off_style  = Some(Style::default().fg(Tui::g(255)));
         let on_style   = Some(Style::default().fg(Rgb(255,0,0)).bg(color.base.rgb).bold());
         Fill::Y(Fixed::X(self.keys_width, Thunk::new(move|to: &mut TuiOut|{
-            let [x, y0, _w, _h] = to.area().xywh();
+            let XYWH(x, y0, _w, _h) = to.area();
             for (_area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
                 to.blit(&to_key(note), x, screen_y, key_style);
                 if note > 127 {
@@ -438,7 +446,7 @@ impl PianoHorizontal {
     }
     fn timeline (&self) -> impl Content<TuiOut> + '_ {
         Fill::X(Fixed::Y(1, Thunk::new(move|to: &mut TuiOut|{
-            let [x, y, w, _h] = to.area();
+            let XYWH(x, y, w, _h) = to.area();
             let style = Some(Style::default().dim());
             let length = self.clip.as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
             for (area_x, screen_x) in (0..w).map(|d|(d, d+x)) {

@@ -188,7 +188,7 @@ pub trait TracksView:
     ScenesView +
     HasMidiIns +
     HasMidiOuts +
-    HasSize<TuiOut> +
+    Measured<TuiOut> +
     HasTrackScroll +
     HasSelection +
     HasEditor +
