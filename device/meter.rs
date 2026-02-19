@@ -12,7 +12,7 @@ pub struct Log10Meter(pub f32);
 impl Layout<TuiOut> for Log10Meter {}
 impl Draw<TuiOut> for Log10Meter {
     fn draw (&self, to: &mut TuiOut) {
-        let [x, y, w, h] = to.area();
+        let XYWH(x, y, w, h) = to.area();
         let signal = 100.0 - f32::max(0.0, f32::min(100.0, self.0.abs()));
         let v = (signal * h as f32 / 100.0).ceil() as u16;
         let y2 = y + h;
@@ -36,7 +36,7 @@ pub struct RmsMeter(pub f32);
 impl Layout<TuiOut> for RmsMeter {}
 impl Draw<TuiOut> for RmsMeter {
     fn draw (&self, to: &mut TuiOut) {
-        let [x, y, w, h] = to.area();
+        let XYWH(x, y, w, h) = to.area();
         let signal = f32::max(0.0, f32::min(100.0, self.0.abs()));
         let v = (signal * h as f32).ceil() as u16;
         let y2 = y + h;

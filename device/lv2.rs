@@ -135,7 +135,7 @@ audio!(|self: Lv2, _client, scope|{
 impl Draw<TuiOut> for Lv2 {
     fn draw (&self, to: &mut TuiOut) {
         let area = to.area();
-        let [x, y, _, height] = area;
+        let XYWH(x, y, _, height) = area;
         let mut width = 20u16;
         let start = self.selected.saturating_sub((height as usize / 2).saturating_sub(1));
         let end   = start + height as usize - 2;

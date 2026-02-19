@@ -53,15 +53,7 @@ impl Browse {
                 files.push((name, format!("📄 {decoded}")));
             }
         }
-        Ok(Self {
-            cwd,
-            dirs,
-            files,
-            filter: "".to_string(),
-            index:  0,
-            scroll: 0,
-            size:   Measure::new(),
-        })
+        Ok(Self { cwd, dirs, files, ..Default::default() })
     }
 
     pub fn len (&self) -> usize {

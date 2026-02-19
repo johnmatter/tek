@@ -108,7 +108,7 @@ pub trait ScenesView:
             } else {
                 Self::H_SCENE
             };
-            if y + height <= self.clips_size().h() as u16 {
+            if y + height <= self.clips_size().h() as usize {
                 let data = (s, scene, y, y + height);
                 y += height;
                 Some(data)
