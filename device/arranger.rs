@@ -44,30 +44,35 @@ impl HasJack<'static> for Arrangement {
         &self.jack
     }
 }
-has!(Jack<'static>:      |self: Arrangement|self.jack);
-has!(Measure<TuiOut>:    |self: Arrangement|self.size);
+
+has!(Jack<'static>:   |self: Arrangement|self.jack);
+has!(Measure<TuiOut>: |self: Arrangement|self.size);
+
 #[cfg(feature = "editor")] has!(Option<MidiEditor>: |self: Arrangement|self.editor);
-#[cfg(feature = "port")] has!(Vec<MidiInput>: |self: Arrangement|self.midi_ins);
-#[cfg(feature = "port")] has!(Vec<MidiOutput>: |self: Arrangement|self.midi_outs);
-#[cfg(feature = "clock")] has!(Clock: |self: Arrangement|self.clock);
-#[cfg(feature = "select")] has!(Selection:  |self: Arrangement|self.selection);
+#[cfg(feature = "port")]   has!(Vec<MidiInput>:     |self: Arrangement|self.midi_ins);
+#[cfg(feature = "port")]   has!(Vec<MidiOutput>:    |self: Arrangement|self.midi_outs);
+#[cfg(feature = "clock")]  has!(Clock:              |self: Arrangement|self.clock);
+#[cfg(feature = "select")] has!(Selection:          |self: Arrangement|self.selection);
+
 #[cfg(all(feature = "select", feature = "track"))] has!(Vec<Track>:  |self: Arrangement|self.tracks);
 #[cfg(all(feature = "select", feature = "track"))] maybe_has!(Track: |self: Arrangement|
     { Has::<Selection>::get(self).track().map(|index|Has::<Vec<Track>>::get(self).get(index)).flatten() };
     { Has::<Selection>::get(self).track().map(|index|Has::<Vec<Track>>::get_mut(self).get_mut(index)).flatten() });
+
 #[cfg(all(feature = "select", feature = "scene"))] has!(Vec<Scene>:  |self: Arrangement|self.scenes);
 #[cfg(all(feature = "select", feature = "scene"))] maybe_has!(Scene: |self: Arrangement|
     { Has::<Selection>::get(self).track().map(|index|Has::<Vec<Scene>>::get(self).get(index)).flatten() };
     { Has::<Selection>::get(self).track().map(|index|Has::<Vec<Scene>>::get_mut(self).get_mut(index)).flatten() });
 
-#[cfg(feature = "select")]
-impl Arrangement {
-    #[cfg(feature = "clip")]  fn selected_clip  (&self) -> Option<MidiClip> { todo!() }
-    #[cfg(feature = "scene")] fn selected_scene (&self) -> Option<Scene>    { todo!() }
-    #[cfg(feature = "track")] fn selected_track (&self) -> Option<Track>    { todo!() }
-    #[cfg(feature = "port")] fn selected_midi_in  (&self) -> Option<MidiInput>  { todo!() }
-    #[cfg(feature = "port")] fn selected_midi_out (&self) -> Option<MidiOutput> { todo!() }
-    fn selected_device   (&self) -> Option<Device>     { todo!() }
+#[cfg(feature = "select")] impl Arrangement {
+    #[cfg(feature = "clip")]  fn selected_clip     (&self) -> Option<MidiClip>   { todo!() }
+    #[cfg(feature = "scene")] fn selected_scene    (&self) -> Option<Scene>      { todo!() }
+    #[cfg(feature = "track")] fn selected_track    (&self) -> Option<Track>      { todo!() }
+    #[cfg(feature = "port")]  fn selected_midi_in  (&self) -> Option<MidiInput>  { todo!() }
+    #[cfg(feature = "port")]  fn selected_midi_out (&self) -> Option<MidiOutput> { todo!() }
+    fn selected_device (&self) -> Option<Device> {
+        todo!()
+    }
     fn unselect (&self) -> Selection {
         Selection::Nothing
     }
