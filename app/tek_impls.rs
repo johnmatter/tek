@@ -510,7 +510,7 @@ impl App {
             && slot.is_none()
             && let Some(track) = self.project.tracks.get_mut(track)
             {
-                let (index, mut clip) = self.pool.add_new_clip();
+                let (_index, mut clip) = self.pool.add_new_clip();
                 // autocolor: new clip colors from scene and track color
                 let color = track.color.base.mix(scene.color.base, 0.5);
                 clip.write().unwrap().color = ItemColor::random_near(color, 0.2).into();

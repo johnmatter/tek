@@ -1,5 +1,23 @@
 use crate::*;
 
+/// A track consists of a sequencer and zero or more devices chained after it.
+///
+/// ```
+/// let track: tek_device::Track = Default::default();
+/// ```
+#[derive(Debug, Default)] pub struct Track {
+    /// Name of track
+    pub name:      Arc<str>,
+    /// Identifying color of track
+    pub color:     ItemTheme,
+    /// Preferred width of track column
+    pub width:     usize,
+    /// MIDI sequencer state
+    pub sequencer: Sequencer,
+    /// Device chain
+    pub devices:   Vec<Device>,
+}
+
 def_sizes_iter!(TracksSizes => Track);
 
 impl<T: Has<Vec<Track>> + Send + Sync> HasTracks for T {}
@@ -70,20 +88,6 @@ impl<T: MaybeHas<Track>> HasTrack for T {
     fn track_mut (&mut self) -> Option<&mut Track> {
         self.get_mut()
     }
-}
-
-#[derive(Debug, Default)]
-pub struct Track {
-    /// Name of track
-    pub name:      Arc<str>,
-    /// Identifying color of track
-    pub color:     ItemTheme,
-    /// Preferred width of track column
-    pub width:     usize,
-    /// MIDI sequencer state
-    pub sequencer: Sequencer,
-    /// Device chain
-    pub devices:   Vec<Device>,
 }
 
 has!(Clock:     |self: Track|self.sequencer.clock);
