@@ -2642,51 +2642,12 @@ dependencies = [
  "proptest-derive",
  "rand 0.8.5",
  "symphonia",
- "tek_device",
- "tek_engine",
  "tengri",
  "toml",
  "uuid",
  "wavers",
  "winit",
  "xdg",
-]
-
-[[package]]
-name = "tek_device"
-version = "0.3.0"
-dependencies = [
- "atomic_float",
- "backtrace",
- "clap",
- "jack",
- "konst",
- "livi",
- "midly",
- "palette",
- "proptest",
- "proptest-derive",
- "rand 0.8.5",
- "symphonia",
- "tek_engine",
- "tengri",
- "toml",
- "uuid",
- "wavers",
- "winit",
- "xdg",
-]
-
-[[package]]
-name = "tek_engine"
-version = "0.3.0"
-dependencies = [
- "atomic_float",
- "jack",
- "midly",
- "proptest",
- "proptest-derive",
- "tengri",
 ]
 
 [[package]]

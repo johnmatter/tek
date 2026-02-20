@@ -14,48 +14,50 @@ path = "tek.rs"
 rustflags = ["-C", "link-arg=-fuse-ld=mold"]
 
 [dependencies]
-tek_device = { path = "../device" }
-
-atomic_float = { workspace = true }
-backtrace    = { workspace = true }
-clap         = { workspace = true, optional = true }
-jack         = { workspace = true }
-konst        = { workspace = true }
-livi         = { workspace = true, optional = true }
-midly        = { workspace = true }
-palette      = { workspace = true }
-rand         = { workspace = true }
-symphonia    = { workspace = true, optional = true }
-tengri       = { workspace = true }
-toml         = { workspace = true }
-uuid         = { workspace = true, optional = true }
-wavers       = { workspace = true, optional = true }
-winit        = { workspace = true, optional = true }
-xdg          = { workspace = true }
 ansi_term       = "0.12.1"
+atomic_float    = { workspace = true }
+backtrace       = { workspace = true }
 builder-pattern = "0.4.2"
+clap            = { workspace = true, optional = true }
+jack            = { workspace = true }
+konst           = { workspace = true }
+livi            = { workspace = true, optional = true }
+midly           = { workspace = true }
+palette         = { workspace = true }
+rand            = { workspace = true }
+symphonia       = { workspace = true, optional = true }
+tengri          = { workspace = true }
+toml            = { workspace = true }
+uuid            = { workspace = true, optional = true }
+wavers          = { workspace = true, optional = true }
+winit           = { workspace = true, optional = true }
+xdg             = { workspace = true }
 
 [dev-dependencies]
 proptest        = { workspace = true }
 proptest-derive = { workspace = true }
-tek_engine      = { path = "../engine" }
 
 [features]
-arranger  = ["port", "editor", "sequencer", "editor"]
+arranger  = ["port", "editor", "sequencer", "editor", "track", "scene", "clip", "select"]
 browse    = []
 clap      = []
 cli       = ["dep:clap"]
+clip      = []
 clock     = []
 default   = ["cli", "arranger", "sampler", "lv2"]
 editor    = []
 host      = ["lv2"]
-lv2       = ["port", "livi", "winit"]
+lv2       = ["port", "livi"]
+lv2_gui   = ["lv2", "winit"]
 meter     = []
 mixer     = []
 pool      = []
 port      = []
 sampler   = ["port", "meter", "mixer", "browse", "symphonia", "wavers"]
+scene     = []
+select    = []
 sequencer = ["port", "clock", "uuid", "pool"]
 sf2       = []
+track     = []
 vst2      = []
 vst3      = []
