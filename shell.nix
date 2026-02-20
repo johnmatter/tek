@@ -8,6 +8,7 @@
     pkgs.freetype
     pkgs.libclang
     pkgs.mold
+    pkgs.cloc
   ];
   buildInputs = [
     pkgs.jack2

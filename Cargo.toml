@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [ "./app", "./engine", "./device" ]
-exclude = [ "./deps/tengri", "./deps/dizzle" ]
+exclude = [ "./tengri", "./dizzle" ]
 
 [workspace.package]
 edition = "2024"
@@ -15,14 +15,14 @@ inherits = "test"
 lto = false
 
 [workspace.dependencies.tengri]
-path = "./deps/tengri/tengri"
+path = "./tengri/tengri"
 features = [ "tui", "dsl" ]
 
 [workspace.dependencies.tengri_proc]
-path = "./deps/tengri/proc"
+path = "./tengri/proc"
 
 [workspace.dependencies.jack]
-path = "./deps/rust-jack"
+path = "./rust-jack"
 
 [workspace.dependencies]
 tek = { path = "./tek" }
