@@ -3,11 +3,11 @@
 	url = https://codeberg.org/unspeaker/rust-jack
 	branch = timebase
 [submodule "tengri"]
-	path = deps/tengri
-	url = ../tengri/
+	path = tengri
+	url = https://codeberg.org/unspeaker/tengri
 [submodule "deps/rust-jack"]
-	path = deps/rust-jack
+	path = rust-jack
 	url = https://codeberg.org/unspeaker/rust-jack
 [submodule "deps/dizzle"]
-	path = deps/dizzle
+	path = dizzle
 	url = ssh://git@codeberg.org/unspeaker/dizzle.git
