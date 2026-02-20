@@ -32,11 +32,13 @@ uuid         = { workspace = true, optional = true }
 wavers       = { workspace = true, optional = true }
 winit        = { workspace = true, optional = true }
 xdg          = { workspace = true }
-ansi_term = "0.12.1"
+ansi_term       = "0.12.1"
+builder-pattern = "0.4.2"
 
 [dev-dependencies]
 proptest        = { workspace = true }
 proptest-derive = { workspace = true }
+tek_engine      = { path = "../engine" }
 
 [features]
 arranger  = ["port", "editor", "sequencer", "editor"]

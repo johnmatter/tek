@@ -10,8 +10,19 @@
 (keys :axis/i2 (@lt           i2/dec) (@gt           z2/inc))
 (keys :axis/w  (@openbracket  w/dec)  (@closebracket w/inc))
 (keys :axis/w2 (@openbrace    w2/dec) (@closebrace   w2/inc))
-(mode :menu (name Menu) (info Mode selector.) (keys :axis/y :confirm)
-  (bg (g 0) (bsp/s :ports/out (bsp/n :ports/in (bg (g 30) (bsp/s (fixed/y 7 :logo) (fill :dialog/menu)))))))
+
+(mode :menu
+  (name Menu)
+  (info Mode selector.)
+  (keys :axis/y :confirm)
+  (view (bg (g 0) (bsp/s
+    :ports/out
+    (bsp/n
+      :ports/in
+      (bg (g 30) (bsp/s
+        (fixed/y 7 :logo)
+        (fill :dialog/menu))))))))
+
 (view :ports/out (fill/x (fixed/y 3 (bsp/a
   (fill/x (align/w (text L-AUDIO-OUT)))
   (bsp/a (text MIDI-OUT) (fill/x (align/e (text AUDIO-OUT-R))))))))
