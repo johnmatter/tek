@@ -1,5 +1,5 @@
 //! ```
-//! let sample = Sample::new("test", 0, 0, vec![]);
+//! let sample = tek_device::Sample::new("test", 0, 0, vec![]);
 //! ```
 
 use crate::*;
