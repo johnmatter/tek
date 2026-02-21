@@ -2667,32 +2667,6 @@ dependencies = [
 name = "tengri"
 version = "0.14.0"
 dependencies = [
- "dizzle",
- "tengri_input",
- "tengri_output",
- "tengri_tui",
-]
-
-[[package]]
-name = "tengri_input"
-version = "0.14.0"
-dependencies = [
- "dizzle",
-]
-
-[[package]]
-name = "tengri_output"
-version = "0.14.0"
-dependencies = [
- "atomic_float",
- "dizzle",
- "quanta",
-]
-
-[[package]]
-name = "tengri_tui"
-version = "0.14.0"
-dependencies = [
  "atomic_float",
  "better-panic",
  "crossterm 0.29.0",
@@ -2701,8 +2675,6 @@ dependencies = [
  "quanta",
  "rand 0.8.5",
  "ratatui",
- "tengri_input",
- "tengri_output",
  "unicode-width 0.2.0",
 ]
 

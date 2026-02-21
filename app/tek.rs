@@ -8,6 +8,60 @@
            type_alias_impl_trait,
            type_changing_struct_update)]
 
+#[allow(unused)] pub(crate) use ::{
+    std::{
+        cmp::Ord,
+        collections::BTreeMap,
+        error::Error,
+        ffi::OsString,
+        fmt::{Write, Debug, Formatter},
+        fs::File,
+        ops::{Add, Sub, Mul, Div, Rem},
+        path::{Path, PathBuf},
+        sync::{Arc, RwLock, atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed}},
+        thread::{spawn, JoinHandle},
+    },
+};
+extern crate xdg;
+pub(crate) use ::xdg::BaseDirectories;
+pub extern crate atomic_float;
+pub(crate) use atomic_float::AtomicF64;
+pub extern crate jack;
+pub(crate) use ::jack::{*, contrib::{*, ClosureProcessHandler}};
+pub extern crate midly;
+pub(crate) use ::midly::{Smf, TrackEventKind, MidiMessage, Error as MidiError, num::*, live::*};
+pub extern crate tengri;
+pub(crate) use tengri::{
+    *,
+    ratatui::{
+        self,
+        prelude::{Rect, Style, Stylize, Buffer, Modifier, buffer::Cell, Color::{self, *}},
+        widgets::{Widget, canvas::{Canvas, Line}},
+    },
+    crossterm::{
+        self,
+        event::{Event, KeyEvent, KeyCode::{self, *}},
+    },
+};
+#[cfg(feature = "sampler")] pub(crate) use symphonia::{
+    core::{
+        formats::Packet,
+        codecs::{Decoder, CODEC_TYPE_NULL},
+        //errors::Error as SymphoniaError,
+        io::MediaSourceStream,
+        probe::Hint,
+        audio::SampleBuffer,
+    },
+    default::get_codecs,
+};
+#[cfg(feature = "lv2_gui")] use ::winit::{
+    application::ApplicationHandler,
+    event::WindowEvent,
+    event_loop::{ActiveEventLoop, ControlFlow, EventLoop},
+    window::{Window, WindowId},
+    platform::x11::EventLoopBuilderExtX11
+};
+
 #[cfg(test)] mod tek_test;
 
 mod tek_struct;
@@ -25,64 +79,6 @@ pub(crate) use ConnectName::*;
 pub(crate) use ConnectScope::*;
 pub(crate) use ConnectStatus::*;
 pub(crate) use JackState::*;
-
-#[allow(unused)] pub(crate) use ::{
-    std::{
-        cmp::Ord,
-        collections::BTreeMap,
-        error::Error,
-        ffi::OsString,
-        fmt::{Write, Debug, Formatter},
-        fs::File,
-        ops::{Add, Sub, Mul, Div, Rem},
-        path::{Path, PathBuf},
-        sync::{Arc, RwLock, atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed}},
-        thread::{spawn, JoinHandle},
-    },
-    xdg::BaseDirectories,
-    atomic_float::*,
-    tengri::tui::ratatui::{
-        self,
-        prelude::{Rect, Style, Stylize, Buffer, Modifier, buffer::Cell, Color::{self, *}},
-        widgets::{Widget, canvas::{Canvas, Line}},
-    },
-    tengri::tui::crossterm::{
-        self,
-        event::{Event, KeyEvent, KeyCode::{self, *}},
-    },
-};
-
-pub extern crate tengri;
-pub(crate) use tengri::{*, input::*, output::*, tui::*};
-
-pub extern crate jack;
-pub(crate) use ::jack::{*, contrib::{*, ClosureProcessHandler}};
-
-pub extern crate midly;
-pub(crate) use ::midly::{Smf, TrackEventKind, MidiMessage, Error as MidiError, num::*, live::*};
-
-pub extern crate atomic_float;
-pub(crate) use atomic_float::AtomicF64;
-
-#[cfg(feature = "sampler")] pub(crate) use symphonia::{
-    core::{
-        formats::Packet,
-        codecs::{Decoder, CODEC_TYPE_NULL},
-        //errors::Error as SymphoniaError,
-        io::MediaSourceStream,
-        probe::Hint,
-        audio::SampleBuffer,
-    },
-    default::get_codecs,
-};
-
-#[cfg(feature = "lv2_gui")] use ::winit::{
-    application::ApplicationHandler,
-    event::WindowEvent,
-    event_loop::{ActiveEventLoop, ControlFlow, EventLoop},
-    window::{Window, WindowId},
-    platform::x11::EventLoopBuilderExtX11
-};
 
 /// Command-line entrypoint.
 #[cfg(feature = "cli")] pub fn main () -> Usually<()> {
