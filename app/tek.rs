@@ -22,6 +22,10 @@ pub(crate) use ::midly::{Smf, TrackEventKind, MidiMessage, Error as MidiError, n
 pub extern crate tengri;
 pub(crate) use tengri::{
     *,
+    dizzle::{
+        self,
+        *
+    },
     ratatui::{
         self,
         prelude::{Rect, Style, Stylize, Buffer, Modifier, buffer::Cell, Color::{self, *}},
@@ -76,9 +80,10 @@ pub(crate) use JackState::*;
 ///
 /// ```
 /// let jack = tek::Jack::new(&"test_tek").expect("failed to connect to jack");
-/// let proj = Default::default();
-/// let conf = Default::default();
-/// let tek  = tek::tek(&jack, proj, conf, "mode-doctest");
+/// let proj = tek::Arrangement::default();
+/// let mut conf = tek::Config::default();
+/// conf.add("(mode hello)");
+/// let tek = tek::tek(&jack, proj, conf, "hello");
 /// ```
 pub fn tek (
     jack: &Jack<'static>, project: Arrangement, config: Config, mode: impl AsRef<str>
@@ -124,55 +129,22 @@ fn tek_dec (state: &mut App, axis: &ControlAxis) -> Perhaps<AppCommand> {
     })
 }
 
-pub fn load_view (views: &Views, name: &impl AsRef<str>, body: &impl Language) -> Usually<()> {
+pub(crate) fn load_view (views: &Views, name: &impl AsRef<str>, body: &impl Language) -> Usually<()> {
     views.write().unwrap().insert(name.as_ref().into(), body.src()?.unwrap_or_default().into());
     Ok(())
 }
-
-pub fn load_mode (modes: &Modes, name: &impl AsRef<str>, body: &impl Language) -> Usually<()> {
+pub(crate) fn load_mode (modes: &Modes, name: &impl AsRef<str>, body: &impl Language) -> Usually<()> {
     let mut mode = Mode::default();
     body.each(|item|mode.add(item))?;
     modes.write().unwrap().insert(name.as_ref().into(), Arc::new(mode));
     Ok(())
 }
-
-pub fn load_bind (binds: &Binds, name: &impl AsRef<str>, body: &impl Language) -> Usually<()> {
-    let mut map = Bind::new();
-    body.each(|item|if item.expr().head() == Ok(Some("see")) {
-        // TODO
-        Ok(())
-    } else if let Ok(Some(_word)) = item.expr().head().word() {
-        if let Some(key) = TuiEvent::from_dsl(item.expr()?.head()?)? {
-            map.add(key, Binding {
-                commands:    [item.expr()?.tail()?.unwrap_or_default().into()].into(),
-                condition:   None,
-                description: None,
-                source:      None
-            });
-            Ok(())
-        } else if Some(":char") == item.expr()?.head()? {
-            // TODO
-            return Ok(())
-        } else {
-            return Err(format!("Config::load_bind: invalid key: {:?}", item.expr()?.head()?).into())
-        }
-    } else {
-        return Err(format!("Config::load_bind: unexpected: {item:?}").into())
-    })?;
-    binds.write().unwrap().insert(name.as_ref().into(), map);
+pub(crate) fn load_bind (binds: &Binds, name: &impl AsRef<str>, body: &impl Language) -> Usually<()> {
+    binds.write().unwrap().insert(name.as_ref().into(), Bind::load(body)?);
     Ok(())
 }
 
-/// CLI banner.
-pub(crate) const HEADER: &'static str = r#"
-
-~ █▀█▀█ █▀▀█ █  █  ~~~  ~  ~ ~~  ~  ~  ~ ~~ ~ ~  ~  ~
-    █   █▀   █▀▀▄  ~ v0.4.0, 2026 winter (or is it) ~
- ~  ▀   █▀▀█ ▀  ▀ ~  ~~~  ~ ~  ~   ~ ~~~ ~~~ ~   ~~ "#;
-
-fn collect_commands (
-    app: &App, input: &TuiIn
-) -> Usually<Vec<AppCommand>> {
+fn collect_commands (app: &App, input: &TuiIn) -> Usually<Vec<AppCommand>> {
     let mut commands = vec![];
     for id in app.mode.keys.iter() {
         if let Some(event_map) = app.config.binds.clone().read().unwrap().get(id.as_ref())
@@ -334,42 +306,6 @@ pub fn tek_print_status (project: &Arrangement) {
     // TODO git integration
     // TODO dawvert integration
 }
-
-pub const DEFAULT_PPQ: f64 = 96.0;
-
-/// FIXME: remove this and use PPQ from timebase everywhere:
-pub const PPQ: usize = 96;
-
-/// (pulses, name), assuming 96 PPQ
-pub const NOTE_DURATIONS: [(usize, &str);26] = [
-    (1,    "1/384"), (2,    "1/192"),
-    (3,    "1/128"), (4,    "1/96"),
-    (6,    "1/64"),  (8,    "1/48"),
-    (12,   "1/32"),  (16,   "1/24"),
-    (24,   "1/16"),  (32,   "1/12"),
-    (48,   "1/8"),   (64,   "1/6"),
-    (96,   "1/4"),   (128,  "1/3"),
-    (192,  "1/2"),   (256,  "2/3"),
-    (384,  "1/1"),   (512,  "4/3"),
-    (576,  "3/2"),   (768,  "2/1"),
-    (1152, "3/1"),   (1536, "4/1"),
-    (2304, "6/1"),   (3072, "8/1"),
-    (3456, "9/1"),   (6144, "16/1"),
-];
-
-pub const NOTE_NAMES: [&str; 128] = [
-    "C0",  "C#0",  "D0",  "D#0",  "E0",  "F0",  "F#0",  "G0", "G#0", "A0", "A#0", "B0",
-    "C1",  "C#1",  "D1",  "D#1",  "E1",  "F1",  "F#1",  "G1", "G#1", "A1", "A#1", "B1",
-    "C2",  "C#2",  "D2",  "D#2",  "E2",  "F2",  "F#2",  "G2", "G#2", "A2", "A#2", "B2",
-    "C3",  "C#3",  "D3",  "D#3",  "E3",  "F3",  "F#3",  "G3", "G#3", "A3", "A#3", "B3",
-    "C4",  "C#4",  "D4",  "D#4",  "E4",  "F4",  "F#4",  "G4", "G#4", "A4", "A#4", "B4",
-    "C5",  "C#5",  "D5",  "D#5",  "E5",  "F5",  "F#5",  "G5", "G#5", "A5", "A#5", "B5",
-    "C6",  "C#6",  "D6",  "D#6",  "E6",  "F6",  "F#6",  "G6", "G#6", "A6", "A#6", "B6",
-    "C7",  "C#7",  "D7",  "D#7",  "E7",  "F7",  "F#7",  "G7", "G#7", "A7", "A#7", "B7",
-    "C8",  "C#8",  "D8",  "D#8",  "E8",  "F8",  "F#8",  "G8", "G#8", "A8", "A#8", "B8",
-    "C9",  "C#9",  "D9",  "D#9",  "E9",  "F9",  "F#9",  "G9", "G#9", "A9", "A#9", "B9",
-    "C10", "C#10", "D10", "D#10", "E10", "F10", "F#10", "G10",
-];
 
 /// Return boxed iterator of MIDI events
 pub fn parse_midi_input <'a> (input: ::jack::MidiIter<'a>)
@@ -1261,15 +1197,49 @@ mod view {
     }
 }
 
+pub(crate) fn sampler_jack_process (
+    state: &mut Sampler, _: &Client, scope: &ProcessScope
+) -> Control {
+    if let Some(midi_in) = &state.midi_in {
+        for midi in midi_in.port().iter(scope) {
+            sampler_midi_in(&state.samples, &state.voices, midi)
+        }
+    }
+    state.process_audio_out(scope);
+    state.process_audio_in(scope);
+    Control::Continue
+}
+
+/// Create [Voice]s from [Sample]s in response to MIDI input.
+pub(crate) fn sampler_midi_in (
+    samples: &SampleKit<128>, voices: &Arc<RwLock<Vec<Voice>>>, RawMidi { time, bytes }: RawMidi
+) {
+    if let Ok(LiveEvent::Midi { message, .. }) = LiveEvent::parse(bytes) {
+        match message {
+            MidiMessage::NoteOn { ref key, ref vel } => {
+                if let Some(sample) = samples.get(key.as_int() as usize) {
+                    voices.write().unwrap().push(Sample::play(sample, time as usize, vel));
+                }
+            },
+            MidiMessage::Controller { controller: _, value: _ } => {
+                // TODO
+            }
+            _ => {}
+        }
+    }
+}
+
 #[cfg(test)] mod test_view_meter {
     use super::*;
     use proptest::prelude::*;
     proptest! {
+
         #[test] fn proptest_view_meter (
             label in "\\PC*", value in f32::MIN..f32::MAX
         ) {
             let _ = view_meter(&label, value);
         }
+
         #[test] fn proptest_view_meters (
             value1 in f32::MIN..f32::MAX,
             value2 in f32::MIN..f32::MAX
@@ -1278,3 +1248,46 @@ mod view {
         }
     }
 }
+
+pub const DEFAULT_PPQ: f64 = 96.0;
+
+/// FIXME: remove this and use PPQ from timebase everywhere:
+pub const PPQ: usize = 96;
+
+/// (pulses, name), assuming 96 PPQ
+pub const NOTE_DURATIONS: [(usize, &str);26] = [
+    (1,    "1/384"), (2,    "1/192"),
+    (3,    "1/128"), (4,    "1/96"),
+    (6,    "1/64"),  (8,    "1/48"),
+    (12,   "1/32"),  (16,   "1/24"),
+    (24,   "1/16"),  (32,   "1/12"),
+    (48,   "1/8"),   (64,   "1/6"),
+    (96,   "1/4"),   (128,  "1/3"),
+    (192,  "1/2"),   (256,  "2/3"),
+    (384,  "1/1"),   (512,  "4/3"),
+    (576,  "3/2"),   (768,  "2/1"),
+    (1152, "3/1"),   (1536, "4/1"),
+    (2304, "6/1"),   (3072, "8/1"),
+    (3456, "9/1"),   (6144, "16/1"),
+];
+
+pub const NOTE_NAMES: [&str; 128] = [
+    "C0",  "C#0",  "D0",  "D#0",  "E0",  "F0",  "F#0",  "G0", "G#0", "A0", "A#0", "B0",
+    "C1",  "C#1",  "D1",  "D#1",  "E1",  "F1",  "F#1",  "G1", "G#1", "A1", "A#1", "B1",
+    "C2",  "C#2",  "D2",  "D#2",  "E2",  "F2",  "F#2",  "G2", "G#2", "A2", "A#2", "B2",
+    "C3",  "C#3",  "D3",  "D#3",  "E3",  "F3",  "F#3",  "G3", "G#3", "A3", "A#3", "B3",
+    "C4",  "C#4",  "D4",  "D#4",  "E4",  "F4",  "F#4",  "G4", "G#4", "A4", "A#4", "B4",
+    "C5",  "C#5",  "D5",  "D#5",  "E5",  "F5",  "F#5",  "G5", "G#5", "A5", "A#5", "B5",
+    "C6",  "C#6",  "D6",  "D#6",  "E6",  "F6",  "F#6",  "G6", "G#6", "A6", "A#6", "B6",
+    "C7",  "C#7",  "D7",  "D#7",  "E7",  "F7",  "F#7",  "G7", "G#7", "A7", "A#7", "B7",
+    "C8",  "C#8",  "D8",  "D#8",  "E8",  "F8",  "F#8",  "G8", "G#8", "A8", "A#8", "B8",
+    "C9",  "C#9",  "D9",  "D#9",  "E9",  "F9",  "F#9",  "G9", "G#9", "A9", "A#9", "B9",
+    "C10", "C#10", "D10", "D#10", "E10", "F10", "F#10", "G10",
+];
+
+/// CLI banner.
+pub(crate) const HEADER: &'static str = r#"
+
+~ █▀█▀█ █▀▀█ █  █  ~~~  ~  ~ ~~  ~  ~  ~ ~~ ~ ~  ~  ~
+    █   █▀   █▀▀▄  ~ v0.4.0, 2026 winter (or is it) ~
+ ~  ▀   █▀▀█ ▀  ▀ ~  ~~~  ~ ~  ~   ~ ~~~ ~~~ ~   ~~ "#;

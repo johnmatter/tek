@@ -1,17 +1,9 @@
 use crate::*;
 use std::fmt::Write;
 use std::path::PathBuf;
-use std::ffi::OsString;
-
-audio!(App: tek_jack_process, tek_jack_event);
-audio!(Lv2: lv2_jack_process);
-audio!(Sampler: sampler_jack_process);
-
 /// Command-line configuration.
 #[cfg(feature = "cli")] impl Cli {
-
     pub fn run (&self) -> Usually<()> {
-
         if let Action::Version = self.action {
             return Ok(tek_show_version())
         }
@@ -35,14 +27,6 @@ audio!(Sampler: sampler_jack_process);
             let name = name.as_ref().map_or("tek", |x|x.as_str());
             let jack = Jack::new(&name)?;
 
-            // Collect MIDI IO:
-            let midi_ins  = Connect::collect(&midi_from, &[] as &[&str], &midi_from_re).iter().enumerate()
-                .map(|(index, connect)|jack.midi_in(&format!("M/{index}"), &[connect.clone()]))
-                .collect::<Result<Vec<_>, _>>()?;
-            let midi_outs = Connect::collect(&midi_to, &[] as &[&str], &midi_to_re).iter().enumerate()
-                .map(|(index, connect)|jack.midi_out(&format!("{index}/M"), &[connect.clone()]))
-                .collect::<Result<Vec<_>, _>>()?;
-
             // TODO: Collect audio IO:
             let empty        = &[] as &[&str];
             let left_froms   = Connect::collect(&left_from,  empty, empty);
@@ -54,8 +38,19 @@ audio!(Sampler: sampler_jack_process);
 
             // Create initial project:
             let clock = Clock::new(&jack, *bpm)?;
-            let mut project = Arrangement::new(&jack, None, clock, vec![], vec![],
-                midi_ins, midi_outs);
+            let mut project = Arrangement::new(
+                &jack,
+                None,
+                clock,
+                vec![],
+                vec![],
+                Connect::collect(&midi_from, &[] as &[&str], &midi_from_re).iter().enumerate()
+                    .map(|(index, connect)|jack.midi_in(&format!("M/{index}"), &[connect.clone()]))
+                    .collect::<Result<Vec<_>, _>>()?,
+                Connect::collect(&midi_to, &[] as &[&str], &midi_to_re).iter().enumerate()
+                    .map(|(index, connect)|jack.midi_out(&format!("{index}/M"), &[connect.clone()]))
+                    .collect::<Result<Vec<_>, _>>()?
+            );
             project.tracks_add(tracks.unwrap_or(0), None, &[], &[])?;
             project.scenes_add(scenes.unwrap_or(0))?;
 
@@ -70,180 +65,32 @@ audio!(Sampler: sampler_jack_process);
             if matches!(self.action, Action::Headless) {
                 // TODO: Headless mode (daemon + client over IPC, then over network...)
                 println!("todo headless");
-            } else {
-                // Run the [Tui] and [Jack] threads with the [App] state.
-                Tui::run(true, jack.run(move|jack|{
-                    jack.sync_lead(*sync_lead, |mut state|{
-                        let clock = app.clock();
-                        clock.playhead.update_from_sample(state.position.frame() as f64);
-                        state.position.bbt = Some(clock.bbt());
-                        state.position
-                    })?;
-                    jack.sync_follow(*sync_follow)?;
-                    Ok(app)
-                })?)?;
+                return Ok(())
             }
+
+            // Run the [Tui] and [Jack] threads with the [App] state.
+            Tui::new(std::io::stdout())?.run(true, &jack.run(move|jack|{
+
+                // Between jack init and app's first cycle:
+
+                jack.sync_lead(*sync_lead, |mut state|{
+                    let clock = app.clock();
+                    clock.playhead.update_from_sample(state.position.frame() as f64);
+                    state.position.bbt = Some(clock.bbt());
+                    state.position
+                })?;
+
+                jack.sync_follow(*sync_follow)?;
+
+                // FIXME: They don't work properly.
+
+                Ok(app)
+
+            })?)?;
         }
         Ok(())
     }
-
 }
-
-impl HasJack<'static> for App {
-    fn jack (&self) -> &Jack<'static> { &self.jack }
-}
-
-impl HasClipsSize     for App {
-    fn clips_size (&self) -> &Measure<TuiOut> { &self.project.size_inner }
-}
-
-impl HasTrackScroll   for App {
-    fn track_scroll (&self) -> usize { self.project.track_scroll() }
-}
-
-impl HasSceneScroll   for App {
-    fn scene_scroll (&self) -> usize { self.project.scene_scroll() }
-}
-
-impl Default for AppCommand {
-    fn default () -> Self {
-        Self::Nop
-    }
-}
-
-impl<T> Default for Binding<T> {
-    fn default () -> Self {
-        Self {
-            ..Default::default()
-        }
-    }
-}
-
-impl ScenesView for App {
-    fn w_side       (&self) -> u16 { 20 }
-    fn w_mid        (&self) -> u16 { (self.measure_width() as u16).saturating_sub(self.w_side()) }
-    fn h_scenes     (&self) -> u16 { (self.measure_height() as u16).saturating_sub(20) }
-}
-impl Default for MenuItem { fn default () -> Self { Self("".into(), Arc::new(Box::new(|_|Ok(())))) } }
-impl PartialEq for MenuItem { fn eq (&self, other: &Self) -> bool { self.0 == other.0 } }
-impl AsRef<Arc<[MenuItem]>> for MenuItems { fn as_ref (&self) -> &Arc<[MenuItem]> { &self.0 } }
-/// Default is always empty map regardless if `E` and `C` implement [Default].
-impl<E, C> Default for Bind<E, C> { fn default () -> Self { Self(Default::default()) } }
-has!(Jack<'static>:      |self: App|self.jack);
-has!(Pool:               |self: App|self.pool);
-has!(Dialog:             |self: App|self.dialog);
-has!(Clock:              |self: App|self.project.clock);
-has!(Option<MidiEditor>: |self: App|self.project.editor);
-has!(Selection:          |self: App|self.project.selection);
-has!(Vec<MidiInput>:     |self: App|self.project.midi_ins);
-has!(Vec<MidiOutput>:    |self: App|self.project.midi_outs);
-has!(Vec<Scene>:         |self: App|self.project.scenes);
-has!(Vec<Track>:         |self: App|self.project.tracks);
-has!(Measure<TuiOut>:    |self: App|self.size);
-has_clips!(              |self: App|self.pool.clips);
-maybe_has!(Track: |self: App| { MaybeHas::<Track>::get(&self.project) };
-                              { MaybeHas::<Track>::get_mut(&mut self.project) });
-maybe_has!(Scene: |self: App| { MaybeHas::<Scene>::get(&self.project) };
-                              { MaybeHas::<Scene>::get_mut(&mut self.project) });
-impl_debug!(MenuItem |self, w| { write!(w, "{}", &self.0) });
-impl_debug!(Condition |self, w| { write!(w, "*") });
-macro_rules!primitive(($T:ty: $name:ident)=>{
-    fn $name (src: impl Language) -> Perhaps<$T> {
-        Ok(if let Some(src) = src.src()? { Some(to_number(src)? as $T) } else { None }) } });
-primitive!(u8:    try_to_u8);
-primitive!(u16:   try_to_u16);
-primitive!(usize: try_to_usize);
-primitive!(isize: try_to_isize);
-namespace!(App: Arc<str> { literal = |dsl|Ok(dsl.src()?.map(|x|x.into())); });
-namespace!(App: u8       { literal = |dsl|try_to_u8(dsl); });
-namespace!(App: u16      { literal = |dsl|try_to_u16(dsl); symbol = |app| {
-    ":w/sidebar"        => app.project.w_sidebar(app.editor().is_some()),
-    ":h/sample-detail"  => 6.max(app.measure_height() as u16 * 3 / 9), }; });
-namespace!(App: isize    { literal = |dsl|try_to_isize(dsl); });
-namespace!(App: usize    { literal = |dsl|try_to_usize(dsl); symbol = |app| {
-    ":scene-count"      => app.scenes().len(),
-    ":track-count"      => app.tracks().len(),
-    ":device-kind"      => app.dialog.device_kind().unwrap_or(0),
-    ":device-kind/next" => app.dialog.device_kind_next().unwrap_or(0),
-    ":device-kind/prev" => app.dialog.device_kind_prev().unwrap_or(0), }; });
-// Provide boolean values.
-namespace!(App: bool { symbol = |app| {
-    ":mode/editor"         => app.project.editor.is_some(),
-    ":focused/dialog"      => !matches!(app.dialog, Dialog::None),
-    ":focused/message"     => matches!(app.dialog, Dialog::Message(..)),
-    ":focused/add_device"  => matches!(app.dialog, Dialog::Device(..)),
-    ":focused/browser"     => app.dialog.browser().is_some(),
-    ":focused/pool/import" => matches!(app.pool.mode, Some(PoolMode::Import(..))),
-    ":focused/pool/export" => matches!(app.pool.mode, Some(PoolMode::Export(..))),
-    ":focused/pool/rename" => matches!(app.pool.mode, Some(PoolMode::Rename(..))),
-    ":focused/pool/length" => matches!(app.pool.mode, Some(PoolMode::Length(..))),
-    ":focused/clip"        => !app.editor_focused() && matches!(app.selection(), Selection::TrackClip{..}),
-    ":focused/track"       => !app.editor_focused() && matches!(app.selection(), Selection::Track(..)),
-    ":focused/scene"       => !app.editor_focused() && matches!(app.selection(), Selection::Scene(..)),
-    ":focused/mix"         => !app.editor_focused() && matches!(app.selection(), Selection::Mix),
-}; });
-// TODO: provide colors here
-namespace!(App: ItemTheme {});
-namespace!(App: Dialog { symbol = |app| {
-    ":dialog/none"          => Dialog::None,
-    ":dialog/options"       => Dialog::Options,
-    ":dialog/device"        => Dialog::Device(0),
-    ":dialog/device/prev"   => Dialog::Device(0),
-    ":dialog/device/next"   => Dialog::Device(0),
-    ":dialog/help"          => Dialog::Help(0),
-    ":dialog/save"          => Dialog::Browse(BrowseTarget::SaveProject,
-        Browse::new(None).unwrap().into()),
-    ":dialog/load"          => Dialog::Browse(BrowseTarget::LoadProject,
-        Browse::new(None).unwrap().into()),
-    ":dialog/import/clip"   => Dialog::Browse(BrowseTarget::ImportClip(Default::default()),
-        Browse::new(None).unwrap().into()),
-    ":dialog/export/clip"   => Dialog::Browse(BrowseTarget::ExportClip(Default::default()),
-        Browse::new(None).unwrap().into()),
-    ":dialog/import/sample" => Dialog::Browse(BrowseTarget::ImportSample(Default::default()),
-        Browse::new(None).unwrap().into()),
-    ":dialog/export/sample" => Dialog::Browse(BrowseTarget::ExportSample(Default::default()),
-        Browse::new(None).unwrap().into()),
-}; });
-namespace!(App: Selection { symbol = |app| {
-    ":select/scene"      => app.selection().select_scene(app.tracks().len()),
-    ":select/scene/next" => app.selection().select_scene_next(app.scenes().len()),
-    ":select/scene/prev" => app.selection().select_scene_prev(),
-    ":select/track"      => app.selection().select_track(app.tracks().len()),
-    ":select/track/next" => app.selection().select_track_next(app.tracks().len()),
-    ":select/track/prev" => app.selection().select_track_prev(),
-}; });
-namespace!(App: Color {
-    symbol     = |app| {
-        ":color/bg" => Color::Rgb(28, 32, 36),
-    };
-    expression = |app| {
-        "g"   (n: u8) => Color::Rgb(n, n, n),
-        "rgb" (r: u8, g: u8, b: u8) => Color::Rgb(r, g, b),
-    };
-});
-namespace!(App: Option<u7> { symbol = |app| {
-    ":editor/pitch" => Some((app.editor().as_ref().map(|e|e.get_note_pos()).unwrap() as u8).into())
-}; });
-namespace!(App: Option<usize> { symbol = |app| {
-    ":selected/scene" => app.selection().scene(),
-    ":selected/track" => app.selection().track(),
-}; });
-namespace!(App: Option<Arc<RwLock<MidiClip>>> {
-    symbol = |app| {
-        ":selected/clip" => if let Selection::TrackClip { track, scene } = app.selection() {
-            app.scenes()[*scene].clips[*track].clone()
-        } else {
-            None
-        }
-    };
-});
-handle!(TuiIn: |self: App, input|{
-    let commands = collect_commands(self, input)?;
-    let history  = execute_commands(self, commands)?;
-    self.history.extend(history.into_iter());
-    Ok(None)
-});
-
 impl Config {
     const CONFIG_DIR: &'static str = "tek";
     const CONFIG_SUB: &'static str = "v0";
@@ -306,19 +153,7 @@ impl Config {
         self.modes.clone().read().unwrap().get(mode.as_ref()).cloned()
     }
 }
-
-// Each mode contains a view, so here we should be drawing it.
-// I'm not sure what's going on with this code, though.
-impl<D: Language + Ord> Draw<TuiOut> for Mode<D> {
-
-    fn draw (&self, _to: &mut TuiOut) {
-        //self.content().draw(to)
-    }
-
-}
-
 impl Mode<Arc<str>> {
-
     /// Add a definition to the mode.
     ///
     /// Supported definitions:
@@ -375,10 +210,7 @@ impl Mode<Arc<str>> {
         Ok(dsl.src()?.map(|src|self.view.push(src.into())))
     }
     fn add_keys (&mut self, dsl: impl Language) -> Perhaps<()> {
-        Ok(Some(dsl.each(|expr|{
-            self.keys.push(expr.trim().into());
-            Ok(())
-        })?))
+        Ok(Some(dsl.each(|expr|{ self.keys.push(expr.trim().into()); Ok(()) })?))
     }
     fn add_mode (&mut self, dsl: impl Language) -> Perhaps<()> {
         Ok(Some(if let Some(id) = dsl.head()? {
@@ -387,22 +219,17 @@ impl Mode<Arc<str>> {
             return Err(format!("Mode::add: self: incomplete: {dsl:?}").into());
         }))
     }
-
 }
-
 impl<E: Clone + Ord, C> Bind<E, C> {
-
     /// Create a new event map
     pub fn new () -> Self {
         Default::default()
     }
-
     /// Add a binding to an owned event map.
     pub fn def (mut self, event: E, binding: Binding<C>) -> Self {
         self.add(event, binding);
         self
     }
-
     /// Add a binding to an event map.
     pub fn add (&mut self, event: E, binding: Binding<C>) -> &mut Self {
         if !self.0.contains_key(&event) {
@@ -411,59 +238,73 @@ impl<E: Clone + Ord, C> Bind<E, C> {
         self.0.get_mut(&event).unwrap().push(binding);
         self
     }
-
     /// Return the binding(s) that correspond to an event.
     pub fn query (&self, event: &E) -> Option<&[Binding<C>]> {
         self.0.get(event).map(|x|x.as_slice())
     }
-
     /// Return the first binding that corresponds to an event, considering conditions.
     pub fn dispatch (&self, event: &E) -> Option<&Binding<C>> {
         self.query(event)
             .map(|bb|bb.iter().filter(|b|b.condition.as_ref().map(|c|(c.0)()).unwrap_or(true)).next())
             .flatten()
     }
-
 }
-
-impl<C> Binding<C> {
-
-    /// FIXME: Load an individual command binding from a dizzle.
-    ///
-    /// ```
-    /// let binding = tek::Binding::<()>::from_dsl("foo bar").unwrap();
-    /// ```
-    pub fn from_dsl (dsl: impl Language) -> Usually<Self> {
-        let command:     Option<C>            = None;
-        let condition:   Option<Condition>    = None;
-        let description: Option<Arc<str>>     = None;
-        let source:      Option<Arc<PathBuf>> = None;
-        if let Some(command) = command {
-            Ok(Self { commands: [command].into(), condition, description, source })
+impl Bind<TuiEvent, Arc<str>> {
+    pub fn load (lang: &impl Language) -> Usually<Self> {
+        let mut map = Bind::new();
+        lang.each(|item|if item.expr().head() == Ok(Some("see")) {
+            // TODO
+            Ok(())
+        } else if let Ok(Some(_word)) = item.expr().head().word() {
+            if let Some(key) = TuiEvent::from_dsl(item.expr()?.head()?)? {
+                map.add(key, Binding {
+                    commands:    [item.expr()?.tail()?.unwrap_or_default().into()].into(),
+                    condition:   None,
+                    description: None,
+                    source:      None
+                });
+                Ok(())
+            } else if Some(":char") == item.expr()?.head()? {
+                // TODO
+                return Ok(())
+            } else {
+                return Err(format!("Config::load_bind: invalid key: {:?}", item.expr()?.head()?).into())
+            }
         } else {
-            Err(format!("no command in {dsl:?}").into())
-        }
+            return Err(format!("Config::load_bind: unexpected: {item:?}").into())
+        })?;
+        Ok(map)
     }
-
 }
-
 impl App {
-
+    /// Update memoized render of clock values.
+    /// ```
+    /// tek::App::default().update_clock();
+    /// ```
     pub fn update_clock (&self) {
         ClockView::update_clock(&self.project.clock.view_cache, self.clock(), self.size.w() > 80)
     }
 
     /// Set modal dialog.
+    ///
+    /// ```
+    /// let previous: tek::Dialog = tek::App::default().set_dialog(tek::Dialog::welcome());
+    /// ```
     pub fn set_dialog (&mut self, mut dialog: Dialog) -> Dialog {
         std::mem::swap(&mut self.dialog, &mut dialog);
         dialog
     }
 
-    /// Set picked device in device pick dialog.
+    /// FIXME: generalize. Set picked device in device pick dialog.
+    ///
+    /// ```
+    /// tek::App::default().device_pick(0);
+    /// ```
     pub fn device_pick (&mut self, index: usize) {
         self.dialog = Dialog::Device(index);
     }
 
+    /// FIXME: generalize. Add device to current track.
     pub fn add_device (&mut self, index: usize) -> Usually<()> {
         match index {
             0 => {
@@ -494,16 +335,28 @@ impl App {
     }
 
     /// Return reference to content browser if open.
+    ///
+    /// ```
+    /// assert_eq!(tek::App::default().browser(), None);
+    /// ```
     pub fn browser (&self) -> Option<&Browse> {
         if let Dialog::Browse(_, ref b) = self.dialog { Some(b) } else { None }
     }
 
     /// Is a MIDI editor currently focused?
+    ///
+    /// ```
+    /// tek::App::default().editor_focused();
+    /// ```
     pub fn editor_focused (&self) -> bool {
         false
     }
 
     /// Toggle MIDI editor.
+    ///
+    /// ```
+    /// tek::App::default().toggle_editor(None);
+    /// ```
     pub fn toggle_editor (&mut self, value: Option<bool>) {
         //FIXME: self.editing.store(value.unwrap_or_else(||!self.is_editing()), Relaxed);
         let value = value.unwrap_or_else(||!self.editor().is_some());
@@ -543,8 +396,10 @@ impl App {
         }
     }
 }
-
 impl Dialog {
+    /// ```
+    /// let _ = tek::Dialog::welcome();
+    /// ```
     pub fn welcome () -> Self {
         Self::Menu(1, MenuItems([
             MenuItem("Resume session".into(),     Arc::new(Box::new(|_|Ok(())))),
@@ -555,532 +410,61 @@ impl Dialog {
             MenuItem("Load old session".into(),   Arc::new(Box::new(|_|Ok(())))),
         ].into()))
     }
+    /// FIXME: generalize
+    /// ```
+    /// let _ = tek::Dialog::welcome().menu_selected();
+    /// ```
+    pub fn menu_selected (&self) -> Option<usize> {
+        if let Self::Menu(selected, _) = self { Some(*selected) } else { None }
+    }
+    /// FIXME: generalize
+    /// ```
+    /// let _ = tek::Dialog::welcome().menu_next();
+    /// ```
     pub fn menu_next (&self) -> Self {
         match self {
             Self::Menu(index, items) => Self::Menu(wrap_inc(*index, items.0.len()), items.clone()),
             _ => Self::None
         }
     }
+    /// FIXME: generalize
+    /// ```
+    /// let _ = tek::Dialog::welcome().menu_prev();
+    /// ```
     pub fn menu_prev (&self) -> Self {
         match self {
             Self::Menu(index, items) => Self::Menu(wrap_dec(*index, items.0.len()), items.clone()),
             _ => Self::None
         }
     }
-    pub fn menu_selected (&self) -> Option<usize> { if let Self::Menu(selected, _) = self { Some(*selected) } else { None } }
-    pub fn device_kind (&self) -> Option<usize> { if let Self::Device(index) = self { Some(*index) } else { None } }
-    pub fn device_kind_next (&self) -> Option<usize> { self.device_kind().map(|index|(index + 1) % device_kinds().len()) }
-    pub fn device_kind_prev (&self) -> Option<usize> { self.device_kind().map(|index|index.overflowing_sub(1).0.min(device_kinds().len().saturating_sub(1))) }
+    /// FIXME: generalize
+    /// ```
+    /// let _ = tek::Dialog::welcome().device_kind();
+    /// ```
+    pub fn device_kind (&self) -> Option<usize> {
+        if let Self::Device(index) = self { Some(*index) } else { None }
+    }
+    /// FIXME: generalize
+    /// ```
+    /// let _ = tek::Dialog::welcome().device_kind_next();
+    /// ```
+    pub fn device_kind_next (&self) -> Option<usize> {
+        self.device_kind().map(|index|(index + 1) % device_kinds().len())
+    }
+    /// FIXME: generalize
+    /// ```
+    /// let _ = tek::Dialog::welcome().device_kind_prev();
+    /// ```
+    pub fn device_kind_prev (&self) -> Option<usize> {
+        self.device_kind().map(|index|index.overflowing_sub(1).0.min(device_kinds().len().saturating_sub(1)))
+    }
+    /// FIXME: implement
     pub fn message (&self) -> Option<&str> { todo!() }
+    /// FIXME: implement
     pub fn browser (&self) -> Option<&Arc<Browse>> { todo!() }
+    /// FIXME: implement
     pub fn browser_target (&self) -> Option<&BrowseTarget> { todo!() }
 }
-
-impl<'a> Namespace<'a, AppCommand> for App {
-    symbols!('a |app| -> AppCommand {
-        "x/inc"   => AppCommand::Inc { axis: ControlAxis::X },
-        "x/dec"   => AppCommand::Dec { axis: ControlAxis::X },
-        "y/inc"   => AppCommand::Inc { axis: ControlAxis::Y },
-        "y/dec"   => AppCommand::Dec { axis: ControlAxis::Y },
-        "confirm" => AppCommand::Confirm,
-        "cancel"  => AppCommand::Cancel,
-    });
-}
-
-impl Draw<TuiOut> for App {
-    fn draw (&self, to: &mut TuiOut) {
-        if let Some(e) = self.error.read().unwrap().as_ref() {
-            to.place_at(to.area(), e);
-        }
-        for (_index, dsl) in self.mode.view.iter().enumerate() {
-            if let Err(e) = self.view(to, dsl) {
-                *self.error.write().unwrap() = Some(format!("{e}").into());
-                break;
-            }
-        }
-    }
-}
-
-impl View<TuiOut, ()> for App {
-
-    fn view_expr <'a> (&'a self, to: &mut TuiOut, expr: &'a impl Expression) -> Usually<()> {
-        if evaluate_output_expression(self, to, expr)?
-        || evaluate_output_expression_tui(self, to, expr)? {
-            Ok(())
-        } else {
-            Err(format!("App::view_expr: unexpected: {expr:?}").into())
-        }
-    }
-
-    fn view_word <'a> (&'a self, to: &mut TuiOut, dsl: &'a impl Expression) -> Usually<()> {
-        let mut frags = dsl.src()?.unwrap().split("/");
-        match frags.next() {
-            Some(":logo")   => to.place(&view_logo()),
-            Some(":status") => to.place(&Fixed::Y(1, "TODO: Status Bar")),
-            Some(":meters") => match frags.next() {
-                Some("input")  => to.place(&Tui::bg(Rgb(30, 30, 30), Fill::Y(Align::s("Input Meters")))),
-                Some("output") => to.place(&Tui::bg(Rgb(30, 30, 30), Fill::Y(Align::s("Output Meters")))),
-                _ => panic!()
-            },
-            Some(":tracks") => match frags.next() {
-                None            => to.place(&"TODO tracks"),
-                Some("names")   => to.place(&self.project.view_track_names(self.color.clone())),//Tui::bg(Rgb(40, 40, 40), Fill::X(Align::w("Track Names")))),
-                Some("inputs")  => to.place(&Tui::bg(Rgb(40, 40, 40), Fill::X(Align::w("Track Inputs")))),
-                Some("devices") => to.place(&Tui::bg(Rgb(40, 40, 40), Fill::X(Align::w("Track Devices")))),
-                Some("outputs") => to.place(&Tui::bg(Rgb(40, 40, 40), Fill::X(Align::w("Track Outputs")))),
-                _ => panic!()
-            },
-            Some(":scenes") => match frags.next() {
-                None                  => to.place(&"TODO scenes"),
-                Some(":scenes/names") => to.place(&"TODO Scene Names"),
-                _ => panic!()
-            },
-            Some(":editor") => to.place(&"TODO Editor"),
-            Some(":dialog") => match frags.next() {
-                Some("menu") => to.place(&if let Dialog::Menu(selected, items) = &self.dialog {
-                    let items = items.clone();
-                    let selected = selected;
-                    Some(Fill::XY(Thunk::new(move|to: &mut TuiOut|{
-                        for (index, MenuItem(item, _)) in items.0.iter().enumerate() {
-                            to.place(&Push::Y((2 * index) as u16,
-                                Tui::fg_bg(
-                                    if *selected == index { Rgb(240,200,180) } else { Rgb(200, 200, 200) },
-                                    if *selected == index { Rgb(80, 80, 50)  } else { Rgb(30,  30,  30)  },
-                                    Fixed::Y(2, Align::n(Fill::X(item)))
-                                )));
-                        }
-                    })))
-                } else {
-                    None
-                }),
-                _ => unimplemented!("App::view_word: {dsl:?} ({frags:?})"),
-            },
-            Some(":templates") => to.place(&{
-                let modes  = self.config.modes.clone();
-                let height = (modes.read().unwrap().len() * 2) as u16;
-                Fixed::Y(height, Min::X(30, Thunk::new(move |to: &mut TuiOut|{
-                    for (index, (id, profile)) in modes.read().unwrap().iter().enumerate() {
-                        let bg         = if index == 0 { Rgb(70,70,70) } else { Rgb(50,50,50) };
-                        let name       = profile.name.get(0).map(|x|x.as_ref()).unwrap_or("<no name>");
-                        let info       = profile.info.get(0).map(|x|x.as_ref()).unwrap_or("<no info>");
-                        let fg1        = Rgb(224, 192, 128);
-                        let fg2        = Rgb(224, 128,  32);
-                        let field_name = Fill::X(Align::w(Tui::fg(fg1, name)));
-                        let field_id   = Fill::X(Align::e(Tui::fg(fg2, id)));
-                        let field_info = Fill::X(Align::w(info));
-                        to.place(&Push::Y((2 * index) as u16,
-                            Fixed::Y(2, Fill::X(Tui::bg(bg, Bsp::s(
-                                Bsp::a(field_name, field_id), field_info))))));
-                    }
-                })))
-            }),
-            Some(":sessions") => to.place(&Fixed::Y(6, Min::X(30, Thunk::new(|to: &mut TuiOut|{
-                let fg = Rgb(224, 192, 128);
-                for (index, name) in ["session1", "session2", "session3"].iter().enumerate() {
-                    let bg = if index == 0 { Rgb(50,50,50) } else { Rgb(40,40,40) };
-                    to.place(&Push::Y((2 * index) as u16,
-                        &Fixed::Y(2, Fill::X(Tui::bg(bg, Align::w(Tui::fg(fg, name)))))));
-                }
-            })))),
-            Some(":browse/title") => to.place(&Fill::X(Align::w(FieldV(ItemColor::default(),
-                match self.dialog.browser_target().unwrap() {
-                   BrowseTarget::SaveProject     => "Save project:",
-                   BrowseTarget::LoadProject     => "Load project:",
-                   BrowseTarget::ImportSample(_) => "Import sample:",
-                   BrowseTarget::ExportSample(_) => "Export sample:",
-                   BrowseTarget::ImportClip(_)   => "Import clip:",
-                   BrowseTarget::ExportClip(_)   => "Export clip:",
-                }, Shrink::X(3, Fixed::Y(1, Tui::fg(Tui::g(96), Repeat::X("🭻")))))))),
-            Some(":device") => {
-                let selected = self.dialog.device_kind().unwrap();
-                to.place(&Bsp::s(Tui::bold(true, "Add device"), Map::south(1,
-                    move||device_kinds().iter(),
-                    move|_label: &&'static str, i|{
-                        let bg = if i == selected { Rgb(64,128,32) } else { Rgb(0,0,0) };
-                        let lb = if i == selected { "[ " } else { "  " };
-                        let rb = if i == selected { " ]" } else { "  " };
-                        Fill::X(Tui::bg(bg, Bsp::e(lb, Bsp::w(rb, "FIXME device name")))) })))
-            },
-            Some(":debug") => to.place(&Fixed::Y(1, format!("[{:?}]", to.area()))),
-            Some(_) => {
-                let views = self.config.views.read().unwrap();
-                if let Some(dsl) = views.get(dsl.src()?.unwrap()) {
-                    let dsl = dsl.clone();
-                    std::mem::drop(views);
-                    self.view(to, &dsl)?
-                } else {
-                    unimplemented!("{dsl:?}");
-                }
-            },
-            _ => unreachable!()
-        }
-        Ok(())
-    }
-
-}
-
-
-impl Gettable<bool> for AtomicBool {
-    fn get (&self) -> bool {
-        self.load(Relaxed)
-    }
-}
-
-impl InteriorMutable<bool> for AtomicBool {
-    fn set (&self, value: bool) -> bool {
-        self.swap(value, Relaxed)
-    }
-}
-
-impl Gettable<usize> for AtomicUsize {
-    fn get (&self) -> usize {
-        self.load(Relaxed)
-    }
-}
-
-impl InteriorMutable<usize> for AtomicUsize {
-    fn set (&self, value: usize) -> usize {
-        self.swap(value, Relaxed)
-    }
-}
-
-//impl<T, U: Has<Option<T>>> MaybeHas<T> for U {
-    //fn get (&self) -> Option<&T> {
-        //Has::<Option<T>>::get(self).as_ref()
-    //}
-//}
-
-impl Default for MidiCursor {
-    fn default () -> Self {
-        Self {
-            time_pos: Arc::new(0.into()),
-            note_pos: Arc::new(36.into()),
-            note_len: Arc::new(24.into()),
-        }
-    }
-}
-
-impl NotePoint for MidiCursor {
-    fn note_len (&self) -> &AtomicUsize {
-        &self.note_len
-    }
-    fn note_pos (&self) -> &AtomicUsize {
-        &self.note_pos
-    }
-}
-
-impl TimePoint for MidiCursor {
-    fn time_pos (&self) -> &AtomicUsize {
-        self.time_pos.as_ref()
-    }
-}
-
-impl<T: NotePoint + TimePoint> MidiPoint for T {}
-
-from!(MidiSelection: |data:(usize, bool)| Self {
-    time_len:   Arc::new(0.into()),
-    note_axis:  Arc::new(0.into()),
-    note_lo:    Arc::new(0.into()),
-    time_axis:  Arc::new(0.into()),
-    time_start: Arc::new(0.into()),
-    time_zoom:  Arc::new(data.0.into()),
-    time_lock:  Arc::new(data.1.into()),
-});
-
-impl<T: TimeRange + NoteRange> MidiRange for T {}
-
-impl TimeRange for MidiSelection {
-    fn time_len   (&self) -> &AtomicUsize { &self.time_len   }
-    fn time_zoom  (&self) -> &AtomicUsize { &self.time_zoom  }
-    fn time_lock  (&self) -> &AtomicBool  { &self.time_lock  }
-    fn time_start (&self) -> &AtomicUsize { &self.time_start }
-    fn time_axis  (&self) -> &AtomicUsize { &self.time_axis  }
-}
-
-impl NoteRange for MidiSelection {
-    fn note_lo    (&self) -> &AtomicUsize { &self.note_lo    }
-    fn note_axis  (&self) -> &AtomicUsize { &self.note_axis  }
-}
-
-impl Moment {
-    pub fn zero (timebase: &Arc<Timebase>) -> Self {
-        Self { usec: 0.into(), sample: 0.into(), pulse: 0.into(), timebase: timebase.clone() }
-    }
-    pub fn from_usec (timebase: &Arc<Timebase>, usec: f64) -> Self {
-        Self {
-            usec:     usec.into(),
-            sample:   timebase.sr.usecs_to_sample(usec).into(),
-            pulse:    timebase.usecs_to_pulse(usec).into(),
-            timebase: timebase.clone(),
-        }
-    }
-    pub fn from_sample (timebase: &Arc<Timebase>, sample: f64) -> Self {
-        Self {
-            sample:   sample.into(),
-            usec:     timebase.sr.samples_to_usec(sample).into(),
-            pulse:    timebase.samples_to_pulse(sample).into(),
-            timebase: timebase.clone(),
-        }
-    }
-    pub fn from_pulse (timebase: &Arc<Timebase>, pulse: f64) -> Self {
-        Self {
-            pulse:    pulse.into(),
-            sample:   timebase.pulses_to_sample(pulse).into(),
-            usec:     timebase.pulses_to_usec(pulse).into(),
-            timebase: timebase.clone(),
-        }
-    }
-    #[inline] pub fn update_from_usec (&self, usec: f64) {
-        self.usec.set(usec);
-        self.pulse.set(self.timebase.usecs_to_pulse(usec));
-        self.sample.set(self.timebase.sr.usecs_to_sample(usec));
-    }
-    #[inline] pub fn update_from_sample (&self, sample: f64) {
-        self.usec.set(self.timebase.sr.samples_to_usec(sample));
-        self.pulse.set(self.timebase.samples_to_pulse(sample));
-        self.sample.set(sample);
-    }
-    #[inline] pub fn update_from_pulse (&self, pulse: f64) {
-        self.usec.set(self.timebase.pulses_to_usec(pulse));
-        self.pulse.set(pulse);
-        self.sample.set(self.timebase.pulses_to_sample(pulse));
-    }
-    #[inline] pub fn format_beat (&self) -> Arc<str> {
-        self.timebase.format_beats_1(self.pulse.get()).into()
-    }
-}
-
-impl LaunchSync {
-    pub fn next (&self) -> f64 {
-        note_duration_next(self.get() as usize) as f64
-    }
-    pub fn prev (&self) -> f64 {
-        note_duration_prev(self.get() as usize) as f64
-    }
-}
-
-impl Quantize {
-    pub fn next (&self) -> f64 {
-        note_duration_next(self.get() as usize) as f64
-    }
-    pub fn prev (&self) -> f64 {
-        note_duration_prev(self.get() as usize) as f64
-    }
-}
-
-impl Iterator for TicksIterator {
-    type Item = (usize, usize);
-    fn next (&mut self) -> Option<Self::Item> {
-        loop {
-            if self.sample > self.end { return None }
-            let spp    = self.spp;
-            let sample = self.sample as f64;
-            let start  = self.start;
-            let end    = self.end;
-            self.sample += 1;
-            //println!("{spp} {sample} {start} {end}");
-            let jitter = sample.rem_euclid(spp); // ramps
-            let next_jitter = (sample + 1.0).rem_euclid(spp);
-            if jitter > next_jitter { // at crossing:
-                let time = (sample as usize) % (end as usize-start as usize);
-                let tick = (sample / spp) as usize;
-                return Some((time, tick))
-            }
-        }
-    }
-}
-
-impl Timebase {
-    /// Specify sample rate, BPM and PPQ
-    pub fn new (
-        s: impl Into<SampleRate>,
-        b: impl Into<Bpm>,
-        p: impl Into<Ppq>
-    ) -> Self {
-        Self { sr: s.into(), bpm: b.into(), ppq: p.into() }
-    }
-    /// Iterate over ticks between start and end.
-    #[inline] pub fn pulses_between_samples (&self, start: usize, end: usize) -> TicksIterator {
-        TicksIterator { spp: self.samples_per_pulse(), sample: start, start, end }
-    }
-    /// Return the duration fo a beat in microseconds
-    #[inline] pub fn usec_per_beat (&self) -> f64 { 60_000_000f64 / self.bpm.get() }
-    /// Return the number of beats in a second
-    #[inline] pub fn beat_per_second (&self) -> f64 { self.bpm.get() / 60f64 }
-    /// Return the number of microseconds corresponding to a note of the given duration
-    #[inline] pub fn note_to_usec (&self, (num, den): (f64, f64)) -> f64 {
-        4.0 * self.usec_per_beat() * num / den
-    }
-    /// Return duration of a pulse in microseconds (BPM-dependent)
-    #[inline] pub fn pulse_per_usec (&self) -> f64 { self.ppq.get() / self.usec_per_beat() }
-    /// Return duration of a pulse in microseconds (BPM-dependent)
-    #[inline] pub fn usec_per_pulse (&self) -> f64 { self.usec_per_beat() / self.ppq.get() }
-    /// Return number of pulses to which a number of microseconds corresponds (BPM-dependent)
-    #[inline] pub fn usecs_to_pulse (&self, usec: f64) -> f64 { usec * self.pulse_per_usec() }
-    /// Convert a number of pulses to a sample number (SR- and BPM-dependent)
-    #[inline] pub fn pulses_to_usec (&self, pulse: f64) -> f64 { pulse / self.usec_per_pulse() }
-    /// Return number of pulses in a second (BPM-dependent)
-    #[inline] pub fn pulses_per_second (&self) -> f64 { self.beat_per_second() * self.ppq.get() }
-    /// Return fraction of a pulse to which a sample corresponds (SR- and BPM-dependent)
-    #[inline] pub fn pulses_per_sample (&self) -> f64 {
-        self.usec_per_pulse() / self.sr.usec_per_sample()
-    }
-    /// Return number of samples in a pulse (SR- and BPM-dependent)
-    #[inline] pub fn samples_per_pulse (&self) -> f64 {
-        self.sr.get() / self.pulses_per_second()
-    }
-    /// Convert a number of pulses to a sample number (SR- and BPM-dependent)
-    #[inline] pub fn pulses_to_sample (&self, p: f64) -> f64 {
-        self.pulses_per_sample() * p
-    }
-    /// Convert a number of samples to a pulse number (SR- and BPM-dependent)
-    #[inline] pub fn samples_to_pulse (&self, s: f64) -> f64 {
-        s / self.pulses_per_sample()
-    }
-    /// Return the number of samples corresponding to a note of the given duration
-    #[inline] pub fn note_to_samples (&self, note: (f64, f64)) -> f64 {
-        self.usec_to_sample(self.note_to_usec(note))
-    }
-    /// Return the number of samples corresponding to the given number of microseconds
-    #[inline] pub fn usec_to_sample (&self, usec: f64) -> f64 {
-        usec * self.sr.get() / 1000f64
-    }
-    /// Return the quantized position of a moment in time given a step
-    #[inline] pub fn quantize (&self, step: (f64, f64), time: f64) -> (f64, f64) {
-        let step = self.note_to_usec(step);
-        (time / step, time % step)
-    }
-    /// Quantize a collection of events
-    #[inline] pub fn quantize_into <E: Iterator<Item=(f64, f64)> + Sized, T> (
-        &self, step: (f64, f64), events: E
-    ) -> Vec<(f64, f64)> {
-        events.map(|(time, event)|(self.quantize(step, time).0, event)).collect()
-    }
-    /// Format a number of pulses into Beat.Bar.Pulse starting from 0
-    #[inline] pub fn format_beats_0 (&self, pulse: f64) -> Arc<str> {
-        let pulse = pulse as usize;
-        let ppq   = self.ppq.get() as usize;
-        let (beats, pulses) = if ppq > 0 { (pulse / ppq, pulse % ppq) } else { (0, 0) };
-        format!("{}.{}.{pulses:02}", beats / 4, beats % 4).into()
-    }
-    /// Format a number of pulses into Beat.Bar starting from 0
-    #[inline] pub fn format_beats_0_short (&self, pulse: f64) -> Arc<str> {
-        let pulse = pulse as usize;
-        let ppq   = self.ppq.get() as usize;
-        let beats = if ppq > 0 { pulse / ppq } else { 0 };
-        format!("{}.{}", beats / 4, beats % 4).into()
-    }
-    /// Format a number of pulses into Beat.Bar.Pulse starting from 1
-    #[inline] pub fn format_beats_1 (&self, pulse: f64) -> Arc<str> {
-        let mut string = String::with_capacity(16);
-        self.format_beats_1_to(&mut string, pulse).expect("failed to format {pulse} into beat");
-        string.into()
-    }
-    /// Format a number of pulses into Beat.Bar.Pulse starting from 1
-    #[inline] pub fn format_beats_1_to (&self, w: &mut impl std::fmt::Write, pulse: f64) -> Result<(), std::fmt::Error> {
-        let pulse = pulse as usize;
-        let ppq   = self.ppq.get() as usize;
-        let (beats, pulses) = if ppq > 0 { (pulse / ppq, pulse % ppq) } else { (0, 0) };
-        write!(w, "{}.{}.{pulses:02}", beats / 4 + 1, beats % 4 + 1)
-    }
-    /// Format a number of pulses into Beat.Bar.Pulse starting from 1
-    #[inline] pub fn format_beats_1_short (&self, pulse: f64) -> Arc<str> {
-        let pulse = pulse as usize;
-        let ppq   = self.ppq.get() as usize;
-        let beats = if ppq > 0 { pulse / ppq } else { 0 };
-        format!("{}.{}", beats / 4 + 1, beats % 4 + 1).into()
-    }
-}
-
-impl Default for Timebase {
-    fn default () -> Self { Self::new(48000f64, 150f64, DEFAULT_PPQ) }
-}
-impl SampleRate {
-    /// Return the duration of a sample in microseconds (floating)
-    #[inline] pub fn usec_per_sample (&self) -> f64 {
-        1_000_000f64 / self.get()
-    }
-    /// Return the duration of a sample in microseconds (floating)
-    #[inline] pub fn sample_per_usec (&self) -> f64 {
-        self.get() / 1_000_000f64
-    }
-    /// Convert a number of samples to microseconds (floating)
-    #[inline] pub fn samples_to_usec (&self, samples: f64) -> f64 {
-        self.usec_per_sample() * samples
-    }
-    /// Convert a number of microseconds to samples (floating)
-    #[inline] pub fn usecs_to_sample (&self, usecs:   f64) -> f64 {
-        self.sample_per_usec() * usecs
-    }
-}
-
-impl Microsecond {
-    #[inline] pub fn format_msu (&self) -> Arc<str> {
-        let usecs              = self.get() as usize;
-        let (seconds, msecs)   = (usecs / 1000000, usecs / 1000 % 1000);
-        let (minutes, seconds) = (seconds / 60, seconds % 60);
-        format!("{minutes}:{seconds:02}:{msecs:03}").into()
-    }
-}
-
-/// Implement an arithmetic operation for a unit of time
-#[macro_export] macro_rules! impl_op {
-    ($T:ident, $Op:ident, $method:ident, |$a:ident,$b:ident|{$impl:expr}) => {
-        impl $Op<Self> for $T {
-            type Output = Self; #[inline] fn $method (self, other: Self) -> Self::Output {
-                let $a = self.get(); let $b = other.get(); Self($impl.into())
-            }
-        }
-        impl $Op<usize> for $T {
-            type Output = Self; #[inline] fn $method (self, other: usize) -> Self::Output {
-                let $a = self.get(); let $b = other as f64; Self($impl.into())
-            }
-        }
-        impl $Op<f64> for $T {
-            type Output = Self; #[inline] fn $method (self, other: f64) -> Self::Output {
-                let $a = self.get(); let $b = other; Self($impl.into())
-            }
-        }
-    }
-}
-
-/// Define and implement a unit of time
-#[macro_export] macro_rules! impl_time_unit {
-    ($T:ident) => {
-        impl Gettable<f64> for $T {
-            fn get (&self) -> f64 { self.0.load(Relaxed) }
-        }
-        impl InteriorMutable<f64> for $T {
-            fn set (&self, value: f64) -> f64 {
-                let old = self.get();
-                self.0.store(value, Relaxed);
-                old
-            }
-        }
-        impl TimeUnit for $T {}
-        impl_op!($T, Add, add, |a, b|{a + b});
-        impl_op!($T, Sub, sub, |a, b|{a - b});
-        impl_op!($T, Mul, mul, |a, b|{a * b});
-        impl_op!($T, Div, div, |a, b|{a / b});
-        impl_op!($T, Rem, rem, |a, b|{a % b});
-        impl From<f64>   for $T    { fn from (value: f64)   -> Self { Self(value.into()) } }
-        impl From<usize> for $T    { fn from (value: usize) -> Self { Self((value as f64).into()) } }
-        impl From<$T>    for f64   { fn from (value: $T)    -> Self { value.get() } }
-        impl From<$T>    for usize { fn from (value: $T)    -> Self { value.get() as usize } }
-        impl From<&$T>   for f64   { fn from (value: &$T)   -> Self { value.get() } }
-        impl From<&$T>   for usize { fn from (value: &$T)   -> Self { value.get() as usize } }
-        impl Clone for $T { fn clone (&self) -> Self { Self(self.get().into()) } }
-    }
-}
-
-impl_time_unit!(SampleCount);
-impl_time_unit!(SampleRate);
-impl_time_unit!(Microsecond);
-impl_time_unit!(Quantize);
-impl_time_unit!(Ppq);
-impl_time_unit!(Pulse);
-impl_time_unit!(Bpm);
-impl_time_unit!(LaunchSync);
 
 /// Implement [Jack] constructor and methods
 impl<'j> Jack<'j> {
@@ -1146,15 +530,34 @@ impl<'j> Jack<'j> {
     }
 }
 
-impl<'j> HasJack<'j> for Jack<'j> {
-    fn jack (&self) -> &Jack<'j> {
-        self
+impl MidiInput {
+    pub fn parsed <'a> (&'a self, scope: &'a ProcessScope) -> impl Iterator<Item=(usize, LiveEvent<'a>, &'a [u8])> {
+        parse_midi_input(self.port().iter(scope))
     }
 }
-
-impl<'j> HasJack<'j> for &Jack<'j> {
-    fn jack (&self) -> &Jack<'j> {
-        self
+impl<T: Has<Vec<MidiInput>>> HasMidiIns for T {
+    fn midi_ins (&self) -> &Vec<MidiInput> { self.get() }
+    fn midi_ins_mut (&mut self) -> &mut Vec<MidiInput> { self.get_mut() }
+}
+impl<T: Has<Vec<MidiOutput>>> HasMidiOuts for T {
+    fn midi_outs (&self) -> &Vec<MidiOutput> { self.get() }
+    fn midi_outs_mut (&mut self) -> &mut Vec<MidiOutput> { self.get_mut() }
+}
+impl<T: HasMidiIns + HasJack<'static>> AddMidiIn for T {
+    fn midi_in_add (&mut self) -> Usually<()> {
+        let index = self.midi_ins().len();
+        let port  = MidiInput::new(self.jack(), &format!("M/{index}"), &[])?;
+        self.midi_ins_mut().push(port);
+        Ok(())
+    }
+}
+/// Trail for thing that may gain new MIDI ports.
+impl<T: HasMidiOuts + HasJack<'static>> AddMidiOut for T {
+    fn midi_out_add (&mut self) -> Usually<()> {
+        let index = self.midi_outs().len();
+        let port  = MidiOutput::new(self.jack(), &format!("{index}/M"), &[])?;
+        self.midi_outs_mut().push(port);
+        Ok(())
     }
 }
 
@@ -1248,11 +651,6 @@ has!(Measure<TuiOut>: |self: Arrangement|self.size);
 
 #[cfg(feature = "vst2")] impl<E: Engine> ::vst::host::Host for Plugin<E> {}
 
-impl HasJack<'static> for Arrangement {
-    fn jack (&self) -> &Jack<'static> {
-        &self.jack
-    }
-}
 
 impl Arrangement {
     /// Create a new arrangement.
@@ -1891,7 +1289,7 @@ impl Clock {
     // * Pulse: index into clip from which to take the MIDI event
     //
     // Emitted for each sample of the output buffer that corresponds to a MIDI pulse.
-    pub fn get_pulses (&self, scope: &ProcessScope, offset: usize) -> TicksIterator {
+    pub fn get_pulses (&self, scope: &ProcessScope, offset: usize) -> Ticker {
         self.timebase().pulses_between_samples(offset, offset + scope.n_frames() as usize)
     }
 }
@@ -1914,24 +1312,6 @@ impl<T: HasClock> Command<T> for ClockCommand {
     }
 }
 
-impl Default for ClockView {
-    fn default () -> Self {
-        let mut beat = String::with_capacity(16);
-        let _ = write!(beat, "{}", Self::BEAT_EMPTY);
-        let mut time = String::with_capacity(16);
-        let _ = write!(time, "{}", Self::TIME_EMPTY);
-        let mut bpm  = String::with_capacity(16);
-        let _ = write!(bpm,  "{}", Self::BPM_EMPTY);
-        Self {
-            beat: Memo::new(None, beat),
-            time: Memo::new(None, time),
-            bpm:  Memo::new(None, bpm),
-            sr:   Memo::new(None, String::with_capacity(16)),
-            buf:  Memo::new(None, String::with_capacity(16)),
-            lat:  Memo::new(None, String::with_capacity(16)),
-        }
-    }
-}
 
 impl ClockView {
     pub const BEAT_EMPTY: &'static str = "-.-.--";
@@ -2022,14 +1402,6 @@ impl<T: Has<Option<MidiEditor>>> HasEditor for T {}
 
 has!(Measure<TuiOut>: |self: MidiEditor|self.size);
 
-impl Default for MidiEditor {
-    fn default () -> Self {
-        Self {
-            size: Measure::new(0, 0),
-            mode: PianoHorizontal::new(None),
-        }
-    }
-}
 
 impl std::fmt::Debug for MidiEditor {
     fn fmt (&self, f: &mut Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
@@ -2188,10 +1560,6 @@ impl MidiViewer for MidiEditor {
     fn set_clip    (&mut self, p: Option<&Arc<RwLock<MidiClip>>>) { self.mode.set_clip(p) }
 }
 
-impl Draw<TuiOut> for MidiEditor {
-    fn draw (&self, to: &mut TuiOut) { self.content().draw(to) }
-}
-
 impl Layout<TuiOut> for MidiEditor {
     fn layout (&self, to: XYWH<u16>) -> XYWH<u16> { self.content().layout(to) }
 }
@@ -2199,7 +1567,6 @@ impl Layout<TuiOut> for MidiEditor {
 impl HasContent<TuiOut> for MidiEditor {
     fn content (&self) -> impl Content<TuiOut> { self.autoscroll(); /*self.autozoom();*/ self.size.of(&self.mode) }
 }
-
 
 has!(Measure<TuiOut>:|self:PianoHorizontal|self.size);
 
@@ -2223,9 +1590,6 @@ impl PianoHorizontal {
     }
 }
 
-impl Draw<TuiOut> for PianoHorizontal {
-    fn draw (&self, to: &mut TuiOut) { self.content().draw(to) }
-}
 impl Layout<TuiOut> for PianoHorizontal {
     fn layout (&self, to: XYWH<u16>) -> XYWH<u16> { self.content().layout(to) }
 }
@@ -2468,12 +1832,6 @@ impl std::fmt::Debug for PianoHorizontal {
             .finish()
     }
 }
-
-impl Default for OctaveVertical {
-    fn default () -> Self {
-        Self { on: [false; 12], colors: [Rgb(255,255,255), Rgb(0,0,0), Rgb(255,0,0)] }
-    }
-}
 impl OctaveVertical {
     fn color (&self, pitch: usize) -> Color {
         let pitch = pitch % 12;
@@ -2589,37 +1947,6 @@ fn lv2_jack_process (
     Control::Continue
 }
 
-impl Draw<TuiOut> for Lv2 {
-    fn draw (&self, to: &mut TuiOut) {
-        let area = to.area();
-        let XYWH(x, y, _, height) = area;
-        let mut width = 20u16;
-        let start = self.selected.saturating_sub((height as usize / 2).saturating_sub(1));
-        let end   = start + height as usize - 2;
-        //draw_box(buf, Rect { x, y, width, height });
-        for i in start..end {
-            if let Some(port) = self.lv2_port_list.get(i) {
-                let value = if let Some(value) = self.lv2_instance.control_input(port.index) {
-                    value
-                } else {
-                    port.default_value
-                };
-                //let label = &format!("C·· M·· {:25} = {value:.03}", port.name);
-                let label = &format!("{:25} = {value:.03}", port.name);
-                width = width.max(label.len() as u16 + 4);
-                let style = if i == self.selected {
-                    Some(Style::default().green())
-                } else {
-                    None
-                } ;
-                to.blit(&label, x + 2, y + 1 + i as u16 - start as u16, style);
-            } else {
-                break
-            }
-        }
-        draw_header(self, to, x, y, width);
-    }
-}
 
 #[cfg(feature = "lv2_gui")]
 impl LV2PluginUI {
@@ -2647,48 +1974,7 @@ impl ApplicationHandler for LV2PluginUI {
     }
 }
 impl Layout<TuiOut> for RmsMeter {}
-impl Draw<TuiOut> for RmsMeter {
-    fn draw (&self, to: &mut TuiOut) {
-        let XYWH(x, y, w, h) = to.area();
-        let signal = f32::max(0.0, f32::min(100.0, self.0.abs()));
-        let v = (signal * h as f32).ceil() as u16;
-        let y2 = y + h;
-        //to.blit(&format!("\r{v} {} {signal}", self.0), x * 30, y, Some(Style::default()));
-        for y in y..(y + v) {
-            for x in x..(x + w) {
-                to.blit(&"▌", x, y2.saturating_sub(y), Some(Style::default().green()));
-            }
-        }
-    }
-}
 impl Layout<TuiOut> for Log10Meter {}
-impl Draw<TuiOut> for Log10Meter {
-    fn draw (&self, to: &mut TuiOut) {
-        let XYWH(x, y, w, h) = to.area();
-        let signal = 100.0 - f32::max(0.0, f32::min(100.0, self.0.abs()));
-        let v = (signal * h as f32 / 100.0).ceil() as u16;
-        let y2 = y + h;
-        //to.blit(&format!("\r{v} {} {signal}", self.0), x * 20, y, None);
-        for y in y..(y + v) {
-            for x in x..(x + w) {
-                to.blit(&"▌", x, y2 - y, Some(Style::default().green()));
-            }
-        }
-    }
-}
-impl Default for Pool {
-    fn default () -> Self {
-        //use PoolMode::*;
-        Self {
-            clip: 0.into(),
-            mode: None,
-            visible: true,
-            #[cfg(feature = "clip")]    clips:   Arc::from(RwLock::from(vec![])),
-            #[cfg(feature = "sampler")] samples: Arc::from(RwLock::from(vec![])),
-            #[cfg(feature = "browse")]  browse:  None,
-        }
-    }
-}
 impl Pool {
     pub fn clip_index (&self) -> usize {
         self.clip.load(Relaxed)
@@ -2812,6 +2098,7 @@ from!(Pool: |clip:&Arc<RwLock<MidiClip>>|{
     model.clip.store(1, Relaxed);
     model
 });
+
 impl Pool {
     fn _todo_usize_ (&self) -> usize     { todo!() }
     fn _todo_bool_  (&self) -> bool      { todo!() }
@@ -2827,6 +2114,7 @@ impl Pool {
     fn clip_index_next (&self) -> usize { 0 }
     fn color_random (&self) -> ItemColor { ItemColor::random() }
 }
+
 impl<'a> HasContent<TuiOut> for PoolView<'a> {
     fn content (&self) -> impl Content<TuiOut> {
         let Self(pool) = self;
@@ -2868,25 +2156,6 @@ impl HasContent<TuiOut> for ClipLength {
         }
     }
 }
-
-impl<J: HasJack<'static>> RegisterPorts for J {
-    fn midi_in (&self, name: &impl AsRef<str>, connect: &[Connect]) -> Usually<MidiInput> {
-        MidiInput::new(self.jack(), name, connect)
-    }
-    fn midi_out (&self, name: &impl AsRef<str>, connect: &[Connect]) -> Usually<MidiOutput> {
-        MidiOutput::new(self.jack(), name, connect)
-    }
-    fn audio_in (&self, name: &impl AsRef<str>, connect: &[Connect]) -> Usually<AudioInput> {
-        AudioInput::new(self.jack(), name, connect)
-    }
-    fn audio_out (&self, name: &impl AsRef<str>, connect: &[Connect]) -> Usually<AudioOutput> {
-        AudioOutput::new(self.jack(), name, connect)
-    }
-}
-//take!(MidiInputCommand  |state: Arrangement, iter|state.selected_midi_in().as_ref()
-    //.map(|t|Take::take(t, iter)).transpose().map(|x|x.flatten()));
-//take!(MidiOutputCommand |state: Arrangement, iter|state.selected_midi_out().as_ref()
-    //.map(|t|Take::take(t, iter)).transpose().map(|x|x.flatten()));
 
 impl Connect {
     pub fn collect (exact: &[impl AsRef<str>], re: &[impl AsRef<str>], re_all: &[impl AsRef<str>])
@@ -2935,9 +2204,6 @@ impl Connect {
         }).into()
     }
 }
-
-impl HasJack<'static> for MidiInput { fn jack (&self) -> &Jack<'static> { &self.jack } }
-
 impl JackPort for MidiInput {
     type Port = MidiIn;
     type Pair = MidiOut;
@@ -2971,32 +2237,6 @@ impl JackPort for MidiInput {
     }
 }
 
-impl MidiInput {
-    pub fn parsed <'a> (&'a self, scope: &'a ProcessScope) -> impl Iterator<Item=(usize, LiveEvent<'a>, &'a [u8])> {
-        parse_midi_input(self.port().iter(scope))
-    }
-}
-
-impl<T: Has<Vec<MidiInput>>> HasMidiIns for T {
-    fn midi_ins (&self) -> &Vec<MidiInput> {
-        self.get()
-    }
-    fn midi_ins_mut (&mut self) -> &mut Vec<MidiInput> {
-        self.get_mut()
-    }
-}
-
-
-impl<T: HasMidiIns + HasJack<'static>> AddMidiIn for T {
-    fn midi_in_add (&mut self) -> Usually<()> {
-        let index = self.midi_ins().len();
-        let port  = MidiInput::new(self.jack(), &format!("M/{index}"), &[])?;
-        self.midi_ins_mut().push(port);
-        Ok(())
-    }
-}
-
-impl HasJack<'static> for MidiOutput { fn jack (&self) -> &Jack<'static> { &self.jack } }
 
 impl JackPort for MidiOutput {
     type Port = MidiOut;
@@ -3078,27 +2318,6 @@ impl MidiOutput {
 }
 
 
-impl<T: Has<Vec<MidiOutput>>> HasMidiOuts for T {
-    fn midi_outs (&self) -> &Vec<MidiOutput> {
-        self.get()
-    }
-    fn midi_outs_mut (&mut self) -> &mut Vec<MidiOutput> {
-        self.get_mut()
-    }
-}
-
-/// Trail for thing that may gain new MIDI ports.
-impl<T: HasMidiOuts + HasJack<'static>> AddMidiOut for T {
-    fn midi_out_add (&mut self) -> Usually<()> {
-        let index = self.midi_outs().len();
-        let port  = MidiOutput::new(self.jack(), &format!("{index}/M"), &[])?;
-        self.midi_outs_mut().push(port);
-        Ok(())
-    }
-}
-
-impl HasJack<'static> for AudioInput { fn jack (&self) -> &Jack<'static> { &self.jack } }
-
 impl JackPort for AudioInput {
     type Port = AudioIn;
     type Pair = AudioOut;
@@ -3131,7 +2350,6 @@ impl JackPort for AudioInput {
     }
 }
 
-impl HasJack<'static> for AudioOutput { fn jack (&self) -> &Jack<'static> { &self.jack } }
 
 impl JackPort for AudioOutput {
     type Port = AudioOut;
@@ -3165,186 +2383,7 @@ impl JackPort for AudioOutput {
     }
 }
 
-impl Draw<TuiOut> for AddSampleModal {
-    fn draw (&self, _to: &mut TuiOut) {
-        todo!()
-        //let area = to.area();
-        //to.make_dim();
-        //let area = center_box(
-            //area,
-            //64.max(area.w().saturating_sub(8)),
-            //20.max(area.w().saturating_sub(8)),
-        //);
-        //to.fill_fg(area, Color::Reset);
-        //to.fill_bg(area, Nord::bg_lo(true, true));
-        //to.fill_char(area, ' ');
-        //to.blit(&format!("{}", &self.dir.to_string_lossy()), area.x()+2, area.y()+1, Some(Style::default().bold()))?;
-        //to.blit(&"Select sample:", area.x()+2, area.y()+2, Some(Style::default().bold()))?;
-        //for (i, (is_dir, name)) in self.subdirs.iter()
-            //.map(|path|(true, path))
-            //.chain(self.files.iter().map(|path|(false, path)))
-            //.enumerate()
-            //.skip(self.offset)
-        //{
-            //if i >= area.h() as usize - 4 {
-                //break
-            //}
-            //let t = if is_dir { "" } else { "" };
-            //let line = format!("{t} {}", name.to_string_lossy());
-            //let line = &line[..line.len().min(area.w() as usize - 4)];
-            //to.blit(&line, area.x() + 2, area.y() + 3 + i as u16, Some(if i == self.cursor {
-                //Style::default().green()
-            //} else {
-                //Style::default().white()
-            //}))?;
-        //}
-        //Lozenge(Style::default()).draw(to)
-    }
-}
 
-impl Sampler {
-
-    pub fn view_grid (&self) -> impl Content<TuiOut> + use<'_> {
-        //let cells_x     = 8u16;
-        //let cells_y     = 8u16;
-        //let cell_width  = 10u16;
-        //let cell_height = 2u16;
-        //let width       = cells_x * cell_width;
-        //let height      = cells_y * cell_height;
-        //let cols = Map::east(
-            //cell_width,
-            //move||0..cells_x,
-            //move|x, _|Map::south(
-                //cell_height,
-                //move||0..cells_y,
-                //move|y, _|self.view_grid_cell("........", x, y, cell_width, cell_height)
-            //)
-        //);
-        //cols
-        //Thunk::new(|to: &mut TuiOut|{
-        //})
-        "TODO"
-    }
-
-    pub fn view_grid_cell <'a> (
-        &'a self, name: &'a str, x: u16, y: u16, w: u16, h: u16
-    ) -> impl Content<TuiOut> + use<'a> {
-        let cursor = self.cursor();
-        let hi_fg = Color::Rgb(64, 64, 64);
-        let hi_bg = if y == 0 { Color::Reset } else { Color::Rgb(64, 64, 64) /*prev*/ };
-        let tx_fg = if let Some((index, _)) = self.recording
-            && index % 8 == x as usize
-            && index / 8 == y as usize
-        {
-            Color::Rgb(255, 64, 0)
-        } else {
-            Color::Rgb(255, 255, 255)
-        };
-        let tx_bg = if x as usize == cursor.0 && y as usize == cursor.1 {
-            Color::Rgb(96, 96, 96)
-        } else {
-            Color::Rgb(64, 64, 64)
-        };
-        let lo_fg = Color::Rgb(64, 64, 64);
-        let lo_bg = if y == 7 { Color::Reset } else { tx_bg };
-        Fixed::XY(w, h, Bsp::s(
-            Fixed::Y(1, Tui::fg_bg(hi_fg, hi_bg, Repeat::X(Phat::<()>::LO))),
-            Bsp::n(
-                Fixed::Y(1, Tui::fg_bg(lo_fg, lo_bg, Repeat::X(Phat::<()>::HI))),
-                Fill::X(Fixed::Y(1, Tui::fg_bg(tx_fg, tx_bg, name))),
-            ),
-        ))
-    }
-
-    const _EMPTY: &[(f64, f64)] = &[(0., 0.), (1., 1.), (2., 2.), (0., 2.), (2., 0.)];
-
-    pub fn view_list <'a, T: NotePoint + NoteRange> (
-        &'a self, compact: bool, editor: &T
-    ) -> impl Content<TuiOut> + 'a {
-        let note_lo = editor.get_note_lo();
-        let note_pt = editor.get_note_pos();
-        let note_hi = editor.get_note_hi();
-        Fixed::X(if compact { 4 } else { 12 }, Map::south(
-            1,
-            move||(note_lo..=note_hi).rev(),
-            move|note, _index| {
-                //let offset = |a|Push::y(i as u16, Align::n(Fixed::Y(1, Fill::X(a))));
-                let mut bg = if note == note_pt { Tui::g(64) } else { Color::Reset };
-                let mut fg = Tui::g(160);
-                if let Some(mapped) = self.samples.get(note) {
-                    let sample = mapped.read().unwrap();
-                    fg = if note == note_pt {
-                        sample.color.lightest.rgb
-                    } else {
-                        Tui::g(224)
-                    };
-                    bg = if note == note_pt {
-                        sample.color.light.rgb
-                    } else {
-                        sample.color.base.rgb
-                    };
-                }
-                if let Some((index, _)) = self.recording {
-                    if note == index {
-                        bg = if note == note_pt { Color::Rgb(96,24,0) } else { Color::Rgb(64,16,0) };
-                        fg = Color::Rgb(224,64,32)
-                    }
-                }
-                Tui::fg_bg(fg, bg, format!("{note:3} {}", self.view_list_item(note, compact)))
-            }))
-    }
-
-    pub fn view_list_item (&self, note: usize, compact: bool) -> String {
-        if compact {
-            String::default()
-        } else {
-            draw_list_item(&self.samples.get(note))
-        }
-    }
-
-    pub fn view_sample (&self, note_pt: usize) -> impl Content<TuiOut> + use<'_> {
-        Outer(true, Style::default().fg(Tui::g(96)))
-            .enclose(Fill::XY(draw_viewer(if let Some((_, Some(sample))) = &self.recording {
-                Some(sample)
-            } else if let Some(sample) = &self.samples.get(note_pt) {
-                Some(sample)
-            } else {
-                None
-            })))
-    }
-
-    pub fn view_sample_info (&self, note_pt: usize) -> impl Content<TuiOut> + use<'_> {
-        Fill::X(Fixed::Y(1, draw_info(if let Some((_, Some(sample))) = &self.recording {
-            Some(sample)
-        } else if let Some(sample) = &self.samples.get(note_pt) {
-            Some(sample)
-        } else {
-            None
-        })))
-    }
-
-    pub fn view_sample_status (&self, note_pt: usize) -> impl Content<TuiOut> + use<'_> {
-        Fixed::X(20, draw_info_v(if let Some((_, Some(sample))) = &self.recording {
-            Some(sample)
-        } else if let Some(sample) = &self.samples.get(note_pt) {
-            Some(sample)
-        } else {
-            None
-        }))
-    }
-
-    pub fn view_status (&self, index: usize) -> impl Content<TuiOut> {
-        draw_status(self.samples.get(index).as_ref())
-    }
-
-    pub fn view_meters_input (&self) -> impl Content<TuiOut> + use<'_> {
-        draw_meters(&self.input_meters)
-    }
-
-    pub fn view_meters_output (&self) -> impl Content<TuiOut> + use<'_> {
-        draw_meters(&self.output_meters)
-    }
-}
 
 fn draw_meters (meters: &[f32]) -> impl Content<TuiOut> + use<'_> {
     Tui::bg(Black, Fixed::X(2, Map::east(1, ||meters.iter(), |value, _index|{
@@ -3422,502 +2461,11 @@ fn draw_viewer (sample: Option<&Arc<RwLock<Sample>>>) -> impl Content<TuiOut> + 
         }
     })
 }
-
-impl Sampler {
-    fn sample_selected (&self) -> usize {
-        (self.get_note_pos() as u8).into()
-    }
-    fn sample_selected_pitch (&self) -> u7 {
-        (self.get_note_pos() as u8).into()
-    }
-}
-
-impl AddSampleModal {
-    fn exited (&self) -> bool {
-        self.exited
-    }
-    fn exit (&mut self) {
-        self.exited = true
-    }
-}
-
-impl AddSampleModal {
-    pub fn new (
-        sample: &Arc<RwLock<Sample>>,
-        voices: &Arc<RwLock<Vec<Voice>>>
-    ) -> Usually<Self> {
-        let dir = std::env::current_dir()?;
-        let (subdirs, files) = scan(&dir)?;
-        Ok(Self {
-            exited: false,
-            dir,
-            subdirs,
-            files,
-            cursor: 0,
-            offset: 0,
-            sample: sample.clone(),
-            voices: voices.clone(),
-            _search: None
-        })
-    }
-    fn rescan (&mut self) -> Usually<()> {
-        scan(&self.dir).map(|(subdirs, files)|{
-            self.subdirs = subdirs;
-            self.files = files;
-        })
-    }
-    fn prev (&mut self) {
-        self.cursor = self.cursor.saturating_sub(1);
-    }
-    fn next (&mut self) {
-        self.cursor = self.cursor + 1;
-    }
-    fn try_preview (&mut self) -> Usually<()> {
-        if let Some(path) = self.cursor_file() {
-            if let Ok(sample) = Sample::from_file(&path) {
-                *self.sample.write().unwrap() = sample;
-                self.voices.write().unwrap().push(
-                    Sample::play(&self.sample, 0, &u7::from(100u8))
-                );
-            }
-            //load_sample(&path)?;
-            //let src = std::fs::File::open(&path)?;
-            //let mss = MediaSourceStream::new(Box::new(src), Default::default());
-            //let mut hint = Hint::new();
-            //if let Some(ext) = path.extension() {
-                //hint.with_extension(&ext.to_string_lossy());
-            //}
-            //let meta_opts: MetadataOptions = Default::default();
-            //let fmt_opts: FormatOptions = Default::default();
-            //if let Ok(mut probed) =  symphonia::default::get_probe()
-                //.format(&hint, mss, &fmt_opts, &meta_opts)
-            //{
-                //panic!("{:?}", probed.format.metadata());
-            //};
-        }
-        Ok(())
-    }
-    fn cursor_dir (&self) -> Option<PathBuf> {
-        if self.cursor < self.subdirs.len() {
-            Some(self.dir.join(&self.subdirs[self.cursor]))
-        } else {
-            None
-        }
-    }
-    fn cursor_file (&self) -> Option<PathBuf> {
-        if self.cursor < self.subdirs.len() {
-            return None
-        }
-        let index = self.cursor.saturating_sub(self.subdirs.len());
-        if index < self.files.len() {
-            Some(self.dir.join(&self.files[index]))
-        } else {
-            None
-        }
-    }
-    fn pick (&mut self) -> Usually<bool> {
-        if self.cursor == 0 {
-            if let Some(parent) = self.dir.parent() {
-                self.dir = parent.into();
-                self.rescan()?;
-                self.cursor = 0;
-                return Ok(false)
-            }
-        }
-        if let Some(dir) = self.cursor_dir() {
-            self.dir = dir;
-            self.rescan()?;
-            self.cursor = 0;
-            return Ok(false)
-        }
-        if let Some(path) = self.cursor_file() {
-            let (end, channels) = read_sample_data(&path.to_string_lossy())?;
-            let mut sample = self.sample.write().unwrap();
-            sample.name = path.file_name().unwrap().to_string_lossy().into();
-            sample.end = end;
-            sample.channels = channels;
-            return Ok(true)
-        }
-        return Ok(false)
-    }
-}
-
-impl Sampler {
-
-    pub fn process_audio_in (&mut self, scope: &ProcessScope) {
-        self.reset_input_meters();
-        if self.recording.is_some() {
-            self.record_into(scope);
-        } else {
-            self.update_input_meters(scope);
-        }
-    }
-
-    /// Make sure that input meter count corresponds to input channel count
-    fn reset_input_meters (&mut self) {
-        let channels = self.audio_ins.len();
-        if self.input_meters.len() != channels {
-            self.input_meters = vec![f32::MIN;channels];
-        }
-    }
-
-    /// Record from inputs to sample
-    fn record_into (&mut self, scope: &ProcessScope) {
-        if let Some(ref sample) = self.recording.as_ref().expect("no recording sample").1 {
-            let mut sample = sample.write().unwrap();
-            if sample.channels.len() != self.audio_ins.len() {
-                panic!("channel count mismatch");
-            }
-            let samples_with_meters = self.audio_ins.iter()
-                .zip(self.input_meters.iter_mut())
-                .zip(sample.channels.iter_mut());
-            let mut length = 0;
-            for ((input, meter), channel) in samples_with_meters {
-                let slice = input.port().as_slice(scope);
-                length = length.max(slice.len());
-                *meter = to_rms(slice);
-                channel.extend_from_slice(slice);
-            }
-            sample.end += length;
-        } else {
-            panic!("tried to record into the void")
-        }
-    }
-
-    /// Update input meters
-    fn update_input_meters (&mut self, scope: &ProcessScope) {
-        for (input, meter) in self.audio_ins.iter().zip(self.input_meters.iter_mut()) {
-            let slice = input.port().as_slice(scope);
-            *meter = to_rms(slice);
-        }
-    }
-
-    /// Make sure that output meter count corresponds to input channel count
-    fn reset_output_meters (&mut self) {
-        let channels = self.audio_outs.len();
-        if self.output_meters.len() != channels {
-            self.output_meters = vec![f32::MIN;channels];
-        }
-    }
-
-    /// Mix all currently playing samples into the output.
-    pub fn process_audio_out (&mut self, scope: &ProcessScope) {
-        self.clear_output_buffer();
-        self.populate_output_buffer(scope.n_frames() as usize);
-        self.write_output_buffer(scope);
-    }
-
-    /// Zero the output buffer.
-    fn clear_output_buffer (&mut self) {
-        for buffer in self.buffer.iter_mut() {
-            buffer.fill(0.0);
-        }
-    }
-
-    /// Write playing voices to output buffer
-    fn populate_output_buffer (&mut self, frames: usize) {
-        let Sampler { buffer, voices, output_gain, mixing_mode, .. } = self;
-        let channel_count = buffer.len();
-        match mixing_mode {
-            MixingMode::Summing => voices.write().unwrap().retain_mut(|voice|{
-                mix_summing(buffer.as_mut_slice(), *output_gain, frames, ||voice.next())
-            }),
-            MixingMode::Average => voices.write().unwrap().retain_mut(|voice|{
-                mix_average(buffer.as_mut_slice(), *output_gain, frames, ||voice.next())
-            }),
-        }
-    }
-
-    /// Write output buffer to output ports.
-    fn write_output_buffer (&mut self, scope: &ProcessScope) {
-        let Sampler { audio_outs, buffer, .. } = self;
-        for (i, port) in audio_outs.iter_mut().enumerate() {
-            let buffer = &buffer[i];
-            for (i, value) in port.port_mut().as_mut_slice(scope).iter_mut().enumerate() {
-                *value = *buffer.get(i).unwrap_or(&0.0);
-            }
-        }
-    }
-
-}
-
-impl Iterator for Voice {
-    type Item = [f32;2];
-    fn next (&mut self) -> Option<Self::Item> {
-        if self.after > 0 {
-            self.after -= 1;
-            return Some([0.0, 0.0])
-        }
-        let sample = self.sample.read().unwrap();
-        if self.position < sample.end {
-            let position = self.position;
-            self.position += 1;
-            return sample.channels[0].get(position).map(|_amplitude|[
-                sample.channels[0][position] * self.velocity * sample.gain,
-                sample.channels[0][position] * self.velocity * sample.gain,
-            ])
-        }
-        None
-    }
-}
-
-impl Sampler {
-    pub fn new (
-        jack: &Jack<'static>,
-        name: impl AsRef<str>,
-        #[cfg(feature = "port")] midi_from:  &[Connect],
-        #[cfg(feature = "port")] audio_from: &[&[Connect];2],
-        #[cfg(feature = "port")] audio_to:   &[&[Connect];2],
-    ) -> Usually<Self> {
-        let name = name.as_ref();
-        Ok(Self {
-            name: name.into(),
-            input_meters:   vec![0.0;2],
-            output_meters:  vec![0.0;2],
-            output_gain:    1.,
-            buffer:         vec![vec![0.0;16384];2],
-            #[cfg(feature = "port")] midi_in: Some(
-                MidiInput::new(jack, &format!("M/{name}"), midi_from)?
-            ),
-            #[cfg(feature = "port")] audio_ins: vec![
-                AudioInput::new(jack, &format!("L/{name}"), audio_from[0])?,
-                AudioInput::new(jack, &format!("R/{name}"), audio_from[1])?,
-            ],
-            #[cfg(feature = "port")] audio_outs: vec![
-                AudioOutput::new(jack, &format!("{name}/L"), audio_to[0])?,
-                AudioOutput::new(jack, &format!("{name}/R"), audio_to[1])?,
-            ],
-            ..Default::default()
-        })
-    }
-    /// Value of cursor
-    pub fn cursor (&self) -> (usize, usize) {
-        (self.cursor.0.load(Relaxed), self.cursor.1.load(Relaxed))
-    }
-}
-
-impl NoteRange for Sampler {
-    fn note_lo (&self) -> &AtomicUsize {
-        &self.note_lo
-    }
-    fn note_axis (&self) -> &AtomicUsize {
-        &self.size.y
-    }
-}
-
-impl NotePoint for Sampler {
-    fn note_len (&self) -> &AtomicUsize {
-        unreachable!();
-    }
-    fn get_note_len (&self) -> usize {
-        0
-    }
-    fn set_note_len (&self, x: usize) -> usize {
-        0 /*TODO?*/
-    }
-    fn note_pos (&self) -> &AtomicUsize {
-        &self.note_pt
-    }
-    fn get_note_pos (&self) -> usize {
-        self.note_pt.load(Relaxed)
-    }
-    fn set_note_pos (&self, x: usize) -> usize {
-        let old = self.note_pt.swap(x, Relaxed);
-        self.cursor.0.store(x % 8, Relaxed);
-        self.cursor.1.store(x / 8, Relaxed);
-        old
-    }
-}
-
-impl Sample {
-    pub fn new (name: impl AsRef<str>, start: usize, end: usize, channels: Vec<Vec<f32>>) -> Self {
-        Self {
-            name: name.as_ref().into(),
-            start,
-            end,
-            channels,
-            rate: None,
-            gain: 1.0,
-            color: ItemTheme::random(),
-        }
-    }
-    pub fn play (sample: &Arc<RwLock<Self>>, after: usize, velocity: &u7) -> Voice {
-        Voice {
-            sample: sample.clone(),
-            after,
-            position: sample.read().unwrap().start,
-            velocity: velocity.as_int() as f32 / 127.0,
-        }
-    }
-}
-
-impl Sample {
-
-    /// Read WAV from file
-    pub fn read_data (src: &str) -> Usually<(usize, Vec<Vec<f32>>)> {
-        let mut channels: Vec<wavers::Samples<f32>> = vec![];
-        for channel in wavers::Wav::from_path(src)?.channels() {
-            channels.push(channel);
-        }
-        let mut end = 0;
-        let mut data: Vec<Vec<f32>> = vec![];
-        for samples in channels.iter() {
-            let channel = Vec::from(samples.as_ref());
-            end = end.max(channel.len());
-            data.push(channel);
-        }
-        Ok((end, data))
-    }
-
-    pub fn from_file (path: &PathBuf) -> Usually<Self> {
-        let name = path.file_name().unwrap().to_string_lossy().into();
-        let mut sample = Self { name, ..Default::default() };
-        // Use file extension if present
-        let mut hint = Hint::new();
-        if let Some(ext) = path.extension() {
-            hint.with_extension(&ext.to_string_lossy());
-        }
-        let probed = symphonia::default::get_probe().format(
-            &hint,
-            MediaSourceStream::new(
-                Box::new(File::open(path)?),
-                Default::default(),
-            ),
-            &Default::default(),
-            &Default::default()
-        )?;
-        let mut format = probed.format;
-        let params = &format.tracks().iter()
-            .find(|t| t.codec_params.codec != CODEC_TYPE_NULL)
-            .expect("no tracks found")
-            .codec_params;
-        let mut decoder = get_codecs().make(params, &Default::default())?;
-        loop {
-            match format.next_packet() {
-                Ok(packet) => sample.decode_packet(&mut decoder, packet)?,
-                Err(symphonia::core::errors::Error::IoError(_)) => break decoder.last_decoded(),
-                Err(err) => return Err(err.into()),
-            };
-        };
-        sample.end = sample.channels.iter().fold(0, |l, c|l + c.len());
-        Ok(sample)
-    }
-
-    fn decode_packet (
-        &mut self, decoder: &mut Box<dyn Decoder>, packet: Packet
-    ) -> Usually<()> {
-        // Decode a packet
-        let decoded = decoder
-            .decode(&packet)
-            .map_err(|e|Box::<dyn std::error::Error>::from(e))?;
-        // Determine sample rate
-        let spec = *decoded.spec();
-        if let Some(rate) = self.rate {
-            if rate != spec.rate as usize {
-                panic!("sample rate changed");
-            }
-        } else {
-            self.rate = Some(spec.rate as usize);
-        }
-        // Determine channel count
-        while self.channels.len() < spec.channels.count() {
-            self.channels.push(vec![]);
-        }
-        // Load sample
-        let mut samples = SampleBuffer::new(
-            decoded.frames() as u64,
-            spec
-        );
-        if samples.capacity() > 0 {
-            samples.copy_interleaved_ref(decoded);
-            for frame in samples.samples().chunks(spec.channels.count()) {
-                for (chan, frame) in frame.iter().enumerate() {
-                    self.channels[chan].push(*frame)
-                }
-            }
-        }
-        Ok(())
-    }
-
-}
-
-fn sampler_jack_process (
-    state: &mut Sampler, _: &Client, scope: &ProcessScope
-) -> Control {
-    if let Some(midi_in) = &state.midi_in {
-        for midi in midi_in.port().iter(scope) {
-            sampler_midi_in(&state.samples, &state.voices, midi)
-        }
-    }
-    state.process_audio_out(scope);
-    state.process_audio_in(scope);
-    Control::Continue
-}
-
-/// Create [Voice]s from [Sample]s in response to MIDI input.
-fn sampler_midi_in (
-    samples: &SampleKit<128>, voices: &Arc<RwLock<Vec<Voice>>>, RawMidi { time, bytes }: RawMidi
-) {
-    if let Ok(LiveEvent::Midi { message, .. }) = LiveEvent::parse(bytes) {
-        match message {
-            MidiMessage::NoteOn { ref key, ref vel } => {
-                if let Some(sample) = samples.get(key.as_int() as usize) {
-                    voices.write().unwrap().push(Sample::play(sample, time as usize, vel));
-                }
-            },
-            MidiMessage::Controller { controller: _, value: _ } => {
-                // TODO
-            }
-            _ => {}
-        }
-    }
-}
-
-impl Sample {
-    pub fn handle_cc (&mut self, controller: u7, value: u7) {
-        let percentage = value.as_int() as f64 / 127.;
-        match controller.as_int() {
-            20 => {
-                self.start = (percentage * self.end as f64) as usize;
-            },
-            21 => {
-                let length = self.channels[0].len();
-                self.end = length.min(
-                    self.start + (percentage * (length as f64 - self.start as f64)) as usize
-                );
-            },
-            22 => { /*attack*/ },
-            23 => { /*decay*/  },
-            24 => {
-                self.gain = percentage as f32 * 2.0;
-            },
-            26 => { /* pan */ }
-            25 => { /* pitch */ }
-            _ => {}
-        }
-    }
-}
-
-
-impl<T: Has<Vec<Scene>> + Send + Sync> HasScenes for T {}
-impl HasSceneScroll for Arrangement {
-    fn scene_scroll (&self) -> usize { self.scene_scroll }
-}
-
-impl<T: HasScenes + HasTracks> AddScene for T {}
-
-
 impl Scene {
     fn _todo_opt_bool_stub_ (&self) -> Option<bool> { todo!() }
     fn _todo_usize_stub_ (&self) -> usize { todo!() }
     fn _todo_arc_str_stub_ (&self) -> Arc<str> { todo!() }
     fn _todo_item_theme_stub (&self) -> ItemTheme { todo!() }
-}
-
-impl<T: Has<Option<Scene>> + Send + Sync> HasScene for T {}
-
-
-impl Scene {
     /// Returns the pulse length of the longest clip in the scene
     pub fn pulses (&self) -> usize {
         self.clips.iter().fold(0, |a, p|{
@@ -3946,91 +2494,6 @@ impl Scene {
         match self.clips.get(index) { Some(Some(clip)) => Some(clip), _ => None }
     }
 }
-
-impl<T: Has<Selection>> HasSelection for T {}
-
-#[cfg(feature = "track")]
-impl Selection {
-    pub fn track (&self) -> Option<usize> {
-        use Selection::*;
-        if let Track(track)|TrackClip{track,..}|TrackInput{track,..}|TrackOutput{track,..}|TrackDevice{track,..} = self {
-            Some(*track)
-        } else {
-            None
-        }
-    }
-    pub fn select_track (&self, track_count: usize) -> Self {
-        use Selection::*;
-        match self {
-            Mix => Track(0),
-            Scene(_) => Mix,
-            Track(t) => Track((t + 1) % track_count),
-            TrackClip { track, .. } => Track(*track),
-            _ => todo!(),
-        }
-    }
-    pub fn select_track_next (&self, len: usize) -> Self {
-        use Selection::*;
-        match self {
-            Mix => Track(0),
-            Scene(s) => TrackClip { track: 0, scene: *s },
-            Track(t) => if t + 1 < len { Track(t + 1) } else { Mix },
-            TrackClip {track, scene} => if track + 1 < len { TrackClip { track: track + 1, scene: *scene } } else { Scene(*scene) },
-            _ => todo!()
-        }
-    }
-    pub fn select_track_prev (&self) -> Self {
-        use Selection::*;
-        match self {
-            Mix => Mix,
-            Scene(s) => Scene(*s),
-            Track(0) => Mix,
-            Track(t) => Track(t - 1),
-            TrackClip { track: 0, scene } => Scene(*scene),
-            TrackClip { track: t, scene } => TrackClip { track: t - 1, scene: *scene },
-            _ => todo!()
-        }
-    }
-}
-
-#[cfg(feature = "scene")]
-impl Selection {
-    pub fn scene (&self) -> Option<usize> {
-        use Selection::*;
-        match self { Scene(scene) | TrackClip { scene, .. } => Some(*scene), _ => None }
-    }
-    pub fn select_scene (&self, scene_count: usize) -> Self {
-        use Selection::*;
-        match self {
-            Mix | Track(_) => Scene(0),
-            Scene(s) => Scene((s + 1) % scene_count),
-            TrackClip { scene, .. } => Track(*scene),
-            _ => todo!(),
-        }
-    }
-    pub fn select_scene_next (&self, len: usize) -> Self {
-        use Selection::*;
-        match self {
-            Mix => Scene(0),
-            Track(t) => TrackClip { track: *t, scene: 0 },
-            Scene(s) => if s + 1 < len { Scene(s + 1) } else { Mix },
-            TrackClip { track, scene } => if scene + 1 < len { TrackClip { track: *track, scene: scene + 1 } } else { Track(*track) },
-            _ => todo!()
-        }
-    }
-    pub fn select_scene_prev (&self) -> Self {
-        use Selection::*;
-        match self {
-            Mix | Scene(0) => Mix,
-            Scene(s) => Scene(s - 1),
-            Track(t) => Track(*t),
-            TrackClip { track, scene: 0 } => Track(*track),
-            TrackClip { track, scene } => TrackClip { track: *track, scene: scene - 1 },
-            _ => todo!()
-        }
-    }
-}
-
 impl Selection {
     pub fn describe (
         &self,
@@ -4054,38 +2517,81 @@ impl Selection {
             _ => todo!()
         }).into()
     }
-}
-
-impl<T: Has<Sequencer>> HasSequencer for T {
-    fn sequencer (&self) -> &Sequencer {
-        self.get()
+    #[cfg(feature = "scene")] pub fn scene (&self) -> Option<usize> {
+        use Selection::*;
+        match self { Scene(scene) | TrackClip { scene, .. } => Some(*scene), _ => None }
     }
-    fn sequencer_mut (&mut self) -> &mut Sequencer {
-        self.get_mut()
+    #[cfg(feature = "scene")] pub fn select_scene (&self, scene_count: usize) -> Self {
+        use Selection::*;
+        match self {
+            Mix | Track(_) => Scene(0),
+            Scene(s) => Scene((s + 1) % scene_count),
+            TrackClip { scene, .. } => Track(*scene),
+            _ => todo!(),
+        }
     }
-}
-
-impl Default for Sequencer {
-    fn default () -> Self {
-        Self {
-            #[cfg(feature = "clock")] clock:    Clock::default(),
-            #[cfg(feature = "clip")] play_clip: None,
-            #[cfg(feature = "clip")] next_clip: None,
-            #[cfg(feature = "port")] midi_ins:  vec![],
-            #[cfg(feature = "port")] midi_outs: vec![],
-
-            recording:  false,
-            monitoring: true,
-            overdub:    false,
-            notes_in:   RwLock::new([false;128]).into(),
-            notes_out:  RwLock::new([false;128]).into(),
-            note_buf:   vec![0;8],
-            midi_buf:   vec![],
-            reset:      true,
+    #[cfg(feature = "scene")] pub fn select_scene_next (&self, len: usize) -> Self {
+        use Selection::*;
+        match self {
+            Mix => Scene(0),
+            Track(t) => TrackClip { track: *t, scene: 0 },
+            Scene(s) => if s + 1 < len { Scene(s + 1) } else { Mix },
+            TrackClip { track, scene } => if scene + 1 < len { TrackClip { track: *track, scene: scene + 1 } } else { Track(*track) },
+            _ => todo!()
+        }
+    }
+    #[cfg(feature = "scene")] pub fn select_scene_prev (&self) -> Self {
+        use Selection::*;
+        match self {
+            Mix | Scene(0) => Mix,
+            Scene(s) => Scene(s - 1),
+            Track(t) => Track(*t),
+            TrackClip { track, scene: 0 } => Track(*track),
+            TrackClip { track, scene } => TrackClip { track: *track, scene: scene - 1 },
+            _ => todo!()
+        }
+    }
+    #[cfg(feature = "track")] pub fn track (&self) -> Option<usize> {
+        use Selection::*;
+        if let Track(track)|TrackClip{track,..}|TrackInput{track,..}|TrackOutput{track,..}|TrackDevice{track,..} = self {
+            Some(*track)
+        } else {
+            None
+        }
+    }
+    #[cfg(feature = "track")] pub fn select_track (&self, track_count: usize) -> Self {
+        use Selection::*;
+        match self {
+            Mix => Track(0),
+            Scene(_) => Mix,
+            Track(t) => Track((t + 1) % track_count),
+            TrackClip { track, .. } => Track(*track),
+            _ => todo!(),
+        }
+    }
+    #[cfg(feature = "track")] pub fn select_track_next (&self, len: usize) -> Self {
+        use Selection::*;
+        match self {
+            Mix => Track(0),
+            Scene(s) => TrackClip { track: 0, scene: *s },
+            Track(t) => if t + 1 < len { Track(t + 1) } else { Mix },
+            TrackClip {track, scene} => if track + 1 < len { TrackClip { track: track + 1, scene: *scene } } else { Scene(*scene) },
+            _ => todo!()
+        }
+    }
+    #[cfg(feature = "track")] pub fn select_track_prev (&self) -> Self {
+        use Selection::*;
+        match self {
+            Mix => Mix,
+            Scene(s) => Scene(*s),
+            Track(0) => Mix,
+            Track(t) => Track(t - 1),
+            TrackClip { track: 0, scene } => Scene(*scene),
+            TrackClip { track: t, scene } => TrackClip { track: t - 1, scene: *scene },
+            _ => todo!()
         }
     }
 }
-
 impl Sequencer {
     pub fn new (
         name:      impl AsRef<str>,
@@ -4108,82 +2614,6 @@ impl Sequencer {
             ..Default::default()
         })
     }
-}
-
-impl std::fmt::Debug for Sequencer {
-    fn fmt (&self, f: &mut Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
-        f.debug_struct("Sequencer")
-            .field("clock",     &self.clock)
-            .field("play_clip", &self.play_clip)
-            .field("next_clip", &self.next_clip)
-            .finish()
-    }
-}
-
-#[cfg(feature = "clock")] has!(Clock:           |self:Sequencer|self.clock);
-#[cfg(feature = "port")] has!(Vec<MidiInput>:  |self:Sequencer|self.midi_ins);
-#[cfg(feature = "port")] has!(Vec<MidiOutput>: |self:Sequencer|self.midi_outs);
-
-impl MidiMonitor for Sequencer {
-    fn notes_in (&self) -> &Arc<RwLock<[bool; 128]>> {
-        &self.notes_in
-    }
-    fn monitoring (&self) -> bool {
-        self.monitoring
-    }
-    fn monitoring_mut (&mut self) -> &mut bool {
-        &mut self.monitoring
-    }
-}
-
-impl MidiRecord for Sequencer {
-    fn recording (&self) -> bool {
-        self.recording
-    }
-    fn recording_mut (&mut self) -> &mut bool {
-        &mut self.recording
-    }
-    fn overdub (&self) -> bool {
-        self.overdub
-    }
-    fn overdub_mut (&mut self) -> &mut bool {
-        &mut self.overdub
-    }
-}
-
-#[cfg(feature="clip")] impl HasPlayClip for Sequencer {
-    fn reset (&self) -> bool {
-        self.reset
-    }
-    fn reset_mut (&mut self) -> &mut bool {
-        &mut self.reset
-    }
-    fn play_clip (&self) -> &Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
-        &self.play_clip
-    }
-    fn play_clip_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
-        &mut self.play_clip
-    }
-    fn next_clip (&self) -> &Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
-        &self.next_clip
-    }
-    fn next_clip_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
-        &mut self.next_clip
-    }
-}
-
-/// JACK process callback for a sequencer's clip sequencer/recorder.
-impl Audio for Sequencer {
-    fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
-        if self.clock().is_rolling() {
-            self.process_rolling(scope)
-        } else {
-            self.process_stopped(scope)
-        }
-    }
-}
-
-impl Sequencer {
     fn process_rolling (&mut self, scope: &ProcessScope) -> Control {
         self.process_clear(scope, false);
         // Write chunk of clip to output, handle switchover
@@ -4312,35 +2742,6 @@ impl Sequencer {
         }
     }
 }
-
-impl HasMidiBuffers for Sequencer {
-    fn note_buf_mut (&mut self) -> &mut Vec<u8> {
-        &mut self.note_buf
-    }
-    fn midi_buf_mut (&mut self) -> &mut Vec<Vec<Vec<u8>>> {
-        &mut self.midi_buf
-    }
-}
-
-impl<T: Has<Vec<Track>> + Send + Sync> HasTracks for T {}
-
-impl HasTrackScroll for Arrangement {
-    fn track_scroll (&self) -> usize {
-        self.track_scroll
-    }
-}
-
-impl<T: MaybeHas<Track>> HasTrack for T {
-    fn track (&self) -> Option<&Track> {
-        self.get()
-    }
-    fn track_mut (&mut self) -> Option<&mut Track> {
-        self.get_mut()
-    }
-}
-
-has!(Clock:     |self: Track|self.sequencer.clock);
-has!(Sequencer: |self: Track|self.sequencer);
 impl Track {
     /// Create a new track with only the default [Sequencer].
     pub fn new (
@@ -4369,18 +2770,20 @@ impl Track {
     fn _todo_usize_stub_ (&self) -> usize { todo!() }
     fn _todo_arc_str_stub_ (&self) -> Arc<str> { todo!() }
     fn _todo_item_theme_stub (&self) -> ItemTheme { todo!() }
-}
-
-impl HasWidth for Track {
-    const MIN_WIDTH: usize = 9;
-    fn width_inc (&mut self) { self.width += 1; }
-    fn width_dec (&mut self) { if self.width > Track::MIN_WIDTH { self.width -= 1; } }
-}
-
-#[cfg(feature = "sampler")]
-impl Track {
+    pub fn per <'a, T: Content<TuiOut> + 'a, U: TracksSizes<'a>> (
+        tracks:   impl Fn() -> U + Send + Sync + 'a,
+        callback: impl Fn(usize, &'a Track)->T + Send + Sync + 'a
+    ) -> impl Content<TuiOut> + 'a {
+        Map::new(tracks,
+            move|(index, track, x1, x2): (usize, &'a Track, usize, usize), _|{
+                let width = (x2 - x1) as u16;
+                map_east(x1 as u16, width, Fixed::X(width, Tui::fg_bg(
+                    track.color.lightest.rgb,
+                    track.color.base.rgb,
+                    callback(index, track))))})
+    }
     /// Create a new track connecting the [Sequencer] to a [Sampler].
-    pub fn new_with_sampler (
+    #[cfg(feature = "sampler")] pub fn new_with_sampler (
         name:       &impl AsRef<str>,
         color:      Option<ItemTheme>,
         jack:       &Jack<'static>,
@@ -4400,7 +2803,7 @@ impl Track {
         )?));
         Ok(track)
     }
-    pub fn sampler (&self, mut nth: usize) -> Option<&Sampler> {
+    #[cfg(feature = "sampler")] pub fn sampler (&self, mut nth: usize) -> Option<&Sampler> {
         for device in self.devices.iter() {
             match device {
                 Device::Sampler(s) => if nth == 0 { return Some(s); } else { nth -= 1; },
@@ -4409,7 +2812,7 @@ impl Track {
         }
         None
     }
-    pub fn sampler_mut (&mut self, mut nth: usize) -> Option<&mut Sampler> {
+    #[cfg(feature = "sampler")] pub fn sampler_mut (&mut self, mut nth: usize) -> Option<&mut Sampler> {
         for device in self.devices.iter_mut() {
             match device {
                 Device::Sampler(s) => if nth == 0 { return Some(s); } else { nth -= 1; },
@@ -4419,37 +2822,1300 @@ impl Track {
         None
     }
 }
+impl<T: Has<Selection>> HasSelection for T {}
+impl HasWidth for Track {
+    const MIN_WIDTH: usize = 9;
+    fn width_inc (&mut self) { self.width += 1; }
+    fn width_dec (&mut self) { if self.width > Track::MIN_WIDTH { self.width -= 1; } }
+}
+mod sequencer {
+    use crate::*;
+    impl<T: Has<Sequencer>> HasSequencer for T {
+        fn sequencer (&self) -> &Sequencer { self.get() }
+        fn sequencer_mut (&mut self) -> &mut Sequencer { self.get_mut() }
+    }
+    impl Default for Sequencer {
+        fn default () -> Self {
+            Self {
+                #[cfg(feature = "clock")] clock:    Clock::default(),
+                #[cfg(feature = "clip")] play_clip: None,
+                #[cfg(feature = "clip")] next_clip: None,
+                #[cfg(feature = "port")] midi_ins:  vec![],
+                #[cfg(feature = "port")] midi_outs: vec![],
 
-impl<T: TracksView + ScenesView + Send + Sync> ClipsView for T {}
-
-impl Track {
-    pub fn per <'a, T: Content<TuiOut> + 'a, U: TracksSizes<'a>> (
-        tracks:   impl Fn() -> U + Send + Sync + 'a,
-        callback: impl Fn(usize, &'a Track)->T + Send + Sync + 'a
-    ) -> impl Content<TuiOut> + 'a {
-        Map::new(tracks,
-            move|(index, track, x1, x2): (usize, &'a Track, usize, usize), _|{
-                let width = (x2 - x1) as u16;
-                map_east(x1 as u16, width, Fixed::X(width, Tui::fg_bg(
-                    track.color.lightest.rgb,
-                    track.color.base.rgb,
-                    callback(index, track))))})
+                recording:  false,
+                monitoring: true,
+                overdub:    false,
+                notes_in:   RwLock::new([false;128]).into(),
+                notes_out:  RwLock::new([false;128]).into(),
+                note_buf:   vec![0;8],
+                midi_buf:   vec![],
+                reset:      true,
+            }
+        }
+    }
+    impl HasMidiBuffers for Sequencer {
+        fn note_buf_mut (&mut self) -> &mut Vec<u8> { &mut self.note_buf }
+        fn midi_buf_mut (&mut self) -> &mut Vec<Vec<Vec<u8>>> { &mut self.midi_buf }
+    }
+    impl std::fmt::Debug for Sequencer {
+        fn fmt (&self, f: &mut Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
+            f.debug_struct("Sequencer")
+                .field("clock",     &self.clock)
+                .field("play_clip", &self.play_clip)
+                .field("next_clip", &self.next_clip)
+                .finish()
+        }
+    }
+    impl MidiMonitor for Sequencer {
+        fn notes_in (&self) -> &Arc<RwLock<[bool; 128]>> {
+            &self.notes_in
+        }
+        fn monitoring (&self) -> bool {
+            self.monitoring
+        }
+        fn monitoring_mut (&mut self) -> &mut bool {
+            &mut self.monitoring
+        }
+    }
+    impl MidiRecord for Sequencer {
+        fn recording (&self) -> bool {
+            self.recording
+        }
+        fn recording_mut (&mut self) -> &mut bool {
+            &mut self.recording
+        }
+        fn overdub (&self) -> bool {
+            self.overdub
+        }
+        fn overdub_mut (&mut self) -> &mut bool {
+            &mut self.overdub
+        }
+    }
+    #[cfg(feature="clip")] impl HasPlayClip for Sequencer {
+        fn reset (&self) -> bool {
+            self.reset
+        }
+        fn reset_mut (&mut self) -> &mut bool {
+            &mut self.reset
+        }
+        fn play_clip (&self) -> &Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
+            &self.play_clip
+        }
+        fn play_clip_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
+            &mut self.play_clip
+        }
+        fn next_clip (&self) -> &Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
+            &self.next_clip
+        }
+        fn next_clip_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
+            &mut self.next_clip
+        }
+    }
+    /// JACK process callback for a sequencer's clip sequencer/recorder.
+    impl Audio for Sequencer {
+        fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
+            if self.clock().is_rolling() {
+                self.process_rolling(scope)
+            } else {
+                self.process_stopped(scope)
+            }
+        }
     }
 }
-
-
-impl<const N: usize> SampleKit<N> {
-    fn get (&self, index: usize) -> &Option<Arc<RwLock<Sample>>> {
-        if index < self.0.len() {
-            &self.0[index]
-        } else {
-            &None
+mod sampler {
+    use crate::*;
+    impl<const N: usize> Default for SampleKit<N> {
+        fn default () -> Self {
+            Self([const { None }; N])
+        }
+    }
+    impl Iterator for Voice {
+        type Item = [f32;2];
+        fn next (&mut self) -> Option<Self::Item> {
+            if self.after > 0 {
+                self.after -= 1;
+                return Some([0.0, 0.0])
+            }
+            let sample = self.sample.read().unwrap();
+            if self.position < sample.end {
+                let position = self.position;
+                self.position += 1;
+                return sample.channels[0].get(position).map(|_amplitude|[
+                    sample.channels[0][position] * self.velocity * sample.gain,
+                    sample.channels[0][position] * self.velocity * sample.gain,
+                ])
+            }
+            None
+        }
+    }
+    impl NoteRange for Sampler {
+        fn note_lo (&self) -> &AtomicUsize {
+            &self.note_lo
+        }
+        fn note_axis (&self) -> &AtomicUsize {
+            &self.size.y
+        }
+    }
+    impl NotePoint for Sampler {
+        fn note_len (&self) -> &AtomicUsize {
+            unreachable!();
+        }
+        fn get_note_len (&self) -> usize {
+            0
+        }
+        fn set_note_len (&self, x: usize) -> usize {
+            0 /*TODO?*/
+        }
+        fn note_pos (&self) -> &AtomicUsize {
+            &self.note_pt
+        }
+        fn get_note_pos (&self) -> usize {
+            self.note_pt.load(Relaxed)
+        }
+        fn set_note_pos (&self, x: usize) -> usize {
+            let old = self.note_pt.swap(x, Relaxed);
+            self.cursor.0.store(x % 8, Relaxed);
+            self.cursor.1.store(x / 8, Relaxed);
+            old
+        }
+    }
+    impl Sampler {
+        pub fn new (
+            jack: &Jack<'static>,
+            name: impl AsRef<str>,
+            #[cfg(feature = "port")] midi_from:  &[Connect],
+            #[cfg(feature = "port")] audio_from: &[&[Connect];2],
+            #[cfg(feature = "port")] audio_to:   &[&[Connect];2],
+        ) -> Usually<Self> {
+            let name = name.as_ref();
+            Ok(Self {
+                name: name.into(),
+                input_meters:   vec![0.0;2],
+                output_meters:  vec![0.0;2],
+                output_gain:    1.,
+                buffer:         vec![vec![0.0;16384];2],
+                #[cfg(feature = "port")] midi_in: Some(
+                    MidiInput::new(jack, &format!("M/{name}"), midi_from)?
+                ),
+                #[cfg(feature = "port")] audio_ins: vec![
+                    AudioInput::new(jack, &format!("L/{name}"), audio_from[0])?,
+                    AudioInput::new(jack, &format!("R/{name}"), audio_from[1])?,
+                ],
+                #[cfg(feature = "port")] audio_outs: vec![
+                    AudioOutput::new(jack, &format!("{name}/L"), audio_to[0])?,
+                    AudioOutput::new(jack, &format!("{name}/R"), audio_to[1])?,
+                ],
+                ..Default::default()
+            })
+        }
+        /// Value of cursor
+        pub fn cursor (&self) -> (usize, usize) {
+            (self.cursor.0.load(Relaxed), self.cursor.1.load(Relaxed))
+        }
+        fn sample_selected (&self) -> usize {
+            (self.get_note_pos() as u8).into()
+        }
+        fn sample_selected_pitch (&self) -> u7 {
+            (self.get_note_pos() as u8).into()
+        }
+        pub fn process_audio_in (&mut self, scope: &ProcessScope) {
+            self.reset_input_meters();
+            if self.recording.is_some() {
+                self.record_into(scope);
+            } else {
+                self.update_input_meters(scope);
+            }
+        }
+        /// Make sure that input meter count corresponds to input channel count
+        fn reset_input_meters (&mut self) {
+            let channels = self.audio_ins.len();
+            if self.input_meters.len() != channels {
+                self.input_meters = vec![f32::MIN;channels];
+            }
+        }
+        /// Record from inputs to sample
+        fn record_into (&mut self, scope: &ProcessScope) {
+            if let Some(ref sample) = self.recording.as_ref().expect("no recording sample").1 {
+                let mut sample = sample.write().unwrap();
+                if sample.channels.len() != self.audio_ins.len() {
+                    panic!("channel count mismatch");
+                }
+                let samples_with_meters = self.audio_ins.iter()
+                    .zip(self.input_meters.iter_mut())
+                    .zip(sample.channels.iter_mut());
+                let mut length = 0;
+                for ((input, meter), channel) in samples_with_meters {
+                    let slice = input.port().as_slice(scope);
+                    length = length.max(slice.len());
+                    *meter = to_rms(slice);
+                    channel.extend_from_slice(slice);
+                }
+                sample.end += length;
+            } else {
+                panic!("tried to record into the void")
+            }
+        }
+        /// Update input meters
+        fn update_input_meters (&mut self, scope: &ProcessScope) {
+            for (input, meter) in self.audio_ins.iter().zip(self.input_meters.iter_mut()) {
+                let slice = input.port().as_slice(scope);
+                *meter = to_rms(slice);
+            }
+        }
+        /// Make sure that output meter count corresponds to input channel count
+        fn reset_output_meters (&mut self) {
+            let channels = self.audio_outs.len();
+            if self.output_meters.len() != channels {
+                self.output_meters = vec![f32::MIN;channels];
+            }
+        }
+        /// Mix all currently playing samples into the output.
+        pub fn process_audio_out (&mut self, scope: &ProcessScope) {
+            self.clear_output_buffer();
+            self.populate_output_buffer(scope.n_frames() as usize);
+            self.write_output_buffer(scope);
+        }
+        /// Zero the output buffer.
+        fn clear_output_buffer (&mut self) {
+            for buffer in self.buffer.iter_mut() {
+                buffer.fill(0.0);
+            }
+        }
+        /// Write playing voices to output buffer
+        fn populate_output_buffer (&mut self, frames: usize) {
+            let Sampler { buffer, voices, output_gain, mixing_mode, .. } = self;
+            let channel_count = buffer.len();
+            match mixing_mode {
+                MixingMode::Summing => voices.write().unwrap().retain_mut(|voice|{
+                    mix_summing(buffer.as_mut_slice(), *output_gain, frames, ||voice.next())
+                }),
+                MixingMode::Average => voices.write().unwrap().retain_mut(|voice|{
+                    mix_average(buffer.as_mut_slice(), *output_gain, frames, ||voice.next())
+                }),
+            }
+        }
+        /// Write output buffer to output ports.
+        fn write_output_buffer (&mut self, scope: &ProcessScope) {
+            let Sampler { audio_outs, buffer, .. } = self;
+            for (i, port) in audio_outs.iter_mut().enumerate() {
+                let buffer = &buffer[i];
+                for (i, value) in port.port_mut().as_mut_slice(scope).iter_mut().enumerate() {
+                    *value = *buffer.get(i).unwrap_or(&0.0);
+                }
+            }
+        }
+    }
+    impl SampleAdd {
+        fn exited (&self) -> bool {
+            self.exited
+        }
+        fn exit (&mut self) {
+            self.exited = true
+        }
+        pub fn new (
+            sample: &Arc<RwLock<Sample>>,
+            voices: &Arc<RwLock<Vec<Voice>>>
+        ) -> Usually<Self> {
+            let dir = std::env::current_dir()?;
+            let (subdirs, files) = scan(&dir)?;
+            Ok(Self {
+                exited: false,
+                dir,
+                subdirs,
+                files,
+                cursor: 0,
+                offset: 0,
+                sample: sample.clone(),
+                voices: voices.clone(),
+                _search: None
+            })
+        }
+        fn rescan (&mut self) -> Usually<()> {
+            scan(&self.dir).map(|(subdirs, files)|{
+                self.subdirs = subdirs;
+                self.files = files;
+            })
+        }
+        fn prev (&mut self) {
+            self.cursor = self.cursor.saturating_sub(1);
+        }
+        fn next (&mut self) {
+            self.cursor = self.cursor + 1;
+        }
+        fn try_preview (&mut self) -> Usually<()> {
+            if let Some(path) = self.cursor_file() {
+                if let Ok(sample) = Sample::from_file(&path) {
+                    *self.sample.write().unwrap() = sample;
+                    self.voices.write().unwrap().push(
+                        Sample::play(&self.sample, 0, &u7::from(100u8))
+                    );
+                }
+                //load_sample(&path)?;
+                //let src = std::fs::File::open(&path)?;
+                //let mss = MediaSourceStream::new(Box::new(src), Default::default());
+                //let mut hint = Hint::new();
+                //if let Some(ext) = path.extension() {
+                    //hint.with_extension(&ext.to_string_lossy());
+                //}
+                //let meta_opts: MetadataOptions = Default::default();
+                //let fmt_opts: FormatOptions = Default::default();
+                //if let Ok(mut probed) =  symphonia::default::get_probe()
+                    //.format(&hint, mss, &fmt_opts, &meta_opts)
+                //{
+                    //panic!("{:?}", probed.format.metadata());
+                //};
+            }
+            Ok(())
+        }
+        fn cursor_dir (&self) -> Option<PathBuf> {
+            if self.cursor < self.subdirs.len() {
+                Some(self.dir.join(&self.subdirs[self.cursor]))
+            } else {
+                None
+            }
+        }
+        fn cursor_file (&self) -> Option<PathBuf> {
+            if self.cursor < self.subdirs.len() {
+                return None
+            }
+            let index = self.cursor.saturating_sub(self.subdirs.len());
+            if index < self.files.len() {
+                Some(self.dir.join(&self.files[index]))
+            } else {
+                None
+            }
+        }
+        fn pick (&mut self) -> Usually<bool> {
+            if self.cursor == 0 {
+                if let Some(parent) = self.dir.parent() {
+                    self.dir = parent.into();
+                    self.rescan()?;
+                    self.cursor = 0;
+                    return Ok(false)
+                }
+            }
+            if let Some(dir) = self.cursor_dir() {
+                self.dir = dir;
+                self.rescan()?;
+                self.cursor = 0;
+                return Ok(false)
+            }
+            if let Some(path) = self.cursor_file() {
+                let (end, channels) = read_sample_data(&path.to_string_lossy())?;
+                let mut sample = self.sample.write().unwrap();
+                sample.name = path.file_name().unwrap().to_string_lossy().into();
+                sample.end = end;
+                sample.channels = channels;
+                return Ok(true)
+            }
+            return Ok(false)
+        }
+    }
+    impl<const N: usize> SampleKit<N> {
+        pub fn get (&self, index: usize) -> &Option<Arc<RwLock<Sample>>> {
+            if index < self.0.len() {
+                &self.0[index]
+            } else {
+                &None
+            }
+        }
+    }
+    impl Sample {
+        pub fn new (name: impl AsRef<str>, start: usize, end: usize, channels: Vec<Vec<f32>>) -> Self {
+            Self {
+                name: name.as_ref().into(),
+                start,
+                end,
+                channels,
+                rate: None,
+                gain: 1.0,
+                color: ItemTheme::random(),
+            }
+        }
+        pub fn play (sample: &Arc<RwLock<Self>>, after: usize, velocity: &u7) -> Voice {
+            Voice {
+                sample: sample.clone(),
+                after,
+                position: sample.read().unwrap().start,
+                velocity: velocity.as_int() as f32 / 127.0,
+            }
+        }
+        pub fn handle_cc (&mut self, controller: u7, value: u7) {
+            let percentage = value.as_int() as f64 / 127.;
+            match controller.as_int() {
+                20 => {
+                    self.start = (percentage * self.end as f64) as usize;
+                },
+                21 => {
+                    let length = self.channels[0].len();
+                    self.end = length.min(
+                        self.start + (percentage * (length as f64 - self.start as f64)) as usize
+                    );
+                },
+                22 => { /*attack*/ },
+                23 => { /*decay*/  },
+                24 => {
+                    self.gain = percentage as f32 * 2.0;
+                },
+                26 => { /* pan */ }
+                25 => { /* pitch */ }
+                _ => {}
+            }
+        }
+        /// Read WAV from file
+        pub fn read_data (src: &str) -> Usually<(usize, Vec<Vec<f32>>)> {
+            let mut channels: Vec<wavers::Samples<f32>> = vec![];
+            for channel in wavers::Wav::from_path(src)?.channels() {
+                channels.push(channel);
+            }
+            let mut end = 0;
+            let mut data: Vec<Vec<f32>> = vec![];
+            for samples in channels.iter() {
+                let channel = Vec::from(samples.as_ref());
+                end = end.max(channel.len());
+                data.push(channel);
+            }
+            Ok((end, data))
+        }
+        pub fn from_file (path: &PathBuf) -> Usually<Self> {
+            let name = path.file_name().unwrap().to_string_lossy().into();
+            let mut sample = Self { name, ..Default::default() };
+            // Use file extension if present
+            let mut hint = Hint::new();
+            if let Some(ext) = path.extension() {
+                hint.with_extension(&ext.to_string_lossy());
+            }
+            let probed = symphonia::default::get_probe().format(
+                &hint,
+                MediaSourceStream::new(
+                    Box::new(File::open(path)?),
+                    Default::default(),
+                ),
+                &Default::default(),
+                &Default::default()
+            )?;
+            let mut format = probed.format;
+            let params = &format.tracks().iter()
+                .find(|t| t.codec_params.codec != CODEC_TYPE_NULL)
+                .expect("no tracks found")
+                .codec_params;
+            let mut decoder = get_codecs().make(params, &Default::default())?;
+            loop {
+                match format.next_packet() {
+                    Ok(packet) => sample.decode_packet(&mut decoder, packet)?,
+                    Err(symphonia::core::errors::Error::IoError(_)) => break decoder.last_decoded(),
+                    Err(err) => return Err(err.into()),
+                };
+            };
+            sample.end = sample.channels.iter().fold(0, |l, c|l + c.len());
+            Ok(sample)
+        }
+        fn decode_packet (
+            &mut self, decoder: &mut Box<dyn Decoder>, packet: Packet
+        ) -> Usually<()> {
+            // Decode a packet
+            let decoded = decoder
+                .decode(&packet)
+                .map_err(|e|Box::<dyn std::error::Error>::from(e))?;
+            // Determine sample rate
+            let spec = *decoded.spec();
+            if let Some(rate) = self.rate {
+                if rate != spec.rate as usize {
+                    panic!("sample rate changed");
+                }
+            } else {
+                self.rate = Some(spec.rate as usize);
+            }
+            // Determine channel count
+            while self.channels.len() < spec.channels.count() {
+                self.channels.push(vec![]);
+            }
+            // Load sample
+            let mut samples = SampleBuffer::new(
+                decoded.frames() as u64,
+                spec
+            );
+            if samples.capacity() > 0 {
+                samples.copy_interleaved_ref(decoded);
+                for frame in samples.samples().chunks(spec.channels.count()) {
+                    for (chan, frame) in frame.iter().enumerate() {
+                        self.channels[chan].push(*frame)
+                    }
+                }
+            }
+            Ok(())
         }
     }
 }
 
-impl<const N: usize> Default for SampleKit<N> {
-    fn default () -> Self {
-        Self([const { None }; N])
+impl ScenesView for App {
+    fn w_mid (&self) -> u16 { (self.measure_width() as u16).saturating_sub(self.w_side()) }
+    fn w_side  (&self) -> u16 { 20 }
+    fn h_scenes (&self) -> u16 { (self.measure_height() as u16).saturating_sub(20) }
+}
+
+impl<T: MaybeHas<Track>> HasTrack for T {
+    fn track (&self) -> Option<&Track> { self.get() }
+    fn track_mut (&mut self) -> Option<&mut Track> { self.get_mut() }
+}
+
+impl Understand<TuiOut, ()> for App {
+
+    fn view_expr <'a> (&'a self, to: &mut TuiOut, expr: &'a impl Expression) -> Usually<()> {
+        if evaluate_output_expression(self, to, expr)?
+        || evaluate_output_expression_tui(self, to, expr)? {
+            Ok(())
+        } else {
+            Err(format!("App::view_expr: unexpected: {expr:?}").into())
+        }
+    }
+
+    fn view_word <'a> (&'a self, to: &mut TuiOut, dsl: &'a impl Expression) -> Usually<()> {
+        let mut frags = dsl.src()?.unwrap().split("/");
+        match frags.next() {
+            Some(":logo")   => to.place(&view_logo()),
+            Some(":status") => to.place(&Fixed::Y(1, "TODO: Status Bar")),
+            Some(":meters") => match frags.next() {
+                Some("input")  => to.place(&Tui::bg(Rgb(30, 30, 30), Fill::Y(Align::s("Input Meters")))),
+                Some("output") => to.place(&Tui::bg(Rgb(30, 30, 30), Fill::Y(Align::s("Output Meters")))),
+                _ => panic!()
+            },
+            Some(":tracks") => match frags.next() {
+                None            => to.place(&"TODO tracks"),
+                Some("names")   => to.place(&self.project.view_track_names(self.color.clone())),//Tui::bg(Rgb(40, 40, 40), Fill::X(Align::w("Track Names")))),
+                Some("inputs")  => to.place(&Tui::bg(Rgb(40, 40, 40), Fill::X(Align::w("Track Inputs")))),
+                Some("devices") => to.place(&Tui::bg(Rgb(40, 40, 40), Fill::X(Align::w("Track Devices")))),
+                Some("outputs") => to.place(&Tui::bg(Rgb(40, 40, 40), Fill::X(Align::w("Track Outputs")))),
+                _ => panic!()
+            },
+            Some(":scenes") => match frags.next() {
+                None                  => to.place(&"TODO scenes"),
+                Some(":scenes/names") => to.place(&"TODO Scene Names"),
+                _ => panic!()
+            },
+            Some(":editor") => to.place(&"TODO Editor"),
+            Some(":dialog") => match frags.next() {
+                Some("menu") => to.place(&if let Dialog::Menu(selected, items) = &self.dialog {
+                    let items = items.clone();
+                    let selected = selected;
+                    Some(Fill::XY(Thunk::new(move|to: &mut TuiOut|{
+                        for (index, MenuItem(item, _)) in items.0.iter().enumerate() {
+                            to.place(&Push::Y((2 * index) as u16,
+                                Tui::fg_bg(
+                                    if *selected == index { Rgb(240,200,180) } else { Rgb(200, 200, 200) },
+                                    if *selected == index { Rgb(80, 80, 50)  } else { Rgb(30,  30,  30)  },
+                                    Fixed::Y(2, Align::n(Fill::X(item)))
+                                )));
+                        }
+                    })))
+                } else {
+                    None
+                }),
+                _ => unimplemented!("App::view_word: {dsl:?} ({frags:?})"),
+            },
+            Some(":templates") => to.place(&{
+                let modes  = self.config.modes.clone();
+                let height = (modes.read().unwrap().len() * 2) as u16;
+                Fixed::Y(height, Min::X(30, Thunk::new(move |to: &mut TuiOut|{
+                    for (index, (id, profile)) in modes.read().unwrap().iter().enumerate() {
+                        let bg         = if index == 0 { Rgb(70,70,70) } else { Rgb(50,50,50) };
+                        let name       = profile.name.get(0).map(|x|x.as_ref()).unwrap_or("<no name>");
+                        let info       = profile.info.get(0).map(|x|x.as_ref()).unwrap_or("<no info>");
+                        let fg1        = Rgb(224, 192, 128);
+                        let fg2        = Rgb(224, 128,  32);
+                        let field_name = Fill::X(Align::w(Tui::fg(fg1, name)));
+                        let field_id   = Fill::X(Align::e(Tui::fg(fg2, id)));
+                        let field_info = Fill::X(Align::w(info));
+                        to.place(&Push::Y((2 * index) as u16,
+                            Fixed::Y(2, Fill::X(Tui::bg(bg, Bsp::s(
+                                Bsp::a(field_name, field_id), field_info))))));
+                    }
+                })))
+            }),
+            Some(":sessions") => to.place(&Fixed::Y(6, Min::X(30, Thunk::new(|to: &mut TuiOut|{
+                let fg = Rgb(224, 192, 128);
+                for (index, name) in ["session1", "session2", "session3"].iter().enumerate() {
+                    let bg = if index == 0 { Rgb(50,50,50) } else { Rgb(40,40,40) };
+                    to.place(&Push::Y((2 * index) as u16,
+                        &Fixed::Y(2, Fill::X(Tui::bg(bg, Align::w(Tui::fg(fg, name)))))));
+                }
+            })))),
+            Some(":browse/title") => to.place(&Fill::X(Align::w(FieldV(ItemColor::default(),
+                match self.dialog.browser_target().unwrap() {
+                   BrowseTarget::SaveProject     => "Save project:",
+                   BrowseTarget::LoadProject     => "Load project:",
+                   BrowseTarget::ImportSample(_) => "Import sample:",
+                   BrowseTarget::ExportSample(_) => "Export sample:",
+                   BrowseTarget::ImportClip(_)   => "Import clip:",
+                   BrowseTarget::ExportClip(_)   => "Export clip:",
+                }, Shrink::X(3, Fixed::Y(1, Tui::fg(Tui::g(96), Repeat::X("🭻")))))))),
+            Some(":device") => {
+                let selected = self.dialog.device_kind().unwrap();
+                to.place(&Bsp::s(Tui::bold(true, "Add device"), Map::south(1,
+                    move||device_kinds().iter(),
+                    move|_label: &&'static str, i|{
+                        let bg = if i == selected { Rgb(64,128,32) } else { Rgb(0,0,0) };
+                        let lb = if i == selected { "[ " } else { "  " };
+                        let rb = if i == selected { " ]" } else { "  " };
+                        Fill::X(Tui::bg(bg, Bsp::e(lb, Bsp::w(rb, "FIXME device name")))) })))
+            },
+            Some(":debug") => to.place(&Fixed::Y(1, format!("[{:?}]", to.area()))),
+            Some(_) => {
+                let views = self.config.views.read().unwrap();
+                if let Some(dsl) = views.get(dsl.src()?.unwrap()) {
+                    let dsl = dsl.clone();
+                    std::mem::drop(views);
+                    self.view(to, &dsl)?
+                } else {
+                    unimplemented!("{dsl:?}");
+                }
+            },
+            _ => unreachable!()
+        }
+        Ok(())
+    }
+
+}
+
+mod time {
+    use crate::*;
+    impl Moment {
+        pub fn zero (timebase: &Arc<Timebase>) -> Self {
+            Self { usec: 0.into(), sample: 0.into(), pulse: 0.into(), timebase: timebase.clone() }
+        }
+        pub fn from_usec (timebase: &Arc<Timebase>, usec: f64) -> Self {
+            Self {
+                usec:     usec.into(),
+                sample:   timebase.sr.usecs_to_sample(usec).into(),
+                pulse:    timebase.usecs_to_pulse(usec).into(),
+                timebase: timebase.clone(),
+            }
+        }
+        pub fn from_sample (timebase: &Arc<Timebase>, sample: f64) -> Self {
+            Self {
+                sample:   sample.into(),
+                usec:     timebase.sr.samples_to_usec(sample).into(),
+                pulse:    timebase.samples_to_pulse(sample).into(),
+                timebase: timebase.clone(),
+            }
+        }
+        pub fn from_pulse (timebase: &Arc<Timebase>, pulse: f64) -> Self {
+            Self {
+                pulse:    pulse.into(),
+                sample:   timebase.pulses_to_sample(pulse).into(),
+                usec:     timebase.pulses_to_usec(pulse).into(),
+                timebase: timebase.clone(),
+            }
+        }
+        #[inline] pub fn update_from_usec (&self, usec: f64) {
+            self.usec.set(usec);
+            self.pulse.set(self.timebase.usecs_to_pulse(usec));
+            self.sample.set(self.timebase.sr.usecs_to_sample(usec));
+        }
+        #[inline] pub fn update_from_sample (&self, sample: f64) {
+            self.usec.set(self.timebase.sr.samples_to_usec(sample));
+            self.pulse.set(self.timebase.samples_to_pulse(sample));
+            self.sample.set(sample);
+        }
+        #[inline] pub fn update_from_pulse (&self, pulse: f64) {
+            self.usec.set(self.timebase.pulses_to_usec(pulse));
+            self.pulse.set(pulse);
+            self.sample.set(self.timebase.pulses_to_sample(pulse));
+        }
+        #[inline] pub fn format_beat (&self) -> Arc<str> {
+            self.timebase.format_beats_1(self.pulse.get()).into()
+        }
+    }
+    impl LaunchSync {
+        pub fn next (&self) -> f64 {
+            note_duration_next(self.get() as usize) as f64
+        }
+        pub fn prev (&self) -> f64 {
+            note_duration_prev(self.get() as usize) as f64
+        }
+    }
+    impl Quantize {
+        pub fn next (&self) -> f64 {
+            note_duration_next(self.get() as usize) as f64
+        }
+        pub fn prev (&self) -> f64 {
+            note_duration_prev(self.get() as usize) as f64
+        }
+    }
+    impl Timebase {
+        /// Specify sample rate, BPM and PPQ
+        pub fn new (
+            s: impl Into<SampleRate>,
+            b: impl Into<Bpm>,
+            p: impl Into<Ppq>
+        ) -> Self {
+            Self { sr: s.into(), bpm: b.into(), ppq: p.into() }
+        }
+        /// Iterate over ticks between start and end.
+        #[inline] pub fn pulses_between_samples (&self, start: usize, end: usize) -> Ticker {
+            Ticker { spp: self.samples_per_pulse(), sample: start, start, end }
+        }
+        /// Return the duration fo a beat in microseconds
+        #[inline] pub fn usec_per_beat (&self) -> f64 { 60_000_000f64 / self.bpm.get() }
+        /// Return the number of beats in a second
+        #[inline] pub fn beat_per_second (&self) -> f64 { self.bpm.get() / 60f64 }
+        /// Return the number of microseconds corresponding to a note of the given duration
+        #[inline] pub fn note_to_usec (&self, (num, den): (f64, f64)) -> f64 {
+            4.0 * self.usec_per_beat() * num / den
+        }
+        /// Return duration of a pulse in microseconds (BPM-dependent)
+        #[inline] pub fn pulse_per_usec (&self) -> f64 { self.ppq.get() / self.usec_per_beat() }
+        /// Return duration of a pulse in microseconds (BPM-dependent)
+        #[inline] pub fn usec_per_pulse (&self) -> f64 { self.usec_per_beat() / self.ppq.get() }
+        /// Return number of pulses to which a number of microseconds corresponds (BPM-dependent)
+        #[inline] pub fn usecs_to_pulse (&self, usec: f64) -> f64 { usec * self.pulse_per_usec() }
+        /// Convert a number of pulses to a sample number (SR- and BPM-dependent)
+        #[inline] pub fn pulses_to_usec (&self, pulse: f64) -> f64 { pulse / self.usec_per_pulse() }
+        /// Return number of pulses in a second (BPM-dependent)
+        #[inline] pub fn pulses_per_second (&self) -> f64 { self.beat_per_second() * self.ppq.get() }
+        /// Return fraction of a pulse to which a sample corresponds (SR- and BPM-dependent)
+        #[inline] pub fn pulses_per_sample (&self) -> f64 {
+            self.usec_per_pulse() / self.sr.usec_per_sample()
+        }
+        /// Return number of samples in a pulse (SR- and BPM-dependent)
+        #[inline] pub fn samples_per_pulse (&self) -> f64 {
+            self.sr.get() / self.pulses_per_second()
+        }
+        /// Convert a number of pulses to a sample number (SR- and BPM-dependent)
+        #[inline] pub fn pulses_to_sample (&self, p: f64) -> f64 {
+            self.pulses_per_sample() * p
+        }
+        /// Convert a number of samples to a pulse number (SR- and BPM-dependent)
+        #[inline] pub fn samples_to_pulse (&self, s: f64) -> f64 {
+            s / self.pulses_per_sample()
+        }
+        /// Return the number of samples corresponding to a note of the given duration
+        #[inline] pub fn note_to_samples (&self, note: (f64, f64)) -> f64 {
+            self.usec_to_sample(self.note_to_usec(note))
+        }
+        /// Return the number of samples corresponding to the given number of microseconds
+        #[inline] pub fn usec_to_sample (&self, usec: f64) -> f64 {
+            usec * self.sr.get() / 1000f64
+        }
+        /// Return the quantized position of a moment in time given a step
+        #[inline] pub fn quantize (&self, step: (f64, f64), time: f64) -> (f64, f64) {
+            let step = self.note_to_usec(step);
+            (time / step, time % step)
+        }
+        /// Quantize a collection of events
+        #[inline] pub fn quantize_into <E: Iterator<Item=(f64, f64)> + Sized, T> (
+            &self, step: (f64, f64), events: E
+        ) -> Vec<(f64, f64)> {
+            events.map(|(time, event)|(self.quantize(step, time).0, event)).collect()
+        }
+        /// Format a number of pulses into Beat.Bar.Pulse starting from 0
+        #[inline] pub fn format_beats_0 (&self, pulse: f64) -> Arc<str> {
+            let pulse = pulse as usize;
+            let ppq   = self.ppq.get() as usize;
+            let (beats, pulses) = if ppq > 0 { (pulse / ppq, pulse % ppq) } else { (0, 0) };
+            format!("{}.{}.{pulses:02}", beats / 4, beats % 4).into()
+        }
+        /// Format a number of pulses into Beat.Bar starting from 0
+        #[inline] pub fn format_beats_0_short (&self, pulse: f64) -> Arc<str> {
+            let pulse = pulse as usize;
+            let ppq   = self.ppq.get() as usize;
+            let beats = if ppq > 0 { pulse / ppq } else { 0 };
+            format!("{}.{}", beats / 4, beats % 4).into()
+        }
+        /// Format a number of pulses into Beat.Bar.Pulse starting from 1
+        #[inline] pub fn format_beats_1 (&self, pulse: f64) -> Arc<str> {
+            let mut string = String::with_capacity(16);
+            self.format_beats_1_to(&mut string, pulse).expect("failed to format {pulse} into beat");
+            string.into()
+        }
+        /// Format a number of pulses into Beat.Bar.Pulse starting from 1
+        #[inline] pub fn format_beats_1_to (&self, w: &mut impl std::fmt::Write, pulse: f64) -> Result<(), std::fmt::Error> {
+            let pulse = pulse as usize;
+            let ppq   = self.ppq.get() as usize;
+            let (beats, pulses) = if ppq > 0 { (pulse / ppq, pulse % ppq) } else { (0, 0) };
+            write!(w, "{}.{}.{pulses:02}", beats / 4 + 1, beats % 4 + 1)
+        }
+        /// Format a number of pulses into Beat.Bar.Pulse starting from 1
+        #[inline] pub fn format_beats_1_short (&self, pulse: f64) -> Arc<str> {
+            let pulse = pulse as usize;
+            let ppq   = self.ppq.get() as usize;
+            let beats = if ppq > 0 { pulse / ppq } else { 0 };
+            format!("{}.{}", beats / 4 + 1, beats % 4 + 1).into()
+        }
+    }
+    impl SampleRate {
+        /// Return the duration of a sample in microseconds (floating)
+        #[inline] pub fn usec_per_sample (&self) -> f64 {
+            1_000_000f64 / self.get()
+        }
+        /// Return the duration of a sample in microseconds (floating)
+        #[inline] pub fn sample_per_usec (&self) -> f64 {
+            self.get() / 1_000_000f64
+        }
+        /// Convert a number of samples to microseconds (floating)
+        #[inline] pub fn samples_to_usec (&self, samples: f64) -> f64 {
+            self.usec_per_sample() * samples
+        }
+        /// Convert a number of microseconds to samples (floating)
+        #[inline] pub fn usecs_to_sample (&self, usecs:   f64) -> f64 {
+            self.sample_per_usec() * usecs
+        }
+    }
+    impl Microsecond {
+        #[inline] pub fn format_msu (&self) -> Arc<str> {
+            let usecs              = self.get() as usize;
+            let (seconds, msecs)   = (usecs / 1000000, usecs / 1000 % 1000);
+            let (minutes, seconds) = (seconds / 60, seconds % 60);
+            format!("{minutes}:{seconds:02}:{msecs:03}").into()
+        }
+    }
+
+        /// Implement an arithmetic operation for a unit of time
+        #[macro_export] macro_rules! impl_op {
+            ($T:ident, $Op:ident, $method:ident, |$a:ident,$b:ident|{$impl:expr}) => {
+                impl $Op<Self> for $T {
+                    type Output = Self; #[inline] fn $method (self, other: Self) -> Self::Output {
+                        let $a = self.get(); let $b = other.get(); Self($impl.into())
+                    }
+                }
+                impl $Op<usize> for $T {
+                    type Output = Self; #[inline] fn $method (self, other: usize) -> Self::Output {
+                        let $a = self.get(); let $b = other as f64; Self($impl.into())
+                    }
+                }
+                impl $Op<f64> for $T {
+                    type Output = Self; #[inline] fn $method (self, other: f64) -> Self::Output {
+                        let $a = self.get(); let $b = other; Self($impl.into())
+                    }
+                }
+            }
+        }
+        /// Define and implement a unit of time
+        #[macro_export] macro_rules! impl_time_unit {
+            ($T:ident) => {
+                impl Gettable<f64> for $T {
+                    fn get (&self) -> f64 { self.0.load(Relaxed) }
+                }
+                impl InteriorMutable<f64> for $T {
+                    fn set (&self, value: f64) -> f64 {
+                        let old = self.get();
+                        self.0.store(value, Relaxed);
+                        old
+                    }
+                }
+                impl TimeUnit for $T {}
+                impl_op!($T, Add, add, |a, b|{a + b});
+                impl_op!($T, Sub, sub, |a, b|{a - b});
+                impl_op!($T, Mul, mul, |a, b|{a * b});
+                impl_op!($T, Div, div, |a, b|{a / b});
+                impl_op!($T, Rem, rem, |a, b|{a % b});
+                impl From<f64>   for $T    { fn from (value: f64)   -> Self { Self(value.into()) } }
+                impl From<usize> for $T    { fn from (value: usize) -> Self { Self((value as f64).into()) } }
+                impl From<$T>    for f64   { fn from (value: $T)    -> Self { value.get() } }
+                impl From<$T>    for usize { fn from (value: $T)    -> Self { value.get() as usize } }
+                impl From<&$T>   for f64   { fn from (value: &$T)   -> Self { value.get() } }
+                impl From<&$T>   for usize { fn from (value: &$T)   -> Self { value.get() as usize } }
+                impl Clone for $T { fn clone (&self) -> Self { Self(self.get().into()) } }
+            }
+        }
+        impl_time_unit!(SampleCount);
+        impl_time_unit!(SampleRate);
+        impl_time_unit!(Microsecond);
+        impl_time_unit!(Quantize);
+        impl_time_unit!(Ppq);
+        impl_time_unit!(Pulse);
+        impl_time_unit!(Bpm);
+        impl_time_unit!(LaunchSync);
+}
+
+mod midi {
+    use crate::*;
+
+    impl NotePoint for MidiCursor {
+        fn note_len (&self) -> &AtomicUsize {
+            &self.note_len
+        }
+        fn note_pos (&self) -> &AtomicUsize {
+            &self.note_pos
+        }
+    }
+
+    impl TimePoint for MidiCursor {
+        fn time_pos (&self) -> &AtomicUsize {
+            self.time_pos.as_ref()
+        }
+    }
+
+    impl<T: NotePoint + TimePoint> MidiPoint for T {}
+
+    from!(MidiSelection: |data:(usize, bool)| Self {
+        time_len:   Arc::new(0.into()),
+        note_axis:  Arc::new(0.into()),
+        note_lo:    Arc::new(0.into()),
+        time_axis:  Arc::new(0.into()),
+        time_start: Arc::new(0.into()),
+        time_zoom:  Arc::new(data.0.into()),
+        time_lock:  Arc::new(data.1.into()),
+    });
+
+    impl<T: TimeRange + NoteRange> MidiRange for T {}
+
+    impl TimeRange for MidiSelection {
+        fn time_len   (&self) -> &AtomicUsize { &self.time_len   }
+        fn time_zoom  (&self) -> &AtomicUsize { &self.time_zoom  }
+        fn time_lock  (&self) -> &AtomicBool  { &self.time_lock  }
+        fn time_start (&self) -> &AtomicUsize { &self.time_start }
+        fn time_axis  (&self) -> &AtomicUsize { &self.time_axis  }
+    }
+
+    impl NoteRange for MidiSelection {
+        fn note_lo    (&self) -> &AtomicUsize { &self.note_lo    }
+        fn note_axis  (&self) -> &AtomicUsize { &self.note_axis  }
+    }
+
+    impl Iterator for Ticker {
+        type Item = (usize, usize);
+        fn next (&mut self) -> Option<Self::Item> {
+            loop {
+                if self.sample > self.end { return None }
+                let spp    = self.spp;
+                let sample = self.sample as f64;
+                let start  = self.start;
+                let end    = self.end;
+                self.sample += 1;
+                //println!("{spp} {sample} {start} {end}");
+                let jitter = sample.rem_euclid(spp); // ramps
+                let next_jitter = (sample + 1.0).rem_euclid(spp);
+                if jitter > next_jitter { // at crossing:
+                    let time = (sample as usize) % (end as usize-start as usize);
+                    let tick = (sample / spp) as usize;
+                    return Some((time, tick))
+                }
+            }
+        }
     }
 }
+
+mod draw {
+    use crate::*;
+    // Each mode contains a view, so here we should be drawing it.
+    // I'm not sure what's going on with this code, though.
+    impl<D: Language + Ord> Draw<TuiOut> for Mode<D> {
+        fn draw (&self, _to: &mut TuiOut) {
+            //self.content().draw(to)
+        }
+    }
+    impl Draw<TuiOut> for PianoHorizontal {
+        fn draw (&self, to: &mut TuiOut) { self.content().draw(to) }
+    }
+    impl Draw<TuiOut> for App {
+        fn draw (&self, to: &mut TuiOut) {
+            if let Some(e) = self.error.read().unwrap().as_ref() {
+                to.place_at(to.area(), e);
+            }
+            for (_index, dsl) in self.mode.view.iter().enumerate() {
+                if let Err(e) = self.view(to, dsl) {
+                    *self.error.write().unwrap() = Some(format!("{e}").into());
+                    break;
+                }
+            }
+        }
+    }
+    impl Draw<TuiOut> for MidiEditor {
+        fn draw (&self, to: &mut TuiOut) { self.content().draw(to) }
+    }
+    impl Draw<TuiOut> for Lv2 {
+        fn draw (&self, to: &mut TuiOut) {
+            let area = to.area();
+            let XYWH(x, y, _, height) = area;
+            let mut width = 20u16;
+            let start = self.selected.saturating_sub((height as usize / 2).saturating_sub(1));
+            let end   = start + height as usize - 2;
+            //draw_box(buf, Rect { x, y, width, height });
+            for i in start..end {
+                if let Some(port) = self.lv2_port_list.get(i) {
+                    let value = if let Some(value) = self.lv2_instance.control_input(port.index) {
+                        value
+                    } else {
+                        port.default_value
+                    };
+                    //let label = &format!("C·· M·· {:25} = {value:.03}", port.name);
+                    let label = &format!("{:25} = {value:.03}", port.name);
+                    width = width.max(label.len() as u16 + 4);
+                    let style = if i == self.selected {
+                        Some(Style::default().green())
+                    } else {
+                        None
+                    } ;
+                    to.blit(&label, x + 2, y + 1 + i as u16 - start as u16, style);
+                } else {
+                    break
+                }
+            }
+            draw_header(self, to, x, y, width);
+        }
+    }
+    impl Draw<TuiOut> for RmsMeter {
+        fn draw (&self, to: &mut TuiOut) {
+            let XYWH(x, y, w, h) = to.area();
+            let signal = f32::max(0.0, f32::min(100.0, self.0.abs()));
+            let v = (signal * h as f32).ceil() as u16;
+            let y2 = y + h;
+            //to.blit(&format!("\r{v} {} {signal}", self.0), x * 30, y, Some(Style::default()));
+            for y in y..(y + v) {
+                for x in x..(x + w) {
+                    to.blit(&"▌", x, y2.saturating_sub(y), Some(Style::default().green()));
+                }
+            }
+        }
+    }
+    impl Draw<TuiOut> for Log10Meter {
+        fn draw (&self, to: &mut TuiOut) {
+            let XYWH(x, y, w, h) = to.area();
+            let signal = 100.0 - f32::max(0.0, f32::min(100.0, self.0.abs()));
+            let v = (signal * h as f32 / 100.0).ceil() as u16;
+            let y2 = y + h;
+            //to.blit(&format!("\r{v} {} {signal}", self.0), x * 20, y, None);
+            for y in y..(y + v) {
+                for x in x..(x + w) {
+                    to.blit(&"▌", x, y2 - y, Some(Style::default().green()));
+                }
+            }
+        }
+    }
+    impl Draw<TuiOut> for SampleAdd {
+        fn draw (&self, _to: &mut TuiOut) {
+            todo!()
+        }
+    }
+}
+
+/// Default is always empty map regardless if `E` and `C` implement [Default].
+impl<E, C> Default for Bind<E, C> { fn default () -> Self { Self(Default::default()) } }
+impl<T> Default for Binding<T> { fn default () -> Self { Self { ..Default::default() } } }
+impl Default for AppCommand { fn default () -> Self { Self::Nop } }
+impl Default for MenuItem { fn default () -> Self { Self("".into(), Arc::new(Box::new(|_|Ok(())))) } }
+impl Default for Timebase { fn default () -> Self { Self::new(48000f64, 150f64, DEFAULT_PPQ) } }
+impl Default for MidiEditor { fn default () -> Self { Self { size: Measure::new(0, 0), mode: PianoHorizontal::new(None) } } }
+impl Default for OctaveVertical { fn default () -> Self { Self { on: [false; 12], colors: [Rgb(255,255,255), Rgb(0,0,0), Rgb(255,0,0)] } } }
+impl Default for MidiCursor {
+    fn default () -> Self {
+        Self {
+            time_pos: Arc::new(0.into()),
+            note_pos: Arc::new(36.into()),
+            note_len: Arc::new(24.into()),
+        }
+    }
+}
+impl Default for ClockView {
+    fn default () -> Self {
+        let mut beat = String::with_capacity(16);
+        let _ = write!(beat, "{}", Self::BEAT_EMPTY);
+        let mut time = String::with_capacity(16);
+        let _ = write!(time, "{}", Self::TIME_EMPTY);
+        let mut bpm  = String::with_capacity(16);
+        let _ = write!(bpm,  "{}", Self::BPM_EMPTY);
+        Self {
+            beat: Memo::new(None, beat),
+            time: Memo::new(None, time),
+            bpm:  Memo::new(None, bpm),
+            sr:   Memo::new(None, String::with_capacity(16)),
+            buf:  Memo::new(None, String::with_capacity(16)),
+            lat:  Memo::new(None, String::with_capacity(16)),
+        }
+    }
+}
+impl Default for Pool {
+    fn default () -> Self {
+        //use PoolMode::*;
+        Self {
+            clip: 0.into(),
+            mode: None,
+            visible: true,
+            #[cfg(feature = "clip")]    clips:   Arc::from(RwLock::from(vec![])),
+            #[cfg(feature = "sampler")] samples: Arc::from(RwLock::from(vec![])),
+            #[cfg(feature = "browse")]  browse:  None,
+        }
+    }
+}
+
+impl Gettable<bool> for AtomicBool { fn get (&self) -> bool { self.load(Relaxed) } }
+impl InteriorMutable<bool> for AtomicBool { fn set (&self, value: bool) -> bool { self.swap(value, Relaxed) } }
+impl Gettable<usize> for AtomicUsize { fn get (&self) -> usize { self.load(Relaxed) } }
+impl InteriorMutable<usize> for AtomicUsize { fn set (&self, value: usize) -> usize { self.swap(value, Relaxed) } }
+
+impl PartialEq for MenuItem { fn eq (&self, other: &Self) -> bool { self.0 == other.0 } }
+impl AsRef<Arc<[MenuItem]>> for MenuItems { fn as_ref (&self) -> &Arc<[MenuItem]> { &self.0 } }
+impl<T: TracksView + ScenesView + Send + Sync> ClipsView for T {}
+impl HasClipsSize for App { fn clips_size (&self) -> &Measure<TuiOut> { &self.project.size_inner } }
+
+impl<'j> HasJack<'j> for Jack<'j> { fn jack (&self) -> &Jack<'j> { self } }
+impl<'j> HasJack<'j> for &Jack<'j> { fn jack (&self) -> &Jack<'j> { self } }
+impl HasJack<'static> for MidiInput { fn jack (&self) -> &Jack<'static> { &self.jack } }
+impl HasJack<'static> for MidiOutput { fn jack (&self) -> &Jack<'static> { &self.jack } }
+impl HasJack<'static> for AudioInput { fn jack (&self) -> &Jack<'static> { &self.jack } }
+impl HasJack<'static> for AudioOutput { fn jack (&self) -> &Jack<'static> { &self.jack } }
+impl HasJack<'static> for App { fn jack (&self) -> &Jack<'static> { &self.jack } }
+impl HasJack<'static> for Arrangement { fn jack (&self) -> &Jack<'static> { &self.jack } }
+impl<J: HasJack<'static>> RegisterPorts for J {
+    fn midi_in (&self, name: &impl AsRef<str>, connect: &[Connect]) -> Usually<MidiInput> {
+        MidiInput::new(self.jack(), name, connect)
+    }
+    fn midi_out (&self, name: &impl AsRef<str>, connect: &[Connect]) -> Usually<MidiOutput> {
+        MidiOutput::new(self.jack(), name, connect)
+    }
+    fn audio_in (&self, name: &impl AsRef<str>, connect: &[Connect]) -> Usually<AudioInput> {
+        AudioInput::new(self.jack(), name, connect)
+    }
+    fn audio_out (&self, name: &impl AsRef<str>, connect: &[Connect]) -> Usually<AudioOutput> {
+        AudioOutput::new(self.jack(), name, connect)
+    }
+}
+
+#[cfg(feature = "scene")] impl<T: HasScenes + HasTracks> AddScene for T {}
+#[cfg(feature = "scene")] impl<T: Has<Option<Scene>> + Send + Sync> HasScene for T {}
+#[cfg(feature = "scene")] impl<T: Has<Vec<Scene>> + Send + Sync> HasScenes for T {}
+#[cfg(feature = "scene")] impl HasSceneScroll for App { fn scene_scroll (&self) -> usize { self.project.scene_scroll() } }
+#[cfg(feature = "scene")] impl HasSceneScroll for Arrangement { fn scene_scroll (&self) -> usize { self.scene_scroll } }
+#[cfg(feature = "scene")] has!(Vec<Scene>: |self: App|self.project.scenes);
+#[cfg(feature = "scene")] maybe_has!(Scene: |self: App|
+    { MaybeHas::<Scene>::get(&self.project) };
+    { MaybeHas::<Scene>::get_mut(&mut self.project) });
+
+#[cfg(feature = "track")] impl<T: Has<Vec<Track>> + Send + Sync> HasTracks for T {}
+#[cfg(feature = "track")] impl HasTrackScroll for App { fn track_scroll (&self) -> usize { self.project.track_scroll() } }
+#[cfg(feature = "track")] impl HasTrackScroll for Arrangement { fn track_scroll (&self) -> usize { self.track_scroll } }
+#[cfg(feature = "track")] has!(Vec<Track>: |self: App|self.project.tracks);
+#[cfg(feature = "track")] maybe_has!(Track: |self: App|
+    { MaybeHas::<Track>::get(&self.project) };
+    { MaybeHas::<Track>::get_mut(&mut self.project) });
+
+#[cfg(feature = "clock")] has!(Clock: |self: App|self.project.clock);
+#[cfg(feature = "clock")] has!(Clock: |self: Track|self.sequencer.clock);
+#[cfg(feature = "clock")] has!(Clock: |self: Sequencer|self.clock);
+
+#[cfg(feature = "port")] has!(Vec<MidiInput>:  |self: App|self.project.midi_ins);
+#[cfg(feature = "port")] has!(Vec<MidiOutput>: |self: App|self.project.midi_outs);
+#[cfg(feature = "port")] has!(Vec<MidiInput>:  |self: Sequencer|self.midi_ins);
+#[cfg(feature = "port")] has!(Vec<MidiOutput>: |self: Sequencer|self.midi_outs);
+
+audio!(App: tek_jack_process, tek_jack_event);
+audio!(Lv2: lv2_jack_process);
+audio!(Sampler: sampler_jack_process);
+has!(Jack<'static>: |self: App|self.jack);
+has!(Dialog:             |self: App|self.dialog);
+has!(Measure<TuiOut>:    |self: App|self.size);
+has!(Option<MidiEditor>: |self: App|self.project.editor);
+has!(Pool:               |self: App|self.pool);
+has!(Selection:          |self: App|self.project.selection);
+has!(Sequencer:          |self: Track|self.sequencer);
+has_clips!(              |self: App|self.pool.clips);
+impl_debug!(MenuItem |self, w| { write!(w, "{}", &self.0) });
+impl_debug!(Condition |self, w| { write!(w, "*") });
+macro_rules!primitive(($T:ty: $name:ident)=>{
+    fn $name (src: impl Language) -> Perhaps<$T> {
+        Ok(if let Some(src) = src.src()? { Some(to_number(src)? as $T) } else { None }) } });
+primitive!(u8:    try_to_u8);
+primitive!(u16:   try_to_u16);
+primitive!(usize: try_to_usize);
+primitive!(isize: try_to_isize);
+namespace!(App: Arc<str> { literal = |dsl|Ok(dsl.src()?.map(|x|x.into())); });
+namespace!(App: u8       { literal = |dsl|try_to_u8(dsl); });
+namespace!(App: u16      { literal = |dsl|try_to_u16(dsl); symbol = |app| {
+    ":w/sidebar"        => app.project.w_sidebar(app.editor().is_some()),
+    ":h/sample-detail"  => 6.max(app.measure_height() as u16 * 3 / 9), }; });
+namespace!(App: isize    { literal = |dsl|try_to_isize(dsl); });
+namespace!(App: usize    { literal = |dsl|try_to_usize(dsl); symbol = |app| {
+    ":scene-count"      => app.scenes().len(),
+    ":track-count"      => app.tracks().len(),
+    ":device-kind"      => app.dialog.device_kind().unwrap_or(0),
+    ":device-kind/next" => app.dialog.device_kind_next().unwrap_or(0),
+    ":device-kind/prev" => app.dialog.device_kind_prev().unwrap_or(0), }; });
+// Provide boolean values.
+namespace!(App: bool { symbol = |app| {
+    ":mode/editor"         => app.project.editor.is_some(),
+    ":focused/dialog"      => !matches!(app.dialog, Dialog::None),
+    ":focused/message"     => matches!(app.dialog, Dialog::Message(..)),
+    ":focused/add_device"  => matches!(app.dialog, Dialog::Device(..)),
+    ":focused/browser"     => app.dialog.browser().is_some(),
+    ":focused/pool/import" => matches!(app.pool.mode, Some(PoolMode::Import(..))),
+    ":focused/pool/export" => matches!(app.pool.mode, Some(PoolMode::Export(..))),
+    ":focused/pool/rename" => matches!(app.pool.mode, Some(PoolMode::Rename(..))),
+    ":focused/pool/length" => matches!(app.pool.mode, Some(PoolMode::Length(..))),
+    ":focused/clip"        => !app.editor_focused() && matches!(app.selection(), Selection::TrackClip{..}),
+    ":focused/track"       => !app.editor_focused() && matches!(app.selection(), Selection::Track(..)),
+    ":focused/scene"       => !app.editor_focused() && matches!(app.selection(), Selection::Scene(..)),
+    ":focused/mix"         => !app.editor_focused() && matches!(app.selection(), Selection::Mix),
+}; });
+// TODO: provide colors here
+namespace!(App: ItemTheme {});
+namespace!(App: Dialog { symbol = |app| {
+    ":dialog/none"          => Dialog::None,
+    ":dialog/options"       => Dialog::Options,
+    ":dialog/device"        => Dialog::Device(0),
+    ":dialog/device/prev"   => Dialog::Device(0),
+    ":dialog/device/next"   => Dialog::Device(0),
+    ":dialog/help"          => Dialog::Help(0),
+    ":dialog/save"          => Dialog::Browse(BrowseTarget::SaveProject,
+        Browse::new(None).unwrap().into()),
+    ":dialog/load"          => Dialog::Browse(BrowseTarget::LoadProject,
+        Browse::new(None).unwrap().into()),
+    ":dialog/import/clip"   => Dialog::Browse(BrowseTarget::ImportClip(Default::default()),
+        Browse::new(None).unwrap().into()),
+    ":dialog/export/clip"   => Dialog::Browse(BrowseTarget::ExportClip(Default::default()),
+        Browse::new(None).unwrap().into()),
+    ":dialog/import/sample" => Dialog::Browse(BrowseTarget::ImportSample(Default::default()),
+        Browse::new(None).unwrap().into()),
+    ":dialog/export/sample" => Dialog::Browse(BrowseTarget::ExportSample(Default::default()),
+        Browse::new(None).unwrap().into()),
+}; });
+namespace!(App: Selection { symbol = |app| {
+    ":select/scene"      => app.selection().select_scene(app.tracks().len()),
+    ":select/scene/next" => app.selection().select_scene_next(app.scenes().len()),
+    ":select/scene/prev" => app.selection().select_scene_prev(),
+    ":select/track"      => app.selection().select_track(app.tracks().len()),
+    ":select/track/next" => app.selection().select_track_next(app.tracks().len()),
+    ":select/track/prev" => app.selection().select_track_prev(),
+}; });
+namespace!(App: Color {
+    symbol     = |app| {
+        ":color/bg" => Color::Rgb(28, 32, 36),
+    };
+    expression = |app| {
+        "g"   (n: u8) => Color::Rgb(n, n, n),
+        "rgb" (r: u8, g: u8, b: u8) => Color::Rgb(r, g, b),
+    };
+});
+namespace!(App: Option<u7> { symbol = |app| {
+    ":editor/pitch" => Some((app.editor().as_ref().map(|e|e.get_note_pos()).unwrap() as u8).into())
+}; });
+namespace!(App: Option<usize> { symbol = |app| {
+    ":selected/scene" => app.selection().scene(),
+    ":selected/track" => app.selection().track(),
+}; });
+namespace!(App: Option<Arc<RwLock<MidiClip>>> {
+    symbol = |app| {
+        ":selected/clip" => if let Selection::TrackClip { track, scene } = app.selection() {
+            app.scenes()[*scene].clips[*track].clone()
+        } else {
+            None
+        }
+    };
+});
+impl<'a> Namespace<'a, AppCommand> for App {
+    symbols!('a |app| -> AppCommand {
+        "x/inc"   => AppCommand::Inc { axis: ControlAxis::X },
+        "x/dec"   => AppCommand::Dec { axis: ControlAxis::X },
+        "y/inc"   => AppCommand::Inc { axis: ControlAxis::Y },
+        "y/dec"   => AppCommand::Dec { axis: ControlAxis::Y },
+        "confirm" => AppCommand::Confirm,
+        "cancel"  => AppCommand::Cancel,
+    });
+}
+handle!(TuiIn: |self: App, input|{
+    let commands = collect_commands(self, input)?;
+    let history  = execute_commands(self, commands)?;
+    self.history.extend(history.into_iter());
+    Ok(None)
+});

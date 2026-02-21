@@ -318,9 +318,14 @@ pub trait HasScenes: Has<Vec<Scene>> + Send + Sync {
 
 /// ```
 /// use tek::{MidiEditor, HasEditor, tengri::Has};
-/// struct TestEditorHost(Option<MidiEditor>);
-/// tek::tengri::has!(Option<MidiEditor>: |self: TestEditorHost|self.0);
+///
 /// let mut host = TestEditorHost(Some(MidiEditor::default()));
+/// struct TestEditorHost(Option<MidiEditor>);
+/// impl Has<Option<MidiEditor>> for TestEditorHost {
+///   fn get (&self) -> &Option<MidiEditor> { &self.0 }
+///   fn get_mut (&mut self) -> &mut Option<MidiEditor> { &mut self.0 }
+/// }
+///
 /// let _ = host.editor();
 /// let _ = host.editor_mut();
 /// let _ = host.is_editing();

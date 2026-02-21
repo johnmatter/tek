@@ -13,8 +13,8 @@ bacon:
 check:
   reset && cargo check
 
-test:
-  cargo test --workspace --exclude jack
+test +ARGS="":
+  cargo test --workspace --exclude jack --exclude jack-sys {{ARGS}}
 
 covfig       := "CARGO_INCREMENTAL=0 RUSTFLAGS='-Cinstrument-coverage' RUSTDOCFLAGS='-Cinstrument-coverage' LLVM_PROFILE_FILE='cov/cargo-test-%p-%m.profraw'"
 grcov-binary := "--binary-path ./target/coverage/deps/"
@@ -130,3 +130,7 @@ plugin:
   rg 'TODO' app/ | cat
   rg 'TODO' app/ | wc -l
   echo
+
+new:
+  cargo build
+  target/debug/tek new

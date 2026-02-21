@@ -24,7 +24,7 @@ command = ["cargo", "clippy", "--all-targets"]
 need_stdout = false
 watch = ["dizzle", "tengri", "app"]
 [jobs.test]
-command = ["cargo", "test", "--workspace", "--exclude", "jack"]
+command = ["cargo", "test", "--workspace", "--exclude", "jack", "--exclude", "jack-sys"]
 need_stdout = true
 watch = ["dizzle", "tengri", "app"]
 [jobs.nextest]
