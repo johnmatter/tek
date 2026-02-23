@@ -6,8 +6,8 @@
 	path = tengri
 	url = https://codeberg.org/unspeaker/tengri
 [submodule "deps/rust-jack"]
-	path = rust-jack
+	path = tengri/rust-jack
 	url = https://codeberg.org/unspeaker/rust-jack
 [submodule "deps/dizzle"]
-	path = dizzle
+	path = tengri/dizzle
 	url = ssh://git@codeberg.org/unspeaker/dizzle.git

@@ -15,8 +15,6 @@ rustflags = ["-C", "link-arg=-fuse-ld=mold"]
 
 [dependencies]
 tengri = { path = "./tengri", features = [ "tui", "dsl" ] }
-dizzle = { path = "./dizzle" }
-jack   = { path = "./rust-jack" }
 
 ansi_term       = { version = "0.12.1" }
 atomic_float    = { version = "1.0.0"  }
