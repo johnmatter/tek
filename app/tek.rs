@@ -384,12 +384,12 @@ pub fn device_kinds () -> &'static [&'static str] {
     ]
 }
 
-impl<T: Has<Vec<Device>>> HasDevices for T {
+impl<T: AsRef<Vec<Device>> + AsMut<Vec<Device>>> HasDevices for T {
     fn devices (&self) -> &Vec<Device> {
-        self.get()
+        self.as_ref()
     }
     fn devices_mut (&mut self) -> &mut Vec<Device> {
-        self.get_mut()
+        self.as_mut()
     }
 }
 
@@ -1127,26 +1127,6 @@ mod view {
         Fixed::XY(20, 1 + ins, frame.enclose(Fixed::XY(20, 1 + ins, field)))
     }
 
-    pub fn per_track_top <'a, T: Content<TuiOut> + 'a, U: TracksSizes<'a>> (
-        tracks:   impl Fn() -> U + Send + Sync + 'a,
-        callback: impl Fn(usize, &'a Track)->T + Send + Sync + 'a
-    ) -> impl Content<TuiOut> + 'a {
-        Align::x(Tui::bg(Reset, Map::new(tracks,
-            move|(index, track, x1, x2): (usize, &'a Track, usize, usize), _|{
-                let width = (x2 - x1) as u16;
-                map_east(x1 as u16, width, Fixed::X(width, Tui::fg_bg(
-                    track.color.lightest.rgb,
-                    track.color.base.rgb,
-                    callback(index, track))))})))
-    }
-
-    pub fn per_track <'a, T: Content<TuiOut> + 'a, U: TracksSizes<'a>> (
-        tracks:   impl Fn() -> U + Send + Sync + 'a,
-        callback: impl Fn(usize, &'a Track)->T + Send + Sync + 'a
-    ) -> impl Content<TuiOut> + 'a {
-        per_track_top(tracks, move|index, track|Fill::Y(Align::y(callback(index, track))))
-    }
-
     pub fn io_ports <'a, T: PortsSizes<'a>> (
         fg: Color, bg: Color, iter: impl Fn()->T + Send + Sync + 'a
     ) -> impl Content<TuiOut> + 'a {
@@ -1158,67 +1138,6 @@ mod view {
                 Map::new(||connections.iter(), move|connect: &'a Connect, index|map_south(index as u16, 1,
                     Fill::Y(Align::w(Tui::bold(false, Tui::fg_bg(fg, bg,
                         &connect.info)))))))))
-    }
-
-    #[cfg(feature = "lv2")] pub fn draw_header (state: &Lv2, to: &mut TuiOut, x: u16, y: u16, w: u16) {
-        let style  = Style::default().gray();
-        let label1 = format!(" {}", state.name);
-        to.blit(&label1, x + 1, y, Some(style.white().bold()));
-        if let Some(ref path) = state.path {
-            let label2 = format!("{}…", &path[..((w as usize - 10).min(path.len()))]);
-            to.blit(&label2, x + 2 + label1.len() as u16, y, Some(style.not_dim()));
-        }
-        //Ok(Rect { x, y, width: w, height: 1 })
-    }
-
-    pub fn draw_sample (
-        to: &mut TuiOut, x: u16, y: u16, note: Option<&u7>, sample: &Sample, focus: bool
-    ) -> Usually<usize> {
-        let style = if focus { Style::default().green() } else { Style::default() };
-        if focus {
-            to.blit(&"🬴", x+1, y, Some(style.bold()));
-        }
-        let label1 = format!("{:3} {:12}",
-            note.map(|n|n.to_string()).unwrap_or(String::default()),
-            sample.name);
-        let label2 = format!("{:>6} {:>6}  +0.0",
-            sample.start,
-            sample.end);
-        to.blit(&label1, x+2, y, Some(style.bold()));
-        to.blit(&label2, x+3+label1.len()as u16, y, Some(style));
-        Ok(label1.len() + label2.len() + 4)
-    }
-}
-
-pub(crate) fn sampler_jack_process (
-    state: &mut Sampler, _: &Client, scope: &ProcessScope
-) -> Control {
-    if let Some(midi_in) = &state.midi_in {
-        for midi in midi_in.port().iter(scope) {
-            sampler_midi_in(&state.samples, &state.voices, midi)
-        }
-    }
-    state.process_audio_out(scope);
-    state.process_audio_in(scope);
-    Control::Continue
-}
-
-/// Create [Voice]s from [Sample]s in response to MIDI input.
-pub(crate) fn sampler_midi_in (
-    samples: &SampleKit<128>, voices: &Arc<RwLock<Vec<Voice>>>, RawMidi { time, bytes }: RawMidi
-) {
-    if let Ok(LiveEvent::Midi { message, .. }) = LiveEvent::parse(bytes) {
-        match message {
-            MidiMessage::NoteOn { ref key, ref vel } => {
-                if let Some(sample) = samples.get(key.as_int() as usize) {
-                    voices.write().unwrap().push(Sample::play(sample, time as usize, vel));
-                }
-            },
-            MidiMessage::Controller { controller: _, value: _ } => {
-                // TODO
-            }
-            _ => {}
-        }
     }
 }
 
