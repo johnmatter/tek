@@ -3035,14 +3035,10 @@ dependencies = [
  "better-panic",
  "crossterm 0.29.0",
  "dizzle",
- "heck 0.5.0",
  "palette",
- "proc-macro2",
  "quanta",
- "quote",
  "rand 0.8.5",
  "ratatui",
- "syn 2.0.117",
  "unicode-width 0.2.0",
 ]
 

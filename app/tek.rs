@@ -20,18 +20,11 @@ pub(crate) use ::midly::{Smf, TrackEventKind, MidiMessage, Error as MidiError, n
 pub extern crate tengri;
 pub(crate) use tengri::{
     *,
-    dizzle::{
-        self,
-        *
-    },
+    crossterm::event::{Event, KeyEvent},
     ratatui::{
         self,
-        prelude::{Rect, Style, Stylize, Buffer, Modifier, buffer::Cell, Color::{self, *}},
+        prelude::{Rect, Style, Stylize, Buffer, Color::{self, *}},
         widgets::{Widget, canvas::{Canvas, Line}},
-    },
-    crossterm::{
-        self,
-        event::{Event, KeyEvent, KeyCode::{self, *}},
     },
 };
 #[cfg(feature = "sampler")] pub(crate) use symphonia::{
@@ -887,9 +880,9 @@ def_command!(SamplerCommand: |sampler: Sampler| {
         Ok(None)
     },
     StopSample { slot: usize } => {
-        let slot = *slot;
+        let _slot = *slot;
         todo!();
-        Ok(None)
+        //Ok(None)
     },
 });
 
