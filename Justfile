@@ -2,7 +2,7 @@ export RUSTFLAGS := "--cfg procmacro2_semver_exempt -Zmacro-backtrace -Clink-arg
 export RUST_BACKTRACE := "1"
 
 default +ARGS="new":
-  target/debug/tek {{ARGS}}
+  cargo run -- {{ARGS}}
 
 doc +ARGS="":
   cargo doc --open -j4 --document-private-items {{ARGS}}

@@ -59,7 +59,6 @@ pub(crate) use tengri::{
 pub(crate) use ConnectName::*;
 pub(crate) use ConnectScope::*;
 pub(crate) use ConnectStatus::*;
-pub(crate) use JackState::*;
 
 /// Command-line entrypoint.
 #[cfg(feature = "cli")] pub fn main () -> Usually<()> {
@@ -70,7 +69,7 @@ pub(crate) use JackState::*;
 /// Create a new application from a backend, project, config, and mode
 ///
 /// ```
-/// let jack = tek::Jack::new(&"test_tek").expect("failed to connect to jack");
+/// let jack = tek::tengri::Jack::new(&"test_tek").expect("failed to connect to jack");
 /// let proj = tek::Arrangement::default();
 /// let mut conf = tek::Config::default();
 /// conf.add("(mode hello)");

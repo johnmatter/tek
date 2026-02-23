@@ -5,7 +5,7 @@ use builder_pattern::Builder;
 /// Total state
 ///
 /// ```
-/// use tek::{TracksView, ScenesView, AddScene};
+/// use tek::{HasTracks, HasScenes, TracksView, ScenesView};
 /// let mut app = tek::App::default();
 /// let _ = app.scene_add(None, None).unwrap();
 /// let _ = app.update_clock();

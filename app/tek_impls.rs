@@ -1,9 +1,35 @@
 use crate::*;
 use std::fmt::Write;
-use std::path::PathBuf;
+
+impl <T: AsRef<Clock>+AsMut<Clock>>                                         HasClock     for T {}
+impl <T: AsRef<Selection>+AsMut<Selection>>                                 HasSelection for T {}
+impl <T: AsRef<Sequencer>+AsMut<Sequencer>>                                 HasSequencer for T {}
+impl <T: AsRef<Vec<Scene>>+AsMut<Vec<Scene>>>                               HasScenes    for T {}
+impl <T: AsRef<Vec<Track>>+AsMut<Vec<Track>>>                               HasTracks    for T {}
+impl <T: AsRefOpt<MidiEditor>+AsMutOpt<MidiEditor>>                         HasEditor    for T {}
+impl <T: AsRefOpt<Scene>+AsMutOpt<Scene>+Send+Sync>                         HasScene     for T {}
+impl <T: AsRefOpt<Track>+AsMutOpt<Track>+Send+Sync>                         HasTrack     for T {}
+impl <T: NotePoint+TimePoint>                                               MidiPoint    for T {}
+impl <T: ScenesView+HasMidiIns+HasMidiOuts+HasTrackScroll+Measured<TuiOut>> TracksView   for T {}
+impl <T: TimeRange+NoteRange>                                               MidiRange    for T {}
+impl <T: TracksView+ScenesView+Send+Sync>                                   ClipsView    for T {}
 
 mod app {
     use crate::*;
+    impl_has!(Clock:              |self: App|self.project.clock);
+    impl_has!(Vec<MidiInput>:     |self: App|self.project.midi_ins);
+    impl_has!(Vec<MidiOutput>:    |self: App|self.project.midi_outs);
+    impl_as_ref_opt!(MidiEditor:  |self: App|self.project.as_ref_opt());
+    impl_as_mut_opt!(MidiEditor:  |self: App|self.project.as_mut_opt());
+    impl_has!(Dialog:             |self: App|self.dialog);
+    impl_has!(Jack<'static>:      |self: App|self.jack);
+    impl_has!(Measure<TuiOut>:    |self: App|self.size);
+    impl_has!(Pool:               |self: App|self.pool);
+    impl_has!(Selection:          |self: App|self.project.selection);
+    has_clips!(                   |self: App|self.pool.clips);
+    impl_audio!(App: tek_jack_process, tek_jack_event);
+    impl_as_ref!(Vec<Scene>: |self: App| self.project.as_ref());
+    impl_as_mut!(Vec<Scene>: |self: App| self.project.as_mut());
 
     impl Draw<TuiOut> for App {
         fn draw (&self, to: &mut TuiOut) {
@@ -280,8 +306,6 @@ mod app {
             }
         }
     }
-
-    impl_audio!(App: tek_jack_process, tek_jack_event);
 }
 
 #[cfg(feature = "vst2")] impl<E: Engine> ::vst::host::Host for Plugin<E> {}
@@ -289,19 +313,20 @@ mod app {
 mod arrange {
     use crate::*;
 
-    impl_has!(Jack<'static>:   |self: Arrangement|self.jack);
-    impl_has!(Measure<TuiOut>: |self: Arrangement|self.size);
-
-    #[cfg(feature = "editor")] impl_has!(Option<MidiEditor>: |self: Arrangement|self.editor);
-    #[cfg(feature = "port")]   impl_has!(Vec<MidiInput>:     |self: Arrangement|self.midi_ins);
-    #[cfg(feature = "port")]   impl_has!(Vec<MidiOutput>:    |self: Arrangement|self.midi_outs);
-    #[cfg(feature = "clock")]  impl_has!(Clock:              |self: Arrangement|self.clock);
-    #[cfg(feature = "select")] impl_has!(Selection:          |self: Arrangement|self.selection);
+    impl_has!(Jack<'static>:   |self: Arrangement| self.jack);
+    impl_has!(Measure<TuiOut>: |self: Arrangement| self.size);
+    impl_has!(Vec<Track>:      |self: Arrangement| self.tracks);
+    impl_has!(Vec<Scene>:      |self: Arrangement| self.scenes);
+    #[cfg(feature = "port")]   impl_has!(Vec<MidiInput>:    |self: Arrangement| self.midi_ins);
+    #[cfg(feature = "port")]   impl_has!(Vec<MidiOutput>:   |self: Arrangement| self.midi_outs);
+    #[cfg(feature = "clock")]  impl_has!(Clock:             |self: Arrangement| self.clock);
+    #[cfg(feature = "select")] impl_has!(Selection:         |self: Arrangement| self.selection);
+    #[cfg(feature = "select")] impl_as_ref_opt!(MidiEditor: |self: Arrangement| self.editor.as_ref());
+    #[cfg(feature = "select")] impl_as_mut_opt!(MidiEditor: |self: Arrangement| self.editor.as_mut());
+    #[cfg(feature = "select")] impl_as_ref_opt!(Track:      |self: Arrangement| self.selected_track());
+    #[cfg(feature = "select")] impl_as_mut_opt!(Track:      |self: Arrangement| self.selected_track_mut());
 
     #[cfg(feature = "select")] impl Arrangement {
-        #[cfg(feature = "clip")]  fn selected_clip     (&self) -> Option<MidiClip>   { todo!() }
-        #[cfg(feature = "scene")] fn selected_scene    (&self) -> Option<Scene>      { todo!() }
-        #[cfg(feature = "track")] fn selected_track    (&self) -> Option<Track>      { todo!() }
         #[cfg(feature = "port")]  fn selected_midi_in  (&self) -> Option<MidiInput>  { todo!() }
         #[cfg(feature = "port")]  fn selected_midi_out (&self) -> Option<MidiOutput> { todo!() }
         fn selected_device (&self) -> Option<Device> { todo!() }
@@ -348,16 +373,6 @@ mod arrange {
         pub fn h_devices (&self) -> u16 {
             2
             //1 + self.devices_with_sizes().last().map(|(_, _, _, _, y)|y as u16).unwrap_or(0)
-        }
-        /// Get the active track
-        #[cfg(feature = "track")] pub fn get_track (&self) -> Option<&Track> {
-            let index = self.selection().track()?;
-            Has::<Vec<Track>>::get(self).get(index)
-        }
-        /// Get a mutable reference to the active track
-        #[cfg(feature = "track")] pub fn get_track_mut (&mut self) -> Option<&mut Track> {
-            let index = self.selection().track()?;
-            Has::<Vec<Track>>::get_mut(self).get_mut(index)
         }
         /// Add multiple tracks
         #[cfg(feature = "track")] pub fn tracks_add (
@@ -501,20 +516,6 @@ mod arrange {
                                     Align::nw(format!(" · {}", "--")))))))));
                 }))
         }
-        /// Get the active scene
-        #[cfg(feature = "scene")] pub fn get_scene (&self) -> Option<&Scene> {
-            let index = self.selection().scene()?;
-            Has::<Vec<Scene>>::get(self).get(index)
-        }
-        /// Get a mutable reference to the active scene
-        #[cfg(feature = "scene")] pub fn get_scene_mut (&mut self) -> Option<&mut Scene> {
-            let index = self.selection().scene()?;
-            Has::<Vec<Scene>>::get_mut(self).get_mut(index)
-        }
-        /// Get the active clip
-        #[cfg(feature = "clip")] pub fn get_clip (&self) -> Option<Arc<RwLock<MidiClip>>> {
-            self.get_scene()?.clips.get(self.selection().track()?)?.clone()
-        }
         /// Put a clip in a slot
         #[cfg(feature = "clip")] pub fn clip_put (
             &mut self, track: usize, scene: usize, clip: Option<Arc<RwLock<MidiClip>>>
@@ -537,17 +538,17 @@ mod arrange {
         }
         /// Toggle looping for the active clip
         #[cfg(feature = "clip")] pub fn toggle_loop (&mut self) {
-            if let Some(clip) = self.get_clip() {
+            if let Some(clip) = self.selected_clip() {
                 clip.write().unwrap().toggle_loop()
             }
         }
         /// Get the first sampler of the active track
         #[cfg(feature = "sampler")] pub fn sampler (&self) -> Option<&Sampler> {
-            self.get_track()?.sampler(0)
+            self.selected_track()?.sampler(0)
         }
         /// Get the first sampler of the active track
         #[cfg(feature = "sampler")] pub fn sampler_mut (&mut self) -> Option<&mut Sampler> {
-            self.get_track_mut()?.sampler_mut(0)
+            self.selected_track_mut()?.sampler_mut(0)
         }
     }
 
@@ -672,7 +673,6 @@ mod browse {
 //take!(ClipCommand  |state: Arrangement, iter|state.selected_clip().as_ref()
     //.map(|t|Take::take(t, iter)).transpose().map(|x|x.flatten()));
 
-impl<T: AsRef<Clock> + AsMut<Clock>> HasClock for T {}
 
 impl std::fmt::Debug for Clock {
     fn fmt (&self, f: &mut Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
@@ -950,462 +950,6 @@ impl ClockView {
     //}
 }
 
-
-impl<T: AsRef<Option<MidiEditor>>> HasEditor for T {}
-
-impl_has!(Measure<TuiOut>: |self: MidiEditor|self.size);
-
-
-impl std::fmt::Debug for MidiEditor {
-    fn fmt (&self, f: &mut Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
-        f.debug_struct("MidiEditor").field("mode", &self.mode).finish()
-    }
-}
-
-from!(MidiEditor: |clip: &Arc<RwLock<MidiClip>>| {
-    let model = Self::from(Some(clip.clone()));
-    model.redraw();
-    model
-});
-
-from!(MidiEditor: |clip: Option<Arc<RwLock<MidiClip>>>| {
-    let mut model = Self::default();
-    *model.clip_mut() = clip;
-    model.redraw();
-    model
-});
-
-impl MidiEditor {
-    /// Put note at current position
-    pub fn put_note (&mut self, advance: bool) {
-        let mut redraw = false;
-        if let Some(clip) = self.clip() {
-            let mut clip   = clip.write().unwrap();
-            let note_start = self.get_time_pos();
-            let note_pos   = self.get_note_pos();
-            let note_len   = self.get_note_len();
-            let note_end   = note_start + (note_len.saturating_sub(1));
-            let key: u7    = u7::from(note_pos as u8);
-            let vel: u7    = 100.into();
-            let length     = clip.length;
-            let note_end   = note_end % length;
-            let note_on = MidiMessage::NoteOn { key, vel };
-            if !clip.notes[note_start].iter().any(|msg|*msg == note_on) {
-                clip.notes[note_start].push(note_on);
-            }
-            let note_off = MidiMessage::NoteOff { key, vel };
-            if !clip.notes[note_end].iter().any(|msg|*msg == note_off) {
-                clip.notes[note_end].push(note_off);
-            }
-            if advance {
-                self.set_time_pos((note_end + 1) % clip.length);
-            }
-            redraw = true;
-        }
-        if redraw {
-            self.mode.redraw();
-        }
-    }
-    fn _todo_opt_clip_stub (&self) -> Option<Arc<RwLock<MidiClip>>> { todo!() }
-    fn clip_length (&self) -> usize { self.clip().as_ref().map(|p|p.read().unwrap().length).unwrap_or(1) }
-    fn note_length (&self) -> usize { self.get_note_len() }
-    fn note_pos (&self) -> usize { self.get_note_pos() }
-    fn note_pos_next (&self) -> usize { self.get_note_pos() + 1 }
-    fn note_pos_next_octave (&self) -> usize { self.get_note_pos() + 12 }
-    fn note_pos_prev (&self) -> usize { self.get_note_pos().saturating_sub(1) }
-    fn note_pos_prev_octave (&self) -> usize { self.get_note_pos().saturating_sub(12) }
-    fn note_len (&self) -> usize { self.get_note_len() }
-    fn note_len_next (&self) -> usize { self.get_note_len() + 1 }
-    fn note_len_prev (&self) -> usize { self.get_note_len().saturating_sub(1) }
-    fn note_range (&self) -> usize { self.get_note_axis() }
-    fn note_range_next (&self) -> usize { self.get_note_axis() + 1 }
-    fn note_range_prev (&self) -> usize { self.get_note_axis().saturating_sub(1) }
-    fn time_zoom (&self) -> usize { self.get_time_zoom() }
-    fn time_zoom_next (&self) -> usize { self.get_time_zoom() + 1 }
-    fn time_zoom_next_fine (&self) -> usize { self.get_time_zoom() + 1 }
-    fn time_zoom_prev (&self) -> usize { self.get_time_zoom().saturating_sub(1).max(1) }
-    fn time_zoom_prev_fine (&self) -> usize { self.get_time_zoom().saturating_sub(1).max(1) }
-    fn time_lock (&self) -> bool { self.get_time_lock() }
-    fn time_lock_toggled (&self) -> bool { !self.get_time_lock() }
-    fn time_pos (&self) -> usize { self.get_time_pos() }
-    fn time_pos_next (&self) -> usize { (self.get_time_pos() + self.get_note_len()) % self.clip_length() }
-    fn time_pos_next_fine (&self) -> usize { (self.get_time_pos() + 1) % self.clip_length() }
-    fn time_pos_prev (&self) -> usize {
-        let step = self.get_note_len();
-        self.get_time_pos().overflowing_sub(step)
-            .0.min(self.clip_length().saturating_sub(step))
-    }
-    fn time_pos_prev_fine (&self) -> usize {
-        self.get_time_pos().overflowing_sub(1)
-            .0.min(self.clip_length().saturating_sub(1))
-    }
-    pub fn clip_status (&self) -> impl Content<TuiOut> + '_ {
-        let (_color, name, length, looped) = if let Some(clip) = self.clip().as_ref().map(|p|p.read().unwrap()) {
-            (clip.color, clip.name.clone(), clip.length, clip.looped)
-        } else { (ItemTheme::G[64], String::new().into(), 0, false) };
-        Fixed::X(20, col!(
-            Fill::X(Align::w(Bsp::e(
-                button_2("f2", "name ", false),
-                Fill::X(Align::e(Tui::fg(Rgb(255, 255, 255), format!("{name} "))))))),
-            Fill::X(Align::w(Bsp::e(
-                button_2("l", "ength ", false),
-                Fill::X(Align::e(Tui::fg(Rgb(255, 255, 255), format!("{length} "))))))),
-            Fill::X(Align::w(Bsp::e(
-                button_2("r", "epeat ", false),
-                Fill::X(Align::e(Tui::fg(Rgb(255, 255, 255), format!("{looped} "))))))),
-        ))
-    }
-    pub fn edit_status (&self) -> impl Content<TuiOut> + '_ {
-        let (_color, length) = if let Some(clip) = self.clip().as_ref().map(|p|p.read().unwrap()) {
-            (clip.color, clip.length)
-        } else { (ItemTheme::G[64], 0) };
-        let time_pos  = self.get_time_pos();
-        let time_zoom = self.get_time_zoom();
-        let time_lock = if self.get_time_lock() { "[lock]" } else { "      " };
-        let note_pos  = self.get_note_pos();
-        let note_name = format!("{:4}",  note_pitch_to_name(note_pos));
-        let note_pos  = format!("{:>3}", note_pos);
-        let note_len  = format!("{:>4}", self.get_note_len());
-        Fixed::X(20, col!(
-            Fill::X(Align::w(Bsp::e(
-                button_2("t", "ime  ", false),
-                Fill::X(Align::e(Tui::fg(Rgb(255, 255, 255),
-                    format!("{length} /{time_zoom} +{time_pos} "))))))),
-            Fill::X(Align::w(Bsp::e(
-                button_2("z", "lock ", false),
-                Fill::X(Align::e(Tui::fg(Rgb(255, 255, 255),
-                    format!("{time_lock}"))))))),
-            Fill::X(Align::w(Bsp::e(
-                button_2("x", "note ", false),
-                Fill::X(Align::e(Tui::fg(Rgb(255, 255, 255),
-                    format!("{note_name} {note_pos} {note_len}"))))))),
-        ))
-    }
-}
-
-impl TimeRange for MidiEditor {
-    fn time_len   (&self) -> &AtomicUsize { self.mode.time_len()   }
-    fn time_zoom  (&self) -> &AtomicUsize { self.mode.time_zoom()  }
-    fn time_lock  (&self) -> &AtomicBool  { self.mode.time_lock()  }
-    fn time_start (&self) -> &AtomicUsize { self.mode.time_start() }
-    fn time_axis  (&self) -> &AtomicUsize { self.mode.time_axis()  }
-}
-
-impl NoteRange for MidiEditor {
-    fn note_lo   (&self) -> &AtomicUsize { self.mode.note_lo()   }
-    fn note_axis (&self) -> &AtomicUsize { self.mode.note_axis() }
-}
-
-impl NotePoint for MidiEditor {
-    fn note_len (&self) -> &AtomicUsize { self.mode.note_len() }
-    fn note_pos (&self) -> &AtomicUsize { self.mode.note_pos() }
-}
-
-impl TimePoint for MidiEditor {
-    fn time_pos (&self) -> &AtomicUsize { self.mode.time_pos() }
-}
-
-impl MidiViewer for MidiEditor {
-    fn buffer_size (&self, clip: &MidiClip) -> (usize, usize) { self.mode.buffer_size(clip) }
-    fn redraw      (&self) { self.mode.redraw() }
-    fn clip        (&self) -> &Option<Arc<RwLock<MidiClip>>> { self.mode.clip() }
-    fn clip_mut    (&mut self) -> &mut Option<Arc<RwLock<MidiClip>>> { self.mode.clip_mut() }
-    fn set_clip    (&mut self, p: Option<&Arc<RwLock<MidiClip>>>) { self.mode.set_clip(p) }
-}
-
-impl Layout<TuiOut> for MidiEditor {
-    fn layout (&self, to: XYWH<u16>) -> XYWH<u16> { self.content().layout(to) }
-}
-
-impl HasContent<TuiOut> for MidiEditor {
-    fn content (&self) -> impl Content<TuiOut> { self.autoscroll(); /*self.autozoom();*/ self.size.of(&self.mode) }
-}
-
-impl_has!(Measure<TuiOut>:|self:PianoHorizontal|self.size);
-
-impl PianoHorizontal {
-    pub fn new (clip: Option<&Arc<RwLock<MidiClip>>>) -> Self {
-        let size = Measure::new(0, 0);
-        let mut range = MidiSelection::from((12, true));
-        range.time_axis = size.x.clone();
-        range.note_axis = size.y.clone();
-        let piano = Self {
-            keys_width: 5,
-            size,
-            range,
-            buffer: RwLock::new(Default::default()).into(),
-            point:  MidiCursor::default(),
-            clip: clip.cloned(),
-            color: clip.as_ref().map(|p|p.read().unwrap().color).unwrap_or(ItemTheme::G[64]),
-        };
-        piano.redraw();
-        piano
-    }
-}
-
-impl Layout<TuiOut> for PianoHorizontal {
-    fn layout (&self, to: XYWH<u16>) -> XYWH<u16> { self.content().layout(to) }
-}
-impl HasContent<TuiOut> for PianoHorizontal {
-    fn content (&self) -> impl Content<TuiOut> {
-        Bsp::s(
-            Bsp::e(Fixed::X(5, format!("{}x{}", self.size.w(), self.size.h())), self.timeline()),
-            Bsp::e(self.keys(), self.size.of(Bsp::b(Fill::XY(self.notes()), Fill::XY(self.cursor())))),
-        )
-    }
-}
-
-impl PianoHorizontal {
-    /// Draw the piano roll background.
-    ///
-    /// This mode uses full blocks on note on and half blocks on legato: █▄ █▄ █▄
-    fn draw_bg (buf: &mut BigBuffer, clip: &MidiClip, zoom: usize, note_len: usize, note_point: usize, time_point: usize) {
-        for (y, note) in (0..=127).rev().enumerate() {
-            for (x, time) in (0..buf.width).map(|x|(x, x*zoom)) {
-                let cell = buf.get_mut(x, y).unwrap();
-                if note == (127-note_point) || time == time_point {
-                    cell.set_bg(Rgb(0,0,0));
-                } else {
-                    cell.set_bg(clip.color.darkest.rgb);
-                }
-                if time % 384 == 0 {
-                    cell.set_fg(clip.color.darker.rgb);
-                    cell.set_char('│');
-                } else if time % 96 == 0 {
-                    cell.set_fg(clip.color.dark.rgb);
-                    cell.set_char('╎');
-                } else if time % note_len == 0 {
-                    cell.set_fg(clip.color.darker.rgb);
-                    cell.set_char('┊');
-                } else if (127 - note) % 12 == 0 {
-                    cell.set_fg(clip.color.darker.rgb);
-                    cell.set_char('=');
-                } else if (127 - note) % 6 == 0 {
-                    cell.set_fg(clip.color.darker.rgb);
-                    cell.set_char('—');
-                } else {
-                    cell.set_fg(clip.color.darker.rgb);
-                    cell.set_char('·');
-                }
-            }
-        }
-    }
-    /// Draw the piano roll foreground.
-    ///
-    /// This mode uses full blocks on note on and half blocks on legato: █▄ █▄ █▄
-    fn draw_fg (buf: &mut BigBuffer, clip: &MidiClip, zoom: usize) {
-        let style = Style::default().fg(clip.color.base.rgb);//.bg(Rgb(0, 0, 0));
-        let mut notes_on = [false;128];
-        for (x, time_start) in (0..clip.length).step_by(zoom).enumerate() {
-            for (_y, note) in (0..=127).rev().enumerate() {
-                if let Some(cell) = buf.get_mut(x, note) {
-                    if notes_on[note] {
-                        cell.set_char('▂');
-                        cell.set_style(style);
-                    }
-                }
-            }
-            let time_end = time_start + zoom;
-            for time in time_start..time_end.min(clip.length) {
-                for event in clip.notes[time].iter() {
-                    match event {
-                        MidiMessage::NoteOn { key, .. } => {
-                            let note = key.as_int() as usize;
-                            if let Some(cell) = buf.get_mut(x, note) {
-                                cell.set_char('█');
-                                cell.set_style(style);
-                            }
-                            notes_on[note] = true
-                        },
-                        MidiMessage::NoteOff { key, .. } => {
-                            notes_on[key.as_int() as usize] = false
-                        },
-                        _ => {}
-                    }
-                }
-            }
-
-        }
-    }
-    fn notes (&self) -> impl Content<TuiOut> {
-        let time_start = self.get_time_start();
-        let note_lo    = self.get_note_lo();
-        let note_hi    = self.get_note_hi();
-        let buffer     = self.buffer.clone();
-        Thunk::new(move|to: &mut TuiOut|{
-            let source = buffer.read().unwrap();
-            let XYWH(x0, y0, w, _h) = to.area();
-            //if h as usize != note_axis {
-                //panic!("area height mismatch: {h} <> {note_axis}");
-            //}
-            for (area_x, screen_x) in (x0..x0+w).enumerate() {
-                for (area_y, screen_y, _note) in note_y_iter(note_lo, note_hi, y0) {
-                    let source_x = time_start + area_x;
-                    let source_y = note_hi    - area_y;
-                    // TODO: enable loop rollover:
-                    //let source_x = (time_start + area_x) % source.width.max(1);
-                    //let source_y = (note_hi    - area_y) % source.height.max(1);
-                    let is_in_x = source_x < source.width;
-                    let is_in_y = source_y < source.height;
-                    if is_in_x && is_in_y {
-                        if let Some(source_cell) = source.get(source_x, source_y) {
-                            if let Some(cell) = to.buffer.cell_mut(ratatui::prelude::Position::from((screen_x, screen_y))) {
-                                *cell = source_cell.clone();
-                            }
-                        }
-                    }
-                }
-            }
-        })
-    }
-    fn cursor (&self) -> impl Content<TuiOut> {
-        let note_hi    = self.get_note_hi();
-        let note_lo    = self.get_note_lo();
-        let note_pos   = self.get_note_pos();
-        let note_len   = self.get_note_len();
-        let time_pos   = self.get_time_pos();
-        let time_start = self.get_time_start();
-        let time_zoom  = self.get_time_zoom();
-        let style      = Some(Style::default().fg(self.color.lightest.rgb));
-        Thunk::new(move|to: &mut TuiOut|{
-            let XYWH(x0, y0, w, _) = to.area();
-            for (_area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
-                if note == note_pos {
-                    for x in 0..w {
-                        let screen_x = x0 + x;
-                        let time_1 = time_start + x as usize * time_zoom;
-                        let time_2 = time_1 + time_zoom;
-                        if time_1 <= time_pos && time_pos < time_2 {
-                            to.blit(&"█", screen_x, screen_y, style);
-                            let tail = note_len as u16 / time_zoom as u16;
-                            for x_tail in (screen_x + 1)..(screen_x + tail) {
-                                to.blit(&"▂", x_tail, screen_y, style);
-                            }
-                            break
-                        }
-                    }
-                    break
-                }
-            }
-        })
-    }
-    fn keys (&self) -> impl Content<TuiOut> {
-        let state      = self;
-        let color      = state.color;
-        let note_lo    = state.get_note_lo();
-        let note_hi    = state.get_note_hi();
-        let note_pos   = state.get_note_pos();
-        let key_style  = Some(Style::default().fg(Rgb(192, 192, 192)).bg(Rgb(0, 0, 0)));
-        let off_style  = Some(Style::default().fg(Tui::g(255)));
-        let on_style   = Some(Style::default().fg(Rgb(255,0,0)).bg(color.base.rgb).bold());
-        Fill::Y(Fixed::X(self.keys_width, Thunk::new(move|to: &mut TuiOut|{
-            let XYWH(x, y0, _w, _h) = to.area();
-            for (_area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
-                to.blit(&to_key(note), x, screen_y, key_style);
-                if note > 127 {
-                    continue
-                }
-                if note == note_pos {
-                    to.blit(&format!("{:<5}", note_pitch_to_name(note)), x, screen_y, on_style)
-                } else {
-                    to.blit(&note_pitch_to_name(note), x, screen_y, off_style)
-                };
-            }
-        })))
-    }
-    fn timeline (&self) -> impl Content<TuiOut> + '_ {
-        Fill::X(Fixed::Y(1, Thunk::new(move|to: &mut TuiOut|{
-            let XYWH(x, y, w, _h) = to.area();
-            let style = Some(Style::default().dim());
-            let length = self.clip.as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
-            for (area_x, screen_x) in (0..w).map(|d|(d, d+x)) {
-                let t = area_x as usize * self.time_zoom().get();
-                if t < length {
-                    to.blit(&"|", screen_x, y, style);
-                }
-            }
-        })))
-    }
-}
-
-impl TimeRange for PianoHorizontal {
-    fn time_len   (&self) -> &AtomicUsize { self.range.time_len()   }
-    fn time_zoom  (&self) -> &AtomicUsize { self.range.time_zoom()  }
-    fn time_lock  (&self) -> &AtomicBool  { self.range.time_lock()  }
-    fn time_start (&self) -> &AtomicUsize { self.range.time_start() }
-    fn time_axis  (&self) -> &AtomicUsize { self.range.time_axis()  }
-}
-
-impl NoteRange for PianoHorizontal {
-    fn note_lo    (&self) -> &AtomicUsize { self.range.note_lo()    }
-    fn note_axis  (&self) -> &AtomicUsize { self.range.note_axis()  }
-}
-
-impl NotePoint for PianoHorizontal {
-    fn note_len (&self) -> &AtomicUsize { self.point.note_len() }
-    fn note_pos (&self) -> &AtomicUsize { self.point.note_pos() }
-}
-
-impl TimePoint for PianoHorizontal {
-    fn time_pos (&self) -> &AtomicUsize { self.point.time_pos() }
-}
-
-impl MidiViewer for PianoHorizontal {
-    fn clip (&self) -> &Option<Arc<RwLock<MidiClip>>> { &self.clip }
-    fn clip_mut (&mut self) -> &mut Option<Arc<RwLock<MidiClip>>> { &mut self.clip }
-    /// Determine the required space to render the clip.
-    fn buffer_size (&self, clip: &MidiClip) -> (usize, usize) { (clip.length / self.range.time_zoom().get(), 128) }
-    fn redraw (&self) {
-        *self.buffer.write().unwrap() = if let Some(clip) = self.clip.as_ref() {
-            let clip       = clip.read().unwrap();
-            let buf_size   = self.buffer_size(&clip);
-            let mut buffer = BigBuffer::from(buf_size);
-            let time_zoom  = self.get_time_zoom();
-            self.time_len().set(clip.length);
-            PianoHorizontal::draw_bg(&mut buffer, &clip, time_zoom,self.get_note_len(), self.get_note_pos(), self.get_time_pos());
-            PianoHorizontal::draw_fg(&mut buffer, &clip, time_zoom);
-            buffer
-        } else {
-            Default::default()
-        }
-    }
-    fn set_clip (&mut self, clip: Option<&Arc<RwLock<MidiClip>>>) {
-        *self.clip_mut() = clip.cloned();
-        self.color = clip.map(|p|p.read().unwrap().color).unwrap_or(ItemTheme::G[64]);
-        self.redraw();
-    }
-}
-
-impl std::fmt::Debug for PianoHorizontal {
-    fn fmt (&self, f: &mut Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
-        let buffer = self.buffer.read().unwrap();
-        f.debug_struct("PianoHorizontal")
-            .field("time_zoom", &self.range.time_zoom)
-            .field("buffer", &format!("{}x{}", buffer.width, buffer.height))
-            .finish()
-    }
-}
-impl OctaveVertical {
-    fn color (&self, pitch: usize) -> Color {
-        let pitch = pitch % 12;
-        self.colors[if self.on[pitch] { 2 } else { match pitch { 0 | 2 | 4 | 5 | 6 | 8 | 10 => 0, _ => 1 } }]
-    }
-}
-impl HasContent<TuiOut> for OctaveVertical {
-    fn content (&self) -> impl Content<TuiOut> {
-        row!(
-            Tui::fg_bg(self.color(0),  self.color(1),  "▙"),
-            Tui::fg_bg(self.color(2),  self.color(3),  "▙"),
-            Tui::fg_bg(self.color(4),  self.color(5),  "▌"),
-            Tui::fg_bg(self.color(6),  self.color(7),  "▟"),
-            Tui::fg_bg(self.color(8),  self.color(9),  "▟"),
-            Tui::fg_bg(self.color(10), self.color(11), "▟"),
-        )
-    }
-}
-impl Layout<TuiOut> for RmsMeter {}
-impl Layout<TuiOut> for Log10Meter {}
-
 impl Connect {
     pub fn collect (exact: &[impl AsRef<str>], re: &[impl AsRef<str>], re_all: &[impl AsRef<str>])
         -> Vec<Self>
@@ -1555,7 +1099,6 @@ impl Selection {
 }
 
 
-impl<T: AsRef<Selection> + AsMut<Selection>> HasSelection for T {}
 
 /// Default is always empty map regardless if `E` and `C` implement [Default].
 impl<E, C> Default for Bind<E, C> {
@@ -1628,9 +1171,7 @@ impl InteriorMutable<usize> for AtomicUsize { fn set (&self, value: usize) -> us
 
 impl PartialEq for MenuItem { fn eq (&self, other: &Self) -> bool { self.0 == other.0 } }
 impl AsRef<Arc<[MenuItem]>> for MenuItems { fn as_ref (&self) -> &Arc<[MenuItem]> { &self.0 } }
-impl<T: TracksView + ScenesView + Send + Sync> ClipsView for T {}
 impl HasClipsSize for App { fn clips_size (&self) -> &Measure<TuiOut> { &self.project.size_inner } }
-
 impl HasJack<'static> for MidiInput { fn jack (&self) -> &Jack<'static> { &self.jack } }
 impl HasJack<'static> for MidiOutput { fn jack (&self) -> &Jack<'static> { &self.jack } }
 impl HasJack<'static> for AudioInput { fn jack (&self) -> &Jack<'static> { &self.jack } }
@@ -1652,23 +1193,7 @@ impl<J: HasJack<'static>> RegisterPorts for J {
     }
 }
 
-#[cfg(feature = "clock")] impl_has!(Clock: |self: App|self.project.clock);
 #[cfg(feature = "clock")] impl_has!(Clock: |self: Track|self.sequencer.clock);
-#[cfg(feature = "clock")] impl_has!(Clock: |self: Sequencer|self.clock);
-
-#[cfg(feature = "port")] impl_has!(Vec<MidiInput>:  |self: App|self.project.midi_ins);
-#[cfg(feature = "port")] impl_has!(Vec<MidiOutput>: |self: App|self.project.midi_outs);
-#[cfg(feature = "port")] impl_has!(Vec<MidiInput>:  |self: Sequencer|self.midi_ins);
-#[cfg(feature = "port")] impl_has!(Vec<MidiOutput>: |self: Sequencer|self.midi_outs);
-
-impl_has!(Jack<'static>:      |self: App|self.jack);
-impl_has!(Dialog:             |self: App|self.dialog);
-impl_has!(Measure<TuiOut>:    |self: App|self.size);
-impl_has!(Option<MidiEditor>: |self: App|self.project.editor);
-impl_has!(Pool:               |self: App|self.pool);
-impl_has!(Selection:          |self: App|self.project.selection);
-impl_has!(Sequencer:          |self: Track|self.sequencer);
-has_clips!(              |self: App|self.pool.clips);
 
 impl_debug!(MenuItem |self, w| { write!(w, "{}", &self.0) });
 impl_debug!(Condition |self, w| { write!(w, "*") });
@@ -2015,6 +1540,15 @@ mod time {
 
 mod midi {
     use crate::*;
+    impl_from!(MidiSelection: |data:(usize, bool)| Self {
+        time_len:   Arc::new(0.into()),
+        note_axis:  Arc::new(0.into()),
+        note_lo:    Arc::new(0.into()),
+        time_axis:  Arc::new(0.into()),
+        time_start: Arc::new(0.into()),
+        time_zoom:  Arc::new(data.0.into()),
+        time_lock:  Arc::new(data.1.into()),
+    });
 
     impl NotePoint for MidiCursor {
         fn note_len (&self) -> &AtomicUsize {
@@ -2030,20 +1564,6 @@ mod midi {
             self.time_pos.as_ref()
         }
     }
-
-    impl<T: NotePoint + TimePoint> MidiPoint for T {}
-
-    from!(MidiSelection: |data:(usize, bool)| Self {
-        time_len:   Arc::new(0.into()),
-        note_axis:  Arc::new(0.into()),
-        note_lo:    Arc::new(0.into()),
-        time_axis:  Arc::new(0.into()),
-        time_start: Arc::new(0.into()),
-        time_zoom:  Arc::new(data.0.into()),
-        time_lock:  Arc::new(data.1.into()),
-    });
-
-    impl<T: TimeRange + NoteRange> MidiRange for T {}
 
     impl TimeRange for MidiSelection {
         fn time_len   (&self) -> &AtomicUsize { &self.time_len   }
@@ -2196,13 +1716,13 @@ mod midi {
             parse_midi_input(self.port().iter(scope))
         }
     }
-    impl<T: AsRef<Vec<MidiInput>>> HasMidiIns for T {
-        fn midi_ins (&self) -> &Vec<MidiInput> { self.get() }
-        fn midi_ins_mut (&mut self) -> &mut Vec<MidiInput> { self.get_mut() }
+    impl<T: AsRef<Vec<MidiInput>> + AsMut<Vec<MidiInput>>> HasMidiIns for T {
+        fn midi_ins (&self) -> &Vec<MidiInput> { self.as_ref() }
+        fn midi_ins_mut (&mut self) -> &mut Vec<MidiInput> { self.as_mut() }
     }
-    impl<T: AsRef<Vec<MidiOutput>>> HasMidiOuts for T {
-        fn midi_outs (&self) -> &Vec<MidiOutput> { self.get() }
-        fn midi_outs_mut (&mut self) -> &mut Vec<MidiOutput> { self.get_mut() }
+    impl<T: AsRef<Vec<MidiOutput>> + AsMut<Vec<MidiOutput>>> HasMidiOuts for T {
+        fn midi_outs (&self) -> &Vec<MidiOutput> { self.as_ref() }
+        fn midi_outs_mut (&mut self) -> &mut Vec<MidiOutput> { self.as_mut() }
     }
     impl<T: HasMidiIns + HasJack<'static>> AddMidiIn for T {
         fn midi_in_add (&mut self) -> Usually<()> {
@@ -2282,7 +1802,7 @@ mod midi {
                     controller: 123.into(),
                     value: 0.into()
                 }]]),
-                Some(ItemColor::from_rgb(Color::Rgb(32, 32, 32)).into())
+                Some(ItemColor::from_tui(Color::Rgb(32, 32, 32)).into())
             )
         }
     }
@@ -2375,6 +1895,9 @@ mod audio {
     mod meter {
         use crate::*;
 
+        impl Layout<TuiOut> for RmsMeter {}
+        impl Layout<TuiOut> for Log10Meter {}
+
         impl Draw<TuiOut> for RmsMeter {
             fn draw (&self, to: &mut TuiOut) {
                 let XYWH(x, y, w, h) = to.area();
@@ -2415,15 +1938,10 @@ mod audio {
 
 #[cfg(feature = "track")] mod track {
     use crate::*;
-
     impl_as_ref!(Vec<Track>: |self: App| self.project.as_ref());
     impl_as_mut!(Vec<Track>: |self: App| self.project.as_mut());
-    impl_as_ref!(Vec<Track>: |self: Arrangement| self.tracks);
-    impl_as_mut!(Vec<Track>: |self: Arrangement| self.tracks);
-
-    #[cfg(all(feature = "select"))] impl_as_ref!(Option<Track>: |self: App| self.project.as_ref());
-    #[cfg(all(feature = "select"))] impl_as_mut!(Option<Track>: |self: App| self.project.as_mut());
-
+    #[cfg(feature = "select")] impl_as_ref_opt!(Track: |self: App| self.project.as_ref_opt());
+    #[cfg(feature = "select")] impl_as_mut_opt!(Track: |self: App| self.project.as_mut_opt());
     impl HasTrackScroll for App { fn track_scroll (&self) -> usize { self.project.track_scroll() } }
     impl HasTrackScroll for Arrangement { fn track_scroll (&self) -> usize { self.track_scroll } }
 
@@ -2431,11 +1949,6 @@ mod audio {
         const MIN_WIDTH: usize = 9;
         fn width_inc (&mut self) { self.width += 1; }
         fn width_dec (&mut self) { if self.width > Track::MIN_WIDTH { self.width -= 1; } }
-    }
-
-    impl<T: AsRef<Option<Track>>> HasTrack for T {
-        fn track (&self) -> Option<&Track> { self.get() }
-        fn track_mut (&mut self) -> Option<&mut Track> { self.get_mut() }
     }
 
     impl Track {
@@ -2542,35 +2055,18 @@ mod audio {
 
 #[cfg(feature = "scene")] mod scene {
     use crate::*;
-
-    impl<T: HasScenes + HasTracks> AddScene for T {}
-    impl<T: AsRef<Vec<Scene>> + AsMut<Vec<Scene>> + Send + Sync> HasScenes for T {}
-    impl<T: AsRef<Option<Scene>> + AsMut<Option<Scene>> + Send + Sync> HasScene for T {}
-
-    impl_as_ref!(Vec<Scene>: |self: App| self.project.as_ref());
-    impl_as_mut!(Vec<Scene>: |self: App| self.project.as_mut());
-    impl_as_ref!(Vec<Scene>: |self: Arrangement| self.scenes.as_ref());
-    impl_as_mut!(Vec<Scene>: |self: Arrangement| self.scenes.as_mut());
-    #[cfg(all(feature = "select"))] impl_as_ref!(Option<Scene>: |self: App| self.project.as_ref());
-    #[cfg(all(feature = "select"))] impl_as_mut!(Option<Scene>: |self: App| self.project.as_mut());
-    #[cfg(all(feature = "select"))] impl_as_ref!(Option<Scene>: |self: Arrangement| self.selected.scene());
-    #[cfg(all(feature = "select"))] impl_as_mut!(Option<Scene>: |self: Arrangement| self.selected.scene());
-
+    #[cfg(all(feature = "select"))] impl_as_ref_opt!(Scene: |self: App| self.project.as_ref_opt());
+    #[cfg(all(feature = "select"))] impl_as_mut_opt!(Scene: |self: App| self.project.as_mut_opt());
+    #[cfg(all(feature = "select"))] impl_as_ref_opt!(Scene: |self: Arrangement| self.selected_scene());
+    #[cfg(all(feature = "select"))] impl_as_mut_opt!(Scene: |self: Arrangement| self.selected_scene_mut());
     impl HasSceneScroll for App { fn scene_scroll (&self) -> usize { self.project.scene_scroll() } }
     impl HasSceneScroll for Arrangement { fn scene_scroll (&self) -> usize { self.scene_scroll } }
-
-
     impl ScenesView for App {
-        fn w_mid (&self) -> u16 { (self.measure_width() as u16).saturating_sub(self.w_side()) }
-        fn w_side  (&self) -> u16 { 20 }
+        fn w_mid    (&self) -> u16 { (self.measure_width() as u16).saturating_sub(self.w_side()) }
+        fn w_side   (&self) -> u16 { 20 }
         fn h_scenes (&self) -> u16 { (self.measure_height() as u16).saturating_sub(20) }
     }
-
     impl Scene {
-        fn _todo_opt_bool_stub_ (&self) -> Option<bool> { todo!() }
-        fn _todo_usize_stub_ (&self) -> usize { todo!() }
-        fn _todo_arc_str_stub_ (&self) -> Arc<str> { todo!() }
-        fn _todo_item_theme_stub (&self) -> ItemTheme { todo!() }
         /// Returns the pulse length of the longest clip in the scene
         pub fn pulses (&self) -> usize {
             self.clips.iter().fold(0, |a, p|{
@@ -2598,14 +2094,21 @@ mod audio {
         pub fn clip (&self, index: usize) -> Option<&Arc<RwLock<MidiClip>>> {
             match self.clips.get(index) { Some(Some(clip)) => Some(clip), _ => None }
         }
+        fn _todo_opt_bool_stub_ (&self) -> Option<bool> { todo!() }
+        fn _todo_usize_stub_ (&self) -> usize { todo!() }
+        fn _todo_arc_str_stub_ (&self) -> Arc<str> { todo!() }
+        fn _todo_item_theme_stub (&self) -> ItemTheme { todo!() }
     }
 }
 
 #[cfg(feature = "sequencer")] mod sequencer {
     use crate::*;
-
-    impl<T: AsRef<Sequencer> + AsMut<Sequencer>> HasSequencer for T {}
-
+    impl_has!(Sequencer: |self: Track| self.sequencer);
+    #[cfg(feature = "clock")] impl_has!(Clock:           |self: Sequencer|self.clock);
+    #[cfg(feature = "port")]  impl_has!(Vec<MidiInput>:  |self: Sequencer|self.midi_ins);
+    #[cfg(feature = "port")]  impl_has!(Vec<MidiOutput>: |self: Sequencer|self.midi_outs);
+    impl_has!(Measure<TuiOut>: |self: MidiEditor|      self.size);
+    impl_has!(Measure<TuiOut>: |self: PianoHorizontal| self.size);
     impl Default for Sequencer {
         fn default () -> Self {
             Self {
@@ -2626,81 +2129,6 @@ mod audio {
             }
         }
     }
-
-    impl HasMidiBuffers for Sequencer {
-        fn note_buf_mut (&mut self) -> &mut Vec<u8> { &mut self.note_buf }
-        fn midi_buf_mut (&mut self) -> &mut Vec<Vec<Vec<u8>>> { &mut self.midi_buf }
-    }
-
-    impl std::fmt::Debug for Sequencer {
-        fn fmt (&self, f: &mut Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
-            f.debug_struct("Sequencer")
-                .field("clock",     &self.clock)
-                .field("play_clip", &self.play_clip)
-                .field("next_clip", &self.next_clip)
-                .finish()
-        }
-    }
-
-    impl MidiMonitor for Sequencer {
-        fn notes_in (&self) -> &Arc<RwLock<[bool; 128]>> {
-            &self.notes_in
-        }
-        fn monitoring (&self) -> bool {
-            self.monitoring
-        }
-        fn monitoring_mut (&mut self) -> &mut bool {
-            &mut self.monitoring
-        }
-    }
-
-    impl MidiRecord for Sequencer {
-        fn recording (&self) -> bool {
-            self.recording
-        }
-        fn recording_mut (&mut self) -> &mut bool {
-            &mut self.recording
-        }
-        fn overdub (&self) -> bool {
-            self.overdub
-        }
-        fn overdub_mut (&mut self) -> &mut bool {
-            &mut self.overdub
-        }
-    }
-
-    #[cfg(feature="clip")] impl HasPlayClip for Sequencer {
-        fn reset (&self) -> bool {
-            self.reset
-        }
-        fn reset_mut (&mut self) -> &mut bool {
-            &mut self.reset
-        }
-        fn play_clip (&self) -> &Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
-            &self.play_clip
-        }
-        fn play_clip_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
-            &mut self.play_clip
-        }
-        fn next_clip (&self) -> &Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
-            &self.next_clip
-        }
-        fn next_clip_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
-            &mut self.next_clip
-        }
-    }
-
-    /// JACK process callback for a sequencer's clip sequencer/recorder.
-    impl Audio for Sequencer {
-        fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
-            if self.clock().is_rolling() {
-                self.process_rolling(scope)
-            } else {
-                self.process_stopped(scope)
-            }
-        }
-    }
-
     impl Sequencer {
         pub fn new (
             name:      impl AsRef<str>,
@@ -2851,6 +2279,56 @@ mod audio {
             }
         }
     }
+    impl HasMidiBuffers for Sequencer {
+        fn note_buf_mut (&mut self) -> &mut Vec<u8> { &mut self.note_buf }
+        fn midi_buf_mut (&mut self) -> &mut Vec<Vec<Vec<u8>>> { &mut self.midi_buf }
+    }
+    impl std::fmt::Debug for Sequencer {
+        fn fmt (&self, f: &mut Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
+            f.debug_struct("Sequencer")
+                .field("clock",     &self.clock)
+                .field("play_clip", &self.play_clip)
+                .field("next_clip", &self.next_clip)
+                .finish()
+        }
+    }
+    impl MidiMonitor for Sequencer {
+        fn monitoring     (&self)     -> bool      { self.monitoring }
+        fn monitoring_mut (&mut self) -> &mut bool { &mut self.monitoring }
+        fn notes_in       (&self)     -> &Arc<RwLock<[bool; 128]>> { &self.notes_in }
+    }
+    impl MidiRecord for Sequencer {
+        fn recording     (&self)     -> bool      { self.recording }
+        fn recording_mut (&mut self) -> &mut bool { &mut self.recording }
+        fn overdub       (&self)     -> bool      { self.overdub }
+        fn overdub_mut   (&mut self) -> &mut bool { &mut self.overdub }
+    }
+    #[cfg(feature="clip")] impl HasPlayClip for Sequencer {
+        fn reset (&self) -> bool { self.reset }
+        fn reset_mut (&mut self) -> &mut bool { &mut self.reset }
+        fn play_clip (&self) -> &Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
+            &self.play_clip
+        }
+        fn play_clip_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
+            &mut self.play_clip
+        }
+        fn next_clip (&self) -> &Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
+            &self.next_clip
+        }
+        fn next_clip_mut (&mut self) -> &mut Option<(Moment, Option<Arc<RwLock<MidiClip>>>)> {
+            &mut self.next_clip
+        }
+    }
+    /// JACK process callback for a sequencer's clip sequencer/recorder.
+    impl Audio for Sequencer {
+        fn process (&mut self, _: &Client, scope: &ProcessScope) -> Control {
+            if self.clock().is_rolling() {
+                self.process_rolling(scope)
+            } else {
+                self.process_stopped(scope)
+            }
+        }
+    }
     impl Draw<TuiOut> for MidiEditor {
         fn draw (&self, to: &mut TuiOut) { self.content().draw(to) }
     }
@@ -2859,12 +2337,457 @@ mod audio {
     }
 }
 
+#[cfg(feature = "editor")] mod editor {
+    use crate::*;
+    impl std::fmt::Debug for MidiEditor {
+        fn fmt (&self, f: &mut Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
+            f.debug_struct("MidiEditor").field("mode", &self.mode).finish()
+        }
+    }
+    impl_from!(MidiEditor: |clip: &Arc<RwLock<MidiClip>>| {
+        let model = Self::from(Some(clip.clone()));
+        model.redraw();
+        model
+    });
+    impl_from!(MidiEditor: |clip: Option<Arc<RwLock<MidiClip>>>| {
+        let mut model = Self::default();
+        *model.clip_mut() = clip;
+        model.redraw();
+        model
+    });
+    impl MidiEditor {
+        /// Put note at current position
+        pub fn put_note (&mut self, advance: bool) {
+            let mut redraw = false;
+            if let Some(clip) = self.clip() {
+                let mut clip   = clip.write().unwrap();
+                let note_start = self.get_time_pos();
+                let note_pos   = self.get_note_pos();
+                let note_len   = self.get_note_len();
+                let note_end   = note_start + (note_len.saturating_sub(1));
+                let key: u7    = u7::from(note_pos as u8);
+                let vel: u7    = 100.into();
+                let length     = clip.length;
+                let note_end   = note_end % length;
+                let note_on = MidiMessage::NoteOn { key, vel };
+                if !clip.notes[note_start].iter().any(|msg|*msg == note_on) {
+                    clip.notes[note_start].push(note_on);
+                }
+                let note_off = MidiMessage::NoteOff { key, vel };
+                if !clip.notes[note_end].iter().any(|msg|*msg == note_off) {
+                    clip.notes[note_end].push(note_off);
+                }
+                if advance {
+                    self.set_time_pos((note_end + 1) % clip.length);
+                }
+                redraw = true;
+            }
+            if redraw {
+                self.mode.redraw();
+            }
+        }
+        fn _todo_opt_clip_stub (&self) -> Option<Arc<RwLock<MidiClip>>> { todo!() }
+        fn clip_length (&self) -> usize { self.clip().as_ref().map(|p|p.read().unwrap().length).unwrap_or(1) }
+        fn note_length (&self) -> usize { self.get_note_len() }
+        fn note_pos (&self) -> usize { self.get_note_pos() }
+        fn note_pos_next (&self) -> usize { self.get_note_pos() + 1 }
+        fn note_pos_next_octave (&self) -> usize { self.get_note_pos() + 12 }
+        fn note_pos_prev (&self) -> usize { self.get_note_pos().saturating_sub(1) }
+        fn note_pos_prev_octave (&self) -> usize { self.get_note_pos().saturating_sub(12) }
+        fn note_len (&self) -> usize { self.get_note_len() }
+        fn note_len_next (&self) -> usize { self.get_note_len() + 1 }
+        fn note_len_prev (&self) -> usize { self.get_note_len().saturating_sub(1) }
+        fn note_range (&self) -> usize { self.get_note_axis() }
+        fn note_range_next (&self) -> usize { self.get_note_axis() + 1 }
+        fn note_range_prev (&self) -> usize { self.get_note_axis().saturating_sub(1) }
+        fn time_zoom (&self) -> usize { self.get_time_zoom() }
+        fn time_zoom_next (&self) -> usize { self.get_time_zoom() + 1 }
+        fn time_zoom_next_fine (&self) -> usize { self.get_time_zoom() + 1 }
+        fn time_zoom_prev (&self) -> usize { self.get_time_zoom().saturating_sub(1).max(1) }
+        fn time_zoom_prev_fine (&self) -> usize { self.get_time_zoom().saturating_sub(1).max(1) }
+        fn time_lock (&self) -> bool { self.get_time_lock() }
+        fn time_lock_toggled (&self) -> bool { !self.get_time_lock() }
+        fn time_pos (&self) -> usize { self.get_time_pos() }
+        fn time_pos_next (&self) -> usize { (self.get_time_pos() + self.get_note_len()) % self.clip_length() }
+        fn time_pos_next_fine (&self) -> usize { (self.get_time_pos() + 1) % self.clip_length() }
+        fn time_pos_prev (&self) -> usize {
+            let step = self.get_note_len();
+            self.get_time_pos().overflowing_sub(step)
+                .0.min(self.clip_length().saturating_sub(step))
+        }
+        fn time_pos_prev_fine (&self) -> usize {
+            self.get_time_pos().overflowing_sub(1)
+                .0.min(self.clip_length().saturating_sub(1))
+        }
+        pub fn clip_status (&self) -> impl Content<TuiOut> + '_ {
+            let (_color, name, length, looped) = if let Some(clip) = self.clip().as_ref().map(|p|p.read().unwrap()) {
+                (clip.color, clip.name.clone(), clip.length, clip.looped)
+            } else { (ItemTheme::G[64], String::new().into(), 0, false) };
+            Fixed::X(20, col!(
+                Fill::X(Align::w(Bsp::e(
+                    button_2("f2", "name ", false),
+                    Fill::X(Align::e(Tui::fg(Rgb(255, 255, 255), format!("{name} "))))))),
+                Fill::X(Align::w(Bsp::e(
+                    button_2("l", "ength ", false),
+                    Fill::X(Align::e(Tui::fg(Rgb(255, 255, 255), format!("{length} "))))))),
+                Fill::X(Align::w(Bsp::e(
+                    button_2("r", "epeat ", false),
+                    Fill::X(Align::e(Tui::fg(Rgb(255, 255, 255), format!("{looped} "))))))),
+            ))
+        }
+        pub fn edit_status (&self) -> impl Content<TuiOut> + '_ {
+            let (_color, length) = if let Some(clip) = self.clip().as_ref().map(|p|p.read().unwrap()) {
+                (clip.color, clip.length)
+            } else { (ItemTheme::G[64], 0) };
+            let time_pos  = self.get_time_pos();
+            let time_zoom = self.get_time_zoom();
+            let time_lock = if self.get_time_lock() { "[lock]" } else { "      " };
+            let note_pos  = self.get_note_pos();
+            let note_name = format!("{:4}",  note_pitch_to_name(note_pos));
+            let note_pos  = format!("{:>3}", note_pos);
+            let note_len  = format!("{:>4}", self.get_note_len());
+            Fixed::X(20, col!(
+                Fill::X(Align::w(Bsp::e(
+                    button_2("t", "ime  ", false),
+                    Fill::X(Align::e(Tui::fg(Rgb(255, 255, 255),
+                        format!("{length} /{time_zoom} +{time_pos} "))))))),
+                Fill::X(Align::w(Bsp::e(
+                    button_2("z", "lock ", false),
+                    Fill::X(Align::e(Tui::fg(Rgb(255, 255, 255),
+                        format!("{time_lock}"))))))),
+                Fill::X(Align::w(Bsp::e(
+                    button_2("x", "note ", false),
+                    Fill::X(Align::e(Tui::fg(Rgb(255, 255, 255),
+                        format!("{note_name} {note_pos} {note_len}"))))))),
+            ))
+        }
+    }
+
+    impl TimeRange for MidiEditor {
+        fn time_len   (&self) -> &AtomicUsize { self.mode.time_len()   }
+        fn time_zoom  (&self) -> &AtomicUsize { self.mode.time_zoom()  }
+        fn time_lock  (&self) -> &AtomicBool  { self.mode.time_lock()  }
+        fn time_start (&self) -> &AtomicUsize { self.mode.time_start() }
+        fn time_axis  (&self) -> &AtomicUsize { self.mode.time_axis()  }
+    }
+
+    impl NoteRange for MidiEditor {
+        fn note_lo   (&self) -> &AtomicUsize { self.mode.note_lo()   }
+        fn note_axis (&self) -> &AtomicUsize { self.mode.note_axis() }
+    }
+
+    impl NotePoint for MidiEditor {
+        fn note_len (&self) -> &AtomicUsize { self.mode.note_len() }
+        fn note_pos (&self) -> &AtomicUsize { self.mode.note_pos() }
+    }
+
+    impl TimePoint for MidiEditor {
+        fn time_pos (&self) -> &AtomicUsize { self.mode.time_pos() }
+    }
+
+    impl MidiViewer for MidiEditor {
+        fn buffer_size (&self, clip: &MidiClip) -> (usize, usize) { self.mode.buffer_size(clip) }
+        fn redraw      (&self) { self.mode.redraw() }
+        fn clip        (&self) -> &Option<Arc<RwLock<MidiClip>>> { self.mode.clip() }
+        fn clip_mut    (&mut self) -> &mut Option<Arc<RwLock<MidiClip>>> { self.mode.clip_mut() }
+        fn set_clip    (&mut self, p: Option<&Arc<RwLock<MidiClip>>>) { self.mode.set_clip(p) }
+    }
+
+    impl Layout<TuiOut> for MidiEditor {
+        fn layout (&self, to: XYWH<u16>) -> XYWH<u16> { self.content().layout(to) }
+    }
+
+    impl HasContent<TuiOut> for MidiEditor {
+        fn content (&self) -> impl Content<TuiOut> { self.autoscroll(); /*self.autozoom();*/ self.size.of(&self.mode) }
+    }
+
+
+    impl PianoHorizontal {
+        pub fn new (clip: Option<&Arc<RwLock<MidiClip>>>) -> Self {
+            let size = Measure::new(0, 0);
+            let mut range = MidiSelection::from((12, true));
+            range.time_axis = size.x.clone();
+            range.note_axis = size.y.clone();
+            let piano = Self {
+                keys_width: 5,
+                size,
+                range,
+                buffer: RwLock::new(Default::default()).into(),
+                point:  MidiCursor::default(),
+                clip: clip.cloned(),
+                color: clip.as_ref().map(|p|p.read().unwrap().color).unwrap_or(ItemTheme::G[64]),
+            };
+            piano.redraw();
+            piano
+        }
+    }
+
+    impl Layout<TuiOut> for PianoHorizontal {
+        fn layout (&self, to: XYWH<u16>) -> XYWH<u16> { self.content().layout(to) }
+    }
+    impl HasContent<TuiOut> for PianoHorizontal {
+        fn content (&self) -> impl Content<TuiOut> {
+            Bsp::s(
+                Bsp::e(Fixed::X(5, format!("{}x{}", self.size.w(), self.size.h())), self.timeline()),
+                Bsp::e(self.keys(), self.size.of(Bsp::b(Fill::XY(self.notes()), Fill::XY(self.cursor())))),
+            )
+        }
+    }
+
+    impl PianoHorizontal {
+        /// Draw the piano roll background.
+        ///
+        /// This mode uses full blocks on note on and half blocks on legato: █▄ █▄ █▄
+        fn draw_bg (buf: &mut BigBuffer, clip: &MidiClip, zoom: usize, note_len: usize, note_point: usize, time_point: usize) {
+            for (y, note) in (0..=127).rev().enumerate() {
+                for (x, time) in (0..buf.width).map(|x|(x, x*zoom)) {
+                    let cell = buf.get_mut(x, y).unwrap();
+                    if note == (127-note_point) || time == time_point {
+                        cell.set_bg(Rgb(0,0,0));
+                    } else {
+                        cell.set_bg(clip.color.darkest.rgb);
+                    }
+                    if time % 384 == 0 {
+                        cell.set_fg(clip.color.darker.rgb);
+                        cell.set_char('│');
+                    } else if time % 96 == 0 {
+                        cell.set_fg(clip.color.dark.rgb);
+                        cell.set_char('╎');
+                    } else if time % note_len == 0 {
+                        cell.set_fg(clip.color.darker.rgb);
+                        cell.set_char('┊');
+                    } else if (127 - note) % 12 == 0 {
+                        cell.set_fg(clip.color.darker.rgb);
+                        cell.set_char('=');
+                    } else if (127 - note) % 6 == 0 {
+                        cell.set_fg(clip.color.darker.rgb);
+                        cell.set_char('—');
+                    } else {
+                        cell.set_fg(clip.color.darker.rgb);
+                        cell.set_char('·');
+                    }
+                }
+            }
+        }
+        /// Draw the piano roll foreground.
+        ///
+        /// This mode uses full blocks on note on and half blocks on legato: █▄ █▄ █▄
+        fn draw_fg (buf: &mut BigBuffer, clip: &MidiClip, zoom: usize) {
+            let style = Style::default().fg(clip.color.base.rgb);//.bg(Rgb(0, 0, 0));
+            let mut notes_on = [false;128];
+            for (x, time_start) in (0..clip.length).step_by(zoom).enumerate() {
+                for (_y, note) in (0..=127).rev().enumerate() {
+                    if let Some(cell) = buf.get_mut(x, note) {
+                        if notes_on[note] {
+                            cell.set_char('▂');
+                            cell.set_style(style);
+                        }
+                    }
+                }
+                let time_end = time_start + zoom;
+                for time in time_start..time_end.min(clip.length) {
+                    for event in clip.notes[time].iter() {
+                        match event {
+                            MidiMessage::NoteOn { key, .. } => {
+                                let note = key.as_int() as usize;
+                                if let Some(cell) = buf.get_mut(x, note) {
+                                    cell.set_char('█');
+                                    cell.set_style(style);
+                                }
+                                notes_on[note] = true
+                            },
+                            MidiMessage::NoteOff { key, .. } => {
+                                notes_on[key.as_int() as usize] = false
+                            },
+                            _ => {}
+                        }
+                    }
+                }
+
+            }
+        }
+        fn notes (&self) -> impl Content<TuiOut> {
+            let time_start = self.get_time_start();
+            let note_lo    = self.get_note_lo();
+            let note_hi    = self.get_note_hi();
+            let buffer     = self.buffer.clone();
+            Thunk::new(move|to: &mut TuiOut|{
+                let source = buffer.read().unwrap();
+                let XYWH(x0, y0, w, _h) = to.area();
+                //if h as usize != note_axis {
+                    //panic!("area height mismatch: {h} <> {note_axis}");
+                //}
+                for (area_x, screen_x) in (x0..x0+w).enumerate() {
+                    for (area_y, screen_y, _note) in note_y_iter(note_lo, note_hi, y0) {
+                        let source_x = time_start + area_x;
+                        let source_y = note_hi    - area_y;
+                        // TODO: enable loop rollover:
+                        //let source_x = (time_start + area_x) % source.width.max(1);
+                        //let source_y = (note_hi    - area_y) % source.height.max(1);
+                        let is_in_x = source_x < source.width;
+                        let is_in_y = source_y < source.height;
+                        if is_in_x && is_in_y {
+                            if let Some(source_cell) = source.get(source_x, source_y) {
+                                if let Some(cell) = to.buffer.cell_mut(ratatui::prelude::Position::from((screen_x, screen_y))) {
+                                    *cell = source_cell.clone();
+                                }
+                            }
+                        }
+                    }
+                }
+            })
+        }
+        fn cursor (&self) -> impl Content<TuiOut> {
+            let note_hi    = self.get_note_hi();
+            let note_lo    = self.get_note_lo();
+            let note_pos   = self.get_note_pos();
+            let note_len   = self.get_note_len();
+            let time_pos   = self.get_time_pos();
+            let time_start = self.get_time_start();
+            let time_zoom  = self.get_time_zoom();
+            let style      = Some(Style::default().fg(self.color.lightest.rgb));
+            Thunk::new(move|to: &mut TuiOut|{
+                let XYWH(x0, y0, w, _) = to.area();
+                for (_area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
+                    if note == note_pos {
+                        for x in 0..w {
+                            let screen_x = x0 + x;
+                            let time_1 = time_start + x as usize * time_zoom;
+                            let time_2 = time_1 + time_zoom;
+                            if time_1 <= time_pos && time_pos < time_2 {
+                                to.blit(&"█", screen_x, screen_y, style);
+                                let tail = note_len as u16 / time_zoom as u16;
+                                for x_tail in (screen_x + 1)..(screen_x + tail) {
+                                    to.blit(&"▂", x_tail, screen_y, style);
+                                }
+                                break
+                            }
+                        }
+                        break
+                    }
+                }
+            })
+        }
+        fn keys (&self) -> impl Content<TuiOut> {
+            let state      = self;
+            let color      = state.color;
+            let note_lo    = state.get_note_lo();
+            let note_hi    = state.get_note_hi();
+            let note_pos   = state.get_note_pos();
+            let key_style  = Some(Style::default().fg(Rgb(192, 192, 192)).bg(Rgb(0, 0, 0)));
+            let off_style  = Some(Style::default().fg(Tui::g(255)));
+            let on_style   = Some(Style::default().fg(Rgb(255,0,0)).bg(color.base.rgb).bold());
+            Fill::Y(Fixed::X(self.keys_width, Thunk::new(move|to: &mut TuiOut|{
+                let XYWH(x, y0, _w, _h) = to.area();
+                for (_area_y, screen_y, note) in note_y_iter(note_lo, note_hi, y0) {
+                    to.blit(&to_key(note), x, screen_y, key_style);
+                    if note > 127 {
+                        continue
+                    }
+                    if note == note_pos {
+                        to.blit(&format!("{:<5}", note_pitch_to_name(note)), x, screen_y, on_style)
+                    } else {
+                        to.blit(&note_pitch_to_name(note), x, screen_y, off_style)
+                    };
+                }
+            })))
+        }
+        fn timeline (&self) -> impl Content<TuiOut> + '_ {
+            Fill::X(Fixed::Y(1, Thunk::new(move|to: &mut TuiOut|{
+                let XYWH(x, y, w, _h) = to.area();
+                let style = Some(Style::default().dim());
+                let length = self.clip.as_ref().map(|p|p.read().unwrap().length).unwrap_or(1);
+                for (area_x, screen_x) in (0..w).map(|d|(d, d+x)) {
+                    let t = area_x as usize * self.time_zoom().get();
+                    if t < length {
+                        to.blit(&"|", screen_x, y, style);
+                    }
+                }
+            })))
+        }
+    }
+
+    impl TimeRange for PianoHorizontal {
+        fn time_len   (&self) -> &AtomicUsize { self.range.time_len()   }
+        fn time_zoom  (&self) -> &AtomicUsize { self.range.time_zoom()  }
+        fn time_lock  (&self) -> &AtomicBool  { self.range.time_lock()  }
+        fn time_start (&self) -> &AtomicUsize { self.range.time_start() }
+        fn time_axis  (&self) -> &AtomicUsize { self.range.time_axis()  }
+    }
+
+    impl NoteRange for PianoHorizontal {
+        fn note_lo    (&self) -> &AtomicUsize { self.range.note_lo()    }
+        fn note_axis  (&self) -> &AtomicUsize { self.range.note_axis()  }
+    }
+
+    impl NotePoint for PianoHorizontal {
+        fn note_len (&self) -> &AtomicUsize { self.point.note_len() }
+        fn note_pos (&self) -> &AtomicUsize { self.point.note_pos() }
+    }
+
+    impl TimePoint for PianoHorizontal {
+        fn time_pos (&self) -> &AtomicUsize { self.point.time_pos() }
+    }
+
+    impl MidiViewer for PianoHorizontal {
+        fn clip (&self) -> &Option<Arc<RwLock<MidiClip>>> { &self.clip }
+        fn clip_mut (&mut self) -> &mut Option<Arc<RwLock<MidiClip>>> { &mut self.clip }
+        /// Determine the required space to render the clip.
+        fn buffer_size (&self, clip: &MidiClip) -> (usize, usize) { (clip.length / self.range.time_zoom().get(), 128) }
+        fn redraw (&self) {
+            *self.buffer.write().unwrap() = if let Some(clip) = self.clip.as_ref() {
+                let clip       = clip.read().unwrap();
+                let buf_size   = self.buffer_size(&clip);
+                let mut buffer = BigBuffer::from(buf_size);
+                let time_zoom  = self.get_time_zoom();
+                self.time_len().set(clip.length);
+                PianoHorizontal::draw_bg(&mut buffer, &clip, time_zoom,self.get_note_len(), self.get_note_pos(), self.get_time_pos());
+                PianoHorizontal::draw_fg(&mut buffer, &clip, time_zoom);
+                buffer
+            } else {
+                Default::default()
+            }
+        }
+        fn set_clip (&mut self, clip: Option<&Arc<RwLock<MidiClip>>>) {
+            *self.clip_mut() = clip.cloned();
+            self.color = clip.map(|p|p.read().unwrap().color).unwrap_or(ItemTheme::G[64]);
+            self.redraw();
+        }
+    }
+
+    impl std::fmt::Debug for PianoHorizontal {
+        fn fmt (&self, f: &mut Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
+            let buffer = self.buffer.read().unwrap();
+            f.debug_struct("PianoHorizontal")
+                .field("time_zoom", &self.range.time_zoom)
+                .field("buffer", &format!("{}x{}", buffer.width, buffer.height))
+                .finish()
+        }
+    }
+    impl OctaveVertical {
+        fn color (&self, pitch: usize) -> Color {
+            let pitch = pitch % 12;
+            self.colors[if self.on[pitch] { 2 } else { match pitch { 0 | 2 | 4 | 5 | 6 | 8 | 10 => 0, _ => 1 } }]
+        }
+    }
+    impl HasContent<TuiOut> for OctaveVertical {
+        fn content (&self) -> impl Content<TuiOut> {
+            row!(
+                Tui::fg_bg(self.color(0),  self.color(1),  "▙"),
+                Tui::fg_bg(self.color(2),  self.color(3),  "▙"),
+                Tui::fg_bg(self.color(4),  self.color(5),  "▌"),
+                Tui::fg_bg(self.color(6),  self.color(7),  "▟"),
+                Tui::fg_bg(self.color(8),  self.color(9),  "▟"),
+                Tui::fg_bg(self.color(10), self.color(11), "▟"),
+            )
+        }
+    }
+}
+
 #[cfg(feature = "sampler")] mod sampler {
     use crate::*;
     impl<const N: usize> Default for SampleKit<N> {
-        fn default () -> Self {
-            Self([const { None }; N])
-        }
+        fn default () -> Self { Self([const { None }; N]) }
     }
     impl Iterator for Voice {
         type Item = [f32;2];
@@ -3411,11 +3334,8 @@ mod audio {
 }
 
 #[cfg(feature = "lv2")] mod lv2 {
-
     use crate::*;
-
     impl_audio!(Lv2: lv2_jack_process);
-
     impl Lv2 {
         const INPUT_BUFFER: usize = 1024;
         pub fn new (
@@ -3454,7 +3374,6 @@ mod audio {
             })
         }
     }
-
     fn lv2_jack_process (
         Lv2 {
             midi_ins, midi_outs, audio_ins, audio_outs,
@@ -3569,7 +3488,7 @@ mod pool {
     use crate::*;
     has_clips!(|self: Pool|self.clips);
     has_clip!(|self: Pool|self.clips().get(self.clip_index()).map(|c|c.clone()));
-    from!(Pool: |clip:&Arc<RwLock<MidiClip>>|{
+    impl_from!(Pool: |clip:&Arc<RwLock<MidiClip>>|{
         let model = Self::default();
         model.clips.write().unwrap().push(clip.clone());
         model.clip.store(1, Relaxed);
